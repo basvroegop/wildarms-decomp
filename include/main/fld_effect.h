@@ -84,7 +84,6 @@ extern s32              grappleReachZ;
 
 // read only by this unit's C so far (owners open: .bss, .sbss)
 extern fldEffect_t      fldEffects[40];
-extern s32              fldRunning;
 extern fldAnim_t        effectShadow;           // the shadow drawn under a bouncing effect
 // the Hanpan's trail (Fld_StartHanpan fills 16 entries): animation entry, direction, x and z
 extern s16              hanpanTrailAnims[];

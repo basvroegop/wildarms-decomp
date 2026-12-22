@@ -1080,11 +1080,11 @@ liftThrowDir = 0x800D25F8; // size:0x2
 pushX = 0x800D25FA; // size:0x2
 pushZ = 0x800D25FC; // size:0x2
 
-// btl_spellcmd .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
-// func_80089688 and func_80089A50 after them
+// btl_armcmd .data (still asm): the offsets of Btl_AimAtTarget (two records) and the frame tables of
+// Btl_ArmShot and Btl_ArmRocket after them
 armMuzzles = 0x800C963C; // size:0x10
 armFireFrames = 0x800C964C; // size:0x10
-// btl_spellcmd .sdata
+// btl_effect, btl_armcmd, btl_fastdrawcmd .sdata
 objLightColor = 0x800D2880; // size:0x4
 armHoldFrames = 0x800D2884; // size:0x4
 aimPitch = 0x800D2888; // size:0x4
@@ -1155,10 +1155,11 @@ partyMenuOffsets = 0x800C892C; // size:0xC
 // RECT arrays at the address of the handler table after each)
 btlPartyWinRects = 0x800CA470; // type:RECT size:0x0
 btlItemWinRects = 0x800CA4D8; // type:RECT size:0x0
-// btl_auto .data: the empty rect list of its window (a zero-length RECT array at the address of the
-// handler table btlForceWinHandlers); the size of autoFastDrawOrder, so that the asm users reach
-// its members as autoFastDrawOrder + n
+// btl_forcewin .data: the empty rect list of its window (a zero-length RECT array at the address of
+// the handler table btlForceWinHandlers)
 btlForceWinRects = 0x800CA518; // type:RECT size:0x0
+// btl_auto .data: the size of autoFastDrawOrder, so that the asm users reach its members as
+// autoFastDrawOrder + n
 autoFastDrawOrder = 0x800CA564; // size:0x39
 // menu_tools .data: the empty rect list of its windows (a zero-length RECT array at the address of the
 // handler table after it)
@@ -1183,7 +1184,7 @@ btlPartyWinPanels = 0x800D2B08; // size:0x0 allow_duplicated:True
 formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
 btlItemWinPanels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
-// and the empty panel list of the Force window (btl_auto, Btl_ForceWinOpen/Btl_ForceWinClose), at the
+// and the empty panel list of the Force window (btl_forcewin, Btl_ForceWinOpen/Btl_ForceWinClose), at the
 // address of btl_uppereffect's first .sbss variable, the colour effectLightColor
 btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
 effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
@@ -1495,7 +1496,7 @@ fldMap = 0x8012D108;
 currentArea = 0x800D2630;
 nextArea = 0x800D2634;
 areaGlow = 0x800D2638;
-// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_spellcmd (lane 115): the battle logic
+// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_effect .. btl_spellcmd (lane 115): the battle logic
 armCmds = 0x800C966C;
 fastDrawCmds = 0x800C976C;
 spellCmds = 0x800C98AC;
@@ -1554,7 +1555,7 @@ secondCmdMember = 0x800D2874;
 nextHitByGroup = 0x800D2A90;
 nextHitBySlot = 0x800D2A94;
 forceGains = 0x8001D7CC;
-// btl_partywin, btl_memberwin, btl_auto (lane 119): the battle menu windows (party, formation, status, items,
+// btl_partywin .. btl_auto_jack (lane 119): the battle menu windows (party, formation, status, items,
 // skills, Force), the monsters' AI (rates, handlers), the Auto Battle lists and plans of Rudy
 // and Jack, the TMD converter's work area
 btlFormationWinPanels = 0x800DD2E8;
@@ -1692,7 +1693,7 @@ partyMenuRequest = 0x800D2E12;
 partyWinPanels = 0x800DC8D8;
 statTotals = 0x801064C0;
 // menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
-// the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto, menu_shop)
+// the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto .. btl_auto_cecilia, menu_shop)
 skillNameTables = 0x800C75FC;
 skillHelpTables = 0x800C7608;
 skillWinHandlers = 0x800C89A0;
@@ -1734,8 +1735,8 @@ encounterDelay = 0x800D2D3C;
 placeActor = 0x800D2EBE;
 wipeMatrix = 0x800DCA08;
 fldEncounter = 0x800E10F8;
-// btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
-// commands, the states' effects; btl_partywin's two flags of the menu
+// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 itemCmds = 0x800C9FCC;
 guardianCmds = 0x800CA2A0;
 battleMenuIcons = 0x800CA2F4;
@@ -1952,7 +1953,7 @@ breakScriptForced = 0x8010E160;
 mapTint = 0x8011FB28;
 viewClip = 0x80120340;
 padBlock = 0x8012D228;
-// btl_status, btl_spellcmd, btl_uppereffect: the action files, aiming, bursts (lane 126)
+// btl_status, btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_uppereffect: the action files, aiming, bursts (lane 126)
 enemySkillFiles = 0x8001C8D8;
 summonFiles = 0x8001D930;
 actionFileLists = 0x800C8FAC;
@@ -2739,8 +2740,8 @@ Fld_UpdateArea = 0x8004CEF8; // type:func
 Fld_GetArea = 0x8004CF6C; // type:func
 Fld_PlaceParty = 0x8004CF78; // type:func
 Fld_EnterLeaderRect = 0x8004D000; // type:func
-// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_spellcmd (lane 115): the battle state handlers, turn
-// order, commands, hits and damage, the effect system
+// btl_model, btl_turn, btl_status, btl_target, btl_state, btl_effect .. btl_spellcmd (lane 115): the battle state
+// handlers, turn order, commands, hits and damage, the effect system
 Btl_StateStart = 0x80073150; // type:func
 Btl_StateLoadParty = 0x80073290; // type:func
 Btl_StatePartyEnter = 0x800735B4; // type:func
@@ -3211,7 +3212,7 @@ Btl_GetMonsterMoveKind = 0x800819B4; // type:func
 Btl_GetMonsterCmdMoveKind = 0x80081A90; // type:func
 Btl_TryReflect = 0x80081C1C; // type:func
 Btl_GetSpellAmount = 0x80081D3C; // type:func
-// btl_partywin, btl_memberwin, btl_auto, btl_auto_jack (lane 119): the battle menu windows (Btl_*Window: the party,
+// btl_partywin .. btl_auto_jack (lane 119): the battle menu windows (Btl_*Window: the party,
 // the unit formation, the member's status, items, skills, Force; by the ring's captions), the item checks, the TMD
 // converter, the monsters' AI (monsterAiFns), Rudy's and Jack's Auto Battle (their plans by autoBattleNames, as
 // Cecilia's in btl_auto_cecilia) and its lists
@@ -3572,7 +3573,7 @@ Menu_ToolsWinUpdate = 0x8006221C; // type:func
 Menu_ToolsWinDraw = 0x800623DC; // type:func
 Menu_ToolsWindow = 0x800627A0; // type:func
 // menu_skill (lane 123): the Item and Skill windows of the main menu, and the entry list
-// the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto, menu_shop)
+// the list windows share (also menu_status, menu_optionpage, btl_memberwin, btl_auto .. btl_auto_cecilia, menu_shop)
 Menu_ItemWinOpen = 0x8005B028; // type:func
 Menu_ItemWinClose = 0x8005B0B8; // type:func
 Menu_ItemWinUpdate = 0x8005B0E0; // type:func
@@ -3631,8 +3632,8 @@ Btl_DrawWipe = 0x80065B20; // type:func
 // menu_list (lane 123): the face and sprites the status windows, the shop and the map loader take
 // for a character
 Game_GetCharLook = 0x80045F84; // type:func
-// btl_menu (lane 124): the battle menu (the rings, the monsters' window), the item and Guardian
-// commands, the states' effects; btl_partywin's two flags of the menu
+// btl_itemcmd, btl_stateeffect, btl_menu (lane 124): the battle menu (the rings, the monsters' window),
+// the item and Guardian commands, the states' effects; btl_partywin's two flags of the menu
 Btl_ItemCmdBulletClip = 0x8008F9EC; // type:func
 Btl_ItemCmdGellaCoin = 0x8008FA74; // type:func
 Btl_ItemCmdLuckyCard = 0x8008FB5C; // type:func
@@ -3786,7 +3787,8 @@ Gfx_SetClearColour = 0x80022948; // type:func
 Gfx_InitScreen = 0x8002298C; // type:func
 Gfx_UpdateDrawArea = 0x80022E0C; // type:func
 Gfx_PutEnvs = 0x80022EE0; // type:func
-// btl_enemycmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they start with
+// btl_enemycmd, btl_itemcmd (lane 126): the monsters' skill commands (by enemySkillNames id) and the kinds they
+// start with, the items' commands
 Btl_GetMonsterHitIndex = 0x80081BA0; // type:func
 Btl_StartAwaken = 0x8008C35C; // type:func
 Btl_WakeParty = 0x8008C3B0; // type:func
@@ -3885,8 +3887,8 @@ func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017D368 = 0x8017D368; // type:func
-// Overlay functions with invented names (R7) that btl_spellcmd, btl_party, btl_enemycmd and btl_menu call: addresses
-// main uses for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
+// Overlay functions with invented names (R7) that btl_party and btl_armcmd .. btl_itemcmd call: addresses main uses
+// for one overlay only, so they have its name (config/symbols.cdefNN.txt). cdef04
 Btl_FxFuryShot = 0x8017C0B4; // type:func
 Btl_FxMystic = 0x8017C170; // type:func
 // cdef02

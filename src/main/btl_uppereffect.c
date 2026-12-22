@@ -237,7 +237,7 @@ Btl_FireArm
 Fires Rudy's ARM (invented name, R7; the ARM counterpart of game_spell's Btl_CastSpell): runs the
 armFns handler of the ARM id of party unit 0's command on its targets: the unit of slot, or with
 slot -1 the command's slot; slot -1 there means every unit of the group, and group -1 every unit
-of every group in use (target: the slot in effect). n is the number of shots (btl_spellcmd's armCmds
+of every group in use (target: the slot in effect). n is the number of shots (btl_armcmd's armCmds
 drivers). Returns the last handler's result
 ================
 */
@@ -475,8 +475,8 @@ s32 Btl_FastDrawHitPsychoCrack( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
 Btl_SetTrumpCardLevel
 
 trumpCardLevel (invented name, R7): Jack's (party unit 1's) hp as a share of its maxHp, 0
-below a tenth, then 1..4 at 40, 70 and 99 percent. Run by btl_spellcmd's Btl_FastDrawTrickster for
-flag 0x20 ("Trump Card" only). arg1 is never read (its only caller passes 0)
+below a tenth, then 1..4 at 40, 70 and 99 percent. Run by btl_fastdrawcmd's Btl_FastDrawTrickster
+for flag 0x20 ("Trump Card" only). arg1 is never read (its only caller passes 0)
 ================
 */
 void Btl_SetTrumpCardLevel( btlCtx_t *ctx, s32 arg1 )
@@ -686,8 +686,8 @@ s32 Btl_FastDrawHitShadowBind( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 s
 ================
 Btl_RollSlashRaveHit
 
-One more hit of "Slash Rave" (invented name, R7; btl_spellcmd's Btl_FastDrawTrickster asks for flag
-0x10): the first try (tries 0) resets slashRaveHits and hits at the record's chance, the later
+One more hit of "Slash Rave" (invented name, R7; btl_fastdrawcmd's Btl_FastDrawTrickster asks for
+flag 0x10): the first try (tries 0) resets slashRaveHits and hits at the record's chance, the later
 ones at its hitChance (Btl_FastDrawChance) up to ten hits; counts the hits
 ================
 */
@@ -849,7 +849,7 @@ s32 func_8009EED4( s32 id )
 ================
 Btl_IsEnemySkillSpell
 
-Flag 0x2 of id's enemySkillDefs record (invented name, R7): the skill is a spell, which btl_auto
+Flag 0x2 of id's enemySkillDefs record (invented name, R7): the skill is a spell, which btl_ai
 gives command kind 0xFE and has the unit pay for (Btl_CanPaySpell); 0xFD otherwise. The ids
 of the spells come first in enemySkillNames ("Shield", "Revive", "Heal", ..)
 ================
@@ -863,7 +863,7 @@ s32 Btl_IsEnemySkillSpell( s32 id )
 ================
 Btl_GetEnemySkillTarget
 
-The 5-bit target field of id's enemySkillDefs record (invented name, R7; btl_auto's
+The 5-bit target field of id's enemySkillDefs record (invented name, R7; btl_ai's
 Btl_TargetMonsterCmd reads it as Game_GetSpellTarget for the spells)
 ================
 */
@@ -2261,7 +2261,7 @@ n entries (invented name, R7): takes the first free one of the 32 effect records
 copies the entries in (marked in use, each with its place from Btl_FindFreeObjUp, its move
 starting where it starts) and resets their models or objects (Btl_GetEntryObj); returns the
 record's index, or -1 when none is free or Btl_FindFreeObjUp has no place. The counterpart of
-btl_spellcmd's Btl_StartEffect
+btl_effect's Btl_StartEffect
 ================
 */
 s32 Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries )
@@ -2322,11 +2322,11 @@ Btl_RunUpperEffects
 
 Runs the handler of each effect record in the list btlEffectList (up to 32, -1 ends) by its kind
 (invented name, R7): 100..110 this unit's btlUpperEffectFns, from 200 on the battle overlay's
-table of its hundred, from 1500 btlOverlayEffectFns; kinds below 100 are btl_spellcmd's
+table of its hundred, from 1500 btlOverlayEffectFns; kinds below 100 are btl_effect's
 (Btl_RunEffects)
 ================
 */
-// R36: falls off the end, as retail ($v0 is live at the exit), like btl_spellcmd's Btl_RunEffects
+// R36: falls off the end, as retail ($v0 is live at the exit), like btl_effect's Btl_RunEffects
 s32 Btl_RunUpperEffects( btlCtx_t *ctx )
 {
     btlEffect_t         *rec;

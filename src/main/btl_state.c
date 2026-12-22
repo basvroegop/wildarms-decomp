@@ -739,7 +739,7 @@ s32 Btl_StatePartyAct( btlCtx_t *ctx )
 Btl_StateMonsterAct
 
 BTL_STATE_MONSTER_ACT (invented name, R7): the monster in group, slot picks its command
-(Btl_PickMonsterCmd, btl_auto's Btl_TargetMonsterCmd; none after a "Preemptive Strike!!!") and
+(Btl_PickMonsterCmd, btl_ai's Btl_TargetMonsterCmd; none after a "Preemptive Strike!!!") and
 starts it, then BTL_STATE_ACTED; a unit that cannot act passes to the next unit, or ends the turn
 ================
 */

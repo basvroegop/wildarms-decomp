@@ -12,6 +12,7 @@ u8  startForce[2];                  /* .sbss commons: this unit reaches them thr
 s16 teleportPlace;
 s32 leaderId;
 s16 partySize;
+s16 forcedEnemySkill;
 
 /* ===== The party, a new game, the map ===== */
 

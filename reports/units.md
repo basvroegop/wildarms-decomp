@@ -1,6 +1,6 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **67 units**, one C file each
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **76 units**, one C file each
 (`src/main/<prefix>_<topic>.c`; invented names, R7). Until lane 134 (2026-12-22) a unit was called after its file
 offset: section 12 has the old names, which sections 8 and 10 still use, and section 11 the plan of the files to come.
 Six of the units are also linked into SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
@@ -121,13 +121,22 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `btl_unit.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
 | `btl_party.c` | 80081ED4-80085314 | 8001EADC-8001EC08 | 800C9558-800C95D4 | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 25 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
 | `btl_monster.c` | 80085314-800877E8 | 8001EC08-8001ECCC | 800C95D4-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCC8 | 17 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions); lane 137 moved it one function on, behind the party's dispatcher (section 11) | existence high, position medium |
-| `btl_spellcmd.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): btl_monster's handler table monsterHandlers ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from tricksterSlots, used only here | existence high, position high |
-| `btl_enemycmd.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
-| `btl_menu.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
+| `btl_effect.c` | 800877E8-800893A8 | 8001ECCC-8001ED0C | 800C9614-800C962C | 800D2880-800D2884 | - | - | 26 | the start of the old `7762C`: rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): btl_monster's handler table monsterHandlers ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from tricksterSlots (now `btl_fastdrawcmd`'s), used only here | existence high, position high |
+| `btl_armcmd.c` | 800893A8-8008A738 | 8001ED0C-8001ED24 | 800C962C-800C970C | 800D2884-800D2894 | - | - | 8 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_fastdrawcmd.c` | 8008A738-8008BC58 | 8001ED24-8001EDA4 | 800C970C-800C98AC | 800D2894-800D289C | 800D2AD0-800D2AD8 | 800DCCC8-800DCCE8 | 6 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_spellcmd.c` | 8008BC58-8008E14C | 8001EDA4-8001EDB8 | 800C98AC-800C9A64 | - | 800D2AD8-800D2AE8 | - | 66 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_enemycmd.c` | 8008E14C-8008EF38 | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 6 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
+| `btl_itemcmd.c` | 8008EF38-8008FE78 | - | 800C9FCC-800CA2F4 | - | - | - | 16 | group boundary, split in lane 138 (section 11); the end of the old `7D52C` and the start of the old `7EDCC` | existence: a choice (section 11) |
+| `btl_stateeffect.c` | 8008FE78-80090540 | - | - | - | - | - | 4 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_menu.c` | 80090540-80093404 | 8001EE28-8001EE64 | 800CA2F4-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 13 | a proven boundary (rodata 8001EE28 J→D) lies somewhere in 8008EE10..80090810 (29 positions); three cuts of lane 138 lie in it, this one is the last (the old `7EDCC` started at 8008F9EC; section 11) | existence high, position low |
 | `btl_partywin.c` | 80093404-80093DA8 | - | 800CA470-800CA488 | 800D28A0-800D28A8 | - | - | 5 | rodata 8001EE64 jtbl residue 0→4 (now `btl_memberwin`'s first table); start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
 | `btl_memberwin.c` | 80093DA8-8009648C | 8001EE64-8001EF24 | 800CA488-800CA518 | 800D28A8-800D28C0 | 800D2B08-800D2B20 | 800DD2E8-800DD430 | 26 | own copies of `btl_partywin`'s "%8s" and "%4d" (section 10); feasible range one position under window integrity | existence high, position high |
-| `btl_auto.c` | 8009648C-8009B90C | 8001EF24-8001EF68 | 800CA518-800CA658 | 800D28C0-800D28D0 | - | 800DD430-800DD454 | 69 | rodata 8001EF24 J→D; start at func_8009648C, the open handler its table D_800CA518 lists (section 10) | existence high, position high |
-| `btl_auto_jack.c` | 8009B90C-8009BD6C | 8001EF68-8001EF94 | - | - | - | - | 4 | rodata 8001EF68 jtbl residue 4→0; start feasible 8009A8E8..8009BA8C (9 positions) | existence high, position medium |
+| `btl_forcewin.c` | 8009648C-80096C44 | 8001EF24-8001EF54 | 800CA518-800CA530 | - | - | - | 5 | rodata 8001EF24 J→D; start at func_8009648C, the open handler its table D_800CA518 lists (section 10) | existence high, position high |
+| `btl_tmd.c` | 80096C44-80097814 | - | - | - | - | - | 10 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_ai.c` | 80097814-800987B8 | - | 800CA530-800CA558 | - | - | 800DD430-800DD454 | 18 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_auto.c` | 800987B8-80099810 | - | 800CA558-800CA5F8 | - | - | - | 21 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_auto_rudy.c` | 80099810-8009A8E8 | 8001EF54-8001EF68 | 800CA5F8-800CA628 | 800D28C0-800D28C8 | - | - | 9 | group boundary, split in lane 138 (section 11) | existence: a choice (section 11) |
+| `btl_auto_jack.c` | 8009A8E8-8009BD6C | 8001EF68-8001EF94 | 800CA628-800CA658 | 800D28C8-800D28D0 | - | - | 10 | rodata 8001EF68 jtbl residue 4→0; start feasible 8009A8E8..8009BA8C (9 positions); lane 138 moved it from 8009B90C to the first of them, the start of Jack's functions (section 11) | existence high, position medium |
 | `btl_auto_cecilia.c` | 8009BD6C-8009D8D8 | 8001EF94-8001EFC0 | 800CA658-800CA688 | 800D28D0-800D28D8 | - | - | 16 | rodata 8001EF94 jtbl residue 0→4; start feasible 8009BD6C..8009CE78 (9 positions) | existence high, position medium |
 | `btl_uppereffect.c` | 8009D8D8-800A7318 | 8001EFC0-8001F0A8 | 800CA688-800CAC84 | 800D28D8-800D2930 | 800D2B20-800D2B30 | 800DD454-800DD468 | 142 | rodata 8001EFC0 J→D; start feasible 8009D824..800A67B0 (137 positions) | existence high, position low |
 | `menu_name.c` | 800A7318-800A8890 | 8001F0A8-8001F0F0 | 800CAC84-800CAD08 | 800D2930-800D2954 | 800D2B30-800D2B50 | 800DD468-800DD4C8 | 10 | rodata 8001F0A8 J→S; start feasible 800A72C0..800A7D28 (8 positions) | existence high, position medium |
@@ -154,7 +163,7 @@ Totals: 1648 functions. (At the first split: 1628 `INCLUDE_ASM`, 2 C functions i
 below still suggests file names, section 11 replaces them. The groups themselves are the reasoning behind that plan.
 
 No evidence splits these further, so each is reported as one unit:
-`btl_uppereffect.c` (142 functions), `btl_spellcmd.c` (106), `menu_window.c` (79), `btl_unit.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
+`btl_uppereffect.c` (142 functions), `menu_window.c` (79), `btl_unit.c` (73). A unit without strings, const data, jump tables or a `$gp` conflict
 is invisible to these methods. Signals that could split them later: a function that becomes C and whose
 declarations then prove a `$gp`/absolute split, static-function call clusters, and the self-address
 word hypothesis for data.
@@ -206,7 +215,8 @@ start of `btl_state` as feasible from 0x8007240C, so it opens that file with the
 `Btl_StateStart` .. `Btl_StateEventEnd`, 80073150-800754FC) and `Btl_StateWaitButtons`
 (800754FC, not in the table).
 
-**`btl_spellcmd` by subsystem (lane 115, 2026-12-21; no boundary moved).** Its 106 functions:
+**`btl_effect` .. `btl_spellcmd`, the old `7762C` by subsystem (lane 115, 2026-12-21; one file until lane 138 split it
+by these groups).** Its 106 functions:
 
 | group | text | what | data |
 |---|---|---|---|
@@ -219,10 +229,9 @@ start of `btl_state` as feasible from 0x8007240C, so it opens that file with the
 | spell commands | 8008D3C8-8008E11C | `spellCmds` (by `spellNames` id): `Btl_SpellCmd*`, `Btl_RunSpellCmd` | .data 800C98AC (`spellCmds`) |
 | animation test | 8008E11C-8008E14C | `Btl_IsAnimAt` | - |
 
-Suggested source files (not split): `btl_effect.c` (effects, colours, tints: 800877E8-800893A8),
-`btl_arm.c`, `btl_fastdraw.c` and `btl_spell.c` (each with its table, in the same order in `.data`).
-The data follows the text group by group, so the boundaries would hold, but no byte evidence proves
-them.
+The first three groups are `btl_effect`, the ARM commands `btl_armcmd`, the Fast Draw commands `btl_fastdrawcmd`, the
+last three `btl_spellcmd` (section 11). The data follows the text group by group, so the boundaries hold, but no byte
+evidence proves them.
 
 **`btl_uppereffect` by subsystem (lane 116, 2026-12-21; no boundary moved).** Its 142 functions are the hits
 behind the battle's commands, the effects from kind 100 and the menu screen stack (banners in
@@ -246,9 +255,9 @@ from kind 100 (800A1778-800A6510, their three tables after the Guardians' and th
 `menu_screen.c` from 0x800A6510. The candidate boundary in AGENTS.md lies at 0x800A6548; it leaves
 `Menu_GetScreenImage` (800A6510, only called by `Menu_EnterScreen`) behind, so 0x800A6510 fits the
 group better. The menu group's data is the unit's last in every section (`.rodata`, `.data`, the
-`.sdata` rects, `screenReenter`), which supports a file there. btl_spellcmd's drivers (`armCmds`,
-`fastDrawCmds`, `spellCmds`) call this unit's hits, so the ARM and Fast Draw files may also have been
-one with btl_spellcmd's: open.
+`.sdata` rects, `screenReenter`), which supports a file there. The drivers behind `armCmds`
+(btl_armcmd), `fastDrawCmds` (btl_fastdrawcmd) and `spellCmds` (btl_spellcmd) call this unit's hits, so
+the ARM and Fast Draw files may also have been one with theirs: open.
 
 **`btl_party` and `btl_monster`: the unit handlers (lane 117, 2026-12-22; their boundary moved in lane 137).** A battle unit's
 step function runs entry `btlUnit_t.handler` (`UNITH_*`) of a handler table: `partyHandlers` for the
@@ -285,7 +294,7 @@ boundary from 0x800852A4 to 0x80085314, inside the feasible range of section 3 (
 | the plans | 8009C654-8009D824 | one per `autoBattleNames` entry: `Btl_CeciliaAllOut`, `Btl_CeciliaBalanced` (asm, register wall), `Btl_CeciliaDefense`, `Btl_CeciliaSurvival`, `Btl_CeciliaReserve`; `Btl_CeciliaAutoTurn`, `Btl_CeciliaAutoCmd` (by `unit->chr->autoBattle`) | .data 800CA684 (`ceciliaBalancedKinds`); rodata 8001EF94 (jump table) |
 | the ARM accessors | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (`armDef_t.unk_8`, no use found) | - |
 
-Rudy's and Jack's plans are btl_auto's and btl_auto_jack's (btl_auto's dispatchers pick them by party slot);
+Rudy's and Jack's plans are btl_auto_rudy's and btl_auto_jack's (btl_auto's dispatchers pick them by party slot);
 the help lines of "Defense" and "Survival" read swapped against what the two plans do (doc comments in
 `btl_auto_cecilia.c`). The ARM accessors are the counterparts of btl_uppereffect's Fast Draw accessors and sit
 right before btl_uppereffect's ARM group: section 3 gives btl_uppereffect's start as feasible from 0x8009D824,
@@ -314,17 +323,18 @@ so they more likely open btl_uppereffect's ARM file (`btl_arm.c`) than close thi
 The unit's `.data` follows its text group by group (the message kinds, then the stats' tables, the timers',
 the counter's), which fits one file as well as several in that order. The groups fall into three themes: the
 battle's messages and numbers with the battle menu's checks and picks (8007D60C- 8007F42C, the callers in
-btl_menu, btl_partywin, btl_memberwin, btl_auto), a unit's stats, states, elements, timers and gauge
+btl_menu, btl_partywin, btl_memberwin, btl_forcewin), a unit's stats, states, elements, timers and gauge
 (8007F42C-80080BD4), and the hits, the steps over every unit and the monsters' animations (80080BD4-80081ED4,
-the callers in btl_party, btl_monster, btl_spellcmd, btl_enemycmd). The spell group leads straight into
+the callers in btl_party, btl_monster, btl_armcmd .. btl_itemcmd). The spell group leads straight into
 btl_party's helpers (`Btl_AbsorbsSpell` tests the same states as `Btl_TryAbsorbMagic`), so it could also open
 btl_party's file. Suggested files: `btl_message.c` (messages and numbers), `btl_menu_cmd.c` (the two menu
 groups), `btl_stats.c` (stats .. the Force gauge), `btl_unit.c` (hits taken .. spells). Not moved: no byte
 evidence for a boundary inside the unit.
 
-**`btl_partywin`, `btl_memberwin`, `btl_auto`, `btl_auto_jack`: the battle menu's windows and the Auto Battle
-(lane 119, 2026-12-22; no boundary moved).** The battle menu (btl_menu) builds `battleMenuWindows` from its
-descriptors; these units hold five of its windows. Banners in the four `.c` files and in `btl_auto.h`:
+**`btl_partywin`, `btl_memberwin`, `btl_forcewin` .. `btl_auto_jack`: the battle menu's windows and the Auto Battle
+(lane 119, 2026-12-22; `btl_forcewin` on were two files, `858BC` and `8ACEC`, until lane 138 cut them anew).** The
+battle menu (btl_menu) builds `battleMenuWindows` from its descriptors; these units hold five of its windows. Banners in
+the `.c` files:
 
 | unit | group | text | what | data |
 |---|---|---|---|---|
@@ -334,27 +344,25 @@ descriptors; these units hold five of its windows. Banners in the four `.c` file
 | btl_memberwin | item checks | 800950C8-80095234 | `Menu_GetItemDef`, `Menu_CanUseItem` (in or out of battle; Cecilia's Mystic reads the item's hidden power), `Menu_GetItemTarget` | - |
 | btl_memberwin | the item window | 80095234-80095A08 | `battleMenuWindows[1]`: `Btl_ItemWin*`, `Btl_ItemWindow`, `Menu_SetItemBright` (no caller); Bullet Clip opens Rudy's ARM list, Dist Dims has its own kind | .data 800CA4D8 (`btlItemWinRects`, `btlItemWinHandlers`) |
 | btl_memberwin | the skill window | 80095A08-8009648C | `battleMenuWindows[3]` (ARMs, Fast Draws, spells): `Btl_SkillWin*`, `Btl_SkillWindow` | .data 800CA4F0 (`btlSkillWinRects`, `btlSkillWinHandlers`); .sdata 800D28BC (`dualCastPicked`); .sbss `skillTargetBits`; .bss `btlSkillWinPanels` |
-| btl_auto | the Force window | 8009648C-80096C44 | `battleMenuWindows[10]`: `Btl_ForceWin*`, `Btl_ForceWindow` (by `forceNames`, `forceHelp`) | .data 800CA518 (`btlForceWinRects`, `btlForceWinHandlers`) |
-| btl_auto | the TMD converter | 80096C44-80097814 | `Btl_TmdConvBegin`, `Btl_TmdConvCount`, `Btl_TmdMoveTPage`, `Btl_TmdMoveClut`, `Btl_TmdConvF3`/`FT3`/`G3`/`GT3`, `Btl_TmdConvPrims`, `Btl_ConvertTmd` (no caller): a TMD into the battle's model records (`tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` ..) | .sbss 800D2F84 (`tmdConv`, rest_sbss) |
-| btl_auto | the monsters' AI | 80097814-800987B8 | `Btl_CanPaySpell`, `Btl_PickMonsterSkill` (weighted by `skillRates`), `Btl_LoadMonsterAi`, `Btl_PartyOutlevels`, `Btl_TryMonsterSkill`, the ten handlers `Btl_Ai*` (`monsterAiFns`, by `btlMonster_t.ai`), `Btl_RunMonsterAi`, `Btl_TargetMonsterCmdSlot`, `Btl_TargetMonsterCmd` | .data 800CA530 (`monsterAiFns`); .bss 800DD430 (`aiSkillRates`, `aiRunRates`) |
+| btl_forcewin | the Force window | 8009648C-80096C44 | `battleMenuWindows[10]`: `Btl_ForceWin*`, `Btl_ForceWindow` (by `forceNames`, `forceHelp`) | .data 800CA518 (`btlForceWinRects`, `btlForceWinHandlers`) |
+| btl_tmd | the TMD converter | 80096C44-80097814 | `Btl_TmdConvBegin`, `Btl_TmdConvCount`, `Btl_TmdMoveTPage`, `Btl_TmdMoveClut`, `Btl_TmdConvF3`/`FT3`/`G3`/`GT3`, `Btl_TmdConvPrims`, `Btl_ConvertTmd` (no caller): a TMD into the battle's model records (`tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` ..) | .sbss 800D2F84 (`tmdConv`, rest_sbss) |
+| btl_ai | the monsters' AI | 80097814-800987B8 | `Btl_CanPaySpell`, `Btl_PickMonsterSkill` (weighted by `skillRates`), `Btl_LoadMonsterAi`, `Btl_PartyOutlevels`, `Btl_TryMonsterSkill`, the ten handlers `Btl_Ai*` (`monsterAiFns`, by `btlMonster_t.ai`), `Btl_RunMonsterAi`, `Btl_TargetMonsterCmdSlot`, `Btl_TargetMonsterCmd` | .data 800CA530 (`monsterAiFns`); .bss 800DD430 (`aiSkillRates`, `aiRunRates`) |
 | btl_auto | Auto Battle: the lists | 800987B8-80098F48 | `Btl_ListAutoArms`, `Btl_FindAutoArm`, `Btl_ListAutoFastDraws` (asm), `Btl_FindAutoFastDraw`, `Btl_ListAutoSpells`, `Btl_FindAutoSpell`, `Btl_GetRuneIndex`, `Btl_FindAutoItem` | .data 800CA558 (`autoArmOrder`), 800CA564 (`autoFastDrawOrder`), 800CA5A0 (`autoSpellOrder`), 800CA5E8 (no user) |
 | btl_auto | Auto Battle: Forces, items and runes | 80098F48-800995D0 | `Btl_GetAutoForce`, `Btl_AutoUseItem`, the berries (`Btl_AutoHealBerry`, `...Defense`, `...Reserve`, `...ByPlan`), the healing runes' Guardians (`Btl_AutoLoveRune`, `Btl_AutoLifeRune`, `Btl_AutoHealRunes`) | - |
 | btl_auto | Auto Battle: the turn | 800995D0-80099810 | `func_800995D0`, `func_800995D8` (empty), `Btl_AutoTurn`, `Btl_PickAutoCmd` (by party slot) | - |
-| btl_auto | Rudy's Auto Battle | 80099810-8009A8E8 | `Btl_RudyAutoDefend`, `Btl_RudyAutoRecover`, one per plan (`Btl_RudyAllOut` .. `Btl_RudyReserve`), `Btl_RudyAutoTurn`, `Btl_RudyAutoCmd` | .data 800CA5F8 (`rudyDefendPcts`), 800CA604 (`rudyHealPcts`), 800CA624 (`rudyBalancedMasks`); .sdata 800D28C0 (`rudyHealOrder`) |
-| btl_auto, btl_auto_jack | Jack's Auto Battle | 8009A8E8-8009BD6C | `Btl_JackAutoDefend`, `Btl_JackAutoRecover`, `Btl_CheckFastDrawTarget`, `Btl_JackAllOut`, `Btl_JackBalanced`, `Btl_JackDefense`; in btl_auto_jack `Btl_JackSurvival`, `Btl_JackReserve`, `Btl_JackAutoTurn`, `Btl_JackAutoCmd` | .data 800CA628 (`jackDefendPcts`), 800CA634 (`jackHealPcts`), 800CA654 (`jackBalancedMasks`); .sdata 800D28C8 (`jackHealOrder`); rodata 8001EF68 (btl_auto_jack's jump table) |
+| btl_auto_rudy | Rudy's Auto Battle | 80099810-8009A8E8 | `Btl_RudyAutoDefend`, `Btl_RudyAutoRecover`, one per plan (`Btl_RudyAllOut` .. `Btl_RudyReserve`), `Btl_RudyAutoTurn`, `Btl_RudyAutoCmd` | .data 800CA5F8 (`rudyDefendPcts`), 800CA604 (`rudyHealPcts`), 800CA624 (`rudyBalancedMasks`); .sdata 800D28C0 (`rudyHealOrder`) |
+| btl_auto_jack | Jack's Auto Battle | 8009A8E8-8009BD6C | `Btl_JackAutoDefend`, `Btl_JackAutoRecover`, `Btl_CheckFastDrawTarget`, `Btl_JackAllOut`, `Btl_JackBalanced`, `Btl_JackDefense`, `Btl_JackSurvival`, `Btl_JackReserve`, `Btl_JackAutoTurn`, `Btl_JackAutoCmd` | .data 800CA628 (`jackDefendPcts`), 800CA634 (`jackHealPcts`), 800CA654 (`jackBalancedMasks`); .sdata 800D28C8 (`jackHealOrder`); rodata 8001EF68 (jump table) |
 
-The switch jump tables are each unit's rodata (btl_memberwin 8001EE64-8001EF24, btl_auto 8001EF24-8001EF68,
-btl_auto_jack 8001EF68-8001EF94). The three window units follow one pattern (handlers, then the rect list and
+The switch jump tables are each unit's rodata (btl_memberwin 8001EE64-8001EF24, btl_forcewin
+8001EF24-8001EF54, btl_auto_rudy 8001EF54-8001EF68, btl_auto_jack 8001EF68-8001EF94). The
+three window units follow one pattern (handlers, then the rect list and
 handler table in `.data`, then the dispatcher), as the field's windows do in
 menu_main/menu_optionpage/menu_tools. btl_memberwin's item checks sit between two windows and read as part of
-the item window's file. btl_auto holds four themes: the Force window ends the menu windows, and the TMD
-converter, the monsters' AI and the Auto Battle follow. Jack's plans run on into btl_auto_jack without a break
-in the text, and Cecilia's (btl_auto_cecilia) follow in the same shape, so Rudy's, Jack's and Cecilia's plans
-could be one file per character or one for the three. Suggested files: `btl_menu_party.c` (btl_partywin),
-`btl_menu_member.c` (btl_memberwin, or one per window), `btl_menu_force.c` (the Force window), `btl_tmd.c`
-(the TMD converter), `btl_ai.c` (the monsters' AI), `btl_auto.c` (the lists, helpers and the turn),
-`btl_auto_rudy.c`, `btl_auto_jack.c` (btl_auto's Jack group with btl_auto_jack). Not moved: no byte evidence
-for a boundary inside the units.
+the item window's file. The old `858BC` held four themes: the Force window ends the menu windows, and the TMD
+converter, the monsters' AI and the Auto Battle follow. Jack's plans ran on into `8ACEC` without a break in the
+text, and Cecilia's (btl_auto_cecilia) follow in the same shape, so Rudy's, Jack's and Cecilia's plans could be
+one file per character or one for the three; section 11 chose one per character. No byte evidence proves a
+boundary between the themes.
 
 **`fld_program`, `fld_party`, `fld_player`: the party on the field (lane 120, 2026-12-22; one file, `1EEF4`, and
 the one function of `1EE88` until lane 135 cut them anew).** The map programs main runs (`fld_program`), the party
@@ -499,34 +507,33 @@ is self-contained, which fits one file per window (AGENTS.md), but only the stri
 `Menu_GetMemberBright` by Equip and Auto Battle. The two themes of fld_encounter are
 interleaved (`Btl_StartWipe` sits between the encounter's first two functions), so it is one file.
 
-**`btl_enemycmd`: the commands of the monsters' skills and of the healing items (lane 126, 2026-12-22; no
-boundary moved).** Two banners in the `.c` file and its header:
+**`btl_enemycmd`, `btl_itemcmd`: the commands of the monsters' skills and of the healing items (lane 126, 2026-12-22;
+one file, `7D52C`, until lane 138).**
 
 | unit | group | text | what | data |
 |---|---|---|---|---|
 | btl_enemycmd | the monsters' skills | 8008E14C-8008EF38 | `Btl_RunEnemySkill` (the driver: by how the monster moves), its commands `Btl_EnemySkillCmdByKind` and `Btl_EnemySkillCmdNoEffect`, `Btl_RunEnemySkillCmd` (btl_monster's `Btl_MonsterRunSkill` calls it); `func_8008E1CC` has no caller | .data `enemySkillKinds` (33 kinds: the first byte of an `enemySkillNames` entry), `enemySkillCmds` (by enemy skill id, sharing `spellCmds`' handlers) |
-| btl_enemycmd | the items' commands | 8008EF38-8008F9EC | `Btl_ItemCmdHealBerry` .. `Btl_ItemCmdFullRevive`, `Btl_ItemCmdCure`, `Btl_ItemCmdNectar`, `Btl_ItemCmdSheriffWhop` (run by `Btl_RunItemCmd`) | `itemCmds` (btl_menu's .data) |
+| btl_itemcmd | the items' commands | 8008EF38-8008F9EC | `Btl_ItemCmdHealBerry` .. `Btl_ItemCmdFullRevive`, `Btl_ItemCmdCure`, `Btl_ItemCmdNectar`, `Btl_ItemCmdSheriffWhop` (run by `Btl_RunItemCmd`) | `itemCmds` (below) |
 
-All the unit's own data belongs to the first group; the second is one run with btl_menu's first five
-functions (see below), so `btl_enemycmd | btl_menu` may lie at 8008EF38 (section 3 lets btl_menu start there).
+All the data of the old `7D52C` belongs to the first group; the second is one run with the first five functions of the
+old `7EDCC` (see below), which is why both are `btl_itemcmd` now.
 
-**`btl_menu`: the battle menu (lane 124, 2026-12-22; no boundary moved).** Banners in the `.c` file and
-its header:
+**`btl_itemcmd`, `btl_stateeffect`, `btl_menu`: the battle menu and what stood before it (lane 124, 2026-12-22; one file,
+`7EDCC`, until lane 138).** Banners in the `.c` files:
 
 | unit | group | text | what | data |
 |---|---|---|---|---|
-| btl_menu | the items' and the Guardians' commands | 8008F9EC-8008FE78 | `Btl_ItemCmdBulletClip`, `Btl_ItemCmdGellaCoin`, `Btl_ItemCmdLuckyCard`, `Btl_ItemCmdNullify`, `Btl_ItemCmdNone`; `Btl_RunItemCmd`, `Btl_RunGuardianCmd` (btl_party's handlers call them) | .data 800C9FCC-800CA2F4 (`itemCmds`, by `itemNames` id; `guardianCmds`, by rune) |
-| btl_menu | the effects of a unit's states | 8008FE78-80090540 | `Btl_ShowStateEffect`, `Btl_EndStateEffect`, `Btl_UpdateStateEffects`, `Btl_RunStateEffects` (each frame, btl_main's `Btl_Draw`) | - |
+| btl_itemcmd | the items' and the Guardians' commands | 8008F9EC-8008FE78 | `Btl_ItemCmdBulletClip`, `Btl_ItemCmdGellaCoin`, `Btl_ItemCmdLuckyCard`, `Btl_ItemCmdNullify`, `Btl_ItemCmdNone`; `Btl_RunItemCmd`, `Btl_RunGuardianCmd` (btl_party's handlers call them) | .data 800C9FCC-800CA2F4 (`itemCmds`, by `itemNames` id; `guardianCmds`, by rune) |
+| btl_stateeffect | the effects of a unit's states | 8008FE78-80090540 | `Btl_ShowStateEffect`, `Btl_EndStateEffect`, `Btl_UpdateStateEffects`, `Btl_RunStateEffects` (each frame, btl_main's `Btl_Draw`) | - |
 | btl_menu | the skill's sound | 80090540-80090584 | `Btl_CueSkillSound` (the XA sound, held until the command starts) | common `battleMenuRing` (its sound) |
 | btl_menu | the battle menu's rings | 80090584-80090A9C | `Btl_GetWindowX`, `Btl_ShowMenuIcon`, `Btl_ShowMenuRing`, `Btl_CloseMenu` (`MENUCLOSE_*`), `Btl_MoveRingCursor` | .data `battleMenuIcons`; .sbss `ringCol`, `ringRow`; .bss `battleMenuSpritePrims` |
 | btl_menu | the battle menu | 80090A9C-80092928 | `Btl_InitMenu`, `Btl_RunMenu` | .data `battleMenuWindowDescs`; .bss `savedParty`; `battleMenuSprites`, `battleMenuWindows` (owners open); common `doubleAttackStep` |
 | btl_menu | the monsters' window (8) | 80092928-80093404 | `Btl_MonsterWin*`, `Btl_MonsterWindow` | .data `btlMonsterWinHandlers`; .sbss `monsterWinCount`, `monsterWinRows`, `monsterWinGroups`, `monsterWinSlots`; common `pickingTarget` |
 
-btl_menu opens with the end of btl_enemycmd's theme: `itemCmds` is in btl_menu's `.data` but lists btl_enemycmd's nine
-item handlers (8008EF38-8008F9EC) ahead of this unit's five, and `armCmds`, `fastDrawCmds` and
-`spellCmds` lie with their handlers in btl_spellcmd. Section 3 lets btl_menu start anywhere from 8008EE10, so
-the items' handlers could all belong to this file (or, with the state effects, be a file of their own
-that ends before `Btl_GetWindowX`; the `.sbss` starts with the ring's cursor).
+The old `7EDCC` opened with the end of `7D52C`'s theme: `itemCmds` was in its `.data` but lists the nine item handlers of
+the other (8008EF38-8008F9EC) ahead of its own five, while `armCmds`, `fastDrawCmds` and `spellCmds` lie with their
+handlers. Section 3 lets the boundary lie anywhere from 8008EE10, so the items' handlers can all stand with their table
+(`btl_itemcmd`); `btl_menu`'s `.sbss` starts with the ring's cursor.
 
 **`menu_shop`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** btl_uppereffect's screen stack
 opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
@@ -1013,22 +1020,22 @@ of the file above its first function. "Present file" gives the file that holds t
 | `btl_unit.c` | 8007D60C-80081ED4 | `btl_unit` (6C9EC) | 74 | 2484 | proven, position medium |
 | `btl_party.c` | 80081ED4-80085314 | done (`btl_party`, 712B4, and `btl_monster`, 74684) | 25 | 1449 | proven, position medium |
 | `btl_monster.c` | 80085314-800877E8 | done (`btl_monster`, 74684) | 17 | 1117 | proven to exist, inside its window (each file ends with its own dispatcher) |
-| `btl_effect.c` | 800877E8-800893A8 | `btl_spellcmd` (7762C) | 26 | 917 | proven |
-| `btl_armcmd.c` | 800893A8-8008A738 | `btl_spellcmd` (7762C) | 8 | 463 | group |
-| `btl_fastdrawcmd.c` | 8008A738-8008BC58 | `btl_spellcmd` (7762C) | 6 | 565 | group |
-| `btl_spellcmd.c` | 8008BC58-8008E14C | `btl_spellcmd` (7762C) | 66 | 1343 | group (the drivers, the commands, `Btl_IsAnimAt`) |
-| `btl_enemycmd.c` | 8008E14C-8008EF38 | `btl_enemycmd` (7D52C) | 6 | 439 | proven to exist, position low |
-| `btl_itemcmd.c` | 8008EF38-8008FE78 | `btl_enemycmd` (7D52C), `btl_menu` (7EDCC) | 16 | 479 | group (window F) |
-| `btl_stateeffect.c` | 8008FE78-80090540 | `btl_menu` (7EDCC) | 4 | 157 | group (window F) |
-| `btl_menu.c` | 80090540-80093404 | `btl_menu` (7EDCC) | 13 | 1066 | group (window F) |
+| `btl_effect.c` | 800877E8-800893A8 | done (from `btl_spellcmd`, 7762C) | 26 | 917 | proven |
+| `btl_armcmd.c` | 800893A8-8008A738 | done (from `btl_spellcmd`, 7762C) | 8 | 463 | group |
+| `btl_fastdrawcmd.c` | 8008A738-8008BC58 | done (from `btl_spellcmd`, 7762C) | 6 | 565 | group |
+| `btl_spellcmd.c` | 8008BC58-8008E14C | done (`btl_spellcmd`, 7762C) | 66 | 1343 | group (the drivers, the commands, `Btl_IsAnimAt`) |
+| `btl_enemycmd.c` | 8008E14C-8008EF38 | done (`btl_enemycmd`, 7D52C) | 6 | 439 | proven to exist, position low |
+| `btl_itemcmd.c` | 8008EF38-8008FE78 | done (from `btl_enemycmd`, 7D52C, and `btl_menu`, 7EDCC) | 16 | 479 | group (window F) |
+| `btl_stateeffect.c` | 8008FE78-80090540 | done (from `btl_menu`, 7EDCC) | 4 | 157 | group (window F) |
+| `btl_menu.c` | 80090540-80093404 | done (`btl_menu`, 7EDCC) | 13 | 1066 | group (window F) |
 | `btl_partywin.c` | 80093404-80093DA8 | `btl_partywin` (827E4) | 5 | 252 | proven to exist, position medium |
 | `btl_memberwin.c` | 80093DA8-8009648C | `btl_memberwin` (83188) | 26 | 1116 | proven (own string copies) |
-| `btl_forcewin.c` | 8009648C-80096C44 | `btl_auto` (858BC) | 5 | 255 | proven |
-| `btl_tmd.c` | 80096C44-80097814 | `btl_auto` (858BC) | 10 | 359 | group |
-| `btl_ai.c` | 80097814-800987B8 | `btl_auto` (858BC) | 18 | 541 | group |
-| `btl_auto.c` | 800987B8-80099810 | `btl_auto` (858BC) | 21 | 635 | group (the lists, the helpers, the turn) |
-| `btl_auto_rudy.c` | 80099810-8009A8E8 | `btl_auto` (858BC) | 9 | 521 | group |
-| `btl_auto_jack.c` | 8009A8E8-8009BD6C | `btl_auto` (858BC), `btl_auto_jack` (8ACEC) | 10 | 564 | proven to exist, at the start of its window (all of Jack's plans) |
+| `btl_forcewin.c` | 8009648C-80096C44 | done (from `btl_auto`, 858BC) | 5 | 255 | proven |
+| `btl_tmd.c` | 80096C44-80097814 | done (from `btl_auto`, 858BC) | 10 | 359 | group |
+| `btl_ai.c` | 80097814-800987B8 | done (from `btl_auto`, 858BC) | 18 | 541 | group |
+| `btl_auto.c` | 800987B8-80099810 | done (`btl_auto`, 858BC) | 21 | 635 | group (the lists, the helpers, the turn) |
+| `btl_auto_rudy.c` | 80099810-8009A8E8 | done (from `btl_auto`, 858BC) | 9 | 521 | group |
+| `btl_auto_jack.c` | 8009A8E8-8009BD6C | done (`btl_auto_jack`, 8ACEC, and `btl_auto`, 858BC) | 10 | 564 | proven to exist, at the start of its window (all of Jack's plans) |
 | `btl_auto_cecilia.c` | 8009BD6C-8009D824 | `btl_auto_cecilia` (8B14C) | 12 | 776 | proven, position medium |
 | `btl_armhit.c` | 8009D824-8009DFD8 | `btl_auto_cecilia` (8B14C), `btl_uppereffect` (8CCB8) | 14 | 298 | group (window G; the ARM accessors open the ARMs' hits) |
 | `btl_fastdrawhit.c` | 8009DFD8-8009EEB8 | `btl_uppereffect` (8CCB8) | 24 | 532 | group (window G) |
@@ -1067,7 +1074,7 @@ possible, not that the original had it.
 |---|---|---|---|
 | `fld_actor` (281D4) | 135 | `fld_leaderanim` (376), `fld_actor` (917), `fld_actorstate` (1092) | Byte-exact at the first try. The common `actorCount` is reached through `$gp` from both `fld_actor` and `fld_actorstate`: both define it tentatively. Nothing else is shared as small data, no `static` crosses a cut. |
 | `fld_effect` (2D704) | 135 | `fld_effect` (1891), `fld_ground` (676) | Byte-exact at the first try. No small data is shared: of the commons only `groundAhead` is `fld_ground`'s, reached through `$gp` there alone. The guards of `grappleRope` and `grappleStepZ` stay with `fld_effect`. |
-| `fld_program` (1EE88), `fld_player` (1EEF4) | 135 | `fld_program` (167), `fld_party` (349), `fld_player` (3640) | Byte-exact at the first try. The commons divide well: `progRecs` and `currentRect` are `fld_program`'s alone, `startForce` `fld_party`'s; `leaderId`, `partySize` and `teleportPlace` are reached through `$gp` from both `fld_party` and `fld_player`, so both define them. No small data of `fld_player` is reached from the other two, not even absolutely. `Game_InitNewGame` (asm) also reaches `forcedEnemySkill` through `$gp`: its file must define that common once the function is C. |
+| `fld_program` (1EE88), `fld_player` (1EEF4) | 135 | `fld_program` (167), `fld_party` (349), `fld_player` (3640) | Byte-exact at the first try. The commons divide well: `progRecs` and `currentRect` are `fld_program`'s alone, `startForce` `fld_party`'s; `leaderId`, `partySize` and `teleportPlace` are reached through `$gp` from both `fld_party` and `fld_player`, so both define them. No small data of `fld_player` is reached from the other two, not even absolutely. `Game_InitNewGame` (asm) also reaches `forcedEnemySkill` through `$gp`: its file must define that common once the function is C (it does since lane 138). |
 | `fld_layer` (13CAC) | 135 | `sys_res` (440), `sys_pad` (413), `fld_layerinit` (673), `fld_layer` (1233), `fld_anim` (825), `gfx_fade` (340) | Byte-exact, once each `.sdata` word stood in the right file. The commons divide by file but for three: `scrollBounds` and `fldLayerCount` are reached through `$gp` from both `fld_layerinit` and `fld_layer`, `currentRect` from `fld_layerinit` and `gfx_fade`, so both define them. The two statics are `fld_anim`'s alone. The larger view of `scriptBlock` (decision R) is needed by `sys_res` only, for `Fld_Resume`. |
 | `fld_script` (33EE8) | 136 | `fld_contact` (499), `menu_list` (299), `game_item` (1080), `game_spell` (1553), `fld_tool` (437), `fld_script` (2576), `fld_expr` (1004) | Byte-exact at the first try, all six cuts. One small global crosses them: the common `partySize`, reached through `$gp` from `game_item`, `fld_script` and `fld_expr`, so all three define it. All thirteen tool counters are `fld_tool`'s alone, `levelCap` is `game_item`'s, the other commons `fld_script`'s; no part reaches absolutely what another reaches through `$gp`. The views follow their one user: `partyMenuRequest` (decision N) `fld_script`, `groundAhead` as an array (decision R) `game_item`. Nothing had to go to `game_tables.h`: no file but `game_item` uses `itemUseFn_t`, none but `game_spell` uses `spellFn_t` (which needs `btlUnit_t` besides). |
 | `btl_draw` (6491C) | 137 | `btl_anim` (473), `btl_draw` (1118) | Byte-exact at the first try. No small global crosses the cut: the common `partySize` is `btl_anim`'s alone. The pointer view of `layerGlowCounts` (decision I) is needed by `btl_draw` only, for `Btl_AddLayer`. |
@@ -1075,6 +1082,9 @@ possible, not that the original had it.
 | `btl_party` (712B4), `btl_monster` (74684) | 137 | `btl_party` (1493), `btl_monster` (1159) | Byte-exact at the first try: `Btl_RunPartyHandler` reaches no small data, so the bytes cannot tell its place. |
 | `btl_turn` (5BA18), `btl_state` (62670) | 137 | `btl_model` (1027), `btl_turn` (1393), `btl_status` (322), `btl_target` (952), `btl_state` (1133) | Byte-exact at the first try, all five parts. One small global crosses the cuts: the common `partySize`, reached through `$gp` from every part, so all five define it. There is no `static`. `autoBattleFlags` keeps `btl_status` (absolute) and `btl_state` (`$gp`) apart: that is section 3's conflict, and it lies outside the new cuts. `btl_status` alone has small data of its own; `btl_target` has rodata but no data. |
 | `btl_main` (55710) | 137 | `sys_meter` (351), `btl_main` (2264), `btl_util` (260) | Byte-exact at the first try. The commons divide completely: `meterHolds` and `meterPeaks` are `sys_meter`'s, all others `btl_main`'s. `btl_util` has no literal, no data and no small global. The literal "%d" of `Sys_DrawMeter` stands before `viewTurnSteps` in `.sdata`, so that definition follows the function. The handwritten drawers stay assembly at the head of `btl_main`. |
+| `btl_enemycmd` (7D52C), `btl_menu` (7EDCC) | 138 | `btl_enemycmd` (445), `btl_itemcmd` (502), `btl_stateeffect` (168), `btl_menu` (1096) | Byte-exact at the first try. One small global crosses the cuts: the common `partySize`, reached through `$gp` from `btl_itemcmd`, `btl_stateeffect` and `btl_menu`, so those three define it; `btl_enemycmd` does not reach it and no longer defines it. `battleMenuRing` and the commons of the rings and the monsters' window are `btl_menu`'s alone. `btl_stateeffect` has no data and no rodata. |
+| `btl_spellcmd` (7762C) | 138 | `btl_effect` (929), `btl_armcmd` (476), `btl_fastdrawcmd` (584), `btl_spellcmd` (1364) | Byte-exact, all three cuts. No small global crosses them and there is no `static`: each `.sdata`, `.sbss` and `.bss` variable has users in one part only. The command record `btlSkillCmd_t` and its two function types serve `armCmds` and `fastDrawCmds`, so they stand in `btl_local.h` now. |
+| `btl_auto` (858BC), `btl_auto_jack` (8ACEC) | 138 | `btl_forcewin` (263), `btl_tmd` (370), `btl_ai` (545), `btl_auto` (646), `btl_auto_rudy` (534), `btl_auto_jack` (599) | Byte-exact at the first try, all cuts. No small global crosses them and there is no `static`: `tmdConv` is `btl_tmd`'s, `partySize` `btl_ai`'s, `rudyHealOrder` `btl_auto_rudy`'s. `jackHealOrder` is read absolutely by its own file (`Btl_JackAutoRecover`), as before. The `.data` definitions already stood in text order. `btl_auto` itself keeps `.data` only, `btl_tmd` no data at all. |
 
 **What may stop a planned split.** Every split has these in common: a data subsegment that is still asm (`data`, `sdata`,
 `sbss`, `bss` in `config/main.yaml`) is cut by address there; one in C (`.data`, ...) needs its definitions moved to the
@@ -1097,9 +1107,9 @@ The byte gate decides. Per split:
 | `btl_draw` (6491C), done | The static inlines `Btl_DrawModelLayer` and `Btl_DrawModelPolys` stay with `btl_draw`. `.data` from 800C9064 is `btl_draw`'s. |
 | `btl_camera` (6824C), done | `.sbss` in C (the `ring*` statics) stays with `btl_camera`, with the asm tail. All of the `.rodata` is `btl_shot`'s. |
 | `btl_monster` (74684), done | `Btl_RunPartyHandler` and `partyHandlers` (800C957C-800C95D4) move to `btl_party`, behind its own `.data`. |
-| `btl_spellcmd` (7762C) | `.sdata` in C and contiguous (800D2880, 800D2884, 800D2894). `.sbss`: 800D2AD0-D7 `btl_fastdrawcmd`, 800D2AD8-DF `btl_spellcmd`. `.rodata`: 8001ECEC is a MATRIX initialiser of `btl_effect` that ends at `btl_armcmd`'s table, no pad. |
-| `btl_enemycmd` (7D52C), `btl_menu` (7EDCC) | `btl_itemcmd` is the tail of one and the head of the other: 7D52C's `.data` is all `btl_enemycmd`'s, 7EDCC's up to 800CA2F4 is `btl_itemcmd`'s. All other data is `btl_menu`'s. |
-| `btl_auto` (858BC), `btl_auto_jack` (8ACEC) | `.data` in C, in text order, for six files. `.sdata`: 800D28C0-C4 `btl_auto_rudy`, 800D28C8 `btl_auto_jack`. `.bss` 800DD430 is `btl_ai`'s. `FUNC_8007EA84_UNPROTOTYPED` goes to `btl_forcewin`. |
+| `btl_spellcmd` (7762C), done | `.sdata` in C and contiguous (800D2880, 800D2884, 800D2894). `.sbss`: 800D2AD0-D7 `btl_fastdrawcmd`, 800D2AD8-DF `btl_spellcmd`. `.rodata`: two MATRIX initialisers of `btl_effect` (8001ECCC, 8001ECEC) end at `btl_armcmd`'s table, no pad. |
+| `btl_enemycmd` (7D52C), `btl_menu` (7EDCC), done | `btl_itemcmd` is the tail of one and the head of the other: 7D52C's `.data` is all `btl_enemycmd`'s, 7EDCC's up to 800CA2F4 is `btl_itemcmd`'s. All other data is `btl_menu`'s. |
+| `btl_auto` (858BC), `btl_auto_jack` (8ACEC), done | `.data` in C, in text order, for six files. `.sdata`: 800D28C0-C4 `btl_auto_rudy`, 800D28C8 `btl_auto_jack`. `.bss` 800DD430 is `btl_ai`'s. `FUNC_8007EA84_UNPROTOTYPED` goes to `btl_forcewin`. |
 | `btl_auto_cecilia` (8B14C), `btl_uppereffect` (8CCB8) | Seven files. The four ARM accessors move from 8B14C to `btl_armhit`; they have no data. `.sbss` in C: `effectLightColor` is `btl_uppereffect`'s, `screenReenter` `menu_screen`'s. The unused 4 bytes between them (decision U) then lie at the end of a file, where the rule is asm, not a static: take the label's reason along. `.sdata`: 800D28D8-DB `btl_fastdrawhit`, from 800D28DC `menu_screen`. All of the `.rodata` is `menu_screen`'s. |
 | `menu_controller` (9E058), `menu_saver` (9EC7C) | `menu_map` is text only (four functions, from both). `menu_controller` reaches 800D29B4-BA through `$gp`, the others absolutely. |
 
@@ -1118,8 +1128,8 @@ gate.
 | field 3, done (lane 136) | `fld_script` (33EE8) | `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_expr` | medium: seven files, a large header |
 | battle 1, done (lane 137) | `btl_main` (55710); `btl_turn` + `btl_state` (5BA18, 62670) | `sys_meter`, `btl_util`; `btl_model`, `btl_status`, `btl_target` | medium: 55710's data in C |
 | battle 2, done (lane 137) | `btl_draw` (6491C); `btl_camera` (6824C); `btl_party` + `btl_monster` (712B4, 74684) | `btl_anim`; `btl_shot`; none (one function moves) | low |
-| battle 3 | `btl_spellcmd` (7762C); `btl_enemycmd` + `btl_menu` (7D52C, 7EDCC) | `btl_effect`, `btl_armcmd`, `btl_fastdrawcmd`; `btl_itemcmd`, `btl_stateeffect` | medium: `.sbss` and `.bss` runs |
-| battle 4 | `btl_auto` + `btl_auto_jack` (858BC, 8ACEC) | `btl_forcewin`, `btl_tmd`, `btl_ai`, `btl_auto_rudy` | medium: `.data` in C for six files |
+| battle 3, done (lane 138) | `btl_spellcmd` (7762C); `btl_enemycmd` + `btl_menu` (7D52C, 7EDCC) | `btl_effect`, `btl_armcmd`, `btl_fastdrawcmd`; `btl_itemcmd`, `btl_stateeffect` | medium: `.sbss` and `.bss` runs |
+| battle 4, done (lane 138) | `btl_auto` + `btl_auto_jack` (858BC, 8ACEC) | `btl_forcewin`, `btl_tmd`, `btl_ai`, `btl_auto_rudy` | medium: `.data` in C for six files |
 | battle 5 | `btl_auto_cecilia` + `btl_uppereffect` (8B14C, 8CCB8) | `btl_armhit`, `btl_fastdrawhit`, `btl_enemyhit`, `btl_guardianhit`, `btl_upperstart`, `menu_screen` | highest: `.sbss` in C with decision U's gap |
 | menus | `menu_window` (41554); `menu_skill` (4A38C); `menu_controller` + `menu_saver` (9E058, 9EC7C) | `menu_text`, `menu_panel`, `menu_sprite`; `menu_item`; `menu_map` | medium: 41554's cuts are a reading only |
 | system | OPENING.EXE's `title_main` (3B9C) | `movie_play` | low |
@@ -1136,7 +1146,10 @@ the name of its unit (`include/<module>/<unit>.h`), and so has the asm (`asm/<mo
 `fld_anim`, `gfx_fade`. `33EE8`: `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_script`,
 `fld_expr`. `55710`: `sys_meter`, `btl_main`, `btl_util`. `5BA18`: `btl_model`, `btl_turn`, `btl_status`, `btl_target`
 and the first function of `btl_state`. `6491C`: `btl_anim`, `btl_draw`. `6824C`: `btl_camera`, `btl_shot`. `74684`:
-`btl_monster` and the last function of `btl_party`.
+`btl_monster` and the last function of `btl_party`. `7762C`: `btl_effect`, `btl_armcmd`, `btl_fastdrawcmd`,
+`btl_spellcmd`. `7D52C`: `btl_enemycmd` and the start of `btl_itemcmd`. `7EDCC`: the rest of `btl_itemcmd`,
+`btl_stateeffect`, `btl_menu`. `858BC`: `btl_forcewin`, `btl_tmd`, `btl_ai`, `btl_auto`, `btl_auto_rudy` and the first half
+of `btl_auto_jack`; `8ACEC`: its second half.
 
 **WILDARMS.EXE** (`src/main/`). Three old names were not the offset the text starts at: 515FC (0x514EC), 7762C (0x76BC8)
 and 858BC (0x8586C).

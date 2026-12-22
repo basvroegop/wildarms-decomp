@@ -1,5 +1,4 @@
-// btl_enemycmd.h -- what btl_enemycmd.c defines: the battle commands of the monsters' skills, and
-// of the items "Heal Berry" to "Sheriff Whop"
+// btl_enemycmd.h -- what btl_enemycmd.c defines: the battle commands of the monsters' skills
 
 #ifndef MAIN_BTL_ENEMYCMD_H
 #define MAIN_BTL_ENEMYCMD_H
@@ -37,18 +36,5 @@ s32  Btl_RunEnemySkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
 s32  Btl_EnemySkillCmdByKind( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_EnemySkillCmdNoEffect( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
 s32  Btl_RunEnemySkillCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj );
-
-/* ===== The items' commands ===== */
-
-// itemCmds' handlers (btl_menu), named for the items at their entries; all = 1: on the whole party
-s32  Btl_ItemCmdHealBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdPotionBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdMegaBerry( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdMagicCarrot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdReviveFruit( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdFullRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdCure( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdNectar( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
-s32  Btl_ItemCmdSheriffWhop( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 all );
 
 #endif /* MAIN_BTL_ENEMYCMD_H */

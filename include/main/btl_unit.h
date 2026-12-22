@@ -94,9 +94,9 @@ extern char btlMessageText[0x30];
 /* ===== Messages ===== */
 void Btl_PrintMessage( btlBox_t *box, s32 arg1 );
 // RULE-EXCEPTION: R25, no parameter list: the callee reads six arguments (arg4 a word at 0x40,
-// arg5 a halfword at 0x44 of its caller's frame); btl_state, btl_menu and btl_uppereffect pass six,
-// btl_party and btl_monster seven, and game_item's Game_UseSpellItem seven on one path and six on
-// the other
+// arg5 a halfword at 0x44 of its caller's frame); btl_state, btl_itemcmd and btl_uppereffect pass
+// six, btl_party and btl_monster seven, and game_item's Game_UseSpellItem seven on one path and six
+// on the other
 void Btl_ShowMessage();
 
 /* ===== Numbers ===== */
@@ -119,7 +119,8 @@ void Btl_ListRunes( void );
 void Btl_CopyPartyList( void );
 void Btl_PickRun( menuWindow_t *win );
 void Btl_PickFight( menuWindow_t *win );
-// btl_auto's Btl_ForceWinUpdate calls it without this prototype and with two arguments (decision A)
+// btl_forcewin's Btl_ForceWinUpdate calls it without this prototype and with two arguments
+// (decision A)
 #ifndef FUNC_8007EA84_UNPROTOTYPED
 void Btl_PickAttack( menuWindow_t *win, s32 slot, s32 which );
 #endif

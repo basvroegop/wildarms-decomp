@@ -122,14 +122,14 @@ typedef struct {
 // Menu_CanUseItemHere), the two coins of the battle's item sound (btl_party), the items of the Auto
 // Battle (btl_auto's Btl_FindAutoItem, btl_auto_cecilia), the battle item window's two special
 // cases (btl_memberwin), and the 21 Guardian runes "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on,
-// worn in the EQUIP_RUNE slot (a rune index is id - ITEM_FIRST_RUNE; btl_unit, btl_auto,
-// btl_auto_cecilia)
+// worn in the EQUIP_RUNE slot (a rune index is id - ITEM_FIRST_RUNE; btl_unit,
+// btl_forcewin, btl_auto, btl_auto_cecilia)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
 #define ITEM_POTION_BERRY       0x01        // "Potion Berry"
 #define ITEM_MEGA_BERRY         0x02        // "Mega Berry"
 #define ITEM_REVIVE_FRUIT       0x04        // "Revive Fruit"
 #define ITEM_ANTIDOTE           0x06        // "Antidote": "Cure ~Poison^.", the first of the
-                                            // eight items that cure a state (btl_menu)
+                                            // eight items that cure a state (btl_itemcmd)
 #define ITEM_MEDICINE           0x07        // "Medicine"
 #define ITEM_MAGIC_MAP          0x14        // "Magic Map"
 #define ITEM_GELLA_COIN         0x15        // "1 Gella Coin"
@@ -148,7 +148,8 @@ typedef struct {
                                             // (btl_memberwin)
 #define ITEM_FIRST_CHARM        0x48        // "Moon Stone": "Nullify ~Poison^.", the first of the
                                             // eight accessories that keep a state off, in the
-                                            // order of the cures from ITEM_ANTIDOTE (btl_menu)
+                                            // order of the cures from ITEM_ANTIDOTE
+                                            // (btl_itemcmd)
 #define ITEM_FIRST_RUNE         0xB5        // "Earth Rune"
 #define ITEM_DEATH_RUNE         0xBC
 #define ITEM_CASTLE_RUNE        0xC4
@@ -159,9 +160,9 @@ typedef struct {
 #define ITEM_OCARINA            0xF2        // "Ocarina"
 
 // The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by ARM
-// id (8). Used by fld_party, fld_expr, btl_turn, btl_auto, btl_auto_cecilia, menu_shop;
-// Btl_GetArmDef returns one. The upgrade shop (menu_shop) adds a level per stat: Game_GetArmAttack,
-// Game_GetArmHit and Game_GetArmBullets. Type and member names invented (R7)
+// id (8). Used by fld_party, fld_expr, btl_turn, btl_auto, btl_auto_rudy, btl_auto_cecilia,
+// menu_shop; Btl_GetArmDef returns one. The upgrade shop (menu_shop) adds a level per stat:
+// Game_GetArmAttack, Game_GetArmHit and Game_GetArmBullets. Type and member names invented (R7)
 typedef struct {
     u8  hit;                    // accuracy: 85 for the "Hand Cann."; +2 per level
                                 // (Game_GetArmHit)
@@ -171,7 +172,7 @@ typedef struct {
     u16 usable : 2;             // USABLE_* (Game_IsArmUsable)
     u16 targets : 5;            // TARGET_* (Game_GetArmTarget)
     u16 unk_4_7 : 1;
-    u8  element;                // ELEM_* (Btl_CalcDamage, btl_auto)
+    u8  element;                // ELEM_* (Btl_CalcDamage)
     u8  unk_6[0x2];
     u8  unk_8;                  // 81, 1 or 7; only func_8009D8B4 reads it
     u8  unk_9;
@@ -184,7 +185,7 @@ typedef struct {
 // The spells, Cecilia's magic ("Shield", "Protect", .. spellNames, with their help lines
 // spellHelp): 0xE-byte records spellDefs by spell id (110; the last ten, "Poison" .. "Senseless",
 // are the states that items and enemies cast). Used by menu_list, game_spell, btl_turn, btl_unit,
-// btl_party, btl_monster, btl_auto, btl_auto_cecilia; Game_GetSpellDef returns one. Type and member
+// btl_party, btl_monster, btl_ai .. btl_auto_cecilia; Game_GetSpellDef returns one. Type and member
 // names invented (R7)
 typedef struct {
     u8  guild;                  /* 0, 1: the Magic Guild that binds it (the row of bindSpells);
@@ -241,9 +242,10 @@ typedef struct {
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,
 // gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by fld_party, fld_expr, btl_turn,
-// btl_auto and btl_uppereffect. The halfword at +4 is split like spellDef_t's at +6: btl_auto reads
-// it with lhu as a 5-bit field at bit 2, and btl_turn's Btl_CalcDamage reads +5 as a byte, next to
-// spellDef_t's element. Type and member names invented (R7)
+// btl_auto, btl_auto_jack and btl_uppereffect. The halfword at +4 is split like spellDef_t's at +6:
+// btl_auto and btl_auto_jack read it with lhu as a 5-bit field at bit 2, and btl_turn's
+// Btl_CalcDamage reads +5 as a byte, next to spellDef_t's element. Type and member names
+// invented (R7)
 typedef struct {
     u8  chanceClass;            /* 0..4: how hard it is to learn (Btl_GetFastDrawClass,
                                    Btl_RollFastDraw) */
@@ -265,7 +267,7 @@ typedef struct {
 } fastDrawDef_t;
 
 // Fast Draw kinds the code tests (fastDrawNames; invented names, R7)
-#define FASTDRAW_HEAL_BLADE     4           // "Heal Blade": Jack's heal on Auto Battle (btl_auto)
+#define FASTDRAW_HEAL_BLADE     4           // "Heal Blade": Jack's heal (btl_auto_jack)
 #define FASTDRAW_BLAST_CHARGE   6           // "Blast Charge"
 #define FASTDRAW_SLASH_RAVE     7           // "Slash Rave": up to ten hits (Btl_RollSlashRaveHit)
 #define FASTDRAW_TRUMP_CARD     15          // "Trump Card": power by Jack's hp (trumpCardLevel)
@@ -333,10 +335,10 @@ typedef struct {
 } enemySkillDef_t;
 
 // The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
-// slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by btl_auto, btl_auto_cecilia, btl_uppereffect,
-// btl_party; Btl_GetGuardianDef returns one). The element follows the rune: "Earth Rune"
-// ELEM_EARTH, "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder Rune"
-// ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (Btl_PartySummon,
+// slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by btl_auto .. btl_auto_cecilia,
+// btl_uppereffect, btl_party; Btl_GetGuardianDef returns one). The element follows the rune: "Earth
+// Rune" ELEM_EARTH, "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder
+// Rune" ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (Btl_PartySummon,
 // Btl_SummonGuardian, Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
@@ -369,7 +371,7 @@ extern char             *menuCaptions[];    // the main menu icons' captions ("I
                                             // "Skill: Use innate skill", ..; menu_main)
 extern char             *btlCmdCaptions[11]; // the captions of the battle commands, by their
                                             // unk_15 ("Fight: Attack the enemy." ..; btl_menu)
-extern char             *forceOnceText;     // "Force limited to once a turn!" (btl_menu, btl_auto)
+extern char             *forceOnceText;     // "Force limited to once a turn!" (btl_menu)
 extern itemName_t       *itemNames[256];    // by item id: icon palette and name
 extern char             *itemHelp[256];     // by item id: "Recover 200HP.", ..
 extern itemDef_t        itemDefs[256];      // by item id
@@ -473,13 +475,13 @@ extern actionFiles_t    *enemySkillFiles[214]; // by enemy skill id; [0], withou
                                             // for any other empty entry (Btl_LoadActionFiles)
 extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (btl_turn, btl_unit, btl_uppereffect)
 extern char             *forceHelp[];       // per party id, the help texts of its four Force
-                                            // commands (btl_auto Btl_ForceWinUpdate:
+                                            // commands (btl_forcewin Btl_ForceWinUpdate:
                                             // [id * 4 + command])
 extern char             *forceNames[13];    // the Force commands, four per character id: "ARM
                                             // Lock On", "Summon Guardian", "Protector", "Fury
                                             // Shot" (Rudy), "Accelerator", .. (Jack), "Mystic",
-                                            // .. (Cecilia); [12] the missing one (btl_auto); also
-                                            // message arguments (Btl_ShowMessage)
+                                            // .. (Cecilia); [12] the missing one (btl_forcewin);
+                                            // also message arguments (Btl_ShowMessage)
 extern s16              forceGains[];       // Btl_GainForce (btl_unit)
 extern s16              forceLevelPcts[5];  // 0, 10, ... 40, by a battle unit's forceLevel
                                             // (btl_turn, btl_target, btl_unit)

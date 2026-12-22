@@ -77,9 +77,9 @@ s32 Btl_AutoDefendMember( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 ward, 
 Btl_CeciliaAutoDefend
 
 Has Cecilia (member) defend when she is down to ceciliaDefendPcts of her plan, the party has no
-Mega, Potion or Heal Berry and she cannot pay for "Heal" herself; 1 when it did. btl_auto's
-Btl_RudyAutoDefend and Btl_JackAutoDefend are Rudy's and Jack's: they defend while Cecilia can heal
-them (invented name, R7)
+Mega, Potion or Heal Berry and she cannot pay for "Heal" herself; 1 when it did. Btl_RudyAutoDefend
+(btl_auto_rudy) and Btl_JackAutoDefend (btl_auto_jack) are Rudy's and Jack's: they defend while
+Cecilia can heal them (invented name, R7)
 ================
 */
 s32 Btl_CeciliaAutoDefend( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )
@@ -509,7 +509,7 @@ Btl_CeciliaDefense
 
 Plan 2, "Defense": "Balanced" when no monster is five levels or more above Cecilia, else "All
 Out". The help lines give this as "Survival" ("Combines All Out and Balanced."); Rudy's plan 2
-(btl_auto's Btl_RudyDefense) does the same (invented name, R7)
+(btl_auto_rudy's Btl_RudyDefense) does the same (invented name, R7)
 ================
 */
 s32 Btl_CeciliaDefense( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s32 arg4 )

@@ -75,10 +75,6 @@ extern menuSprite_t         mainMenuSprites[];
 extern menuHelp_t           mainMenuHelp;
 extern menuHelp_t           *menuHelp;
 
-// tested or set by Menu_RunMainMenu (owners open)
-extern u8  toolRequest;                 // also defined by fld_player (.sbss common)
-extern s16 windowsOn;
-
 //
 // menu_main.c
 //

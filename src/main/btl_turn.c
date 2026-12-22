@@ -511,7 +511,7 @@ Btl_PickMonsterCmd
 
 Picks the monster's command by its states: none under UST_PRISON, UST_SLEEP or UST_NULLIFY; a
 plain attack under UST_CONFUSION (at a random target three times in four, flag 0x2) or
-UST_SILENCE; else btl_auto's Btl_RunMonsterAi picks it (invented name, R7)
+UST_SILENCE; else btl_ai's Btl_RunMonsterAi picks it (invented name, R7)
 ================
 */
 void Btl_PickMonsterCmd( btlCtx_t *ctx, btlUnit_t *unit )

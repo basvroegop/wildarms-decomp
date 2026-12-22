@@ -1199,8 +1199,8 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 ================
 Btl_PartyRunItem
 
-UNITH_RUN_ITEM (invented name, R7): runs the item's handler (btl_menu's Btl_RunItemCmd); once it is
-done Btl_UseItem, Btl_GainForce and Btl_ShotCircleHighNext, then UNITH_IDLE unless the command is
+UNITH_RUN_ITEM (invented name, R7): runs the item's handler (btl_itemcmd's Btl_RunItemCmd); once it
+is done Btl_UseItem, Btl_GainForce and Btl_ShotCircleHighNext, then UNITH_IDLE unless the command is
 CMD_SKILL
 ================
 */

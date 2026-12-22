@@ -108,7 +108,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   - **`.lcomm` (statics) [geverifieerd 2026-12-12]:** elke static op 4, grootte naar boven afgerond op 4 (aspsx
     2.08–2.56 in maspsx' testmatrix). maspsx geeft 2.60+ de regel van 2.67 (macht van twee: 8 bytes op 8, `s16`'s 2
     uit elkaar); er is geen 2.60-binary getest. Retail: fld_anim's `s32[2]` op +4 in zijn `.sbss`, `s16`-statics 4 uit
-    elkaar in btl_spellcmd, btl_menu, menu_name, menu_shop, menu_controller. 2.56 en 2.60 verschillen in maspsx verder
+    elkaar in btl_fastdrawcmd, btl_menu, menu_name, menu_shop, menu_controller. 2.56 en 2.60 verschillen in maspsx verder
     alleen in `sltu` met een negatieve immediate, die retail nergens heeft. EU (`EU_ASPSX`) staat nog op 2.60.
   - **Ongebruikte bytes in een `.sbss`:** blijven asm in een eigen subsegment na de dot-vorm (`fld_anim_tail`). Een gat
     *tussen* twee statics (btl_uppereffect +4) kan zo niet; dat blijft een besluit van de gebruiker.
@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **67 units** (na lane 137)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **76 units** (na lane 138)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -239,7 +239,7 @@ modules en alle workers:
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
-- **Bestanden gesplitst (lanes 135-137, 2026-12-22): de lanes "field 1-3" en "battle 1-2" van het plan.** Geen
+- **Bestanden gesplitst (lanes 135-138, 2026-12-22): de lanes "field 1-3" en "battle 1-4" van het plan.** Geen
   grens geweigerd; de bytes van main zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*, niet dat het
   origineel hem had.
   - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
@@ -250,7 +250,11 @@ modules en alle workers:
   - lane 137: `btl_main` -> `sys_meter`, `btl_main`, `btl_util`; `btl_turn` + `btl_state` -> `btl_model`, `btl_turn`,
     `btl_status`, `btl_target`, `btl_state` (nu met `Btl_StateStart`; alleen `partySize` gaat over de grenzen); `btl_draw`
     -> `btl_anim`, `btl_draw`; `btl_camera` -> `btl_camera`, `btl_shot`; `Btl_RunPartyHandler` en `partyHandlers` staan nu
-    in `btl_party`.
+    in `btl_party`;
+  - lane 138: `btl_enemycmd` + `btl_menu` -> `btl_enemycmd`, `btl_itemcmd`, `btl_stateeffect`, `btl_menu` (alleen
+    `partySize` gaat over de grenzen); `btl_spellcmd` -> `btl_effect`, `btl_armcmd`, `btl_fastdrawcmd`, `btl_spellcmd`
+    (`btlSkillCmd_t` staat nu in `btl_local.h`); `btl_auto` + `btl_auto_jack` -> `btl_forcewin`, `btl_tmd`, `btl_ai`,
+    `btl_auto`, `btl_auto_rudy`, `btl_auto_jack`.
 
   Werkwijze per splitsing (bevindingen komen in `reports/units.md` §11, tabel "Done"):
   1. **Meet eerst** in de disassembly van retail welke globals elk deel via `$gp` en welke het absoluut bereikt. Een
@@ -263,7 +267,8 @@ modules en alle workers:
   4. **Header:** per bestand een eigen header, in linkvolgorde in `main.h`. Een `extern` hoort bij de definiërende unit;
      controleer dat ook voor commons die al in een andere header stonden (lane 136: `grappleState`, `encounterDelay`,
      `keepPartyPlace`, `newGame`; lane 137: `btlLinesUsed`, `camShotKind`, `btlHoldFrames`, `actionFiles`,
-     `effectOverlay`, `effectBin`, `actingObjId`, alle nu in `btl_main.h`).
+     `effectOverlay`, `effectBin`, `actingObjId`, alle nu in `btl_main.h`; lane 138: `debugFlags`, `leaderScreenX` in
+     `sys_main.h`, `fldRunning`, `toolRequest`, `windowsOn` in `fld_player.h`, `forcedEnemySkill` in `fld_party.h`).
   5. **cc1 draait met `-w`**, dus een vergeten `#include` valt niet op: compileer de nieuwe bestanden een keer met
      `-Wimplicit`, ook met `-DNON_MATCHING` (zo kwam `SetSp` in `fld_layer` boven).
   6. **Verwijzingen:** zoek de oude naam in `src`, `include`, `config`, `reports`, `tools` en de `Makefile`, en zet per
@@ -1322,11 +1327,11 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (67 units na lane 137); het plan voor de verdere splitsing staat in
+3. ~~Unitgrenzen~~: klaar (76 units na lane 138); het plan voor de verdere splitsing staat in
    `reports/units.md` §11.
    - **Open:** 10 grensposities met lage zekerheid.
-   - **Waarschijnlijk meerdere units:** `btl_uppereffect` (142 functies) en `btl_spellcmd` (98). De oude `fld_layer`,
-     `fld_script`, `btl_main`, `btl_turn` en `btl_camera` zijn gesplitst (lanes 135-137).
+   - **Waarschijnlijk meerdere units:** `btl_uppereffect` (142 functies). De oude `fld_layer`, `fld_script`, `btl_main`,
+     `btl_turn`, `btl_camera`, `btl_spellcmd` en `btl_auto` zijn gesplitst (lanes 135-138).
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,
      zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
      `menu_skill` | `menu_equip` op 0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window
@@ -1377,12 +1382,12 @@ Open:
    tekst: **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
    alle gebruikers en vraagt een besluit op main-niveau. `D_80019600`/`D_80019604` zijn waarschijnlijk elementen
    20 en 21 van een tabel van 22 pointers op 0x800195B0.
-10. **R30-patroon:** in `menu_shop`/`menu_optionpage` staan 7 onderbouwde `RULE-EXCEPTION: R30`, en in `btl_auto` nog 4
-    (2026-11-26). Retail houdt twee betekenissen in één pseudo, en een tweede local verplaatst een register.
-    Waarschijnlijk hergebruikte het team generieke locals (`n`, `i`, `id`). Elke uitzondering blijft bewijs uit de
-    bytes nodig hebben.
+10. **R30-patroon:** in `menu_shop`/`menu_optionpage` staan 7 onderbouwde `RULE-EXCEPTION: R30`, en in `btl_ai`,
+    `btl_auto_rudy` en `btl_auto_jack` samen nog 8. Retail houdt twee betekenissen in één pseudo, en een tweede local
+    verplaatst een register. Waarschijnlijk hergebruikte het team generieke locals (`n`, `i`, `id`). Elke uitzondering
+    blijft bewijs uit de bytes nodig hebben.
 11. ~~`btl_partywin` meerdere bronbestanden~~: gesplitst (2026-12-03): `btl_partywin` | `btl_memberwin` (0x80093DA8);
-    `btl_auto` begint nu op 0x8009648C (`btlForceWinHandlers` (was `D_800CA518`) noemt `Btl_ForceWinOpen` (was
+    `btl_forcewin` begint op 0x8009648C (`btlForceWinHandlers` (was `D_800CA518`) noemt `Btl_ForceWinOpen` (was
     `func_8009648C`) als open-handler).
 12. **Tabel `D_800C8FD0`** (battle-state-handlers) (nu `btlStateHandlers`) staat in de `.data` van `btl_anim`, maar
     noemt alleen functies van `btl_state` (sinds lane 137 ook `Btl_StateStart`, was `func_80073150`). Waarschijnlijk hoort
