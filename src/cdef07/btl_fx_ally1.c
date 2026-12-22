@@ -1275,6 +1275,115 @@ s32 Btl_EffectHide( btlCtx_t *ctx, btlEffect_t *rec )
 }
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/btl_fx_ally1", Btl_EffectRevive);
+#ifdef NON_MATCHING
+/*
+================
+Btl_EffectRevive
+
+The handler of FXKIND_REVIVE ("Revive"). Step 1: the record moves on; the entries' objects show
+(gfxId, 1) on a circle (Btl_CircleMoveXZ, angle i * 0x1000 / n, radius arg of the record's
+btlEffectArgs) on the ground, each to rise from its place to height -0x9600 in 32 frames, started
+after 4 * k frames in a shuffled order k; the field darkens, the back colour goes to 0x20, the
+light to the first entry's end and the unit's object takes colour mode 5 (Btl_SetObjTint). Step 2:
+each entry counts down, then moves and leaves a plain effect (0x3C) at its place every eighth
+frame; once its frames run out it goes; the record ends when no entry is left, takes one from
+btlEffectsLeft and the colours go back
+NON_MATCHING: a byte twin of cdef06's Btl_EffectRevive, and its draft: the walls and what was tried
+are noted there
+================
+*/
+void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
+{
+    VECTOR center;     // group B: the unused 16 bytes of retail's frame, as in cdef06
+    VECTOR pos;
+    s16 order[16];
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlUnit_t *unit = btlEffectArgs[rec - btlEffects].unit;
+    btlEffectEntry_t *entry;
+    btlMove_t *move;
+    s32 i;
+    s32 a;
+    s32 b;
+    s32 t;
+    s32 angle;
+    s32 step;
+    s32 live;
+
+    switch ( rec->step ) {
+    case 1:
+        rec->step++;
+        entry = rec->entries;
+        angle = 0;
+        step = 0x1000 / rec->count;
+        for ( i = 15; i >= 0; i-- ) {
+            order[i] = i;
+        }
+        for ( i = 0; i < 16; i++ ) {
+            a = rand() % 16;
+            b = rand() % 16;
+            t = order[a];
+            order[a] = order[b];
+            order[b] = t;
+        }
+        for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
+            if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
+                Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
+                Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, angle,
+                                              btlEffectArgs[rec - btlEffects].arg ),
+                               &obj->view );
+                entry->move.from = entry->move.pos;
+                entry->move.to = entry->move.pos;
+                entry->move.to.vy = -0x9600;
+                entry->move.frames = 32;
+                entry->move.left = order[i] * 4 + 32;
+            }
+        }
+        Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, 0x20, 0x20, 0x20, 0, 0, LIGHTF_BACK );
+        Btl_StopLight( ctx );
+        pos = rec->entries[0].move.to;
+        Btl_PlaceLight( ctx, pos );
+        Btl_SetObjTint( ctx, Btl_GetUnitObjId( unit ), 5, Btl_GetUnitSlot( unit ) );
+        break;
+    case 2:
+        live = 0;
+        entry = rec->entries;
+        for ( i = 0; i < rec->count; i++, entry++ ) {
+            if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
+                move = &entry->move;
+                if ( move->left != 0 ) {
+                    if ( move->left <= 32 ) {
+                        Btl_StepMove( move );
+                        Btl_PlaceView( move, &obj->view );
+                        if ( !( move->left & 7 ) ) {
+                            Btl_StartPlainEffect( ctx, 0, 0x3C, move->pos, 0x7D00 );
+                        }
+                    } else {
+                        move->left--;
+                    }
+                    if ( entry->move.left > 0 ) {
+                        live++;
+                    } else {
+                        entry->flags &= ~0x1;
+                        obj->flags = 0;
+                    }
+                }
+            }
+        }
+        if ( !live ) {
+            rec->step = 0;
+            btlEffectsLeft--;
+            Btl_SetObjTint( ctx, Btl_GetUnitObjId( unit ), 0, Btl_GetUnitSlot( unit ) );
+            Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
+            Btl_ReturnLight( ctx, 0x20 );
+            Btl_ReturnFieldColor( ctx, 0x20 );
+        }
+        break;
+    }
+}
+#endif
 
 INCLUDE_ASM("asm/cdef07/nonmatchings/btl_fx_ally1", Btl_EffectField);
 #ifdef NON_MATCHING
