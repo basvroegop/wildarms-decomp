@@ -12,7 +12,7 @@ func_801566AC
 */
 s32 func_801566AC( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -25,21 +25,21 @@ n, with unk_14 cleared and no animation
 */
 void func_801566D4( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_80156BA0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_80156BA0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_14 = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -55,35 +55,35 @@ Once the count is past the length + 128, or main's flags 0xE0000004 are set, or 
 turned off (negative id: freed), a running flash ends with unk_60 0x01060000
 ================
 */
-void func_80156750( unk800D2D38_t *rec )
+void func_80156750( progRec_t *rec )
 {
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         if ( rec->unk_14 != 0 ) {
-            D_8015F634->unk_60 = 0x01060000;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP;
             rec->unk_14 = 0;
         }
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         if ( rec->unk_14 != 0 ) {
-            D_8015F634->unk_60 = 0x01060000;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP;
             rec->unk_14 = 0;
         }
         return;
     }
     if ( rec->unk_14 != 0 ) {
         if ( ++rec->unk_16 > rec->unk_18 + 128 ) {
-            D_8015F634->unk_60 = 0x01060000;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | SND_STOP;
             rec->unk_14 = 0;
         }
         return;
     }
-    if ( ( D_8015F634->rand() & 0xFF ) == 0 ) {
-        D_8015F634->unk_60 = 0x01040000;
+    if ( ( mainIface->rand() & 0xFF ) == 0 ) {
+        mainIface->requests = MAPREQ_SOUND | SND_MAP;
         rec->unk_14 = 1;
         rec->unk_16 = 0;
-        rec->unk_18 = D_8015F634->rand() & 0x7F;
+        rec->unk_18 = mainIface->rand() & 0x7F;
     }
 }
 
@@ -102,14 +102,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80156B68[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80156B68[ABS( rec->unk_4 ) - 1].unk_4( rec );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80156B68[ABS( rec->id ) - 1].unk_4( rec );
         }
     }
 }

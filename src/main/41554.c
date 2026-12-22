@@ -11,15 +11,15 @@
 #include <strings.h>
 #include "main/main.h"
 
-s32 D_800D2644 = 0;
-s32 D_800D2648 = 0;
-s32 D_800D264C = 0;
+s32 textBoxCount = 0;
+s32 textReturnDepth = 0;
+s32 loadReturnDepth = 0;
 
 u_long *drawOt;
 menuPanel_t *drawPanel;
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
-s32 D_800D2D64;
+s32 panelPrimCount;
 s32 spriteX;
 s32 spriteY;
 s32 windowX;
@@ -31,15 +31,15 @@ s16 glyphH;
 s16 glyphStepX;
 s16 glyphStepY;
 s16 glyphW;
-s16 D_800D2F98;
-menuTextDelay_t D_800D2E38;
-s32 D_800D2E44;
-SPRT *D_800D2DB4;
-SPRT *D_800D2DA4;
-DR_MODE *D_800D2D84;
-menuCursorPrims_t *D_800D2DAC;
-SPRT *D_800D2DBC;
-DR_MODE *D_800D2DC8;
+s16 textLineH;
+menuTextDelay_t typeSpeed;
+s32 textWait;
+SPRT *nextTextSprt;
+SPRT *nextSprt;
+DR_MODE *nextTPage;
+menuCursorPrims_t *nextCursor;
+SPRT *nextSemiSprt;
+DR_MODE *nextSemiTPage;
 
 /*
 ================
@@ -51,11 +51,11 @@ primitives.
 */
 void Menu_InitTextBox( void )
 {
-    D_800D2644 = 0;
+    textBoxCount = 0;
     runFlags &= ~RUNF_TEXTBOX;
-    Menu_AddPanel( &textBox.panel, 0, &D_800C85A4[0], PANELF_CLIP );
-    Menu_AddPanel( &textBox.unk_20, 0, &D_800C85A4[3], 0 );
-    Menu_SetupTextBox( &textBox, D_800DFD00, textColour | 0x300, 3 );
+    Menu_AddPanel( &textBox.panel, 0, &textPanelRects[0], PANELF_CLIP );
+    Menu_AddPanel( &textBox.choicePanel, 0, &textPanelRects[3], 0 );
+    Menu_SetupTextBox( &textBox, textBoxPrims, textColour | 0x300, 3 );
 }
 
 /*
@@ -81,7 +81,7 @@ void Menu_SetGlyphLayout( s32 color )
         glyphStepY = 0;
     }
     glyphW = ( color & 0x80 ) ? glyphH : 8;
-    D_800D2F98 = 16;
+    textLineH = 16;
 }
 
 /*
@@ -117,8 +117,8 @@ void Menu_ResetGlyphs( menuTextBox_t *box, s32 first, s32 last )
                          &noTexWindow );
         }
     }
-    memset( D_800DFF58, 0, glyphH * 8 );
-    memset( D_800DFE98, 0, glyphH * 9 );
+    memset( glyphBuf, 0, glyphH * 8 );
+    memset( glyphShadow, 0, glyphH * 9 );
 }
 
 /*
@@ -138,17 +138,17 @@ void Menu_StartText( menuTextBox_t *box, char *str, s32 color, s32 lines )
         lines = 5;
     }
     box->lineCount = lines;
-    box->unk_A4 = 0;
-    box->unk_A6 = 0;
-    box->unk_A8 = 0;
-    box->unk_AA = 0;
-    box->unk_B8 = 0;
+    box->lastLine = 0;
+    box->scrolled = 0;
+    box->skipLines = 0;
+    box->scrollY = 0;
+    box->dropped = 0;
     for ( i = 0; i < box->lineCount; i++ ) {
         line = &box->lines[i];
         line->text = str;
         line->pos = 0;
         line->glyphs = 0;
-        line->unk_8 = 0;
+        line->endW = 0;
     }
 }
 
@@ -168,7 +168,7 @@ void Menu_SetupTextBox( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s
     s32 j;
 
     if ( prims ) {
-        textBoxList[D_800D2644++] = box;
+        textBoxList[textBoxCount++] = box;
     }
     Menu_StartText( box, NULL, color, lines );
     box->open = 0;
@@ -200,14 +200,14 @@ void Menu_OpenTextBox( menuTextBox_t *box, char *str, RECT *rect, s32 color )
     runFlags |= RUNF_TEXTBOX;
     Menu_StartText( box, str, color, ( rect->h - 16 ) / 16 );
     box->open = 1;
-    box->unk_9E = 0;
-    box->unk_B0 = 0;
-    box->unk_B4 = 0;
-    box->unk_AC = 0;
-    D_800D2648 = 0;
-    D_800D2E38.rate = 0;
-    D_800D2E38.count = 0;
-    D_800D2E44 = 0;
+    box->state = TEXTBOX_TYPING;
+    box->choice = 0;
+    box->prompt = 0;
+    box->iconW = 0;
+    textReturnDepth = 0;
+    typeSpeed.rate = 0;
+    typeSpeed.count = 0;
+    textWait = 0;
     Menu_SetGlyphLayout( color );
     Menu_ResetGlyphs( box, 0, 5 );
 }
@@ -223,21 +223,24 @@ void Menu_CloseTextBox( menuTextBox_t *box )
 {
     box->lines[0].text = NULL;
     box->open = 0;
-    box->unk_AC = 0;
+    box->iconW = 0;
     runFlags &= ~RUNF_TEXTBOX;
 }
 
 /*
 ================
-func_800526B0
+Menu_EndText
+
+Ends the text of box, as a button or an answer does: state TEXTBOX_DONE, no prompt, and
+iconW negated (invented name, R7)
 ================
 */
-void func_800526B0( menuTextBox_t *box )
+void Menu_EndText( menuTextBox_t *box )
 {
-    box->unk_9E = 4;
-    box->unk_B6 = 0;
-    box->unk_B4 = 0;
-    box->unk_AC = -box->unk_AC;
+    box->state = TEXTBOX_DONE;
+    box->promptTime = 0;
+    box->prompt = 0;
+    box->iconW = -box->iconW;
 }
 
 /*
@@ -252,7 +255,7 @@ s32 Menu_LoadGlyph( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s3
 {
     u_long *glyph;
 
-    glyph = Menu_RenderGlyph( c, D_800DFF58, box->color );
+    glyph = Menu_RenderGlyph( c, glyphBuf, box->color );
     box->glyphRect.x = glyphVramX + col % box->lineCount * glyphStepX
                        + line->glyphs * ( glyphW / 4 );
     box->glyphRect.y = glyphVramY + col % box->lineCount * glyphStepY;
@@ -268,7 +271,7 @@ Menu_RunTextCode
 
 Runs control code code of line (in column col of the box): colours, line breaks and scrolling,
 waits (for a button or a time), the end of the text, and the codes that insert a message
-argument, a number or a name (pushing the rest of the line on D_801064E8). Returns -1 when the
+argument, a number or a name (pushing the rest of the line on textReturns). Returns -1 when the
 box restarts from the top, else 0.
 ================
 */
@@ -303,104 +306,104 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         box->color = ( box->color & 0xFF00 ) | n;
         break;
     case 13:
-        if ( box->unk_AA != 0 ) {
-            box->unk_AA += D_800D2F98 / 8 * frameStep;
-            if ( box->unk_AA > D_800D2F98 ) {
-                box->unk_AA = D_800D2F98;
+        if ( box->scrollY != 0 ) {
+            box->scrollY += textLineH / 8 * frameStep;
+            if ( box->scrollY > textLineH ) {
+                box->scrollY = textLineH;
             }
-        } else if ( box->unk_A4 + 1 - box->unk_B8 - box->unk_A6 >= box->lineCount ) {
-            box->unk_AA = D_800D2F98 / 8 * frameStep;
+        } else if ( box->lastLine + 1 - box->dropped - box->scrolled >= box->lineCount ) {
+            box->scrollY = textLineH / 8 * frameStep;
         }
-        if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
-            box->unk_A4++;
-            if ( box->unk_A4 - box->unk_B8 - box->unk_A6 >= box->lineCount ) {
-                box->unk_A6++;
+        if ( !( box->scrollY & ( textLineH - 1 ) ) ) {
+            box->lastLine++;
+            if ( box->lastLine - box->dropped - box->scrolled >= box->lineCount ) {
+                box->scrolled++;
             }
-            line->unk_8 = line->glyphs * glyphW + 1;
+            line->endW = line->glyphs * glyphW + 1;
             str = TEXT_POS( line ) + 1;
             line = &box->lines[( col + 1 ) % box->lineCount];
             line->text = str;
             line->pos = 0;
             line->glyphs = 0;
-            line->unk_8 = 0;
+            line->endW = 0;
         }
-        box->unk_A8 = 0;
+        box->skipLines = 0;
         break;
     case 15:
-        if ( box->unk_AA != 0 ) {
-            box->unk_AA += D_800D2F98 / 8 * frameStep;
-            if ( box->unk_AA > D_800D2F98 ) {
-                box->unk_AA = D_800D2F98;
+        if ( box->scrollY != 0 ) {
+            box->scrollY += textLineH / 8 * frameStep;
+            if ( box->scrollY > textLineH ) {
+                box->scrollY = textLineH;
             }
         } else {
-            box->unk_AA = D_800D2F98 / 8 * frameStep;
+            box->scrollY = textLineH / 8 * frameStep;
         }
-        if ( !( box->unk_AA & ( D_800D2F98 - 1 ) ) ) {
+        if ( !( box->scrollY & ( textLineH - 1 ) ) ) {
             // RULE-EXCEPTION: R30, retail computes the top line in the loop index (a local of
             // its own moves 13 words)
-            i = ( box->unk_A6 + box->unk_B8 ) % box->lineCount;
+            i = ( box->scrolled + box->dropped ) % box->lineCount;
             line = &box->lines[i % box->lineCount];
             line->pos = 0;
             line->glyphs = 0;
-            line->unk_8 = 1;
-            box->unk_B8++;
+            line->endW = 1;
+            box->dropped++;
             line = &box->lines[col % box->lineCount];
             line->pos++;
         }
-        box->unk_A8 = 0;
+        box->skipLines = 0;
         break;
     case 12:
         str = TEXT_POS( line ) + 1;
-        box->unk_A4 = 0;
-        box->unk_A6 = 0;
-        box->unk_A8 = 0;
-        box->unk_AA = 0;
-        box->unk_B8 = 0;
+        box->lastLine = 0;
+        box->scrolled = 0;
+        box->skipLines = 0;
+        box->scrollY = 0;
+        box->dropped = 0;
         for ( i = 0; i < box->lineCount; i++ ) {
             box->lines[i].text = str;
             box->lines[i].pos = 0;
             box->lines[i].glyphs = 0;
-            box->lines[i].unk_8 = 0;
+            box->lines[i].endW = 0;
         }
         ret = -1;
         break;
     case 16:
         if ( Sys_GetPadActions() & 0x380000 ) {
             line->pos++;
-            box->unk_B4 = 0;
-            if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
-                box->unk_9E = 4;
-                box->unk_AC = -box->unk_AC;
+            box->prompt = 0;
+            if ( *TEXT_POS( line ) == '\0' && textReturnDepth == 0 ) {
+                box->state = TEXTBOX_DONE;
+                box->iconW = -box->iconW;
             }
         } else {
-            if ( box->unk_B4 == 0 ) {
-                box->unk_B6 = 0;
+            if ( box->prompt == 0 ) {
+                box->promptTime = 0;
             }
-            box->unk_B4 = 1;
+            box->prompt = 1;
         }
         break;
     case 21:
-        D_800D2E38.rate = TEXT_POS( line )[1] - '0';
-        D_800D2E38.rate = D_800D2E38.rate * 10 + TEXT_POS( line )[2] - '0';
-        D_800D2E38.count = D_800D2E38.rate;
+        typeSpeed.rate = TEXT_POS( line )[1] - '0';
+        typeSpeed.rate = typeSpeed.rate * 10 + TEXT_POS( line )[2] - '0';
+        typeSpeed.count = typeSpeed.rate;
         line->pos += 3;
         break;
     case 22:
-        if ( D_800D2E44 != 0 ) {
-            D_800D2E44 -= frameStep;
-            if ( D_800D2E44 <= 0 ) {
+        if ( textWait != 0 ) {
+            textWait -= frameStep;
+            if ( textWait <= 0 ) {
                 line->pos += 3;
-                box->unk_B4 = 0;
-                D_800D2E44 = 0;
-                if ( *TEXT_POS( line ) == '\0' && D_800D2648 == 0 ) {
-                    box->unk_9E = 4;
-                    box->unk_AC = -box->unk_AC;
+                box->prompt = 0;
+                textWait = 0;
+                if ( *TEXT_POS( line ) == '\0' && textReturnDepth == 0 ) {
+                    box->state = TEXTBOX_DONE;
+                    box->iconW = -box->iconW;
                 }
             }
         } else {
-            D_800D2E44 = TEXT_POS( line )[1] - '0';
-            D_800D2E44 = D_800D2E44 * 10 + TEXT_POS( line )[2] - '0';
-            if ( D_800D2E44 == 0 ) {
+            textWait = TEXT_POS( line )[1] - '0';
+            textWait = textWait * 10 + TEXT_POS( line )[2] - '0';
+            if ( textWait == 0 ) {
                 line->pos += 3;
             }
         }
@@ -416,35 +419,36 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
     case 23:
     case 26:
     case 27:
-        if ( D_800D2648 != 0 ) {
-            D_800D2648--;
-            line->text = D_801064E8[D_800D2648];
+        if ( textReturnDepth != 0 ) {
+            textReturnDepth--;
+            line->text = textReturns[textReturnDepth];
             line->pos = 0;
             break;
         }
         if ( code == 0 ) {
-            box->unk_B4 = 2;
+            box->prompt = 2;
         } else if ( code == 23 || code == 27 ) {
-            box->unk_9E = 4;
-        } else if ( box->unk_9E == 0 ) {
+            box->state = TEXTBOX_DONE;
+        } else if ( box->state == TEXTBOX_TYPING ) {
             if ( code == 0 ) {
-                box->unk_9E = 1;
+                box->state = TEXTBOX_ENDED;
             } else {
-                box->unk_9E = TEXT_POS( line )[1] - '0' + 2;
+                box->state = TEXT_POS( line )[1] - '0' + TEXTBOX_ASK_FIRST;
             }
         }
-        if ( box->unk_9E != 2 && box->unk_9E != 3 && ( Sys_GetPadActions() & 0x380000 ) ) {
-            func_800526B0( box );
+        if ( box->state != TEXTBOX_ASK_FIRST && box->state != TEXTBOX_ASK_SECOND
+             && ( Sys_GetPadActions() & 0x380000 ) ) {
+            Menu_EndText( box );
         }
         break;
     case 1:
         n = TEXT_POS( line )[1] - '0';
         line->pos += 2;
-        if ( D_800D2648 >= 20 ) {
-            D_800D2648--;
+        if ( textReturnDepth >= 20 ) {
+            textReturnDepth--;
         }
-        D_801064E8[D_800D2648++] = TEXT_POS( line );
-        line->text = D_8010DFB8.unk_0[n].str;
+        textReturns[textReturnDepth++] = TEXT_POS( line );
+        line->text = scriptBlock.vars[n].str;
         line->pos = 0;
         break;
     case 2:
@@ -452,27 +456,27 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
     case 4:
         n = TEXT_POS( line )[1] - '0';
         line->pos += 2;
-        if ( D_800D2648 >= 20 ) {
-            D_800D2648--;
+        if ( textReturnDepth >= 20 ) {
+            textReturnDepth--;
         }
-        D_801064E8[D_800D2648++] = TEXT_POS( line );
-        line->text = D_8012F310;
+        textReturns[textReturnDepth++] = TEXT_POS( line );
+        line->text = numberText;
         line->pos = 0;
         if ( code == 2 ) {
             // RULE-EXCEPTION: R30, retail keeps the number text in str's register (a num local
             // moves 19 words)
-            str = Sys_IntToStr( D_8010DFB8.unk_0[n].n, 10 );
+            str = Sys_IntToStr( scriptBlock.vars[n].n, 10 );
         }
         if ( code == 3 ) {
-            str = Sys_UIntToStr( D_8010DFB8.unk_0[n].n, 10 );
+            str = Sys_UIntToStr( scriptBlock.vars[n].n, 10 );
         }
         if ( code == 4 ) {
-            str = Sys_UIntToStr( D_8010DFB8.unk_0[n].n, 16 );
+            str = Sys_UIntToStr( scriptBlock.vars[n].n, 16 );
         }
         for ( i = 0; *str != '\0'; i++ ) {
-            D_8012F310[i] = *str++;
+            numberText[i] = *str++;
         }
-        D_8012F310[i] = '\0';
+        numberText[i] = '\0';
         break;
     case 5:
     case 6:
@@ -480,10 +484,10 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
     case 10:
         n = TEXT_POS( line )[1] - '0';
         line->pos += 2;
-        if ( D_800D2648 >= 20 ) {
-            D_800D2648--;
+        if ( textReturnDepth >= 20 ) {
+            textReturnDepth--;
         }
-        D_801064E8[D_800D2648++] = TEXT_POS( line );
+        textReturns[textReturnDepth++] = TEXT_POS( line );
         line->pos = 0;
         if ( code == 5 ) {
             if ( n >= 4 ) {
@@ -493,13 +497,13 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
             }
         }
         if ( code == 6 ) {
-            line->text = itemNames[D_8010DFB8.unk_0[n].n]->name;
+            line->text = itemNames[scriptBlock.vars[n].n]->name;
         }
         if ( code == 7 ) {
-            line->text = spellNames[D_8010DFB8.unk_0[n].n] + 1;
+            line->text = spellNames[scriptBlock.vars[n].n] + 1;
         }
         if ( code == 10 ) {
-            line->text = toolNames[D_8010DFB8.unk_0[n].n];
+            line->text = toolNames[scriptBlock.vars[n].n];
         }
         break;
     case 8:
@@ -508,16 +512,16 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
         n = TEXT_POS( line )[1] - '0';
         line->pos += 2;
         if ( code == 8 ) {
-            box->unk_AE = D_8010DFB8.unk_0[n].n;
-            box->unk_AC = 14;
+            box->icon = scriptBlock.vars[n].n;
+            box->iconW = 14;
         }
         if ( code == 9 ) {
-            box->unk_AE = D_8010DFB8.unk_0[n].n + 0x100;
-            box->unk_AC = 14;
+            box->icon = scriptBlock.vars[n].n + 0x100;
+            box->iconW = 14;
         }
         if ( code == 11 ) {
-            box->unk_AE = D_8010DFB8.unk_0[n].n + 0x200;
-            box->unk_AC = 18;
+            box->icon = scriptBlock.vars[n].n + 0x200;
+            box->iconW = 18;
         }
         break;
     }
@@ -529,7 +533,7 @@ s32 Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 co
 Menu_TypeText
 
 Types the open text boxes on: each frame every line shown so far gets its next character, a
-printable one once D_800D2E38.unk_4 passes the delay D_800D2E38.unk_0, a control code through
+printable one once typeSpeed.count passes typeSpeed.rate, a control code through
 Menu_RunTextCode.
 ================
 */
@@ -547,7 +551,7 @@ void Menu_TypeText( void )
     if ( !( runFlags & RUNF_TEXTBOX ) ) {
         return;
     }
-    for ( i = 0; i < D_800D2644; i++ ) {
+    for ( i = 0; i < textBoxCount; i++ ) {
         box = textBoxList[i];
         if ( box->open == 0 ) {
             continue;
@@ -556,27 +560,27 @@ void Menu_TypeText( void )
             continue;
         }
         for ( n = 0; ; n++ ) {
-            lines = box->unk_A4 + 1;
+            lines = box->lastLine + 1;
             if ( lines > box->lineCount ) {
                 lines = box->lineCount;
             }
             if ( n >= lines ) {
                 break;
             }
-            col = ( n + box->unk_A6 + box->unk_B8 ) % box->lineCount;
+            col = ( n + box->scrolled + box->dropped ) % box->lineCount;
             line = &box->lines[col % box->lineCount];
-            if ( box->unk_A8 != 0 ) {
-                box->unk_A8--;
+            if ( box->skipLines != 0 ) {
+                box->skipLines--;
                 continue;
             }
-            box->unk_A8 = 0;
-            if ( line->unk_8 != 0 ) {
+            box->skipLines = 0;
+            if ( line->endW != 0 ) {
                 continue;
             }
             if ( Menu_ReadChar( (u8 *)TEXT_POS( line ), &len, &code ) ) {
-                D_800D2E38.count += frameStep;
-                if ( D_800D2E38.rate < D_800D2E38.count ) {
-                    D_800D2E38.count = 0;
+                typeSpeed.count += frameStep;
+                if ( typeSpeed.rate < typeSpeed.count ) {
+                    typeSpeed.count = 0;
                     if ( Menu_LoadGlyph( box, line, code, col, len ) ) {
                         break;
                     }
@@ -589,7 +593,7 @@ void Menu_TypeText( void )
                 }
             }
         }
-        box->unk_AA &= D_800D2F98 - 1;
+        box->scrollY &= textLineH - 1;
     }
 }
 
@@ -598,8 +602,8 @@ void Menu_TypeText( void )
 Menu_DrawTextBoxes
 
 Draws the text boxes into ot (buffer buf): the play time panel when the map shows it, then each
-open box's lines (glyph sprites placed by the scroll and the box's panel), its icon (unk_AC),
-its prompt cursor (unk_B4) and its panel, then the two-line panel of textBox (unk_B0) and
+open box's lines (glyph sprites placed by the scroll and the box's panel), its icon (iconW),
+its prompt cursor (prompt) and its panel, then the two-line panel of textBox (choice) and
 the money panel.
 ================
 */
@@ -630,7 +634,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         textSpacing.advance = 8;
         hours = fldMap.timer / 3600;
         minutes = fldMap.timer / 60 % 60;
-        Menu_SetDrawTarget( ot, &D_80117A18 );
+        Menu_SetDrawTarget( ot, &infoPanel );
         if ( fldMap.timerScript != 0 ) {
             Menu_Printf( 12, 10, textColour, 0, "%02d:%02d", hours, minutes );
         } else {
@@ -638,12 +642,12 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                          fldMap.timer % 60 / 6 );
         }
         Menu_SetTPage( 0x3C0, 0x100 );
-        Menu_DrawPanel( &D_80117A18, ot, buf, 1 );
+        Menu_DrawPanel( &infoPanel, ot, buf, 1 );
     }
     if ( !( runFlags & RUNF_TEXTBOX ) ) {
         return;
     }
-    for ( i = 0; i < D_800D2644; i++ ) {
+    for ( i = 0; i < textBoxCount; i++ ) {
         box = textBoxList[i];
         if ( box->open == 0 ) {
             continue;
@@ -651,26 +655,26 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         panel = &box->panel;
         if ( box->panel.state >= PANEL_OPEN && box->panel.state <= PANEL_FADE_OUT ) {
             for ( n = 0, y = 0; ; y += 16, n++ ) {
-                lines = box->unk_A4 + 1;
+                lines = box->lastLine + 1;
                 if ( lines > box->lineCount ) {
                     lines = box->lineCount;
                 }
                 if ( n >= lines ) {
                     break;
                 }
-                line = &box->lines[( n + box->unk_A6 + box->unk_B8 ) % box->lineCount
+                line = &box->lines[( n + box->scrolled + box->dropped ) % box->lineCount
                                    % box->lineCount];
                 if ( line->glyphs == 0 ) {
                     continue;
                 }
                 prim = line->prims[buf];
                 mode = &prim->mode;
-                prim->sprt.w = ( line->unk_8 != 0 ) ? line->unk_8 - 1 : line->glyphs * glyphW;
+                prim->sprt.w = ( line->endW != 0 ) ? line->endW - 1 : line->glyphs * glyphW;
                 prim->sprt.x0 = box->panel.rect.x + gameSettings.screenX + 10
-                                + ABS( textBox.unk_AC );
+                                + ABS( textBox.iconW );
                 prim->sprt.y0 = box->panel.rect.y + gameSettings.screenY + 8
-                               + ( ( prim->sprt.h != 16 ) ? 2 : 0 ) + y - box->unk_AA;
-                if ( line->unk_8 == 0 ) {
+                               + ( ( prim->sprt.h != 16 ) ? 2 : 0 ) + y - box->scrollY;
+                if ( line->endW == 0 ) {
                     row = n;
                     width = line->glyphs * glyphW;
                 }
@@ -683,20 +687,21 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                 width = line->glyphs * glyphW;
             }
             if ( row < 0 ) {
-                lines = box->unk_A4 + 1;
+                lines = box->lastLine + 1;
                 if ( lines > box->lineCount ) {
                     lines = box->lineCount;
                 }
                 row = lines - 1;
             }
-            if ( textBox.unk_AC != 0 ) {
+            if ( textBox.iconW != 0 ) {
                 Menu_SetDrawTarget( ot, panel );
-                if ( textBox.unk_AE >= 0x200 ) {
-                    Menu_DrawSprtFade( 10, 8, 16, 16, textBox.unk_AE * 16, 0x68, 0x3F0, textBox.unk_AE + 0x100 );
+                if ( textBox.icon >= 0x200 ) {
+                    Menu_DrawSprtFade( 10, 8, 16, 16, textBox.icon * 16, 0x68, 0x3F0,
+                                       textBox.icon + 0x100 );
                     Menu_SetTPage( 0x380, 0x100 );
                 } else {
-                    if ( textBox.unk_AE >= 0x100 ) {
-                        if ( textBox.unk_AE / 16 & 1 ) {
+                    if ( textBox.icon >= 0x100 ) {
+                        if ( textBox.icon / 16 & 1 ) {
                             id = 0x107;
                             pal = 11;
                         } else {
@@ -704,7 +709,7 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                             pal = 1;
                         }
                     } else {
-                        id = textBox.unk_AE;
+                        id = textBox.icon;
                         pal = itemNames[id]->palette;
                     }
                     Menu_DrawSprtFade( 10, 10, 12, 12, id % 20 * 12, id / 20 * 12, pal * 16,
@@ -712,23 +717,24 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
                     Menu_SetTPage( 0x340, 0x100 );
                 }
             }
-            if ( textBox.unk_B4 != 0 ) {
+            if ( textBox.prompt != 0 ) {
                 Menu_SetDrawTarget( ot - 1, panel );
-                if ( textBox.unk_B4 == 1 ) {
-                    textBox.unk_B6 += frameStep;
-                    if ( !( textBox.unk_B6 & 0x10 ) ) {
+                if ( textBox.prompt == 1 ) {
+                    textBox.promptTime += frameStep;
+                    if ( !( textBox.promptTime & 0x10 ) ) {
                         top = ( box->panel.flags & PANELF_NO_BODY ) ? ( row + 1 ) * 16 + 10
                                                                     : panel->rect.h - 8;
                         Menu_DrawSprt( panel->rect.w / 2 - 6, top, 12, 12, 0x24, 0xB4, 0x30, 0x1F3 );
                     }
                     Menu_SetTPage( 0x340, 0x100 );
                 } else {
-                    if ( box->unk_9E == 0 && !( runFlags & RUNF_SCREEN ) ) {
-                        Menu_DrawSprt( ( box->panel.flags & PANELF_NO_BODY ) ? ABS( textBox.unk_AC ) + 10 + width
-                                                                : panel->rect.w - 18,
+                    if ( box->state == TEXTBOX_TYPING && !( runFlags & RUNF_SCREEN ) ) {
+                        Menu_DrawSprt( ( box->panel.flags & PANELF_NO_BODY )
+                                           ? ABS( textBox.iconW ) + 10 + width
+                                           : panel->rect.w - 18,
                                        ( box->panel.flags & PANELF_NO_BODY ) ? row * 16 + 10 : panel->rect.h - 20,
                                        10, 12,
-                                       ( ( textBox.unk_B6 += frameStep ) >> 3 & 7 ) * 10 + 0xB0,
+                                       ( ( textBox.promptTime += frameStep ) >> 3 & 7 ) * 10 + 0xB0,
                                        0x2C, 0x3D0, 0x109 );
                     }
                     Menu_SetTPage( 0x380, 0x100 );
@@ -737,8 +743,8 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         }
         Menu_DrawPanel( panel, ot, buf, 1 );
     }
-    if ( textBox.unk_B0 != 0 && textBox.unk_20.state < PANEL_CLOSED ) {
-        Menu_SetDrawTarget( ot, &textBox.unk_20 );
+    if ( textBox.choice != 0 && textBox.choicePanel.state < PANEL_CLOSED ) {
+        Menu_SetDrawTarget( ot, &textBox.choicePanel );
         Menu_DrawSemiSprt( 10, 10, 255, glyphH, ( glyphVramX + glyphStepX * 3 ) % 64,
                            ( glyphVramY + glyphStepY * 3 ) % 256, 0x3C0, 0x10F );
         Menu_SetSemiTPage( glyphVramX + glyphStepX * 3, glyphVramY + glyphStepY * 3 );
@@ -746,50 +752,50 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         Menu_DrawSemiSprt( 10, 26, 255, glyphH, ( glyphVramX + glyphStepX * 3 ) % 64,
                            ( glyphVramY + glyphStepY * 4 ) % 256, 0x3C0, 0x10F );
         Menu_SetSemiTPage( glyphVramX + glyphStepX * 4, glyphVramY + glyphStepY * 4 );
-        if ( textBox.unk_B0 < 3 ) {
-            Menu_DrawCursor( 8, ( textBox.unk_B0 - 1 ) * 16 | 10, textBox.unk_B2, glyphH, 2 );
+        if ( textBox.choice < 3 ) {
+            Menu_DrawCursor( 8, ( textBox.choice - 1 ) * 16 | 10, textBox.choiceW, glyphH, 2 );
         }
-        Menu_DrawPanel( &textBox.unk_20, ot, buf, 1 );
-        if ( D_8010E154 != 0 && D_80117A18.state < PANEL_CLOSED ) {
-            Menu_SetDrawTarget( ot, &D_80117A18 );
+        Menu_DrawPanel( &textBox.choicePanel, ot, buf, 1 );
+        if ( showGella != 0 && infoPanel.state < PANEL_CLOSED ) {
+            Menu_SetDrawTarget( ot, &infoPanel );
             textSpacing.advance = 8;
             Menu_Printf( 16, 10, textColour, 0, "%7ld", gameState.gella );
             Menu_SetTPage( 0x3C0, 0x100 );
             Menu_DrawSprt( 0x4C, 13, 24, 8, 0x90, 0x20, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
-            Menu_DrawPanel( &D_80117A18, ot, buf, 1 );
+            Menu_DrawPanel( &infoPanel, ot, buf, 1 );
         }
     }
 }
 
-u8 D_800D2655 = 0;
+u8 fontIndex = 0;
 s32 panelCount = 0;
 s32 spriteCount = 0;
 s16 windowCount = 0;
-s32 D_800D2664 = 0;
-s32 D_800D2668 = 0;
-s32 D_800D266C = 0;
-s32 D_800D2670 = 0;
-s32 D_800D2674 = 0;
-s32 D_800D2678 = 0;
+s32 textSprtCount = 0;
+s32 sprtCount = 0;
+s32 tpageCount = 0;
+s32 cursorCount = 0;
+s32 semiSprtCount = 0;
+s32 semiTPageCount = 0;
 
 /*
 ================
-func_8005403C
+Menu_DrawTextLines
 
-Draws the two lines of D_8010DFB8 at text rows 3 and 4 (in VRAM) and returns the wider width.
+Draws the two lines of scriptBlock at text rows 3 and 4 (in VRAM) and returns the wider width.
 ================
 */
-s32 func_8005403C( s32 flags )
+s32 Menu_DrawTextLines( s32 flags )
 {
     s32 w3;
     s32 w4;
 
     flags |= 0x40;
-    w3 = Menu_DrawText( D_8010DFB8.unk_0[10].text, glyphVramX + glyphStepX * 3, glyphVramY + glyphStepY * 3,
-                        32, 0, flags );
-    w4 = Menu_DrawText( D_8010DFB8.unk_0[11].text, glyphVramX + glyphStepX * 4, glyphVramY + glyphStepY * 4,
-                        32, 0, flags );
+    w3 = Menu_DrawText( scriptBlock.vars[10].text, glyphVramX + glyphStepX * 3,
+                        glyphVramY + glyphStepY * 3, 32, 0, flags );
+    w4 = Menu_DrawText( scriptBlock.vars[11].text, glyphVramX + glyphStepX * 4,
+                        glyphVramY + glyphStepY * 4, 32, 0, flags );
     return ( w3 > w4 ) ? w3 : w4;
 }
 
@@ -876,7 +882,7 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
     i = 0;
     width = 0;
     Menu_SetGlyphLayout( flags );
-    D_800D264C = 0;
+    loadReturnDepth = 0;
     rect.x = x;
     rect.y = y;
     rect.w = 4;
@@ -889,8 +895,8 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
         if ( !n ) {
             switch ( code ) {
             case 0:
-                if ( D_800D264C != 0 ) {
-                    str = D_8010EB10[--D_800D264C];
+                if ( loadReturnDepth != 0 ) {
+                    str = loadReturns[--loadReturnDepth];
                     i--;
                     continue;
                 }
@@ -903,7 +909,7 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 break;
             case 13:
                 rect.x = x;
-                rect.y += D_800D2F98;
+                rect.y += textLineH;
                 continue;
             case 17:
                 len = *str++ - '0';
@@ -912,53 +918,53 @@ s32 Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
                 continue;
             case 1:
                 len = *str++ - '0';
-                if ( D_800D264C >= 4 ) {
-                    D_800D264C--;
+                if ( loadReturnDepth >= 4 ) {
+                    loadReturnDepth--;
                 }
-                D_8010EB10[D_800D264C] = str;
-                str = (u8 *)( D_8010DFB8.unk_0 + len )->str;
-                D_800D264C++;
+                loadReturns[loadReturnDepth] = str;
+                str = (u8 *)( scriptBlock.vars + len )->str;
+                loadReturnDepth++;
                 i--;
                 continue;
             case 2:
             case 3:
             case 4:
                 len = *str++ - '0';
-                if ( D_800D264C >= 4 ) {
-                    D_800D264C--;
+                if ( loadReturnDepth >= 4 ) {
+                    loadReturnDepth--;
                 }
-                D_8010EB10[D_800D264C++] = str;
-                str = (u8 *)D_8012F310;
+                loadReturns[loadReturnDepth++] = str;
+                str = (u8 *)numberText;
                 if ( code == 2 ) {
-                    num = Sys_IntToStr( ( D_8010DFB8.unk_0 + len )->n, 10 );
+                    num = Sys_IntToStr( ( scriptBlock.vars + len )->n, 10 );
                 }
                 if ( code == 3 ) {
-                    num = Sys_UIntToStr( ( D_8010DFB8.unk_0 + len )->n, 10 );
+                    num = Sys_UIntToStr( ( scriptBlock.vars + len )->n, 10 );
                 }
                 if ( code == 4 ) {
-                    num = Sys_UIntToStr( ( D_8010DFB8.unk_0 + len )->n, 16 );
+                    num = Sys_UIntToStr( ( scriptBlock.vars + len )->n, 16 );
                 }
                 // RULE-EXCEPTION: R30, retail counts the copy in the register of the
                 // Menu_ReadChar result (a j of its own moves 8 words)
                 for ( n = 0; *num != '\0'; n++ ) {
-                    D_8012F310[n] = *num++;
+                    numberText[n] = *num++;
                 }
-                D_8012F310[n] = '\0';
+                numberText[n] = '\0';
                 i--;
                 continue;
             case 5:
                 len = *str++ - '0';
-                if ( D_800D264C >= 4 ) {
-                    D_800D264C--;
+                if ( loadReturnDepth >= 4 ) {
+                    loadReturnDepth--;
                 }
                 i--;
-                D_8010EB10[D_800D264C++] = str;
+                loadReturns[loadReturnDepth++] = str;
                 str = (u8 *)charNames[len];
                 continue;
             }
         }
         if ( i <= max ) {
-            LoadImage( &rect, Menu_RenderGlyph( code, D_800DFF58, flags ) );
+            LoadImage( &rect, Menu_RenderGlyph( code, glyphBuf, flags ) );
             if ( flags & 0x40 ) {
                 DrawSync( 0 );
             }
@@ -977,7 +983,7 @@ Menu_RenderGlyph
 
 Renders glyph c into buf as 4-bit pixels in the palette entry of colour (bits 0-3), 16 rows wide
 for the 16-line font (bit 0x80), with the drop shadow of bits 8 and 9 through the second buffer
-D_800DFE98. Returns buf.
+glyphShadow. Returns buf.
 ================
 */
 u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color )
@@ -1000,13 +1006,13 @@ u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color )
     sh = ( textPalette[color & 0xF] & 0xF0 ) >> 4;
     last = ( color & 0x80 ) ? 15 : 11;
     glyph = Menu_GetGlyph( c );
-    shade = (u8 *)D_800DFE98;
+    shade = (u8 *)glyphShadow;
     if ( color & 0x200 ) {
         shade += 8;
     }
     for ( i = 0; i < glyphH * 9 / 4; i++ ) {
         buf[i] = 0;
-        D_800DFE98[i] = 0;
+        glyphShadow[i] = 0;
     }
     if ( glyph != (u8 *)-1 ) {
         dst = (u8 *)buf;
@@ -1110,7 +1116,7 @@ s32 Menu_ReadChar( u8 *str, s32 *len, u16 *code )
 Menu_GetGlyph
 
 Returns the bitmap of character c: from the kanji ROM in the 16-line font, else from font
-D_800D2655 of D_8001F110.
+fontIndex of fontGlyphs.
 ================
 */
 u8 *Menu_GetGlyph( u16 c )
@@ -1121,7 +1127,7 @@ u8 *Menu_GetGlyph( u16 c )
     if ( glyphH == 16 ) {
         glyph = (u8 *)Krom2RawAdd( c );
     } else {
-        font = D_8001F110[D_800D2655];
+        font = fontGlyphs[fontIndex];
         glyph = font + ( c - ' ' ) * 16;
     }
     return glyph;
@@ -1129,12 +1135,15 @@ u8 *Menu_GetGlyph( u16 c )
 
 /*
 ================
-func_80054A9C
+Menu_ClearPanelPrims
+
+Per frame: Menu_DrawPanel starts again at the first of the frame's primitive records (invented
+name, R7)
 ================
 */
-void func_80054A9C( void )
+void Menu_ClearPanelPrims( void )
 {
-    D_800D2D64 = 0;
+    panelPrimCount = 0;
 }
 
 /*
@@ -1157,10 +1166,10 @@ void Menu_InitPanelPrims( void )
     s32 k;
 
     panelCount = 0;
-    D_800D2D64 = 0;
+    panelPrimCount = 0;
     for ( i = 0; i < 2; i++ ) {
         for ( j = 0; j < 12; j++ ) {
-            rec = &D_800D30B0[i][j];
+            rec = &panelPrims[i][j];
             sprt = rec->frame;
             for ( k = 0; k < 9; k++, sprt++ ) {
                 SetSprt( sprt );
@@ -1200,7 +1209,7 @@ Menu_PlacePanelPrims
 
 Places the primitives of rec on the panel rect (shifted by the screen offset of gameSettings):
 the draw area inside the frame (lower by buf times gameSettings.screenH), the nine frame sprites by
-the layout D_800C8774 (negative offsets and sizes count from the far edge), the background tile
+the layout framePlaces (negative offsets and sizes count from the far edge), the background tile
 and the four shaded edges.
 ================
 */
@@ -1218,14 +1227,14 @@ void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf )
     SetDrawArea( &rec->area, &area );
     sprt = rec->frame;
     for ( i = 0; i < 9; i++, sprt++ ) {
-        sprt->x0 = ( ( D_800C8774[i].x >= 0 ) ? rect->x + D_800C8774[i].x
-                                              : rect->x + rect->w + D_800C8774[i].x )
+        sprt->x0 = ( ( framePlaces[i].x >= 0 ) ? rect->x + framePlaces[i].x
+                                              : rect->x + rect->w + framePlaces[i].x )
                    + gameSettings.screenX;
-        sprt->y0 = ( ( D_800C8774[i].y >= 0 ) ? rect->y + D_800C8774[i].y
-                                              : rect->y + rect->h + D_800C8774[i].y )
+        sprt->y0 = ( ( framePlaces[i].y >= 0 ) ? rect->y + framePlaces[i].y
+                                              : rect->y + rect->h + framePlaces[i].y )
                    + gameSettings.screenY;
-        sprt->w = ( D_800C8774[i].w < 0 ) ? rect->w + D_800C8774[i].w : D_800C8774[i].w;
-        sprt->h = ( D_800C8774[i].h < 0 ) ? rect->h + D_800C8774[i].h : D_800C8774[i].h;
+        sprt->w = ( framePlaces[i].w < 0 ) ? rect->w + framePlaces[i].w : framePlaces[i].w;
+        sprt->h = ( framePlaces[i].h < 0 ) ? rect->h + framePlaces[i].h : framePlaces[i].h;
     }
     rec->bg.x0 = rect->x + gameSettings.screenX;
     rec->bg.y0 = rect->y + gameSettings.screenY;
@@ -1525,7 +1534,7 @@ void Menu_DrawPanel( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
 
     edgeOt = &ot[depth];
     semi = !( panel->state == PANEL_OPEN && !( panel->flags & PANELF_BG_DIM ) );
-    rec = &D_800D30B0[buf][D_800D2D64++];
+    rec = &panelPrims[buf][panelPrimCount++];
     Menu_PlacePanelPrims( rec, &panel->rect, buf );
     if ( panel->state < PANEL_CLOSED && ( panel->flags & PANELF_CLIP ) ) {
         AddPrim( ot, &rec->area );
@@ -1540,10 +1549,10 @@ void Menu_DrawPanel( menuPanel_t *panel, u_long *ot, s32 buf, s32 depth )
                 SetSemiTrans( sprt, semi );
                 sprt->clut = panelStyles[style].clut;
                 AddPrim( ot, sprt );
-                tw.x = D_800C872C[i].x + panelStyles[style].twX;
-                tw.y = D_800C872C[i].y + panelStyles[style].twY;
-                tw.w = D_800C872C[i].w;
-                tw.h = D_800C872C[i].h;
+                tw.x = frameTwRects[i].x + panelStyles[style].twX;
+                tw.y = frameTwRects[i].y + panelStyles[style].twY;
+                tw.w = frameTwRects[i].w;
+                tw.h = frameTwRects[i].h;
                 SetTexWindow( win, &tw );
                 AddPrim( ot, win );
             }
@@ -1676,7 +1685,7 @@ void Menu_AddSprite( menuSprite_t *sprite, menuSpritePrims_t *prims, s16 *pos, s
 
     if ( prims ) {
         spriteList[spriteCount] = sprite;
-        D_8012F340[spriteCount] = spriteCount;
+        spriteOrder[spriteCount] = spriteCount;
         sprite->flags = SPRF_SHADOW;
         Menu_SetSpritePos( sprite, pos[0], pos[1] );
         Menu_SetSpriteSize( sprite, 16, 16 );
@@ -1732,7 +1741,7 @@ s32 Menu_HitSprite( s32 x, s32 y )
 
     hit = 0;
     for ( i = 0; i < spriteCount; i++ ) {
-        idx = D_8012F340[i];
+        idx = spriteOrder[i];
         sprite = spriteList[idx];
         halfW = sprite->w / 2;
         dx = ABS( x - ( sprite->x + halfW ) );
@@ -1777,30 +1786,30 @@ void Menu_StepSprites( void )
         return;
     }
     for ( i = 0; i < spriteCount; i++ ) {
-        if ( spriteList[D_8012F340[i]]->flags & SPRF_RAISE ) {
-            spriteList[D_8012F340[i]]->flags &= ~SPRF_RAISE;
-            id = D_8012F340[i];
+        if ( spriteList[spriteOrder[i]]->flags & SPRF_RAISE ) {
+            spriteList[spriteOrder[i]]->flags &= ~SPRF_RAISE;
+            id = spriteOrder[i];
             j = i;
             while ( j > 0 ) {
-                D_8012F340[j] = D_8012F340[j - 1];
+                spriteOrder[j] = spriteOrder[j - 1];
                 j--;
             }
-            D_8012F340[j] = id;
+            spriteOrder[j] = id;
         }
-        if ( spriteList[D_8012F340[i]]->flags & SPRF_HOVER ) {
+        if ( spriteList[spriteOrder[i]]->flags & SPRF_HOVER ) {
             j = i;
-            id = D_8012F340[i];
+            id = spriteOrder[i];
             while ( j > 0 ) {
-                D_8012F340[j] = D_8012F340[j - 1];
+                spriteOrder[j] = spriteOrder[j - 1];
                 j--;
             }
-            D_8012F340[j] = id;
+            spriteOrder[j] = id;
         }
     }
     for ( i = 0; i < spriteCount; i++ ) {
         // RULE-EXCEPTION: R30, retail loads the sprite index into j's register (an id of its own
         // moves 7 words)
-        j = D_8012F340[i];
+        j = spriteOrder[i];
         sprite = spriteList[j];
         if ( sprite == NULL ) {
             continue;
@@ -1861,7 +1870,7 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
         return;
     }
     for ( i = 0; i < spriteCount; i++ ) {
-        sprite = spriteList[D_8012F340[i]];
+        sprite = spriteList[spriteOrder[i]];
         if ( sprite == NULL ) {
             continue;
         }
@@ -1903,11 +1912,11 @@ void Menu_DrawSprites( u_long *ot, s32 buf )
         poly->r0 = poly->g0 = poly->b0 = sprite->bright[0];
         AddPrim( ot, poly );
     }
-    mode = &D_80134BC0[buf];
+    mode = &spriteTw[buf];
     SetTexWindow( mode, &noTexWindow );
     AddPrim( ot, mode );
     for ( i = 0; i < spriteCount; i++ ) {
-        sprite = spriteList[D_8012F340[i]];
+        sprite = spriteList[spriteOrder[i]];
         if ( sprite == NULL ) {
             continue;
         }
@@ -2200,33 +2209,33 @@ void Menu_InitPrimPools( void )
 
     cursorSounds = CURSND_MOVE | CURSND_PICK | CURSND_CANCEL;
     for ( i = 0; i < 2; i++ ) {
-        sprt = D_800D5F30[i];
+        sprt = textSprtPool[i];
         for ( j = 0; j < 500; j++ ) {
             SetSprt( sprt );
             SetShadeTex( sprt, 0 );
             SetSemiTrans( sprt, 0 );
             sprt++;
         }
-        sprt = D_800DAD50[i];
+        sprt = sprtPool[i];
         for ( j = 0; j < 100; j++ ) {
             SetSprt( sprt );
             SetShadeTex( sprt, 0 );
             SetSemiTrans( sprt, 0 );
             sprt++;
         }
-        sprt = D_800DBCF0[i];
+        sprt = fadeSprts[i];
         for ( j = 0; j < 1; j++ ) {
             SetSprt( sprt );
             SetShadeTex( sprt, 0 );
             SetSemiTrans( sprt, 1 );
             sprt++;
         }
-        mode = D_800DBD18[i];
+        mode = tpagePool[i];
         for ( j = 0; j < 30; j++ ) {
             SetDrawMode( mode, 0, 0, 0, &noTexWindow );
             mode++;
         }
-        frame = D_800DBFE8[i];
+        frame = cursorPool[i];
         for ( j = 0; j < 4; j++, frame++ ) {
             SetLineF3( &frame->lines[0] );
             SetShadeTex( &frame->lines[0], 0 );
@@ -2258,14 +2267,14 @@ void Menu_InitPrimPools( void )
             frame->box.r0 = frame->box.g0 = frame->box.b0 = 0x2F;
             SetDrawMode( &frame->boxMode, 0, 0, GetTPage( 0, 1, 832, 496 ), &noTexWindow );
         }
-        sprt = D_800DC4C8[i];
+        sprt = semiSprtPool[i];
         for ( j = 0; j < 2; j++ ) {
             SetSprt( sprt );
             SetShadeTex( sprt, 0 );
             SetSemiTrans( sprt, 1 );
             sprt++;
         }
-        mode = D_800DC518[i];
+        mode = semiTPagePool[i];
         for ( j = 0; j < 2; j++ ) {
             SetDrawMode( mode, 0, 0, 0, &noTexWindow );
             mode++;
@@ -2282,18 +2291,18 @@ Starts a frame: rewinds the primitive pools to this frame buffer's half and clea
 */
 void Menu_BeginFrame( void )
 {
-    D_800D2664 = 0;
-    D_800D2668 = 0;
-    D_800D266C = 0;
-    D_800D2670 = 0;
-    D_800D2674 = 0;
-    D_800D2678 = 0;
-    D_800D2DB4 = D_800D5F30[displayState.buffer];
-    D_800D2DA4 = D_800DAD50[displayState.buffer];
-    D_800D2D84 = D_800DBD18[displayState.buffer];
-    D_800D2DAC = D_800DBFE8[displayState.buffer];
-    D_800D2DBC = D_800DC4C8[displayState.buffer];
-    D_800D2DC8 = D_800DC518[displayState.buffer];
+    textSprtCount = 0;
+    sprtCount = 0;
+    tpageCount = 0;
+    cursorCount = 0;
+    semiSprtCount = 0;
+    semiTPageCount = 0;
+    nextTextSprt = textSprtPool[displayState.buffer];
+    nextSprt = sprtPool[displayState.buffer];
+    nextTPage = tpagePool[displayState.buffer];
+    nextCursor = cursorPool[displayState.buffer];
+    nextSemiSprt = semiSprtPool[displayState.buffer];
+    nextSemiTPage = semiTPagePool[displayState.buffer];
 }
 
 /*
@@ -2364,23 +2373,23 @@ SPRT *Menu_SetSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clu
 ================
 Menu_DrawSprt
 
-Draws a sprite from the sprite pool D_800D2DA4.
+Draws a sprite from the sprite pool nextSprt.
 ================
 */
 void Menu_DrawSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
 {
     SPRT *next;
 
-    next = Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800D2DA4 );
-    D_800D2668 += next - D_800D2DA4;
-    D_800D2DA4 = next;
+    next = Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, nextSprt );
+    sprtCount += next - nextSprt;
+    nextSprt = next;
 }
 
 /*
 ================
 Menu_DrawSprtFade
 
-Draws a sprite; a panel that is fading uses this frame's single sprite D_800DBCF0 instead of
+Draws a sprite; a panel that is fading uses this frame's single sprite fadeSprts instead of
 the pool.
 ================
 */
@@ -2389,7 +2398,7 @@ void Menu_DrawSprtFade( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32
     if ( drawPanel->bright == 0x80 ) {
         Menu_DrawSprt( x, y, w, h, u, v, clutX, clutY );
     } else {
-        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, D_800DBCF0[displayState.buffer] );
+        Menu_SetSprt( x, y, w, h, u, v, clutX, clutY, fadeSprts[displayState.buffer] );
     }
 }
 
@@ -2404,19 +2413,19 @@ void Menu_SetTPage( s32 x, s32 y )
 {
     DR_MODE *mode;
 
-    mode = D_800D2D84;
+    mode = nextTPage;
     SetDrawMode( mode, 0, 0, GetTPage( 0, 1, x, y ), &noTexWindow );
     AddPrim( drawOt, mode );
     mode++;
-    D_800D266C += mode - D_800D2D84;
-    D_800D2D84 = mode;
+    tpageCount += mode - nextTPage;
+    nextTPage = mode;
 }
 
 /*
 ================
 Menu_DrawCursor
 
-Draws a w x h window frame at x, y in the current panel from the frame pool D_800D2DAC: flag 1
+Draws a w x h window frame at x, y in the current panel from the frame pool nextCursor: flag 1
 (or flags of 1000 and up) a shaded box with a raised border one pixel out, else flag 2 an
 inset border with the frame sprite.
 ================
@@ -2435,7 +2444,7 @@ void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
     s16 bottom;
 
     panel = drawPanel;
-    frame = D_800D2DAC;
+    frame = nextCursor;
     x0 = gameSettings.screenX + ( panel->rect.x + x );
     y0 = gameSettings.screenY + ( panel->rect.y + y );
     x1 = x0 + w;
@@ -2480,8 +2489,8 @@ void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
         AddPrim( drawOt, &frame->sprtMode );
     }
     frame++;
-    D_800D2670 += frame - D_800D2DAC;
-    D_800D2DAC = frame;
+    cursorCount += frame - nextCursor;
+    nextCursor = frame;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_Printf);
@@ -2497,7 +2506,7 @@ INCLUDE_ASM("asm/main/nonmatchings/41554", Menu_Printf);
 ================
 Menu_Printf
 
-Prints fmt at x, y in the current panel from the text sprite pool D_800D2DB4, in palette
+Prints fmt at x, y in the current panel from the text sprite pool nextTextSprt, in palette
 colour of the font CLUTs, textSpacing pixels per character (negative: double-byte characters
 show as '*'). With digits set, the digits and ' ', '/', '%' come from the small digit font.
 ================
@@ -2514,10 +2523,10 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     u16 clut;
 
     clut = getClut( 960, fontClutRows[colour] + 256 );
-    p = (u8 *)D_8012D2B0;
+    p = (u8 *)printfText;
     va_start( args, fmt );
     Sys_VSprintf( (char *)p, fmt, args );
-    sprt = D_800D2DB4;
+    sprt = nextTextSprt;
     x0 = gameSettings.screenX + ( drawPanel->rect.x + x );
     y0 = gameSettings.screenY + ( drawPanel->rect.y + y );
     step = textSpacing.advance;
@@ -2583,8 +2592,8 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
             sprt++;
         }
     }
-    D_800D2664 += sprt - D_800D2DB4;
-    D_800D2DB4 = sprt;
+    textSprtCount += sprt - nextTextSprt;
+    nextTextSprt = sprt;
 }
 #endif
 
@@ -2614,7 +2623,7 @@ void Menu_SetDrawTarget( u_long *ot, menuPanel_t *panel )
 ================
 Menu_DrawSemiSprt
 
-Menu_SetSprt on the sprite pool D_800D2DBC.
+Menu_SetSprt on the sprite pool nextSemiSprt.
 ================
 */
 void Menu_DrawSemiSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32 clutY )
@@ -2624,7 +2633,7 @@ void Menu_DrawSemiSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32
     u_long *ot;
 
     panel = drawPanel;
-    sprt = D_800D2DBC;
+    sprt = nextSemiSprt;
     ot = drawOt;
     sprt->r0 = sprt->g0 = sprt->b0 = panel->bright;
     sprt->x0 = gameSettings.screenX + ( panel->rect.x + x );
@@ -2636,15 +2645,15 @@ void Menu_DrawSemiSprt( s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 clutX, s32
     sprt->clut = GetClut( clutX, clutY );
     AddPrim( ot, sprt );
     sprt++;
-    D_800D2674 += sprt - D_800D2DBC;
-    D_800D2DBC = sprt;
+    semiSprtCount += sprt - nextSemiSprt;
+    nextSemiSprt = sprt;
 }
 
 /*
 ================
 Menu_SetSemiTPage
 
-Menu_SetTPage on the draw mode pool D_800D2DC8.
+Menu_SetTPage on the draw mode pool nextSemiTPage.
 ================
 */
 void Menu_SetSemiTPage( s32 x, s32 y )
@@ -2652,13 +2661,13 @@ void Menu_SetSemiTPage( s32 x, s32 y )
     DR_MODE *mode;
     u_long *ot;
 
-    mode = D_800D2DC8;
+    mode = nextSemiTPage;
     ot = drawOt;
     SetDrawMode( mode, 0, 0, GetTPage( 0, 1, x, y ), &noTexWindow );
     AddPrim( ot, mode );
     mode++;
-    D_800D2678 += mode - D_800D2DC8;
-    D_800D2DC8 = mode;
+    semiTPageCount += mode - nextSemiTPage;
+    nextSemiTPage = mode;
 }
 
 /*

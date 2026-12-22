@@ -102,9 +102,9 @@ s32 func_80159B64( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -128,14 +128,14 @@ void func_80159BC0( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_80159B64( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -154,7 +154,7 @@ register than the take loop's i
 void func_80159C78( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
@@ -162,15 +162,15 @@ void func_80159C78( s32 n )
 
     rec = D_8015AA38;
     for ( j = 0; j < 32; j++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_8015AA38;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, the sprite's tag as a whole word and code 0x65 at once, as in
             // cdstg074's func_80155974
@@ -199,7 +199,7 @@ to entry 511 of the first ordering table; the scroll follows the player's step i
 step) unless main's flag 4 is set
 ================
 */
-void func_80159EB0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80159EB0( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -208,9 +208,9 @@ void func_80159EB0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     v;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     v = rec->unk_C / 16 % 256;
@@ -221,8 +221,8 @@ void func_80159EB0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     addPrim( &ot[511], sprt );
     addPrim( &ot[511], &D_8015B440[buf] );
     addPrim( &ot[511], &D_8015B480[buf][0] );
-    if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_C += D_8015F634->unk_18->player->stepZ * 8;
+    if ( !( mainIface->runFlags & RUNF_MENU ) ) {
+        rec->unk_C += mainIface->gameState->player->stepZ * 8;
     }
 }
 
@@ -233,7 +233,7 @@ func_8015A074
 */
 s32 func_8015A074( void )
 {
-    return ( D_8015F634->unk_18->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
+    return ( mainIface->gameState->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) )
            == BODYF_IN_VIEW;
 }
 
@@ -255,7 +255,7 @@ void func_8015A0A8( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     switch ( actor->stage ) {
     case 0:
         if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015A074() ) {
@@ -292,7 +292,7 @@ void func_8015A0A8( s32 n, fldActor_t *actor )
             actor->anim.flags |= 0x1000;
             actor->anim.resId = actor->def->altAnim / 100 + 400;
             actor->anim.entry = actor->def->altAnim % 100;
-            D_8015F634->unk_60 = 0x01040003;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x3;
             return;
         }
         actor->body.x = actor->body.fracX + D_8015A9D0[32 - actor->timer];
@@ -307,11 +307,11 @@ func_8015A34C
 Puts a record at a random point of the screen (in 16ths) with a random speed of 64..126
 ================
 */
-void func_8015A34C( unk800D2D38_t *rec )
+void func_8015A34C( progRec_t *rec )
 {
-    rec->unk_14 = ( D_8015F634->rand() % 320 - 160 ) * 16;
-    rec->unk_16 = ( D_8015F634->rand() % 240 - 120 ) * 16;
-    rec->unk_8 = D_8015F634->rand() % 32 * 2 + 64;
+    rec->unk_14 = ( mainIface->rand() % 320 - 160 ) * 16;
+    rec->unk_16 = ( mainIface->rand() % 240 - 120 ) * 16;
+    rec->unk_8 = mainIface->rand() % 32 * 2 + 64;
 }
 
 /*
@@ -325,13 +325,13 @@ n at a random point (func_8015A34C), each with its own animation record (resourc
 */
 void func_8015A450( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             count;
     s32             i;
 
     rec = D_8015AA38;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 3 ) {
+        if ( rec->id == 3 ) {
             return;
         }
     }
@@ -341,17 +341,17 @@ void func_8015A450( s32 n )
         if ( count >= 15 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             func_8015A34C( rec );
-            rec->unk_0 = &D_8015AE38[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 3;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 10;
-            rec->unk_0->pos.vy = -136;
+            rec->anim = &D_8015AE38[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 3;
+            rec->anim->resId = 400;
+            rec->anim->entry = 10;
+            rec->anim->pos.vy = -136;
             count++;
-            rec->unk_0->pos.vz = 0;
+            rec->anim->pos.vz = 0;
         }
     }
 }
@@ -365,21 +365,21 @@ turned off is freed, but still drawn), places the animation at the record's poin
 left by its speed against the player's step, wrapping round the screen
 ================
 */
-void func_8015A570( unk800D2D38_t *rec )
+void func_8015A570( progRec_t *rec )
 {
     s32 dx;
     s32 dz;
 
-    dx = D_8015F634->unk_18->player->stepX * 16;
-    dz = D_8015F634->unk_18->player->stepZ * 16;
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    dx = mainIface->gameState->player->stepX * 16;
+    dz = mainIface->gameState->player->stepZ * 16;
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
     }
-    rec->unk_0->pos.vx = rec->unk_14 / 16;
-    rec->unk_0->pos.vy = rec->unk_16 / 16;
+    rec->anim->pos.vx = rec->unk_14 / 16;
+    rec->anim->pos.vy = rec->unk_16 / 16;
     rec->unk_14 -= rec->unk_8 - dx;
     rec->unk_16 += rec->unk_8 - dz;
     if ( rec->unk_14 > 0xB00 ) {
@@ -414,16 +414,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_8015A9F0[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_8015A9F0[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015A9F0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015A9F0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

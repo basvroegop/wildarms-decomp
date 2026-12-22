@@ -117,7 +117,7 @@ void Btl_SetTmdTexture( btlTmd_t *tmd, u_short x, u_long y, u_short cx, u_short 
     u_short             tpage;
     u_short             clut;
     u_long              *p;
-    UnkTmdTG3_8006C864  *prim;
+    tmdGT3_t            *prim;
     u_long              i;
     u_long              j;
 
@@ -131,12 +131,12 @@ void Btl_SetTmdTexture( btlTmd_t *tmd, u_short x, u_long y, u_short cx, u_short 
         // BUG: the cursor only moves past mode 0x34 packets, so a packet of another mode is
         // tested again for the rest of the object, and the packets after it are left alone
         for ( j = 0; j < tmd->obj[5]; j++ ) {
-            if ( ( (UnkTmdHdr_8006C864 *)p )->mode == 0x34 ) {
+            if ( ( (tmdHeader_t *)p )->mode == 0x34 ) {
                 p++;
-                prim = (UnkTmdTG3_8006C864 *)p;
+                prim = (tmdGT3_t *)p;
                 prim->clut = clut | ( prim->clut & 0x3F );
                 prim->tpage = tpage | ( prim->tpage & 0xFFE0 );
-                p += sizeof( UnkTmdTG3_8006C864 ) / sizeof( u_long );
+                p += sizeof( tmdGT3_t ) / sizeof( u_long );
             }
         }
     }
@@ -1104,13 +1104,13 @@ s32 Btl_CountMonsters( void )
 
 /*
 ================
-func_8006E3D0
+Btl_GetMonstersSizeKind
 
-Over the first unit of each group in use: the sum of unk_108 divided by the unit count when
-mean is set, else the largest unk_108
+The size kind (btlUnit_t.sizeKind) of the monsters, over the first unit of each group in use: with
+mean the sum divided by the unit count, else the largest (invented name, R7)
 ================
 */
-s32 func_8006E3D0( btlCtx_t *ctx, s32 mean )
+s32 Btl_GetMonstersSizeKind( btlCtx_t *ctx, s32 mean )
 {
     btlGroup_t *group;
     btlUnit_t *unit;
@@ -1123,9 +1123,9 @@ s32 func_8006E3D0( btlCtx_t *ctx, s32 mean )
         if ( group->count != 0 ) {
             unit = &group->unit[group->ids[0]];
             if ( mean ) {
-                n += unit->unk_108;
-            } else if ( n < unit->unk_108 ) {
-                n = unit->unk_108;
+                n += unit->sizeKind;
+            } else if ( n < unit->sizeKind ) {
+                n = unit->sizeKind;
             }
         }
     }
@@ -1579,10 +1579,10 @@ void Btl_QueueRemoval( s32 group, s32 slot )
 {
     s32 n;
 
-    n = btlRemovals.unk_0;
-    btlRemovals.unk_4[n] = group;
-    btlRemovals.unk_C[n] = slot;
-    btlRemovals.unk_0++;
+    n = btlRemovals.count;
+    btlRemovals.groups[n] = group;
+    btlRemovals.slots[n] = slot;
+    btlRemovals.count++;
 }
 
 /*
@@ -1819,15 +1819,18 @@ s32 Btl_GetTargetPos( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 
 /*
 ================
-func_8006FF60
+Btl_GetTouchDist
+
+The distance at which the unit at group, slot touches one of radius: the two radii together; 7
+without a unit (invented name, R7)
 ================
 */
-s32 func_8006FF60( btlCtx_t *ctx, s32 group, s32 slot, s32 arg3 )
+s32 Btl_GetTouchDist( btlCtx_t *ctx, s32 group, s32 slot, s32 radius )
 {
     if ( group == -1 || slot == -1 ) {
         return 7;
     }
-    return ctx->groups.group[group].unit[slot].unk_104 + arg3;
+    return ctx->groups.group[group].unit[slot].radius + radius;
 }
 
 /*
@@ -2164,13 +2167,14 @@ s32 Btl_TryParry( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot,
 
 /*
 ================
-func_800707F4
+Btl_FlashCritical
 
-A flash at pos: a white screen flash (Gfx_SetFade), the colour matrix and back colour moved
-(Btl_SetLightColor) and the light sent there and back (Btl_ReturnLight); sound 0x1A
+The flash of a critical hit at pos (BTL_MSG_CRITICAL; invented name, R7): a red screen flash
+(Gfx_SetFade), the colour matrix and back colour moved (Btl_SetLightColor) and the light sent
+there and back (Btl_ReturnLight); sound 0x1A
 ================
 */
-void func_800707F4( btlCtx_t *ctx, VECTOR *pos )
+void Btl_FlashCritical( btlCtx_t *ctx, VECTOR *pos )
 {
     if ( Gfx_IsFading() == 0 ) {
         Gfx_SetFade( 0xFF, 0, 0, 0xFA, 0, 0, 1, -1 );
@@ -2406,7 +2410,7 @@ INCLUDE_ASM("asm/main/nonmatchings/5BA18", Btl_CalcDamage);
 Btl_ScaleUnit
 
 Scales the unit's model by scale (4096 = 1.0); unless keep is set, scales its offsets and
-unk_104..unk_108 too (invented name, R7)
+radius..sizeKind too (invented name, R7)
 ================
 */
 void Btl_ScaleUnit( btlUnit_t *unit, s32 keep )
@@ -2422,9 +2426,9 @@ void Btl_ScaleUnit( btlUnit_t *unit, s32 keep )
         unit->unk_178.vx = unit->unk_178.vx * unit->scale / 4096;
         unit->unk_178.vy = unit->unk_178.vy * unit->scale / 4096;
         unit->unk_178.vz = unit->unk_178.vz * unit->scale / 4096;
-        unit->unk_104 = unit->unk_104 * unit->scale / 4096;
-        unit->unk_106 = unit->unk_106 * unit->scale / 4096;
-        unit->unk_108 = unit->unk_108 * unit->scale / 4096;
+        unit->radius = unit->radius * unit->scale / 4096;
+        unit->height = unit->height * unit->scale / 4096;
+        unit->sizeKind = unit->sizeKind * unit->scale / 4096;
     }
 }
 
@@ -2528,9 +2532,9 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
             }
             Menu_Printf( statusSlotX[last][i] + 4, 1, colour, 0, D_800D2854, charNames[id] );
             textSpacing.advance = 6;
-            Menu_Printf( statusSlotX[last][i] + 16, 14, func_800716BC( ch->hp, ch->maxHp ), 1,
+            Menu_Printf( statusSlotX[last][i] + 16, 14, Btl_ValueColour( ch->hp, ch->maxHp ), 1,
                          D_800D2858, ch->hp );
-            Menu_Printf( statusSlotX[last][i] + 56, 14, func_800716BC( ch->mp, ch->maxMp ), 1,
+            Menu_Printf( statusSlotX[last][i] + 56, 14, Btl_ValueColour( ch->mp, ch->maxMp ), 1,
                          D_800D2858, ch->mp );
             Menu_SetTPage( 0x3C0, 0x100 );
         }
@@ -2540,12 +2544,12 @@ void Btl_DrawPartyStatus( menuPanel_t *panel, u_long *ot, s32 buf )
 
 /*
 ================
-func_800716BC
+Btl_ValueColour
 
-Menu_ValueColour (33EE8) of a value and its maximum
+Menu_ValueColour (33EE8) of a value and its maximum (invented name, R7)
 ================
 */
-s32 func_800716BC( s32 a, s32 b )
+s32 Btl_ValueColour( s32 a, s32 b )
 {
     return Menu_ValueColour( a, b );
 }
@@ -2586,42 +2590,43 @@ void Btl_ShowStatusPanel( s32 i, u8 arg1 )
 
 /*
 ================
-func_80071740
+Btl_LoadActionFiles
 
-Takes entry list idx of kind as D_800D2DC4 (an empty one: D_8001C8D8[0], and in mode 0
-Btl_CueSkillSound); then mode 0 keeps its first id in D_800D2EA8 and opens Btl_LoadFile( 7, 0 ),
-mode 1 Btl_LoadFile( 7, 1 ), mode 2 keeps its last index and first id for Btl_LoadFile( 0x46,
-1 ). Returns 1, 0 in mode 0, or Btl_LoadFile's result
+Loads what the action idx of kind AFILES_* needs from the disc, over several calls (invented
+name, R7): its entry of actionFileLists becomes actionFiles (one without files: enemySkillFiles[0],
+and AFMODE_START runs Btl_CueSkillSound at once). AFMODE_START starts the read of its effect
+overlay (Btl_LoadFile 7), AFMODE_POLL goes on with it and AFMODE_FINISH reads on to the end
+(Btl_LoadFile 70). Returns 1, 0 for AFMODE_START, or Btl_LoadFile's result
 ================
 */
-s32 func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode )
+s32 Btl_LoadActionFiles( s32 ctx, s32 kind, s32 idx, s32 mode )
 {
-    UnkEntry_8001C8D8   *list;
+    actionFiles_t       *list;
     s32                 ret;
 
-    list = D_800C8FAC[kind][idx];
+    list = actionFileLists[kind][idx];
     ret = 1;
-    if ( list->unk_0 == 0 ) {
-        D_800D2DC4 = D_8001C8D8[0];
-        if ( mode == 0 ) {
+    if ( list->bin == 0 ) {
+        actionFiles = enemySkillFiles[0];
+        if ( mode == AFMODE_START ) {
             Btl_CueSkillSound();
         }
     } else {
-        D_800D2DC4 = list;
-        D_800D2EB6 = list->unk_0 - 1;
+        actionFiles = list;
+        effectBin = list->bin - 1;
         switch ( mode ) {
-        case 0:
-            D_800D2EA8 = list->unk_2[0];
+        case AFMODE_START:
+            effectOverlay = list->ids[0];
             Btl_LoadFile( 7, 0 );
             ret = 0;
             break;
-        case 1:
+        case AFMODE_POLL:
             ret = Btl_LoadFile( 7, 1 );
             break;
-        case 2:
-            D_800D2D60 = list->unk_0 - 1;
-            D_800D2DB0 = list->unk_2[0];
-            ret = Btl_LoadFile( 0x46, 1 );
+        case AFMODE_FINISH:
+            effectHostBin = list->bin - 1;
+            effectHostOverlay = list->ids[0];
+            ret = Btl_LoadFile( 70, 1 );
             break;
         }
     }
@@ -2630,12 +2635,15 @@ s32 func_80071740( s32 arg0, s32 kind, s32 idx, s32 mode )
 
 /*
 ================
-func_80071864
+Btl_LoadForceFiles
+
+Btl_LoadActionFiles for the Force command force (from 0) of the party unit in slot (invented name,
+R7)
 ================
 */
-s32 func_80071864( s32 arg0, s32 arg1, s32 arg2, s32 arg3 )
+s32 Btl_LoadForceFiles( s32 ctx, s32 slot, s32 force, s32 mode )
 {
-    return func_80071740( arg0, 4, arg1 * 4 + arg2, arg3 );
+    return Btl_LoadActionFiles( ctx, AFILES_FORCE, slot * 4 + force, mode );
 }
 
 /*
@@ -2739,15 +2747,17 @@ void Btl_GetUnitPos( VECTOR *pos, btlUnit_t *unit, s32 dy )
 
 /*
 ================
-func_80071A54
+Btl_LoadDefaultEffects
 
-Opens the message window of skill list entry 7 (Btl_LoadFile 7)
+Starts the read of effect overlay 7 (cdef07, the effects of most spells and of the end of a
+state), which stays loaded between the actions: when a battle starts, and after a Guardian took its
+place (invented name, R7)
 ================
 */
-void func_80071A54( void )
+void Btl_LoadDefaultEffects( void )
 {
-    D_800D2EB6 = 0;
-    D_800D2EA8 = 7;
+    effectBin = 0;
+    effectOverlay = 7;
     Btl_LoadFile( 7, 0 );
 }
 
@@ -2813,54 +2823,66 @@ btlObj_t *Btl_GetUnitObj( btlUnit_t *unit )
 
 /*
 ================
-func_80071AE8
+Btl_GetUnitRadius
+
+The radius of unit, in 1/256 (invented name, R7)
 ================
 */
-s32 func_80071AE8( btlUnit_t *unit )
+s32 Btl_GetUnitRadius( btlUnit_t *unit )
 {
-    return unit->unk_104 << 8;
+    return unit->radius << 8;
 }
 
 /*
 ================
-func_80071AF4
+Btl_GetUnitHeight
+
+The height of unit, in 1/256 (invented name, R7)
 ================
 */
-s32 func_80071AF4( btlUnit_t *unit )
+s32 Btl_GetUnitHeight( btlUnit_t *unit )
 {
-    return unit->unk_106 << 8;
+    return unit->height << 8;
 }
 
 /*
 ================
-func_80071B00
+Btl_GetUnitSizeKind
+
+The size kind of unit, 0..7 (invented name, R7)
 ================
 */
-s32 func_80071B00( btlUnit_t *unit )
+s32 Btl_GetUnitSizeKind( btlUnit_t *unit )
 {
-    return unit->unk_108;
+    return unit->sizeKind;
 }
 
 
 /*
 ================
-func_80071B0C
+Btl_SizeKindRadius
+
+The extent of an effect around a unit of size kind (Btl_GetUnitSizeKind), in 1/256 (invented name,
+R7)
 ================
 */
-s32 func_80071B0C( u8 i )
+s32 Btl_SizeKindRadius( u8 kind )
 {
     s32 table[8] = { 40, 50, 60, 80, 100, 150, 200, 300 };
 
-    return table[i] << 8;
+    return table[kind] << 8;
 }
 
 
 /*
 ================
-func_80071B7C
+Btl_SizeKindShotDist
+
+How far the camera's eye stands from a unit of size kind (Btl_PosAround), in 1/256 (invented name,
+R7)
 ================
 */
-s32 func_80071B7C( u8 kind )
+s32 Btl_SizeKindShotDist( u8 kind )
 {
     s32 table[8] = { 400, 400, 400, 500, 550, 600, 700, 800 };
 
@@ -3096,9 +3118,10 @@ btlUnit_t *Btl_PickUnitByLevel( btlCtx_t *ctx, s16 *group, s16 *slot, u8 min )
 ================
 Btl_CountUnits
 
-Counts the units of all groups that pass test kind: 0 an attack of at least value, 1 a weakness
-to mask, 2 open to mode value (Btl_ResistsState), 3 resisting, nullifying or absorbing mask, 4
-nullifying or absorbing it (invented name, R7)
+Counts the units of all groups that pass test kind: COUNT_ATTACK an attack of at least value,
+COUNT_WEAK a weakness to mask, COUNT_OPEN open to mode value (Btl_ResistsState), COUNT_RESIST
+resisting, nullifying or absorbing mask, COUNT_NULLIFY nullifying or absorbing it (invented name,
+R7)
 ================
 */
 s32 Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
@@ -3114,17 +3137,17 @@ s32 Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
     s32                 j;
 
     switch ( kind ) {
-    case 0:
+    case COUNT_ATTACK:
         level = value;
         break;
-    case 1:
+    case COUNT_WEAK:
         bits = mask;
         break;
-    case 2:
+    case COUNT_OPEN:
         mode = value;
         break;
-    case 3:
-    case 4:
+    case COUNT_RESIST:
+    case COUNT_NULLIFY:
         states = mask;
         break;
     }
@@ -3134,28 +3157,28 @@ s32 Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
         for ( j = 0; j < grp->count; j++ ) {
             unit = &grp->unit[grp->ids[j]];
             switch ( kind ) {
-            case 0:
+            case COUNT_ATTACK:
                 if ( unit->stats[STAT_ATTACK] >= level ) {
                     n++;
                 }
                 break;
-            case 1:
+            case COUNT_WEAK:
                 if ( unit->weakElements & bits ) {
                     n++;
                 }
                 break;
-            case 2:
+            case COUNT_OPEN:
                 if ( !Btl_ResistsState( unit, mode ) ) {
                     n++;
                 }
                 break;
-            case 3:
+            case COUNT_RESIST:
                 if ( ( unit->resistElements & states ) || ( unit->nullElements & states )
                      || ( unit->absorbElements & states ) ) {
                     n++;
                 }
                 break;
-            case 4:
+            case COUNT_NULLIFY:
                 if ( ( unit->nullElements & states ) || ( unit->absorbElements & states ) ) {
                     n++;
                 }
@@ -3168,32 +3191,39 @@ s32 Btl_CountUnits( btlCtx_t *ctx, s16 value, u8 mask, s32 kind )
 
 /*
 ================
-func_8007240C
+Btl_CountByAttack
+
+Btl_CountUnits: the units with an attack of at least level (invented name, R7)
 ================
 */
-s32 func_8007240C( btlCtx_t *ctx, s32 group )
+s32 Btl_CountByAttack( btlCtx_t *ctx, s32 level )
 {
-    return Btl_CountUnits( ctx, group, 0, 0 );
+    return Btl_CountUnits( ctx, level, 0, COUNT_ATTACK );
 }
 
 /*
 ================
-func_80072438
+Btl_CountWeakTo
+
+Btl_CountUnits: the units weak to one of elements (ELEM_*; invented name, R7)
 ================
 */
-s32 func_80072438( btlCtx_t *ctx, u8 arg1 )
+s32 Btl_CountWeakTo( btlCtx_t *ctx, u8 elements )
 {
-    return Btl_CountUnits( ctx, 0, arg1, 1 );
+    return Btl_CountUnits( ctx, 0, elements, COUNT_WEAK );
 }
 
 /*
 ================
-func_80072460
+Btl_CountByElements
+
+Btl_CountUnits: the units that resist one of elements (kind COUNT_RESIST or COUNT_NULLIFY; invented
+name, R7)
 ================
 */
-s32 func_80072460( btlCtx_t *ctx, s32 mask, s32 arg2 )
+s32 Btl_CountByElements( btlCtx_t *ctx, s32 elements, s32 kind )
 {
-    return Btl_CountUnits( ctx, 0, mask, arg2 );
+    return Btl_CountUnits( ctx, 0, elements, kind );
 }
 
 /*

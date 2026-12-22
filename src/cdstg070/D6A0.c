@@ -17,24 +17,24 @@ cleared, and the first time (D_8015CC70) both buffers' two semi-transparent quad
 */
 void func_8015C6A0( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     s32             i;
     s32             buf;
 
     rec = D_8015CCB0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == ABS( n ) ) {
-            rec->unk_4 = n;
+        if ( rec->id == ABS( n ) ) {
+            rec->id = n;
             rec->unk_8 = 0;
             return;
         }
     }
     rec = D_8015CCB0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             if ( D_8015CC70 != 0 ) {
                 return;
@@ -73,7 +73,7 @@ The quads' corners are locals of their own (x0, x1, y0, y1), as are x and y: ret
 x's corners before it loads y's operands
 ================
 */
-void func_8015C7FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015C7FC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long          *ot;
     fldPlace_t      *leader;
@@ -85,17 +85,17 @@ void func_8015C7FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s16             y1;
 
     ot = arg->unk_0[3];
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     if ( rec->unk_8 == 0 ) {
-        leader = D_8015F634->unk_18->leader;
-        x = leader->body.x - D_8015F634->unk_1C[0]->scrollX + D_8015F634->unk_3C->screenX;
-        y = leader->body.z - D_8015F634->unk_1C[0]->scrollY - 8 + D_8015F634->unk_3C->screenY;
+        leader = mainIface->gameState->leader;
+        x = leader->body.x - mainIface->layers[0]->scrollX + mainIface->settings->screenX;
+        y = leader->body.z - mainIface->layers[0]->scrollY - 8 + mainIface->settings->screenY;
         x0 = x - 48;
         x1 = x + 48;
         y0 = y - 48;
@@ -122,14 +122,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015CC74[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015CC74[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015CC74[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

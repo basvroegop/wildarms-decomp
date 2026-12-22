@@ -22,11 +22,11 @@ func_8015B9FC
 */
 void func_8015B9FC( void )
 {
-    unk8012D134_t *tile;
+    mapRect_t *tile;
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        tile = &D_8015F634->unk_48->rects[i];
+        tile = &mainIface->map->rects[i];
         tile->encounters = 0;
     }
 }
@@ -43,10 +43,10 @@ void func_8015BA3C( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 INCLUDE_RODATA("asm/cdstg011/nonmatchings/C9DC", D_8014F040);

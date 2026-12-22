@@ -17,9 +17,9 @@ s32 func_80154200( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -36,16 +36,16 @@ variable 0 (unk_18), with unk_10 cleared
 */
 void func_8015425C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_801548B8;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_10 = 0;
-            rec->unk_18 = func_80154200( D_8015F634->unk_44->unk_0[0].n );
+            rec->unk_18 = func_80154200( mainIface->script->vars[0].n );
             return;
         }
     }
@@ -62,34 +62,34 @@ unk_10. A record with a negative id ends. The two sums are spelled so that GCC's
 retail's terms (x - 64, rand() % 16 + 80), as in cdstg051's spark spawner
 ================
 */
-void func_801542DC( unk800D2D38_t *rec )
+void func_801542DC( progRec_t *rec )
 {
-    unk800D2D38_t   *spark;
+    progRec_t   *spark;
     s32             actor;
     s32             i;
 
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     spark = D_801548B8;
-    actor = func_80154200( D_8015F634->unk_44->unk_0[0].n );
+    actor = func_80154200( mainIface->script->vars[0].n );
     for ( i = 0; i < 32; i++, spark++ ) {
-        if ( spark->unk_4 == 0 ) {
-            spark->unk_4 = 2;
+        if ( spark->id == 0 ) {
+            spark->id = 2;
             spark->unk_8 =
-                D_8015F634->unk_2C[actor].body.x - ( 64 - D_8015F634->rand() % 16 * 8 );
+                mainIface->actors[actor].body.x - ( 64 - mainIface->rand() % 16 * 8 );
             spark->unk_C =
-                D_8015F634->unk_2C[actor].body.z + 80 + D_8015F634->rand() % 16;
+                mainIface->actors[actor].body.z + 80 + mainIface->rand() % 16;
             spark->unk_10 = 0;
-            spark->unk_0 = &D_80154CB8[i];
-            spark->unk_0->flags = 0x1000;
-            spark->unk_0->depth = 1;
-            spark->unk_0->resId = 402;
-            spark->unk_0->entry = 9;
-            spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-            spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
-            spark->unk_0->pos.vz = 0;
+            spark->anim = &D_80154CB8[i];
+            spark->anim->flags = 0x1000;
+            spark->anim->depth = 1;
+            spark->anim->resId = 402;
+            spark->anim->entry = 9;
+            spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
+            spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+            spark->anim->pos.vz = 0;
             break;
         }
     }
@@ -104,12 +104,12 @@ Update handler: keeps the animation at the record's place on the screen, and end
 after 25 frames
 ================
 */
-void func_801544E4( unk800D2D38_t *rec )
+void func_801544E4( progRec_t *rec )
 {
-    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 25 ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
     }
 }
 
@@ -129,14 +129,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80154874[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80154874[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80154874[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

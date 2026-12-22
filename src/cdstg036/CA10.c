@@ -90,7 +90,7 @@ func_80154DC0 with handler 1, opaque)
 void func_8015BA10( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     s32             count;
     s32             i;
@@ -98,8 +98,8 @@ void func_8015BA10( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_80160018[i].unk_4 == 1 ) {
-            D_80160018[i].unk_4 = n;
+        if ( D_80160018[i].id == 1 ) {
+            D_80160018[i].id = n;
             count++;
         }
     }
@@ -108,13 +108,13 @@ void func_8015BA10( s32 n )
     }
     rec = D_80160018;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_18 = 0;
-            rec->unk_1E = ABS( D_8015F634->rand() ) % 240 & ~3;
+            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4 and setShadeTex store the length alone (sb) and the
             // code twice; retail writes the whole tag word, length 9 and no link, and code 0x2D
             // once
@@ -162,7 +162,7 @@ s32 func_8015C1D0( void )
     gameState_t *game;
     s32 result;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     result = 0;
     if ( ( game->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW ) {
         result = game->player->unk_7C == 0;
@@ -187,7 +187,7 @@ void func_8015C21C( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
@@ -195,7 +195,7 @@ void func_8015C21C( s32 n, fldActor_t *actor )
             x = leader->body.x + leader->body.centreX;
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             if ( dx <= actor->body.width / 2 ) {
-                D_8015F634->unk_60 = 0x01040004;
+                mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x4;
                 actor->timer = 12;
                 actor->unk_9C = 0;
                 actor->stage++;
@@ -232,7 +232,7 @@ void func_8015C21C( s32 n, fldActor_t *actor )
         dx = ABS( x - ( body->x + body->centreX ) );
         dz = ABS( z - ( body->z + body->centreZ ) );
         if ( dx <= body->width / 2 && dz <= body->depth / 2 ) {
-            D_8015F634->unk_60 = 0x02000000;
+            mainIface->requests = MAPREQ_KNOCK_BACK;
         }
     }
 }
@@ -257,7 +257,7 @@ void func_8015C4DC( s32 n, char **argv )
     s32             dz;
     fldAnimEntry_t *entry;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     actor = (fldActor_t *)argv;
     switch ( actor->stage ) {
     case 0:
@@ -273,7 +273,7 @@ void func_8015C4DC( s32 n, char **argv )
             actor->unk_9C = 0;
             actor->stage++;
             actor->body.fracZ = actor->body.z;
-            D_8015F634->unk_60 = 0x08000000;
+            mainIface->requests = MAPREQ_NO_ENCOUNTERS;
         }
         break;
     case 1:
@@ -283,7 +283,7 @@ void func_8015C4DC( s32 n, char **argv )
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
             if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
-                D_8015F634->unk_60 = 0x08000000;
+                mainIface->requests = MAPREQ_NO_ENCOUNTERS;
             }
         }
         if ( --actor->timer == 0 ) {
@@ -292,7 +292,7 @@ void func_8015C4DC( s32 n, char **argv )
             actor->anim.resId = actor->def->altAnim / 100 + 400;
             actor->anim.entry = actor->def->altAnim % 100;
             actor->timer = 300;
-            D_8015F634->unk_60 |= 0x01040011;
+            mainIface->requests |= MAPREQ_SOUND | SND_MAP | 0x11;
         }
         break;
     case 2:
@@ -305,9 +305,9 @@ void func_8015C4DC( s32 n, char **argv )
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
             if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
-                D_8015F634->unk_60 = 0x08000000;
+                mainIface->requests = MAPREQ_NO_ENCOUNTERS;
                 if ( func_8015C1D0() ) {
-                    D_8015F634->unk_60 |= 0x02000000;
+                    mainIface->requests |= MAPREQ_KNOCK_BACK;
                 }
                 actor->timer = 300;
             } else if ( actor->timer == 0 ) {
@@ -315,7 +315,7 @@ void func_8015C4DC( s32 n, char **argv )
                 actor->anim.entry = 21;
                 actor->stage++;
                 actor->anim.flags |= 0x1000;
-                D_8015F634->unk_60 |= 0x01040011;
+                mainIface->requests |= MAPREQ_SOUND | SND_MAP | 0x11;
             }
         } else {
             actor->stage = 0;
@@ -354,7 +354,7 @@ void func_8015CA00( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     switch ( actor->stage ) {
     case 0:
         if ( !( actor->body.flags & BODYF_IN_VIEW ) || !func_8015C1D0() ) {
@@ -391,7 +391,7 @@ void func_8015CA00( s32 n, fldActor_t *actor )
             actor->anim.flags |= 0x1000;
             actor->anim.resId = actor->def->altAnim / 100 + 400;
             actor->anim.entry = actor->def->altAnim % 100;
-            D_8015F634->unk_60 = 0x0104000E;
+            mainIface->requests = MAPREQ_SOUND | SND_MAP | 0xE;
             return;
         }
         actor->body.x = actor->body.fracX + D_8015D7CC[32 - actor->timer];
@@ -410,16 +410,16 @@ mode (as cdstg002's func_8015DB10)
 */
 void func_8015CCA4( s32 n )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     POLY_G4 *poly;
     s32 i;
     s32 buf;
 
     rec = D_80160018;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_14 = 0;
             rec->unk_16 = 0;
             rec->unk_18 = 0;
@@ -448,7 +448,7 @@ fourth ordering table; for 64 frames the three levels go up by 22 a frame (as cd
 func_8015DBB8)
 ================
 */
-void func_8015CD54( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015CD54( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     POLY_G4 *poly;
@@ -461,8 +461,8 @@ void func_8015CD54( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 
     poly = &D_80160A20[buf];
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
     time = rec->unk_10;
     r = rec->unk_14 / 16;
     g = rec->unk_16 / 16;
@@ -492,15 +492,15 @@ cleared
 */
 void func_8015CEDC( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_80160018;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_10 = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -514,7 +514,7 @@ Fades the map's colour tables toward grey and back: the record's unk_10 counts 0
 0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
 ================
 */
-void func_8015CF28( unk800D2D38_t *rec )
+void func_8015CF28( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -530,13 +530,13 @@ void func_8015CF28( unk800D2D38_t *rec )
     s32 grey;
 
     done = 0;
-    if ( rec->unk_4 < 0 ) {
+    if ( rec->id < 0 ) {
         if ( rec->unk_10 > 0 ) {
             rec->unk_10--;
         }
         if ( rec->unk_10 == 0 ) {
             done = 1;
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
     } else {
         if ( rec->unk_10 < 60 ) {
@@ -552,10 +552,10 @@ void func_8015CF28( unk800D2D38_t *rec )
     }
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
+        if ( mainIface->map->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
+        n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         dst = D_8015D850;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
@@ -601,8 +601,8 @@ void func_8015CF28( unk800D2D38_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015D850 );
-        D_8015F634->DrawSync( 0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015D850 );
+        mainIface->DrawSync( 0 );
         loaded++;
     }
 }
@@ -628,16 +628,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_8015D7EC[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_8015D7EC[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015D7EC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015D7EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -658,7 +658,7 @@ s32 func_8015D2A0( void )
 
     // RULE-EXCEPTION: R30, i is the first string's length as well: retail keeps both in one
     // register, and a length of its own moves it
-    a = D_8015F634->unk_44->unk_0[0].str;
+    a = mainIface->script->vars[0].str;
     i = 0;
     while ( *a++ != '\0' ) {
         i++;
@@ -671,7 +671,7 @@ s32 func_8015D2A0( void )
     if ( i != len ) {
         return 0;
     }
-    a = D_8015F634->unk_44->unk_0[0].str;
+    a = mainIface->script->vars[0].str;
     b = D_8015D81C;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
@@ -698,7 +698,7 @@ s32 func_8015D360( void )
 
     // RULE-EXCEPTION: R30, i is the first string's length as well: retail keeps both in one
     // register, and a length of its own moves it
-    a = D_8015F634->unk_44->unk_0[9].str;
+    a = mainIface->script->vars[9].str;
     i = 0;
     while ( *a++ != '\0' ) {
         i++;
@@ -711,7 +711,7 @@ s32 func_8015D360( void )
     if ( i != len ) {
         return 0;
     }
-    a = D_8015F634->unk_44->unk_0[9].str;
+    a = mainIface->script->vars[9].str;
     b = D_8015D81C;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
@@ -733,10 +733,10 @@ void func_8015D420( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -746,10 +746,10 @@ func_8015D48C
 */
 void func_8015D48C( void )
 {
-    D_8015F634->unk_18->charMaps[1] = 0;
-    D_8015F634->unk_18->places[1].body.x = 0x318;
-    D_8015F634->unk_18->places[1].body.z = 0x320;
-    D_8015F634->unk_18->places[1].body.dir = 0xC;
+    mainIface->gameState->charMaps[1] = 0;
+    mainIface->gameState->places[1].body.x = 0x318;
+    mainIface->gameState->places[1].body.z = 0x320;
+    mainIface->gameState->places[1].body.dir = 0xC;
 }
 
 /*
@@ -759,7 +759,7 @@ func_8015D4CC
 */
 void func_8015D4CC( void )
 {
-    D_8015F634->unk_60 = 0x04000400;
+    mainIface->requests = MAPREQ_TOGGLE_RUNF | RUNF_ACTORS_HELD;
 }
 
 /*
@@ -775,7 +775,7 @@ void func_8015D4E4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

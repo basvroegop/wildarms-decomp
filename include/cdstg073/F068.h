@@ -6,16 +6,16 @@
 #include "cdstg/cdstg.h"
 
 void func_8015E068( s32 n );
-void func_8015E154( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015E154( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015E2A0( s32 n );
-void func_8015E348( unk800D2D38_t *rec );
+void func_8015E348( progRec_t *rec );
 void func_8015E364( s32 n );
-void func_8015E450( unk800D2D38_t *rec );
+void func_8015E450( progRec_t *rec );
 void func_8015E4F0( s32 n );
-void func_8015E8BC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015E8BC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015EEDC( s32 id );
-void func_8015EF28( unk800D2D38_t *rec );
-void func_8015F19C( unk800D2D38_t *rec );
+void func_8015EF28( progRec_t *rec );
+void func_8015F19C( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -23,7 +23,7 @@ extern unkStageHandler_t    D_8015F530[6];  // the handler table main dispatches
 
 // this unit's .data (still asm)
 extern s32                  D_8015F52C;     // the frames func_8015E8BC has drawn
-extern unk800D2D38_t D_8015F590[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_8015F590[32];    // this map's progRecs (the map descriptor points here)
 extern fldAnim_t            D_8015F990[32];  // the animation records of the records
 extern POLY_FT4             D_8015FF98[2][64];  // per buffer: the first grid's quads
 extern SVECTOR              D_80161398[64]; // the first grid's points

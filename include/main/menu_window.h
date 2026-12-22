@@ -235,7 +235,7 @@ typedef struct {
     char            *text;      // the text (Menu_StartText)
     s16             pos;        // offset into text, advanced by each glyph's step (Menu_LoadGlyph)
     s16             glyphs;     // glyphs so far
-    s16             unk_8;
+    s16             endW;       // 0 while the line is being typed, then 1 + its width in pixels
     s16             unk_A;
     menuGlyphPrim_t *prims[2];  // per frame buffer (Menu_SetupTextBox)
 } menuTextLine_t;
@@ -252,28 +252,37 @@ typedef struct {
     s32     count;          // frames since the last character (Menu_TypeText)
 } menuTextDelay_t;
 
-// The text box (invented name, R7), driven by Menu_OpenTextBox / Menu_CloseTextBox (used by 33EE8,
+// menuTextBox_t state (invented names, R7): a choice is answered in 33EE8's Fld_ScrText
+#define TEXTBOX_TYPING      0
+#define TEXTBOX_ENDED       1   // all of the text is there; it waits for a button
+#define TEXTBOX_ASK_FIRST   2   // the two answers follow, the cursor on the first
+#define TEXTBOX_ASK_SECOND  3   // or on the second
+#define TEXTBOX_DONE        4   // read, or answered (Menu_EndText)
+
+// The text box (invented names, R7), driven by Menu_OpenTextBox / Menu_CloseTextBox (used by 33EE8,
 // 41554, 97C70, 9E058, 9EC7C)
 typedef struct {
     RECT            glyphRect;  // the VRAM rectangle of the next glyph (Menu_LoadGlyph)
     menuPanel_t     panel;
-    menuPanel_t     unk_20;
+    menuPanel_t     choicePanel; // the two answers (Fld_ScrText)
     menuTextLine_t  lines[5];
     s16             open;       // 1 while open (Menu_OpenTextBox)
-    s16             unk_9E;     // 1 and 4 tested by Menu_ReloadInput
+    s16             state;      // TEXTBOX_*
     s16             color;      // text colour; 0x80 picks the 16-line font (Menu_SetGlyphLayout)
     s16             lineCount;  // lines, at most 5
-    s16             unk_A4;
-    s16             unk_A6;
-    s16             unk_A8;
-    s16             unk_AA;
-    s16             unk_AC;
-    s16             unk_AE;
-    s16             unk_B0;
-    s16             unk_B2;
-    s16             unk_B4;
-    s16             unk_B6;
-    s16             unk_B8;
+    s16             lastLine;   // the last line started, counted from the top of the text
+    s16             scrolled;   // the lines that scrolled out as new ones came
+    s16             skipLines;  // Menu_TypeText passes over this many lines (only ever 0)
+    s16             scrollY;    // how far the lines have scrolled, up to textLineH
+    s16             iconW;      // the room for the icon: 14 or 18, 0 without one; negative once
+                                // the text is done
+    s16             icon;       // an item id; + 0x100 a spell, + 0x200 a tool (codes 8, 9, 11)
+    s16             choice;     // the answer under the cursor, 1 or 2; 0 before, 3 and 4 as the
+                                // panel closes (Fld_ScrText)
+    s16             choiceW;    // the width of the answers' cursor
+    s16             prompt;     // 1 waits for a button, 2 the text has ended
+    s16             promptTime; // frames, for the prompt's blinking
+    s16             dropped;    // the lines scrolled out without a new one (code 15)
 } menuTextBox_t;
 
 // the empty panel list passed by the windows without panels (used by 4A38C, 4E220, 4F968,
@@ -301,22 +310,22 @@ extern menuPanel_t  screenPanel;        // a panel of the menu screens (97C70: t
 //
 
 // 41554 .sdata
-extern s32          D_800D2644;
-extern s32          D_800D2648;
-extern s32          D_800D264C;
-extern u8           D_800D2655;         /* the font of D_8001F110 (Menu_GetGlyph) */
+extern s32          textBoxCount;   /* boxes in textBoxList */
+extern s32          textReturnDepth; /* strings on textReturns */
+extern s32          loadReturnDepth; /* strings on loadReturns */
+extern u8           fontIndex;      /* the font of fontGlyphs (Menu_GetGlyph) */
 extern s32          panelCount;         /* panels in panelList */
 extern s32          spriteCount;        /* sprites in spriteList */
-extern s32          D_800D2664;
-extern s32          D_800D2668;
-extern s32          D_800D266C;
-extern s32          D_800D2670;
-extern s32          D_800D2674;
-extern s32          D_800D2678;
+extern s32          textSprtCount;  /* what the last frame took from each pool below: */
+extern s32          sprtCount;      /* Menu_BeginFrame clears the counts, and nothing */
+extern s32          tpageCount;     /* reads them (invented names, R7) */
+extern s32          cursorCount;
+extern s32          semiSprtCount;
+extern s32          semiTPageCount;
 
 // 41554 .data: the frame sprites' texture windows (Menu_DrawPanel) and the frame styles
-extern RECT             D_800C872C[9];
-extern RECT             D_800C8774[9];      /* the frame sprites' places and sizes on a panel: a
+extern RECT             frameTwRects[9];
+extern RECT             framePlaces[9];     /* the frame sprites' places and sizes on a panel: a
                                                negative value counts from the far edge
                                                (Menu_PlacePanelPrims) */
 extern menuPanelStyle_t panelStyles[4];
@@ -330,7 +339,7 @@ extern u_long           *drawOt;
 extern menuPanel_t      *drawPanel;
 
 // .sbss commons 41554 reaches through $gp (owners open)
-extern s32              D_800D2D64;
+extern s32              panelPrimCount;     /* records of panelPrims used this frame */
 extern s32              spriteX;            /* sprite origin x, y (Menu_SetSpritePos) */
 extern s32              spriteY;
 extern s32              windowX;            /* window origin x, y (Menu_MoveWindow) */
@@ -339,22 +348,22 @@ extern s32              windowY;
 // 41554 .bss: the panel records (12 per frame buffer), then the primitive pools, one half per
 // frame buffer (Menu_InitPrimPools sets them up, Menu_BeginFrame rewinds the cursors below to the
 // current half)
-extern menuPanelPrims_t D_800D30B0[2][12];
-extern SPRT             D_800D5F30[2][500];
-extern SPRT             D_800DAD50[2][100];
-extern SPRT             D_800DBCF0[2][1];
-extern DR_MODE          D_800DBD18[2][30];
-extern menuCursorPrims_t D_800DBFE8[2][4];
-extern SPRT             D_800DC4C8[2][2];
-extern DR_MODE          D_800DC518[2][2];
+extern menuPanelPrims_t panelPrims[2][12];
+extern SPRT             textSprtPool[2][500]; /* Menu_Printf */
+extern SPRT             sprtPool[2][100];   /* Menu_DrawSprt */
+extern SPRT             fadeSprts[2][1];    /* Menu_DrawSprtFade, on a fading panel */
+extern DR_MODE          tpagePool[2][30];   /* Menu_SetTPage */
+extern menuCursorPrims_t cursorPool[2][4];  /* Menu_DrawCursor */
+extern SPRT             semiSprtPool[2][2]; /* Menu_DrawSemiSprt */
+extern DR_MODE          semiTPagePool[2][2]; /* Menu_SetSemiTPage */
 
 // the pool cursors: .sbss commons 41554 reaches through $gp (owners open)
-extern SPRT             *D_800D2DB4;
-extern SPRT             *D_800D2DA4;
-extern DR_MODE          *D_800D2D84;
-extern menuCursorPrims_t *D_800D2DAC;
-extern SPRT             *D_800D2DBC;
-extern DR_MODE          *D_800D2DC8;
+extern SPRT             *nextTextSprt;
+extern SPRT             *nextSprt;
+extern DR_MODE          *nextTPage;
+extern menuCursorPrims_t *nextCursor;
+extern SPRT             *nextSemiSprt;
+extern DR_MODE          *nextSemiTPage;
 
 // the glyph layout in VRAM (Menu_SetGlyphLayout) and the text state: .sbss commons 41554 reaches
 // through $gp (owners open)
@@ -364,27 +373,28 @@ extern s16              glyphH;             /* glyph height: 16 or 12 */
 extern s16              glyphStepX;         /* VRAM x, y step per line */
 extern s16              glyphStepY;
 extern s16              glyphW;             /* glyph width */
-extern s16              D_800D2F98;
-extern menuTextDelay_t  D_800D2E38;
-extern s32              D_800D2E44;
+extern s16              textLineH;          /* line height of the text box: 16 */
+extern menuTextDelay_t  typeSpeed;
+extern s32              textWait;           /* frames left of a wait (code 22) */
 
 // read only by 41554 so far (owners open: commons and bss without an owner)
-extern u_long           savedSp;         /* the stack pointer Menu_DrawWindows saves */
-extern DR_MODE          D_80134BC0[2];      /* the sprites' texture window, per frame buffer */
-extern menuGlyphPrim_t  D_800DFD00[];       /* the text box's glyph sprites, 2 per line */
-extern u_long           D_800DFF58[];       /* glyph buffers (Menu_ResetGlyphs clears them) */
-extern u_long           D_800DFE98[];       /* the glyph's shadow (Menu_RenderGlyph) */
-extern menuPanel_t      D_80117A18;         /* the play time and money panel (Menu_DrawTextBoxes);
+extern u_long           savedSp;            /* the stack pointer Menu_DrawWindows saves */
+extern DR_MODE          spriteTw[2];        /* the sprites' texture window, per frame buffer */
+extern menuGlyphPrim_t  textBoxPrims[];     /* the text box's glyph sprites, 2 per line */
+extern u_long           glyphBuf[];         /* glyph buffers (Menu_ResetGlyphs clears them) */
+extern u_long           glyphShadow[];      /* the glyph's shadow (Menu_RenderGlyph) */
+extern menuPanel_t      infoPanel;          /* the play time and money panel (Menu_DrawTextBoxes);
                                                also the text box's panel (33EE8) */
-extern s32              D_8010E154;         /* Menu_DrawTextBoxes shows the money panel while set */
-extern char             *D_801064E8[20];    /* Menu_RunTextCode's return stack of strings */
-extern u8               *D_8010EB10[4];     /* Menu_LoadText's return stack of strings */
-extern char             D_8012F310[0x30];   /* Menu_LoadText's number text */
+extern s32              showGella;          /* script variable 103: the text box shows the money
+                                               panel too (Menu_DrawTextBoxes; invented, R7) */
+extern char             *textReturns[20];   /* Menu_RunTextCode's return stack of strings */
+extern u8               *loadReturns[4];    /* Menu_LoadText's return stack of strings */
+extern char             numberText[0x30];   /* Menu_LoadText's number text */
 extern menuTextBox_t    *textBoxList[];     /* the text box list (Menu_SetupTextBox) */
-extern char             D_8012D2B0[];       /* Menu_Printf's text buffer */
+extern char             printfText[];       /* Menu_Printf's text buffer */
 extern menuPanel_t      *panelList[];       /* the panel list (Menu_AddPanel) */
 extern menuSprite_t     *spriteList[];      /* the sprite list (Menu_AddSprite) */
-extern s32              D_8012F340[];       /* the sprite list's indices */
+extern s32              spriteOrder[];      /* the sprite list's indices */
 
 // The function names below are invented from what the code does (R7): the text box, the panels,
 // the sprites, the windows and the draw helpers of the current panel (Menu_SetDrawTarget)
@@ -395,17 +405,17 @@ void Menu_StartText( menuTextBox_t *box, char *str, s32 color, s32 lines );
 void Menu_SetupTextBox( menuTextBox_t *box, menuGlyphPrim_t *prims, s32 color, s32 lines );
 void Menu_OpenTextBox( menuTextBox_t *box, char *str, RECT *rect, s32 color );
 void Menu_CloseTextBox( menuTextBox_t *box );
-void func_800526B0( menuTextBox_t *box );
+void Menu_EndText( menuTextBox_t *box );
 s32  Menu_LoadGlyph( menuTextBox_t *box, menuTextLine_t *line, u16 c, s32 col, s32 step );
 s32  Menu_RunTextCode( menuTextBox_t *box, menuTextLine_t *line, u16 code, s32 col );
 void Menu_TypeText( void );
-s32  func_8005403C( s32 flags );
+s32  Menu_DrawTextLines( s32 flags );
 s32  Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
 s32  Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
 u_long *Menu_RenderGlyph( u16 c, u_long *buf, s16 color );
 s32  Menu_ReadChar( u8 *str, s32 *len, u16 *code );
 u8   *Menu_GetGlyph( u16 c );
-void func_80054A9C( void );
+void Menu_ClearPanelPrims( void );
 void Menu_InitPanelPrims( void );
 void Menu_PlacePanelPrims( menuPanelPrims_t *rec, RECT *rect, s32 buf );
 void Menu_SetPanelRect( menuPanel_t *panel, RECT *rect );

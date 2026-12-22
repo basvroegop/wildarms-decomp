@@ -501,8 +501,8 @@ Btl_FastDrawHitSonicBuster
 The fastDrawFns handler of "Sonic Buster", "Meteor Dive", "Blast Charge", "Guilty Blade",
 "Magnum Fang", "Phazer Zapp", "Cosmic Nova" and "Trump Card" (invented name, R7): at the
 record's chance the target's hitAmount is Btl_FastDrawDamage on the record's power; for
-FASTDRAW_BLAST_CHARGE its unk_6 unless the target is the one D_800D3050/D_800D303C kept, for
-FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
+FASTDRAW_BLAST_CHARGE its unk_6 unless the target is the one mainTargetGroup/mainTargetSlot kept,
+for FASTDRAW_TRUMP_CARD the trumpCardPowers entry of trumpCardLevel; -1 otherwise
 ================
 */
 s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 slot )
@@ -517,7 +517,7 @@ s32 Btl_FastDrawHitSonicBuster( btlCtx_t *ctx, s32 id, s32 arg2, s32 group, s32 
             amount = trumpCardPowers[trumpCardLevel];
             break;
         case FASTDRAW_BLAST_CHARGE:
-            if ( D_800D3050 != group || D_800D303C != slot ) {
+            if ( mainTargetGroup != group || mainTargetSlot != slot ) {
                 amount = entry->unk_6;
                 break;
             }
@@ -1101,12 +1101,12 @@ s32 Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 
 /*
 ================
-func_8009F62C
+Btl_SkillSetBadOmen
 
-UST_BAD_OMEN by Btl_SkillSetState; no entry of enemySkillFns names it
+UST_BAD_OMEN by Btl_SkillSetState (invented name, R7); no entry of enemySkillFns names it
 ================
 */
-s32 func_8009F62C( btlUnit_t *unit, s32 id, s32 group, s32 slot )
+s32 Btl_SkillSetBadOmen( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     return Btl_SkillSetState( unit, id, group, slot, UST_BAD_OMEN );
 }
@@ -2240,12 +2240,12 @@ void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 tim
 
 /*
 ================
-func_800A1C3C
+Btl_FlinchTargetBy
 
-Btl_FlinchTargetsBy on target's group and slot (unk_2, unk_0), with the unit it comes from
+Btl_FlinchTargetsBy on target alone, with the unit it comes from (invented name, R7)
 ================
 */
-void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit )
+void Btl_FlinchTargetBy( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit )
 {
     Btl_FlinchTargetsBy( ctx, target->group, target->slot, unit );
 }
@@ -2482,8 +2482,8 @@ Btl_StartScatteredBurst
 
 Starts count effects of kind 101 (Btl_EffectBurst), n entries each, scattered at random around
 unit's start position plus slot 3 of the battle file's first group (by the size of the unit's
-func_80071B0C, and up by its func_80071AF4 over 4); entries alternate arg6 and arg5. With one
-started, sound 9 (Snd_Play; invented name, R7)
+Btl_SizeKindRadius, and up by its Btl_GetUnitHeight over 4); entries alternate arg6 and arg5. With
+one started, sound 9 (Snd_Play; invented name, R7)
 ================
 */
 s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
@@ -2498,8 +2498,8 @@ s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count
     btlEffect_t          *effect;
     s32                  sound = -1;
 
-    size = func_80071B0C( func_80071B00( unit ) );
-    depth = func_80071AF4( unit ) / 4;
+    size = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) );
+    depth = Btl_GetUnitHeight( unit ) / 4;
     for ( i = 0; i < n; i++ ) {
         entries[i].flags = 0;
         if ( i & 1 ) {
@@ -2533,10 +2533,12 @@ s32 Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count
 
 /*
 ================
-func_800A287C
+Btl_StartRudyFinish
+
+The burst on a monster beaten by Rudy's ARM (invented name, R7)
 ================
 */
-void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartRudyFinish( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Snd_Play( 9 );
     Btl_StartBurst( ctx, unit, 0, 2, 7, 0x51, 0x50 );
@@ -2544,10 +2546,12 @@ void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_800A28E0
+Btl_StartJackFinish
+
+The burst on a monster beaten by Jack's Fast Draw (invented name, R7)
 ================
 */
-void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartJackFinish( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Snd_Play( 0x34 );
     Btl_StartBurst( ctx, unit, 1, 2, 7, 0x6B, 0x24 );
@@ -2556,10 +2560,12 @@ void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_800A2968
+Btl_StartCeciliaFinish
+
+The burst on a monster beaten by Cecilia's spell, or a Guardian (invented name, R7)
 ================
 */
-void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartCeciliaFinish( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Snd_Play( 0x34 );
     Btl_StartBurst( ctx, unit, 2, 2, 7, 0x52, 0x27 );
@@ -2568,14 +2574,15 @@ void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_800A29F4
+Btl_StartRunFailedMark
 
-Starts a one-entry effect of kind 100 above unit, for 30 frames
+Starts a one-entry effect of kind 100 above unit, for 30 frames: a party unit that failed to run
+away (Btl_StateRunFailed; invented name, R7)
 
 R36: falls off the end, like retail
 ================
 */
-s32 func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit )
+s32 Btl_StartRunFailedMark( btlCtx_t *ctx, btlUnit_t *unit )
 {
     btlEffectEntry_t    entry;
     s32                 i;
@@ -2585,7 +2592,7 @@ s32 func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit )
     entry.unk_1 = 0x12;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
-    entry.move.from.vy -= 0x1800 + func_80071AF4( unit );
+    entry.move.from.vy -= 0x1800 + Btl_GetUnitHeight( unit );
     i = Btl_StartUpperEffect( ctx, 100, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
@@ -2615,17 +2622,19 @@ s32 Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 time )
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = time;
-        effect->entries[0].move.to.vz = func_80071B0C( func_80071B00( unit ) ) / 256;
+        effect->entries[0].move.to.vz = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) ) / 256;
     }
     return 0;
 }
 
 /*
 ================
-func_800A2BBC
+Btl_StartCastRing
+
+The ring around unit as it casts a spell (invented name, R7)
 ================
 */
-void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartCastRing( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Snd_Play( 0x27 );
     Btl_StartRing( ctx, unit, 0x48, 0x49 );
@@ -2633,10 +2642,13 @@ void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_800A2C08
+Btl_StartAbsorbableCastRing
+
+The same ring for a spell that can be absorbed (spellDef_t.absorbable), in other colours (invented
+name, R7)
 ================
 */
-void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartAbsorbableCastRing( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Snd_Play( 0x27 );
     Btl_StartRing( ctx, unit, 0x4A, 0x4B );
@@ -2665,7 +2677,7 @@ s32 Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
 {
     btlEffectEntry_t    entry;
     // decision B2: cdef06 func_8017C000 is the same template (entries at the unit's top, then
-    // the record's timer and func_80071AE8 / 256)
+    // the record's timer and Btl_GetUnitRadius / 256)
     // R36: declared, unused; cdef06 func_8017C000 uses its entries[1] at sp+0x50
     btlEffectEntry_t    next;
     s32                 i;
@@ -2676,23 +2688,25 @@ s32 Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id )
     entry.unk_1 = 0x3B;
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
-    entry.move.from.vy -= func_80071AF4( unit );
+    entry.move.from.vy -= Btl_GetUnitHeight( unit );
     entry.move.left = 0;
     i = Btl_StartUpperEffect( ctx, 0x67, 1, &entry );
     if ( i >= 0 ) {
         effect = &btlEffects[i];
         effect->timer = 60;
-        effect->entries[0].move.to.vz = func_80071AE8( unit ) / 256;
+        effect->entries[0].move.to.vz = Btl_GetUnitRadius( unit ) / 256;
     }
     return 0;
 }
 
 /*
 ================
-func_800A2D5C
+Btl_StartHitBurst
+
+The burst on a unit hit (UNITH_REACT; invented name, R7)
 ================
 */
-void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartHitBurst( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Btl_StartBurst( ctx, unit, 0x11, 1, 8, 10, 60 );
 }
@@ -2723,10 +2737,12 @@ s32 Btl_StartElementBurst( btlCtx_t *ctx, btlUnit_t *unit, u8 bits )
 
 /*
 ================
-func_800A2E04
+Btl_StartCriticalBurst
+
+The larger one of a critical hit, with Btl_FlashCritical (invented name, R7)
 ================
 */
-void func_800A2E04( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_StartCriticalBurst( btlCtx_t *ctx, btlUnit_t *unit )
 {
     Btl_StartBurst( ctx, unit, 0x11, 1, 10, 11, 60 );
     Btl_StartFadingBurst( ctx, unit, 0x12, 1, 10, 0x50 );
@@ -2734,14 +2750,15 @@ void func_800A2E04( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_800A2E80
+Btl_StartEnterEffect
 
-Starts a one-entry effect of kind 100 at unit, for 0x7D00 frames
+Starts a one-entry effect of kind 100 at unit, for 0x7D00 frames: a party unit as it lands at the
+start of a battle (Btl_StatePartyEnter; invented name, R7)
 
 R36: falls off the end, like retail ($v0 stays live at the exit)
 ================
 */
-s32 func_800A2E80( btlCtx_t *ctx, btlUnit_t *unit )
+s32 Btl_StartEnterEffect( btlCtx_t *ctx, btlUnit_t *unit )
 {
     btlEffectEntry_t    entry;
     s32                 i;
@@ -3978,8 +3995,8 @@ The handler of the effects of kind 109 (func_800A32A4), as cdef05's func_8017E8B
 every third frame. Step 1: the record moves on and each entry with an object shows it (kind unk_1,
 1) as a 32-frame move; the colour D_800D2B20 starts at 0x20. Step 2: each object steps and places
 its move, shows Btl_StartPlainEffect's kind 0, 0x67 at its place every other frame, and when its
-frames run out plays sound 9 and hits the record's target (Btl_StartBurst, func_800A1C3C); when none
-is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the
+frames run out plays sound 9 and hits the record's target (Btl_StartBurst, Btl_FlinchTargetBy); when
+none is left the record ends, takes one from btlEffectsLeft, is freed (Btl_FreeEffectObjs) and the
 colours go back. After either step, while the record runs, the camera looks at the first entry's
 place
 ================
@@ -4036,7 +4053,7 @@ void func_800A5AC4( btlCtx_t *ctx, btlEffect_t *rec )
                     Snd_Play( 9 );
                     Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 3, 4, 0x68,
                                     0x68 );
-                    func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                    Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
                                    btlEffectArgs[rec - btlEffects].unit );
                 }
             }
@@ -4440,17 +4457,17 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         DrawSync( 0 );
         Fld_Resume( RUNF_SCREEN );
         Gfx_SetClearColour( 0, 0, 0 );
-        func_800AF89C( arg1 );
+        Menu_OpenMagicMap( arg1 );
         break;
-    case 13:
+    case MSCREEN_SAVER:
         runFlags |= RUNF_NO_WINDOWS;
         Fld_ShowLayers( 0x10 );
         Gfx_SetClearColour( 0, 0, 0 );
-        func_800AFFAC();
+        Menu_OpenSaver();
         break;
-    case 14:
+    case MSCREEN_BEST_RUNNERS:
         Fld_ShowLayers( 1 );
-        func_800B04FC();
+        Menu_OpenBestRunners();
         break;
     }
 }
@@ -4460,9 +4477,9 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
 Menu_LeaveScreen
 
 Leaves the menu screen on top of the screen stack (invented name, R7): its own close function,
-with the screen colour put back (Fld_SetBgColour) for screens 5, 6, 12 and 13; then pops it, and
-either clears the menu flags of runFlags when the stack is empty or enters the screen below
-again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
+with the screen colour put back (Fld_SetBgColour) for the two editors, the Magic Map and the saver;
+then pops it, and either clears the menu flags of runFlags when the stack is empty or enters the
+screen below again (Menu_EnterScreen, with screenReenter set); the buttons read are cleared
 ================
 */
 void Menu_LeaveScreen( void )
@@ -4504,15 +4521,15 @@ void Menu_LeaveScreen( void )
         Menu_CloseController();
         break;
     case MSCREEN_MAGIC_MAP:
-        func_800AF9A0();
+        Menu_CloseMagicMap();
         Fld_SetBgColour( -1, -1, -1 );
         break;
-    case 13:
-        func_800B00A0();
+    case MSCREEN_SAVER:
+        Menu_CloseSaver();
         Fld_SetBgColour( -1, -1, -1 );
         break;
-    case 14:
-        func_800B058C();
+    case MSCREEN_BEST_RUNNERS:
+        Menu_CloseBestRunners();
         break;
     }
     if ( --screenDepth == 0 ) {
@@ -4587,13 +4604,13 @@ s32 Menu_ScreenInput( s32 pad )
         Menu_ControllerInput( pad );
         return pad;
     case MSCREEN_MAGIC_MAP:
-        func_800AF9C8( pad );
+        Menu_MagicMapInput( pad );
         return pad;
-    case 13:
-        func_800B00C0( pad );
+    case MSCREEN_SAVER:
+        Menu_SaverInput( pad );
         return pad;
-    case 14:
-        func_800B05B4( pad );
+    case MSCREEN_BEST_RUNNERS:
+        Menu_BestRunnersInput( pad );
         return pad;
     }
     return pad;
@@ -4613,7 +4630,7 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     u_long  *menuOt;
     s32     id = screenStack[screenDepth];
 
-    menuOt = ot[4] + ( ( id == 11 || id == MSCREEN_CARD_FILES || id == MSCREEN_ICON_EDITOR
+    menuOt = ot[4] + ( ( id == MSCREEN_CONTROLLER || id == MSCREEN_CARD_FILES || id == MSCREEN_ICON_EDITOR
                          || id == MSCREEN_WINDOW_EDITOR || id == MSCREEN_CARD_SAVE ) ? 1 : 2 );
     if ( !( runFlags & RUNF_SCREEN ) ) {
         return;
@@ -4655,11 +4672,11 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     case MSCREEN_MAGIC_MAP:
         Menu_DrawMagicMap( menuOt, buf );
         break;
-    case 13:
-        func_800AF9F4( menuOt, buf );
+    case MSCREEN_SAVER:
+        Menu_DrawSaver( menuOt, buf );
         break;
-    case 14:
-        func_800B02A0( menuOt );
+    case MSCREEN_BEST_RUNNERS:
+        Menu_DrawBestRunners( menuOt );
         break;
     }
 }

@@ -171,7 +171,7 @@ typedef struct {
     u8  unk_8[0x5];
     u8  absorbable;             /* set: UST_SUCTION and ABIL_ABSORB_MAGIC turn the spell
                                    into MP (712B4's Btl_AbsorbsSpell); also picks the cast's
-                                   effect (func_800A2C08 or func_800A2BBC, 712B4 and 74684) */
+                                   ring (Btl_StartAbsorbableCastRing or Btl_StartCastRing) */
 } spellDef_t;
 
 // Spell ids the code names (spellNames; invented names, R7): the healing spells of 33EE8, the
@@ -222,13 +222,14 @@ typedef struct {
 #define FASTDRAW_SLASH_RAVE     7           // "Slash Rave": up to ten hits (Btl_RollSlashRaveHit)
 #define FASTDRAW_TRUMP_CARD     15          // "Trump Card": power by Jack's hp (trumpCardLevel)
 
-// the 8-byte records the pointers of D_8001C8D8 point at (D_8001B10C, D_8001CC30, ...): a count
-// and up to six ids, 0xFF = none. func_80071740 (5BA18) tests unk_0 and takes unk_2[0];
-// Btl_LoadImages (55710) reads unk_2[1] and unk_2[2]. Placeholder names, R7
+// The files an action of the battle needs from the disc (invented names, R7): the lists
+// actionFileLists (5BA18), one per kind of action, by the action's id. Btl_LoadActionFiles reads
+// the effect overlay, Btl_LoadImages (55710) loads its images
 typedef struct {
-    u16 unk_0;                  /* entries in unk_2; 0 = none */
-    u8  unk_2[6];
-} UnkEntry_8001C8D8;
+    u16 bin;                    /* 0: none; else the archive BIN_CDEF + bin - 1 (1 in every list) */
+    u8  ids[6];                 /* 0xFF: none. [0] the overlay in it, cdef00..cdef12; [1] the CLUT
+                                   and [2] the image, files of Btl_GetFile's kind 5 */
+} actionFiles_t;
 
 // the entries of a short icon list (optionEntries, itemMenuEntries): an icon cell and its text
 // (invented names, R7)
@@ -285,7 +286,7 @@ typedef struct {
 // Btl_GuardianSetState). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* an amount (Btl_GuardianCastleRune, Btl_GuardianLifeRune) */
-    u8  element;                /* ELEM_*: passed to func_80072460 as its mask, copied to the
+    u8  element;                /* ELEM_*: passed to Btl_CountByElements as its mask, copied to the
                                    unit's unk_10E (Btl_CalcDamage) */
     u8  unk_3;                  /* no reader seen */
     u8  chance;                 /* in percent (Btl_GuardianSetState) */
@@ -297,8 +298,8 @@ typedef struct {
 } guardianDef_t;
 
 // in address order
-extern s16              D_80011AB0[3];      // 10, 100, 500 (Fld_StepDamageFloor)
-extern s16              D_80011AB6;         // 8 (Fld_KnockBack)
+extern s16              floorDamage[3];     // 10, 100, 500 (Fld_StepDamageFloor)
+extern s16              knockBackDamage;    // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
                                             // 33EE8, 41554, 48D0C, 4A38C, 5BA18, 6C9EC, 827E4,
@@ -391,9 +392,9 @@ extern char             *saveTitles[3];     // [1], [2] the Shift-JIS titles of 
 extern u8               runnerNames[0x5A];  // the names of the best five runners, 18 bytes each
                                             // ("McDullen", "Peter", ..; NAME_RUNNER; in the
                                             // save data)
-extern char             runnersTitle[];     // "Best 5 Runners!!", their title (func_800B02A0,
+extern char             runnersTitle[];     // "Best 5 Runners!!", their title (Menu_DrawBestRunners,
                                             // 9EC7C)
-extern u8               *D_80019B08[];      // scripts Fld_StartCommonScript starts by number
+extern u8               *commonScripts[];   // scripts Fld_StartCommonScript starts by number
 extern actorDef_t       vehicleDefs[4];     // the vehicles' actor definitions, [v + 1], and
 extern actorKind_t      vehicleKinds[4];    // their kind records (Fld_PlaceVehicle, the only
                                             // user; invented names, R7)
@@ -405,10 +406,10 @@ extern char             *btlMessages[];     // by message id: "Preemptive Strike
 extern char             (*D_80019E00[])[8]; // [0]: names of 8 bytes each, copied whole
 extern char             *monsterNames[256]; // the enemies' names ("Gagison", "Flurity", ..),
                                             // by a battle group's unk_8 (6C9EC, 7EDCC)
-extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes D_800C9A64,
+extern u8               *enemySkillNames[214]; // by skill id: a kind byte (indexes enemySkillKinds,
                                             // 7D52C), then the name ("Brutal Attack!", ..)
-extern UnkEntry_8001C8D8 *D_8001C8D8[214];  // by skill id; func_80071740 takes [0] when its
-                                            // own list is empty
+extern actionFiles_t    *enemySkillFiles[214]; // by enemy skill id; [0], without files, stands in
+                                            // for any other empty entry (Btl_LoadActionFiles)
 extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (5BA18, 6C9EC, 8CCB8)
 extern char             *forceHelp[];       // per party id, the help texts of its four Force
                                             // commands (858BC Btl_ForceWinUpdate:
@@ -423,13 +424,13 @@ extern s16              D_8001D7EA[5];      // 0, 10, ... 40, by a battle unit's
                                             // 6C9EC)
 extern char             *D_8001D7F8[];      // texts, the first character skipped
                                             // (Btl_ShowMessage)
-extern UnkEntry_8001C8D8 *D_8001D930[RUNE_COUNT]; // by summonPlace, the Guardian summoned
+extern actionFiles_t    *summonFiles[RUNE_COUNT]; // by summonPlace, the Guardian summoned
                                             // (Btl_PartySummon)
 extern guardianDef_t    guardianDefs[];     // by rune index
 extern u_long *const    D_8001E508;         // the last word of the tables: a load buffer,
                                             // 0x801B0000 (Menu_EnterOverlayScreen, 55710)
 
 // the fonts, in the unattributed zero table 0x8001F110-0x80020910 after the tables (read by 41554)
-extern u8               D_8001F110[][96 * 16];  // 96 glyphs of 8x16 pixels (16 bytes) per font
+extern u8               fontGlyphs[][96 * 16]; // 96 glyphs of 8x16 pixels (16 bytes) per font
 
 #endif /* MAIN_GAME_TABLES_H */

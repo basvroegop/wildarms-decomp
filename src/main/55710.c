@@ -39,14 +39,14 @@ s32 D_800D2D54;
 s32 D_800D2D5C;
 s32 D_800D2D78;
 s32 D_800D2D7C;
-s32 D_800D2DB0;
+s32 effectHostOverlay;
 btlObj_t *btlObjs;
 btlLineSet_t *btlLineSets;
 btlModel_t *btlModels;
 btlAnimObj_t *btlAnimObjs;
 btlEffect_t *btlEffects;
 btlLine_t *btlLines;
-UnkEntry_8001C8D8 *D_800D2DC4;
+actionFiles_t *actionFiles;
 btlCtx_t *btlCtx;
 s32 D_800D2E50;
 DR_MODE *btlNextDrMode;
@@ -54,9 +54,9 @@ s32 camShotKind;
 s32 D_800D2E7C;
 s16 partySize;
 s16 btlEncounter;
-s16 D_800D2EA8;
+s16 effectOverlay;
 s16 summonPlace;
-s16 D_800D2EB6;
+s16 effectBin;
 s32 btlLinesUsed;
 s16 btlBackdropId;
 s16 D_800D2EE0;
@@ -1025,14 +1025,14 @@ s32 Btl_InitParty( btlCtx_t *ctx )
         Btl_SetupElements( unit, 0 );
         Btl_UpdateGauge( unit, GAUGE_LOAD );
         Btl_ResetAbilities( unit, 0 );
-        unit->unk_104 = 50;
-        unit->unk_106 = 50;
+        unit->radius = 50;
+        unit->height = 50;
         unit->unk_109[0] = 0;
         unit->unk_109[1] = 0;
         unit->unk_10B = 0;
         unit->unk_10C = 0;
         unit->unk_1D4 = 0;
-        unit->unk_108 = 2;
+        unit->sizeKind = 2;
         unit->hits = 0;
         unit->hitAmount = 0;
         for ( j = 7; j >= 0; j-- ) {
@@ -1133,9 +1133,9 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->unk_109[1] = rec->monster.unk_80[3];
             unit->unk_10B = rec->monster.unk_80[4];
             unit->unk_10C = rec->monster.unk_85;
-            unit->unk_104 = rec->monster.unk_6 * 10;
-            unit->unk_106 = rec->monster.unk_11 * 10;
-            unit->unk_108 = rec->monster.unk_10;
+            unit->radius = rec->monster.radius * 10;
+            unit->height = rec->monster.height * 10;
+            unit->sizeKind = rec->monster.sizeKind;
             unit->hits = 0;
             unit->hitAmount = 0;
             for ( j = 7; j >= 0; j-- ) {
@@ -1159,7 +1159,7 @@ s32 Btl_InitGroups( btlCtx_t *ctx )
             unit->stepFn = step;
             Btl_ClearMove( &unit->move );
             unit->objId = 3;
-            unit->scale = rec->monster.unk_12;
+            unit->scale = rec->monster.scale;
         }
     }
     return 0;
@@ -1284,7 +1284,7 @@ void Btl_Reset( btlCtx_t *ctx, s32 what )
     if ( what & 0x1 ) {
         ctx->flags = 0;
         ctx->rounds = 0;
-        D_8010E14C = 0;
+        monstersBeaten = 0;
         if ( runFlags & RUNF_SCRIPT ) {
             ctx->unk_A = 0;
             ctx->flags |= 0x9;
@@ -1433,7 +1433,7 @@ void Btl_Enter( void )
     Btl_SetVSyncMode( 2 );
     ctx->pressed = 0;
     ctx->buttons = 0;
-    D_8012D228.unk_1A |= 0x80;
+    padBlock.flags |= MOUSEF_OFF;
     Btl_OpenBoxes( ctx );
     Gfx_StartFade( 1 );
     D_800D2CF4 = 0;
@@ -1483,7 +1483,7 @@ void Btl_Leave( void )
     btlEncounter = -1;
     btlBackdropId = 0xFE;
     DrawSync( 0 );
-    D_8012D228.unk_1A &= ~0x80;
+    padBlock.flags &= ~MOUSEF_OFF;
     runFlags &= ~RUNF_BATTLE;
     Fld_ShowLayers( 1 );
     Fld_Resume( RUNF_BATTLE );
@@ -1712,9 +1712,9 @@ s32 Btl_StepRead( s32 mode, s32 i, s32 offset, u_long *buf, s32 size )
 Btl_LoadFile
 
 Loads one of the battle's files, by kind: 1 the field (btlBackdropId) to 0x80183000, 2 and 5 the
-monsters to 0x801A3000 (file 2 with D_8010DFB8's variable 19 set, else 1), 3 and 4 the two
+monsters to 0x801A3000 (file 2 with scriptBlock's variable 19 set, else 1), 3 and 4 the two
 parts of btlEncounter's file to 0x801D0000 and 0x801D0800, 6 the summon place summonPlace, 7 file
-D_800D2EB6 + 5 to 0x8017C000. With SYSF_FILES the file is read from the disc a step
+effectBin + 5 to 0x8017C000. With SYSF_FILES the file is read from the disc a step
 per call (Btl_StepRead; kind 1 by its own state btlLoadState), and kind 10 * k first polls the
 read in progress; without it kind 10 * k copies the file from the development kit's memory at
 0x80200000.. or reads it by name (Cd_ReadHost). cont 0 starts a new read. Returns 1 once
@@ -1793,7 +1793,7 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
             size = 0x35800;
         }
         n = BIN_CDPL00;
-        if ( D_8010DFB8.unk_0[19].n != 0 ) {
+        if ( scriptBlock.vars[19].n != 0 ) {
             n = BIN_CDPL01;
         }
         if ( sysFlags & SYSF_FILES ) {
@@ -1854,13 +1854,14 @@ s32 Btl_LoadFile( s32 kind, s32 cont )
         if ( sysFlags & SYSF_FILES ) {
             Btl_StepRead( 0, 0, 0, NULL, 0 );
         } else {
-            Cd_ReadHost( effectFileNames[D_800D2DB0], fileExts[0], (void *)0x8017C000, 0x7000 );
+            Cd_ReadHost( effectFileNames[effectHostOverlay], fileExts[0], (void *)0x8017C000,
+                         0x7000 );
         }
         // fall through
     case 7:
-        n = D_800D2EA8 * 0x7000;
+        n = effectOverlay * 0x7000;
         if ( sysFlags & SYSF_FILES ) {
-            done = Btl_StepRead( 1, D_800D2EB6 + BIN_CDEF, n, (u_long *)0x8017C000, 0x7000 );
+            done = Btl_StepRead( 1, effectBin + BIN_CDEF, n, (u_long *)0x8017C000, 0x7000 );
             if ( readState == 99 && state != readState ) {
                 Btl_CueSkillSound();
             }
@@ -1883,7 +1884,7 @@ fieldImageArea2 (2) of kind 1, and keeps partyImageArea in imageAreas[0]; kind 2
 kind 2 from there and encounterImageArea into imageAreas[1] (imageStep 99 when called again out
 of turn); kind 3: the six slots of the battle file (btlFile->imageKinds) of kind 3 from there, by
 their widths; kind 4: overlayImageArea of kind 6; kind 7: overlayImageArea with the entry
-D_800D2DC4's ids of kind 5. Returns 1 once kinds 2..4 and 7 are done
+actionFiles's ids of kind 5. Returns 1 once kinds 2..4 and 7 are done
 ================
 */
 s32 Btl_LoadImages( s32 kind )
@@ -2024,9 +2025,9 @@ s32 Btl_LoadImages( s32 kind )
         imageStep = 0;
         setRECT( &rect, area.clutX, area.clutY, 0x100, 1 );
         DrawSync( 0 );
-        LoadImage( &rect, Btl_GetFile( 5, D_800D2DC4->unk_2[1] ) );
+        LoadImage( &rect, Btl_GetFile( 5, actionFiles->ids[1] ) );
         setRECT( &rect, area.x, area.y, 0x40, 0x100 );
-        Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 5, D_800D2DC4->unk_2[2] ) );
+        Sys_LzLoadImage( &rect, (u8 *)Btl_GetFile( 5, actionFiles->ids[2] ) );
         area.clutY += 1;
         area.x += 0x40;
         area.imageFile += 1;

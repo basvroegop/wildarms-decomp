@@ -1,66 +1,76 @@
-// 9EC7C.h -- what 9EC7C.c defines
+// 9EC7C.h -- what 9EC7C.c defines: the menu screens of the Magic Map (opening, closing, input), the
+// screen saver and the best runners
 
 #ifndef MAIN_9EC7C_H
 #define MAIN_9EC7C_H
 
 #include "common.h"
 
-// one of the 48 letters of func_800AF9F4's effect (placeholder names, R7): a quad of four
-// corners in model space, turned by three angles, drawn with the font glyph unk_30
+// Invented names (R7) in this header
+
+/* ===== The Magic Map (MSCREEN_MAGIC_MAP; Menu_DrawMagicMap is 9E058's) ===== */
+
+// its dots: one per place shown, and the leader's; read by this unit's and 9E058's C (owner open:
+// .bss common)
+#define MAPDOT_LEADER   15
+
+extern TILE             mapDots[16];
+
+void Menu_OpenMagicMap( s32 arg0 );
+void Menu_CloseMagicMap( void );
+void Menu_MagicMapInput( s32 pad );
+
+/* ===== The screen saver (MSCREEN_SAVER; the option "Screen Svr") ===== */
+
+#define SAVER_ICONS     48
+
+// one of the icons that fly about: a quad of four corners in model space, placed by three angles,
+// with the icon of an item
 typedef struct {
-    SVECTOR unk_0[4];       // the corners (func_800AFD9C)
-    s16     unk_20;         // angles, 0..0xFFF, each 8 more a frame (func_800B00C0)
-    s16     unk_22;
-    s16     unk_24;
+    SVECTOR corners[4];         // Menu_PlaceSaverIcon
+    s16     angleX;             // angles, 0..0xFFF, each 8 more a frame (Menu_SaverInput): x and y
+    s16     angleY;             // go by their rsin, the depth by angleZ's rcos
+    s16     angleZ;
     s16     unk_26[4];
     s16     unk_2E;
-    u16     unk_30;         // the glyph: an entry of itemNames whose palette is not 0xFF
-} UnkLetter_800AF9F4;
+    u16     item;               // an itemNames id in use (palette not 0xFF)
+} saverIcon_t;
 
-// the work area of func_800AF9F4's letter effect, in the buffer workBuffer (placeholder
-// names, R7)
+// the work area of the screen saver, in the buffer workBuffer
 typedef struct {
     SVECTOR rot;                    // RotMatrix
     VECTOR  trans;                  // TransMatrix
     VECTOR  scale;                  // ScaleMatrix
     MATRIX  m;
-    POLY_FT4 poly[2][48];           // one set per draw buffer
-    UnkLetter_800AF9F4 letter[48];
-    s16     z[48];                  // the letters' depth, sorted with
-    s16     order[48];              // their numbers, back to front
-} UnkFx_800AF9F4;
+    POLY_FT4 poly[2][SAVER_ICONS];  // one set per draw buffer
+    saverIcon_t icons[SAVER_ICONS];
+    s16     z[SAVER_ICONS];         // the icons' depth, sorted with
+    s16     order[SAVER_ICONS];     // their numbers, back to front
+} saverWork_t;
 
-// the work area of func_800B02A0's list window, in the buffer workBuffer (placeholder names, R7)
+extern saverWork_t      *saverWork;     // .sbss common
+
+void Menu_DrawSaver( u_long *ot, s32 buf );
+void Menu_PlaceSaverIcon( s32 i );
+void Menu_OpenSaver( void );
+void Menu_CloseSaver( void );
+void Menu_SaverInput( s32 pad );
+
+/* ===== The best runners (MSCREEN_BEST_RUNNERS; runnersTitle: "Best 5 Runners!!") ===== */
+
+// the work area of the best runners, in the buffer workBuffer
 typedef struct {
-    s16     unk_0;                  // x of the even rows: slides in by 8 to 0x48
-    s16     unk_2;                  // x of the odd rows: slides in by 8
-    s16     unk_4;                  // a blink counter, 0..5
-    s16     unk_6;                  // the row shown highlighted (script variable 9)
-} UnkList_800B02A0;
+    s16     evenX;                  // x of the even rows: slides in by 8 to 0x48
+    s16     oddX;                   // x of the odd rows: slides in by 8 from the right
+    s16     blink;                  // a blink counter, 0..5
+    s16     rank;                   // the row shown highlighted (script variable 9)
+} bestRunners_t;
 
-extern UnkList_800B02A0 *D_800D2B88;    // .sbss: the list window's work area
-extern UnkFx_800AF9F4   *D_800D2E70;    // .sbss common: the letter effect's work area
+extern bestRunners_t    *bestRunners;   // .sbss
 
-// the dots of the Magic Map (invented name, R7): one per place shown, and the leader's; read by
-// this unit's and 9E058's C (owner open: .bss common)
-#define MAPDOT_LEADER   15
-
-extern TILE             mapDots[16];
-
-//
-// 9EC7C.c
-//
-void func_800AF89C( s32 arg0 );
-void func_800AF9A0( void );
-void func_800AF9C8( s32 pad );
-void func_800AF9F4( u_long *ot, s32 buf );
-void func_800AFD9C( s32 i );
-void func_800AFFAC( void );
-void func_800B00A0( void );
-void func_800B00C0( s32 done );
-void func_800B02A0( u_long *ot );
-void func_800B04FC( void );
-void func_800B058C( void );
-void func_800B05B4( s32 pad );
+void Menu_DrawBestRunners( u_long *ot );
+void Menu_OpenBestRunners( void );
+void Menu_CloseBestRunners( void );
+void Menu_BestRunnersInput( s32 pad );
 
 #endif /* MAIN_9EC7C_H */

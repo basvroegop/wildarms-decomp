@@ -54,8 +54,8 @@ s32 Btl_AbsorbsSpell( btlCtx_t *ctx, s32 group, s32 slot, s32 id )
 Btl_PosAround
 
 out = base plus a step on the x/z plane in the direction angle + turn, of length
-func_80071B7C( kind ) / 256 * scale / 4096 (by the unit's size kind): 6824C puts the camera's eye
-around a unit with it (invented name, R7)
+Btl_SizeKindShotDist( kind ) / 256 * scale / 4096 (by the unit's size kind): 6824C puts the camera's
+eye around a unit with it (invented name, R7)
 ================
 */
 // RULE-EXCEPTION: R25, a K&R definition of the declaration without a parameter list (712B4.h)
@@ -70,7 +70,7 @@ void Btl_PosAround( out, base, angle, kind, turn, scale )
     s32 len;
     s32 dir;
 
-    len = func_80071B7C( kind ) / 256;
+    len = Btl_SizeKindShotDist( kind ) / 256;
     dir = turn + angle;
     out->vx = -( rsin( dir ) * len / 4096 * scale );
     out->vz = -( rcos( dir ) * len / 4096 * scale );
@@ -204,7 +204,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             if ( forceStartKind != 0 ) {
                 battleMenuRingSound = -1;
                 if ( forceStartKind > 0 ) {
-                    func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 0 );
+                    Btl_LoadForceFiles( (s32)ctx, ctx->slot, unit->force - 1, AFMODE_START );
                 }
                 // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
                 Btl_ShowMessage( BTL_MSG_FORCE, 0, ctx->slot, unit->force - 1, 0, 0 );
@@ -232,15 +232,15 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 2:
         if ( forceStartKind > 0 ) {
-            func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 1 );
+            Btl_LoadForceFiles( (s32)ctx, ctx->slot, unit->force - 1, AFMODE_POLL );
         }
         if ( btlMsgBox.state == 0 && ( obj->anim.flags & 0x1 ) ) {
             unit->step++;
             if ( forceStartKind > 0 ) {
-                func_80071864( (s32)ctx, ctx->slot, unit->force - 1, 2 );
+                Btl_LoadForceFiles( (s32)ctx, ctx->slot, unit->force - 1, AFMODE_FINISH );
             }
             Btl_ShotCircleHighNext( ctx, unit );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             switch ( abs( forceStartKind ) ) {
             case 1:
             case 4:
@@ -308,7 +308,7 @@ s32 Btl_PartyAim( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         switch ( unit->cmd->kind ) {
         case CMD_ATTACK:
             target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
-            Btl_ShortenMove( &unit->move, unit->unk_104 + target->unk_104 );
+            Btl_ShortenMove( &unit->move, unit->radius + target->radius );
             if ( unit->flags & 0x2 ) {
                 Btl_ShotCircle( ctx, unit, 0 );
             } else {
@@ -533,8 +533,8 @@ UNITH_REACT, the hit's reaction (invented name, R7). Step 0: against a monster's
 STAT_ATTACK off the doll's value instead; the doll takes the blow (Btl_StartDummyDollEffect; at
 0 the state goes) and the unit goes to UNITH_GO_HOME. Otherwise the hurt animation (flag 0x100,
 or Rudy under UST_PROTECTOR taking a blow meant for another) and, against a plain attack, its
-effects (func_800A2D5C, Btl_StartElementBurst; a critical hit, flag 0x1: func_800707F4 and
-func_800A2E04). Once the animation is done: UNITH_IDLE with flag 0x8, else UNITH_DAMAGE
+effects (Btl_StartHitBurst, Btl_StartElementBurst; a critical hit, flag 0x1: Btl_FlashCritical and
+Btl_StartCriticalBurst). Once the animation is done: UNITH_IDLE with flag 0x8, else UNITH_DAMAGE
 ================
 */
 // R36: falls off the end, as retail (a handler: the s32 of its table's type, as
@@ -568,13 +568,13 @@ s32 Btl_PartyReact( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             Btl_PlayAnim( ctx, unit->objId, 2, 4 );
         }
         if ( target->cmd->kind == CMD_ENEMY_ATTACK ) {
-            func_800A2D5C( ctx, unit );
+            Btl_StartHitBurst( ctx, unit );
             if ( target->attackElements ) {
                 Btl_StartElementBurst( ctx, unit, target->attackElements );
             }
             if ( unit->flags & 0x1 ) {
-                func_800707F4( ctx, &Btl_GetUnitMove( unit )->pos );
-                func_800A2E04( ctx, unit );
+                Btl_FlashCritical( ctx, &Btl_GetUnitMove( unit )->pos );
+                Btl_StartCriticalBurst( ctx, unit );
             }
         }
     } else if ( obj->anim.flags & 0x1 ) {
@@ -860,8 +860,8 @@ Btl_SetRandomAttack, through Btl_StartCmd); then its name (kind 0xB: 0x20 when a
 group has UST_NULLIFY) and the id's high bits go. Step 1: "Not enough MP!" (BTL_MSG_NO_MP)
 against Jack's MP, "Silenced!" under UST_SILENCE (step 2 ends the command); else the move to
 the target and UNITH_RUN_SKILL. Cecilia: under FORCE_MYSTIC straight on; else the spell's name,
-animation 9 and the cast at frame frames[0] (func_800A2C08 for an absorbable spell, else
-func_800A2BBC), then the cost (SPELL_RANDOMIZER's under UST_RANDOMIZER) against her MP and
+animation 9 and the cast at frame frames[0] (Btl_StartAbsorbableCastRing for an absorbable spell,
+else Btl_StartCastRing), then the cost (SPELL_RANDOMIZER's under UST_RANDOMIZER) against her MP and
 UST_SILENCE as Jack's, Btl_PaySpell and UNITH_RUN_SKILL
 ================
 */
@@ -887,17 +887,17 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         if ( unit->step == 0 ) {
             unit->step++;
             battleMenuRingSound = (s8)Btl_GetArmDef( unit->cmd->action )->unk_9[1];
-            func_80071740( (s32)ctx, 0, unit->cmd->action, 0 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_ARM, unit->cmd->action, AFMODE_START );
             Btl_ShotOverMove( ctx, &unit->move, 3 );
             // RULE-EXCEPTION: R25, seven arguments to a callee without a parameter list (6C9EC.h)
             Btl_ShowMessage( BTL_MSG_SKILL, 0, ctx->slot, unit->cmd->action, 0, 0, 0 );
             btlMsgBox.timer = 20;
         } else if ( btlMsgBox.state == 0 ) {
-            func_80071740( (s32)ctx, 0, unit->cmd->action, 2 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_ARM, unit->cmd->action, AFMODE_FINISH );
             unit->step = 0;
             unit->handler = UNITH_RUN_SKILL;
         } else {
-            func_80071740( (s32)ctx, 0, unit->cmd->action, 1 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_ARM, unit->cmd->action, AFMODE_POLL );
         }
         break;
     case 1:
@@ -911,7 +911,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 unit->cmd->unk_3 = 1;
             }
             battleMenuRingSound = (s8)Btl_GetFastDrawDef( unit->cmd->action & 0xF )->unk_9[1];
-            func_80071740( (s32)ctx, 1, unit->cmd->action & 0xF, 0 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action & 0xF,
+                                 AFMODE_START );
             if ( unit->cmd->action == 0xB ) {
                 kind = 0xB;
                 group = unit->cmd->targetGroup;
@@ -946,7 +947,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             break;
         case 1:
             if ( btlMsgBox.state == 0 ) {
-                func_80071740( (s32)ctx, 1, unit->cmd->action, 2 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action, AFMODE_FINISH );
                 if ( gameState.chars[CHAR_JACK].mp - gameState.fastDraws[unit->cmd->unk_2].cost
                      < 0 ) {
                     msg = BTL_MSG_NO_MP;
@@ -956,12 +957,12 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     cmd = unit->cmd;
                     if ( cmd->action == 0 || cmd->action == 5 ) {
                         target = &ctx->groups.group[cmd->targetGroup].unit[cmd->targetSlot];
-                        dist = unit->unk_104 + target->unk_104;
+                        dist = unit->radius + target->radius;
                         Btl_ShortenMove( &unit->move, dist );
                         Btl_PickFastDrawShot( ctx, unit, target );
                     } else {
-                        dist = func_8006FF60( ctx, cmd->targetGroup, cmd->targetSlot,
-                                              unit->unk_104 );
+                        dist = Btl_GetTouchDist( ctx, cmd->targetGroup, cmd->targetSlot,
+                                              unit->radius );
                         Btl_ShortenMove( &unit->move, dist );
                         Btl_ShotOverMove( ctx, &unit->move, dist / 20 );
                     }
@@ -974,7 +975,7 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_ShowMessage( msg, 0, 0, 0, 0, 0 );
                 battleMenuRingSound = -1;
             } else {
-                func_80071740( (s32)ctx, 1, unit->cmd->action, 1 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_FAST_DRAW, unit->cmd->action, AFMODE_POLL );
             }
             break;
         case 2:
@@ -991,8 +992,8 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step++;
             if ( unit->force == FORCE_MYSTIC ) {
                 battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_FINISH );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
             } else {
@@ -1001,17 +1002,17 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 Btl_PlayAnim( ctx, unit->objId, 9, 4 );
                 Btl_PickMagicShot( ctx, unit );
                 battleMenuRingSound = (s8)Game_GetSpellDef( unit->cmd->action )->unk_8[4];
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 0 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_START );
             }
             break;
         case 1:
-            func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_POLL );
             if ( obj->anim.frame == frames[0] ) {
                 unit->step++;
                 if ( spellDefs[unit->cmd->action].absorbable ) {
-                    func_800A2C08( ctx, unit );
+                    Btl_StartAbsorbableCastRing( ctx, unit );
                 } else {
-                    func_800A2BBC( ctx, unit );
+                    Btl_StartCastRing( ctx, unit );
                 }
             }
             break;
@@ -1037,12 +1038,12 @@ s32 Btl_PartyStartSkill( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                         break;
                     }
                 }
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 2 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_FINISH );
                 Btl_PaySpell( ctx, unit );
                 unit->step = 0;
                 unit->handler = UNITH_RUN_SKILL;
             } else {
-                func_80071740( (s32)ctx, 2, unit->cmd->action, 1 );
+                Btl_LoadActionFiles( (s32)ctx, AFILES_SPELL, unit->cmd->action, AFMODE_POLL );
             }
             break;
         case 3:
@@ -1126,7 +1127,7 @@ Btl_PartyUseItem
 
 UNITH_USE_ITEM (invented name, R7). Step 0: the unit stays where it is, Btl_PickUnitShot, the
 item's sound battleMenuRingSound (0x2F; none for ITEM_GELLA_COIN and ITEM_LUCKY_CARD; under
-Cecilia's FORCE_MYSTIC by bit 10 of the item's unk_1C) and func_80071740 mode 0. Step 1:
+Cecilia's FORCE_MYSTIC by bit 10 of the item's unk_1C) and Btl_LoadActionFiles mode 0. Step 1:
 animation 8, "<item> used!" (BTL_MSG_ITEM_USED; "power released!" under FORCE_MYSTIC) and
 Btl_StartSpiral. Step 2, once btlMsgBox, btlEffectsLeft and the animation are done:
 Btl_IdlePartyUnit, Btl_ShotCmdTarget (not for a Mystic item without bit 10) and UNITH_RUN_ITEM
@@ -1154,10 +1155,10 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                                     || unit->cmd->action == ITEM_LUCKY_CARD )
                                   ? -1 : 0x2F;
         }
-        func_80071740( (s32)ctx, 5, unit->cmd->action, 0 );
+        Btl_LoadActionFiles( (s32)ctx, AFILES_ITEM, unit->cmd->action, AFMODE_START );
         break;
     case 1:
-        func_80071740( (s32)ctx, 5, unit->cmd->action, 1 );
+        Btl_LoadActionFiles( (s32)ctx, AFILES_ITEM, unit->cmd->action, AFMODE_POLL );
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, 8, 4 );
         // RULE-EXCEPTION: R25, six arguments to a callee without a parameter list (6C9EC.h)
@@ -1169,7 +1170,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 2:
         if ( btlMsgBox.state == 0 && btlEffectsLeft <= 0 && ( obj->anim.flags & 0x1 ) ) {
             btlEffectsLeft = 0;
-            func_80071740( (s32)ctx, 5, unit->cmd->action, 2 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_ITEM, unit->cmd->action, AFMODE_FINISH );
             Btl_IdlePartyUnit( ctx, ctx->slot );
             if ( unit->slot != CHAR_CECILIA || unit->force != FORCE_MYSTIC
                  || ( itemDefs[unit->cmd->action].unk_1C.half >> 9 & 2 ) ) {
@@ -1178,7 +1179,7 @@ s32 Btl_PartyUseItem( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             unit->step = 0;
             unit->handler = UNITH_RUN_ITEM;
         } else {
-            func_80071740( (s32)ctx, 5, unit->cmd->action, 1 );
+            Btl_LoadActionFiles( (s32)ctx, AFILES_ITEM, unit->cmd->action, AFMODE_POLL );
         }
         break;
     }
@@ -1260,7 +1261,7 @@ s32 Btl_PartySummon( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     case 3:
         unit->step++;
         Btl_LoadImages( 4 );
-        D_800D2DC4 = D_8001D930[summonPlace];
+        actionFiles = summonFiles[summonPlace];
         memcpy( (u_long *)0x8017C000, (u_long *)0x801A3000, 0x2000 );
         break;
     case 4:
@@ -1386,7 +1387,7 @@ s32 Btl_PartyGuardian( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 105:
         if ( btlMsgBox.state == 0 ) {
-            func_80071A54();
+            Btl_LoadDefaultEffects();
             unit->step = 0;
             unit->handler = UNITH_IDLE;
         }

@@ -22,11 +22,11 @@ func_8015B218
 */
 void func_8015B218( void )
 {
-    unk8012D134_t *tile;
+    mapRect_t *tile;
     s32 i;
 
     for ( i = 0; i < 17; i++ ) {
-        tile = &D_8015F634->unk_48->rects[i];
+        tile = &mainIface->map->rects[i];
         tile->encounters = 0;
     }
 }
@@ -43,10 +43,10 @@ void func_8015B258( void )
     s32 i;
     s32 kind;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        kind = D_8015F634->unk_2C[i].def->kind;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        kind = mainIface->actors[i].def->kind;
         if ( kind == 0x44 || kind == 0x4F || kind == 0x5E ) {
-            D_8015F634->unk_2C[i].held = 0;
+            mainIface->actors[i].held = 0;
         }
     }
 }

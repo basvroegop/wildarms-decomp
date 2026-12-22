@@ -12,7 +12,7 @@
 ================
 func_8017C020
 
-The guardian's command handler (a D_800C9C74 handler), as cdgd18's with D_8017DB98 for the
+The guardian's command handler (a guardianCmds handler), as cdgd18's with D_8017DB98 for the
 second kind: step 0 loads model 0xB at scale 0 and plays its first animation of D_8017DB40;
 step 1 grows it to 0x1000 while it spins (effects every fourth frame from scale 0xAAA), then
 puts the camera on it and fades the colour; the first kind plays the rest of D_8017DB40 (at

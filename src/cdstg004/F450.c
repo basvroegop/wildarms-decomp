@@ -27,10 +27,10 @@ void func_8015E470( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -44,9 +44,9 @@ void func_8015E4DC( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x30 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x30 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -60,8 +60,8 @@ Keeps the party leader's place in D_8015F2B4 / D_8015F2B8: 1 once it is past z 1
 */
 s32 func_8015E554( void )
 {
-    D_8015F2B4 = D_8015F634->unk_18->leader->body.x;
-    D_8015F2B8 = D_8015F634->unk_18->leader->body.z;
+    D_8015F2B4 = mainIface->gameState->leader->body.x;
+    D_8015F2B8 = mainIface->gameState->leader->body.z;
     return D_8015F2B8 > 1200;
 }
 
@@ -72,8 +72,8 @@ func_8015E598
 */
 void func_8015E598( void )
 {
-    D_8015F634->unk_18->leader->body.x = D_8015F2B4;
-    D_8015F634->unk_18->leader->body.z = D_8015F2B8;
+    mainIface->gameState->leader->body.x = D_8015F2B4;
+    mainIface->gameState->leader->body.z = D_8015F2B8;
 }
 
 /*
@@ -86,7 +86,7 @@ void func_8015E5DC( void )
     s32 i;
 
     for ( i = 0; i < 3; i++ ) {
-        D_8015F634->unk_18->forces[i].known = 15;
+        mainIface->gameState->forces[i].known = 15;
     }
 }
 

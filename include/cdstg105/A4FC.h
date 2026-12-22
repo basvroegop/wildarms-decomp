@@ -7,14 +7,14 @@
 
 void func_80159894( void );
 void func_801594FC( s32 n );
-void func_80159610( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80159610( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern unkStageHandler_t    D_80159B7C[1];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
-extern unk800D2D38_t        D_80159BB8[32]; // the records main runs the program for
+extern progRec_t        D_80159BB8[32]; // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern DR_MODE              D_8015A5C0[2];  // per buffer: the draw mode of D_8015A5D8

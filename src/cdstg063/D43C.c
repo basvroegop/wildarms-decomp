@@ -11,18 +11,18 @@ func_8015C43C
 */
 void func_8015C43C( void )
 {
-    D_8015F634->unk_18->charMaps[0] = 0x3F;
-    D_8015F634->unk_18->places[0].body.x = 0x300;
-    D_8015F634->unk_18->places[0].body.z = 0xA04;
-    D_8015F634->unk_18->places[0].body.dir = 0xC;
-    D_8015F634->unk_18->charMaps[1] = 0x3F;
-    D_8015F634->unk_18->places[1].body.x = 0x300;
-    D_8015F634->unk_18->places[1].body.z = 0xE64;
-    D_8015F634->unk_18->places[1].body.dir = 0xC;
-    D_8015F634->unk_18->charMaps[2] = 0x3F;
-    D_8015F634->unk_18->places[2].body.x = 0x540;
-    D_8015F634->unk_18->places[2].body.z = 0xB44;
-    D_8015F634->unk_18->places[2].body.dir = 0xC;
+    mainIface->gameState->charMaps[0] = 0x3F;
+    mainIface->gameState->places[0].body.x = 0x300;
+    mainIface->gameState->places[0].body.z = 0xA04;
+    mainIface->gameState->places[0].body.dir = 0xC;
+    mainIface->gameState->charMaps[1] = 0x3F;
+    mainIface->gameState->places[1].body.x = 0x300;
+    mainIface->gameState->places[1].body.z = 0xE64;
+    mainIface->gameState->places[1].body.dir = 0xC;
+    mainIface->gameState->charMaps[2] = 0x3F;
+    mainIface->gameState->places[2].body.x = 0x540;
+    mainIface->gameState->places[2].body.z = 0xB44;
+    mainIface->gameState->places[2].body.dir = 0xC;
 }
 
 /*
@@ -37,9 +37,9 @@ s32 func_8015C4D8( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -63,14 +63,14 @@ void func_8015C534( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015C4D8( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -92,7 +92,7 @@ func_8015C60C
 */
 void func_8015C60C( void )
 {
-    D_8015F634->unk_60 = 0x10040008;
+    mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x8;
 }
 
 /*
@@ -102,7 +102,7 @@ func_8015C624
 */
 void func_8015C624( void )
 {
-    D_8015F634->unk_60 = 0x10000000;
+    mainIface->requests = MAPREQ_STEP_SOUND;
 }
 
 /*
@@ -112,7 +112,7 @@ func_8015C638
 */
 void func_8015C638( void )
 {
-    D_8015F634->unk_60 = 0x40040000;
+    mainIface->requests = MAPREQ_FOOTPRINT_SOUND | SND_MAP;
 }
 
 /*
@@ -128,7 +128,7 @@ void func_8015C64C( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

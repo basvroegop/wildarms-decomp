@@ -17,16 +17,16 @@ typedef struct {
 
 void func_8015606C( s32 i );
 void func_801561B0( s32 n );
-void func_801562EC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801562EC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_801565C4( s32 n );
-void func_801567B8( unk800D2D38_t *rec );
+void func_801567B8( progRec_t *rec );
 int  main( int argc, char **argv );
 
 // this unit's .data
 extern unkStageHandler_t    D_80156C48[2];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
-extern unk800D2D38_t        D_80156C88[32]; // the records main runs the program for
+extern progRec_t        D_80156C88[32]; // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern fldAnim_t            D_80157088[32]; // the animation records of the records

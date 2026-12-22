@@ -1061,13 +1061,14 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
                 row = win->cursor[1];
             }
             textSpacing.advance = -8;
-            D_8010DFB8.unk_0[0].n = menuListCounts[row];
+            scriptBlock.vars[0].n = menuListCounts[row];
             if ( list != 0 ) {
-                D_8010DFB8.unk_0[1].n = Btl_GetMpLeft( list );
+                scriptBlock.vars[1].n = Btl_GetMpLeft( list );
             } else {
-                D_8010DFB8.unk_0[1].n = Game_GetArmBullets( row );
+                scriptBlock.vars[1].n = Game_GetArmBullets( row );
             }
-            D_8010DFB8.unk_0[2].str = D_8010DFB8.unk_0[0].n >= 10 ? equipTexts[9] + 2 : equipTexts[9];
+            scriptBlock.vars[2].str
+                = scriptBlock.vars[0].n >= 10 ? equipTexts[9] + 2 : equipTexts[9];
             if ( menuListIds[row] != 0xFF ) {
                 text = equipTexts[list + 6];
             } else {
@@ -1078,8 +1079,8 @@ void Menu_SkillWinDraw( menuWindow_t *win, u_long *ot )
                 top = skillWinRects[1].y + 10;
                 Menu_Printf( left + 16, top, textColour, 0, text );
                 textSpacing.advance = 7;
-                Menu_Printf( left + 160, top, textColour, 0, "%3d/%d", D_8010DFB8.unk_0[0].n,
-                             D_8010DFB8.unk_0[1].n );
+                Menu_Printf( left + 160, top, textColour, 0, "%3d/%d", scriptBlock.vars[0].n,
+                             scriptBlock.vars[1].n );
                 Menu_SetTPage( 0x3C0, 0x100 );
             }
         }

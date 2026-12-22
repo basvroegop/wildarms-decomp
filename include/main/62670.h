@@ -22,10 +22,11 @@ extern btlModelTex_t D_800DCA88;   // .bss (asm still): the next record's (Btl_S
 // read only by this unit's C so far (owners open)
 extern s32  btlMusic;              // the battle's music (Fld_SetEncounter; Snd_PlayMusic)
 extern s32  D_800D2CD8;             // the unk_1D0 of the unit whose command starts
-// D_8010E148: 13CAC was compiled against a larger D_8010DFB8 that holds it at +0x190 (decision R
-// in AGENTS.md, game_state.h's unk8010DFB8Ext_t): 13CAC.c defines D_8010E148_AS_MEMBER
-#ifndef D_8010E148_AS_MEMBER
-extern s32  D_8010E148;
+// wonMap: 13CAC was compiled against a larger scriptBlock that holds it at +0x190 (decision R
+// in AGENTS.md, game_state.h's scriptBlockExt_t): 13CAC.c defines WON_MAP_AS_MEMBER
+#ifndef WON_MAP_AS_MEMBER
+extern s32  wonMap;                 // script variable 100: the map the leader goes to when the
+                                    // battle is won, 0 for none (invented name, R7)
 #endif
 
 #endif /* MAIN_62670_H */

@@ -93,8 +93,9 @@ extern s16              hanpanTrailAnims[];
 extern s16              hanpanTrailDirs[];
 extern s32              hanpanTrailX[];
 extern s32              hanpanTrailZ[];
-extern s32              D_8010E160;             // in the range of D_8010DFB8 (see 74684's
-                                                // D_8010E14C)
+extern s32              breakScriptForced;      // script variable 106: a broken actor's script
+                                                // starts even while another runs
+                                                // (Fld_StartAnimEffect; invented name, R7)
 extern u8               quarterAttrs[6][6];     // .bss: the quarter-tile attributes around a
                                                 // place (Fld_LoadQuarterAttrs), two rows and
                                                 // columns per tile

@@ -62,7 +62,7 @@ void func_8017C258( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x1D );
     Btl_StartFadingBurst( ctx, target, 0x10, 2, 0xA, 0x50 );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -112,7 +112,7 @@ void func_8017C414( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Snd_Play( 0x1D );
     Btl_StartBurst( ctx, target, 0x11, 2, 7, 0x87, 0x87 );
     Btl_StartModelBurst( ctx, target, 8, 2, 0xA );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -197,7 +197,7 @@ void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x27 );
     Btl_StartRing( ctx, target, 0x53, 0x53 );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -457,7 +457,7 @@ func_8017D3C0
 
 Effect handler. Step 1: shows each entry's model (flags 0x1, 0x4, model 4) placed, at scale
 0x3000, as a 0x20-frame move with 0x20 + i * 4 frames left. Step 2: each entry counts down to
-0x20, then (after func_800A1C3C on the record's target from its unit at 0x20) moves
+0x20, then (after Btl_FlinchTargetBy on the record's target from its unit at 0x20) moves
 (Btl_StepMove) and places its model, turned at random; it is dropped when its frames run out
 (cdef11 func_8017CE9C with model 4). The record ends when no entry is left, and takes one from
 btlEffectsLeft
@@ -498,7 +498,7 @@ void func_8017D3C0( btlCtx_t *ctx, btlEffect_t *rec )
                 move = &entry->move;
                 if ( move->left != 0 ) {
                     if ( move->left == 0x20 ) {
-                        func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                        Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
                                        btlEffectArgs[rec - btlEffects].unit );
                     }
                     if ( move->left <= 0x20 ) {

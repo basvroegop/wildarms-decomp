@@ -106,7 +106,7 @@ Btl_StatePartyEnter
 
 BTL_STATE_PARTY_ENTER (invented name, R7): steps 0..2 run the party units' moves (a move that
 counts up from below 0 restarts the record's animation at its end, and marks D_800D2A70[id]; a
-mark at frame 18 plays sound 0x16 and calls func_800A2E80) until every record's animation is
+mark at frame 18 plays sound 0x16 and calls Btl_StartEnterEffect) until every record's animation is
 done; step 3 loads the battle file and sets up the groups and the camera, then
 BTL_STATE_CAMERA_HOME
 ================
@@ -145,7 +145,7 @@ s32 Btl_StatePartyEnter( btlCtx_t *ctx )
                 if ( rec->anim.frame == 18 && D_800D2A70[id] ) {
                     Snd_Play( 0x16 );
                     D_800D2A70[id] = 0;
-                    func_800A2E80( ctx, unit );
+                    Btl_StartEnterEffect( ctx, unit );
                 }
                 if ( rec->anim.flags & 0x1 ) {
                     done++;
@@ -190,7 +190,7 @@ s32 Btl_StateCameraHome( btlCtx_t *ctx )
         ctx->step++;
         if ( Btl_CountInstantUnits( ctx ) != 0 ) {
             Btl_LoadFile( 40, 1 );
-            func_80071A54();
+            Btl_LoadDefaultEffects();
             Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
         } else {
             Btl_LoadFile( 4, 1 );
@@ -199,7 +199,7 @@ s32 Btl_StateCameraHome( btlCtx_t *ctx )
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_LoadFile( 40, 1 );
-        func_80071A54();
+        Btl_LoadDefaultEffects();
         Btl_SetState( ctx, BTL_STATE_LOAD_MONSTERS );
     } else {
         Btl_LoadFile( 4, 1 );
@@ -291,7 +291,7 @@ Btl_StateMonstersAppear
 BTL_STATE_MONSTERS_APPEAR (invented name, R7): step 0 grows the btlObjs record of every unit in the
 groups until all Btl_CountMonsters of them are done; step 1 resets the round (Btl_Reset) and, in
 a battle of the map with a script (BTLF_FIRST alone), starts the script's battle part
-(D_8010DFB8.unk_D8), step 2 waits for it; then BTL_STATE_ENCOUNTER
+(scriptBlock.battleScript), step 2 waits for it; then BTL_STATE_ENCOUNTER
 ================
 */
 s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
@@ -341,14 +341,14 @@ s32 Btl_StateMonstersAppear( btlCtx_t *ctx )
             ctx->step++;
             Btl_Reset( ctx, 0xFFFF );
             if ( ( ctx->flags & BTLF_SURPRISE_MASK ) == BTLF_FIRST && fldMap.script != NULL ) {
-                D_8010DFB8.unk_D8 = 1;
+                scriptBlock.battleScript = 1;
             } else {
                 Btl_SetState( ctx, BTL_STATE_ENCOUNTER );
             }
         }
         break;
     case 2:
-        if ( D_8010DFB8.unk_D8 == 0 ) {
+        if ( scriptBlock.battleScript == 0 ) {
             Btl_SetState( ctx, BTL_STATE_ENCOUNTER );
         }
         break;
@@ -453,8 +453,8 @@ s32 Btl_StateInput( btlCtx_t *ctx )
 Btl_StateRunFailed
 
 BTL_STATE_RUN_FAILED (invented name, R7): after a failed escape, waits for the message box, fades
-the screen in (Gfx_StartFade), turns the party units back (func_800A29F4) and waits for their
-effects; then the monsters' turn, BTL_STATE_TURN
+the screen in (Gfx_StartFade), turns the party units back (Btl_StartRunFailedMark) and waits for
+their effects; then the monsters' turn, BTL_STATE_TURN
 ================
 */
 s32 Btl_StateRunFailed( btlCtx_t *ctx )
@@ -481,7 +481,7 @@ s32 Btl_StateRunFailed( btlCtx_t *ctx )
             id = partyList.ids[i];
             unit = &ctx->party->unit[id];
             if ( Btl_IsStanding( unit ) != 0 ) {
-                func_800A29F4( ctx, unit );
+                Btl_StartRunFailedMark( ctx, unit );
             }
         }
         break;
@@ -609,7 +609,7 @@ s32 Btl_StateTurn( btlCtx_t *ctx )
         Btl_Reset( ctx, 2 );
         Btl_ApplyTurnStates();
         Btl_BuildOrder();
-        btlRemovals.unk_0 = 0;
+        btlRemovals.count = 0;
         Btl_PlaceCamera( ctx );
     } else if ( Btl_IsCameraMoving( ctx ) == 0 ) {
         Btl_ReadyParty( ctx );
@@ -740,10 +740,10 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         ctx->group = 4;
         Btl_ForEachUnit( ctx, UNITS_RUN );
         if ( Btl_ForEachUnit( ctx, UNITS_BUSY ) == 0 ) {
-            for ( i = 0; i < btlRemovals.unk_0; i++ ) {
-                Btl_RemoveUnit( ctx, btlRemovals.unk_4[i], btlRemovals.unk_C[i] );
+            for ( i = 0; i < btlRemovals.count; i++ ) {
+                Btl_RemoveUnit( ctx, btlRemovals.groups[i], btlRemovals.slots[i] );
             }
-            btlRemovals.unk_0 = 0;
+            btlRemovals.count = 0;
             ctx->step++;
             if ( secondCmdMember != 0 ) {
                 if ( ctx->groups.count != 0 ) {
@@ -756,8 +756,8 @@ s32 Btl_StateActed( btlCtx_t *ctx )
         }
     } else {
         if ( ctx->groups.count == 0 ) {
-            if ( D_8010E148 != 0 ) {
-                gameState.map = D_8010E148;
+            if ( wonMap != 0 ) {
+                gameState.map = wonMap;
                 Fld_SeekMap();
             } else {
                 Fld_SeekMapImages();
@@ -1012,8 +1012,8 @@ s32 Btl_StateRewards( btlCtx_t *ctx )
 Btl_StateEventEnd
 
 BTL_STATE_EVENT_END (invented name, R7): an event battle won: the camera goes home and the map
-script runs its part (D_8010DFB8.unk_D8); with BTLF_EVENT the first group's first unit plays its
-last animation (unk_18C - 1) to its end; then BTL_STATE_REWARDS
+script runs its part (scriptBlock.battleScript); with BTLF_EVENT the first group's first unit plays
+its last animation (unk_18C - 1) to its end; then BTL_STATE_REWARDS
 ================
 */
 s32 Btl_StateEventEnd( btlCtx_t *ctx )
@@ -1031,11 +1031,11 @@ s32 Btl_StateEventEnd( btlCtx_t *ctx )
     case 1:
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             ctx->step++;
-            D_8010DFB8.unk_D8 = 1;
+            scriptBlock.battleScript = 1;
         }
         break;
     case 2:
-        if ( D_8010DFB8.unk_D8 == 0 ) {
+        if ( scriptBlock.battleScript == 0 ) {
             if ( ctx->flags & BTLF_EVENT ) {
                 ctx->step = 3;
                 group = &ctx->groups.group[ctx->groups.ids[0]];

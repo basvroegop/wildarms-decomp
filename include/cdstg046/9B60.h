@@ -27,12 +27,12 @@ void func_80158C8C( void );
 void func_80158C74( void );
 s32  func_801594B4( fldActor_t *actor );
 void func_80158CA0( s32 n );
-void func_80158EAC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80158EAC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015926C( s32 n );
-void func_80159334( unk800D2D38_t *rec );
+void func_80159334( progRec_t *rec );
 void func_80159500( s32 n, fldActor_t *actor );
 void func_80159CC4( s32 n );
-void func_80159DE0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80159DE0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 int  main( int argc, char **argv );
 
 // this unit's .data
@@ -53,7 +53,7 @@ extern DR_MODE              D_8015A620[2];      // per buffer: the draw mode of 
 extern DR_MODE              D_8015A638[2];      // per buffer: func_80159CC4's draw mode
 extern SPRT                 D_8015A650[2][4];   // per buffer: four semi-transparent sprites
 extern SPRT                 D_8015A6F0[2];      // per buffer: its sprite
-extern unk800D2D38_t        D_8015A718[32];     // the records main runs the program for
+extern progRec_t        D_8015A718[32];     // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern fldAnim_t            D_8015AB18[32]; // the animation records of the records

@@ -92,7 +92,7 @@ void func_80154AA4( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
@@ -116,22 +116,22 @@ func_8015BB3C)
 */
 void func_80154B24( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
     rec = D_80157EB0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_80157EB0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, setSprt, setSemiTrans and setShadeTex store the length alone
@@ -160,7 +160,7 @@ mod 256 (the even part; the odd pixel moves the sprite instead, as cdstg017's fu
 unless main's flag 0x4 the scroll moves with the player's step, 16 per unit, plus 8 in x and z
 ================
 */
-void func_80154C10( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80154C10( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -170,9 +170,9 @@ void func_80154C10( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     u = rec->unk_8 / 16 % 256;
@@ -182,11 +182,11 @@ void func_80154C10( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
     addPrim( ot, &D_801588B8[buf] );
-    if ( D_8015F634->unk_10 & 0x4 ) {
+    if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->player->stepX * 16 + 8;
-    rec->unk_C += D_8015F634->unk_18->player->stepZ * 16 + 8;
+    rec->unk_8 += mainIface->gameState->player->stepX * 16 + 8;
+    rec->unk_C += mainIface->gameState->player->stepZ * 16 + 8;
 }
 
 /*
@@ -202,7 +202,7 @@ cdstg035's func_8015A884)
 void func_80154DC0( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     s32             count;
     s32             i;
@@ -210,8 +210,8 @@ void func_80154DC0( s32 n )
 
     count = 0;
     for ( i = 0; i < 32; i++ ) {
-        if ( D_80157EB0[i].unk_4 == 2 ) {
-            D_80157EB0[i].unk_4 = n;
+        if ( D_80157EB0[i].id == 2 ) {
+            D_80157EB0[i].id = n;
             count++;
         }
     }
@@ -220,13 +220,13 @@ void func_80154DC0( s32 n )
     }
     rec = D_80157EB0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_18 = 0;
-            rec->unk_1E = ABS( D_8015F634->rand() ) % 240 & ~3;
+            rec->unk_1E = ABS( mainIface->rand() ) % 240 & ~3;
             // RULE-EXCEPTION: R31, setPolyFT4, setSemiTrans and setShadeTex store the length
             // alone (sb) and the code three times; retail writes the whole tag word, length 9 and
             // no link, and code 0x2F once
@@ -264,7 +264,7 @@ with i + 1 computed afresh; spelled so, GCC combines that i + 1 with the two ins
 and reduces it (-dL: worth while with three, not with two); without the grouping it adds i, then 1
 ================
 */
-void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801550CC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     POLY_FT4    *poly;
@@ -275,15 +275,15 @@ void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         y;
 
     ot = &arg->unk_0[4][4];
-    if ( D_8015F634->unk_10 & 0x60000004 ) {
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     addPrim( ot, &D_80157E80[buf][1] );
-    if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+    if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
         if ( !( ++rec->unk_18 & 0xF ) ) {
             rec->unk_1E = ( rec->unk_1E + 4 ) % 240;
         }
@@ -293,14 +293,14 @@ void func_801550CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         rec->unk_1C %= 256;
     }
     step = 2;
-    if ( rec->unk_4 == 3 ) {
+    if ( rec->id == 3 ) {
         step = 1;
     }
     for ( i = 0; i < 120; i += step ) {
         odd = i & 1;
-        x = D_8015F634->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
+        x = mainIface->rsin( ( ( rec->unk_1A + i ) << 5 ) + ( odd << 11 ) ) / 64;
         poly = &D_80155900[buf][i];
-        if ( !( D_8015F634->unk_10 & 0x80000004 ) ) {
+        if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_MENU ) ) ) {
             y = i * 2;
             if ( odd ) {
                 poly->x0 = poly->x2 = x - 64;
@@ -340,14 +340,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_801558C0[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801558C0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_801558C0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

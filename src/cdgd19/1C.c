@@ -10,7 +10,7 @@
 ================
 func_8017C01C
 
-The guardian's command handler (a D_800C9C74 handler), as cdgd09's: step 0 loads model 0xB at
+The guardian's command handler (a guardianCmds handler), as cdgd09's: step 0 loads model 0xB at
 scale 0 and plays its first animation of D_8017D8E4, step 1 grows it to 0x1000; at step 3 the
 model moves back from frame 8 and forward from frame 17 (with func_8017CE58 there), and the
 camera turns on frame 1; step 4 on frame 10 flashes the screen and starts the effect of the

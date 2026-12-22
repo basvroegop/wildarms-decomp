@@ -29,7 +29,7 @@ s32 footprintCount;
 s32 effectsMade;
 s32 D_800D305C;
 s32 D_800D3060;
-u16 D_800D3048;
+u16 groundAhead;
 
 /* ===== The effect records ===== */
 
@@ -80,7 +80,8 @@ Fld_StartAnimEffect
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (flags 0x200 for
 kind 20); a record tied to an actor (unk_7C) with actor flag 0x100000 runs the actor's script
-of kind unk_4->unk_A (Fld_StartActorScript), unless D_8010E160 is clear and a script runs already
+of kind unk_4->unk_A (Fld_StartActorScript), unless breakScriptForced is clear and a script runs
+already
 ================
 */
 void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -92,7 +93,7 @@ void Fld_StartAnimEffect( fldEffect_t *rec, s32 id, s32 arg2 )
     rec->anim.depth = rec->place.body.layer;
     if ( rec->unk_7C >= 0 ) {
         actor = Fld_GetActor( rec->unk_7C );
-        if ( D_8010E160 ) {
+        if ( breakScriptForced ) {
             if ( ( actor->flags & ACTF_BREAK_SCRIPT ) && actor->def->kind ) {
                 Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
             }
@@ -427,7 +428,7 @@ void Fld_EffectBombs( fldEffect_t *rec )
                 actor = Fld_GetActor( i - 1 );
                 Fld_InitAnim( &actor->anim, actor->def->altAnim / 100 + 400,
                                actor->def->altAnim % 100, 0, actor->anim.flags, 0 );
-                D_8010DFB8.unk_0[14].n = -1;
+                scriptBlock.vars[14].n = -1;
                 Fld_BreakActor( body, actor, actor->def->breakKind );
             }
         } else {
@@ -1040,7 +1041,7 @@ void Fld_EffectGuitar( fldEffect_t *rec )
 Fld_StartSkates
 
 Start handler: the body's unk_18, unk_1A from the party leader's place, unk_6C from
-D_800D2F26; sets up the animation of resource id
+skatesIndex; sets up the animation of resource id
 ================
 */
 void Fld_StartSkates( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -1050,7 +1051,7 @@ void Fld_StartSkates( fldEffect_t *rec, s32 id, s32 arg2 )
     leader = &gameState.leader->body;
     rec->place.body.centreX = leader->x;
     rec->place.body.centreZ = leader->z;
-    rec->unk_6C = D_800D2F26;
+    rec->unk_6C = skatesIndex;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0, 0 );
 }
 
@@ -1087,7 +1088,7 @@ void Fld_EffectSkates( fldEffect_t *rec )
 ================
 Fld_StartHanpan
 
-Start handler (effectKinds): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from D_800D2F38;
+Start handler (effectKinds): a 12 x 12 extent raised by 4, unk_24 3, unk_6C from hanpanIndex;
 starts its animation id at its direction's hanpanAnims entry less 5, and effectShadow's at entry
 0x13; with unk_6C clear, fills the 16 entries of the trail (hanpanTrailX, hanpanTrailZ,
 hanpanTrailDirs, hanpanTrailAnims) with its place, direction and animation entry
@@ -1107,7 +1108,7 @@ void Fld_StartHanpan( fldEffect_t *rec, s32 id, s32 arg2 )
     body->centreX = 0;
     body->width = 12;
     body->depth = 12;
-    rec->unk_6C = D_800D2F38;
+    rec->unk_6C = hanpanIndex;
     Fld_InitAnim( &rec->anim, id, hanpanAnims[body->dir] - 5,
                    hanpanFlips[body->dir], 0, 0 );
     rec->anim.depth = body->layer;
@@ -1131,7 +1132,7 @@ Update handler of the pushed block and the blocks that follow it in a train (unk
 in it; Fld_StartHanpan sets them up). The first (unk_6C 0) steps by state unk_68 while fldRunning
 is set: 0 slides by its speed unk_24 in its direction, the remainder in unk_10 and unk_14,
 stops at an actor it hits (unk_58; with flag 0x80004000 the actor's script id goes to
-D_8010DFB8 slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
+scriptBlock slot 12 and it plays sound 0x1E1, with flag 0x8000000 the block snaps onto it, sound
 0x1E5 with flag 0x40000; both go to state 3 with sound 0x1E7), at a wall (Fld_BlockStep) or at
 the screen edge, and then turns to circle the leader at its distance; 1 closes in on the leader
 by unk_24 a frame until 2, which sits on the leader for unk_7C frames and ends the record; 3
@@ -1189,7 +1190,7 @@ void Fld_EffectHanpan( fldEffect_t *rec )
                                 if ( runFlags & RUNF_SCRIPT ) {
                                     moved = 1;
                                 } else {
-                                    D_8010DFB8.unk_0[12].n = actor->def->item;
+                                    scriptBlock.vars[12].n = actor->def->item;
                                     sound = 0x1E1;
                                     Fld_StartActorScript( actor->def->kind, sound, actor );
                                     moved = 3;
@@ -1374,10 +1375,10 @@ void Fld_EffectHanpan( fldEffect_t *rec )
 ================
 Fld_StartGrapple
 
-Start handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from D_800D2F2E, the start place
+Start handler (effectKinds): a 4 x 4 extent raised by 4, unk_6C from grappleIndex, the start place
 kept in unk_70, unk_74; starts its animation id at its direction's grappleAnims, grappleFlips
 entries (or at entry arg2 with flags 0x20 when unk_6C is set), and clears D_800D305C,
-D_800D3060 and the rect grappleRope with D_800D2F18 set
+D_800D3060 and the rect grappleRope with grappleState set
 ================
 */
 void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -1389,7 +1390,7 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
     body->centreZ = -4;
     body->width = 4;
     body->depth = 4;
-    rec->unk_6C = D_800D2F2E;
+    rec->unk_6C = grappleIndex;
     rec->unk_68 = 0;
     rec->unk_64 = 0;
     body->fracX = 0;
@@ -1403,7 +1404,7 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
         Fld_InitAnim( &rec->anim, id, arg2, 0, 0x20, 0 );
     }
     rec->anim.depth = body->layer;
-    D_800D2F18 = 1;
+    grappleState = 1;
     D_800D305C = 0;
     D_800D3060 = 0;
     grappleRope[0].h = 0;
@@ -1416,14 +1417,14 @@ void Fld_StartGrapple( fldEffect_t *rec, s32 id, s32 arg2 )
 ================
 Fld_EffectGrapple
 
-Update handler of a block on the D_800D2F18 slide (the record that leads, unk_6C 0, and the ones
+Update handler of a block on the grappleState slide (the record that leads, unk_6C 0, and the ones
 that follow it). While fldRunning is set: the leader swings out by its speed unk_24 in its
 direction for 30 frames (unk_68 0), back again until unk_64 is 0 (1, then it ends), or waits for
-D_800D2F18 3 (2). While it runs it moves by whole tiles of the swing, the remainder kept in
+grappleState 3 (2). While it runs it moves by whole tiles of the swing, the remainder kept in
 unk_10 and unk_14: an actor with flag 0x2000000 that it hits starts the slide (state 2, sound
 0x10), flag 0x4000000 sound 0x1E7; blocked it returns (a splash and sound 0x29), else it
 carries the slide offset D_800D305C, D_800D3060; off screen it returns. The followers copy the
-slide: D_800D2F18 1 starts the RECT grappleRope from 0, 0 towards the offset, 2 steps its x and
+slide: grappleState 1 starts the RECT grappleRope from 0, 0 towards the offset, 2 steps its x and
 y by the swing until they reach it (then 3, and ends the record), 0 ends it. Drawn while on
 screen
 
@@ -1475,7 +1476,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 }
                 break;
             case 2:
-                if ( D_800D2F18 == 3 ) {
+                if ( grappleState == 3 ) {
                     rec->kind = 0;
                 }
                 break;
@@ -1495,7 +1496,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                         if ( actor->flags & ACTF_GRAPPLE ) {
                             moved = 1;
                             rec->unk_68 = 2;
-                            D_800D2F18 = 2;
+                            grappleState = 2;
                             Snd_PlayPanned( 0x10, place->body.x - layer->scrollX
                                                  - viewW / 2 );
                         }
@@ -1505,7 +1506,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                     }
                     Fld_BlockStep( &place->body, &dx, &dz, 2 );
                 }
-                if ( D_800D2F18 < 2 ) {
+                if ( grappleState < 2 ) {
                     if ( x != dx || z != dz ) {
                         moved = 1;
                         rec->unk_68 = 1;
@@ -1528,10 +1529,10 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                     rec->unk_68 = 1;
                 }
             } else {
-                D_800D2F18 = 0;
+                grappleState = 0;
             }
         } else {
-            switch ( D_800D2F18 ) {
+            switch ( grappleState ) {
             case 0:
                 rec->kind = 0;
                 break;
@@ -1552,7 +1553,7 @@ void Fld_EffectGrapple( fldEffect_t *rec )
                 place->body.fracZ %= 16;
                 if ( grappleRope[0].x == grappleRope[0].w
                      && grappleRope[0].y == grappleRope[0].h ) {
-                    D_800D2F18 = 3;
+                    grappleState = 3;
                     rec->kind = 0;
                 } else {
                     grappleRope[0].x += dx;
@@ -1583,7 +1584,7 @@ Fld_StartTear
 
 Start handler: keeps where the body starts in unk_70, unk_74; random unk_64 (0..255), unk_6C
 (an angle) and body unk_24 (2..9); sets up the animation of resource id and counts the record
-in D_800D2F1E
+in tearDropCount
 ================
 */
 void Fld_StartTear( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -1594,7 +1595,7 @@ void Fld_StartTear( fldEffect_t *rec, s32 id, s32 arg2 )
     rec->unk_6C = rand() & 0xFFF;
     rec->place.body.speed = ( rand() & 7 ) + 2;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
-    D_800D2F1E++;
+    tearDropCount++;
 }
 
 /*
@@ -1603,7 +1604,7 @@ Fld_EffectTear
 
 Update handler (effectKinds): while fldRunning is set, places the record at distance unk_64 in
 direction unk_6C from its start (unk_70, unk_74), the distance shrinking by unk_24 a frame;
-draws it on the map's layer, and frees it (counting D_800D2F1E down) at distance 0
+draws it on the map's layer, and frees it (counting tearDropCount down) at distance 0
 ================
 */
 void Fld_EffectTear( fldEffect_t *rec )
@@ -1623,7 +1624,7 @@ void Fld_EffectTear( fldEffect_t *rec )
     Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     if ( rec->unk_64 <= 0 ) {
         rec->kind = 0;
-        D_800D2F1E--;
+        tearDropCount--;
     }
 }
 
@@ -1635,7 +1636,7 @@ Fld_StartRadar
 
 Start handler (effectKinds): keeps the start place in unk_70, unk_74 and aims from there at the
 party leader (unk_6C the direction, unk_68 the distance, both in 1/32 units), starting at
-distance 0; starts its animation id at entry arg2 with flags 0x200 and sets D_800D2F24
+distance 0; starts its animation id at entry arg2 with flags 0x200 and sets radarRunning
 ================
 */
 void Fld_StartRadar( fldEffect_t *rec, s32 id, s32 arg2 )
@@ -1655,7 +1656,7 @@ void Fld_StartRadar( fldEffect_t *rec, s32 id, s32 arg2 )
     rec->place.body.z = rec->unk_74 + rcos( rec->unk_6C ) * rec->unk_64 / 4096;
     Fld_InitAnim( &rec->anim, id, arg2, 0, 0x200, 0 );
     rec->unk_7C = 0;
-    D_800D2F24 = 1;
+    radarRunning = 1;
 }
 
 /*
@@ -1664,7 +1665,7 @@ Fld_EffectRadar
 
 Update handler (effectKinds) for Fld_StartRadar's records: while fldRunning is set, spirals out
 from the start (the distance grows by unk_68 / 64 a frame, the direction turns 0x20); draws it
-on the map's layer and frees it after 60 frames, clearing D_800D2F24
+on the map's layer and frees it after 60 frames, clearing radarRunning
 ================
 */
 void Fld_EffectRadar( fldEffect_t *rec )
@@ -1688,7 +1689,7 @@ void Fld_EffectRadar( fldEffect_t *rec )
     Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     if ( rec->unk_7C > 60 ) {
         rec->kind = 0;
-        D_800D2F24 = 0;
+        radarRunning = 0;
     }
 }
 
@@ -1805,7 +1806,7 @@ Fld_BreakActor
 Breaks a thrown or bombed actor (body is its body) by its breakKind: 1 and 3 into six
 fldEffects shards (3 on layer 1), 2 into six at the offsets shardDX/shardDY; 4 bounces it instead
 (Fld_StartActorBounce, thrown) unless it holds an item, 5 and 99 leave it standing (99 also starts
-its script). Then an animation where it was, the sound D_800D2E24 (or 44) at its screen x, and the
+its script). Then an animation where it was, the sound breakSound (or 44) at its screen x, and the
 item in it, if any, which bounces out of it (Fld_StartActorBounce)
 ================
 */
@@ -1878,9 +1879,9 @@ void Fld_BreakActor( fldBody_t *body, fldActor_t *actor, s32 kind )
         Fld_SpawnEffect( FLDFX_ANIM, 0x25A, frames, x, z, body->y - ( height << 5 ), -1,
                          body->layer, id );
     }
-    if ( D_800D2E24 >= 0 ) {
-        Snd_PlayPanned( D_800D2E24, actor->body.x - actor->layer->scrollX - viewW / 2 );
-        D_800D2E24 = -1;
+    if ( breakSound >= 0 ) {
+        Snd_PlayPanned( breakSound, actor->body.x - actor->layer->scrollX - viewW / 2 );
+        breakSound = -1;
     } else if ( sound != 0 ) {
         Snd_PlayPanned( sound, actor->body.x - actor->layer->scrollX - viewW / 2 );
     }
@@ -1961,7 +1962,7 @@ Fld_ReadTileAhead
 Unless system flag 0x20000000 or 0x40000000 is set, the attribute word of the tile ahead of the
 leader: mask units in its direction (the tile under it with mask 0, which with flag also stores
 the tile, its kind bits and the word in the player record, the word before in unk_1C). The kind
-bits go to D_800D3048 and the word's low half to D_800D304A
+bits go to groundAhead and the word's low half to D_800D304A
 
 The map row as its own local tz (as Fld_FindSlope's tile coordinates): with the row inline in
 the index the wrapped z sits in the wrong temporary
@@ -2011,7 +2012,7 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
                 game->player->attr = *attr;
             }
         }
-        D_800D3048 = tile & 0x7000;
+        groundAhead = tile & 0x7000;
         D_800D304A = *attr;
         return *attr;
     }

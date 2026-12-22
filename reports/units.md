@@ -78,7 +78,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `1EEF4.c` | 8002FB14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 80 | rodata 80011570 J→D; $gp/abs conflict on D_800D2D8C, D_800D2E88; start feasible 8002DAC4..80030A14 (40 positions) | existence high, position low |
 | `281D4.c` | 80038DF4-8003E324 | 800115AC-800115C0 | 800C772C-800C7DE4 | 800D2600-800D261C | - | - | 46 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on D_800D25EC, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
 | `2D704.c` | 8003E324-80044B08 | 800115C0-800115FC | 800C7DE4-800C7F6C | 800D261C-800D2620 | - | - | 44 | rodata 800115C0 jtbl residue 4→0; $gp/abs conflict on actorCount; start feasible 8003E2AC..8003E754 (6 positions) | existence high, position medium |
-| `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on D_800D2F1E, D_800D2F24, D_800D2F2E, D_800D2F38; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
+| `33EE8.c` | 80044B08-80052174 | 800115FC-8001169C | 800C7F6C-800C872C | 800D2620-800D2644 | - | - | 216 | rodata 800115FC jtbl residue 0→4; $gp/abs conflict on tearDropCount, radarRunning, grappleIndex, hanpanIndex; start feasible 80044360..8004A9F8 (114 positions) | existence high, position low |
 | `41554.c` | 80052174-80057ED0 | 8001169C-80011774 | 800C872C-800C87F0 | 800D2644-800D267C | 800D29D8-800D29E0 | 800D30B0-800DC548 | 79 | rodata 8001169C J→S; start feasible 8004ECB0..80052814 (73 positions) | existence high, position medium |
 | `472B0.c` | 80057ED0-8005992C | 80011774-800117B8 | 800C87F0-800C8928 | - | - | 800DC548-800DC8D8 | 13 | $gp/abs conflict on D_800D2660, D_800D2F60; start feasible 80056BE0..80058A98 (34 positions) | existence medium, position low |
 | `48D0C.c` | 8005992C-8005AFAC | - | 800C892C-800C8960 | 800D267C-800D2698 | 800D29E0-800D29E4 | 800DC8D8-800DC908 | 7 | rodata 800117B8 jtbl residue 4→0 (now `4A38C`'s first table); start feasible 8005992C..8005B0E0 (11 positions); end: section 10 | existence high, position medium |
@@ -98,7 +98,7 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `6C9EC.c` | 8007D60C-80081ED4 | 8001E990-8001EADC | 800C9420-800C9558 | 800D2868-800D2878 | 800D2A90-800D2A9C | 800DCA98-800DCAC8 | 74 | rodata 8001E990 J→D; start feasible 8007D11C..8007D660 (12 positions) | existence high, position medium |
 | `712B4.c` | 80081ED4-800852A4 | 8001EADC-8001EC08 | 800C9558-800C957C | 800D2878-800D287C | 800D2A9C-800D2AB0 | - | 24 | rodata 8001EADC J→D; start feasible 800819B4..8008225C (12 positions) | existence high, position medium |
 | `74684.c` | 800852A4-800877E8 | 8001EC08-8001ECCC | 800C957C-800C9614 | 800D287C-800D2880 | 800D2AB0-800D2AD0 | 800DCAC8-800DCCC8 | 18 | rodata 8001EC08 J→D; start feasible 80085138..8008560C (7 positions) | existence high, position medium |
-| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from D_800DCCC8, used only here | existence high, position high |
+| `7762C.c` | 800877E8-8008E14C | 8001ECCC-8001EDB8 | 800C9614-800C9A64 | 800D2880-800D289C | 800D2AD0-800D2AE8 | 800DCCC8-800DCCE8 | 106 | rodata 8001ECCC J→D; start moved to Btl_StartEffect (was func_800877E8) (2026-11-26, section 8): 74684's handler table D_800C95D4 ends at func_800876C4, and Btl_StartEffect (was func_800877E8) on is the effect system this unit's btlEffectFns (was D_800C9614) dispatches; bss from tricksterSlots, used only here | existence high, position high |
 | `7D52C.c` | 8008E14C-8008F9EC | 8001EDB8-8001EE28 | 800C9A64-800C9FCC | - | - | - | 15 | rodata 8001EDB8 jtbl residue 4→0; start feasible 8008CC7C..8008E25C (64 positions) | existence high, position low |
 | `7EDCC.c` | 8008F9EC-80093404 | 8001EE28-8001EE64 | 800C9FCC-800CA470 | 800D289C-800D28A0 | 800D2AE8-800D2B08 | 800DCCE8-800DD2E8 | 24 | rodata 8001EE28 J→D; start feasible 8008EE10..80090810 (29 positions) | existence high, position low |
 | `827E4.c` | 80093404-80093DA8 | - | 800CA470-800CA488 | 800D28A0-800D28A8 | - | - | 5 | rodata 8001EE64 jtbl residue 0→4 (now `83188`'s first table); start feasible 80092928..80093E68 (13 positions) | existence high, position medium |
@@ -144,7 +144,7 @@ that follow one another in the text, each with its data in the same order in `.d
 | items | 80046058-80047114 | the item list, equipment, stats, levels and experience, walking steps | .data 800C7F6C (the level step table); .sdata 800D2628-800D262C |
 | item use | 80047114-80047EE4 | the handlers of the item table, by item id | .data 800C7F9C (the item table) |
 | spells | 80047EE4-8004A9F8 | the handlers of the spell table, by spell id, and casting | .data 800C839C (the spell table) |
-| tools | 8004A9F8-8004BB0C | the player's tools (Bombs .. Wand, by `toolNames` id) | .data 800C8554-800C85A0 (the Radar's offsets); the `$gp` counters D_800D2F1E .. D_800D2F38 |
+| tools | 8004A9F8-8004BB0C | the player's tools (Bombs .. Wand, by `toolNames` id) | .data 800C8554-800C85A0 (the Radar's offsets); the `$gp` counters tearDropCount .. hanpanIndex |
 | map start | 8004BB0C-8004BFCC | the view size, loading the map data, starting the map, the script's text box | .data 800C85A4 (the text box rects) |
 | script commands | 8004BFCC-80050BD4 | the commands of the field script (with the map's areas and party placement between them), starting scripts, the per-frame interpreter | .data 800C85DC (the command table); .sdata 800D2630-800D2640 |
 | expressions | 80050BD4-80052174 | map offsets, the expression evaluator and its operators, the script's variables, the flag bits | .data 800C8680 (the operator table) |
@@ -291,7 +291,7 @@ help lines of "Defense" and "Survival" read swapped against what the two plans d
 | hits taken | 80080BD4-80081074 | `Btl_StartTakeHit`, `Btl_StartTakeHits` (`HITF_*`) and its six wrappers (`Btl_HitTargets`, `Btl_SpellHitTargets`, `Btl_FlinchTargets`, ...), `Btl_TakeDamage` | .sbss 800D2A90-800D2A9C (`nextHitByGroup`, `nextHitBySlot`) |
 | every unit | 80081074-80081634 | `Btl_ForEachUnit` (`UNITS_*`) | rodata (two jump tables) |
 | counters and spell costs | 80081634-800818B8 | `Btl_TryCounter`, `Btl_PaySpell` | .data 800C9544 (`counterLuckChances`) |
-| the monsters' animations | 800818B8-80081C1C | `Btl_GetMonsterAnim`, `Btl_GetMonsterAnimFrames`, `Btl_GetMonsterMoveKind`, `Btl_GetMonsterCmdMoveKind`, `func_80081BA0` (an index into the frame list) | rodata (the `lists` initializer, a jump table) |
+| the monsters' animations | 800818B8-80081C1C | `Btl_GetMonsterAnim`, `Btl_GetMonsterAnimFrames`, `Btl_GetMonsterMoveKind`, `Btl_GetMonsterCmdMoveKind`, `Btl_GetMonsterHitIndex` (an index into the frame list) | rodata (the `lists` initializer, a jump table) |
 | spells | 80081C1C-80081ED4 | `Btl_TryReflect`, `Btl_GetSpellAmount`, `Btl_TryAbsorbMagic` | - |
 
 The unit's `.data` follows its text group by group (the message kinds, then the stats' tables, the
@@ -344,7 +344,7 @@ the walk and the field's frame. Banners in `1EEF4.c`:
 
 | group | text | what | data |
 |---|---|---|---|
-| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each D_800D2D38 record, from 10770's frame) | - |
+| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each progRecs record, from 10770's frame) | - |
 | the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
 | momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
 | steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
@@ -440,7 +440,7 @@ the light, the handlers, the shake), `btl_shot.c` (the shots and picking them).
 | 13CAC | the layer grid, the windows, the layers' frame | 8002A0EC-8002B368 | `Fld_ProjectLayer`, `Fld_RedrawWindows`, `Fld_PlaceWindowGrid`, `Fld_PlaceWindows`, `Fld_UpdateLayers`, `Fld_AddWindow`, `Fld_AddLayers` | `fldWindows` (owner open) |
 | 13CAC | the view's motion | 8002B368-8002B510 | `Fld_StepViewMotion` (asm) | - |
 | 13CAC | the quad lists and the animations | 8002B510-8002DAC4 | `Fld_InitQuadLists`, `Fld_ResetLayerCounts`, `Fld_ResetAnim`, `Fld_InitAnim`, `Fld_ClearQuadLists`, `Fld_PlaceQuad`, `Fld_PlaceLine`, `Fld_QueueItemIcon`, `Fld_RunAnim`, `Fld_AddQuadLists` | .data 800C7714 (`iconCorners`); .sbss 800D29C8 (`ropePending`, `ropeDepth`); common `grappleRope`; `quadLists`, `ropeLines`, `quadAreas` (owners open) |
-| 13CAC | the fades | 8002DAC4-8002E8C0 | `Gfx_InitFade`, `Gfx_StartFade`, `Gfx_SetFade`, `Gfx_IsFading`, `Gfx_RunFades` (also the colour fade `D_8011FB28` and `D_80120340`) | `screenFade` (owner open) |
+| 13CAC | the fades | 8002DAC4-8002E8C0 | `Gfx_InitFade`, `Gfx_StartFade`, `Gfx_SetFade`, `Gfx_IsFading`, `Gfx_RunFades` (also the colour fade `mapTint` and `viewClip`) | `screenFade` (owner open) |
 | 13CAC | the draw areas | 8002E8C0-8002EC48 | `Gfx_ClipToScreen`, `Gfx_AddDrawArea`, `Gfx_AddScreenArea` | - |
 | 13CAC | the place name | 8002EC48-8002EF2C | `Fld_DrawPlaceName` (`placeNames`, under the player) | common `placeNameRise`; `placeNameW`, `placeNameSprts`, `placeNameModes` |
 | 2D704 | the effect records | 8003E324-8003E3BC | `Fld_ClearEffects`, `Fld_GetEffect` | - |
@@ -502,6 +502,19 @@ Suggested files: `menu_main.c` (472B0), `menu_party.c` (48D0C), `menu_item.c` an
 (4A38C), `menu_equip.c` (4C9D8), `menu_status.c`, `menu_autobattle.c` and `menu_options.c` (4E220),
 `menu_tools.c` (515FC), `fld_encounter.c` (546B4).
 
+**`7D52C`: the commands of the monsters' skills and of the healing items (lane 126, 2026-12-22; no
+boundary moved).** Two banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 7D52C | the monsters' skills | 8008E14C-8008EF38 | `Btl_RunEnemySkill` (the driver: by how the monster moves), its commands `Btl_EnemySkillCmdByKind` and `Btl_EnemySkillCmdNoEffect`, `Btl_RunEnemySkillCmd` (74684's `Btl_MonsterRunSkill` calls it); `func_8008E1CC` has no caller | .data `enemySkillKinds` (33 kinds: the first byte of an `enemySkillNames` entry), `enemySkillCmds` (by enemy skill id, sharing `spellCmds`' handlers) |
+| 7D52C | the items' commands | 8008EF38-8008F9EC | `Btl_ItemCmdHealBerry` .. `Btl_ItemCmdFullRevive`, `Btl_ItemCmdCure`, `Btl_ItemCmdNectar`, `Btl_ItemCmdSheriffWhop` (run by `Btl_RunItemCmd`) | `itemCmds` (7EDCC's .data) |
+
+All the unit's own data belongs to the first group; the second is one run with 7EDCC's first five
+functions (see below), so `7D52C | 7EDCC` may lie at 8008EF38 (section 3 lets 7EDCC start there).
+
+Suggested files: `btl_enemyskill.c`; the items' commands with 7EDCC's (`btl_itemcmd.c`).
+
 **`7EDCC`: the battle menu (lane 124, 2026-12-22; no boundary moved).** Banners in the `.c` file and
 its header:
 
@@ -525,7 +538,7 @@ effects), `btl_menu.c` (the rings, the menu, the monsters' window).
 
 **`97C70`: the shops' menu screens (lane 124, 2026-12-22; no boundary moved).** 8CCB8's screen stack
 opens, runs, draws and closes them (`MSCREEN_*`); the texts are the map programs' (the strings of
-CDSTG.BIN, which the scripts put in `D_8010DFB8.texts`), so the text constants quote them. Banners in
+CDSTG.BIN, which the scripts put in `scriptBlock.texts`), so the text constants quote them. Banners in
 the `.c` file, and by screen in its header:
 
 | unit | group | text | what | data |
@@ -583,6 +596,21 @@ data: `9E058 | 9EC7C` may lie at 800AF580, one of the four positions of section 
 `Menu_AddScreenPanel`, 97C70's last function, may open this unit (see 97C70).
 
 Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three functions).
+
+**`9EC7C`: three menu screens (lane 126, 2026-12-22; no boundary moved).** The last three of 8CCB8's
+screen stack; three banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 9EC7C | the Magic Map (`MSCREEN_MAGIC_MAP`) | 800AF89C-800AF9F4 | `Menu_OpenMagicMap`, `Menu_CloseMagicMap`, `Menu_MagicMapInput` (9E058's `Menu_DrawMagicMap` draws it) | common `mapDots` |
+| 9EC7C | the screen saver (`MSCREEN_SAVER`; `main()` enters it at `saverDelay`, the option "Screen Svr") | 800AF9F4-800B02A0 | `Menu_*Saver`, `Menu_PlaceSaverIcon`: 48 item icons flying about | common `saverWork` (`saverWork_t`, in `workBuffer`) |
+| 9EC7C | "Best 5 Runners!!" (`MSCREEN_BEST_RUNNERS`; the times cdstg005 ranks) | 800B02A0-800B065C | `Menu_*BestRunners*` | .sbss `bestRunners` (`bestRunners_t`, in `workBuffer`); tables `runnersTitle`, `runnerNames` |
+
+The three share nothing but `screenPanel` (the first and the last) and 966F8's `workBuffer` (the last
+two); the only `.sbss` of its own is the last screen's. The Magic Map belongs with 9E058's
+`Menu_DrawMagicMap` (see 9E058).
+
+Suggested files: `menu_map.c` (with 9E058's `Menu_DrawMagicMap`), `menu_saver.c`, `menu_runners.c`.
 
 **`281D4`: the actors of a map (lane 125, 2026-12-22; no boundary moved).** Eight banners in the `.c`
 file and its header. An actor (`fldActors`, `actorCount` of them) has a definition by kind
@@ -696,7 +724,7 @@ boundaries stay where they are and are only noted.
   `func_80087778`) ends at `func_800876C4`. `Btl_StartEffect` (was `func_800877E8`) and the handlers after it
   (`Btl_MoveEffectEntries` (was `func_80087A74`)..`Btl_EffectRise` (was `func_800880A4`)) are the effect system that `7762C`'s table `btlEffectFns` (was `D_800C9614`) dispatches.
   Moved: the text 800877E8-8008824C (8 functions, 7 of them C), their prototypes (`74684.h` to
-  `7762C.h`) and `<rand.h>`. bss: `D_800DCCC8` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
+  `7762C.h`) and `<rand.h>`. bss: `tricksterSlots` (0x1C bytes) and `D_800DCCE4` are used only by `7762C`
   (`Btl_FastDrawTrickster` (was `func_8008B468`)); `74684`'s last object is the 64 x 8-byte ray array `D_800DCAC8`, whose end
   `D_800DCCCA` (`&D_800DCAC8[64].unk_2`) is only a loop bound of `func_80086880`. So `7762C`'s bss
   starts at 0x800DCCC8. No rodata, .data, .sdata or .sbss of the moved functions (their data all
@@ -740,7 +768,7 @@ whether they reach it through `$gp`; no symbol is reached through `$gp` from bot
   left; the string, the .sdata and the file-id commons are `123A8`'s.
 - `13CAC | 1E30C` at func_8002EF2C; `1E30C | 1EE88` at func_8002FAA8, since opening's file ends with
   Gfx_StepClutAnims. `1E30C` takes `13CAC`'s last .sdata word and the commons `tileAnimCount`, `D_800D2E58`.
-  **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `D_800D2D38` through `$gp`
+  **Open:** where func_8002FAA8 belongs. It is its own unit for now; it reaches `progRecs` through `$gp`
   and writes the lead block, as `1EEF4`'s func_8002FB14 and func_8002FD50 do, so it may be `1EEF4`'s first
   function (whose start has low confidence, section 3).
 - `515FC | 51BE4` at func_80062804: the weak boundary of section 8. `515FC` keeps the Tools window and its

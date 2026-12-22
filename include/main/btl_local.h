@@ -234,12 +234,12 @@ typedef struct {
     u8  count;                  /* units in the group (Btl_InitGroups) */
     u8  unk_1[0x3];
     u16 name;                   /* the group's name (btlGroup_t.name) */
-    u16 unk_6;                  /* times 10: the unit's unk_104 */
+    u16 radius;                 /* times 10: the unit's radius */
     u8  unk_8[8];               /* per command slot (the command's unk_2): its animation
                                    (Btl_GetMonsterAnim, 6C9EC) */
-    u8  unk_10;                 /* the unit's unk_108 */
-    u8  unk_11;                 /* times 10: the unit's unk_106 */
-    u16 unk_12;                 /* the unit's scale */
+    u8  sizeKind;               /* the unit's */
+    u8  height;                 /* times 10: the unit's */
+    u16 scale;                  /* the unit's */
     s32 unk_14;                 /* unk_14..unk_1C: the unit's offset, */
     s32 unk_18;
     s32 unk_1C;
@@ -312,7 +312,7 @@ typedef struct {
 // than modelled by a guessed member
 typedef struct {
     u8  kind;                   /* 2 tested by 5BA18 and 712B4; 0xFB, 0xFC set by 6C9EC */
-    u8  action;                 /* the handler: index into enemySkillNames and D_800C9C74 */
+    u8  action;                 /* the handler: index into enemySkillNames and enemySkillCmds */
     u8  unk_2;
     u8  unk_3;
     s16 targetGroup;            /* the target's group (GROUP_PARTY: the party) */
@@ -414,9 +414,12 @@ struct btlUnit_t {
     s16                     gauge;          /* the Force gauge, 0..100 (Btl_UpdateGauge, 6C9EC) */
     u8                      unk_FE[2];
     u32                     flags;          /* 7D52C tests 0x2 */
-    u16                     unk_104;        /* passed to func_8006FF60 (74684) */
-    u16                     unk_106;
-    u8                      unk_108;
+    u16                     radius;         /* its size on the ground: two units touch at the
+                                               sum of both (Btl_GetTouchDist) */
+    u16                     height;
+    u8                      sizeKind;       /* 0..7, 2 for the party: the extent of the effects
+                                               around it (Btl_SizeKindRadius) and the camera's
+                                               distance (Btl_SizeKindShotDist) */
     u8                      unk_109[0x2];
     u8                      unk_10B;        /* the item it drops: stored in ctx->drops (74684) */
     u8                      unk_10C;        /* percent chance of that (Btl_Chance) */
@@ -754,7 +757,7 @@ struct btlCtx_t {
     MATRIX              shadowMatrix;   /* from btlShadowInit (identity) */
 };
 
-// the callbacks of the command drivers (7D52C's func_8008E25C, 7762C's Btl_RunSupportSpell,
+// the callbacks of the command drivers (7D52C's Btl_RunEnemySkill, 7762C's Btl_RunSupportSpell,
 // Btl_RunAttackSpell, Btl_RunStateSpell and Btl_RunDrainSpell): start runs once when the command starts, act
 // and actAll on a target, slotFn on the target's group and slot
 typedef void (*btlUnitFn_t)( btlCtx_t *ctx, btlUnit_t *unit );
@@ -827,7 +830,7 @@ typedef union {
                                         // (Btl_SetObjLight) instead of ctx->light
 
 // A unit's model (0xA94 bytes; type and member names invented, R7): the records btlObjs points
-// at, one per unit objId; the third argument of the D_800C9C74 handlers (used by 13CAC, 62670,
+// at, one per unit objId; the third argument of the enemySkillCmds handlers (used by 13CAC, 62670,
 // 74684, 7D52C, 7EDCC). It starts with the unit's view: Btl_RunState (6491C) hands the record to
 // the view functions as a view, Btl_SetObjLight (7762C) reads the translation at +0xC and the word
 // after the view, and 62670 counts the view's heading and grows its scale
@@ -860,13 +863,14 @@ typedef struct {
     CVECTOR backColor;
 } btlObj_t;
 
-// a list of byte pairs: Btl_QueueRemoval (5BA18) appends one, 62670 runs Btl_RemoveUnit on each and
-// empties it. One object: both units reach the count as an in-struct reference
+// The units to take out of the battle (invented names, R7): Btl_QueueRemoval (5BA18) appends one,
+// Btl_StateActed (62670) runs Btl_RemoveUnit on each and empties it. One object: both units reach
+// the count as an in-struct reference
 typedef struct {
-    s32 unk_0;                      // entries used
-    u8  unk_4[8];
-    u8  unk_C[8];                   // parallel to unk_4; its extent is assumed
-} UnkList_801179E8;
+    s32 count;
+    u8  groups[8];
+    u8  slots[8];                   // parallel to groups; its extent is assumed
+} btlRemovals_t;
 
 // A box of the battle screen (invented names, R7): btlMsgBox, the message box Btl_ShowMessage
 // (6C9EC) fills, and btlStatusBox, the party's status panel; 55710 sets up their panels
@@ -928,6 +932,74 @@ typedef struct {
     u_long  normalTop;                  /* top + word 2 */
     u_long  primTop;                    /* top + word 4 */
 } btlTmd_t;
+
+// The primitives of a TMD (invented type names, R7): the header word of each, then its body by the
+// header's mode. The member names are those of the PsyQ libgs TMD_P_F3, TMD_P_TF3, TMD_P_G3G,
+// TMD_P_TG3, TMD_P_NF3 and TMD_P_TNF3, whose layouts these are less that word. Btl_TmdConvPrims
+// (858BC) converts the lit ones, Btl_SetTmdTexture (5BA18) moves the texture of tmdGT3_t, and
+// Btl_DrawTmd (6491C) draws the two unlit ones
+typedef struct {
+    u8  olen;
+    u8  ilen;
+    u8  flag;
+    u8  mode;
+} tmdHeader_t;
+
+typedef struct {
+    u8  r0, g0, b0, code;
+    u16 n0, v0;
+    u16 v1, v2;
+} tmdF3_t;                              // mode 0x20
+
+typedef struct {
+    u8  tu0, tv0;
+    u16 clut;
+    u8  tu1, tv1;
+    u16 tpage;
+    u8  tu2, tv2;
+    u16 p;
+    u16 n0, v0;
+    u16 v1, v2;
+} tmdFT3_t;                             // mode 0x24
+
+typedef struct {
+    u8  r0, g0, b0, code;
+    u8  r1, g1, b1, dummy1;
+    u8  r2, g2, b2, dummy2;
+    u16 n0, v0;
+    u16 n1, v1;
+    u16 n2, v2;
+} tmdG3_t;                              // mode 0x30
+
+typedef struct {
+    u8  tu0, tv0;
+    u16 clut;
+    u8  tu1, tv1;
+    u16 tpage;
+    u8  tu2, tv2;
+    u16 p;
+    u16 n0, v0;
+    u16 n1, v1;
+    u16 n2, v2;
+} tmdGT3_t;                             // mode 0x34
+
+typedef struct {
+    u8  r0, g0, b0, code;
+    u16 v0, v1;
+    u16 v2, p;
+} tmdNF3_t;                             // mode 0x21: flat, not lit
+
+typedef struct {
+    u8  tu0, tv0;
+    u16 clut;
+    u8  tu1, tv1;
+    u16 tpage;
+    u8  tu2, tv2;
+    u16 p;
+    u8  r0, g0, b0, p0;
+    u16 v0, v1;
+    u16 v2, p1;
+} tmdTNF3_t;                            // mode 0x25: textured, flat, not lit
 
 // btlModel_t.flags (invented names, R7)
 #define MDLF_SHOWN              0x1     // drawn (Btl_DrawModels; set by the effect handlers)
@@ -1016,7 +1088,7 @@ extern POLY_F3          *btlModelF3s[2];    // 512 (Btl_DrawModels)
 extern LINE_G2          *btlLinePrims[2];   // 256 (6491C's Btl_DrawLineSets)
 extern btlObjView_t     btlObjViews[12];    // .bss (6491C, 55710)
 extern btlAnimObj_t     *btlAnimObjs;       // 72 animated sprite objects (55710, 8CCB8)
-extern UnkList_801179E8 btlRemovals;    // the units to take out (Btl_QueueRemoval)
+extern btlRemovals_t    btlRemovals;    // the units to take out (Btl_QueueRemoval)
 extern btlBox_t         btlStatusBox;      // the party's status panel (Btl_DrawPartyStatus)
 extern btlEffect_t      *btlEffects;        // the 32 effect records (55710, 7762C, 8CCB8)
 extern s16              btlEffectList[32];  // the indices of those in use, -1 ends (55710, 7762C,
@@ -1058,7 +1130,7 @@ void func_8017C0B4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C170( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 // command callbacks (btlActFn_t) that 7762C's handlers pass to its drivers, and that
-// 7D52C's D_800C9A64 lists
+// 7D52C's enemySkillKinds lists
 void func_8017C000( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C024( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 void func_8017C054( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

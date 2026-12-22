@@ -6,8 +6,8 @@
 #include "cdstg/cdstg.h"
 
 void func_801578FC( void );
-s32  func_80157A48( unk800D2D38_t *rec );
-void func_80157A98( unk800D2D38_t *rec );
+s32  func_80157A48( progRec_t *rec );
+void func_80157A98( progRec_t *rec );
 void func_80157AEC( s32 id );
 s32  func_80157C84( void );
 void func_8015827C( void );
@@ -15,8 +15,8 @@ void func_80158264( void );
 void func_80157BC0( s32 id );
 void func_80157B4C( void );
 void func_80157968( s32 n );
-void func_80157B34( unk800D2D38_t *rec );
-void func_80157C0C( unk800D2D38_t *rec );
+void func_80157B34( progRec_t *rec );
+void func_80157C0C( progRec_t *rec );
 void func_80157CB8( s32 n, fldActor_t *actor );
 void func_80157F5C( s32 n, fldActor_t *actor );
 void func_80158290( void );
@@ -30,7 +30,7 @@ extern unkStageHandler_t    D_80158720[5];  // the handler table main dispatches
 // this unit's .data (still asm)
 extern s8                   D_80158700[32]; // the shake of func_80157CB8's actor: x offsets
 extern unkStageSpot_t       *D_801587B8[5]; // the party's spot lists, by script variable 0
-extern unk800D2D38_t D_80158800[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_80158800[32];    // this map's progRecs (the map descriptor points here)
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern fldAnim_t            D_80158C00[32]; // the animation records of the records

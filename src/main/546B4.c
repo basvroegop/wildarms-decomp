@@ -116,9 +116,9 @@ s32 Fld_IsEncounterPending( void )
 ================
 Fld_RunEncounter
 
-Starts the battle of a pending encounter: stops the dash, plays its sound (D_8010E158, or 0x30) and
-starts the wipe. A random one waits a frame, and is dropped when a script runs by then (runFlags
-bit 0x2)
+Starts the battle of a pending encounter: stops the dash, plays its sound (encounterSound, or 0x30)
+and starts the wipe. A random one waits a frame, and is dropped when a script runs by then
+(runFlags bit 0x2)
 ================
 */
 void Fld_RunEncounter( void )
@@ -135,8 +135,8 @@ void Fld_RunEncounter( void )
         p->flags = ENCF_SET | ENCF_WAITED;
     } else {
         Fld_StopDash( &gameState );
-        if ( D_8010E158 != 0 ) {
-            Snd_Play( D_8010E158 | 0x40000 );
+        if ( encounterSound != 0 ) {
+            Snd_Play( encounterSound | 0x40000 );
         } else {
             Snd_Play( 0x30 );
         }
@@ -248,7 +248,7 @@ s32 Fld_GetEncounterKind( void )
         return 0;
     }
     if ( mapChange != 0 || startState != 0 || areaGlow != 0 || Fld_GetArea() >= 0
-         || D_8010DFB8.unk_D4 != 0 || encountersOn == 0 || placeActor != 0
+         || scriptBlock.unk_D4 != 0 || encountersOn == 0 || placeActor != 0
          || ( pushX | pushZ ) != 0 || encounterDelay != 0 || pushFrames != 0
          || fldEncounter.flags != 0 || ( gameState.leader->body.flags & BODYF_FALLING ) ) {
         return 0;

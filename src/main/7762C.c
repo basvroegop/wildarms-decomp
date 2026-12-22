@@ -10,15 +10,15 @@
 
 CVECTOR D_800D2880 = { 64, 64, 64, 0 };
 s32 D_800D2884 = 0;
-s32 D_800D2888 = 0;
+s32 aimPitch = 0;
 s32 D_800D288C[2] = { 20, 8 };
 s32 D_800D2894[2] = { 13, 8 };
 
 s16 D_800D2AD0;                     /* .sbss: the frame of Btl_FastDrawMeteorDive's jump */
 s16 D_800D2AD4;                     /* .sbss: its length */
 
-s16 D_800D3050;                     /* .sbss commons this unit reaches through $gp */
-s16 D_800D303C;
+s16 mainTargetGroup;                     /* .sbss commons this unit reaches through $gp */
+s16 mainTargetSlot;
 s32 D_800D2CC4;
 u8  D_800D2AD8;
 u8  D_800D2ADC[8];
@@ -745,7 +745,7 @@ frame up to 0x20 (invented name, R7)
 void Btl_UpdateObjTints( btlCtx_t *ctx )
 {
     btlObj_t            *obj;
-    UnkImage_80088C70   img;
+    clutRow_t   img;
     s32                 i;
     s32                 j;
 
@@ -936,14 +936,14 @@ void Btl_ClearObjLight( btlObj_t *obj )
 ================
 Btl_AimAtTarget
 
-Aims the unit at its command's target with offset kind of D_800C963C: D_800D2888 gets the
-pitch in eighths (0..7), D_800C962C the offset (x, z turned to the target's direction, y << 8;
-invented name, R7)
+Aims the unit's ARM at its command's target, held in way kind (armMuzzles): aimPitch gets the pitch
+in eighths (0..7), muzzlePos the muzzle's offset from the unit (x, z turned to the target's
+direction, y << 8; invented name, R7)
 ================
 */
 void Btl_AimAtTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 kind )
 {
-    UnkOfs_800C963C *ofs;
+    armMuzzle_t     *ofs;
     VECTOR pos;
     VECTOR aim;
     s32             pitch;
@@ -954,28 +954,28 @@ void Btl_AimAtTarget( btlCtx_t *ctx, btlUnit_t *unit, s32 kind )
     s32             z;
     s32             dist;
 
-    ofs = &D_800C963C[kind];
+    ofs = &armMuzzles[kind];
     pos = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &pos, Btl_GetUnitOffset( unit ) );
-    pos.vy += ofs->unk_2;
+    pos.vy += ofs->y;
     Btl_GetTargetPos( ctx, unit, unit->cmd->targetGroup, unit->cmd->targetSlot, &aim );
     pitch = ratan2( pos.vy / 256 - aim.vy / 256, ABS( aim.vz / 256 - pos.vz / 256 ) );
     yaw = ratan2( pos.vx / 256 - aim.vx / 256, pos.vz / 256 - aim.vz / 256 ) + 0x800;
     if ( pitch < 0 ) {
-        D_800D2888 = 0;
+        aimPitch = 0;
     } else if ( pitch >= 0x220 ) {
-        D_800D2888 = 7;
+        aimPitch = 7;
     } else {
-        D_800D2888 = pitch / 68;
+        aimPitch = pitch / 68;
     }
-    x = ofs->unk_0;
-    y = ofs->unk_2 - rsin( pitch ) * ofs->unk_6 / 4096;
-    z = ofs->unk_4 + ( rcos( pitch ) * ofs->unk_6 / 4096 - ofs->unk_6 );
+    x = ofs->x;
+    y = ofs->y - rsin( pitch ) * ofs->radius / 4096;
+    z = ofs->z + ( rcos( pitch ) * ofs->radius / 4096 - ofs->radius );
     turn = ratan2( -x, -z ) + 0x800;
     dist = csqrt( ( x * x + z * z ) << 12 ) / 4096 << 8;
-    D_800C962C.vx = rsin( yaw + turn ) * dist / 4096;
-    D_800C962C.vy = y << 8;
-    D_800C962C.vz = rcos( yaw + turn ) * dist / 4096;
+    muzzlePos.vx = rsin( yaw + turn ) * dist / 4096;
+    muzzlePos.vy = y << 8;
+    muzzlePos.vz = rcos( yaw + turn ) * dist / 4096;
 }
 
 /*
@@ -984,7 +984,7 @@ Btl_ArmShot
 
 armCmds driver of "Hand Cann.", "Prism Ray" and "Phaser" (invented name, R7): a shot. Aims
 (Btl_AimAtTarget, offset 1 with flag 0x800) and starts animation 9 (10), then at the pitch's
-frame of D_800C964C runs act on the target and act2 on it (flag 0x200: on its group), keeping
+frame of armFireFrames runs act on the target and act2 on it (flag 0x200: on its group), keeping
 the record's bit 0x1 of unk_A38.unk_C for flags & 0xFF frames; after the frame counter, the end
 and act3; returns 1 once the bit and the counter are done
 ================
@@ -1000,9 +1000,9 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 
     ret = 0;
     if ( !( flags & 0x800 ) ) {
-        frames = D_800C964C[0];
+        frames = armFireFrames[0];
     } else {
-        frames = D_800C964C[1];
+        frames = armFireFrames[1];
     }
     target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
     switch ( unit->step ) {
@@ -1018,7 +1018,7 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         Btl_CamCloseIn( ctx, unit, 0x40 );
         break;
     case 1:
-        if ( obj->anim.frame == frames[D_800D2888] + 1 ) {
+        if ( obj->anim.frame == frames[aimPitch] + 1 ) {
             unit->step++;
             obj->anim.flags |= 0x1;
             if ( ( flags & 0xFF ) == 0 ) {
@@ -1026,7 +1026,7 @@ s32 Btl_ArmShot( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 D_800D2884 = flags & 0xFF;
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
             }
@@ -1095,9 +1095,9 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
 
     ret = 0;
     if ( !( flags & 0x800 ) ) {
-        frames = D_800C964C[0];
+        frames = armFireFrames[0];
     } else {
-        frames = D_800C964C[1];
+        frames = armFireFrames[1];
     }
     target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
     switch ( unit->step ) {
@@ -1113,7 +1113,7 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         Btl_CamCloseIn( ctx, unit, 0x40 );
         break;
     case 1:
-        if ( obj->anim.frame == frames[D_800D2888] + 1 ) {
+        if ( obj->anim.frame == frames[aimPitch] + 1 ) {
             unit->step++;
             obj->anim.flags |= 0x1;
             if ( ( flags & 0xFF ) == 0 ) {
@@ -1121,7 +1121,7 @@ s32 Btl_ArmRocket( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             } else {
                 D_800D2884 = flags & 0xFF;
             }
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             if ( act != NULL ) {
                 act( ctx, unit, target, 0 );
             }
@@ -1204,7 +1204,7 @@ s32 Btl_ArmTwinOrbs( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         if ( act2 != NULL ) {
             D_8012D860[0] = 1;
             unit->step++;
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             Btl_CamCloseIn( ctx, unit, 0x40 );
             if ( flags & 0x200 ) {
                 group = &ctx->groups.group[unit->cmd->targetGroup];
@@ -1252,7 +1252,7 @@ s32 Btl_ArmBazooka( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
         unit->step++;
         Btl_PlayAnim( ctx, unit->objId, 12, 4 );
         Btl_CamCloseIn( ctx, unit, 0x40 );
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
         break;
     case 1:
         if ( obj->anim.frame == D_800D288C[0] ) {
@@ -1304,7 +1304,7 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
     case 0:
         if ( Btl_IsCameraMoving( ctx ) == 0 ) {
             unit->step++;
-            Btl_ShortenMove( &unit->move, unit->unk_104 + target->unk_104 );
+            Btl_ShortenMove( &unit->move, unit->radius + target->radius );
             Btl_PlayAnim( ctx, unit->objId, 11, 4 );
         }
         break;
@@ -1315,7 +1315,7 @@ s32 Btl_ArmWildBunch( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
             unit->move.ease = 0xE0;
             Btl_CamCloseIn( ctx, unit, 0x40 );
             func_8017CE20( ctx, unit );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         break;
     case 2:
@@ -1431,7 +1431,7 @@ s32 Btl_FastDrawPsychoCrack( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
         if ( obj->anim.frame == D_800C970C[1] ) {
             unit->step++;
             Btl_ShotUnitAndTargetNext( ctx, unit, target );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
             Btl_PlayAnim( ctx, unit->objId, -1, 1 );
             func_8017CC44( ctx, target );
         }
@@ -1496,7 +1496,7 @@ s32 Btl_FastDrawMeteorDive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 f
             unit->step++;
             Btl_CamCloseIn( ctx, unit, 0x40 );
             func_8017CFC8( ctx, unit );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         break;
     case 1:
@@ -1589,7 +1589,7 @@ s32 Btl_FastDrawHealBlade( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
         if ( obj->anim.flags & 0x1 ) {
             unit->step++;
             func_8017D214( ctx, unit, target );
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         break;
     case 2:
@@ -1615,8 +1615,8 @@ Btl_FastDrawSonicBuster
 fastDrawCmds driver of "Sonic Buster", "Guilty Blade", "Shadow Bind", "Cosmic Nova" and "Void"
 (invented name, R7): animation 10 (11 with flag 0x8) to frame D_800D2894[0], a fade, act on the
 target (flag 0x2: on its group), then after the frame counter the command's end (flag 0x4: for
-no one, the target saved in D_800D3050/D_800D303C; flag 0x200: act3 on the group); returns 2
-once the record's bit 0x1 of unk_A38.unk_C is set
+no one, the target saved in mainTargetGroup/mainTargetSlot; flag 0x200: act3 on the group); returns
+2 once the record's bit 0x1 of unk_A38.unk_C is set
 ================
 */
 s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1665,15 +1665,15 @@ s32 Btl_FastDrawSonicBuster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 
         } else {
             act( ctx, unit, target, 0 );
         }
-        Snd_Play( 0x180000 );
+        Snd_Play( SND_XA | SND_HOLD );
         break;
     case 4:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x4 ) {
-                D_800D3050 = unit->cmd->targetGroup;
-                D_800D303C = unit->cmd->targetSlot;
+                mainTargetGroup = unit->cmd->targetGroup;
+                mainTargetSlot = unit->cmd->targetSlot;
                 unit->cmd->targetGroup = -1;
                 unit->cmd->targetSlot = -1;
                 Btl_HitTargets( ctx, unit->cmd->targetGroup, unit->cmd->targetSlot );
@@ -1740,10 +1740,10 @@ record's frames (D_800C9724[0], or [2] then [1] from step 5 on with flag 0x10). 
 1 (moving to the target with flag 0x80) and act2; marks the record at the first frame and waits
 for the frame counter; then moves the unit over the frames up to the third; at the step's frame
 (with flag 0x10 only while Btl_RollSlashRaveHit lets it, else on to step 5) runs act on the
-target (flag 0x2: on every unit of its group, listing their slots in D_800DCCC8); repeats act
+target (flag 0x2: on every unit of its group, listing their slots in tricksterSlots); repeats act
 while Btl_RollSlashRaveHit( ctx, 1 ) allows; runs act3, waits, ends with Btl_HitTargetsStill
 (flag 0x40) or Btl_HitTargets (flag 0x4 first clears the command's target into
-D_800D3050/D_800D303C), and returns 2 once the record's animation is done
+mainTargetGroup/mainTargetSlot), and returns 2 once the record's animation is done
 ================
 */
 s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 flags,
@@ -1783,7 +1783,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             }
             unit->step++;
             for ( i = 0; i < 8; i++ ) {
-                D_800DCCC8[i] = -1;
+                tricksterSlots[i] = -1;
             }
             Btl_PlayAnim( ctx, unit->objId, 1, 4 );
             if ( flags & 0x20 ) {
@@ -1793,7 +1793,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 unit->step++;
             } else {
                 act2( ctx, unit, target, 0 );
-                Snd_Play( 0x180000 );
+                Snd_Play( SND_XA | SND_HOLD );
             }
             D_800D2CC4 = 0;
         }
@@ -1813,7 +1813,7 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             obj->anim.flags &= ~0x1;
             unit->move.left = unit->move.frames = ( frames[2] - frames[0] ) * 3 / 2;
             if ( flags & 0x100 ) {
-                unit->move.to.vz -= func_80071AE8( unit );
+                unit->move.to.vz -= Btl_GetUnitRadius( unit );
             }
         }
         if ( ( flags & 0x80 ) && Btl_ShotTurnDue( ctx, unit->move.left, unit->move.frames ) ) {
@@ -1841,15 +1841,15 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
                 grp = &ctx->groups.group[group];
                 for ( i = 0; i < grp->count; i++ ) {
                     target = &grp->unit[grp->ids[i]];
-                    D_800DCCC8[i] = grp->ids[i];
+                    tricksterSlots[i] = grp->ids[i];
                     act( ctx, unit, target, 0 );
                 }
             } else {
-                D_800DCCC8[0] = slot;
+                tricksterSlots[0] = slot;
                 act( ctx, unit, target, 0 );
             }
             if ( act2 == NULL ) {
-                Snd_Play( 0x180000 );
+                Snd_Play( SND_XA | SND_HOLD );
             }
             if ( flags & 0x80 ) {
                 Btl_ShotUnitAndTargetNext( ctx, unit, target );
@@ -1892,8 +1892,8 @@ s32 Btl_FastDrawTrickster( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 fl
             btlEffectsLeft = 0;
             unit->step++;
             if ( flags & 0x4 ) {
-                D_800D3050 = unit->cmd->targetGroup;
-                D_800D303C = unit->cmd->targetSlot;
+                mainTargetGroup = unit->cmd->targetGroup;
+                mainTargetSlot = unit->cmd->targetSlot;
                 unit->cmd->targetGroup = -1;
                 unit->cmd->targetSlot = -1;
                 if ( flags & 0x40 ) {
@@ -2122,30 +2122,36 @@ s32 Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
 
 /*
 ================
-func_8008C35C
+Btl_StartAwaken
+
+Starts the wake-up of the party under BST_AWAKEN after a hit that put a member to sleep (invented
+name, R7): sound 16, the camera wide on the centre and Btl_StartAwakenEffect
 ================
 */
-void func_8008C35C( btlCtx_t *ctx )
+void Btl_StartAwaken( btlCtx_t *ctx )
 {
     battleMenuRing.sound = 16;
     Btl_CueSkillSound();
-    Snd_Play( 0x180000 );
+    Snd_Play( SND_XA | SND_HOLD );
     Btl_CamWideCentre( ctx );
     Btl_StartAwakenEffect( ctx, NULL, NULL );
 }
 
 /*
 ================
-func_8008C3B0
+Btl_WakeParty
+
+Wakes up every member of the party (Btl_WakeUp), once Btl_StartAwaken's effect is done (invented
+name, R7)
 ================
 */
-void func_8008C3B0( btlCtx_t *ctx )
+void Btl_WakeParty( btlCtx_t *ctx )
 {
     s32 i;
 
     for ( i = 0; i < ctx->groups.group[GROUP_PARTY].count; i++ ) {
         Btl_WakeUp( ctx,
-                       &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]] );
+                    &ctx->groups.group[GROUP_PARTY].unit[ctx->groups.group[GROUP_PARTY].ids[i]] );
     }
 }
 
@@ -2160,7 +2166,7 @@ slot: on every unit of the groups) notes UST_BANISH in D_800D2ADC, lists in btlR
 target under UST_REFLECT (Btl_StartReflectEffect, once per unit) and runs act and Btl_TryAbsorbMagic on
 the live ones; step 1, after the frame counter, runs actAll on each unreflected live target that
 has the state flags (for UST_BANISH only without it before; UST_SLEEP counts the party's in
-D_800D2AD8) and act2 on the others; step 2 ends early through func_8008C35C when D_800D2AD8
+D_800D2AD8) and act2 on the others; step 2 ends early through Btl_StartAwaken when D_800D2AD8
 counted any and the battle has BST_AWAKEN; step 3 bounces the reflected ones (Btl_TryReflect);
 returns 1 when done
 ================
@@ -2302,7 +2308,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
             unit->step++;
             if ( D_800D2AD8 != 0 && Btl_TestBit( ctx->states.bits, BST_AWAKEN ) ) {
                 unit->step++;
-                func_8008C35C( ctx );
+                Btl_StartAwaken( ctx );
             }
         }
         break;
@@ -2340,7 +2346,7 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     case 4:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            func_8008C3B0( ctx );
+            Btl_WakeParty( ctx );
             ret = 1;
         }
         break;
@@ -3258,7 +3264,7 @@ s32 Btl_RunSpellCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
     if ( spellCmds[unit->cmd->action] != NULL ) {
         if ( unit->step == 0 ) {
-            Snd_Play( 0x180000 );
+            Snd_Play( SND_XA | SND_HOLD );
         }
         return spellCmds[unit->cmd->action]( ctx, unit, obj );
     }

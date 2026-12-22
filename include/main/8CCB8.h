@@ -43,7 +43,7 @@ typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 
 // The menu screens of the screen stack (Menu_EnterScreen, by screenStack entry; invented names,
 // R7, only where the screen's functions say what it is: UT0.OVR's card screens and editors, 966F8's
-// name entry, 97C70's shops, 9E058's button configuration, the "Magic Map"; 13 and 14 are 9EC7C's)
+// name entry, 97C70's shops, 9E058's button configuration, the "Magic Map" and 9EC7C's two)
 #define MSCREEN_CARD_FILES      1       // Card_OpenFileScreen (UT0.OVR)
 #define MSCREEN_NAME            2       // the name entry (966F8)
 #define MSCREEN_SHOP_BUY        3       // Menu_ShopBuyInput (97C70)
@@ -56,7 +56,9 @@ typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 #define MSCREEN_RELOAD          10      // Menu_ReloadInput (97C70): "Reload the ammunition?"
 #define MSCREEN_CONTROLLER      11      // "Controller Config." (9E058): the option "Controller"
 #define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (Menu_DrawMagicMap, 9E058;
-                                        // 9EC7C's func_800AF89C)
+                                        // 9EC7C's Menu_OpenMagicMap)
+#define MSCREEN_SAVER           13      // the screen saver (9EC7C): main() at saverDelay
+#define MSCREEN_BEST_RUNNERS    14      // "Best 5 Runners!!" (9EC7C)
 
 // .data (still asm)
 extern s8               armLuckBonus[8];        // added to an ARM's chance, by Rudy's luck
@@ -148,7 +150,7 @@ extern menuPanel_t       D_800DFE60;
 extern menuPanel_t       D_800DFE80;
 extern DR_MODE          D_800DFF28[2];      // the mode of UT0.OVR's colour square, per frame
                                             // (Card_DrawFileScreen); main has no user. It follows
-                                            // 41554's glyph shadow D_800DFE98, whose 0x90
+                                            // 41554's glyph shadow glyphShadow, whose 0x90
                                             // bytes (glyphH * 9) end here
 extern menuPanel_t       D_800E0560;
 extern menuPanel_t       D_80104420;
@@ -222,7 +224,7 @@ s32  Btl_SkillConfusion( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillPoison( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillSilence( btlUnit_t *unit, s32 id, s32 group, s32 slot );
 s32  Btl_SkillFlash( btlUnit_t *unit, s32 id, s32 group, s32 slot );
-s32  func_8009F62C( btlUnit_t *unit, s32 id, s32 group, s32 slot );    // in no table
+s32  Btl_SkillSetBadOmen( btlUnit_t *unit, s32 id, s32 group, s32 slot );    // in no table
 s32  Btl_SkillNone( void );
 s32  Btl_SkillPowerSurge( void );
 s32  Btl_SkillBodyPowerSteal( btlUnit_t *unit, s32 id, s32 group, s32 slot );
@@ -277,7 +279,7 @@ s32  Btl_Bezier( s32 p0, s32 p1, s32 p2, s32 t );
 // Btl_EffectRing, lbu + 1 in the battle overlays), where a u8 parameter gives an andi/lbu. guess:
 // s32; an s16 gives the same bytes at every call and in the body, which stores it as a byte
 void Btl_StartPlainEffect( btlCtx_t *ctx, u8 arg1, s32 arg2, VECTOR pos, s32 time );
-void func_800A1C3C( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit );
+void Btl_FlinchTargetBy( btlCtx_t *ctx, btlUnit_t *target, btlUnit_t *unit );
 s32  Btl_StartUpperEffect( btlCtx_t *ctx, s32 kind, s32 n, btlEffectEntry_t *entries );
 s32  Btl_RunUpperEffects( btlCtx_t *ctx );          // no value (falls off the end)
 
@@ -289,20 +291,20 @@ s32  Btl_StartFadingBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, 
 s32  Btl_StartModelBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n );
 s32  Btl_StartScatteredBurst( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 count, s32 n,
                               s32 arg5, s32 arg6 );
-void func_800A287C( btlCtx_t *ctx, btlUnit_t *unit );
-void func_800A28E0( btlCtx_t *ctx, btlUnit_t *unit );
-void func_800A2968( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_800A29F4( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartRudyFinish( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartJackFinish( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartCeciliaFinish( btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_StartRunFailedMark( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartRing( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3 );
-void func_800A2BBC( btlCtx_t *ctx, btlUnit_t *unit );
-void func_800A2C08( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartCastRing( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartAbsorbableCastRing( btlCtx_t *ctx, btlUnit_t *unit );
 void func_800A2C54( void );                         // empty
 s32  Btl_StartSpiral( btlCtx_t *ctx, btlUnit_t *unit, s32 id );    // id: not read
                                                     // (Btl_PartyUseItem passes the command's entry)
-void func_800A2D5C( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartHitBurst( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartElementBurst( btlCtx_t *ctx, btlUnit_t *unit, u8 bits );
-void func_800A2E04( btlCtx_t *ctx, btlUnit_t *unit );
-s32  func_800A2E80( btlCtx_t *ctx, btlUnit_t *unit );
+void Btl_StartCriticalBurst( btlCtx_t *ctx, btlUnit_t *unit );
+s32  Btl_StartEnterEffect( btlCtx_t *ctx, btlUnit_t *unit );
 s32  Btl_StartAbsorbEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartReflectEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 s32  Btl_StartAwakenEffect( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );

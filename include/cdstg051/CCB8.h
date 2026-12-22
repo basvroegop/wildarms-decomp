@@ -10,11 +10,11 @@ void func_8015BDD4( s32 n );
 void func_8015BE1C( void );
 void func_8015C218( s32 id );
 void func_8015BF20( s32 n );
-void func_8015C084( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
-void func_8015C260( unk800D2D38_t *rec );
+void func_8015C084( progRec_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015C260( progRec_t *rec );
 void func_8015C278( s32 n );
-void func_8015C334( unk800D2D38_t *rec );
-void func_8015C540( unk800D2D38_t *rec );
+void func_8015C334( progRec_t *rec );
+void func_8015C540( progRec_t *rec );
 void func_8015C688( void );
 void func_8015C670( void );
 void func_8015BEA8( void );
@@ -30,7 +30,7 @@ extern POLY_FT4             D_8015C980[2][2];   // per buffer: func_8015BF20's t
 
 // this unit's .data (still asm)
 extern char                 *D_8015C904;    // the word func_8015BCB8 looks for ("Metal Bird")
-extern unk800D2D38_t D_8015CA20[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_8015CA20[32];    // this map's progRecs (the map descriptor points here)
 extern fldAnim_t            D_8015CE20[32]; // per record: the animation of func_8015C334's sparks
 
 // this unit's data past the program image (its bss; the modules do not model it yet)

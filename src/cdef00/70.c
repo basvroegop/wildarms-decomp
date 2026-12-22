@@ -41,10 +41,10 @@ s32 func_8017C070( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
             Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
             if ( D_80180548.flags & SPAWNF_LIFT_FROM ) {
-                entries[i].move.from.vy += func_80071AF4( unit ) * D_80180548.fromLift;
+                entries[i].move.from.vy += Btl_GetUnitHeight( unit ) * D_80180548.fromLift;
             }
             if ( D_80180548.flags & SPAWNF_LIFT_TO ) {
-                entries[i].move.to.vy += func_80071AF4( target ) * D_80180548.toLift;
+                entries[i].move.to.vy += Btl_GetUnitHeight( target ) * D_80180548.toLift;
             }
         } else {
             entries[i].move.from = *D_80180548.from;
@@ -300,7 +300,7 @@ s32 func_8017C980( btlCtx_t *ctx, btlUnit_t *unit, VECTOR *pos, s32 arg3, s32 ar
 func_8017CA40
 
 Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x2000), then spawns effect 0x387
-from unit's place (plus its offset and D_800C962C) to target's place plus its offset
+from unit's place (plus its offset and muzzlePos) to target's place plus its offset
 ================
 */
 void func_8017CA40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -309,9 +309,9 @@ void func_8017CA40( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     pos[0] = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
-    pos[0].vx += D_800C962C.vx;
-    pos[0].vy += D_800C962C.vy;
-    pos[0].vz += D_800C962C.vz;
+    pos[0].vx += muzzlePos.vx;
+    pos[0].vy += muzzlePos.vy;
+    pos[0].vz += muzzlePos.vz;
     pos[1] = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &pos[1], Btl_GetUnitOffset( target ) );
     func_8017C610( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
@@ -349,7 +349,7 @@ void func_8017CC10( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017CC70
 
 Shows Btl_StartPlainEffect's kind 4, 0x49 for 0x46 frames at unit's place plus its offset and
-D_800C962C
+muzzlePos
 ================
 */
 void func_8017CC70( btlCtx_t *ctx, btlUnit_t *unit )
@@ -361,9 +361,9 @@ void func_8017CC70( btlCtx_t *ctx, btlUnit_t *unit )
 
     entry.move.from = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
-    entry.move.from.vx += D_800C962C.vx;
-    entry.move.from.vy += D_800C962C.vy;
-    entry.move.from.vz += D_800C962C.vz;
+    entry.move.from.vx += muzzlePos.vx;
+    entry.move.from.vy += muzzlePos.vy;
+    entry.move.from.vz += muzzlePos.vz;
     Btl_StartPlainEffect( ctx, 4, 0x49, entry.move.from, 0x46 );
 }
 
@@ -373,7 +373,7 @@ func_8017CD4C
 
 Command callback: white colour matrix, light vectors D_801804D0 (0x1000, 0x1000, 0x2000), then
 spawns effect 0x387
-from unit's place (plus its offset and D_800C962C) to target's place plus its offset
+from unit's place (plus its offset and muzzlePos) to target's place plus its offset
 ================
 */
 void func_8017CD4C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -382,9 +382,9 @@ void func_8017CD4C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     pos[0] = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
-    pos[0].vx += D_800C962C.vx;
-    pos[0].vy += D_800C962C.vy;
-    pos[0].vz += D_800C962C.vz;
+    pos[0].vx += muzzlePos.vx;
+    pos[0].vy += muzzlePos.vy;
+    pos[0].vz += muzzlePos.vz;
     pos[1] = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &pos[1], Btl_GetUnitOffset( target ) );
     func_8017C598( 0, 0, 0 );
@@ -412,7 +412,7 @@ void func_8017CD4C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017CF30
 
 Command callback: light vectors D_801804D0 (0x1000, 0x1000, 0x2000), then spawns effect 0x387
-from unit's place (plus its offset and D_800C962C) to target's place plus its offset, its unk_C
+from unit's place (plus its offset and muzzlePos) to target's place plus its offset, its unk_C
 arg3 and unk_B arg3 * 5
 ================
 */
@@ -423,9 +423,9 @@ void func_8017CF30( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
 
     pos[0] = Btl_GetUnitMove( unit )->pos;
     Btl_AddPos( &pos[0], Btl_GetUnitOffset( unit ) );
-    pos[0].vx += D_800C962C.vx;
-    pos[0].vy += D_800C962C.vy;
-    pos[0].vz += D_800C962C.vz;
+    pos[0].vx += muzzlePos.vx;
+    pos[0].vy += muzzlePos.vy;
+    pos[0].vz += muzzlePos.vz;
     pos[1] = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &pos[1], Btl_GetUnitOffset( target ) );
     func_8017C610( 0x1000, 0x1000, 0x2000, 0, 0, 0 );
@@ -988,7 +988,7 @@ func_8017E758
 Entry step: at step 1 places the model (func_8017D2EC, half a turn), white, in a random one of
 eight colour slots (flags 0x4, 0x8), and the last entry sets bit 0x80 of the record's flags
 and moves the record on; at step 2 drops the entry and shows Btl_StartPlainEffect's kind 0, 0x50 at
-its place, every fourth entry runs func_800A1C3C on target, the first colours target's
+its place, every fourth entry runs Btl_FlinchTargetBy on target, the first colours target's
 Btl_GetUnitObj object (D_801804A8, D_801804C8) and the last drops that colour. Returns 1 while
 the entry lives
 ================
@@ -1020,7 +1020,7 @@ s32 func_8017E758( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         model->used = 0;
         Btl_StartPlainEffect( ctx, 0, 0x50, entry->move.pos, 0x7D00 );
         if ( !( i & 3 ) ) {
-            func_800A1C3C( ctx, target, unit );
+            Btl_FlinchTargetBy( ctx, target, unit );
         }
         if ( i == 0 ) {
             Btl_SetObjLight( Btl_GetUnitObj( target ), D_801804A8, D_801804C8 );
@@ -1053,7 +1053,7 @@ void func_8017E9D8( btlEffect_t *rec, s32 arg1, btlEffectEntry_t *entry,
 func_8017EA28
 
 Entry step: at step 1 the last entry sets bit 0x80 of the record's flags and moves the record
-on; at step 2 drops the entry, plays sound 9, runs func_800A1C3C on target from unit and
+on; at step 2 drops the entry, plays sound 9, runs Btl_FlinchTargetBy on target from unit and
 Btl_StartBurst's hit on target, and the last entry moves the record on. Returns 1 while the
 entry lives (nothing for other steps)
 ================
@@ -1080,7 +1080,7 @@ s32 func_8017EA28( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         entry->flags &= ~0x1;
         model->used = 0;
         Snd_Play( 9 );
-        func_800A1C3C( ctx, target, unit );
+        Btl_FlinchTargetBy( ctx, target, unit );
         Btl_StartBurst( ctx, target, 0x10, 1, 5, 0x50, 0x50 );
         if ( i == rec->count - 1 ) {
             rec->step++;
@@ -1121,17 +1121,17 @@ void func_8017EB90( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
 ================
 func_8017ED20
 
-Entry step for a two-entry swing between unit and target (dx, dy: target's func_80071AE8 and
-func_80071AF4 offsets), white in colour slot 7 (flags 0x4, 0x8). Step 1 starts each entry at
+Entry step for a two-entry swing between unit and target (dx, dy: target's Btl_GetUnitRadius and
+Btl_GetUnitHeight offsets), white in colour slot 7 (flags 0x4, 0x8). Step 1 starts each entry at
 unit's place plus its offset over 8 frames; step 2 moves it to unit's side (+/- unit's
-func_80071AE8, raised by its func_80071AF4) over 32 frames; step 3 aims at target's side over
-16 frames (21, 24 frames left); steps 4 to 6 swing between target's sides crosswise in 13-frame
-legs, step 4 and step 6 with sound 0x1E and func_800A1C3C on target, setting bit 0x400 of the
+Btl_GetUnitRadius, raised by its Btl_GetUnitHeight) over 32 frames; step 3 aims at target's side
+over 16 frames (21, 24 frames left); steps 4 to 6 swing between target's sides crosswise in 13-frame
+legs, step 4 and step 6 with sound 0x1E and Btl_FlinchTargetBy on target, setting bit 0x400 of the
 record's flags (step 5 clears it), and step 6 goes back to step 4 while Btl_ArmChance hits and
 D_8012D860[0] (counted up) is below 9; step 7 returns to unit's side; step 8 starts again from
 unit's place (8 or 11 frames left); step 9 drops the entry. The last entry moves the record on
-(steps 1 and 8 also set bit 0x80 of the flags, step 3 clears it). The model is placed half a
-turn round (func_8017D2EC) every frame. Returns 1 while the entry lives
+(steps 1 and 8 also set bit 0x80 of the flags, step 3 clears it). The model is placed half a turn
+round (func_8017D2EC) every frame. Returns 1 while the entry lives
 ================
 */
 s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
@@ -1147,8 +1147,8 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
     s32 live;
 
     move = &entry->move;
-    dx = func_80071AE8( target );
-    dy = func_80071AF4( target );
+    dx = Btl_GetUnitRadius( target );
+    dy = Btl_GetUnitHeight( target );
     switch ( rec->step ) {
     case 1:
         move->frames = 8;
@@ -1171,11 +1171,11 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &move->from, Btl_GetUnitAim( unit ) );
         if ( i == 0 ) {
-            move->from.vx += func_80071AE8( unit );
-            move->from.vy -= func_80071AF4( unit );
+            move->from.vx += Btl_GetUnitRadius( unit );
+            move->from.vy -= Btl_GetUnitHeight( unit );
         } else {
-            move->from.vx -= func_80071AE8( unit );
-            move->from.vy -= func_80071AF4( unit );
+            move->from.vx -= Btl_GetUnitRadius( unit );
+            move->from.vy -= Btl_GetUnitHeight( unit );
         }
         if ( i == rec->count - 1 ) {
             rec->step++;
@@ -1219,7 +1219,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         }
         if ( i == rec->count - 1 ) {
             Snd_Play( 0x1E );
-            func_800A1C3C( ctx, target, unit );
+            Btl_FlinchTargetBy( ctx, target, unit );
             *flags |= 0x400;
             rec->step++;
         }
@@ -1263,7 +1263,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         }
         if ( i == rec->count - 1 ) {
             Snd_Play( 0x1E );
-            func_800A1C3C( ctx, target, unit );
+            Btl_FlinchTargetBy( ctx, target, unit );
             *flags |= 0x400;
             if ( Btl_ArmChance( ctx, 100, 50 ) && D_8012D860[0] < 9 ) {
                 D_8012D860[0]++;
@@ -1281,11 +1281,11 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         move->to = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &move->to, Btl_GetUnitAim( unit ) );
         if ( i == 0 ) {
-            move->to.vx += func_80071AE8( unit );
-            move->to.vy -= func_80071AF4( unit );
+            move->to.vx += Btl_GetUnitRadius( unit );
+            move->to.vy -= Btl_GetUnitHeight( unit );
         } else {
-            move->to.vx -= func_80071AE8( unit );
-            move->to.vy -= func_80071AF4( unit );
+            move->to.vx -= Btl_GetUnitRadius( unit );
+            move->to.vy -= Btl_GetUnitHeight( unit );
         }
         if ( i == rec->count - 1 ) {
             *flags &= ~0x400;
@@ -1317,7 +1317,7 @@ s32 func_8017ED20( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
 ================
 func_8017F4D8
 
-Entry step: sways the entry about its end unk_C by unit's height (func_80071AF4) along its
+Entry step: sways the entry about its end unk_C by unit's height (Btl_GetUnitHeight) along its
 frames left: at step 2 x by the cosine (the other way for entries after the first), y against
 the cosine and z against the sine; at step 3 only y, by the sine times 10; at step 9 x by the
 sine (the other way after the first), y against the sine and z against the cosine
@@ -1327,7 +1327,7 @@ void func_8017F4D8( btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
                     btlModel_t *model )
 {
     btlMove_t *move = &entry->move;
-    s32 r = func_80071AF4( btlEffectArgs[rec - btlEffects].unit );
+    s32 r = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit );
 
     switch ( rec->step - 1 ) {
     case 1:
@@ -1408,7 +1408,7 @@ s32 func_8017F7A0( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
 func_8017F940
 
 Entry step: at step 2 sways the entry about its end unk_C on a circle of radius unit's height
-(func_80071AF4): x by the sine of its frames left (the other way for entries after the first),
+(Btl_GetUnitHeight): x by the sine of its frames left (the other way for entries after the first),
 y by the sine two frames on, z by the cosine. Then, at any step, moves the entry's start to
 where it is and turns its model (func_8017D2EC, 0x800, 0x800, 0)
 ================
@@ -1417,7 +1417,7 @@ void func_8017F940( btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
                     btlModel_t *model )
 {
     btlMove_t *move = &entry->move;
-    s32 r = func_80071AF4( btlEffectArgs[rec - btlEffects].unit );
+    s32 r = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit );
 
     if ( rec->step - 1 == 1 ) {
         if ( i == 0 ) {

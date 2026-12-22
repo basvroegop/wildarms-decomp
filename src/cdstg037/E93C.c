@@ -12,7 +12,7 @@ func_8015D93C
 */
 s32 func_8015D93C( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -29,8 +29,8 @@ s32 func_8015D964( void )
     s32 z;
     s32 area;
 
-    x = D_8015F634->unk_18->leader->body.x;
-    z = D_8015F634->unk_18->leader->body.z;
+    x = mainIface->gameState->leader->body.x;
+    z = mainIface->gameState->leader->body.z;
     if ( x >= 0x610 ) {
         area = 0;
     } else if ( x < 0x5F1 ) {
@@ -55,9 +55,9 @@ s32 func_8015D9C0( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -81,14 +81,14 @@ void func_8015DA1C( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015D9C0( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -109,14 +109,14 @@ void func_8015DAD4( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015D9C0( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags &= ~2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags &= ~2;
     }
 }
 
@@ -134,7 +134,7 @@ s32 func_8015DB8C( void )
     s32 z;
     s32 area;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     x = leader->body.x;
     z = leader->body.z;
     area = 0;
@@ -157,7 +157,7 @@ Sets flag n of the game's flag words (gameFlags)
 */
 void func_8015DC28( s32 n )
 {
-    D_8015F634->unk_40[n / 32] |= 1 << ( n % 32 );
+    mainIface->gameFlags[n / 32] |= 1 << ( n % 32 );
 }
 
 /*
@@ -172,10 +172,10 @@ void func_8015DC70( void )
 {
     fldActor_t *actor;
 
-    if ( D_8015F634->unk_18->leader->touched != 0 ) {
+    if ( mainIface->gameState->leader->touched != 0 ) {
         func_8015DC28( 0x1E0 );
     }
-    actor = &D_8015F634->unk_2C[func_8015D9C0( D_8015F634->unk_44->unk_0[1].n )];
+    actor = &mainIface->actors[func_8015D9C0( mainIface->script->vars[1].n )];
     actor->def->item = -1;
 }
 
@@ -193,7 +193,7 @@ from it, which GCC does for a local set twice in the loop, not for k * 2 + 1
 */
 void func_8015DCFC( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
@@ -202,9 +202,9 @@ void func_8015DCFC( s32 n )
 
     rec = D_8015E730;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_1A = 0;
             rec->unk_1C = 0;
             rec->unk_18 = 0;
@@ -247,7 +247,7 @@ off is freed), places the six quads at their corners of D_8015E5B0 about the vie
 adds them and their draw mode to entry 1 of the fourth ordering table
 ================
 */
-void func_8015DE5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015DE5C( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     x;
@@ -255,13 +255,13 @@ void func_8015DE5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     k;
 
     ot = &arg->unk_0[3][1];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     for ( k = 0; k < 6; k++ ) {
@@ -278,17 +278,17 @@ void func_8015DE5C( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
 ================
 func_8015E01C
 
-Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0: the first
+Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
 script variable 1 party characters face its direction, and the map's view takes the layer of
 that direction (/ 2). As cdstg067's func_8015FFF4, without the flags
 
-The script variables and the spot are read through D_8015F634; the interface local is taken
+The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
 ================
 */
 void func_8015E01C( void )
 {
-    unk80011420_t   *ifc;
+    mapIface_t   *ifc;
     unkStageSpot_t  *spots;
     s32             count;
     s32             list;
@@ -297,11 +297,11 @@ void func_8015E01C( void )
     s32             i;
     s32             k;
 
-    count = D_8015F634->unk_44->unk_0[1].n;
-    x = D_8015F634->unk_18->unk_470;
-    z = D_8015F634->unk_18->unk_474;
-    list = D_8015F634->unk_44->unk_0[0].n;
-    ifc = D_8015F634;
+    count = mainIface->script->vars[1].n;
+    x = mainIface->gameState->partyX;
+    z = mainIface->gameState->partyZ;
+    list = mainIface->script->vars[0].n;
+    ifc = mainIface;
     for ( i = 0; ; i++ ) {
         spots = D_8015E6D0[list];
         if ( spots[i].unk_4 == -1 ) {
@@ -309,8 +309,8 @@ void func_8015E01C( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->places[ifc->unk_18->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
+                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
             }
             return;
         }
@@ -324,7 +324,7 @@ func_8015E12C
 */
 s32 func_8015E12C( void )
 {
-    return D_8015F634->unk_18->unk_474 < 0x29D;
+    return mainIface->gameState->partyZ < 0x29D;
 }
 
 /*
@@ -336,14 +336,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_8015E14C( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015E730;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -354,10 +354,10 @@ void func_8015E14C( s32 id )
 func_8015E194
 ================
 */
-void func_8015E194( unk800D2D38_t *rec )
+void func_8015E194( progRec_t *rec )
 {
-    D_8015F634->unk_60 = 0x02000000;
-    rec->unk_4 = 0;
+    mainIface->requests = MAPREQ_KNOCK_BACK;
+    rec->id = 0;
 }
 
 // the handlers main runs, by script argument
@@ -376,14 +376,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015E6EC[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015E6EC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015E6EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
@@ -410,10 +410,10 @@ void func_8015E264( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -427,9 +427,9 @@ void func_8015E2D0( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x47 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x47 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }

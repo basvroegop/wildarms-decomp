@@ -16,24 +16,24 @@ and starts main's colour fade from the bases (the third component 0)
 */
 void func_80157E58( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_801583A0;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_1A = 0x90;
             rec->unk_1C = 0x70;
             rec->unk_14 = 0;
             rec->unk_16 = -1;
             rec->unk_18 = 3;
-            D_8015F634->unk_34->unk_0 = 1;
-            D_8015F634->unk_34->unk_2 = 0x7FFF;
-            D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = rec->unk_1A;
-            D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = rec->unk_1C;
-            D_8015F634->unk_34->unk_E = D_8015F634->unk_34->unk_10 = 0;
-            rec->unk_0 = NULL;
+            mainIface->tint->on = 1;
+            mainIface->tint->frames = 0x7FFF;
+            mainIface->tint->r = mainIface->tint->rTo = rec->unk_1A;
+            mainIface->tint->g = mainIface->tint->gTo = rec->unk_1C;
+            mainIface->tint->b = mainIface->tint->bTo = 0;
+            rec->anim = NULL;
             return;
         }
     }
@@ -49,12 +49,12 @@ first two components of main's colour fade are the bases plus the swing; layer r
 flags 0x3
 ================
 */
-void func_80157F20( unk800D2D38_t *rec )
+void func_80157F20( progRec_t *rec )
 {
     s32 turn;
 
     turn = 0;
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
     rec->unk_14 += rec->unk_18;
@@ -68,12 +68,12 @@ void func_80157F20( unk800D2D38_t *rec )
     }
     if ( turn ) {
         rec->unk_16 = -rec->unk_16;
-        rec->unk_18 = ( ( D_8015F634->rand() & 3 ) + 1 ) * rec->unk_16;
+        rec->unk_18 = ( ( mainIface->rand() & 3 ) + 1 ) * rec->unk_16;
     }
-    D_8015F634->unk_34->unk_2 = 0x7FFF;
-    D_8015F634->unk_34->unk_6 = D_8015F634->unk_34->unk_8 = rec->unk_1A + rec->unk_14;
-    D_8015F634->unk_34->unk_A = D_8015F634->unk_34->unk_C = rec->unk_1C + rec->unk_14;
-    D_8015F634->unk_1C[0]->flags |= 3;
+    mainIface->tint->frames = 0x7FFF;
+    mainIface->tint->r = mainIface->tint->rTo = rec->unk_1A + rec->unk_14;
+    mainIface->tint->g = mainIface->tint->gTo = rec->unk_1C + rec->unk_14;
+    mainIface->layers[0]->flags |= 3;
 }
 
 // the handlers main runs, by script argument
@@ -91,14 +91,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80158368[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80158368[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80158368[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

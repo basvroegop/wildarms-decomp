@@ -11,7 +11,7 @@ void func_80158674( void );
 s32  func_80158510( void );
 void func_80158538( void );
 void func_8015872C( s32 n );
-void func_801589A0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801589A0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80158DFC( fldBody_t *body, s32 x, s32 z );
 s32  func_80159008( fldBody_t *body, s32 *dx, s32 *dz );
 void func_80159470( s32 n, fldActor_t *actor );
@@ -26,7 +26,7 @@ extern DR_MODE              D_80159930[2];      // per buffer: the draw mode of 
 extern DR_MODE              D_80159948[2];      // per buffer: the draw mode of D_80159A00
 extern SPRT                 D_80159960[2][4];   // per buffer: four semi-transparent sprites
 extern SPRT                 D_80159A00[2][4];   // per buffer: four more (code 0x67)
-extern unk800D2D38_t        D_80159AA0[32];     // the records main runs the program for
+extern progRec_t        D_80159AA0[32];     // the records main runs the program for
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
 extern TILE                 D_8015A4D8[2];      // per buffer: a blue screen-wide tile

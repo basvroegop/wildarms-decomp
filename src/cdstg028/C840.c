@@ -22,10 +22,10 @@ func_8015B860
 */
 void func_8015B860( void )
 {
-    D_8015F634->unk_18->charMaps[2] = 0x1C;
-    D_8015F634->unk_18->places[2].body.x = 0xC8;
-    D_8015F634->unk_18->places[2].body.z = 0x980;
-    D_8015F634->unk_18->places[2].body.dir = 0xC;
+    mainIface->gameState->charMaps[2] = 0x1C;
+    mainIface->gameState->places[2].body.x = 0xC8;
+    mainIface->gameState->places[2].body.z = 0x980;
+    mainIface->gameState->places[2].body.dir = 0xC;
 }
 
 /*
@@ -41,7 +41,7 @@ void func_8015B8A0( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
@@ -64,7 +64,7 @@ void func_8015B920( void )
 {
     gameState_t *game;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     if ( !( game->chars[2].states & 0x40 ) ) {
         game->chars[2].hp = game->chars[2].maxHp;
     }

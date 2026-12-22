@@ -21,7 +21,7 @@ s32 func_80159CD4( void )
 
     // RULE-EXCEPTION: R30, i is the first string's length as well: retail keeps both in one
     // register, and a length of its own moves it
-    a = D_8015F634->unk_44->unk_0[0].str;
+    a = mainIface->script->vars[0].str;
     i = 0;
     while ( *a++ != '\0' ) {
         i++;
@@ -34,7 +34,7 @@ s32 func_80159CD4( void )
     if ( i != len ) {
         return 0;
     }
-    a = D_8015F634->unk_44->unk_0[0].str;
+    a = mainIface->script->vars[0].str;
     b = D_8015A334;
     for ( i = 0; i < len; i++ ) {
         if ( *b++ != *a++ ) {
@@ -55,25 +55,25 @@ Init handler: takes the first free record for handler n and gives it its own ani
 */
 void func_80159D94( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     fldPlace_t      *leader;
     fldLayer_t      *layer;
     s32             i;
 
-    leader = D_8015F634->unk_18->leader;
-    layer = D_8015F634->unk_1C[0];
+    leader = mainIface->gameState->leader;
+    layer = mainIface->layers[0];
     rec = D_8015A378;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = &D_8015A778[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 400;
-            rec->unk_0->entry = 30;
-            rec->unk_0->pos.vx = leader->body.x - layer->scrollX - 160;
-            rec->unk_0->pos.vy = leader->body.z - layer->scrollY - 104;
-            rec->unk_0->pos.vz = 0;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = &D_8015A778[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 1;
+            rec->anim->resId = 400;
+            rec->anim->entry = 30;
+            rec->anim->pos.vx = leader->body.x - layer->scrollX - 160;
+            rec->anim->pos.vy = leader->body.z - layer->scrollY - 104;
+            rec->anim->pos.vz = 0;
             return;
         }
     }
@@ -86,13 +86,13 @@ func_80159E74
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_80159E74( unk800D2D38_t *rec )
+s32 func_80159E74( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
     s32 done;
 
-    anim = rec->unk_0;
+    anim = rec->anim;
     done = 0;
     entry = &anim->entries[anim->entry];
     if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
@@ -109,10 +109,11 @@ Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its 
 done
 ================
 */
-void func_80159EC4( unk800D2D38_t *rec )
+void func_80159EC4( progRec_t *rec )
 {
-    if ( !( D_8015F634->unk_10 & 0xE0000004 ) && func_80159E74( rec ) ) {
-        rec->unk_4 = 0;
+    if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
+         && func_80159E74( rec ) ) {
+        rec->id = 0;
     }
 }
 
@@ -125,14 +126,14 @@ Puts id into the first free record of the map's 32 (unk_4 0), without an animati
 */
 void func_80159F18( s32 id )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
     s32 i;
 
     rec = D_8015A378;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = id;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = id;
+            rec->anim = NULL;
             return;
         }
     }
@@ -143,10 +144,10 @@ void func_80159F18( s32 id )
 func_80159F60
 ================
 */
-void func_80159F60( unk800D2D38_t *rec )
+void func_80159F60( progRec_t *rec )
 {
-    D_8015F634->unk_60 = 0x02000000;
-    rec->unk_4 = 0;
+    mainIface->requests = MAPREQ_KNOCK_BACK;
+    rec->id = 0;
 }
 
 /*
@@ -162,7 +163,7 @@ void func_80159F78( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {
@@ -191,16 +192,16 @@ WILDARMS.EXE runs the program for names
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc < 0 ) {
         D_8015A338[-argc - 1].unk_4( -argc, argv );
     } else if ( argc != 0 ) {
         D_8015A338[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015A338[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015A338[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

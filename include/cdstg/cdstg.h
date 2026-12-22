@@ -1,5 +1,5 @@
 // cdstg.h -- what every map program of BIN\CDSTG.BIN shares: WILDARMS.EXE's interface table and
-// the pointer to it (reports/overlays.md section 6; placeholder names, R7)
+// the pointer to it (reports/overlays.md section 6; invented names, R7)
 //
 // A map program is linked on its own and has no direct call or address into WILDARMS.EXE: it
 // reaches main only through the table at 0x80011420, by the pointer each map unit defines as its
@@ -11,7 +11,7 @@
 #include "common.h"
 #include "main/main.h"
 
-// The table at 0x80011420 in WILDARMS.EXE, unk80011420_t, is main's: include/main/game_state.h
+// The table at 0x80011420 in WILDARMS.EXE, mapIface_t, is main's: include/main/game_state.h
 
 // What main runs a map program with as argv: Fld_RunMapProgram's first argument, the object in
 // main()'s frame, which is an array of ordering-table pointers (AGENTS.md, decision F: main fills
@@ -50,11 +50,11 @@ typedef struct {
 
 // One entry of a map program's handler table (the map unit's .data), by script argument: main
 // runs unk_0 with argc n > 0 (Fld_CallMapProgram: Exec( header, n, NULL )), and with argc 0
-// unk_4 of the entry the record unk_24 of the table names (its unk_4, < 0 while off)
+// unk_4 of the entry the record mainIface->rec names (its id, < 0 while off)
 typedef struct {
     void                (*unk_0)( s32 n );
     // RULE-EXCEPTION: R25, the programs call unk_4 with different arguments: (record, argv, the
-    // table's unk_14) in most, also (-argc, argv) in cdstg005's main, (record) in cdstg055's
+    // table's buf) in most, also (-argc, argv) in cdstg005's main, (record) in cdstg055's
     void                (*unk_4)();
 } unkStageHandler_t;
 
@@ -82,6 +82,6 @@ typedef struct {
 
 // The pointer to it, 0x80011420: the first datum of the map unit. It is in .data and every access
 // is lui/lw: the map programs are built with -G0 (no $gp-relative access, gp0 0 in the headers)
-extern unk80011420_t    *D_8015F634;
+extern mapIface_t    *mainIface;
 
 #endif /* CDSTG_CDSTG_H */

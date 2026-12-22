@@ -82,8 +82,8 @@ Sys_VSyncCallback
 
 The VSync callback: takes the horizontal-sync count and counts the VSync, runs the sound timers
 (Snd_Tick), counts the play time and, with the settings' screenSaver on, saverIdle up to saverDelay;
-unless D_8012D228's flag 0x80 is set, puts the mouse back (flag 0x2) and reads the mouse of each
-port whose controller is one (type 0x12), setting flag 0x1
+unless padBlock.flags has MOUSEF_OFF, puts the mouse at its place (MOUSEF_PLACE) and reads the mouse
+of each port whose controller is one (type 0x12), setting MOUSEF_READ
 ================
 */
 void Sys_VSyncCallback( void )
@@ -102,17 +102,17 @@ void Sys_VSyncCallback( void )
          && saverIdle < saverDelay ) {
         saverIdle++;
     }
-    if ( D_8012D228.unk_1A & 0x80 ) {
+    if ( padBlock.flags & MOUSEF_OFF ) {
         return;
     }
-    if ( D_8012D228.unk_1A & 0x2 ) {
-        SetMouse( 1, D_8012D228.unk_0.x, D_8012D228.unk_0.y );
+    if ( padBlock.flags & MOUSEF_PLACE ) {
+        SetMouse( 1, padBlock.mouse.x, padBlock.mouse.y );
     }
-    D_8012D228.unk_1A &= ~0x1;
+    padBlock.flags &= ~MOUSEF_READ;
     for ( i = 0; i < 2; i++ ) {
-        if ( D_8012D228.unk_1B[i][0] == 0 && D_8012D228.unk_1B[i][1] == 0x12 ) {
-            D_8012D228.unk_1A |= 0x1;
-            MouseRead( i, &D_8012D228.unk_0 );
+        if ( padBlock.bufs[i][0] == 0 && padBlock.bufs[i][1] == 0x12 ) {
+            padBlock.flags |= MOUSEF_READ;
+            MouseRead( i, &padBlock.mouse );
         }
     }
 }
@@ -516,12 +516,12 @@ void main( void )
         Snd_StepXaTracks();
         Gfx_UpdateDrawArea( displayState.buffer );
         Gfx_ClearVramQueue();
-        func_80054A9C();
+        Menu_ClearPanelPrims();
         Menu_BeginFrame();
         Fld_ClearQuadLists();
         Gfx_SetView( &fldView );
         if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) && saverIdle >= saverDelay ) {
-            Menu_EnterScreen( 13, 0, 0 );
+            Menu_EnterScreen( MSCREEN_SAVER, 0, 0 );
         }
         if ( !( runFlags & RUNF_DEBUG_VIEW ) ) {
             if ( runFlags & RUNF_WIPE ) {

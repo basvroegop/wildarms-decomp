@@ -40,13 +40,13 @@ s32 func_8017C07C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.unk_1 = 0x4E;
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
-    entry.move.from.vy -= func_80071AF4( target );
+    entry.move.from.vy -= Btl_GetUnitHeight( target );
     entry.move.left = 0;
     id = Btl_StartUpperEffect( ctx, 0x456, 1, &entry );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->timer = 0x30;
-        effect->entries[0].move.to.vz = func_80071B0C( func_80071B00( target ) ) / 256;
+        effect->entries[0].move.to.vz = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
         btlEffectArgs[id].unit = unit;
         btlEffectArgs[id].target = target;
     }
@@ -64,7 +64,7 @@ void func_8017C1BC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x20 );
     Btl_StartBurst( ctx, target, 0x10, 1, 8, 0x7E, 0x3C );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -99,7 +99,7 @@ s32 func_8017C23C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017C334
 
 Starts effect 0x44D on target after time frames: one entry of kind 0x66 that falls from above
-it (0x64 over its height) to a random point within its func_80071B0C reach around its place
+it (0x64 over its height) to a random point within its Btl_SizeKindRadius reach around its place
 plus its offset, on the ground; the record keeps target and arg6 in its word unk_C. kind0 and
 kind1 are not read: the entry is always 4, 0x66, which is what the callers pass
 ================
@@ -116,8 +116,8 @@ s32 func_8017C334( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target,
     entry.unk_1 = 0x66;
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
-    entry.move.from.vy -= 0x6400 + func_80071AF4( target );
-    reach = func_80071B0C( func_80071B00( target ) ) / 256;
+    entry.move.from.vy -= 0x6400 + Btl_GetUnitHeight( target );
+    reach = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
     entry.move.from.vx += ( rand() % ( reach * 2 ) - reach ) << 8;
     entry.move.from.vz += ( rand() % ( reach * 2 ) - reach ) << 8;
     entry.move.to = entry.move.from;
@@ -167,7 +167,7 @@ s32 func_8017C528( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             effect->timer = ( i != 0 ) ? i * 2 : 100;
             btlEffectArgs[id].unit = unit;
             btlEffectArgs[id].target = target;
-            btlEffectArgs[id].arg = func_80071AF4( unit ) + 0x1400;
+            btlEffectArgs[id].arg = Btl_GetUnitHeight( unit ) + 0x1400;
             btlEffectArgs[id].arg2 = phase;
         }
         phase += 0x800;
@@ -186,7 +186,7 @@ void func_8017C6E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 9 );
     Btl_StartBurst( ctx, target, 0x10, 4, 4, 0x51, 0x51 );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -433,13 +433,13 @@ s32 func_8017D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].unk_1 = 0x23;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
-        entries[i].move.to.vz = func_80071B0C( func_80071B00( target ) ) / 256;
+        entries[i].move.to.vz = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
         entries[i].move.left = 0x80;
         if ( i == 0 ) {
-            entries[i].move.from.vy -= func_80071AF4( target );
+            entries[i].move.from.vy -= Btl_GetUnitHeight( target );
             entries[i].move.frames = entries[i].move.from.vy / 128;
         } else {
-            entries[i].move.from.vy += func_80071AF4( target );
+            entries[i].move.from.vy += Btl_GetUnitHeight( target );
             entries[i].move.frames = entries[0].move.frames;
         }
     }
@@ -456,7 +456,7 @@ s32 func_8017D140( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017D2B0
 
 Starts effect 0x453 on target: one entry of kind 0x51 at its place plus its offset, for 32
-frames; the record keeps target's func_80071B0C value. Sound 5
+frames; the record keeps target's Btl_SizeKindRadius value. Sound 5
 ================
 */
 s32 func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -471,7 +471,7 @@ s32 func_8017D2B0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.left = 0x20;
     id = Btl_StartUpperEffect( ctx, 0x453, 1, &entry );
     if ( id >= 0 ) {
-        btlEffectArgs[id].arg = func_80071B0C( func_80071B00( target ) ) / 256;
+        btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
     }
     Snd_Play( 5 );
     return 0;
@@ -514,7 +514,7 @@ void func_8017D468( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 9 );
     Btl_StartModelBurst( ctx, target, 7, 2, 0xA );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -524,12 +524,12 @@ func_8017D4D8
 Effect handler (models that drop onto the target). Step 1: the record moves on; each entry's
 model turns on (Btl_SetModel, flags 0x1 and 0x4, unk_2 6) at its start, aimed along its move
 (Btl_AngleTo, half a turn more for a party target; pitched by Btl_NegAngleTo) and stretched to
-its length (with the unit's height, func_80071AF4) at width 0x800; its frames are 16. Step 2:
-each model's end moves to a random point within the target's func_80071B0C reach around the
+its length (with the unit's height, Btl_GetUnitHeight) at width 0x800; its frames are 16. Step 2:
+each model's end moves to a random point within the target's Btl_SizeKindRadius reach around the
 target's place, on the ground; the model aims and stretches again, sound 1 plays, every eighth
 frame Btl_StartPlainEffect's kind 0, 0x3D shows at the end, and it goes when its frames run out. When
-none is left: sound 0x1D, func_800A1C3C on the target, four func_8017C334 drops (at 0, 0x1B, 9 and
-0x12 frames) and the record ends, taking one from btlEffectsLeft
+none is left: sound 0x1D, Btl_FlinchTargetBy on the target, four func_8017C334 drops (at 0, 0x1B, 9
+and 0x12 frames) and the record ends, taking one from btlEffectsLeft
 ================
 */
 void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
@@ -570,7 +570,7 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                     model->view.rot.vy += 0x800;
                 }
-                dy = func_80071AF4( btlEffectArgs[rec - btlEffects].unit ) / 256;
+                dy = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit ) / 256;
                 dxz = Btl_MoveLength( move );
                 dist = SquareRoot0( dy * dy + dxz * dxz );
                 model->view.scale.vx = 0x800;
@@ -587,8 +587,8 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
                 move = &entry->move;
                 move->to = Btl_GetUnitMove( btlEffectArgs[rec - btlEffects].target )->pos;
                 move->to.vy = 0;
-                reach = func_80071B0C( func_80071B00( btlEffectArgs[rec - btlEffects].target ) )
-                        / 256;
+                reach = Btl_SizeKindRadius( Btl_GetUnitSizeKind(
+                            btlEffectArgs[rec - btlEffects].target ) ) / 256;
                 ofs = rand() % ( reach / 5 ) * 10 - reach;
                 move->to.vx += ofs << 8;
                 ofs = rand() % ( reach / 5 ) * 10 - reach;
@@ -603,7 +603,7 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
                 if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                     model->view.rot.vy += 0x800;
                 }
-                dy = func_80071AF4( btlEffectArgs[rec - btlEffects].unit ) / 256;
+                dy = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit ) / 256;
                 dxz = Btl_MoveLength( move );
                 dist = SquareRoot0( dy * dy + dxz * dxz );
                 model->view.scale.vy = ( dist << 12 ) / 100;
@@ -622,7 +622,8 @@ void func_8017D4D8( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             Snd_Play( 0x1D );
-            func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target, btlEffectArgs[rec - btlEffects].unit );
+            Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
+                                btlEffectArgs[rec - btlEffects].unit );
             func_8017C334( ctx, btlEffectArgs[rec - btlEffects].unit, btlEffectArgs[rec - btlEffects].target,
                            4, 0x66, 0, 1 );
             func_8017C334( ctx, btlEffectArgs[rec - btlEffects].unit, btlEffectArgs[rec - btlEffects].target,
@@ -740,7 +741,7 @@ object (Btl_EaseMove); one that arrives sets out to the target's place (plus its
 48 frames, its frames 0x30 + 4 * i, at its share of the turn; when all have arrived the record
 moves on. Step 3 spins each object around the target by 0x100 a frame at a radius that shrinks
 with its last 48 frames (from the effect's unk_C / 256), holding its centre; at the end
-Btl_StartBurst's hit and func_800A1C3C run on the target. When none is left the record ends,
+Btl_StartBurst's hit and Btl_FlinchTargetBy run on the target. When none is left the record ends,
 takes one from btlEffectsLeft, is freed, and (if the scene was coloured) the colours and camera
 return over 32 frames
 NON_MATCHING: only step 1's head differs (2 words). Retail increments unk_0 before it loads
@@ -788,7 +789,7 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
                     Btl_StartEntryAnim( entry, obj, entry->unk_1, 1 );
                     entry->move.ease = angle;
                     move = &entry->move;
-                    move->frames = func_80071AF4( btlEffectArgs[rec - btlEffects].unit ) / 256
+                    move->frames = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit ) / 256
                                    + 0x32;
                     Btl_PlaceView( move, &obj->view );
                     Btl_CircleMoveXY( move, move->ease, move->frames );
@@ -861,7 +862,7 @@ s32 func_8017E194( btlCtx_t *ctx, btlEffect_t *rec )
                         live++;
                     } else {
                         Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 1, 2, 0x50, 0x50 );
-                        func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                        Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
                                        btlEffectArgs[rec - btlEffects].unit );
                     }
                 }
@@ -984,7 +985,7 @@ scale 0x2000 and the time unk_4 at 0. Step 2 moves each object along the arc fro
 unk_1C (Btl_Bezier per axis; the peak is the move's unk_8 in x, unk_0 in y and -0x226 in z),
 the time counting up by 0x10 to 0x200, and shows Btl_StartPlainEffect's kind 0, the effect's unk_C,
 at its place every 48. When no object is still flying, sound 0x1D, Btl_StartBurst's hit and
-func_800A1C3C on the target, and the record ends, takes one from btlEffectsLeft and is freed
+Btl_FlinchTargetBy on the target, and the record ends, takes one from btlEffectsLeft and is freed
 ================
 */
 void func_8017EDA8( btlCtx_t *ctx, btlEffect_t *rec )
@@ -1045,7 +1046,8 @@ void func_8017EDA8( btlCtx_t *ctx, btlEffect_t *rec )
             Snd_Play( 0x1D );
             Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 1, 2,
                            btlEffectArgs[rec - btlEffects].arg2, btlEffectArgs[rec - btlEffects].arg2 );
-            func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target, btlEffectArgs[rec - btlEffects].unit );
+            Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
+                                btlEffectArgs[rec - btlEffects].unit );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
@@ -1063,7 +1065,7 @@ Effect handler, as cdef05 func_8017D4C0: step 1 shows each entry's model (Btl_Se
 entry 0 shows Btl_StartPlainEffect's kind 0, 0x67 (and four frames later 0x5A) at its place on the
 ground every eight frames and picks a random y angle, each later entry turning a quarter more;
 at 32 frames left entry 0 plays sound 0x1C and hits the record's target (Btl_StartBurst,
-func_800A1C3C). A model whose frames run out is dropped; the record ends when no entry is left,
+Btl_FlinchTargetBy). A model whose frames run out is dropped; the record ends when no entry is left,
 and takes one from btlEffectsLeft
 ================
 */
@@ -1119,7 +1121,7 @@ void func_8017F1B8( btlCtx_t *ctx, btlEffect_t *rec )
                         Snd_Play( 0x1C );
                         Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 3, 2,
                                        0x6D, 0x6D );
-                        func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                        Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
                                        btlEffectArgs[rec - btlEffects].unit );
                     }
                     live++;

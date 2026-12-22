@@ -114,7 +114,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
 
 ## 4. BIN\CDEF.BIN: modules cdef00-cdef12 (part 1)
 
-- **Load:** Btl_LoadFile (55710), state 7, reads entry D_800D2EA8 (0x7000 bytes at 0x7000 * n) whole to
+- **Load:** Btl_LoadFile (55710), state 7, reads entry effectOverlay (0x7000 bytes at 0x7000 * n) whole to
   0x8017C000.
 - **Layout:** no header. Each entry is rodata, text and data from 0x8017C000.
 - **Size per entry** (offsets of the .data / of the stale tail):
@@ -448,7 +448,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   initialiser has no pad word).
 - **Cross-jumped tails show where a statement sits.** cdef00 func_8017ED20 (the swing entry
   step of mode 1): retail merges the tails of the i == 0 / else arms, which only happens when the
-  vy update is in both arms (after vx, before vz for the dx/dz arms; with the func_80071AF4 call
+  vy update is in both arms (after vx, before vz for the dx/dz arms; with the Btl_GetUnitHeight call
   for the unit arms); `move` set before the two size calls fixes the switch index's register.
 - **Locals for values the switch carries:** cdef08 func_8017C6F4 keeps group and slot in a1/a2
   until step 34's message call (locals, not re-reads), the square's bounds in two stack arrays
@@ -592,7 +592,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 | 0x0-0x40 | A `struct EXEC` (libapi.h): pc0, gp0 0, t_addr 0x8014F040, t_size, s_addr 0x801FFFF0, and "Sony" at +0x3C. Module: a `bin` subsegment. |
 | 0x40-text | .rodata: the map descriptor main reads, followed by the map data (scripts, tables). Mostly unreferenced by the program's code, because main reads it through the descriptor. |
 | text | The map's own C (one unit, two in cdstg050), then the common unit (below), then NONE2.OBJ. |
-| pc0 + 0x10 | .data (the $gp base points here, but no map program has a $gp-relative access, and the header's gp0 is 0: every access is `lui`/`lw`). In order: the map unit's data, whose first word is the pointer `D_8015F634` (cdstg000's name in all programs), initialised to 0x80011420; the common unit's table (0x30 bytes); then zeros to the end of the program. 0x80011420 is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, D_80133DD8, ...; some slots filled in at run time by func_8002FD50): `unk80011420_t` in `include/cdstg/cdstg.h`. The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The map unit's data also holds the handler table main dispatches through. |
+| pc0 + 0x10 | .data (the $gp base points here, but no map program has a $gp-relative access, and the header's gp0 is 0: every access is `lui`/`lw`). In order: the map unit's data, whose first word is the pointer `mainIface` (cdstg000's name in all programs), initialised to 0x80011420; the common unit's table (0x30 bytes); then zeros to the end of the program. 0x80011420 is WILDARMS.EXE's interface table (self-pointer words, rsin, rcos, rand, D_80133DD8, ...; some slots filled in at run time by func_8002FD50): `mapIface_t` in `include/cdstg/cdstg.h`. The program calls main only through this table: for example `jalr` through +0xC for rand. It has no direct `jal` into main. The map unit's data also holds the handler table main dispatches through. |
 | 0x40 + t_size - 0x15000 | **Not part of the program** (t_size bounds it). In all entries together it holds 3918 `jr $ra` words: code fragments. Most likely they are stale buffer contents, as in CDEF, but this is **not verified**. |
 | 0x15000-0x91000 | Map data (block -5 at 0x80164000). Not code: 15 `jr $ra` words in 16M words. |
 
@@ -639,7 +639,7 @@ unit, and the gate would still pass.
 
 With argc > 0, main calls the first function of handler-table entry argc - 1 with argc. With argc 0 it
 calls the second function of the entry that the record at interface table +0x24 selects (main's
-func_8002FD50 stores the record it runs the program for there, an unk800D2D38_t). The handler table is in
+func_8002FD50 stores the record it runs the program for there, an progRec_t). The handler table is in
 .data: 8-byte entries {init, update}, at 0x8015F694 in cdstg000. Main never calls an address inside a map
 program directly, so nothing was added to `config/symbols.main.txt`. Main's only handle on the program is
 the header address in D_8012D154.
@@ -669,12 +669,12 @@ the header address in D_8012D154.
   program links last, and it is now one file in the tree as well, after the model of main's shared
   units: `src/cdstg000/103D0.c` (header `include/cdstg000/103D0.h`), built by every program for
   itself; each `config/symbols.cdstg<nnn>.txt` gives cdstg000's names (`func_8015F3D0` ..
-  `func_8015F5C4`, `D_8015F6DC`, and the map unit's `D_8015F634`) their addresses in that program.
+  `func_8015F5C4`, `D_8015F6DC`, and the map unit's `mainIface`) their addresses in that program.
   All five functions and the table are C and matched under the rules in all 127 programs.
 - **main** is in each program's map unit, not in a shared file: in 44 programs more map code
   follows it inside the unit, and it comes in four forms (twin finder, `make twins`):
   - 0xB0, 72 programs: argc > 0 runs the init handler of entry argc - 1, argc 0 the update handler
-    of the entry the record `D_8015F634->unk_24` names (its unk_4, by absolute value), with the
+    of the entry the record `mainIface->unk_24` names (its unk_4, by absolute value), with the
     record, argv and the table's unk_14;
   - 0xE0, 12 programs: also argc < 0, the update handler of entry -argc - 1 with -argc and argv;
   - 0x98, cdstg055 only: the update handler gets only the record;
@@ -723,7 +723,7 @@ the header address in D_8012D154.
   update with the arguments its body reads of main's (record, argv, the table's unk_14). Ten
   handlers sit in both slots and keep the init form. (Part 2 left the 12 programs with the 0xE0 main in asm; part 3 converted them, see below.)
 - **The 32 records of a map:** the map descriptor (rodata at 0x8014F040) points at a table of 32
-  0x20-byte records in the map unit's data: main's `unk800D2D38_t` (D_800D2D38), declared as
+  0x20-byte records in the map unit's data: main's `progRec_t` (progRecs), declared as
   such per program. The map programs use the 0x18 bytes past unk_4 as their own: over all update
   handlers of the 127 programs the accesses are words at +8, +C, +10 and halfwords at +14..+1E,
   with no conflict. Part 3 gave the type these members (header grant), and the 33 drafts that
@@ -734,8 +734,8 @@ the header address in D_8012D154.
 - **Memory past the program:** some programs use addresses past t_size (cdstg076's SVECTOR table
   D_8015DE90, for example): their bss. The modules do not model it yet; C declares such data
   `extern` and the linker resolves it from the undefined-symbols list.
-- **D_8010DFB8** (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several maps; part 3
-  made them members of `unk8010DFB8_t` (header grant).
+- **scriptBlock** (interface +0x44) is read at +0x58, +0x5C, +0x60 and +0x68 by several maps; part 3
+  made them members of `scriptBlock_t` (header grant).
 
 ### Part 4: primitives, record tables, the cluster of 027/029/117
 
@@ -757,7 +757,7 @@ the header address in D_8012D154.
   Handlers that use it are declared `( rec, unkStageArg_t *arg, s32 buf )`: the third argument
   (interface +0x14) is the buffer index.
 - **Record and place tables in C.** cdstg074, 078, 100 and 127 now have their whole map unit
-  .data in C (`D_8015F634`, the 6-entry place table `unkStagePlace_t` of cdstg.h, the handler
+  .data in C (`mainIface`, the 6-entry place table `unkStagePlace_t` of cdstg.h, the handler
   table): one `.data` subsegment per program from the pointer on. In 027/029/117 the place
   tables (`s16` index, `s32 [6]` x / y / flag) are typed in the unit header; their .data is still
   asm.
@@ -771,7 +771,7 @@ the header address in D_8012D154.
   update handler's structure (unk_4 < 0 first, then the delay, then the drift, then the
   animation-end test through an `entry` local) was right. Their whole cluster (20 classes)
   is C except four functions:
-  - func_8015DB48 (0x144) and func_8015E310 (0x1D8): exact only with members of D_8010DFB8
+  - func_8015DB48 (0x144) and func_8015E310 (0x1D8): exact only with members of scriptBlock
     that game_state.h does not have (header request below); parked with a draft;
   - func_8015F158 (0xD4): retail stores the fade's unk_8, reads it back and stores it again
     (`sh; lhu; sh` through two copies of the pointer): the no-op-store pattern of the deferred
@@ -782,12 +782,12 @@ the header address in D_8012D154.
   program makes that value its sprite's v0, so the dead copy is a copy-paste leftover: an R36
   local, in its 4 programs.
 - **Parked walls:** cdstg035/118 func_8015B7CC / func_801578CC (tile lookup: retail loads the
-  four view fields first and keeps D_8015F634 in a register; permuter without an honest
-  state); cdstg073/125 func_8015E364 and func_8015E450 (exact with D_8010DFB8 +0x50/+0x54 as
+  four view fields first and keeps mainIface in a register; permuter without an honest
+  state); cdstg073/125 func_8015E364 and func_8015E450 (exact with scriptBlock +0x50/+0x54 as
   s32, header request); cdstg035 func_8015A884 / func_8015AB9C (a 120-polygon wave with a
   texture window built from a local RECT pair by a formula that is not libgpu's `_get_tw`: not
   attempted yet).
-- **Header requests (game_state.h, `unk8010DFB8_t`):** +0x50 and +0x54 as two s32 (cdstg073,
+- **Header requests (game_state.h, `scriptBlock_t`):** +0x50 and +0x54 as two s32 (cdstg073,
   084, 095, 125 read them as words); `s32 unk_78[6]` (+0x78..+0x8F, indexed by the place,
   cdstg027/029/117's func_8015DB48 writes 1); a word at +0x9C (027/029/117's func_8015E310
   reads the place index from it). The rest of `unk_6C` is read by single programs at +0x90
@@ -983,8 +983,8 @@ From the merge commit (the lane was stopped before writing this section):
   `func_80154A5C` (four quads, not drafted); 000 `func_8015E028` (grey from `viewZoom` with
   `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
 - **Blocked on main's headers (done in header lane 13):** 046 `func_8015A070`, `func_8015A104`,
-  `func_8015A198` read and write `D_8010DFB8` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
-  `unk8010DFB8_t`); 041 `func_80159394` passes an animation's +0x26..+0x2D by value to
+  `func_8015A198` read and write `scriptBlock` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
+  `scriptBlock_t`); 041 `func_80159394` passes an animation's +0x26..+0x2D by value to
   `func_8015917C` (`lhu` of all four, packed into a0 / a1): now the `SVECTOR` `unk_26` of
   `unkActorAnim_t`. All four are C and matched.
 
@@ -1006,7 +1006,7 @@ From the merge commit (the lane was stopped before writing this section):
   - an index set twice in the loop body (`quad = k * 2; ...; quad++;`, 037 `func_8015DCFC`):
     GCC recomputes the second address from it, as retail does, instead of strength-reducing
     `k * 2 + 1`;
-  - the interface local taken *after* the reads through `D_8015F634` (037 `func_8015E01C`, 067
+  - the interface local taken *after* the reads through `mainIface` (037 `func_8015E01C`, 067
     `func_8015FFF4` and twins): retail copies the loaded pointer into a register of its own. This
     closes the old 067 wall (part 6 had only a permuter copy);
   - corner locals where retail reads every operand before the first store (018
@@ -1072,8 +1072,8 @@ From the merge commit (the lane was stopped before writing this section):
   `func_8015D3E8` is `s32 ( void )`.
 - **New drafts (parked):**
   - 005 `func_8015D3E8` (the time and the best-times table): byte-exact only with a cast-pun
-    `*(s32 *)D_8015F634->unk_44 = ...` for script variable 0 (R4, not adopted). Retail reloads
-    D_8015F634 after that store only, which GCC 2.7's CSE does after a store not into a struct
+    `*(s32 *)mainIface->unk_44 = ...` for script variable 0 (R4, not adopted). Retail reloads
+    mainIface after that store only, which GCC 2.7's CSE does after a store not into a struct
     (MEM_IN_STRUCT_P); member spellings keep the pointer and are 109 words off. Open: the
     original's spelling of that one store. The shift loop is exact with `*( unk_130 + i )`.
   - 005 `func_8015EBB8` (two quads sliding in and fading; scheduling of the fade and the y
@@ -1153,8 +1153,8 @@ From the merge commit (the lane was stopped before writing this section):
   store); 020 / 003 (setXYWH, all four corner forms: the kind's load stays late unless x1 is
   `div + w - 128 + x`, which then adds in another order); 076 `func_80154A5C` (statement orders).
 - **Header request (not applied, `include/main` is not this lane's):** 046 `func_80159500` (the
-  behaviour of argv's actor, not drafted) reads and clears `D_8015F634->unk_44->unk_B8` as a word
-  (`lw`/`sw` at +0xB8 of `unk8010DFB8_t`, inside `unk_A0[0x1C]`): a member `s32 unk_B8` at +0xB8.
+  behaviour of argv's actor, not drafted) reads and clears `mainIface->unk_44->unk_B8` as a word
+  (`lw`/`sw` at +0xB8 of `scriptBlock_t`, inside `unk_A0[0x1C]`): a member `s32 unk_B8` at +0xB8.
 - **Tools** (`/tmp/lane-cdstg-12/`, not committed): `fc.py` now also prints a sequence diff
   (`-d`, relocations masked on both sides) and runs any number of variants from a script file;
   `dump.sh` compiles one variant with cc1 dumps (`-dl -dg`, `-dL`, `-dS`) and cuts out the
@@ -1167,7 +1167,7 @@ From the merge commit (the lane was stopped before writing this section):
     the eight routes `unkStage046Route_t D_8015A4B8[8]` (start x, z, speed, three legs `{ length,
     entry, dx, dz }`) and the walker's state (`D_8015A5A8`..`D_8015A5C8`, `D_8015B11A`/`B`) typed in
     the unit header. Proved with an uncommitted copy of `game_state.h` that has `s32 unk_B8`: then
-    2 places off. Retail loads `D_8015F634` at the top, before the state test, and uses that copy
+    2 places off. Retail loads `mainIface` at the top, before the state test, and uses that copy
     only for the first `rsin` (only a single-use local gives it; the permuter's best state is that
     local), and the registers of `rand() % 8` and the route's start differ in state 0. The draft
     reaches +0xB8 through a cast until the header has the member (drafts are not checked).
@@ -1207,7 +1207,7 @@ From the merge commit (the lane was stopped before writing this section):
   fields compile identically; the order is the scheduler's and the registers follow anim's t0);
   005 `func_8015D310` (`-z + 0x48` is 2 words off, the steering form 0); 106 `func_801592C0`
   (shape before the call, no shape local).
-- **Header request (repeated):** `unk8010DFB8_t.unk_B8` (`s32` at +0xB8, in `unk_A0[0x1C]` now) for
+- **Header request (repeated):** `scriptBlock_t.unk_B8` (`s32` at +0xB8, in `unk_A0[0x1C]` now) for
   046 `func_80159500`.
 - **Tools** (`/tmp/lane-cdstg-13/`, not committed): lane 12's `fc.py`, `dump.sh`, `perm_lines.py`,
   `perm_decls.py` (now ranked by the sequence diff), `mvdecl.py` (one declaration at every

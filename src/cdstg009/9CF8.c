@@ -26,9 +26,9 @@ void func_80158D18( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x35 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x35 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -44,9 +44,9 @@ void func_80158D90( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x40 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x40 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -63,10 +63,10 @@ void func_80158E08( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 INCLUDE_RODATA("asm/cdstg009/nonmatchings/9CF8", D_8014F040);

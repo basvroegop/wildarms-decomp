@@ -17,9 +17,9 @@ s32 func_80152F18( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -38,25 +38,25 @@ func_801567C4 with the speed)
 */
 void func_80152F74( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             actor;
     s32             dir;
     s32             i;
 
     rec = D_80153A30;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
-            actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].body.x << 4;
-            rec->unk_C = D_8015F634->unk_2C[actor].body.z << 4;
-            dir = D_8015F634->unk_44->unk_0[1].n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
+            actor = func_80152F18( mainIface->script->vars[0].n );
+            rec->unk_8 = mainIface->actors[actor].body.x << 4;
+            rec->unk_C = mainIface->actors[actor].body.z << 4;
+            dir = mainIface->script->vars[1].n;
             // RULE-EXCEPTION: R30, retail keeps the speed in the register of the actor index
             // (dead here), the program's generic local
-            actor = D_8015F634->unk_44->unk_0[2].n;
-            rec->unk_14 = actor * D_8015F634->rsin( dir ) / 4096;
-            rec->unk_16 = actor * D_8015F634->rcos( dir ) / 4096;
+            actor = mainIface->script->vars[2].n;
+            rec->unk_14 = actor * mainIface->rsin( dir ) / 4096;
+            rec->unk_16 = actor * mainIface->rcos( dir ) / 4096;
             return;
         }
     }
@@ -71,20 +71,20 @@ kind in script variable 0 at the record's place, then moves the place by its ste
 with a negative id ends
 ================
 */
-void func_801530AC( unk800D2D38_t *rec )
+void func_801530AC( progRec_t *rec )
 {
     s32 actor;
 
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
-    actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-    D_8015F634->unk_2C[actor].body.x = rec->unk_8 / 16;
-    D_8015F634->unk_2C[actor].body.z = rec->unk_C / 16;
+    actor = func_80152F18( mainIface->script->vars[0].n );
+    mainIface->actors[actor].body.x = rec->unk_8 / 16;
+    mainIface->actors[actor].body.z = rec->unk_C / 16;
     rec->unk_8 += rec->unk_14;
     rec->unk_C += rec->unk_16;
 }
@@ -100,25 +100,25 @@ Init handler: takes the first free record for handler n and gives it its own ani
 */
 void func_8015318C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     fldLayer_t      *layer;
     s32             actor;
     s32             i;
 
-    layer = D_8015F634->unk_1C[0];
+    layer = mainIface->layers[0];
     rec = D_80153A30;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_4 = n;
-            rec->unk_0 = &D_80153E30[i];
-            rec->unk_0->flags = 0x1000;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 401;
-            rec->unk_0->entry = 0;
-            rec->unk_0->pos.vx = D_8015F634->unk_2C[actor].body.x - layer->scrollX - 160;
-            rec->unk_0->pos.vy = D_8015F634->unk_2C[actor].body.z - layer->scrollY - 104;
-            rec->unk_0->pos.vz = 0;
+        if ( rec->id == 0 ) {
+            actor = func_80152F18( mainIface->script->vars[0].n );
+            rec->id = n;
+            rec->anim = &D_80153E30[i];
+            rec->anim->flags = 0x1000;
+            rec->anim->depth = 1;
+            rec->anim->resId = 401;
+            rec->anim->entry = 0;
+            rec->anim->pos.vx = mainIface->actors[actor].body.x - layer->scrollX - 160;
+            rec->anim->pos.vy = mainIface->actors[actor].body.z - layer->scrollY - 104;
+            rec->anim->pos.vz = 0;
             return;
         }
     }
@@ -131,13 +131,13 @@ func_801532DC
 1 once the animation of the record has played its entry to the end, or is stopped; else 0
 ================
 */
-s32 func_801532DC( unk800D2D38_t *rec )
+s32 func_801532DC( progRec_t *rec )
 {
     fldAnim_t *anim;
     fldAnimEntry_t *entry;
     s32 done;
 
-    anim = rec->unk_0;
+    anim = rec->anim;
     done = 0;
     entry = &anim->entries[anim->entry];
     if ( ( anim->hold == 0 && anim->frame + 1 >= entry->count ) || anim->hold == 0x8000 ) {
@@ -154,10 +154,11 @@ Unless main's flags 0xE0000004 are set: turns the record off (unk_4 0) once its 
 done
 ================
 */
-void func_8015332C( unk800D2D38_t *rec )
+void func_8015332C( progRec_t *rec )
 {
-    if ( !( D_8015F634->unk_10 & 0xE0000004 ) && func_801532DC( rec ) ) {
-        rec->unk_4 = 0;
+    if ( !( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) )
+         && func_801532DC( rec ) ) {
+        rec->id = 0;
     }
 }
 
@@ -171,18 +172,18 @@ cleared, at the place of the actor of the kind in script variable 0, 8 down in z
 */
 void func_80153380( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             actor;
     s32             i;
 
     rec = D_80153A30;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
-            actor = func_80152F18( D_8015F634->unk_44->unk_0[0].n );
-            rec->unk_8 = D_8015F634->unk_2C[actor].body.x;
-            rec->unk_C = D_8015F634->unk_2C[actor].body.z + 8;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
+            actor = func_80152F18( mainIface->script->vars[0].n );
+            rec->unk_8 = mainIface->actors[actor].body.x;
+            rec->unk_C = mainIface->actors[actor].body.z + 8;
             rec->unk_10 = 0;
             return;
         }
@@ -199,31 +200,31 @@ animation record (resource 400, entry 43 or 44, mode 1) there on the screen. A r
 id ends
 ================
 */
-void func_8015343C( unk800D2D38_t *rec )
+void func_8015343C( progRec_t *rec )
 {
-    unk800D2D38_t   *spark;
+    progRec_t   *spark;
     s32             i;
 
-    if ( rec->unk_4 < 0 ) {
-        rec->unk_4 = 0;
+    if ( rec->id < 0 ) {
+        rec->id = 0;
         return;
     }
     if ( rec->unk_10 % 12 == 0 ) {
         spark = D_80153A30;
         for ( i = 0; i < 32; i++, spark++ ) {
-            if ( spark->unk_4 == 0 ) {
-                spark->unk_4 = 4;
-                spark->unk_8 = rec->unk_8 - ( 8 - D_8015F634->rand() % 16 );
-                spark->unk_C = rec->unk_C - ( 8 - D_8015F634->rand() % 16 );
+            if ( spark->id == 0 ) {
+                spark->id = 4;
+                spark->unk_8 = rec->unk_8 - ( 8 - mainIface->rand() % 16 );
+                spark->unk_C = rec->unk_C - ( 8 - mainIface->rand() % 16 );
                 spark->unk_10 = 0;
-                spark->unk_0 = &D_80153E30[i];
-                spark->unk_0->flags = 0x1000;
-                spark->unk_0->depth = 1;
-                spark->unk_0->resId = 400;
-                spark->unk_0->entry = ( D_8015F634->rand() & 1 ) + 43;
-                spark->unk_0->pos.vx = spark->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-                spark->unk_0->pos.vy = spark->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
-                spark->unk_0->pos.vz = 0;
+                spark->anim = &D_80153E30[i];
+                spark->anim->flags = 0x1000;
+                spark->anim->depth = 1;
+                spark->anim->resId = 400;
+                spark->anim->entry = ( mainIface->rand() & 1 ) + 43;
+                spark->anim->pos.vx = spark->unk_8 - mainIface->layers[0]->scrollX - 160;
+                spark->anim->pos.vy = spark->unk_C - mainIface->layers[0]->scrollY - 120;
+                spark->anim->pos.vz = 0;
                 break;
             }
         }
@@ -239,13 +240,13 @@ Update handler: unk_C down by one per frame; the animation's offsets are (unk_8,
 record 0's unk_C / unk_10 and the half screen (160, 120); the record goes off after 40 frames
 ================
 */
-void func_80153648( unk800D2D38_t *rec )
+void func_80153648( progRec_t *rec )
 {
     rec->unk_C--;
-    rec->unk_0->pos.vx = rec->unk_8 - D_8015F634->unk_1C[0]->scrollX - 160;
-    rec->unk_0->pos.vy = rec->unk_C - D_8015F634->unk_1C[0]->scrollY - 120;
+    rec->anim->pos.vx = rec->unk_8 - mainIface->layers[0]->scrollX - 160;
+    rec->anim->pos.vy = rec->unk_C - mainIface->layers[0]->scrollY - 120;
     if ( ++rec->unk_10 >= 40 ) {
-        rec->unk_4 = 0;
+        rec->id = 0;
     }
 }
 
@@ -267,14 +268,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_801539E0[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801539E0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_801539E0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

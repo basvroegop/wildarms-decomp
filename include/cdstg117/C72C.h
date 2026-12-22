@@ -7,23 +7,23 @@
 
 void func_8015DE4C( void );
 void func_8015B72C( s32 n );
-void func_8015B99C( unk800D2D38_t *rec );
+void func_8015B99C( progRec_t *rec );
 void func_8015BAE0( s32 n );
-void func_8015BBC8( unk800D2D38_t *rec );
+void func_8015BBC8( progRec_t *rec );
 void func_8015BE0C( s32 n );
-void func_8015BEFC( unk800D2D38_t *rec );
+void func_8015BEFC( progRec_t *rec );
 void func_8015C164( s32 n );
-void func_8015C33C( unk800D2D38_t *rec );
+void func_8015C33C( progRec_t *rec );
 void func_8015C7D8( s32 n );
-void func_8015C954( unk800D2D38_t *rec );
+void func_8015C954( progRec_t *rec );
 void func_8015CB70( s32 id );
-void func_8015CD20( unk800D2D38_t *rec );
+void func_8015CD20( progRec_t *rec );
 void func_8015CFAC( s32 n );
-void func_8015D080( unk800D2D38_t *rec );
+void func_8015D080( progRec_t *rec );
 void func_8015D218( s32 n );
-void func_8015D2BC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015D2BC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015D440( s32 id );
-void func_8015D48C( unk800D2D38_t *rec );
+void func_8015D48C( progRec_t *rec );
 void func_8015D658( void );
 void func_8015DF84( void );
 void func_8015D698( void );
@@ -48,7 +48,7 @@ extern s32                  D_8015E2FC[6];  // the animation's unk_1D at each pl
 extern unkStageHandler_t    D_8015E314[12];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
-extern unk800D2D38_t D_8015E3A8[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_8015E3A8[32];    // this map's progRecs (the map descriptor points here)
 extern fldAnim_t            D_8015E7A8[32];  // the records' animations (unk_18 picks one)
 extern DR_MODE              D_8015EDB0[2];  // per buffer: the draw mode of D_8015EDE8
 extern s32                  D_8015EDC8[4];  // x and y of func_8015C164's places

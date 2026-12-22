@@ -41,7 +41,7 @@ extern s32            D_800C9724[3][6];   // the frames of Btl_FastDrawTrickster
 // this unit's .sdata
 extern CVECTOR D_800D2880;              // the colour of Btl_SetObjAbsorbLight and Btl_SetObjPlainLight
 extern s32  D_800D2884;
-extern s32  D_800D2888;
+extern s32  aimPitch;                   // Btl_AimAtTarget: the pitch to the target, 0..7
 extern s32  D_800D288C[2];
 extern s32  D_800D2894[2];
 
@@ -53,9 +53,11 @@ extern u8   D_800D2AD8;             // Btl_RunStateSpell's count of group 4's ta
 extern u8   D_800D2ADC[8];          // Btl_RunStateSpell: bit 32 of each target (guess: 8, $gp reaches [0])
 
 // this unit's .bss (still asm)
-extern s32  D_800DCCC8[8];          // the target slots of Btl_FastDrawTrickster's act, -1 for none
-extern s16  D_800D3050;             // a .sbss common this unit reaches through $gp (8CCB8 reads it)
-extern s16  D_800D303C;             // the same
+extern s32  tricksterSlots[8];      // the target slots Btl_FastDrawTrickster hits, -1 for none
+// the command's own target while a Fast Draw goes through a group: "Blast Charge" is weaker on the
+// others (Btl_UseFastDraw, 8CCB8). .sbss commons this unit reaches through $gp (invented, R7)
+extern s16  mainTargetGroup;
+extern s16  mainTargetSlot;
 
 // a CLUT entry: a 15-bit colour, and a CLUT row with its VRAM rect (Btl_UpdateObjTints)
 typedef union {
@@ -66,25 +68,27 @@ typedef union {
         u16 b : 5;
         u16 stp : 1;
     } c;
-} UnkClut_80088C70;
+} clutColour_t;
 
 typedef struct {
     RECT                rect;
-    UnkClut_80088C70    clut[256];
-} UnkImage_80088C70;
+    clutColour_t        clut[256];
+} clutRow_t;
 
-// an offset and radius by kind (Btl_AimAtTarget)
+// Where an ARM's muzzle is, from its bearer (Btl_AimAtTarget; invented names, R7)
 typedef struct {
-    s16 unk_0;                      /* x */
-    s16 unk_2;                      /* y */
-    s16 unk_4;                      /* z */
-    s16 unk_6;                      /* radius of the pitch */
-} UnkOfs_800C963C;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 radius;                     /* the arm's length: the muzzle turns on it by the pitch */
+} armMuzzle_t;
 
-// this unit's .data (still asm): Btl_AimAtTarget's result and its offsets
-extern VECTOR           D_800C962C;
-extern UnkOfs_800C963C  D_800C963C[2];
-extern u8               D_800C964C[2][8];   // frames by pitch (Btl_ArmShot, Btl_ArmRocket)
+// this unit's .data (still asm). By how the ARM is held: 0 animation 9, 1 animation 10 (flag 0x800
+// of Btl_ArmShot and Btl_ArmRocket)
+extern VECTOR           muzzlePos;          // Btl_AimAtTarget's result, from the unit's place: the
+                                            // shots of cdef00 and cdef01 start there
+extern armMuzzle_t      armMuzzles[2];
+extern u8               armFireFrames[2][8]; // by aimPitch: the frame the ARM fires at
 
 // read only by this unit's C so far (owners open). The targets a spell bounces off
 // (UST_REFLECT), per target of the command (Btl_RunAttackSpell, Btl_RunStateSpell, ...)
@@ -157,8 +161,8 @@ void Btl_ClearReflects( void );
 s32  Btl_RunAttackSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                          btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
                          btlSlotFn_t slotFn );
-void func_8008C35C( btlCtx_t *ctx );
-void func_8008C3B0( btlCtx_t *ctx );
+void Btl_StartAwaken( btlCtx_t *ctx );
+void Btl_WakeParty( btlCtx_t *ctx );
 s32  Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
                         btlUnitFn_t start, btlActFn_t act, btlActFn_t actAll,
                         btlActFn_t act2, s32 flags );

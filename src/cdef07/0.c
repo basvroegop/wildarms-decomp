@@ -101,7 +101,7 @@ s32 func_8017C328( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 kind,
         entries[i].unk_3 = 0;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
-        entries[i].move.from.vy -= 0x800 + func_80071AF4( target );
+        entries[i].move.from.vy -= 0x800 + Btl_GetUnitHeight( target );
         entries[i].move.left = i * 2;
     }
     id = Btl_StartUpperEffect( ctx, 0x192, count, entries );
@@ -169,7 +169,7 @@ s32 func_8017C5C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 arg3 )
         entries[i].unk_3 = 0;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
-        entries[i].move.from.vy -= 0x800 + func_80071AF4( unit );
+        entries[i].move.from.vy -= 0x800 + Btl_GetUnitHeight( unit );
         entries[i].move.left = i * 2;
     }
     n = Btl_StartUpperEffect( ctx, 0x194, 16, entries );
@@ -177,7 +177,7 @@ s32 func_8017C5C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 arg3 )
         effect = &btlEffects[n];
         effect->timer = 0;
         effect->entries[0].move.to.vz = 0;
-        effect->entries[0].move.ease = func_80071AE8( unit ) / 256;
+        effect->entries[0].move.ease = Btl_GetUnitRadius( unit ) / 256;
     }
     return 0;
 }
@@ -225,7 +225,7 @@ for 2 frames
 void func_8017C848( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     if ( target->hp != 0 ) {
-        func_8017C328( ctx, unit, target, 0x61, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
+        func_8017C328( ctx, unit, target, 0x61, 4, Btl_GetUnitRadius( target ) / 256 * 4, 0x18 );
     }
     func_8017C000( ctx, unit, target, 2 );
 }
@@ -241,7 +241,7 @@ for 3 frames
 void func_8017C8E8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     if ( target->hp != 0 ) {
-        func_8017C328( ctx, unit, target, 0x62, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
+        func_8017C328( ctx, unit, target, 0x62, 4, Btl_GetUnitRadius( target ) / 256 * 4, 0x18 );
     }
     func_8017C000( ctx, unit, target, 3 );
 }
@@ -294,7 +294,7 @@ s32 func_8017C9A8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017CAF0
 
 Starts effect 0x197 on target: 16 entries of kind 0x3B at its place plus its offset, on the
-ground; the record keeps target and its func_80071B0C value
+ground; the record keeps target and its Btl_SizeKindRadius value
 ================
 */
 void func_8017CAF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -316,7 +316,7 @@ void func_8017CAF0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         effect = &btlEffects[id];
         effect->timer = 0;
         btlEffectArgs[id].unit = target;
-        btlEffectArgs[id].arg = func_80071B0C( func_80071B00( target ) ) / 256;
+        btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
     }
 }
 
@@ -537,7 +537,7 @@ Command callback: effects of kind 0x52 and 0x51 on target
 void func_8017D368( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     func_8017C120( ctx, unit, target, 0x52, 0x40 );
-    func_8017C488( ctx, unit, target, 0x51, func_80071AE8( target ) / 256, 0x3C );
+    func_8017C488( ctx, unit, target, 0x51, Btl_GetUnitRadius( target ) / 256, 0x3C );
 }
 
 /*
@@ -589,7 +589,7 @@ for 6 frames
 void func_8017D4FC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     if ( target->hp != 0 ) {
-        func_8017C328( ctx, unit, target, 0x64, 4, func_80071AE8( target ) / 256 * 4, 0x18 );
+        func_8017C328( ctx, unit, target, 0x64, 4, Btl_GetUnitRadius( target ) / 256 * 4, 0x18 );
     }
     func_8017C000( ctx, unit, target, 6 );
 }

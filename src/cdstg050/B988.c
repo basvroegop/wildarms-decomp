@@ -18,9 +18,9 @@ s32 func_8015A988( s32 kind )
     s32 n;
     s32 i;
 
-    n = D_8015F634->unk_28;
+    n = mainIface->actorCount;
     for ( i = 0; i < n; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == kind ) {
+        if ( mainIface->actors[i].def->kind == kind ) {
             break;
         }
     }
@@ -44,14 +44,14 @@ void func_8015A9E4( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015A988( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags |= 2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags |= 2;
     }
 }
 
@@ -72,14 +72,14 @@ void func_8015AA9C( void )
     s32 i;
     s32 id;
 
-    n = D_8015F634->unk_44->unk_0[0].n;
-    kind = D_8015F634->unk_44->unk_0[1].n;
-    lo = D_8015F634->unk_44->unk_0[2].n;
-    hi = D_8015F634->unk_44->unk_0[3].n;
+    n = mainIface->script->vars[0].n;
+    kind = mainIface->script->vars[1].n;
+    lo = mainIface->script->vars[2].n;
+    hi = mainIface->script->vars[3].n;
     for ( i = 0; i < n; i++ ) {
         id = func_8015A988( kind + i );
-        D_8015F634->unk_2C[id].flags = hi << 16 | lo;
-        D_8015F634->unk_2C[id].anim.flags &= ~2;
+        mainIface->actors[id].flags = hi << 16 | lo;
+        mainIface->actors[id].anim.flags &= ~2;
     }
 }
 
@@ -93,7 +93,7 @@ s32 func_8015AB54( void )
     gameState_t *game;
     s32 result;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     result = 0;
     if ( ( game->leader->body.flags & ( BODYF_IN_VIEW | BODYF_FALLING ) ) == BODYF_IN_VIEW ) {
         result = game->player->unk_7C == 0;
@@ -125,7 +125,7 @@ void func_8015ABA0( s32 n, char **argv )
     s32             dz;
     fldAnimEntry_t *entry;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     actor = (fldActor_t *)argv;
     switch ( actor->stage ) {
     case 0:
@@ -141,7 +141,7 @@ void func_8015ABA0( s32 n, char **argv )
             actor->unk_9C = 0;
             actor->stage++;
             actor->body.fracZ = actor->body.z;
-            D_8015F634->unk_60 = 0x08000000;
+            mainIface->requests = MAPREQ_NO_ENCOUNTERS;
         }
         break;
     case 1:
@@ -151,7 +151,7 @@ void func_8015ABA0( s32 n, char **argv )
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
             if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
-                D_8015F634->unk_60 = 0x08000000;
+                mainIface->requests = MAPREQ_NO_ENCOUNTERS;
             }
         }
         if ( --actor->timer == 0 ) {
@@ -160,7 +160,7 @@ void func_8015ABA0( s32 n, char **argv )
             actor->anim.resId = actor->def->altAnim / 100 + 400;
             actor->anim.entry = actor->def->altAnim % 100;
             actor->timer = 300;
-            D_8015F634->unk_60 |= 0x0104000A;
+            mainIface->requests |= MAPREQ_SOUND | SND_MAP | 0xA;
         }
         break;
     case 2:
@@ -173,9 +173,9 @@ void func_8015ABA0( s32 n, char **argv )
             dx = ABS( x - ( actor->body.x + actor->body.centreX ) );
             dz = ABS( z - ( actor->body.z + actor->body.centreZ ) );
             if ( dx <= actor->body.width / 2 && dz <= actor->body.depth / 2 ) {
-                D_8015F634->unk_60 = 0x08000000;
+                mainIface->requests = MAPREQ_NO_ENCOUNTERS;
                 if ( func_8015AB54() ) {
-                    D_8015F634->unk_60 |= 0x02000000;
+                    mainIface->requests |= MAPREQ_KNOCK_BACK;
                 }
                 actor->timer = 300;
             } else if ( actor->timer == 0 ) {
@@ -183,7 +183,7 @@ void func_8015ABA0( s32 n, char **argv )
                 actor->anim.entry = 26;
                 actor->stage++;
                 actor->anim.flags |= 0x1000;
-                D_8015F634->unk_60 |= 0x0104000A;
+                mainIface->requests |= MAPREQ_SOUND | SND_MAP | 0xA;
             }
         } else {
             actor->stage = 0;
@@ -223,7 +223,7 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
@@ -233,7 +233,7 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
             z = leader->body.z + leader->body.centreZ;
             dz = z - ( actor->body.z + actor->body.centreZ );
             if ( dx <= actor->body.width / 2 && dz >= 0 && dz <= 120 ) {
-                D_8015F634->unk_60 = 0x01040002;
+                mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x2;
                 actor->timer = 12;
                 actor->unk_9C = 0;
                 actor->stage++;
@@ -270,7 +270,7 @@ void func_8015B0C4( s32 n, fldActor_t *actor )
         dx = ABS( x - ( body->x + body->centreX ) );
         dz = ABS( z - ( body->z + body->centreZ ) );
         if ( dx <= body->width / 2 && dz <= body->depth / 2 ) {
-            D_8015F634->unk_60 = 0x02000000;
+            mainIface->requests = MAPREQ_KNOCK_BACK;
         }
     }
 }
@@ -295,7 +295,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
@@ -303,7 +303,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
             z = leader->body.z + leader->body.centreZ;
             dz = ABS( z - ( body->z + body->centreZ ) );
             if ( dz <= body->depth / 2 ) {
-                D_8015F634->unk_60 = 0x01040001;
+                mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x1;
                 actor->unk_9C = 0;
                 actor->stage++;
                 body->fracX = body->x;
@@ -346,7 +346,7 @@ void func_8015B3A8( s32 n, fldActor_t *actor )
         dx = ABS( x - ( body->x + body->centreX ) );
         dz = ABS( z - ( body->z + body->centreZ ) );
         if ( dx <= body->width / 2 && dz <= body->depth / 2 ) {
-            D_8015F634->unk_60 = 0x02000000;
+            mainIface->requests = MAPREQ_KNOCK_BACK;
         }
     }
 }
@@ -367,7 +367,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
     s32             dx;
     s32             dz;
 
-    leader = D_8015F634->unk_18->leader;
+    leader = mainIface->gameState->leader;
     body = &actor->body;
     switch ( actor->stage ) {
     case 0:
@@ -375,7 +375,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
             z = leader->body.z + leader->body.centreZ;
             dz = ABS( z - ( body->z + body->centreZ ) );
             if ( dz <= body->depth / 2 ) {
-                D_8015F634->unk_60 = 0x01040001;
+                mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x1;
                 actor->unk_9C = 0;
                 actor->stage++;
                 body->fracX = body->x;
@@ -418,7 +418,7 @@ void func_8015B698( s32 n, fldActor_t *actor )
         dx = ABS( x - ( body->x + body->centreX ) );
         dz = ABS( z - ( body->z + body->centreZ ) );
         if ( dx <= body->width / 2 && dz <= body->depth / 2 ) {
-            D_8015F634->unk_60 = 0x02000000;
+            mainIface->requests = MAPREQ_KNOCK_BACK;
         }
     }
 }

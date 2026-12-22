@@ -32,17 +32,17 @@ typedef struct {
 
 s32  func_801552A0( s32 kind );
 void func_80153C4C( s32 n );
-void func_80153DF0( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80153DF0( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015407C( s32 n );
-void func_801542FC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_801542FC( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_80154AB8( s32 n );
 void func_801545D0( s32 i );
 void func_801547D8( s32 i );
 void func_80154C40( void );
 void func_80154F1C( LINE_F2 *line, TILE *tile, s32 i );
-void func_80154FD4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_80154FD4( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_801552FC( s32 n );
-void func_80155420( unk800D2D38_t *rec );
+void func_80155420( progRec_t *rec );
 void func_80153C34( void );
 int  main( int argc, char **argv );
 
@@ -57,7 +57,7 @@ extern s16                  D_801558C8[7][3]; // colours: r, then b, then g (fun
 extern TILE                 D_80155948[2][64];  // per buffer: 64 semi-transparent 2 x 2 tiles
 
 // this unit's data past the program image (its bss; the modules do not model it yet)
-extern unk800D2D38_t        D_80156148[32]; // the records main runs the program for
+extern progRec_t        D_80156148[32]; // the records main runs the program for
 extern DR_MODE              D_80156B50[2];  // per buffer: the draw mode of D_80156B68
 extern POLY_G4              D_80156B68[2][6];   // per buffer: three pairs of semi-transparent quads
 extern unkStage018Streak_t  D_80156D18[64]; // the streaks

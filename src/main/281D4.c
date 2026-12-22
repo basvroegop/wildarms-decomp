@@ -164,14 +164,14 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
             }
             break;
         case TOOL_P_GLOVE:
-            if ( !D_800D2F1A ) {
+            if ( !gloveTouched ) {
                 pose += 3;
-            } else if ( Fld_GetActor( D_800D2F1A - 1 )->flags & ACTF_PASSABLE ) {
+            } else if ( Fld_GetActor( gloveTouched - 1 )->flags & ACTF_PASSABLE ) {
                 pose += 3;
             }
             break;
         case TOOL_GRAPPLE:
-            if ( D_800D2F18 == 2 ) {
+            if ( grappleState == 2 ) {
                 pose = bounceAnims[dir];
                 flags = bounceFlags[dir];
             }
@@ -305,7 +305,7 @@ void Fld_PickLeaderAnim( gameState_t *game, s32 pad, s32 walking )
                 if ( pl->act.kind != TOOL_GRAPPLE ) {
                     reset = ( lead->touchedFlags & ACTF_PASSABLE ) ? 0 : -1;
                 }
-            } else if ( pl->act.kind != TOOL_GRAPPLE || D_800D2F18 != 2 ) {
+            } else if ( pl->act.kind != TOOL_GRAPPLE || grappleState != 2 ) {
                 reset = -1;
             }
             if ( reset ) {
@@ -590,8 +590,8 @@ s32 Fld_SetupActor( fldActor_t *actor, s32 x, s32 z, actorKind_t *kind, actorDef
         i = Fld_FindRect( actor->body.x, actor->body.z, NULL );
         if ( i != 0 ) {
             i--;
-            actor->body.x -= ( Fld_GetRect( i )->unk_A - Fld_GetRect( i )->unk_0 ) * 16;
-            actor->body.z -= ( Fld_GetRect( i )->unk_C - Fld_GetRect( i )->unk_2 ) * 16;
+            actor->body.x -= ( Fld_GetRect( i )->partX - Fld_GetRect( i )->x0 ) * 16;
+            actor->body.z -= ( Fld_GetRect( i )->partZ - Fld_GetRect( i )->z0 ) * 16;
         }
     }
     actor->state = def->state;
@@ -787,7 +787,7 @@ void Fld_PlaceActors( void )
     n = 0;
     for ( i = 0; i < 3; i++ ) {
         if ( Game_FindInParty( i ) == 0 && gameState.charMaps[i] == gameState.map
-             && gameState.unk_43A[i] != 1 ) {
+             && gameState.partyRoles[i] != 1 ) {
             actor = Fld_GetActor( actorCount );
             actorCount = Fld_SetupActorKind( actor, 0, 0, fldMap.header->charKinds[i] );
             actor->body.x = gameState.places[i].body.x;
@@ -1764,9 +1764,9 @@ void Fld_ActorBounce( fldActor_t *actor )
                          && fldMap.script == NULL ) {
                         hit = Fld_FindHitActor( &actor->body, 0, 0, 0 );
                         if ( hit != 0 ) {
-                            D_8010DFB8.unk_0[14].n = Fld_GetActor( hit - 1 )->def->kind;
+                            scriptBlock.vars[14].n = Fld_GetActor( hit - 1 )->def->kind;
                         } else {
-                            D_8010DFB8.unk_0[14].n = 0;
+                            scriptBlock.vars[14].n = 0;
                         }
                         Fld_StartActorScript( actor->def->kind, 0x1E2, actor );
                     }
@@ -1908,7 +1908,7 @@ void Fld_ActorPushed( fldActor_t *actor )
             hit = Fld_FindActorAt( &actor->body );
             if ( hit != 0 ) {
                 pushFrames = 0;
-                D_8010DFB8.unk_0[15].n = actor->def->kind;
+                scriptBlock.vars[15].n = actor->def->kind;
                 Fld_StartActorScript( fldActors[hit - 1].def->kind, 0x1E5, &fldActors[hit - 1] );
                 actor->touched = hit;
                 if ( actor->timer < 0 ) {
@@ -1916,7 +1916,7 @@ void Fld_ActorPushed( fldActor_t *actor )
                 }
             } else {
                 if ( actor->touched != 0 ) {
-                    D_8010DFB8.unk_0[15].n = actor->def->kind;
+                    scriptBlock.vars[15].n = actor->def->kind;
                     Fld_StartActorScript( fldActors[actor->touched - 1].def->kind, 0x1E6,
                                    &fldActors[actor->touched - 1] );
                 }
@@ -2082,8 +2082,8 @@ void Fld_UpdateActors( void )
         if ( state >= ACTS_PROGRAM ) {
             // the map program gets the actor as its argv
             Exec( fldMap.exec, ACTS_PROGRAM - state, (char **)actor );
-            if ( D_80011420.unk_60 != 0 ) {
-                Fld_DoMapRequests( D_80011420.unk_60 );
+            if ( mapIface.requests != 0 ) {
+                Fld_DoMapRequests( mapIface.requests );
             }
             if ( anim->flags & 0x1000 ) {
                 anim->flags &= ~0x1000;

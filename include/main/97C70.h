@@ -8,7 +8,7 @@
 #include "main/game_state.h"
 
 // Invented names (R7) in this header; the texts, choices and crests after the texts the map
-// programs' scripts put in D_8010DFB8.texts before they open a screen
+// programs' scripts put in scriptBlock.texts before they open a screen
 
 /* ===== The panels of the shops ===== */
 

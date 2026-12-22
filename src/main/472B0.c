@@ -389,7 +389,7 @@ s32 Menu_UseItem( menuWindow_t *win )
     s32 ret;
     fldActor_t *actor;
 
-    D_8010DFB8.unk_0[13].n = gameState.items[menuState->itemSlot];
+    scriptBlock.vars[13].n = gameState.items[menuState->itemSlot];
     ret = Game_UseItem();
     switch ( ret ) {
     case 2:
@@ -489,7 +489,7 @@ s32 Menu_RunMainMenu( s32 pad )
         switch ( menuRing->state ) {
         case 0:
             if ( !( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU | RUNF_SCRIPT ) )
-                 && mapChange == 0 && D_8010DFB8.unk_D4 == 0
+                 && mapChange == 0 && scriptBlock.unk_D4 == 0
                  && ( pushX | pushZ ) == 0 && areaGlow == 0
                  && gameState.player->act.state == 0 && toolRequest == 0
                  && gameState.player->escape == 0
@@ -744,7 +744,7 @@ s32 Menu_RunMainMenu( s32 pad )
                                 startState = 2;
                             } else {
                                 mapChange = -1;
-                                D_800D2F0C = 0;
+                                keepPartyPlace = 0;
                                 mapChangeFlags = MAPCHGF_SET | MAPCHGF_LOAD;
                             }
                         } else {

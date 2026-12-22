@@ -11,7 +11,7 @@ func_8015D4E4
 */
 s32 func_8015D4E4( void )
 {
-    return D_8015F634->unk_18->player->unk_E0;
+    return mainIface->gameState->player->unk_E0;
 }
 
 /*
@@ -29,17 +29,17 @@ int main( int argc, char **argv )
 ================
 func_8015D52C
 
-Finds the party's spot (main's unk_470, unk_474) in spot list script variable 0: the first
+Finds the party's spot (main's partyX, partyZ) in spot list script variable 0: the first
 script variable 1 party characters face its direction, the map's view takes the layer of that
 direction (/ 2), and main's flags get 0x10040006 for direction 0, else 0x10000000
 
-The script variables and the spot are read through D_8015F634; the interface local is taken
+The script variables and the spot are read through mainIface; the interface local is taken
 after them (retail copies the loaded pointer into a register of its own)
 ================
 */
 void func_8015D52C( void )
 {
-    unk80011420_t   *ifc;
+    mapIface_t   *ifc;
     unkStageSpot_t  *spots;
     s32             count;
     s32             list;
@@ -48,11 +48,11 @@ void func_8015D52C( void )
     s32             i;
     s32             k;
 
-    count = D_8015F634->unk_44->unk_0[1].n;
-    x = D_8015F634->unk_18->unk_470;
-    z = D_8015F634->unk_18->unk_474;
-    list = D_8015F634->unk_44->unk_0[0].n;
-    ifc = D_8015F634;
+    count = mainIface->script->vars[1].n;
+    x = mainIface->gameState->partyX;
+    z = mainIface->gameState->partyZ;
+    list = mainIface->script->vars[0].n;
+    ifc = mainIface;
     for ( i = 0; ; i++ ) {
         spots = D_8015D900[list];
         if ( spots[i].unk_4 == -1 ) {
@@ -60,13 +60,13 @@ void func_8015D52C( void )
         }
         if ( x == spots[i].unk_0 && z == spots[i].unk_2 ) {
             for ( k = 0; k < count; k++ ) {
-                ifc->unk_18->places[ifc->unk_18->party.ids[k]].body.layer = spots[i].unk_4;
-                ifc->unk_18->player->layer = ifc->unk_1C[spots[i].unk_4 / 2];
+                ifc->gameState->places[ifc->gameState->party.ids[k]].body.layer = spots[i].unk_4;
+                ifc->gameState->player->layer = ifc->layers[spots[i].unk_4 / 2];
             }
             if ( spots[i].unk_4 == 0 ) {
-                ifc->unk_60 = 0x10040006;
+                ifc->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x6;
             } else {
-                ifc->unk_60 = 0x10000000;
+                ifc->requests = MAPREQ_STEP_SOUND;
             }
             return;
         }

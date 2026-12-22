@@ -234,7 +234,7 @@ btlEffect_t *Btl_ShowStateEffect( btlCtx_t *ctx, btlUnit_t *unit, s32 slot, s32 
                 Btl_GetUnitAimPos( &entries[i].move.from, unit, -0x1400 );
             } else {
                 Btl_GetUnitPos( &entries[i].move.from, unit, 0 );
-                entries[i].move.from.vy -= 0x1000 + func_80071AF4( unit );
+                entries[i].move.from.vy -= 0x1000 + Btl_GetUnitHeight( unit );
             }
             entries[i].move.left = ( i << 11 ) + ( slot << 8 );
             entries[i].move.frames = 20;

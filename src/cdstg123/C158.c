@@ -82,9 +82,9 @@ void func_8015B158( void )
 {
     s32 i;
 
-    for ( i = 0; i < D_8015F634->unk_28; i++ ) {
-        if ( D_8015F634->unk_2C[i].def->kind == 0x42 ) {
-            D_8015F634->unk_2C[i].held = 0;
+    for ( i = 0; i < mainIface->actorCount; i++ ) {
+        if ( mainIface->actors[i].def->kind == 0x42 ) {
+            mainIface->actors[i].held = 0;
         }
     }
 }
@@ -104,7 +104,7 @@ void func_8015B1D0( s32 n )
     RECT            tw[7] = { { 0, 0, 256, 32 }, { 0, 0, 256, 32 }, { 0, 32, 256, 32 },
                               { 0, 32, 256, 32 }, { 0, 0, 256, 32 }, { 0, 0, 256, 32 },
                               { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
@@ -113,15 +113,15 @@ void func_8015B1D0( s32 n )
 
     rec = D_8015C350;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_8015C350;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_C = 0x200;
             rec->unk_8 = 0;
             rec->unk_10 = 0;
@@ -157,12 +157,12 @@ Sets unk_1A of the first record that runs handler 1 or 2 to 1
 */
 void func_8015B52C( void )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_8015C350;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 || rec->unk_4 == 2 ) {
+        if ( rec->id == 1 || rec->id == 2 ) {
             rec->unk_1A = 1;
             return;
         }
@@ -182,7 +182,7 @@ frames to 32, then unk_1A goes to 0 with unk_10 -300; with unk_1A 0, once unk_10
 goes down by one every 8 frames
 ================
 */
-void func_8015B574( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015B574( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long      *ot;
     SPRT        *sprt;
@@ -194,13 +194,13 @@ void func_8015B574( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         j;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
-    shakex = D_8015F634->unk_5C->offsets[D_8015F634->unk_5C->shakeX.half.step];
-    shakey = D_8015F634->unk_5C->offsets[D_8015F634->unk_5C->shakeY.half.step];
+    shakex = mainIface->motion->offsets[mainIface->motion->shakeX.half.step];
+    shakey = mainIface->motion->offsets[mainIface->motion->shakeY.half.step];
     top = rec->unk_C / 16;
     addPrim( ot, &D_8015D278[buf] );
     for ( j = 0; j < 20; j++ ) {
@@ -210,7 +210,7 @@ void func_8015B574( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         addPrim( ot, &D_8015D090[buf][j] );
     }
     addPrim( ot, &D_8015CD58[buf] );
-    if ( rec->unk_4 == 1 ) {
+    if ( rec->id == 1 ) {
         rec->unk_C -= rec->unk_8;
         if ( rec->unk_C / 16 <= 0 ) {
             rec->unk_C += 0x200;
@@ -254,16 +254,16 @@ Init handler: takes the first free record for handler n and sets up both buffers
 */
 void func_8015B8FC( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_G4         *poly;
     s32             i;
     s32             buf;
 
     rec = D_8015C350;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             // RULE-EXCEPTION: R31, setPolyG4 and setSemiTrans( poly, 1 ) store the length alone
             // (sb) and the code twice; retail writes the whole tag word, length 8 and no link,
             // and code 0x3A once
@@ -290,16 +290,16 @@ Update handler of func_8015B8FC's record: unless main's flags 0x60000000 are set
 screen quad and its draw mode to entry 1 of the fourth ordering table
 ================
 */
-void func_8015B9CC( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015B9CC( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     s32     x;
     s32     y;
 
     ot = arg->unk_0[3];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x60000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & ( RUNF_BATTLE | RUNF_SCREEN ) ) {
         return;
     }
     setXY4( &D_8015D2A8[buf], x, y, x + 320, y, x, y + 240, x + 320, y + 240 );
@@ -317,15 +317,15 @@ cleared
 */
 void func_8015BABC( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             i;
 
     rec = D_8015C350;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_10 = 0;
-            rec->unk_0 = NULL;
+            rec->anim = NULL;
             return;
         }
     }
@@ -339,7 +339,7 @@ Fades the map's colour tables toward grey and back: the record's unk_10 counts 0
 0 and the record off when its unk_4 is negative); the colours move a quarter of it per step
 ================
 */
-void func_8015BB08( unk800D2D38_t *rec )
+void func_8015BB08( progRec_t *rec )
 {
     u16 *src;
     u16 *dst;
@@ -355,13 +355,13 @@ void func_8015BB08( unk800D2D38_t *rec )
     s32 grey;
 
     done = 0;
-    if ( rec->unk_4 < 0 ) {
+    if ( rec->id < 0 ) {
         if ( rec->unk_10 > 0 ) {
             rec->unk_10--;
         }
         if ( rec->unk_10 == 0 ) {
             done = 1;
-            rec->unk_4 = 0;
+            rec->id = 0;
         }
     } else {
         if ( rec->unk_10 < 60 ) {
@@ -377,10 +377,10 @@ void func_8015BB08( unk800D2D38_t *rec )
     }
     loaded = 0;
     for ( i = 0; i < 18; i++ ) {
-        if ( D_8015F634->unk_48->images->recs[i].clut.x < 0 ) {
+        if ( mainIface->map->images->recs[i].clut.x < 0 ) {
             continue;
         }
-        n = D_8015F634->unk_48->images->recs[i].clut.w * D_8015F634->unk_48->images->recs[i].clut.h;
+        n = mainIface->map->images->recs[i].clut.w * mainIface->map->images->recs[i].clut.h;
         dst = D_8015C150;
         src = &CDSTG_MAP_CLUTS[loaded * 256];
         for ( k = 0; k < n; k++ ) {
@@ -426,8 +426,8 @@ void func_8015BB08( unk800D2D38_t *rec )
             }
             *dst++ = r | g << 5 | b << 10 | ( *src++ & 0x8000 );
         }
-        D_8015F634->LoadImage( &D_8015F634->unk_48->images->recs[i].clut, (u_long *)D_8015C150 );
-        D_8015F634->DrawSync( 0 );
+        mainIface->LoadImage( &mainIface->map->images->recs[i].clut, (u_long *)D_8015C150 );
+        mainIface->DrawSync( 0 );
         loaded++;
     }
 }
@@ -450,14 +450,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015C0FC[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015C0FC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015C0FC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

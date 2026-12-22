@@ -5,7 +5,7 @@
 #include <abs.h>
 #include "cdstg100/9354.h"
 
-unk80011420_t *D_8015F634 = (unk80011420_t *)0x80011420;
+mapIface_t *mainIface = (mapIface_t *)0x80011420;
 
 // the places func_80158760 gives its records
 unkStagePlace_t D_80158BE8[6] = {
@@ -27,26 +27,26 @@ and sets up both buffers' four sprites and draw mode
 */
 void func_80158354( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
     rec = D_80158C58;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_80158C58;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_C = 0;
             rec->unk_16 = 344;
-            rec->unk_1A = D_8015F634->unk_1C[0]->scrollX;
-            rec->unk_1C = D_8015F634->unk_1C[0]->scrollY;
+            rec->unk_1A = mainIface->layers[0]->scrollX;
+            rec->unk_1C = mainIface->layers[0]->scrollY;
             // RULE-EXCEPTION: R31, setSprt and setShadeTex( sprt, 1 ) store the length alone (sb)
             // and the code twice; retail writes the whole tag word, length 4 and no link, and code
             // 0x65 once
@@ -90,7 +90,7 @@ Update handler: keeps the record on the layer, and adds the sprites still above 
 the screen (by their place below the record's y) and their draw mode to the ordering table
 ================
 */
-void func_801584F4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_801584F4( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -103,14 +103,14 @@ void func_801584F4( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32     v;
 
     ot = arg->unk_0[0];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    dy = rec->unk_16 - D_8015F634->unk_1C[0]->scrollY;
-    rec->unk_1A = D_8015F634->unk_1C[0]->scrollX;
-    rec->unk_1C = D_8015F634->unk_1C[0]->scrollY;
+    dy = rec->unk_16 - mainIface->layers[0]->scrollY;
+    rec->unk_1A = mainIface->layers[0]->scrollX;
+    rec->unk_1C = mainIface->layers[0]->scrollY;
     v = rec->unk_C / 16 % 256;
     h = 240 - dy;
     if ( h > 0 ) {
@@ -150,7 +150,7 @@ own animation record (resource 402, entry 14)
 */
 void func_80158760( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     s32             count;
     s32             i;
 
@@ -160,18 +160,18 @@ void func_80158760( s32 n )
         if ( count >= 6 ) {
             return;
         }
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 0 ) {
+            rec->id = n;
             rec->unk_8 = D_80158BE8[count].unk_0;
             rec->unk_C = D_80158BE8[count].unk_2;
-            rec->unk_0 = &D_80159058[i];
-            rec->unk_0->flags = 0x1002;
-            rec->unk_0->depth = 1;
-            rec->unk_0->resId = 402;
-            rec->unk_0->entry = 14;
-            rec->unk_0->pos.vx = 320;
-            rec->unk_0->pos.vy = 240;
-            rec->unk_0->pos.vz = 0;
+            rec->anim = &D_80159058[i];
+            rec->anim->flags = 0x1002;
+            rec->anim->depth = 1;
+            rec->anim->resId = 402;
+            rec->anim->entry = 14;
+            rec->anim->pos.vx = 320;
+            rec->anim->pos.vy = 240;
+            rec->anim->pos.vz = 0;
             count++;
         }
     }
@@ -185,16 +185,16 @@ Update handler: unless main's flags 0xE0000004 are set, places the record's anim
 point on the screen, and moves the point up by one, back down to 488 below 169
 ================
 */
-void func_80158848( unk800D2D38_t *rec )
+void func_80158848( progRec_t *rec )
 {
     fldLayer_t      *layer;
 
-    layer = D_8015F634->unk_1C[0];
-    if ( D_8015F634->unk_10 & 0xE0000004 ) {
+    layer = mainIface->layers[0];
+    if ( mainIface->runFlags & ( RUNF_DEBUG_VIEW | RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) {
         return;
     }
-    rec->unk_0->pos.vx = rec->unk_8 - layer->scrollX - 160;
-    rec->unk_0->pos.vy = rec->unk_C - layer->scrollY - 120;
+    rec->anim->pos.vx = rec->unk_8 - layer->scrollX - 160;
+    rec->anim->pos.vy = rec->unk_C - layer->scrollY - 120;
     if ( --rec->unk_C < 169 ) {
         rec->unk_C = 488;
     }
@@ -216,14 +216,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_80158C18[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_80158C18[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_80158C18[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

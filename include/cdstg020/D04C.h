@@ -7,11 +7,11 @@
 
 void func_8015CBC4( void );
 void func_8015C04C( s32 n );
-void func_8015C240( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015C240( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015C4D8( s32 n );
-void func_8015C580( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf );
+void func_8015C580( progRec_t *rec, unkStageArg_t *arg, s32 buf );
 void func_8015C6C4( s32 n );
-void func_8015C710( unk800D2D38_t *rec );
+void func_8015C710( progRec_t *rec );
 void func_8015CA98( void );
 void func_8015CA58( void );
 void func_8015CAB0( void );
@@ -29,7 +29,7 @@ extern u16                  D_8015CF88[256];   // the colours func_8015C710 load
 extern u16                  D_8015D188[256];   // the colours func_8015CAB0 loads
 extern POLY_FT4             D_8015D388[2][15];  // per buffer: func_8015C04C's sprites
 extern DR_MODE              D_8015D838[2];  // per buffer: the draw mode of func_8015C4D8's quad
-extern unk800D2D38_t        D_8015D850[32]; // the records main runs the program for
+extern progRec_t        D_8015D850[32]; // the records main runs the program for
 extern POLY_G4              D_8015E258[2];  // per buffer: func_8015C4D8's quad
 
 #endif /* CDSTG020_D04C_H */

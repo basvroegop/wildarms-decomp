@@ -41,10 +41,10 @@ s32 func_8017C08C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
             Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
             Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
             if ( D_80180CE8.flags & SPAWNF_LIFT_FROM ) {
-                entries[i].move.from.vy += func_80071AF4( unit ) * D_80180CE8.fromLift;
+                entries[i].move.from.vy += Btl_GetUnitHeight( unit ) * D_80180CE8.fromLift;
             }
             if ( D_80180CE8.flags & SPAWNF_LIFT_TO ) {
-                entries[i].move.to.vy += func_80071AF4( target ) * D_80180CE8.toLift;
+                entries[i].move.to.vy += Btl_GetUnitHeight( target ) * D_80180CE8.toLift;
             }
         } else {
             entries[i].move.from = *D_80180CE8.from;
@@ -1023,7 +1023,7 @@ func_8017E80C
 
 Entry step: at step 1 gives the entry 32 frames, colour slot 5 and model flags 0x4, 0x8, and
 the last entry sets bit 0x80 of the record's flags and moves the record on; at step 3 (32
-frames) the last entry runs func_800A1C3C from the unit on every unit of its target group and
+frames) the last entry runs Btl_FlinchTargetBy from the unit on every unit of its target group and
 spawns effects 0x51 and 0x50 (func_8017C99C) at the entry's start until one fails or 16 pairs
 are out; steps 2 and 4 give 8 frames; step 5 drops the entry. Returns 1 while the entry lives
 NON_MATCHING: exact in EU (cdk) as written (lane 103); US 15 words, register-only: retail gives
@@ -1069,7 +1069,7 @@ s32 func_8017E80C( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         if ( i == rec->count - 1 ) {
             group = &ctx->groups.group[unit->cmd->targetGroup];
             for ( j = 0; j < group->count; j++ ) {
-                func_800A1C3C( ctx, &group->unit[group->ids[j]], unit );
+                Btl_FlinchTargetBy( ctx, &group->unit[group->ids[j]], unit );
             }
             for ( i = 0; i < 16; i++ ) {
                 if ( !func_8017C99C( ctx, unit, &move->from, 0x51, 0x10, 0x20, 0x257434, 0 ) ||
@@ -1172,10 +1172,10 @@ Entry step: at step 1 starts the entry at unit's place, moving toward unit's unk
 i + 16 frames, both ends moved i * 10 further along the line from there to the place, the
 model turned to face along it, white, in colour slot 5 (flags 0x4, 0x8), and the last entry
 sets bit 0x80 of the record's flags and moves the record on; at step 2 drops the entry, and the
-first one plays sound 9 and runs Btl_StartBurst and func_800A1C3C on target. Returns 1 while the
-entry lives (nothing for other steps)
-The offsets are rsin( angle ) * 10 * i: GCC 2.7 moves the constant across the product
-(rsin( angle ) * ( i * 10 )) and computes i * 10 once, after the first rsin, as retail does
+first one plays sound 9 and runs Btl_StartBurst and Btl_FlinchTargetBy on target. Returns 1 while
+the entry lives (nothing for other steps) The offsets are rsin( angle ) * 10 * i: GCC 2.7 moves the
+constant across the product (rsin( angle ) * ( i * 10 )) and computes i * 10 once, after the first
+rsin, as retail does
 ================
 */
 s32 func_8017ECC4( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
@@ -1215,7 +1215,7 @@ s32 func_8017ECC4( btlCtx_t *ctx, btlEffect_t *rec, s32 i,
         if ( i == 0 ) {
             Snd_Play( 9 );
             Btl_StartBurst( ctx, target, 0x10, 1, 5, 0x50, 0x50 );
-            func_800A1C3C( ctx, target, unit );
+            Btl_FlinchTargetBy( ctx, target, unit );
         }
         live = 0;
         entry->flags &= ~0x1;
@@ -1606,7 +1606,7 @@ void func_8017F90C( btlCtx_t *ctx, btlEffect_t *rec )
 func_8017FE20
 
 Starts effect 0x57D five times from unit to target, four frames apart: two entries from unit's
-place (plus its offset and D_800C962C) to target's place plus its offset, the first of kind
+place (plus its offset and muzzlePos) to target's place plus its offset, the first of kind
 0x7A, the second of kind 0x65
 ================
 */
@@ -1627,9 +1627,9 @@ s32 func_8017FE20( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         }
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
-        entries[i].move.from.vx += D_800C962C.vx;
-        entries[i].move.from.vy += D_800C962C.vy;
-        entries[i].move.from.vz += D_800C962C.vz;
+        entries[i].move.from.vx += muzzlePos.vx;
+        entries[i].move.from.vy += muzzlePos.vy;
+        entries[i].move.from.vz += muzzlePos.vz;
         entries[i].move.to = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
     }
@@ -1655,7 +1655,7 @@ pitched by Btl_NegAngleTo less a quarter) at scale 0x1000, 0x1000, 0, over 4 fra
 without one shows its object (kind unk_1, 1) over 16. Step 2: each model steps its move but stays
 at the place before the step and spins (unk_1C.vz += 0xAAA); once its frames are out it shrinks
 by 0x200 a frame and goes at 0. Each object steps, shows Btl_StartPlainEffect's kind 0, 0x7A at its
-place every fourth frame and runs func_800A1C3C on the record target from the unit when its
+place every fourth frame and runs Btl_FlinchTargetBy on the record target from the unit when its
 frames run out. When nothing is left the record ends, takes one from btlEffectsLeft and is freed
 ================
 */
@@ -1752,7 +1752,7 @@ void func_8017FFEC( btlCtx_t *ctx, btlEffect_t *rec )
                     if ( move->left > 0 ) {
                         live++;
                     } else {
-                        func_800A1C3C( ctx, target, unit );
+                        Btl_FlinchTargetBy( ctx, target, unit );
                     }
                 }
             }

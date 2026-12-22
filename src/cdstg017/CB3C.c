@@ -16,22 +16,22 @@ sprite (322 x 242, semi-transparent) and its draw mode
 */
 void func_8015BB3C( s32 n )
 {
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     SPRT            *sprt;
     s32             i;
     s32             buf;
 
     rec = D_8015C128;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
+        if ( rec->id == 1 ) {
             return;
         }
     }
     rec = D_8015C128;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, setSprt and setSemiTrans( sprt, 1 ) store the length alone
@@ -60,7 +60,7 @@ unk_C) / 16 mod 256 (the even part; the odd pixel moves the sprite instead); unl
 0x4 the scroll moves with the player's step, 8 per unit
 ================
 */
-void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_8015BC28( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     u_long  *ot;
     SPRT    *sprt;
@@ -70,9 +70,9 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     u_long  v;
 
     ot = &arg->unk_0[0][511];
-    x = D_8015F634->unk_3C->screenX;
-    y = D_8015F634->unk_3C->screenY;
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    x = mainIface->settings->screenX;
+    y = mainIface->settings->screenY;
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
     u = rec->unk_8 / 16 % 256;
@@ -82,11 +82,11 @@ void func_8015BC28( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     setUV0( sprt, u & 0xFE, v & 0xFE );
     addPrim( ot, sprt );
     addPrim( ot, &D_8015CB30[buf] );
-    if ( D_8015F634->unk_10 & 0x4 ) {
+    if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    rec->unk_8 += D_8015F634->unk_18->player->stepX << 3;
-    rec->unk_C += D_8015F634->unk_18->player->stepZ << 3;
+    rec->unk_8 += mainIface->gameState->player->stepX << 3;
+    rec->unk_C += mainIface->gameState->player->stepZ << 3;
 }
 
 // the handlers main runs, by script argument
@@ -104,14 +104,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_8015C0F0[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_8015C0F0[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_8015C0F0[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }

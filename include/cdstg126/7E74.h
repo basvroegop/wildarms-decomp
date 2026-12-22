@@ -12,11 +12,11 @@ void func_80156F18( void );
 void func_801573C8( s32 id );
 void func_801574DC( s32 id );
 void func_80156FA4( s32 n );
-void func_80157088( unk800D2D38_t *rec );
+void func_80157088( progRec_t *rec );
 void func_801571F4( s32 n );
-void func_801572B0( unk800D2D38_t *rec );
-void func_80157410( unk800D2D38_t *rec );
-void func_80157524( unk800D2D38_t *rec );
+void func_801572B0( progRec_t *rec );
+void func_80157410( progRec_t *rec );
+void func_80157524( progRec_t *rec );
 void func_801575EC( void );
 int  main( int argc, char **argv );
 
@@ -24,6 +24,6 @@ int  main( int argc, char **argv );
 extern unkStageHandler_t    D_8015792C[4];  // the handler table main dispatches through
 
 // this unit's .data (still asm)
-extern unk800D2D38_t D_80157980[32];    // the records main runs the program for (the map descriptor points here)
+extern progRec_t D_80157980[32];    // this map's progRecs (the map descriptor points here)
 
 #endif /* CDSTG126_7E74_H */

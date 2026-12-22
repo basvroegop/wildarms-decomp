@@ -14,7 +14,7 @@ INCLUDE_ASM("asm/cdgd00/nonmatchings/1C", func_8017C01C);
 ================
 func_8017C01C
 
-The guardian's command handler (a D_800C9C74 handler), as cdgd10's: step 0 loads model 0xB at
+The guardian's command handler (a guardianCmds handler), as cdgd10's: step 0 loads model 0xB at
 scale 0 and plays its first animation of D_8017D5B0, step 1 grows it to 0x1000, step 2 at frame
 30 of its animation sets the camera, fades the colour back, turns the view and starts
 func_8017CE18 at the model; steps 2-4 play the animations of the table one after the other,

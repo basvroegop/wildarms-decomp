@@ -24,10 +24,11 @@ extern u8   D_800D2AB8;             // .sbss (tentative definition in 74684.c); 
 
 // read only by this unit's C so far (owners open)
 extern s32  D_800D2E50;             // .sbss common; Btl_MonsterReact sets it to 12 with D_800D2D78
-// D_8010E14C: 74684 was compiled against a larger D_8010DFB8 that holds it at +0x194 (decision R
-// in AGENTS.md, game_state.h's unk8010DFB8Ext_t): 74684.c defines D_8010E14C_AS_MEMBER
-#ifndef D_8010E14C_AS_MEMBER
-extern s32  D_8010E14C;             // counted by Btl_MonsterBeaten (next to 62670's D_8010E148)
+// monstersBeaten: 74684 was compiled against a larger scriptBlock that holds it at +0x194 (decision
+// R in AGENTS.md, game_state.h's scriptBlockExt_t): 74684.c defines MONSTERS_BEATEN_AS_MEMBER
+#ifndef MONSTERS_BEATEN_AS_MEMBER
+extern s32  monstersBeaten;         // script variable 101: the monsters beaten in this battle
+                                    // (Btl_MonsterBeaten counts, Btl_Reset clears; invented, R7)
 #endif
 
 //

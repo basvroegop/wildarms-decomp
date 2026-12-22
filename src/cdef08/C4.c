@@ -31,7 +31,8 @@ s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
     if ( n >= 0 ) {
         effect = &btlEffects[n];
         effect->timer = time;
-        effect->entries[0].move.left = func_80071B0C( func_80071B00( unit ) ) / 256 + 0x14;
+        effect->entries[0].move.left
+                = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) ) / 256 + 0x14;
     }
     return 0;
 }
@@ -41,7 +42,7 @@ s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 func_8017C1F0
 
 Starts effect 0x1F4 from unit on target six times: one entry of kind 0x5E at target's place
-plus its offset, at height 0, its unk_1C.vz target's func_80071B0C value / 256, D_800D2D30
+plus its offset, at height 0, its unk_1C.vz target's Btl_SizeKindRadius value / 256, D_800D2D30
 pointed at that place; record i keeps both units and i (unk_10), its timer i * 4
 ================
 */
@@ -59,7 +60,7 @@ s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     D_800D2D30 = &entry.move.from;
     entry.move.from.vy = 0;
-    entry.move.to.vz = func_80071B0C( func_80071B00( target ) ) / 256;
+    entry.move.to.vz = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
     for ( i = 0; i < 6; i++ ) {
         id = Btl_StartUpperEffect( ctx, 0x1F4, 1, &entry );
         if ( id >= 0 ) {
@@ -85,7 +86,7 @@ void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 6 );
     Btl_StartBurst( ctx, target, 0x10, 1, 4, 0x50, 0x50 );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -122,7 +123,7 @@ s32 func_8017C420( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
-    entry.move.from.vy -= func_80071AF4( target );
+    entry.move.from.vy -= Btl_GetUnitHeight( target );
     Btl_StartPlainEffect( ctx, 4, 0x3D, entry.move.from, 0x20 );
     return 0;
 }
@@ -147,13 +148,14 @@ s32 func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].unk_1 = 0x7F;
         entries[i].move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( target ) );
-        entries[i].move.from.vy -= func_80071AF4( target );
+        entries[i].move.from.vy -= Btl_GetUnitHeight( target );
         entries[i].move.frames = rand() % 16;
     }
     id = Btl_StartUpperEffect( ctx, 0x1F6, 12, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
-        effect->entries[0].move.left = func_80071B0C( func_80071B00( target ) ) / 256 + 0x14;
+        effect->entries[0].move.left
+                = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256 + 0x14;
         effect->timer = 0;
     }
     return 0;
@@ -173,7 +175,7 @@ s32 func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
     entry.move.from = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
-    entry.move.from.vy -= func_80071AF4( target );
+    entry.move.from.vy -= Btl_GetUnitHeight( target );
     Btl_StartPlainEffect( ctx, 0, 0x7F, entry.move.from, 0x7D00 );
     Snd_Play( 9 );
     return 0;
@@ -426,7 +428,7 @@ s32 func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 func_8017CDA4
 
 Starts effect 0x1F8 on target: one entry of kind 0x5F at its place plus its offset, for 16
-frames; the record keeps target and its func_80071B0C value
+frames; the record keeps target and its Btl_SizeKindRadius value
 ================
 */
 s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -441,7 +443,7 @@ s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
     id = Btl_StartUpperEffect( ctx, 0x1F8, 1, &entry );
     if ( id >= 0 ) {
-        btlEffectArgs[id].arg = func_80071B0C( func_80071B00( target ) ) / 256;
+        btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
         btlEffectArgs[id].unit = target;
     }
     return 0;
@@ -459,7 +461,7 @@ void func_8017CE90( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Snd_Play( 0x1D );
     Btl_StartBurst( ctx, target, 0x10, 3, 4, 0x6C, 0x6C );
     Btl_StartModelBurst( ctx, target, 6, 2, 0xA );
-    func_800A1C3C( ctx, target, unit );
+    Btl_FlinchTargetBy( ctx, target, unit );
 }
 
 /*
@@ -503,7 +505,7 @@ s32 func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entry->unk_1 = 0x48;
         entry->move.from = Btl_GetUnitMove( target )->pos;
         Btl_AddPos( &entry->move.from, Btl_GetUnitOffset( target ) );
-        entry->move.left = func_80071B0C( func_80071B00( target ) ) / 256 + 0x14;
+        entry->move.left = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256 + 0x14;
     }
     Btl_StartUpperEffect( ctx, 0x1FA, 16, entries );
     Snd_Play( 5 );
@@ -558,7 +560,7 @@ func_8017D090 on each live target of the command's group (or its one slot) and l
 target Btl_TestBit finds with bit 23 in btlReflects (Btl_StartReflectEffect, once per unit). Step 1,
 once btlEffectsLeft is down, runs func_8017D18C on the targets not listed. Step 2, once
 btlEffectsLeft is down again, runs Btl_CastSpell, then Btl_TryReflect on a listed pair or, for a
-target with bit 25, sets its model's scale from its unk_1D2 and unk_104 (half the height with
+target with bit 25, sets its model's scale from its unk_1D2 and radius (half the height with
 bit 32); returns 1 when done
 ================
 */
@@ -642,16 +644,16 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     if ( btlReflects[n].target != NULL ) {
                         Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                     } else if ( Btl_TestBit( target->stateBits, UST_PRISON ) ) {
-                        // the full scale in 48ths, less one 48th per 10 of unk_104 (retail
+                        // the full scale in 48ths, less one 48th per 10 of radius (retail
                         // truncates the step to s16 and the count to u16)
                         view = &btlObjs[target->objId];
                         view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
                             (s16)( target->scale / 48 ) *
-                            ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
+                            ( ( 48 - (u16)( target->radius / 10 ) ) * 48 ) / 48;
                         if ( Btl_TestBit( target->stateBits, UST_BANISH ) ) {
                             view->view.scale.vy =
                                 (s16)( target->scale / 48 ) *
-                                ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
+                                ( ( 48 - (u16)( target->radius / 10 ) ) * 48 ) / 96;
                         }
                     }
                 }
@@ -663,11 +665,11 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     view = &btlObjs[target->objId];
                     view->view.scale.vx = view->view.scale.vy = view->view.scale.vz =
                         (s16)( target->scale / 48 ) *
-                        ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 48;
+                        ( ( 48 - (u16)( target->radius / 10 ) ) * 48 ) / 48;
                     if ( Btl_TestBit( target->stateBits, UST_BANISH ) ) {
                         view->view.scale.vy =
                             (s16)( target->scale / 48 ) *
-                            ( ( 48 - (u16)( target->unk_104 / 10 ) ) * 48 ) / 96;
+                            ( ( 48 - (u16)( target->radius / 10 ) ) * 48 ) / 96;
                     }
                 }
             }
@@ -689,8 +691,8 @@ turns on (Btl_SetModel, flag 0x1) at turn 0x400, 0x1000, 0x1000 and starts a ran
 arc's peak height (move unk_0) is 0x12C00 above the target's height, and Btl_StartPlainEffect's kind 0,
 0x67 shows at the start. Step 2 moves each model along the arc (Btl_Bezier per axis, the time
 unk_4 counting up by 0x10), spinning it by 0x3C a frame (the other way for a party target); at
-0x200 it plays sound 6, runs func_800A1C3C and Btl_StartBurst's hit on the target and is dropped.
-The record ends when no entry is left, and takes one from btlEffectsLeft
+0x200 it plays sound 6, runs Btl_FlinchTargetBy and Btl_StartBurst's hit on the target and is
+dropped. The record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
 void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
@@ -727,7 +729,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
                 Btl_AddPos( &move->to,
                                Btl_GetUnitOffset( btlEffectArgs[rec - btlEffects].target ) );
                 move->frames = move->to.vy -
-                              func_80071AF4( btlEffectArgs[rec - btlEffects].target ) - 0x12C00;
+                              Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].target ) - 0x12C00;
                 move->left = 0;
                 Btl_StartPlainEffect( ctx, 0, 0x67, move->pos, 0x7D00 );
             }
@@ -755,7 +757,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
                     live++;
                 } else {
                     Snd_Play( 6 );
-                    func_800A1C3C( ctx, btlEffectArgs[rec - btlEffects].target,
+                    Btl_FlinchTargetBy( ctx, btlEffectArgs[rec - btlEffects].target,
                                    btlEffectArgs[rec - btlEffects].unit );
                     Btl_StartBurst( ctx, btlEffectArgs[rec - btlEffects].target, 0x10, 1, 1,
                                    0x50, 0x50 );

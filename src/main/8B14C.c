@@ -222,7 +222,7 @@ Btl_CeciliaPickSpell
 The first spell of Cecilia's list with target bits mask (858BC's Btl_ListAutoSpells: those she can
 pay for, in a random order) that the group of a unit weak to its element does not shrug off
 (Btl_GroupIgnores), or, when no unit is weak to it, that no unit nullifies or absorbs
-(func_80072460); -1 for none (invented name, R7)
+(Btl_CountByElements); -1 for none (invented name, R7)
 ================
 */
 s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask )
@@ -241,7 +241,7 @@ s32 Btl_CeciliaPickSpell( btlCtx_t *ctx, s32 mask )
             if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[id].mask ) ) {
                 ok = Btl_GroupIgnores( ctx, group, spellDefs[id].mask );
             } else {
-                ok = func_80072460( ctx, spellDefs[id].mask, 4 );
+                ok = Btl_CountByElements( ctx, spellDefs[id].mask, COUNT_NULLIFY );
             }
             if ( !ok ) {
                 return id;
@@ -281,7 +281,7 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
 
     key = gameState.forces[member].known;
     idx = Btl_GetRuneIndex( unit );
-    if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
+    if ( idx >= 0 && !Btl_CountByElements( ctx, guardianDefs[idx].element, COUNT_NULLIFY ) ) {
         n = Btl_GetAutoForce( unit, key, 3 );
         if ( n != 0 ) {
             uses = n;
@@ -318,7 +318,7 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
         bits = spellDefs[spell].unk_6_2;
         mask = spellDefs[spell].mask;
         if ( bits & 0x2 ) {
-            if ( !func_80072460( ctx, mask, 4 ) ) {
+            if ( !Btl_CountByElements( ctx, mask, COUNT_NULLIFY ) ) {
                 slot = -1;
                 group = -1;
             } else {
@@ -417,7 +417,7 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 
     key = gameState.forces[member].known;
     idx = Btl_GetRuneIndex( unit );
-    if ( idx >= 0 && !func_80072460( ctx, guardianDefs[idx].element, 4 ) ) {
+    if ( idx >= 0 && !Btl_CountByElements( ctx, guardianDefs[idx].element, COUNT_NULLIFY ) ) {
         i = Btl_GetAutoForce( unit, key, 3 );
         if ( i != 0 ) {
             uses = i;
@@ -449,7 +449,7 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
     if ( spell >= 0 ) {
         mask = spellDefs[spell].mask;
         if ( spellDefs[spell].unk_6_2 & 0x2 ) {
-            if ( !func_80072460( ctx, mask, 3 ) ) {
+            if ( !Btl_CountByElements( ctx, mask, COUNT_RESIST ) ) {
                 slot = -1;
                 group = -1;
             } else {
@@ -611,7 +611,7 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                 break;
 
             case 1:
-                if ( !func_80072438( ctx, ELEM_EVIL ) ) {
+                if ( !Btl_CountWeakTo( ctx, ELEM_EVIL ) ) {
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );
@@ -631,7 +631,7 @@ s32 Btl_CeciliaSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
                 break;
 
             case 2:
-                if ( !func_80072438( ctx, ELEM_HOLY ) ) {
+                if ( !Btl_CountWeakTo( ctx, ELEM_HOLY ) ) {
                     break;
                 }
                 target = Btl_GetCharUnit( 0 );

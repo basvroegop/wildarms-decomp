@@ -88,7 +88,7 @@ extern MATRIX           btlShadowInit;      // copied into ctx->shadowMatrix (id
 extern MATRIX           btlColorMatrixInit; // copied into ctx->light.colorHome (Btl_InitLight)
 extern btlFieldDef_t    fieldDefs[67];      // per battle field (btlBackdropId)
 extern eventEncounter_t eventEncounters[23]; // the event battles, -1 ends (Btl_Reset)
-extern char             *effectFileNames[13];   // by D_800D2DB0: the host files of the
+extern char             *effectFileNames[13];   // by effectHostOverlay: the host files of the
                                                 // CDEF overlays (Btl_LoadFile kind 70)
 extern char             *guardianFileNames[21]; // by summonPlace: "BGD00".. (kind 60)
 // where Btl_LoadImages puts each kind's images: the field's three runs (kind 1), the party's
@@ -156,8 +156,8 @@ extern s32      D_800D2D54;
 extern s32      D_800D2D5C;
 extern s32      D_800D2D78;
 extern s32      D_800D2D7C;
-extern s32      D_800D2DB0;         // .sbss common 55710 reaches through $gp (Btl_LoadFile);
-                                    // 5BA18's func_80071740 sets it (mode 2)
+extern s32      effectHostOverlay;  // the effect overlay Btl_LoadFile reads by name
+                                    // (effectFileNames; Btl_LoadActionFiles; invented, R7)
 extern s16      meterHolds[2];      // .sbss common: frames meterPeaks[i] is held
                                     // (Sys_HoldMeterPeak)
 extern btlFile_t *btlFile;          // .sbss common: the battle file (62670 sets it)
@@ -244,7 +244,7 @@ void Btl_ListEffects( void );
 
 // reading the files
 s32  Btl_StepRead( s32 mode, s32 i, s32 offset, u_long *buf, s32 size );
-s32  Btl_LoadFile( s32 arg0, s32 arg1 );        // func_80071740 (5BA18) returns its result
+s32  Btl_LoadFile( s32 arg0, s32 arg1 );        // Btl_LoadActionFiles (5BA18) returns its result
 s32  Btl_LoadImages( s32 kind );                // kind 1..7 (a jump table); the callers drop
                                                 // the result
 

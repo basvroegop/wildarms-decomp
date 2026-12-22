@@ -27,10 +27,10 @@ void func_801562BC( void )
 {
     fldActor_t *actor;
 
-    actor = &D_8015F634->unk_2C[D_8015F634->unk_18->leader->touched - 1];
+    actor = &mainIface->actors[mainIface->gameState->leader->touched - 1];
     actor->timer = -1;
     actor->flags |= ACTF_PUSHED;
-    actor->body.dir = D_8015F634->unk_18->player->dir;
+    actor->body.dir = mainIface->gameState->player->dir;
 }
 
 /*
@@ -40,10 +40,10 @@ func_80156328
 */
 void func_80156328( void )
 {
-    D_8015F634->unk_18->charMaps[0] = 0x1E;
-    D_8015F634->unk_18->places[0].body.x = 0xFFF0;
-    D_8015F634->unk_18->places[0].body.z = 0xFFF0;
-    D_8015F634->unk_18->places[0].body.dir = 0xC;
+    mainIface->gameState->charMaps[0] = 0x1E;
+    mainIface->gameState->places[0].body.x = 0xFFF0;
+    mainIface->gameState->places[0].body.z = 0xFFF0;
+    mainIface->gameState->places[0].body.dir = 0xC;
 }
 
 /*
@@ -59,7 +59,7 @@ void func_80156368( void )
     s32 i;
     s32 id;
 
-    game = D_8015F634->unk_18;
+    game = mainIface->gameState;
     for ( i = 0; i < 3; i++ ) {
         id = game->party.ids[i];
         if ( id >= 0 ) {

@@ -47,7 +47,9 @@ extern s32              leaderClutShown;    // what of the leader's look is in V
 extern s32              leaderCellShown;    // (281D4 loads it, Sys_LoadChBin resets it)
 extern s32              saverIdle;          // frames without input, counted up to
                                             // saverDelay (10770; invented name, R7)
-extern s16              D_800D2F18;         // also 281D4, 2D704, 33EE8
+extern s16              grappleState;       // the Grapple's line: 1 flies out, 2 hooked, the
+                                            // leader is pulled, 3 there, 0 none (2D704, 33EE8,
+                                            // 281D4; invented name, R7)
 extern s32              leaderScreenX;      // the leader's x from the screen's centre (10770),
                                             // where the leader's sounds are heard
                                             // (Snd_PlayPanned)
@@ -68,7 +70,9 @@ extern fldAnim_t        liftShadow;         // the carried actor's shadow (Fld_S
 extern s32              stripSpeeds[24];    // the speed and offset of each strip of the leader's
 extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; 13CAC's Fld_RunAnim moves
                                             // the strips by stripOffsets; invented names, R7)
-extern s32              D_8010E150;         // set to -1 by Fld_SetLeader (also 33EE8)
+extern s32              returnArea;         // script variable 102: the area (Fld_SelectArea) of the
+                                            // leader's kept place, gameState.partyX.., -1 for
+                                            // none (33EE8; invented name, R7)
 
 // read only by this unit's C so far (owner open: the game tables, rodata)
 // The three 8-byte records at charStarts, by character id: where each character starts a new

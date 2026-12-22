@@ -10,7 +10,7 @@
 ================
 func_8017C020
 
-The guardian's command handler (a D_800C9C74 handler), as cdgd05's: step 0 loads model 0xB,
+The guardian's command handler (a guardianCmds handler), as cdgd05's: step 0 loads model 0xB,
 flat (0x800, 0, 0x800) for the first kind and at scale 0 for the second (D_8017D70C), and plays
 its first animation of D_8017D6BC, step 1 raises it to height 0x800 (the second kind grows in
 all three), step 7 waits for the camera eye, step 2 runs the effect cue of the kind, steps 2-4

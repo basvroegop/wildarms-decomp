@@ -127,7 +127,7 @@ and two texture windows (the 128 x 128 tile and the whole page)
 void func_80153C98( s32 n )
 {
     RECT            tw[2] = { { 0, 0, 128, 128 }, { 0, 0, 256, 256 } };
-    unk800D2D38_t   *rec;
+    progRec_t   *rec;
     POLY_FT4        *poly;
     SVECTOR         *v;
     s32             i;
@@ -137,8 +137,8 @@ void func_80153C98( s32 n )
     j = 0;
     rec = D_80154628;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 1 ) {
-            rec->unk_4 = n;
+        if ( rec->id == 1 ) {
+            rec->id = n;
             j++;
         }
     }
@@ -147,9 +147,9 @@ void func_80153C98( s32 n )
     }
     rec = D_80154628;
     for ( i = 0; i < 32; i++, rec++ ) {
-        if ( rec->unk_4 == 0 ) {
-            rec->unk_4 = n;
-            rec->unk_0 = NULL;
+        if ( rec->id == 0 ) {
+            rec->id = n;
+            rec->anim = NULL;
             rec->unk_8 = 0;
             rec->unk_C = 0;
             // RULE-EXCEPTION: R31, setPolyFT4 and setSemiTrans store the length alone (sb) and
@@ -198,7 +198,7 @@ is used: 16 unused bytes at sp+8 (a VECTOR's size), as in the grid updates of cd
 (func_8015E8BC, func_80156C2C); no sibling has a real local in that slot (decision B2, deferred)
 ================
 */
-void func_80153F40( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
+void func_80153F40( progRec_t *rec, unkStageArg_t *arg, s32 buf )
 {
     SVECTOR     v;
     u_long      *ot;
@@ -209,15 +209,15 @@ void func_80153F40( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
     s32         i;
     s32         j;
 
-    if ( D_8015F634->unk_10 & 0x40000000 ) {
+    if ( mainIface->runFlags & RUNF_BATTLE ) {
         return;
     }
-    if ( D_8015F634->unk_38->unk_0 != 0 ) {
+    if ( mainIface->viewClip->state != VIEWCLIP_OFF ) {
         return;
     }
     u = rec->unk_8 / 16;
     w = rec->unk_C / 16;
-    if ( D_8015F634->unk_18->player->escape == 2 || D_8015F634->unk_18->player->escape == 3 ) {
+    if ( mainIface->gameState->player->escape == 2 || mainIface->gameState->player->escape == 3 ) {
         return;
     }
     ot = arg->unk_0[0];
@@ -255,9 +255,9 @@ void func_80153F40( unk800D2D38_t *rec, unkStageArg_t *arg, s32 buf )
         }
     }
     addPrim( &ot[511], &D_80155A80[buf][0] );
-    if ( !( D_8015F634->unk_10 & 4 ) ) {
-        rec->unk_8 += 8 + D_8015F634->unk_18->player->stepX * 16;
-        rec->unk_C += 8 + D_8015F634->unk_18->player->stepZ * 16;
+    if ( !( mainIface->runFlags & RUNF_MENU ) ) {
+        rec->unk_8 += 8 + mainIface->gameState->player->stepX * 16;
+        rec->unk_C += 8 + mainIface->gameState->player->stepZ * 16;
     }
 }
 #endif
@@ -277,14 +277,14 @@ n = 0 the update handler of the entry the record WILDARMS.EXE runs the program f
 */
 int main( int argc, char **argv )
 {
-    unk800D2D38_t *rec;
+    progRec_t *rec;
 
     if ( argc != 0 ) {
         D_801545EC[argc - 1].unk_0( argc );
     } else {
-        rec = D_8015F634->unk_24;
-        if ( rec->unk_4 != 0 ) {
-            D_801545EC[ABS( rec->unk_4 ) - 1].unk_4( rec, argv, D_8015F634->unk_14 );
+        rec = mainIface->rec;
+        if ( rec->id != 0 ) {
+            D_801545EC[ABS( rec->id ) - 1].unk_4( rec, argv, mainIface->buf );
         }
     }
 }
