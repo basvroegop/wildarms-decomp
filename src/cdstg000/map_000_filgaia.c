@@ -71,7 +71,6 @@ INCLUDE_RODATA("asm/cdstg000/nonmatchings/map_000_filgaia", D_801552F4);
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/map_000_filgaia", D_801552F8);
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/map_000_filgaia", D_80155310);
 INCLUDE_RODATA("asm/cdstg000/nonmatchings/map_000_filgaia", D_80155314);
-INCLUDE_RODATA("asm/cdstg000/nonmatchings/map_000_filgaia", D_8015D024);
 
 /*
 ================
@@ -104,9 +103,6 @@ void Map_SetStepSound( void )
     mainIface->requests = MAPREQ_STEP_SOUND | SND_MAP | 0x2;
 }
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/map_000_filgaia", Map_StartFlightSky);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StartFlightSky
@@ -117,9 +113,8 @@ quads (their points skyQuadPoints in a row, 64 apart, at y -184, z -16), two tex
 three semi-transparent shaded bands (green-grey and grey fading to black, and a white one) with
 their draw modes and points
 
-Parked (registers): retail keeps the -16 of the quads' z in s0 from the quad loop to the second
-band's point (a value set in the loop and used after it); here GCC hoists it and puts the code
-0x2D in s0 instead
+i counts the records and, once the free one is found, the six quads of the row, as in
+Map_StartHorizon of cdstg038
 ================
 */
 void Map_StartFlightSky( s32 n )
@@ -128,17 +123,16 @@ void Map_StartFlightSky( s32 n )
     progRec_t   *rec;
     POLY_FT4        *poly;
     POLY_G4         *band;
-    SVECTOR         *v;
+    SVECTOR         *p;
     s32             i;
     s32             count;
     s32             buf;
-    s32             k;
-    s32             z;
 
     count = 0;
-    for ( i = 0; i < 32; i++ ) {
-        if ( mapRecs[i].id == 1 ) {
-            mapRecs[i].id = n;
+    rec = mapRecs;
+    for ( i = 0; i < 32; i++, rec++ ) {
+        if ( rec->id == 1 ) {
+            rec->id = n;
             count++;
         }
     }
@@ -151,60 +145,62 @@ void Map_StartFlightSky( s32 n )
             rec->id = n;
             rec->anim = NULL;
             for ( buf = 0; buf < 2; buf++ ) {
-                for ( k = 0; k < 6; k++ ) {
-                    poly = &skyQuads[buf][k];
+                for ( i = 0; i < 6; i++ ) {
+                    poly = &skyQuads[buf][i];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 384, 0 );
                     poly->clut = getClut( 112, 481 );
-                    v = &skyQuadPoints[k];
-                    v->vx = k * 64 - 200;
-                    v->vy = -184;
-                    v->vz = z = -16;
+                    p = &skyQuadPoints[i];
+                    p->vx = i * 64 - 200;
+                    p->vy = -184;
+                    p->vz = -16;
                 }
                 setStgTexWindow( &skyWindows[buf][0], &tw[2] );
                 setStgTexWindow( &skyWindows[buf][1], &tw[1] );
                 band = &skyBands[buf][0];
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
                 band->r0 = band->r1 = 0xE8;
                 band->g0 = band->g1 = 0xF0;
                 band->b0 = band->b1 = 0xB8;
-                band->tag = 8 << 24;
-                setcode( band, 0x3A );
                 band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
-                skyBandPoints[0].vx = -200;
-                skyBandPoints[0].vy = -184;
-                skyBandPoints[0].vz = 0;
+                p = &skyBandPoints[0];
+                p->vx = -200;
+                p->vy = -184;
+                p->vz = 0;
                 setStgDrawMode( &skyModes[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
                 band = &skyBands[buf][1];
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
                 band->r0 = band->r1 = 0xAE;
                 band->g0 = band->g1 = 0xB4;
                 band->b0 = band->b1 = 0x8A;
-                band->tag = 8 << 24;
-                setcode( band, 0x3A );
                 band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
-                skyBandPoints[1].vx = -200;
-                skyBandPoints[1].vy = -184;
-                skyBandPoints[1].vz = z;
+                p = &skyBandPoints[1];
+                p->vx = -200;
+                p->vy = -184;
+                p->vz = -16;
                 setStgDrawMode( &skyModes[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
                 band = &skyBands[buf][2];
+                band->tag = 8 << 24;
+                setcode( band, 0x3A );
                 band->r0 = band->r1 = 0xFF;
                 band->g0 = band->g1 = 0xFF;
                 band->b0 = band->b1 = 0xFF;
                 band->r2 = band->r3 = 0xFF;
                 band->g2 = band->g3 = 0xFF;
                 band->b2 = band->b3 = 0xFF;
-                band->tag = 8 << 24;
-                setcode( band, 0x3A );
-                skyBandPoints[2].vx = -200;
-                skyBandPoints[2].vy = -184;
-                skyBandPoints[2].vz = 4;
+                p = &skyBandPoints[2];
+                p->vx = -200;
+                p->vy = -184;
+                p->vz = 4;
                 setStgDrawMode( &skyModes[buf][2], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdstg000/nonmatchings/map_000_filgaia", Map_StepFlightSky);
 

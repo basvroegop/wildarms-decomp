@@ -43,7 +43,6 @@ table. State of 2026-12-22 (lane 141).
 | cdef09 | `Btl_RunValkyrieSpell` | `btl_fx_foe2.c` | 1052 | 233 (125) | 76 | registers and frame: what is spilled (ret, count, the hoisted party pointer) | equal, 918 | all |
 | cdef10 | `Btl_EffectRevive` | `btl_fx_ally2.c` | 1352 | 103 (47) | 82 | byte twin of cdef06's: the same wall | equal, 764 | 331/334, 37/39 |
 | cdgd00 | `Btl_RunGurdijeffCmd` | `btl_guardian_earth.c` | 852 | 47 (47) | 47 | frame: 0x18 unread bytes of no known type; ctx and obj swapped | equal, 1035 | all |
-| cdstg000 | `Map_StartFlightSky` | `map_000_filgaia.c` | 1052 | 203 (133) | - | registers: the quads' -16 kept in s0 across loops | equal, 843 | 259/263, 17/22 |
 | cdstg000 | `Map_StepFlightSky` | `map_000_filgaia.c` | 2276 | 4 (4) | - | frame only: 16 unread bytes of no proven type | equal, 774 | all |
 | cdstg001 | `Map_StepTileGrid` | `map_001_elw_world.c` | 916 | 6 (6) | - | frame only: 16 unread bytes of no proven type | equal, 764 | all |
 | cdstg003 | `Map_StepSpriteField` | `map_003_curan_abbey.c` | 664 | 137 (36) | - | registers: evaluation order of x1 puts kind in the wrong one | equal, 757 | all |
