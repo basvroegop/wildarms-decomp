@@ -309,7 +309,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | cdef09 | Btl_EffectVortex | asm | gap | 200 | - | 52 | 160 | - | 52 | 0.97 |
 | source | cdef10 | Btl_EffectAura | asm | gap | 192 | - | 68 | 160 | - | 68 | 0.93 |
 | source | cdef10 | Btl_EffectField | asm | gap | 192 | - | 84 | 160 | - | 84 | 0.94 |
-| source | cdef12 | func_8017D6AC | asm | gap | 160 | - | 74 | 152 | - | 74 | 0.98 |
+| source | cdef12 | Btl_EffectLuckyShot | asm | gap | 160 | - | 74 | 152 | - | 74 | 0.98 |
 | source | cdgd00 | func_8017C01C | asm | gap | 96 | - | 28 | 96 | - | 28 | 0.94 |
 | source | cdgd00 | func_8017C580 | asm | gap | 176 | - | 84 | 152 | - | 84 | 0.94 |
 | source | cdgd00 | func_8017D1EC | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.96 |

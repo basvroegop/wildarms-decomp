@@ -1,4 +1,5 @@
-// 0.h -- what cdef12's 0.c defines (BIN\CDEF.BIN entry 12; placeholder unit name, R7)
+// 0.h -- what cdef12's 0.c defines: the effects of Cecilia's spells on enemies, Rainbow .. Lucky
+// Shot (BIN\CDEF.BIN entry 12). Names invented (R7); the unit name is a placeholder
 
 #ifndef CDEF12_0_H
 #define CDEF12_0_H
@@ -8,13 +9,19 @@
 #include "common.h"
 #include "main/main.h"
 
-// .data (still assembly: asm/cdef12/data/1CD0.data.s)
-extern u8                   D_8017DCD0[7];  // the delays of func_8017C000's pairs
-extern u8                   D_8017DCD8[7];  // their kinds
-extern CVECTOR              D_8017DCF0;     // the light colour of func_8017C854
+// the effect kinds of cdef12EffectFns
+#define FXKIND_RAINBOW          ( FXKIND_CDEF12 + 0 )     // Btl_EffectRainbow
+#define FXKIND_DARKNESS         ( FXKIND_CDEF12 + 1 )     // Btl_EffectDarkness
+#define FXKIND_MP_DRAIN         ( FXKIND_CDEF12 + 2 )     // Btl_EffectMpDrain
+#define FXKIND_LUCKY_SHOT       ( FXKIND_CDEF12 + 3 )     // Btl_EffectLuckyShot
 
-void func_8017C7EC( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C258( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
-void func_8017C414( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+// .data (still assembly: asm/cdef12/data/1CD0.data.s)
+extern u8          rainbowCluts[7];         // the CLUT rows of Btl_FxRainbow's beams
+extern u8          rainbowSprites[7];       // and the sprites with them
+extern CVECTOR     lightBackColor;          // the back colour the handlers set
+
+void Btl_FxRainbowHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxDarknessHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
+void Btl_FxLuckyShotHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target );
 
 #endif /* CDEF12_0_H */

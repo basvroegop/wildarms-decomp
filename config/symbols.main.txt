@@ -3859,12 +3859,6 @@ saveTitles = 0x80019978; // size:0xC
 // Functions that 7762C's command handlers pass to its drivers as callbacks (called through the
 // pointer with ctx, unit, target); placeholder names, the overlay's code is not in this module.
 func_8017C07C = 0x8017C07C; // type:func
-func_8017C258 = 0x8017C258; // type:func
-func_8017C2D0 = 0x8017C2D0; // type:func
-func_8017C414 = 0x8017C414; // type:func
-func_8017C4AC = 0x8017C4AC; // type:func
-func_8017C5F0 = 0x8017C5F0; // type:func
-func_8017C7EC = 0x8017C7EC; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
 func_8017D368 = 0x8017D368; // type:func
@@ -3944,6 +3938,13 @@ Btl_FxSaintHit = 0x8017C168; // type:func
 Btl_FxLifeDrain = 0x8017C208; // type:func
 Btl_FxBanish = 0x8017C34C; // type:func
 Btl_FxBanishHit = 0x8017C3BC; // type:func
+// cdef12
+Btl_FxRainbowHit = 0x8017C258; // type:func
+Btl_FxDarkness = 0x8017C2D0; // type:func
+Btl_FxDarknessHit = 0x8017C414; // type:func
+Btl_FxMpDrain = 0x8017C4AC; // type:func
+Btl_FxLuckyShot = 0x8017C5F0; // type:func
+Btl_FxLuckyShotHit = 0x8017C7EC; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds

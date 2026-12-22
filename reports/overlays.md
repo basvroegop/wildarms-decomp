@@ -437,9 +437,9 @@ draft.
   twin Btl_EffectCrimsonStorm, by hand: twinport refuses a same-unit twin whose source calls an
   undeclared function), Btl_EffectNegativeRainbow (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
   length is called for and dropped), cdef08 Btl_EffectFreeze, cdef11 Btl_EffectSaint, cdef12
-  func_8017C854, func_8017CE3C, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
+  Btl_EffectRainbow, Btl_EffectDarkness, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
   func_8017C8B4, cdgd15 func_8017C65C.
-- **The camera call at the end of each step** (cdef12 func_8017CE3C/C854, cdef11 Btl_EffectSaint,
+- **The camera call at the end of each step** (cdef12 Btl_EffectDarkness/C854, cdef11 Btl_EffectSaint,
   cdef05 Btl_EffectBreath, cdef08 Btl_EffectPrison): writing `func_80079FA8( ctx, ... )` in each case
   (and in step 2 as the else of the "nothing left" test) instead of once after the switch gives
   the record pointer the extra references that win it retail's register over the live count;
@@ -483,7 +483,7 @@ draft.
 - **Not attempted (large, or group B):** the F084 family (cdef00 FAF4, cdef01 F084, cdef02
   F7E0, cdef03 80FC0: one dispatcher with spilled mode and two jump tables), cdef00 ED20, cdef05
   F220, 8087C (pixel fades through StoreImage), cdef08 C6F4 (40-case switch), D1D8, cdef09 E194,
-  FAEC; cdef12 func_8017D6AC and cdgd10 func_8017D16C have unused 0x40 / 0x20 first locals
+  FAEC; cdef12 Btl_EffectLuckyShot and cdgd10 func_8017D16C have unused 0x40 / 0x20 first locals
   (group B, no sibling with a real local there yet).
 
 ### Part 9 (2026-11-30): what closed, and why
