@@ -22,7 +22,7 @@ extern s16  meteorDiveLen;
 // this unit's .bss (still asm)
 extern s32  tricksterSlots[8];      // the target slots Btl_FastDrawTrickster hits, -1 for none
 // the command's own target while a Fast Draw goes through a group: "Blast Charge" is weaker on the
-// others (Btl_UseFastDraw, btl_uppereffect). .sbss commons this unit reaches through $gp (invented,
+// others (Btl_UseFastDraw, btl_fastdrawhit). .sbss commons this unit reaches through $gp (invented,
 // R7)
 extern s16  mainTargetGroup;
 extern s16  mainTargetSlot;

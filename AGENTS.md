@@ -110,8 +110,8 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     uit elkaar); er is geen 2.60-binary getest. Retail: fld_anim's `s32[2]` op +4 in zijn `.sbss`, `s16`-statics 4 uit
     elkaar in btl_fastdrawcmd, btl_menu, menu_name, menu_shop, menu_controller. 2.56 en 2.60 verschillen in maspsx verder
     alleen in `sltu` met een negatieve immediate, die retail nergens heeft. EU (`EU_ASPSX`) staat nog op 2.60.
-  - **Ongebruikte bytes in een `.sbss`:** blijven asm in een eigen subsegment na de dot-vorm (`fld_anim_tail`). Een gat
-    *tussen* twee statics (btl_uppereffect +4) kan zo niet; dat blijft een besluit van de gebruiker.
+  - **Ongebruikte bytes in een `.sbss`:** blijven asm in een eigen subsegment na de dot-vorm (`fld_anim_tail`,
+    `btl_uppereffect_tail`). Een gat *tussen* twee statics van één bestand kan zo niet: besluit U.
   - **Gevolg:** geïnitialiseerde data moet een echte definitie met beginwaarde zijn (`RECT D_x = { ... };`) in de
     eigenaar-unit, met de dot-vorm-subsegment. Een tentatieve definitie maakt er een common van en breekt de
     offsets.
@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **76 units** (na lane 138)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **82 units** (na lane 139)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -239,7 +239,7 @@ modules en alle workers:
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
-- **Bestanden gesplitst (lanes 135-138, 2026-12-22): de lanes "field 1-3" en "battle 1-4" van het plan.** Geen
+- **Bestanden gesplitst (lanes 135-139, 2026-12-22): de lanes "field 1-3" en "battle 1-5" van het plan.** Geen
   grens geweigerd; de bytes van main zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*, niet dat het
   origineel hem had.
   - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
@@ -254,7 +254,16 @@ modules en alle workers:
   - lane 138: `btl_enemycmd` + `btl_menu` -> `btl_enemycmd`, `btl_itemcmd`, `btl_stateeffect`, `btl_menu` (alleen
     `partySize` gaat over de grenzen); `btl_spellcmd` -> `btl_effect`, `btl_armcmd`, `btl_fastdrawcmd`, `btl_spellcmd`
     (`btlSkillCmd_t` staat nu in `btl_local.h`); `btl_auto` + `btl_auto_jack` -> `btl_forcewin`, `btl_tmd`, `btl_ai`,
-    `btl_auto`, `btl_auto_rudy`, `btl_auto_jack`.
+    `btl_auto`, `btl_auto_rudy`, `btl_auto_jack`;
+  - lane 139: `btl_auto_cecilia` + `btl_uppereffect` -> `btl_auto_cecilia`, `btl_armhit` (met de vier ARM-accessors),
+    `btl_fastdrawhit`, `btl_enemyhit`, `btl_guardianhit`, `btl_upperstart`, `btl_uppereffect`, `menu_screen` (alleen
+    `partySize` gaat over de grenzen; `skillFn_t` en `btlEffectArgs` staan nu in `btl_local.h`). Het gat van besluit U
+    ligt nu aan het eind van `btl_uppereffect` en is weer asm.
+
+  **EU als hulp bij grenzen (lane 139):** EU's linker lijkt per object, op 8 bytes uitgelijnd, eerst de statics en dan de
+  commons te zetten die dat object als eerste definieert. Een static *na* een common begint dan een nieuw object. Dat wijst
+  op vier grenzen die het plan niet heeft, binnen `menu_window`, `btl_menu`, `menu_name` en `menu_saver`: aan de gebruiker.
+  Bewijs: `reports/units.md` §11.
 
   Werkwijze per splitsing (bevindingen komen in `reports/units.md` §11, tabel "Done"):
   1. **Meet eerst** in de disassembly van retail welke globals elk deel via `$gp` en welke het absoluut bereikt. Een
@@ -268,7 +277,8 @@ modules en alle workers:
      controleer dat ook voor commons die al in een andere header stonden (lane 136: `grappleState`, `encounterDelay`,
      `keepPartyPlace`, `newGame`; lane 137: `btlLinesUsed`, `camShotKind`, `btlHoldFrames`, `actionFiles`,
      `effectOverlay`, `effectBin`, `actingObjId`, alle nu in `btl_main.h`; lane 138: `debugFlags`, `leaderScreenX` in
-     `sys_main.h`, `fldRunning`, `toolRequest`, `windowsOn` in `fld_player.h`, `forcedEnemySkill` in `fld_party.h`).
+     `sys_main.h`, `fldRunning`, `toolRequest`, `windowsOn` in `fld_player.h`, `forcedEnemySkill` in `fld_party.h`;
+     lane 139: `screenDepth`, `screenStack` in `menu_screen.h`).
   5. **cc1 draait met `-w`**, dus een vergeten `#include` valt niet op: compileer de nieuwe bestanden een keer met
      `-Wimplicit`, ook met `-DNON_MATCHING` (zo kwam `SetSp` in `fld_layer` boven).
   6. **Verwijzingen:** zoek de oude naam in `src`, `include`, `config`, `reports`, `tools` en de `Makefile`, en zet per
@@ -896,8 +906,10 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
 - **U. Een ongebruikte static voor een gat in de eigen `.sbss`/`.bss` (besluit van de gebruiker, 2026-12-12).** Moet een
   unit haar `.sbss` in C schrijven (retail spreekt een static via `$gp`+offset aan) en ligt er tussen twee statics ruimte die
   niets leest, dan mag die als ongebruikte static van precies die grootte (R36-label met het gat en het EU-bewijs), alleen als
-  EU's `.sbss` hetzelfde gat op dezelfde plek heeft. Een gat aan het eind blijft asm (zoals fld_anim's tail). Eerste
-  geval: btl_uppereffect (0x800D2B24).
+  EU's `.sbss` hetzelfde gat op dezelfde plek heeft. Een gat aan het eind blijft asm (zoals fld_anim's tail).
+  **Nu zonder toepassing (lane 139, 2026-12-22):** het eerste geval, 0x800D2B24 in het oude btl_uppereffect, is door de
+  splitsing vervallen. Het gat ligt nu aan het eind van `btl_uppereffect`'s `.sbss` en is asm (`btl_uppereffect_tail`);
+  de ongebruikte static is weg.
 - **V. Een no-op-store die EU bewijst (besluit van de gebruiker, 2026-12-12).** Een regel die een veld ongewijzigd
   terugschrijft (`x = x;`), telt als echt als EU onder cdk met de regel exact is en zonder niet, en geen SDK-macro of andere
   spelling het geeft. Label: `// BUG (decision V): ...` met het bewijs, en `// RULE-EXCEPTION: R17, decision V` direct
@@ -1209,8 +1221,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
-  - binnen btl_uppereffect het menublok vanaf 0x800A6548 (lane 116: eerder vanaf 0x800A6510, `Menu_GetScreenImage`;
-    `reports/units.md` §5);
+  - het menublok van het oude btl_uppereffect is sinds lane 139 `menu_screen`, vanaf 0x800A6510 (`Menu_GetScreenImage`);
   - `btl_draw | btl_camera`;
   - `Fld_ResetMapProgram` (was `func_8002FAA8`) staat sinds lane 135 met de andere functies van de mapprogramma's in
     fld_program.
@@ -1327,11 +1338,12 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (76 units na lane 138); het plan voor de verdere splitsing staat in
+3. ~~Unitgrenzen~~: klaar (82 units na lane 139); het plan voor de verdere splitsing staat in
    `reports/units.md` §11.
    - **Open:** 10 grensposities met lage zekerheid.
-   - **Waarschijnlijk meerdere units:** `btl_uppereffect` (142 functies). De oude `fld_layer`, `fld_script`, `btl_main`,
-     `btl_turn`, `btl_camera`, `btl_spellcmd` en `btl_auto` zijn gesplitst (lanes 135-138).
+   - **Waarschijnlijk meerdere units:** `menu_window` (79 functies), en volgens EU's `.sbss` ook `btl_menu`,
+     `menu_name` en `menu_saver` (`reports/units.md` §11). De oude `fld_layer`, `fld_script`, `btl_main`, `btl_turn`,
+     `btl_camera`, `btl_spellcmd`, `btl_auto` en `btl_uppereffect` zijn gesplitst (lanes 135-139).
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,
      zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
      `menu_skill` | `menu_equip` op 0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window

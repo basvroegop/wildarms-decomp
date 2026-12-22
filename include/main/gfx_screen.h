@@ -31,7 +31,7 @@ extern volatile s32     vsyncMode;         // VSync mode of the main loop; volat
 // volatile: re-read after its own store (Btl_SetVSyncMode), reloaded on each pass of a wait loop
 // (Btl_DrawAnimObjs), stored ahead of the volatile frameStep (Gfx_InitScreen)
 
-/* ===== The view, its cull bounds, the menu screens' stack ===== */
+/* ===== The view and its cull bounds ===== */
 
 // The field view's size in pixels (fld_script's Fld_SetViewSize: FLD_VIEW_COLS x FLD_VIEW_ROWS
 // tiles, 320 x 224, or FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE, 400 x 320). The camera keeps the
@@ -58,11 +58,6 @@ extern s16              cullWin1Left;       // window 1: left
 extern s16              cullWin1Right;      // right
 extern s16              cullWin1Top;        // top
 extern s16              cullWin1Bottom;     // bottom
-extern s16              screenDepth;        // the menu screens open, indexes screenStack
-                                            // (btl_uppereffect)
-extern s32              screenStack[];      // the menu screen ids (MSCREEN_*) by depth, from 1
-                                            // (Menu_EnterScreen); 13: the geometry offset is not
-                                            // shaken
 extern s16              projDist;           // GTE projection distance (Fld_SetViewSize: 0x200, the
                                             // large layout 0x80; Gfx_SetScreenOffset)
 

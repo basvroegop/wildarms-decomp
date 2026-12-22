@@ -1,5 +1,7 @@
-// btl_auto_cecilia.c -- Cecilia's Auto Battle (her plans by autoBattleNames) and the ARM accessors
-// Starts at file offset 0x8B14C of WILDARMS.EXE, formerly 8B14C.c; the file name is invented (R7).
+// btl_auto_cecilia.c -- Cecilia's Auto Battle (her plans by autoBattleNames)
+// Starts at file offset 0x8B14C of WILDARMS.EXE, formerly 8B14C.c; lane 139 gave its last four
+// functions, the ARM accessors, to btl_armhit.c, see reports/units.md, section 11; the file name is
+// invented (R7).
 
 #include "common.h"
 #include "main/main.h"
@@ -782,60 +784,4 @@ void Btl_CeciliaAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
         Btl_CeciliaReserve( ctx, unit, member, which, 1 );
         break;
     }
-}
-
-/* ===== The ARM accessors (armDefs) ===== */
-
-/*
-================
-Btl_GetArmDef
-
-The armDefs record of ARM id
-================
-*/
-armDef_t *Btl_GetArmDef( s32 id )
-{
-    return &armDefs[id];
-}
-
-/*
-================
-Game_IsArmUsable
-
-Flag 0x1 (RUNF_BATTLE set) or 0x2 of ARM id's armDefs record (invented name, R7: the ARM counterpart
-of btl_uppereffect's Game_IsFastDrawUsable and game_spell's Game_IsSpellUsable; btl_unit picks one
-of the three by party slot)
-================
-*/
-s32 Game_IsArmUsable( s32 id )
-{
-    u16 flags = Btl_GetArmDef( id )->usable;
-
-    return ( runFlags & RUNF_BATTLE ) ? ( flags & USABLE_IN_BATTLE ) : ( flags & USABLE_ON_FIELD );
-}
-
-/*
-================
-Game_GetArmTarget
-
-The 5-bit target field of ARM id's armDefs record (invented name, R7: the ARM counterpart of
-Game_GetFastDrawTarget and Game_GetSpellTarget; btl_uppereffect tests its bit 3)
-================
-*/
-s32 Game_GetArmTarget( s32 id )
-{
-    return Btl_GetArmDef( id )->targets;
-}
-
-/*
-================
-func_8009D8B4
-
-The unk_8 of ARM id's armDefs record (as btl_uppereffect's Btl_GetFastDrawHitChance for the Fast
-Draws; btl_monster's Btl_MonsterReact reads it for nothing)
-================
-*/
-u8 func_8009D8B4( s32 id )
-{
-    return Btl_GetArmDef( id )->unk_8;
 }

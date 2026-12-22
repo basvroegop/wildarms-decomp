@@ -453,7 +453,7 @@ ARM index (Btl_GetArmBulletsLeft); Jack the cost of gameState.fastDraws[index], 
 spell id, from the character's mp less what its pending second CMD_SKILL takes (as
 Btl_GetMpLeft); never under UST_SILENCE or with flags 0x30 in the character's states. The ok flag
 is a u8: as an int, GCC computes the sign test in its register instead of $v0. The unmasked
-Btl_GetArmBulletsLeft result is settled: the call is undeclared (btl_uppereffect.h)
+Btl_GetArmBulletsLeft result is settled: the call is undeclared (btl_armhit.h)
 ================
 */
 s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
@@ -466,7 +466,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
     switch ( member ) {
     case 0:
         // RULE-EXCEPTION: R25, undeclared: retail returns the u16 result unmasked
-        // (btl_uppereffect.h)
+        // (btl_armhit.h)
         return Btl_GetArmBulletsLeft( index );
     case 1:
         if ( Btl_TestBit( ctx->party->unit[member].stateBits, UST_SILENCE ) ) {

@@ -160,7 +160,7 @@ typedef struct {
 #define ITEM_OCARINA            0xF2        // "Ocarina"
 
 // The ARMs, Rudy's guns ("Hand Cann.", "Prism Ray", .. armNames): 0xC-byte records armDefs by ARM
-// id (8). Used by fld_party, fld_expr, btl_turn, btl_auto, btl_auto_rudy, btl_auto_cecilia,
+// id (8). Used by fld_party, fld_expr, btl_turn, btl_auto, btl_auto_rudy, btl_armhit,
 // menu_shop; Btl_GetArmDef returns one. The upgrade shop (menu_shop) adds a level per stat:
 // Game_GetArmAttack, Game_GetArmHit and Game_GetArmBullets. Type and member names invented (R7)
 typedef struct {
@@ -242,7 +242,7 @@ typedef struct {
 // The Fast Draws, Jack's techniques ("Psycho Crack", "Sonic Buster", .. fastDrawNames): the
 // 0xC-byte records fastDrawDefs, one per kind (the low four bits of an id of Jack's list,
 // gameState.fastDraws; Btl_GetFastDrawDef returns one). Read by fld_party, fld_expr, btl_turn,
-// btl_auto, btl_auto_jack and btl_uppereffect. The halfword at +4 is split like spellDef_t's at +6:
+// btl_auto, btl_auto_jack and btl_fastdrawhit. The halfword at +4 is split like spellDef_t's at +6:
 // btl_auto and btl_auto_jack read it with lhu as a 5-bit field at bit 2, and btl_turn's
 // Btl_CalcDamage reads +5 as a byte, next to spellDef_t's element. Type and member names
 // invented (R7)
@@ -250,14 +250,14 @@ typedef struct {
     u8  chanceClass;            /* 0..4: how hard it is to learn (Btl_GetFastDrawClass,
                                    Btl_RollFastDraw) */
     u8  cost;                   /* copied to fastDrawSlot_t.cost */
-    u16 power;                  /* the amount passed to Btl_FastDrawDamage (btl_uppereffect) */
+    u16 power;                  /* the amount passed to Btl_FastDrawDamage (btl_fastdrawhit) */
     u16 usable : 2;             /* USABLE_* (Game_IsFastDrawUsable) */
     u16 targets : 5;            /* TARGET_* (Game_GetFastDrawTarget) */
     u16 unk_4_7 : 1;
     u8  element;                /* ELEM_*; copied to the unit's hitElements (Btl_CalcDamage) */
     u8  timer;                  /* the stateTimers value of UST_CONFUSION ("Psycho Crack") or
                                    UST_NULLIFY ("Shadow Bind"); of FASTDRAW_BLAST_CHARGE an
-                                   amount (btl_uppereffect) */
+                                   amount (btl_fastdrawhit) */
     u8  chance;                 /* out of 100 (Btl_Chance, Btl_FastDrawChance) */
     u8  hitChance;              /* 100, but 50 for FASTDRAW_SLASH_RAVE: its chance of each further
                                    hit (Btl_RollSlashRaveHit) */
@@ -317,7 +317,7 @@ typedef struct {
 
 // The enemies' skills ("Brutal Attack!", "Powerful Blow!", "Paralysis!", .. enemySkillNames):
 // 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by btl_turn,
-// btl_unit, btl_uppereffect; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)
+// btl_unit, btl_enemyhit; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)
 typedef struct {
     u16 power;                  /* a percentage of the damage (Btl_SkillHit) or of the target's
                                    maxHp (Btl_SkillMaxHpHit); times STAT_SORCERY for magic
@@ -336,7 +336,7 @@ typedef struct {
 
 // The Guardians: 0xA-byte records guardianDefs by rune index (the Guardian rune in the EQUIP_RUNE
 // slot less ITEM_FIRST_RUNE, Btl_GetRuneIndex; used by btl_auto .. btl_auto_cecilia,
-// btl_uppereffect, btl_party; Btl_GetGuardianDef returns one). The element follows the rune: "Earth
+// btl_guardianhit, btl_party; Btl_GetGuardianDef returns one). The element follows the rune: "Earth
 // Rune" ELEM_EARTH, "Water Rune" ELEM_WATER, "Fire Rune" ELEM_FIRE, "Wind Rune" ELEM_WIND, "Thunder
 // Rune" ELEM_THUNDER. Retail reads every byte from +4 on as its own u8 (Btl_PartySummon,
 // Btl_SummonGuardian, Btl_GuardianSetState). Type and member names invented (R7)
@@ -473,7 +473,7 @@ extern u8               *enemySkillNames[214]; // by skill id: a kind byte (inde
                                             // btl_enemycmd), then the name ("Brutal Attack!", ..)
 extern actionFiles_t    *enemySkillFiles[214]; // by enemy skill id; [0], without files, stands in
                                             // for any other empty entry (Btl_LoadActionFiles)
-extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (btl_turn, btl_unit, btl_uppereffect)
+extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (btl_turn, btl_unit, btl_enemyhit)
 extern char             *forceHelp[];       // per party id, the help texts of its four Force
                                             // commands (btl_forcewin Btl_ForceWinUpdate:
                                             // [id * 4 + command])

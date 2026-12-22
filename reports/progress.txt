@@ -212,11 +212,29 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     10 / 10    functions (100.0%)       5252 / 5252     bytes (100.0%)
   bytes matched               10 / 10    functions (100.0%)       5252 / 5252     bytes (100.0%)
  unit src/main/btl_auto_cecilia.c
-  matched under the rules     15 / 16    functions ( 93.8%)       6048 / 7020     bytes ( 86.2%)
-  bytes matched               15 / 16    functions ( 93.8%)       6048 / 7020     bytes ( 86.2%)
+  matched under the rules     11 / 12    functions ( 91.7%)       5868 / 6840     bytes ( 85.8%)
+  bytes matched               11 / 12    functions ( 91.7%)       5868 / 6840     bytes ( 85.8%)
+ unit src/main/btl_armhit.c
+  matched under the rules     14 / 14    functions (100.0%)       1972 / 1972     bytes (100.0%)
+  bytes matched               14 / 14    functions (100.0%)       1972 / 1972     bytes (100.0%)
+ unit src/main/btl_fastdrawhit.c
+  matched under the rules     24 / 24    functions (100.0%)       3808 / 3808     bytes (100.0%)
+  bytes matched               24 / 24    functions (100.0%)       3808 / 3808     bytes (100.0%)
+ unit src/main/btl_enemyhit.c
+  matched under the rules     46 / 46    functions (100.0%)       7796 / 7796     bytes (100.0%)
+  bytes matched               46 / 46    functions (100.0%)       7796 / 7796     bytes (100.0%)
+ unit src/main/btl_guardianhit.c
+  matched under the rules      8 / 8     functions (100.0%)       2636 / 2636     bytes (100.0%)
+  bytes matched                8 / 8     functions (100.0%)       2636 / 2636     bytes (100.0%)
+ unit src/main/btl_upperstart.c
+  matched under the rules     35 / 35    functions (100.0%)       7848 / 7848     bytes (100.0%)
+  bytes matched               35 / 35    functions (100.0%)       7848 / 7848     bytes (100.0%)
  unit src/main/btl_uppereffect.c
-  matched under the rules    142 / 142   functions (100.0%)      39488 / 39488    bytes (100.0%)
-  bytes matched              142 / 142   functions (100.0%)      39488 / 39488    bytes (100.0%)
+  matched under the rules     12 / 12    functions (100.0%)      12016 / 12016    bytes (100.0%)
+  bytes matched               12 / 12    functions (100.0%)      12016 / 12016    bytes (100.0%)
+ unit src/main/menu_screen.c
+  matched under the rules      7 / 7     functions (100.0%)       3592 / 3592     bytes (100.0%)
+  bytes matched                7 / 7     functions (100.0%)       3592 / 3592     bytes (100.0%)
  unit src/main/menu_name.c
   matched under the rules     10 / 10    functions (100.0%)       5496 / 5496     bytes (100.0%)
   bytes matched               10 / 10    functions (100.0%)       5496 / 5496     bytes (100.0%)

@@ -36,7 +36,7 @@ typedef struct {
 } lineF5_t;
 
 // Sets up a lineF5_t the way the SDK's setLineF4 does its type: the length word (7), command
-// 0x48 and the end word. An invented name (R7) after the SDK's (Fld_InitLayers, btl_uppereffect's
+// 0x48 and the end word. An invented name (R7) after the SDK's (Fld_InitLayers, menu_screen's
 // Menu_InitScreens)
 #define setLineF5( p )  ( ( p )->tag = 0x07000000, ( p )->code = 0x48, ( p )->end = 0x50005000 )
 

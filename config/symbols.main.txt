@@ -1121,7 +1121,7 @@ encounterFiles = 0x800D2768; // size:0x4
 monsterFiles = 0x800D276C; // size:0x4
 effectFiles = 0x800D2770; // size:0x4
 guardianFiles = 0x800D2774; // size:0x4
-// menu_shop .data and .sdata
+// btl_upperstart .data, menu_shop .data and .sdata
 elementBurstFrames = 0x800CAAD8; // size:0x20
 btlUpperEffectFns = 0x800CAAF8; // size:0x2C
 btlOverlayEffectFns = 0x800CAB24; // size:0x148
@@ -1185,7 +1185,7 @@ formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
 btlItemWinPanels = 0x800D2B18; // size:0x0 allow_duplicated:True
 skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // and the empty panel list of the Force window (btl_forcewin, Btl_ForceWinOpen/Btl_ForceWinClose), at the
-// address of btl_uppereffect's first .sbss variable, the colour effectLightColor
+// address of btl_uppereffect's only .sbss variable, the colour effectLightColor
 btlForceWinPanels = 0x800D2B20; // size:0x0 allow_duplicated:True
 effectLightColor = 0x800D2B20; // size:0x4 allow_duplicated:True
 // btl_menu .sbss: the empty panel list of its window (a zero-length list at the address of the
@@ -1478,7 +1478,7 @@ vramQueueCount = 0x800D2E58;
 vramQueueData = 0x8011FE38;
 vramQueueKinds = 0x8011FDA0;
 vramQueueRects = 0x8012CDD0;
-// the memory card menus (btl_uppereffect, ut0)
+// the memory card menus (menu_screen, ut0)
 saveSlot = 0x800D2C40;
 saveCard = 0x800D2C4A;
 // game_item, game_spell (lane 114): the item and spell handler tables (by itemNames and spellNames id)
@@ -1505,8 +1505,8 @@ btlReflects = 0x80104458;
 btlEncounter = 0x800D2EAA;
 btlBackdropId = 0x800D2EC4;
 btlRemovals = 0x801179E8;
-// btl_uppereffect (lane 116): the skill handler tables, the Fast Draw counters, the effect tables, the menu screen
-// stack
+// btl_armhit .. btl_guardianhit, btl_upperstart, menu_screen (lane 116): the skill handler tables, the Fast Draw
+// counters, the effect tables, the menu screen stack
 armLuckBonus = 0x800CA688;
 armFns = 0x800CA690;
 fastDrawLuckBonus = 0x800CA6B0;
@@ -1953,7 +1953,7 @@ breakScriptForced = 0x8010E160;
 mapTint = 0x8011FB28;
 viewClip = 0x80120340;
 padBlock = 0x8012D228;
-// btl_status, btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_uppereffect: the action files, aiming, bursts (lane 126)
+// btl_status, btl_armcmd, btl_fastdrawcmd, btl_spellcmd, btl_upperstart: the action files, aiming, bursts (lane 126)
 enemySkillFiles = 0x8001C8D8;
 summonFiles = 0x8001D930;
 actionFileLists = 0x800C8FAC;
@@ -2331,7 +2331,7 @@ Fld_InitAnim = 0x8002B6B4; // type:func
 Fld_FindVehicle = 0x8003A7D8; // type:func
 Fld_PlaceVehicle = 0x8003A850; // type:func
 
-// Battle moves (btlMove_t, btl_local.h): btl_util, btl_model, btl_target, btl_uppereffect
+// Battle moves (btlMove_t, btl_local.h): btl_util, btl_model, btl_target, btl_upperstart
 Btl_StepMove = 0x8006C250; // type:func
 Btl_EaseMove = 0x8006C37C; // type:func
 Btl_RunMove = 0x8006C4BC; // type:func
@@ -2973,8 +2973,8 @@ Btl_RunSpellCmd = 0x8008E064; // type:func
 Btl_IsAnimAt = 0x8008E11C; // type:func
 Btl_TryAbsorbMagic = 0x80081E2C; // type:func
 Btl_RunSkillCmd = 0x8008457C; // type:func
-// btl_uppereffect (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers, the effect kinds from 100,
-// the menu screen stack
+// btl_armhit .. btl_uppereffect, menu_screen (lane 116): the ARM, Fast Draw, enemy skill and Guardian handlers, the
+// effect kinds from 100, the menu screen stack
 Btl_ArmChance = 0x8009D960; // type:func
 Btl_RollArmShot = 0x8009D99C; // type:func
 Btl_ArmHit = 0x8009DA64; // type:func
@@ -3821,7 +3821,7 @@ Menu_CloseBestRunners = 0x800B058C; // type:func
 Menu_BestRunnersInput = 0x800B05B4; // type:func
 // menu_window (lane 126)
 Menu_DrawTextLines = 0x8005403C; // type:func
-// btl_turn, btl_status, btl_target, btl_spellcmd, btl_uppereffect: the sizes of a unit, the action files, aiming, bursts (lane 126)
+// btl_turn, btl_status, btl_target, btl_spellcmd, btl_enemyhit, btl_upperstart: the sizes of a unit, the action files, aiming, bursts (lane 126)
 Btl_GetMonstersSizeKind = 0x8006E3D0; // type:func
 Btl_GetTouchDist = 0x8006FF60; // type:func
 Btl_FlashCritical = 0x800707F4; // type:func
@@ -3881,7 +3881,7 @@ saveTitles = 0x80019978; // size:0xC
 // Functions that btl_spellcmd's command handlers pass to its drivers as callbacks (called through the
 // pointer with ctx, unit, target); placeholder names, because other overlays have another function at
 // the address: cdef09's Btl_FxFlash, cdef10's Btl_FxHiHeal, cdef08's Btl_FxDispell, cdef07's Btl_FxRage;
-// btlOverlayEffectFns (btl_uppereffect) has the last three for a Guardian too: cdgd01's Btl_EffectShots, cdgd08's
+// btlOverlayEffectFns (btl_upperstart) has the last three for a Guardian too: cdgd01's Btl_EffectShots, cdgd08's
 // Btl_EffectSurge, cdgd17's Btl_EffectShotTrail
 func_8017C07C = 0x8017C07C; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
@@ -3971,7 +3971,7 @@ Btl_FxMpDrain = 0x8017C4AC; // type:func
 Btl_FxLuckyShot = 0x8017C5F0; // type:func
 Btl_FxLuckyShotHit = 0x8017C7EC; // type:func
 
-// The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, btl_uppereffect): one per
+// The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, btl_upperstart): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds
 cdef06EffectFns = 0x8017DE40; // size:0x190
 cdef04EffectFns = 0x8017CA88; // size:0x190
@@ -3989,7 +3989,7 @@ cdef01EffectFns = 0x80180CCC; // size:0x190
 
 // ===== UT0.OVR (loaded at 0x801B0000; module ut0, reports/overlays.md) =====
 // The entry points main calls: Menu_EnterScreen, Menu_LeaveScreen, Menu_ScreenInput and Menu_DrawScreen
-// (btl_uppereffect) one of each group of four (the file screen, the icon and window editors, the save screen),
+// (menu_screen) one of each group of four (the file screen, the icon and window editors, the save screen),
 // Sys_ReadPads (sys_pad) the event poll. Invented names (R7), as in config/symbols.ut0.txt. (The battle callbacks
 // at 0x8017C000 above are functions of the CDEF effect overlays, modules cdef00-cdef12.)
 Card_DrawFileScreen = 0x801B0AD4; // type:func

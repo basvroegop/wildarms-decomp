@@ -12,7 +12,7 @@ extern RECT                 btlForceWinRects[];     // empty: the Force window h
 extern menuWindowHandler_t  btlForceWinHandlers[6]; // the Force window's handlers (WINMSG_*)
 
 // the empty panel list of the Force window (a zero-length list at the address of btl_uppereffect's
-// first .sbss variable, the colour effectLightColor)
+// only .sbss variable, the colour effectLightColor)
 extern menuPanel_t   btlForceWinPanels[];
 
 //
