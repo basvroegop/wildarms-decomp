@@ -77,7 +77,7 @@ s32 Btl_RunFengalonCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
         break;
     case 2:
         if ( !highGuardian ) {
-            // two tests, as retail makes them (the second kind's frames are ranges)
+            // two tests, as retail makes them (the High Guardian's frames are ranges)
             if ( obj->anim.frame >= 20 ) {
                 if ( obj->anim.frame == 20 ) {
                     Btl_SetFieldColor( ctx, 0, 0, 0, 1, 0 );
@@ -405,7 +405,8 @@ for that kind grey 0x80 (MDLF_COLOR); lightColor starts at 0x1000. Step 2: an en
 delay move.ease; then it steps its move and grows by 0x100 a frame; once its frames run out its
 model goes, for the High Guardian only after fading by 8 a frame. Each frame of step 2 raises
 lightColor by 0x80 up to 0x4000 and sets it (Btl_SetLightColor). When nothing is left the record
-ends, takes one from btlEffectsLeft and, else, starts Btl_SpawnShards at the last entry's place
+ends, takes one from btlEffectsLeft and, as the Guardian, starts Btl_SpawnShards at the last entry's
+place
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0

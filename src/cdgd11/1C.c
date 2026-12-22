@@ -20,10 +20,10 @@ Btl_RunGuardianCmd runs it on each new frame of the Guardian's animation, until 
 attack: models that fall all over the field and burst on every enemy; as the High Guardian a
 freezing beam at every enemy. Step 0 loads the Guardian (model 0xB) at scale 0 and plays its first
 animation of guardianAnims, step 1 grows it to 0x1000 and fades the field to black, step 2 starts
-the attack (by highGuardian): the Guardian on frame 40 with Btl_SpawnBarrage, the second on frame 85
-on every enemy; steps 2-4 play the animations of the table one after the other once no effect is
-left, step 5 fades to white, step 6 waits for the fade and returns 1. Each frame plays the sound of
-the animation it is in on its cue frames (guardianSounds)
+the attack (by highGuardian): the Guardian on frame 40 with Btl_SpawnBarrage, the High Guardian on
+frame 85 on every enemy; steps 2-4 play the animations of the table one after the other once no
+effect is left, step 5 fades to white, step 6 waits for the fade and returns 1. Each frame plays the
+sound of the animation it is in on its cue frames (guardianSounds)
 ================
 */
 s32 Btl_RunAruSulatoCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )

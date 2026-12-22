@@ -552,8 +552,8 @@ void Btl_EffectShards( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 Btl_SpawnPuffs
 
-Starts FXKIND_PUFFS times times, four frames apart: count sprites at (x, y, z), every fourth kind0
-and the others kind1
+Starts FXKIND_PUFFS as often as times says, four frames apart: count sprites at (x, y, z), every
+fourth kind0 and the others kind1
 ================
 */
 s32 Btl_SpawnPuffs( btlCtx_t *ctx, s32 x, s32 y, s32 z, s32 times, s32 count, s32 kind0,

@@ -18,12 +18,12 @@ Btl_RunDanDairamCmd
 The command of Dan Dairam, the Guardian of the Chrono Rune (guardianCmds[12]): main's
 Btl_RunGuardianCmd runs it on each new frame of the Guardian's animation, until it returns 1. Its
 attack: a portal at the enemies that draws sprites in; as the High Guardian it throws something at
-them that ends in a blast. Step 0 loads the Guardian (model 0xB), flat (0x800, 0, 0x800) as the
-Guardian and at scale 0 for the second (highGuardian), and plays its first animation of
-guardianAnims, step 1 raises it to height 0x800 (the High Guardian grows in all three), step 7 waits
-for the camera eye, step 2 runs the effect cue, steps 2-4 play the animations of the table one after
-the other, step 5 fades to white once no effect is left, step 6 waits for the fade and returns 1.
-Each frame plays the sound of the animation it is in on its cue frames (guardianSounds)
+them that ends in a blast. Step 0 loads the Guardian (model 0xB), flat (0x800, 0, 0x800), or at
+scale 0 as the High Guardian, and plays its first animation of guardianAnims, step 1 raises it to
+height 0x800 (the High Guardian grows in all three), step 7 waits for the camera eye, step 2 runs
+the effect cue, steps 2-4 play the animations of the table one after the other, step 5 fades to
+white once no effect is left, step 6 waits for the fade and returns 1. Each frame plays the sound of
+the animation it is in on its cue frames (guardianSounds)
 ================
 */
 s32 Btl_RunDanDairamCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
