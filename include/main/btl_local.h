@@ -261,8 +261,8 @@ typedef struct {
     s32 camOffsetZ;
     u8  animFrames[4][8];       /* four frame lists of the attack animation, one per command
                                    kind (Btl_GetMonsterAnimFrames, btl_unit); 99 or 0xFF ends a
-                                   list (btl_monster).
-                                   animFrames[0][6] is an id 0x39..0x43 for Snd_Play (btl_monster) */
+                                   list (btl_monster). animFrames[0][6] is an id 0x39..0x43 for
+                                   Snd_Play (btl_monster) */
     s32 hp;                     /* a monster unit's hp and maxHp (Btl_LoadHp) */
     s32 maxHp;
     s16 mp;                     /* its mp and maxMp (Btl_LoadMp) */

@@ -10,7 +10,7 @@
    Output, one line per group and one per member, every line starting with the group id (grep G0042):
      G0042 0x0058 x127  C 1  pending 0  asm 126
      G0042 0x0058 C        cdstg000:func_8015F3D0  src/cdstg000/map_common.c
-     G0042 0x0058 asm      cdstg001:func_80154378  src/cdstg001/5384.c
+     G0042 0x0058 asm      cdstg001:func_80154378  src/cdstg001/map_common.c
    Member status: C (defined in C, bytes match, no [match] rule finding: matched under the rules),
    pending (C, bytes match, a [match] rule fails: MATCH-PENDING), differs (C, bytes do not match),
    asm (INCLUDE_ASM, or an assembly file), orig (ORIGINAL-ASM, only with -L).

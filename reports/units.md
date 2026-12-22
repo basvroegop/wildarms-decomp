@@ -793,7 +793,7 @@ whether they reach it through `$gp`; no symbol is reached through `$gp` from bot
   range, with its .sbss (0x800D29E4) and the .bss from 0x800DCA08, used only by its functions.
 
 **How a program builds a shared file.** The file stays main's unit (`src/main/<unit>.c`, its declarations
-in `include/main/<unit>.h`, named by its main file offset). Boot's and opening's configs point their `c`,
+in `include/main/<unit>.h`, under its main name). Boot's and opening's configs point their `c`,
 `.rodata` and `.sdata` subsegments at it (`dir: ../main`), so each program compiles it once, into
 `build/<m>/src/main/<unit>.o`, and places its sections in its own link order. There are no copies.
 - **Names:** one name per object in every program. `config/symbols.boot.txt` and `symbols.opening.txt` give
