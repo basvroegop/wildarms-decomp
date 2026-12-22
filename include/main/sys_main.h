@@ -158,8 +158,8 @@ extern s16              flightViews[][3];   // .data: per flightLevel the view's
 extern u8               *lzRing;            // .sdata: the 4 KB LZSS ring buffer (sys_lz; fld_layer
                                             // and fld_script keep tiles in it)
 extern RECT             noTexWindow;        // .sdata: the whole texture page, the window of most
-                                            // draw modes (Sys_Print, menu_text ..
-                                            // menu_window)
+                                            // draw modes (Sys_Print, menu_text,
+                                            // menu_sprite, menu_prim)
 extern textSpacing_t    textSpacing;        // .sdata: text spacing
 extern s32              textColour;         // .sdata: text colour
 extern s32              dimTextColour;      // .sdata

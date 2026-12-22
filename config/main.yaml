@@ -151,11 +151,12 @@ segments:
       - [0x39DD8, c, fld_tool]
       - [0x3AEEC, c, fld_script]
       - [0x3FFB4, c, fld_expr]
-      # menu_text, menu_panel, menu_sprite and menu_window: one unit until lane 140 (reports/units.md, section 11)
+      # menu_text, menu_panel, menu_sprite, menu_window and menu_prim: one unit until lane 140 (reports/units.md, section 11)
       - [0x41554, c, menu_text]
       - [0x43E7C, c, menu_panel]
       - [0x44D24, c, menu_sprite]
       - [0x458E0, c, menu_window]
+      - [0x46018, c, menu_prim]
       - [0x472B0, c, menu_main]
       - [0x48D0C, c, menu_party]
       # menu_party, menu_item and menu_status are separate files: each has its own copies of "%2d", "%3d"...
@@ -574,6 +575,7 @@ segments:
       - [0xC1A38, .sdata, menu_panel]
       - [0xC1A3C, .sdata, menu_sprite]
       - [0xC1A40, .sdata, menu_window]
+      - [0xC1A44, .sdata, menu_prim]
       - [0xC1A5C, .sdata, menu_party]
       - [0xC1A78, .sdata, menu_item]
       - [0xC1A7C, .sdata, menu_skill]
@@ -620,7 +622,7 @@ segments:
       # the 4 bytes after them have no known user and stay asm.
       - { type: .sbss, vram: 0x800D29C8, name: fld_anim }
       - { type: sbss, vram: 0x800D29D4, name: fld_anim_tail }
-      - { type: sbss, vram: 0x800D29D8, name: menu_window }
+      - { type: sbss, vram: 0x800D29D8, name: menu_prim }
       - { type: sbss, vram: 0x800D29E0, name: menu_party }
       # fld_encounter's .sbss in C (D_800D29E4..D_800D2A18, the SVECTOR wipeRot: Btl_DrawWipe reaches its
       # members as $gp + 2 / + 4); the 4 bytes after them have no known user and stay asm.
@@ -653,7 +655,7 @@ segments:
       - { type: sbss, vram: 0x800D2B88, name: menu_saver }
       - { type: sbss, vram: 0x800D2B98, name: rest_sbss } # PsyQ .sbss and .sbss commons
       - { type: bss, vram: 0x800D30B0, name: menu_panel }
-      - { type: bss, vram: 0x800D5F30, name: menu_window }
+      - { type: bss, vram: 0x800D5F30, name: menu_prim }
       - { type: bss, vram: 0x800DC548, name: menu_main }
       - { type: bss, vram: 0x800DC8D8, name: menu_party }
       - { type: bss, vram: 0x800DC908, name: menu_skill }

@@ -719,7 +719,7 @@ typedef struct {
 #define SCREEN_CENTRE_Y         120
 
 // The settings block at 0x80134268 (the menu_optionpage menu pages edit it; used by gfx_screen,
-// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_text .. menu_window, menu_optionpage,
+// fld_load, sys_pad, fld_layer, fld_anim, gfx_fade, menu_text .. menu_prim, menu_optionpage,
 // btl_main, ...; invented names, R7). Its start is not known: 0x80134250 is also referenced. The
 // options list of the main menu (optionEntries: "Controller", "MVS", "Sound", "Screen Svr",
 // "Cursor", "Screen", ...) opens page n of Menu_OptionPageWindow for its entry n; each member below

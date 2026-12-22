@@ -1,10 +1,10 @@
 // menu_window.h -- the window system: panels, windows, menu sprites and the text box
 //
-// Owners: menu_text, menu_panel, menu_sprite and menu_window, the units that define the text box,
-// panel, sprite, window and draw helpers declared at the end (one unit, menu_window, until lane
-// 140). Every menu unit (menu_main, menu_party, menu_item, menu_skill, menu_equip, menu_status,
-// menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin, menu_shop,
-// menu_controller, menu_map, menu_saver) builds on these types.
+// Owners: menu_text, menu_panel, menu_sprite, menu_window and menu_prim, the units that define the
+// text box, panel, sprite, window and draw helpers declared at the end (one unit, menu_window,
+// until lane 140). Every menu unit (menu_main, menu_party, menu_item, menu_skill, menu_equip,
+// menu_status, menu_optionpage, menu_tools, sys_print, btl_menu, btl_partywin, btl_memberwin,
+// menu_shop, menu_controller, menu_map, menu_saver) builds on these types.
 
 #ifndef MAIN_MENU_WINDOW_H
 #define MAIN_MENU_WINDOW_H
@@ -393,6 +393,10 @@ extern s32              windowX;            /* window origin x, y (Menu_MoveWind
 extern s32              windowY;
 extern u_long           savedSp;            /* the stack pointer Menu_DrawWindows saves */
 
+//
+// menu_prim.c
+//
+
 // .sdata: what the last frame took from each pool below: Menu_BeginFrame clears the counts, and
 // nothing reads them (invented names, R7)
 extern s32              textSprtCount;
@@ -498,6 +502,8 @@ void Menu_DrawWindows( u_long *ot, s32 arg1 );
 s32  Menu_WindowCovers( s32 x0, s32 y0, s32 x1, s32 y1 );
 s32  Menu_FrontWindowX( void );
 s32  Menu_FrontWindowY( void );
+
+// menu_prim.c
 void Menu_InitPrimPools( void );
 void Menu_BeginFrame( void );
 void Menu_OpenHelp( char *text, s32 show, s32 x, s32 y, s32 w, s32 h, s32 flags );

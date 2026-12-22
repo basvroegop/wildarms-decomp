@@ -2166,7 +2166,7 @@ saveScreenMode = 0x800D2DF0;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
-// system of menu_text .. menu_window (Menu_*, include/main/menu_window.h) and the main menu helpers of
+// system of menu_text .. menu_prim (Menu_*, include/main/menu_window.h) and the main menu helpers of
 // menu_main.
 Menu_InitTextBox = 0x80052174; // type:func
 Menu_SetGlyphLayout = 0x80052210; // type:func
