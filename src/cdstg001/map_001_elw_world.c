@@ -194,14 +194,17 @@ is set or the player record's escape is 2 or 3, projects the grid into ordering 
 scrolled by workA / 16 and y / 16; then, unless the menu is on, the scroll moves on by 8 plus
 16 times the player record's x and z steps
 
-Parked: exact except the frame. Retail has a 0x20-byte frame of which only the SVECTOR at sp+0
-is used: 16 unused bytes at sp+8 (a VECTOR's size), as in the grid updates of cdstg073 / 125
-(Map_StepTwinGrids); no sibling has a real local in that slot (decision B2, deferred)
+Parked: byte-exact with a VECTOR that nothing uses, which the user has to decide on: the frame has
+16 unread bytes after the SVECTOR, as in all six steps of this template (cdstg000, 038, 073, 084,
+125: Map_StepFlightSky, Map_StepHorizon, Map_StepTwinGrids)
 ================
 */
 void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR     v;
+    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
+    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
+    VECTOR      unused;
     u_long      *ot;
     POLY_FT4    *poly;
     SVECTOR     *p;

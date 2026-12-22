@@ -241,19 +241,17 @@ layer's x / 4, v with the frame count horizonTicks) and the four quads (corners 
 and the white band through the GTE into entry 511 of the first ordering table, with their draw
 modes and texture windows
 
-Parked (2026-12-02): exact except 3 words and the frame. The frame: retail has 16 unread bytes
-at sp+8 beside the SVECTOR at sp+0 (as cdstg000 Map_StepFlightSky, 001 Map_StepTileGrid, 073 / 125's
-grid updates: an unused area without a B2 sibling, deferred); the draft holds them with an
-unused VECTOR. The 3 words: retail loads the layer into the interface pointer's register (a2),
-here v0 (layer local or not, the wrap as if or ?:, permuter: no state). The four quads read
-each corner through a pointer (retail forms its address per corner)
+Parked: byte-exact since lane 142, but only with locals that nothing uses, which the user has to
+decide on: the layer's place y (lines copied from the template: cdstg000's Map_StepFlightSky
+uses it) and 16 bytes of the frame. No EU answer: its program is this one
+The four quads read each corner through a pointer (retail forms its address per corner)
 ================
 */
 void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR         v;
-    // R36: declared, unused: retail's frame has 16 unread bytes at sp+8 (a VECTOR's size); no
-    // sibling with a used local there (B2 not met), so the function stays parked
+    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
+    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
     VECTOR          w;
     u_long          *ot;
     SVECTOR         *p;
@@ -261,6 +259,7 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_G4         *band;
     POLY_FT4        *poly;
     s32             scroll;
+    s32             y;
     s32             k;
     s32             i;
 
@@ -275,6 +274,13 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     scroll = layer->scrollX;
     if ( scroll < 0 ) {
         scroll = layer->cols * 16 + scroll % ( layer->cols * 16 );
+    }
+    // R36, for the user to decide: y is not used here; the same lines as in cdstg000's
+    // Map_StepFlightSky, which scrolls its texture by it. The compiler drops them, but only after
+    // they have kept layer live (retail's a2)
+    y = layer->scrollY;
+    if ( y < 0 ) {
+        y = layer->rows * 16 + y % ( layer->rows * 16 );
     }
     ot = arg->ot[0];
 

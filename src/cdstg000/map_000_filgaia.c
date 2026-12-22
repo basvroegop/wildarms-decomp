@@ -220,11 +220,11 @@ escape is 2 or 3, also band 1 (64 down and 64 deep) and the six textured quads (
 into entry 1 of ordering table 0 inside their texture windows, the texture scrolled by the layer's
 place (x / 4, y / 8) and the frame count skyTicks / 2; the frame count goes up by one
 
-Parked: exact except the frame (2026-12-02). Retail has a 0x20-byte frame of which only the
-SVECTOR at sp+0 is used: 16 unused bytes at sp+8 (a VECTOR's size), as in cdstg001's
-Map_StepTileGrid and the grid updates of cdstg073 / 125; no sibling has a real local in that slot
-(decision B2, deferred). The band points go through a pointer (the first field by register, the
-others by address, as retail), the texture u as one expression per pair
+Parked: byte-exact with a VECTOR that nothing uses, which the user has to decide on: the frame has
+16 unread bytes after the SVECTOR, as in all six steps of this template (cdstg001, 038, 073, 084,
+125: Map_StepTileGrid, Map_StepHorizon, Map_StepTwinGrids). The band points go through a pointer
+(the first field by register, the others by address, as retail), the texture u as one expression
+per pair
 ================
 */
 void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -236,6 +236,9 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_FT4        *poly;
     u_long          *ot;
     SVECTOR         v;
+    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
+    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
+    VECTOR          w;
     SVECTOR         *p;
     s32             x;
     s32             y;
