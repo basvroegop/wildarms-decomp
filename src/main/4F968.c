@@ -184,8 +184,8 @@ void Menu_OptionPageOpen( menuWindow_t *win )
             win->panel.rect.w = 128;
             win->cursor[0] = 0;
             win->panel.rect.h = 176;
-            for ( i = 0; i < 15; i++ ) {
-                if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
+            for ( i = 0; i < TELEPORT_PLACES; i++ ) {
+                if ( ( Game_TestFlag( FLAG_TELEPORT + i ) || ( sysFlags & 0x22 ) )
                      && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
                     menuListIds[PAGE_LIST_FIRST + count] = teleportPlaces[i].map;
                     menuListCounts[PAGE_LIST_FIRST + count] = i + 1;

@@ -86,6 +86,7 @@ keep their `D_` placeholder until their role is clear.
 | `8B14C.h` | Cecilia's Auto Battle (`Btl_Cecilia*`, by `autoBattleNames`) and its tables (`ceciliaDefendPcts`, `ceciliaHealPcts`, `ceciliaBalancedKinds`, `ceciliaHealOrder`), the ARM accessors (`Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`) | 8B14C |
 | `966F8.h` | the save data put back in place (`Game_RestoreSave`, `saveBlock`, `workBuffer`), the name entry screen (`Menu_*NameEntry*`, `name*`, `NAME_*`, `NAMEBTN_*`) | 966F8 |
 | `97C70.h` | the shops' screens: their shared panels and state (`shop*`), buying and selling (`SHOPTEXT_*`, `BUYFIT_*`, `buyStats`), the ARMs' stats (`Game_GetArm*`) and upgrade (`ARMTEXT_*`), the Magic Guild (`GUILDTEXT_*`, `GUILD_*`), the ammunition (`RELOADTEXT_*`) | 97C70 |
+| `9E058.h` | the button configuration (`Menu_*Controller*`, `controller*`, `CTRLROW_*`, `CTRLTEXT_*`), `Menu_DrawMagicMap`, `screenPanelRect` | 9E058 |
 
 ## Units other programs link as well
 

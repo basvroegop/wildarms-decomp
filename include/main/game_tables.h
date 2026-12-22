@@ -260,6 +260,9 @@ typedef struct {
     s16 vehicle1Z;
 } teleportPlace_t;
 
+#define TELEPORT_PLACES     15
+#define FLAG_TELEPORT       460     // gameFlags: + i once place i is known
+
 // The enemies' skills ("Brutal Attack!", "Powerful Blow!", "Paralysis!", .. enemySkillNames):
 // 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by 5BA18,
 // 6C9EC, 8CCB8; Btl_GetEnemySkillDef returns one). Type and member names invented (R7)

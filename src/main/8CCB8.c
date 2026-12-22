@@ -4426,9 +4426,9 @@ void Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
         Fld_ShowLayers( 1 );
         Menu_OpenReload();
         break;
-    case 11:
+    case MSCREEN_CONTROLLER:
         Fld_ShowLayers( 1 );
-        func_800AEFD8();
+        Menu_OpenController();
         break;
     case MSCREEN_MAGIC_MAP:
         Sys_LoadUtBin( 0x20000000, arg1 + 1 );
@@ -4500,8 +4500,8 @@ void Menu_LeaveScreen( void )
     case MSCREEN_RELOAD:
         Menu_CloseReload();
         break;
-    case 11:
-        func_800AF0CC();
+    case MSCREEN_CONTROLLER:
+        Menu_CloseController();
         break;
     case MSCREEN_MAGIC_MAP:
         func_800AF9A0();
@@ -4583,8 +4583,8 @@ s32 Menu_ScreenInput( s32 pad )
     case MSCREEN_RELOAD:
         Menu_ReloadInput( pad );
         return pad;
-    case 11:
-        func_800AF0F4( pad );
+    case MSCREEN_CONTROLLER:
+        Menu_ControllerInput( pad );
         return pad;
     case MSCREEN_MAGIC_MAP:
         func_800AF9C8( pad );
@@ -4649,11 +4649,11 @@ void Menu_DrawScreen( u_long **ot, s32 buf )
     case MSCREEN_RELOAD:
         Menu_DrawReload( menuOt, buf );
         break;
-    case 11:
-        func_800AEC78( menuOt, buf );
+    case MSCREEN_CONTROLLER:
+        Menu_DrawController( menuOt, buf );
         break;
     case MSCREEN_MAGIC_MAP:
-        func_800AF580( menuOt, buf );
+        Menu_DrawMagicMap( menuOt, buf );
         break;
     case 13:
         func_800AF9F4( menuOt, buf );

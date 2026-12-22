@@ -43,7 +43,7 @@ typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 
 // The menu screens of the screen stack (Menu_EnterScreen, by screenStack entry; invented names,
 // R7, only where the screen's functions say what it is: UT0.OVR's card screens and editors, 966F8's
-// name entry, 97C70's shops and ARM upgrade, the "Magic Map" (33EE8's Game_UseMagicMap))
+// name entry, 97C70's shops, 9E058's button configuration, the "Magic Map"; 13 and 14 are 9EC7C's)
 #define MSCREEN_CARD_FILES      1       // Card_OpenFileScreen (UT0.OVR)
 #define MSCREEN_NAME            2       // the name entry (966F8)
 #define MSCREEN_SHOP_BUY        3       // Menu_ShopBuyInput (97C70)
@@ -54,7 +54,9 @@ typedef void (*btlEffectFn_t)( btlCtx_t *ctx, btlEffect_t *rec );
 #define MSCREEN_MAGIC_GUILD     8       // Menu_MagicGuildInput (97C70): binding spells
 #define MSCREEN_CARD_SAVE       9       // Card_OpenSaveScreen (UT0.OVR)
 #define MSCREEN_RELOAD          10      // Menu_ReloadInput (97C70): "Reload the ammunition?"
-#define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (9EC7C's func_800AF89C)
+#define MSCREEN_CONTROLLER      11      // "Controller Config." (9E058): the option "Controller"
+#define MSCREEN_MAGIC_MAP       12      // opened by Game_UseMagicMap (Menu_DrawMagicMap, 9E058;
+                                        // 9EC7C's func_800AF89C)
 
 // .data (still asm)
 extern s8               armLuckBonus[8];        // added to an ARM's chance, by Rudy's luck

@@ -1628,7 +1628,7 @@ Game_UseMagicMap
 */
 s32 Game_UseMagicMap( s32 arg0, s32 arg1, s32 arg2 )
 {
-    Menu_EnterScreen( 12, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
+    Menu_EnterScreen( MSCREEN_MAGIC_MAP, ( worldMode & WORLD_MAP_MASK ) - 1, 0 );
     return 1;
 }
 

@@ -1798,6 +1798,16 @@ nameTextPanel = 0x800DD498;
 nameText = 0x800DD4B0;
 workBuffer = 0x80110630;
 savedMap = 0x80111AE2;
+// lane 124: the button configuration and the Magic Map (9E058)
+controllerTexts = 0x80019A08;
+controllerActions = 0x800CAD14;
+controllerDefaults = 0x800CAD20;
+buttonGlyphs = 0x800CAD50;
+controllerCursorRects = 0x800CADB0;
+controllerCol = 0x800D2B80;
+controllerRow = 0x800D2B84;
+controllerButtons = 0x800DD5D0;
+mapDots = 0x80104B88;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3325,6 +3335,13 @@ Menu_OpenNameEntry = 0x800A7D28; // type:func
 Menu_CloseNameEntry = 0x800A7FA0; // type:func
 Menu_NameEntryMouse = 0x800A7FF0; // type:func
 Menu_NameEntryInput = 0x800A8224; // type:func
+// lane 124: the button configuration and the Magic Map (9E058)
+Menu_DrawController = 0x800AEC78; // type:func
+Menu_GetButtonNumber = 0x800AEFA8; // type:func
+Menu_OpenController = 0x800AEFD8; // type:func
+Menu_CloseController = 0x800AF0CC; // type:func
+Menu_ControllerInput = 0x800AF0F4; // type:func
+Menu_DrawMagicMap = 0x800AF580; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

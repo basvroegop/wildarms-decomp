@@ -41,8 +41,11 @@ typedef struct {
 extern UnkList_800B02A0 *D_800D2B88;    // .sbss: the list window's work area
 extern UnkFx_800AF9F4   *D_800D2E70;    // .sbss common: the letter effect's work area
 
-// read by this unit's and 9E058's C (owner open: .bss common); [15] is the map panel's leader dot
-extern TILE             D_80104B88[16];
+// the dots of the Magic Map (invented name, R7): one per place shown, and the leader's; read by
+// this unit's and 9E058's C (owner open: .bss common)
+#define MAPDOT_LEADER   15
+
+extern TILE             mapDots[16];
 
 //
 // 9EC7C.c

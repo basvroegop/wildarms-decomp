@@ -569,6 +569,21 @@ of their own. Section 3 lets the start lie up to 800A7D28.
 
 Suggested files: `game_save.c`, `menu_name.c`.
 
+**`9E058`: the button configuration and the Magic Map (lane 124, 2026-12-22; no boundary moved).** Two
+banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 9E058 | the button configuration (`MSCREEN_CONTROLLER`) | 800AEC78-800AF580 | `Menu_*Controller*`, `Menu_GetButtonNumber`; "Controller Config.", opened by the option "Controller" (472B0) | .data `controllerActions`, `controllerDefaults`, `buttonGlyphs`, `controllerCursorRects`; .sdata `screenPanelRect`; .sbss `controllerCol`, `controllerRow`; .bss `controllerButtons`; table `controllerTexts` |
+| 9E058 | the Magic Map (`MSCREEN_MAGIC_MAP`) | 800AF580-800AF89C | `Menu_DrawMagicMap` | common `mapDots`; table `teleportPlaces` |
+
+`Menu_DrawMagicMap` belongs with the map's other functions, 9EC7C's first three (its opening, which
+sets up `mapDots`, its closing and its input, 800AF89C-800AF9F4), and uses none of this unit's own
+data: `9E058 | 9EC7C` may lie at 800AF580, one of the four positions of section 3.
+`Menu_AddScreenPanel`, 97C70's last function, may open this unit (see 97C70).
+
+Suggested files: `menu_controller.c`, `menu_map.c` (with 9EC7C's first three functions).
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

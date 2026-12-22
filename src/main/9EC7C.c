@@ -12,7 +12,7 @@ UnkFx_800AF9F4      *D_800D2E70;    /* .sbss common */
 ================
 func_800AF89C
 
-Sets up the 16 semi-transparent 2x2 tiles of D_80104B88 (the last one red, the others grey) and
+Sets up the 16 semi-transparent 2x2 tiles of mapDots (the last one red, the others grey) and
 opens the panel at 96, 56, 48 x 48. arg0, the menu stack's second argument (Menu_EnterScreen passes
 it in $a0), is not used
 ================
@@ -22,7 +22,7 @@ void func_800AF89C( s32 arg0 )
     TILE *tile;
     s32 i;
 
-    for ( i = 0, tile = D_80104B88; i < 16; i++, tile++ ) {
+    for ( i = 0, tile = mapDots; i < 16; i++, tile++ ) {
         SetTile( tile );
         SetSemiTrans( tile, 1 );
         SetShadeTex( tile, 0 );
