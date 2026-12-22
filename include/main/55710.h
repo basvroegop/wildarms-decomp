@@ -123,7 +123,7 @@ extern s16      btlEffectsLeft;     // effects still running: the overlays count
                                     // command handlers (7762C, 7D52C, 7EDCC) wait for 0
 extern u8       *D_800D3020;        // .sbss common: the overlay work area after its unit objects
                                     // (Btl_InitCtx); type open, no other reader known
-extern s32      fieldClutAnim;      // .sbss: the field's CLUT animation (1E30C's func_8002F6E8),
+extern s32      fieldClutAnim;      // .sbss: the field's CLUT animation (Gfx_StartClutAnim),
                                     // -1 none (Btl_StartFieldClutAnim)
 extern s32      readState;          // .sbss: the state of Btl_StepRead's read, 99 done
 extern s32      imageStep;          // .sbss: Btl_LoadImages's step (0, 99 out of turn)

@@ -749,7 +749,7 @@ s32 Btl_InitField( btlCtx_t *ctx )
 ================
 Btl_StartFieldClutAnim
 
-Starts the CLUT animation of the battle field btlBackdropId (1E30C's func_8002F6E8: its colour
+Starts the CLUT animation of the battle field btlBackdropId (1E30C's Gfx_StartClutAnim: its colour
 lists in file 0x29 of kind 1, the CLUT at row 0x1ED, fieldDefs' width) when it has one; the
 record in fieldClutAnim, -1 none (invented name, R7)
 ================
@@ -757,7 +757,7 @@ record in fieldClutAnim, -1 none (invented name, R7)
 void Btl_StartFieldClutAnim( void )
 {
     if ( fieldDefs[btlBackdropId].clutW != 0 ) {
-        fieldClutAnim = func_8002F6E8( (u8 *)Btl_GetFile( 1, 0x29 ), 0, 0x1ED,
+        fieldClutAnim = Gfx_StartClutAnim( (u8 *)Btl_GetFile( 1, 0x29 ), 0, 0x1ED,
                                     fieldDefs[btlBackdropId].clutW, 1 );
     } else {
         fieldClutAnim = -1;
@@ -775,7 +775,7 @@ the VRAM queue (invented name, R7)
 void Btl_StopFieldClutAnim( void )
 {
     if ( fieldClutAnim >= 0 ) {
-        func_8002F844( fieldClutAnim );
+        Gfx_StopClutAnim( fieldClutAnim );
     }
     Gfx_RunVramQueue();
 }

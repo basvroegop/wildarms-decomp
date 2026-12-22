@@ -85,7 +85,7 @@ extern u8               *D_80176934;        // the images in OP0 (CLUT, then the
 extern u8               *D_80176938;
 extern u8               *D_8017693C;
 extern u8               *D_80176940;
-extern u8               *D_80176944;        // the animated colours (func_8002F6E8)
+extern u8               *D_80176944;        // the animated colours (Gfx_StartClutAnim)
 extern u32              D_80176960;         // the movie's last frame
 extern s32              D_801769B8;         // the title's brightness (0-128)
 extern s32              D_801769BC;

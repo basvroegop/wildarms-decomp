@@ -380,9 +380,9 @@ void func_8002198C( void )
         Fld_InitLayers();
         Fld_PlaceActors();
         Fld_ClearEffects( 0 );
-        func_8002F250();
-        func_8002F8F4();
-        func_8002F878();
+        Fld_InitTileAnims();
+        Gfx_ClearClutAnims();
+        Fld_StartClutAnims();
         Fld_ResetEncounter();
         Fld_ShowLayers( 1 );
         if ( screenFade.mode <= 256 ) {
@@ -507,7 +507,7 @@ void main( void )
                 Btl_Draw( ot, D_80104F00.unk_8 );
                 Btl_DrawWipe( root, D_80104F00.unk_8 );
             } else {
-                func_8002F388();
+                Menu_StepCursorPattern();
                 state = D_800D2C7C;
                 if ( state != 0 ) {
                     if ( state == 1 ) {
@@ -548,8 +548,8 @@ void main( void )
                                        - gameState.player->layer->scrollX
                                        - viewW / 2 ) * scaleX;
                     }
-                    func_8002F42C();
-                    func_8002F934();
+                    Fld_StepTileAnims();
+                    Gfx_StepClutAnims();
                     pad = Fld_RunScript( pad );
                     pad = Menu_RunMainMenu( pad );
                     pad = Menu_RunPartyMenu( pad );

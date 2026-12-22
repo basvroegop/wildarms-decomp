@@ -3920,7 +3920,7 @@ void Fld_LoadMapData( void )
     fldMap.header = fldMap.base[0];
     fldMap.rects = fldMap.base[1];
     fldMap.areas = fldMap.base[2];
-    fldMap.unk_34 = fldMap.base[3];
+    fldMap.tileAnims = fldMap.base[3];
     fldMap.images = fldMap.base[4];
     fldMap.actorDefs = fldMap.base[5];
     fldMap.kindScripts = fldMap.base[6];
@@ -4861,7 +4861,7 @@ s32 Fld_ScrWait( s32 op )
                     result = Fld_IsPartyTintDone( &gameState );
                 }
             } else if ( D_800D2E54 == -8 ) {
-                result = func_8002F328() == 0;
+                result = Fld_IsTileAnimRunning() == 0;
             } else if ( D_800D2E54 == -9 ) {
                 result = !( gameState.leader->body.flags & BODYF_SCRIPTED );
             } else if ( D_800D2E54 == -13 ) {
@@ -5539,9 +5539,9 @@ s32 Fld_ScrTint( s32 op )
 Fld_ScrTiles
 
 Script command, by the byte after it: 0xFF copies map tiles (pairs of 16-bit destination and
-source tiles for func_8002F130, ended by 0xFFFF); 0xFE loads images (16-bit resource ids past
+source tiles for Fld_CopyTile, ended by 0xFFFF); 0xFE loads images (16-bit resource ids past
 206, ended by 0xFFFF, each with the rect of its plain pixels and the rect of the LZSS data that
-follows them); else it is a state for func_8002F2F4 with each byte after it, ended by 0xFF
+follows them); else it is a state for Fld_SetTileAnim with each byte after it, ended by 0xFF
 ================
 */
 s32 Fld_ScrTiles( void )
@@ -5550,7 +5550,7 @@ s32 Fld_ScrTiles( void )
     u16 *image;
     s32 src;
     // RULE-EXCEPTION: R30, one id for the destination tile, the image and the animated tile:
-    // retail holds all three in $a0 and copies the tile to $a1 for func_8002F130; a local of its
+    // retail holds all three in $a0 and copies the tile to $a1 for Fld_CopyTile; a local of its
     // own is built in $a1 directly
     s32 id;
     s32 mode;
@@ -5566,7 +5566,7 @@ s32 Fld_ScrTiles( void )
             src = fldMap.script[0] | ( fldMap.script[1] << 8 );
             fldMap.script += 2;
             // RULE-EXCEPTION: R25, no parameter list in scope: id and src go unextended (1E30C.h)
-            func_8002F130( gameState.player->layer, id, src );
+            Fld_CopyTile( gameState.player->layer, id, src );
         }
     } else if ( mode == 0xFE ) {
         while ( 1 ) {
@@ -5598,7 +5598,7 @@ s32 Fld_ScrTiles( void )
         }
     } else {
         while ( ( id = *fldMap.script++ ) != 0xFF ) {
-            func_8002F2F4( id, mode );
+            Fld_SetTileAnim( id, mode );
         }
     }
     return SCR_NEXT;
@@ -6077,7 +6077,8 @@ void Fld_ScrRestart( void )
 ================
 Fld_ScrAnimTile
 
-Script command: func_8002F5D0 with the two bytes after it
+Script command: Gfx_EnableClutAnim with the two bytes after it: a colour animation of the map and
+whether it runs
 ================
 */
 s32 Fld_ScrAnimTile( void )
@@ -6087,7 +6088,7 @@ s32 Fld_ScrAnimTile( void )
 
     i = *fldMap.script++;
     set = *fldMap.script++;
-    func_8002F5D0( i, set );
+    Gfx_EnableClutAnim( i, set );
     return SCR_NEXT;
 }
 

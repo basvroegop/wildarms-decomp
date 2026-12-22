@@ -19,7 +19,7 @@ Measured over main's 1475 C functions (exact against their EU counterpart):
 | 2.95.2-psx / 2.91.66-psx | 152 / 136 | | | | | | |
 
 The earlier 2.8.1 reading came from frames alone. cdk has 2.8.1's frame behaviour (no 8-byte phantom slot, for example
-`func_8002F328` has no frame; a declared unused `RECT` keeps its slot, as in `func_80065010` with 72). Its code is otherwise
+`Fld_IsTileAnimRunning` has no frame; a declared unused `RECT` keeps its slot, as in `func_80065010` with 72). Its code is otherwise
 2.7.2's. Under cdk, 2218 of 2239 C functions with a compared EU counterpart get EU's frame exactly. cdk also shares the
 stack slots of disjoint blocks: `Gfx_RunFades` has 416 bytes in US and 48 in EU, and ours@cdk gives 48.
 
@@ -131,7 +131,7 @@ The sampled cases fall into three kinds:
   hints (`unk_E0` as a struct of s16, s16 and s32). Most of the frame-differs group and the eu-only shortfalls look like
   this.
 - **Single scheduling or register differences** (1-2 words, 37 functions). Weak evidence, but cheap to try: in
-  `func_8002F200` cdk computes the index before the base.
+  `Fld_ShowTileFrame` cdk computes the index before the base.
 
 The 22 entries with a ratio under 0.80 (`?`) may have the wrong counterpart, or EU changed the code (ut0 especially).
 
@@ -269,7 +269,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | main | Fld_Resume | draft | frame | 40 | 32 | 16 | 32 | 24 | 8 | 0.97 |
 | source | main | Sys_ExecOpening | draft | frame | 192 | 88 | 0 | 192 | 88 | 0 | 0.99 |
 | source | main | Sys_InitMouse | draft | frame | 48 | 40 | 12 | 48 | 40 | 12 | 0.90 |
-| source | main | func_8002F42C | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
+| source | main | Fld_StepTileAnims | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
 | source | main | func_80047E08 | draft | frame | 64 | 32 | 32 | 64 | 32 | 32 | 0.88 |
 | source | main | func_8005529C | draft | frame | 40 | 24 | 16 | 40 | 24 | 16 | 0.67 |
 | source | main | func_8005B5F8 | draft | frame | 96 | 88 | 32 | 80 | 72 | 8 | 0.96 |
@@ -292,7 +292,7 @@ Entry: function (without `func_`) differing words/words; `fr EU/ours` where the 
 | source | main | func_800A4AA8 | asm | gap | 160 | - | 80 | 128 | - | 80 | 0.97 |
 | source | main | func_800A5730 | asm | gap | 168 | - | 84 | 144 | - | 84 | 0.95 |
 | source | main | func_800A9FBC | asm | gap | 72 | - | 8 | 72 | - | 4 | 0.89 |
-| source | opening | func_8002F42C | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
+| source | opening | Fld_StepTileAnims | draft | frame | 72 | 64 | 16 | 56 | 48 | 8 | 0.96 |
 | source | cdef00 | func_8017CC70 | draft | frame | 144 | 112 | 80 | 144 | 112 | 80 | 0.92 |
 | source | cdef01 | func_80180698 | asm | gap | 224 | - | 77 | 168 | - | 77 | 0.96 |
 | source | cdef02 | func_801800EC | asm | gap | 160 | - | 80 | 136 | - | 80 | 0.93 |

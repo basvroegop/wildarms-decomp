@@ -1880,6 +1880,15 @@ fldActors = 0x80120350;
 // 12B34 (lane 125): the map's images, the request of Fld_RequestReload
 reloadMap = 0x800D2C68;
 mapImagesEnd = 0x800D2C98;
+// 1E30C (lane 125): the animated tiles and colours, the cursor's pattern
+cursorPatternStep = 0x800D25E8;
+tileAnimCount = 0x800D2D58;
+tileAnimStates = 0x800F7EE8;
+tileAnims = 0x80104648;
+tileAnimTimes = 0x80104A88;
+tileAnimFrames = 0x80104B08;
+clutAnims = 0x8012FA58;
+// @@GLOBALS125
 // @@GLOBALS125
 // @@GLOBALS125
 
@@ -3461,6 +3470,21 @@ Fld_ReadMapImages = 0x800245BC; // type:func
 Fld_MoveMap = 0x800246CC; // type:func
 Fld_LoadMapImages = 0x800247AC; // type:func
 Fld_RequestReload = 0x800248B8; // type:func
+// 1E30C (lane 125): the animated tiles and colours
+Fld_CopyTile = 0x8002F130; // type:func
+Fld_ShowTileFrame = 0x8002F200; // type:func
+Fld_InitTileAnims = 0x8002F250; // type:func
+Fld_SetTileAnim = 0x8002F2F4; // type:func
+Fld_IsTileAnimRunning = 0x8002F328; // type:func
+Menu_StepCursorPattern = 0x8002F388; // type:func
+Fld_StepTileAnims = 0x8002F42C; // type:func
+Gfx_EnableClutAnim = 0x8002F5D0; // type:func
+Gfx_StepColourAnim = 0x8002F644; // type:func
+Gfx_StartClutAnim = 0x8002F6E8; // type:func
+Gfx_StopClutAnim = 0x8002F844; // type:func
+Fld_StartClutAnims = 0x8002F878; // type:func
+Gfx_ClearClutAnims = 0x8002F8F4; // type:func
+Gfx_StepClutAnims = 0x8002F934; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

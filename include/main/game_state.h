@@ -151,7 +151,7 @@ typedef struct {
                                     // 0x7000 the kind (2D704's Fld_GetQuarterAttr)
     fldTile_t       *tiles;         // the tile set of resource 202, after its two halfwords
     u32             *attrs;         // resource 203: a word per tile and height level, tileCount
-                                    // words a level (func_8002F130); each quarter tile has a
+                                    // words a level (Fld_CopyTile); each quarter tile has a
                                     // 3-bit attribute at bits 20, 23, 26 and 29
                                     // (Fld_GetQuarterAttr)
     u8              unk_2C[0x8];
@@ -586,7 +586,7 @@ typedef struct {
     s32                 prevAttr;   // and the one before it (Fld_ReadTileAhead)
     s32                 tile;       // the tile it stands on (Fld_RunPlayer)
     fldLayer_t          *layer;     // the layer of the map it walks on (Fld_PlaceLayer,
-                                    // func_8002F42C): the one the camera follows
+                                    // Fld_StepTileAnims): the one the camera follows
     fldAnim_t           anim;
     fldDash_t           dash;
     fldLift_t           lift;
@@ -870,7 +870,7 @@ typedef struct {
 // target of fldMap.header: the map's header (invented names, R7)
 typedef struct {
     u8      worldMode;      // the map's worldMode (Fld_SetViewSize, Fld_StartMap)
-    u8      attrRows;       // words per entry of a layer's unk_28 (func_8002F130)
+    u8      attrRows;       // words per entry of a layer's attrs (Fld_CopyTile)
     u8      hasProgram;     // nonzero: resource -4 starts with the map program's exec header
                             // (Fld_LoadMapData)
     s8      party[3];       // per party slot: the character id a new party starts with, < 0
@@ -918,7 +918,7 @@ typedef struct {
 } imageRects_t;
 
 // fldMap.images: where the images of the map (Fld_LoadMapImages) and its colour animations
-// (func_8002F878) go (invented names, R7)
+// (Fld_StartClutAnims) go (invented names, R7)
 typedef struct {
     u8              anims[4];       // per colour animation (resource 300 + i): its entry past
                                     // mapImagesEnd, 0 for none (Sys_GetResource)
@@ -1063,8 +1063,8 @@ typedef struct {
     mapHeader_t       *header;    // the map's header
     unk8012D134_t       *rects;     // its 64 rectangles (Fld_FindRect)
     mapArea_t    *areas;     // its areas (Fld_SelectArea)
-    u16                 *unk_34;    // byte offsets from base, 64 at most, 0xFFFF ends
-                                    // (func_8002F250)
+    u16                 *tileAnims; // byte offsets from base of its animated tiles, 64 at
+                                    // most, 0xFFFF ends (Fld_InitTileAnims)
     mapImages_t         *images;    // where its images go (Fld_LoadMapImages)
     actorDef_t *actorDefs; // one per actor kind
     u16                 *kindScripts; // byte offsets from base, per actor kind: the script an

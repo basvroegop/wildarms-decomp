@@ -599,8 +599,8 @@ void main( void )
     } else {
         func_80143904( 0, 255 );
     }
-    func_8002F8F4();
-    func_8002F6E8( D_80176944, 0, 480, 16, 1 );
+    Gfx_ClearClutAnims();
+    Gfx_StartClutAnim( D_80176944, 0, 480, 16, 1 );
     for ( ;; ) {
         D_80176A20 = PadRead( 1 );
         D_801769F4 = ( D_801769D8 ^ D_80176A20 ) & D_80176A20;
@@ -990,7 +990,7 @@ void main( void )
                 setUV4( pp, 0, 0, 224, 0, 0, 56, 224, 56 );
                 setXY4( pp, 144, 216, 368, 216, 144, 272, 368, 272 );
                 addPrim( ot, pp );
-                func_8002F934();
+                Gfx_StepClutAnims();
                 Gfx_RunVramQueue();
                 D_800D300C = 1;
                 DrawSync( 0 );

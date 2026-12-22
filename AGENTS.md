@@ -60,7 +60,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
   |---|---|---|
   | 2.7.2 | 5/7 | alleen op de twee proeven die door mijn eigen declaraties nog niet klopten |
   | 2.6.3 | 4/7 | `func_800267E4` |
-  | 2.8.1 | 1/7 | de wrappers en het 8-byte-frame van `func_8002F328` |
+  | 2.8.1 | 1/7 | de wrappers en het 8-byte-frame van `Fld_IsTileAnimRunning` (was `func_8002F328`) |
 
   De aspsx-versie 2.79 werkt, maar is nog niet gediscrimineerd tegen naburige versies.
 - **PsyQ-headers [2026-11-25]:**
