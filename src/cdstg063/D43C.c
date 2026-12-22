@@ -11,15 +11,15 @@ func_8015C43C
 */
 void func_8015C43C( void )
 {
-    D_8015F634->unk_18->unk_434[0] = 0x3F;
+    D_8015F634->unk_18->charMaps[0] = 0x3F;
     D_8015F634->unk_18->places[0].body.x = 0x300;
     D_8015F634->unk_18->places[0].body.z = 0xA04;
     D_8015F634->unk_18->places[0].body.dir = 0xC;
-    D_8015F634->unk_18->unk_434[1] = 0x3F;
+    D_8015F634->unk_18->charMaps[1] = 0x3F;
     D_8015F634->unk_18->places[1].body.x = 0x300;
     D_8015F634->unk_18->places[1].body.z = 0xE64;
     D_8015F634->unk_18->places[1].body.dir = 0xC;
-    D_8015F634->unk_18->unk_434[2] = 0x3F;
+    D_8015F634->unk_18->charMaps[2] = 0x3F;
     D_8015F634->unk_18->places[2].body.x = 0x540;
     D_8015F634->unk_18->places[2].body.z = 0xB44;
     D_8015F634->unk_18->places[2].body.dir = 0xC;

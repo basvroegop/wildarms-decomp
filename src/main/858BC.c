@@ -1872,7 +1872,7 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 
     for ( i = 0; i < 3; i++ ) {
         id = rudyHealOrder[i];
-        if ( plan != 2 || !func_8003050C( id ) ) {
+        if ( plan != 2 || !Game_FindInParty( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );
@@ -1890,7 +1890,7 @@ s32 Btl_RudyAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 
     for ( i = 0; i < 3; i++ ) {
         id = rudyHealOrder[i];
-        if ( !func_8003050C( id ) ) {
+        if ( !Game_FindInParty( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );
@@ -2391,7 +2391,7 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 
     for ( i = 0; i < 3; i++ ) {
         id = jackHealOrder[i];
-        if ( plan != 2 || !func_8003050C( id ) ) {
+        if ( plan != 2 || !Game_FindInParty( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );
@@ -2409,7 +2409,7 @@ s32 Btl_JackAutoRecover( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
 
     for ( i = 0; i < 3; i++ ) {
         id = jackHealOrder[i];
-        if ( !func_8003050C( id ) ) {
+        if ( !Game_FindInParty( id ) ) {
             continue;
         }
         target = Btl_GetCharUnit( id );

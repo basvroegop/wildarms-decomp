@@ -89,7 +89,7 @@ extern u8   *D_800C7C3C[12];            // by the action kind (unk_14A.unk_2): e
 extern u8   *D_800C7C6C[12];
 extern u8   D_800C7C9C[12];             // Fld_InitAnim's last argument
 extern u8   D_800C7CA8[24];
-extern u8   D_800C7CC0[24];             // the entry of D_800E1110
+extern u8   D_800C7CC0[24];             // the entry of leaderShadow
 extern u8   D_800C7CD8[24];
 extern u8   D_800C7CF0[24];
 extern u8   D_800C7D08[24];
@@ -113,14 +113,14 @@ extern void (*D_800C7DB8[64])( fldActor_t *actor );
 // this unit's .sdata
 extern s16  D_800D2600;                 // frames the leader has stood idle, up to 0x708
                                         // (Fld_PickLeaderAnim)
-extern s16  D_800D2602;                 // 1EEF4 clears it (func_80033300)
+extern s16  D_800D2602;                 // 1EEF4 clears it (Fld_EndKnock)
 extern s32  D_800D2604;                 // the step sound (Fld_PickLeaderAnim); 33EE8 sets and
                                         // clears it
 extern s16  D_800D2608;                 // steps counted for D_800D2604's sound (Fld_PickLeaderAnim)
-extern s32  D_800D260C;                 // a sound id (1EEF4: func_800346DC)
+extern s32  D_800D260C;                 // a sound id (1EEF4: Fld_StepPushFloor)
 extern s16  D_800D2610;                 // 1 while it plays
 extern s32  D_800D2614;                 // the step sound of mode 1 (Fld_PickLeaderAnim)
-extern s32  D_800D2618;                 // a sound id (1EEF4: func_8003301C)
+extern s32  D_800D2618;                 // a sound id (1EEF4: Fld_HurtParty)
 
 // .sbss common this unit reaches through $gp (defined here)
 extern s32  D_800D2D1C;                 // actors in D_80120350
@@ -134,7 +134,7 @@ extern view_t           D_80117998;         // the view an actor is drawn with (
 // 281D4.c
 //
 // arg1 and arg2 are whole words: the callee does not extend them (it tests arg1 against the mask
-// 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes func_80035238's s32 and a
+// 0x1000000F, arg2 only for zero), and 1EEF4's Fld_RunPlayer passes Fld_StepStrips's s32 and a
 // word it loads from its frame; their signedness and meaning are open
 void Fld_PickLeaderAnim( gameState_t *game, s32 arg1, s32 arg2 );
 void Fld_MoveActor( fldActor_t *actor );

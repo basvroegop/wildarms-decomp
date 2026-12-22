@@ -12,11 +12,11 @@ func_8015C62C
 */
 void func_8015C62C( void )
 {
-    if ( D_8015F634->unk_18->unk_434[0] == 3 ) {
-        D_8015F634->unk_18->unk_434[0] = 20;
+    if ( D_8015F634->unk_18->charMaps[0] == 3 ) {
+        D_8015F634->unk_18->charMaps[0] = 20;
     }
-    if ( D_8015F634->unk_18->unk_434[1] == 3 ) {
-        D_8015F634->unk_18->unk_434[1] = 20;
+    if ( D_8015F634->unk_18->charMaps[1] == 3 ) {
+        D_8015F634->unk_18->charMaps[1] = 20;
     }
 }
 

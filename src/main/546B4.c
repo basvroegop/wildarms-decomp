@@ -118,7 +118,7 @@ void func_800653E0( void )
     } else if ( p->unk_0 & 2 ) {
         p->unk_0 = 5;
     } else {
-        func_8003296C( &gameState );
+        Fld_StopDash( &gameState );
         if ( D_8010E158 != 0 ) {
             Snd_Play( D_8010E158 | 0x40000 );
         } else {
@@ -228,7 +228,7 @@ s32 func_800657C8( void )
     }
     if ( D_800D2C38 != 0 || D_800D2C7C != 0 || areaGlow != 0 || Fld_GetArea() >= 0
          || D_8010DFB8.unk_D4 != 0 || D_800D2C94 == 0 || D_800D2EBE != 0
-         || ( D_800D25FA | D_800D25FC ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
+         || ( pushX | pushZ ) != 0 || D_800D2D3C != 0 || D_800D2620 != 0
          || D_800E10F8.unk_0 != 0 || ( gameState.leader->body.flags & 0x80 ) ) {
         return 0;
     }

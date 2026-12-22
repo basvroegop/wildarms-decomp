@@ -166,7 +166,7 @@ void func_80024C40( s32 flag )
             Fld_LoadMapData();
             Snd_CloseMapVabs();
             func_800247AC( 0 );
-            func_8002FAA8();
+            Fld_ResetMapProgram();
         } else {
             do {
                 func_80024560();
@@ -203,7 +203,7 @@ void func_80024C40( s32 flag )
         }
         func_80043024( &gameState, 0, 1 );
         Fld_ResetSteps();
-        func_80031338();
+        Fld_ShuffleDirPads();
         scriptResult = 1;
         break;
     case 0x20000000:
@@ -1119,7 +1119,7 @@ Fld_EnterRect
 
 Finds the fldMap.rects rectangle at (x, z) (Fld_FindRect) and keeps its bounds in
 scrollBounds, widened to at least viewW x viewH; sets up its unk_8 nibbles
-(func_8002FB14, D_800D3014) and returns its index (-1 for none, which still reads record -1)
+(Fld_CallMapProgram, D_800D3014) and returns its index (-1 for none, which still reads record -1)
 ================
 */
 s32 Fld_EnterRect( s32 x, s32 z )
@@ -1137,7 +1137,7 @@ s32 Fld_EnterRect( s32 x, s32 z )
         }
     }
     i = found - 1;
-    func_8002FB14( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
+    Fld_CallMapProgram( ( Fld_GetRect( i )->unk_8 >> 8 ) & 0xF );
     D_800D3014 = Fld_GetRect( i )->unk_8 >> 12;
     if ( D_800D3014 == 0 ) {
         D_800D3014 = 15;
@@ -2566,7 +2566,7 @@ rectangle, ot[unk_44 * 2] and the one after it (a primitive whose flag byte, les
 set goes to the second): the textured quads of D_800EB9D8 last to first at entry 0x1F9, the
 semi-transparent ones of D_800F7F28 at entry 1, and those of D_80106538 at 0x1F8 (flag 0x80) or
 2. The window outlines (Fld_AddWindow) go first: the one D_800D26F4 names, and a windowed
-layer's own while D_800D2D8C is set; without D_800D2D8C, or with D_800D26F4, a windowed layer
+layer's own while windowsOn is set; without windowsOn, or with D_800D26F4, a windowed layer
 is not drawn
 ================
 */
@@ -2593,7 +2593,7 @@ void Fld_AddLayers( u_long **ot, s32 buf )
         ot0 = ot[rec->otPair * 2];
         ot1 = ot[rec->otPair * 2 + 1];
         if ( rec->flags & LAYERF_WINDOWS ) {
-            if ( D_800D2D8C == 0 || D_800D26F4 != 0 ) {
+            if ( windowsOn == 0 || D_800D26F4 != 0 ) {
                 continue;
             }
             if ( rec->flags & LAYERF_WINDOW0 ) {
@@ -3016,7 +3016,7 @@ Steps anim (the frame unk_1A of entry unk_14 while the hold unk_18 runs out; unk
 queues its cell's quads in D_800E1140[unk_1D / 2] (odd unk_1D: 0x200 deeper). Up to three passes:
 the anim, then copies at the D_8012D288 windows 1 and 2 (flags 0x4000, 0x8000). Flag 2 with a
 moving view goes through the GTE; flag 4 cuts the cell into 1-pixel strips (rows or columns by
-|unk_21|) that wave with rsin (or D_80106460); flag 0x20 places the D_800D3070 line from
+|unk_21|) that wave with rsin (or stripOffsets); flag 0x20 places the D_800D3070 line from
 D_800D2CA0 instead. Returns 1 when unk_1C runs out (with unk_18 0x8000)
 ================
 */
@@ -3291,11 +3291,11 @@ s32 func_8002C0F8( fldAnim_t *anim, s32 y, s32 id, view_t *view )
                         poly->u0 = poly->u2 = poly->u0 + i;
                         xy[0].vx = xy[2].vx = ( ( c0->vx + i ) * sx ) >> 12;
                         xy[1].vx = xy[3].vx = ( ( c0->vx + ( i + 1 ) ) * sx ) >> 12;
-                        a = D_80106460[i] * 2;
+                        a = stripOffsets[i] * 2;
                         if ( a < -0x400 ) {
                             a = -0x400;
                         }
-                        amp = D_80106460[i] / 3;
+                        amp = stripOffsets[i] / 3;
                         if ( amp < -0x400 ) {
                             amp = -0x400;
                         }
@@ -3418,7 +3418,7 @@ void func_8002D518( u_long **ot, s32 buf )
         top = ot[4];
         ot0 = ot[i * 2];
         ot1 = ot[i * 2 + 1];
-        if ( ( fldLayers[i].flags & LAYERF_WINDOWS ) && D_800D2D8C == 0 ) {
+        if ( ( fldLayers[i].flags & LAYERF_WINDOWS ) && windowsOn == 0 ) {
             continue;
         }
         if ( D_80120340.unk_0 == 0 ) {

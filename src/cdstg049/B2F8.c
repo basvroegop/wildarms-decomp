@@ -93,9 +93,9 @@ void func_8015A2F8( void )
     game = D_8015F634->unk_18;
     x = game->leader->body.x;
     z = game->leader->body.z;
-    game->unk_434[2] = 49;
-    game->unk_434[1] = 49;
-    game->unk_434[0] = 49;
+    game->charMaps[2] = 49;
+    game->charMaps[1] = 49;
+    game->charMaps[0] = 49;
     D_8015F634->unk_18->places[0].body.x = x;
     D_8015F634->unk_18->places[0].body.z = z;
     D_8015F634->unk_18->places[0].body.dir = 12;

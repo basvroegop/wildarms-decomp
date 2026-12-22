@@ -31,7 +31,7 @@ void func_8006210C( menuWindow_t *win, s32 arg1, s32 arg2, menuPanel_t *panels, 
     if ( Game_TestFlag( win->mode + 500 ) ) {
         str = D_80017FAC[1];
     } else {
-        str = placeNames[gameState.unk_434[win->mode]];
+        str = placeNames[gameState.charMaps[win->mode]];
     }
     Menu_DrawText( str, 320, win->mode * 16 + 288, 15, 0, 0x303 );
 }
@@ -50,8 +50,8 @@ void func_800621F4( menuWindow_t *win )
 ================
 func_8006221C
 
-Tools window input: with tools and func_8003050C, moves the cursor over the character's
-(win->unk_20) four tools; picking one selects it (func_80030964) and shows its description
+Tools window input: with tools and Game_FindInParty, moves the cursor over the character's
+(win->unk_20) four tools; picking one selects it (Game_SetTool) and shows its description
 (D_80018054), keys 9..11 only select it. Without a picked tool the message closes
 ================
 */
@@ -72,10 +72,10 @@ s32 func_8006221C( menuWindow_t *win )
             n++;
         }
     }
-    if ( n != 0 && func_8003050C( win->mode ) ) {
+    if ( n != 0 && Game_FindInParty( win->mode ) ) {
         switch ( Menu_MoveCursor( win, n, 1, n, 0 ) ) {
         case -1:
-            func_80030964( win->mode, win->cursor[0] );
+            Game_SetTool( win->mode, win->cursor[0] );
             tool = ch->tools[win->cursor[0]];
             if ( win->cursor[0] != win->cursor[1] || Menu_IsHelpClosed() ) {
                 win->cursor[1] = win->cursor[0];
@@ -85,7 +85,7 @@ s32 func_8006221C( menuWindow_t *win )
         case 9:
         case 10:
         case 11:
-            func_80030964( win->mode, win->cursor[0] );
+            Game_SetTool( win->mode, win->cursor[0] );
             break;
         }
     }
@@ -101,9 +101,9 @@ s32 func_8006221C( menuWindow_t *win )
 ================
 func_800623DC
 
-Draws the window of page win->unk_20 (a character id): with func_8003050C set, the selected
+Draws the window of page win->unk_20 (a character id): with Game_FindInParty set, the selected
 tool's name (toolNames) and the character's four tools with the cursor, else a bar; then the
-portrait, dimmed to a quarter by the Game_TestFlag / func_8003050C tests.
+portrait, dimmed to a quarter by the Game_TestFlag / Game_FindInParty tests.
 ================
 */
 void func_800623DC( menuWindow_t *win, u_long *ot )
@@ -129,7 +129,7 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
             }
         }
         shade = panel->bright;
-        if ( func_8003050C( win->mode ) ) {
+        if ( Game_FindInParty( win->mode ) ) {
             Menu_DrawSprt( 36, 12, 32, 8, 112, 0, 0x3C0, 0x107 );
             Menu_SetTPage( 0x380, 0x100 );
             if ( count ) {
@@ -164,7 +164,7 @@ void func_800623DC( menuWindow_t *win, u_long *ot )
         if ( D_800D2E12 || Game_TestFlag( 0x1F7 ) ) {
             panel->bright = Game_TestFlag( win->mode + 500 ) ? shade / 4 : shade;
         } else {
-            panel->bright = func_8003050C( win->mode ) ? shade : shade / 4;
+            panel->bright = Game_FindInParty( win->mode ) ? shade : shade / 4;
         }
         Menu_DrawSprt( 12, 8, 24, 32, face % 2 * 72, face / 2 * 32 + 192, face * 16, 0x1EC );
         Menu_SetTPage( 0x3C0, 0x1C0 );

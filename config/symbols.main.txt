@@ -1074,11 +1074,11 @@ D_800D2718 = 0x800D2718; // size:0x1
 D_800D271C = 0x800D271C; // size:0x4
 D_800D2720 = 0x800D2720; // size:0x7
 // 1EEF4 .sdata
-D_800D25EC = 0x800D25EC; // size:0x1
-D_800D25F0 = 0x800D25F0; // size:0x8
-D_800D25F8 = 0x800D25F8; // size:0x2
-D_800D25FA = 0x800D25FA; // size:0x2
-D_800D25FC = 0x800D25FC; // size:0x2
+vehicleBoarded = 0x800D25EC; // size:0x1
+dirPadBits = 0x800D25F0; // size:0x8
+liftThrowDir = 0x800D25F8; // size:0x2
+pushX = 0x800D25FA; // size:0x2
+pushZ = 0x800D25FC; // size:0x2
 
 // 7762C .data (still asm): the offsets of func_800893A8 (two records) and the frame tables of
 // func_80089688 and func_80089A50 after them
@@ -1576,6 +1576,23 @@ jackHealPcts = 0x800CA634;
 jackBalancedMasks = 0x800CA654;
 rudyHealOrder = 0x800D28C0;
 jackHealOrder = 0x800D28C8;
+// 1EEF4 (lane 120)
+dropTimer = 0x800D2D08;
+dashMaxSpeed = 0x800D2D16;
+turnFrame = 0x800D2FA0;
+savedInvisibleTime = 0x800D2F3C;
+windowsDelay = 0x800D2D4C;
+windowsOn = 0x800D2D8C;
+fldRunning = 0x800D2CE0;
+toolRequest = 0x800D2D44;
+momentum = 0x8012CCD8;
+liftShadow = 0x800E05C0;
+leaderShadow = 0x800E1110;
+sectorDirs = 0x800C7724;
+charStarts = 0x80011A94;
+fldLeaderMove = 0x8012F9F8;
+stripSpeeds = 0x80104CC0;
+stripOffsets = 0x80106460;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2723,6 +2740,77 @@ Btl_JackSurvival = 0x8009B90C; // type:func
 Btl_JackReserve = 0x8009B9F8; // type:func
 Btl_JackAutoTurn = 0x8009BA8C; // type:func
 Btl_JackAutoCmd = 0x8009BBFC; // type:func
+// Field: the map programs, the party, the player's steps and frame (1EE88, 1EEF4; lane 120)
+Fld_ResetMapProgram = 0x8002FAA8; // type:func
+Fld_CallMapProgram = 0x8002FB14; // type:func
+Fld_DoMapRequests = 0x8002FC1C; // type:func
+Fld_RunMapProgram = 0x8002FD50; // type:func
+Fld_IsDebugWalk = 0x8002FF34; // type:func
+Fld_SetLeaderLayer = 0x8002FF70; // type:func
+Fld_ViewDir = 0x8002FFBC; // type:func
+Sys_ResetSaver = 0x8003000C; // type:func
+Game_InitNewGame = 0x80030058; // type:func
+Game_FindInParty = 0x8003050C; // type:func
+Game_SetTool = 0x80030964; // type:func
+Fld_SetMap = 0x800309A0; // type:func
+Fld_ClearMomentum = 0x80030F18; // type:func
+Fld_DecayMomentum = 0x80030F3C; // type:func
+Fld_OtherMomentum = 0x80030F84; // type:func
+Fld_AnyMomentum = 0x80030FE0; // type:func
+Fld_FaceTarget = 0x80031188; // type:func
+Fld_IsPlayerBusy = 0x8003126C; // type:func
+Fld_ShuffleDirPads = 0x80031338; // type:func
+Fld_StepInput = 0x800313FC; // type:func
+Fld_StepTurn = 0x80031E64; // type:func
+Fld_IsLiftThrown = 0x8003203C; // type:func
+Fld_GrabActor = 0x8003205C; // type:func
+Fld_DropLift = 0x800320D4; // type:func
+Fld_StepLift = 0x8003214C; // type:func
+Fld_StopDash = 0x8003296C; // type:func
+Fld_StepDash = 0x800329B8; // type:func
+Fld_HurtParty = 0x8003301C; // type:func
+Fld_KnockBack = 0x80033134; // type:func
+Fld_EndKnock = 0x80033300; // type:func
+Fld_IsDashFull = 0x80033358; // type:func
+Fld_StepKnock = 0x800333DC; // type:func
+Fld_StartJump = 0x80033518; // type:func
+Fld_EndJump = 0x800335C4; // type:func
+Fld_StepJump = 0x80033600; // type:func
+Fld_StartBounce = 0x80033808; // type:func
+Fld_EndBounce = 0x800338AC; // type:func
+Fld_StepBounce = 0x800338E8; // type:func
+Fld_StartFall = 0x80033AF4; // type:func
+Fld_EndFall = 0x80033BB0; // type:func
+Fld_StepFall = 0x80033BEC; // type:func
+Fld_StartDrop = 0x80033C94; // type:func
+Fld_EndDrop = 0x80033CD4; // type:func
+Fld_StepDrop = 0x80033D0C; // type:func
+Fld_InitModeChar = 0x80033E4C; // type:func
+Fld_SetMode = 0x80033FA0; // type:func
+Fld_ClearMode = 0x80034048; // type:func
+Fld_StepMode = 0x8003406C; // type:func
+Fld_SetPartyScale = 0x80034074; // type:func
+Fld_StepPartyScale = 0x80034104; // type:func
+Fld_ClearTint = 0x80034194; // type:func
+Fld_SetTint = 0x80034214; // type:func
+Fld_IsTintDone = 0x80034330; // type:func
+Fld_StepTint = 0x800343C8; // type:func
+Fld_SetPartyTint = 0x80034530; // type:func
+Fld_IsPartyTintDone = 0x80034584; // type:func
+Fld_StepPartyTint = 0x800345AC; // type:func
+Fld_StepDamageFloor = 0x800345E4; // type:func
+Fld_StepPushFloor = 0x800346DC; // type:func
+Fld_StopPlayerActs = 0x80034898; // type:func
+Fld_StartEscape = 0x80034914; // type:func
+Fld_StepEscape = 0x800349A4; // type:func
+Fld_StartInvisible = 0x80034DAC; // type:func
+Fld_StepInvisible = 0x80034E3C; // type:func
+Fld_StartCurse = 0x800350A8; // type:func
+Fld_EndCurse = 0x80035120; // type:func
+Fld_StepCurse = 0x80035150; // type:func
+Fld_StartStrips = 0x800351B0; // type:func
+Fld_StepStrips = 0x80035238; // type:func
+Fld_PlayerFrame = 0x80038778; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

@@ -338,7 +338,7 @@ func_8015E104
 */
 void func_8015E104( void )
 {
-    D_8015F634->unk_18->unk_434[0] = 0;
+    D_8015F634->unk_18->charMaps[0] = 0;
     D_8015F634->unk_18->places[0].body.x = 0x638;
     D_8015F634->unk_18->places[0].body.z = 0x260;
     D_8015F634->unk_18->places[0].body.dir = 0xC;

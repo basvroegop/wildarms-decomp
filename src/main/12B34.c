@@ -196,13 +196,13 @@ void func_8002423C( void )
 ================
 func_8002425C
 
-Seeks to the 0x91000-byte block of gameState.unk_6 in file stgFileIds
+Seeks to the 0x91000-byte block of gameState.map in file stgFileIds
 ================
 */
 void func_8002425C( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_SeekAt( stgFileIds, gameState.unk_6 * 0x91000 );
+        Cd_SeekAt( stgFileIds, gameState.map * 0x91000 );
     }
 }
 
@@ -235,7 +235,7 @@ Seeks to 0x15000 bytes into the block of func_8002425C
 void func_80024560( void )
 {
     if ( sysFlags & SYSF_FILES ) {
-        Cd_SeekAt( stgFileIds, gameState.unk_6 * 0x91000 + 0x15000 );
+        Cd_SeekAt( stgFileIds, gameState.map * 0x91000 + 0x15000 );
     }
 }
 

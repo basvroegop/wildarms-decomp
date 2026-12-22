@@ -140,7 +140,7 @@ s32 func_8005B0E0( menuWindow_t *win )
                      && Game_IsItemUsable( id = D_8010E6C0[win->cursor[0]] ) != 0
                      && Menu_CanUseItemHere( id ) != 0 ) {
                     if ( id == 25 || id == 26 ) {
-                        n = func_8003050C( id - 25 );
+                        n = Game_FindInParty( id - 25 );
                         if ( n != 0 ) {
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
                             D_800D2C88 = 1;

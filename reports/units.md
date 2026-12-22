@@ -338,6 +338,38 @@ three. Suggested files: `btl_menu_party.c` (827E4), `btl_menu_member.c` (83188, 
 AI), `btl_auto.c` (the lists, helpers and the turn), `btl_auto_rudy.c`, `btl_auto_jack.c` (858BC's
 Jack group with 8ACEC). Not moved: no byte evidence for a boundary inside the units.
 
+**`1EEF4` (and `1EE88`): the party on the field (lane 120, 2026-12-22; no boundary moved).** The
+field's player: the map programs main runs, the party, the player's frame with its chain of steps,
+the walk and the field's frame. Banners in `1EEF4.c`:
+
+| group | text | what | data |
+|---|---|---|---|
+| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each D_800D2D38 record, from 10770's frame) | - |
+| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `D_800D2D0C` |
+| momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
+| steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
+| steps: the lift | 8003203C-80032964 | `Fld_IsLiftThrown`, `Fld_GrabActor`, `Fld_DropLift`, `Fld_StepLift` | .sdata `liftThrowDir`; .bss `liftShadow` |
+| steps: the dash | 80032964-8003301C | `func_80032964` (empty), `Fld_StopDash`, `Fld_StepDash` | .sbss `dashMaxSpeed` |
+| steps: knock-back, jump, bounce, fall, drop | 8003301C-80033E4C | `Fld_HurtParty`, `Fld_KnockBack`, `Fld_StepKnock`, `Fld_StartJump` .. `Fld_StepDrop` (Start/End/Step each; the script's `Fld_ScrAnimate` starts them for the party) | .sbss `dropTimer` |
+| steps: mode, scale | 80033E4C-80034194 | `Fld_InitModeChar`, `Fld_SetMode`, `Fld_ClearMode`, `Fld_StepMode` (empty), `Fld_SetPartyScale`, `Fld_StepPartyScale` | - |
+| steps: tints | 80034194-800345E4 | `Fld_ClearTint`, `Fld_SetTint`, `Fld_IsTintDone`, `Fld_StepTint` (also 281D4's actors), the party's wrappers | - |
+| steps: floors | 800345E4-80034898 | `Fld_StepDamageFloor`, `Fld_StepPushFloor` | .sdata `pushX`, `pushZ` |
+| steps: spells, strips | 80034898-800356FC | `Fld_StopPlayerActs`; the spells Escape, Invisible and Curse (`spellFns`' handlers start them: `Fld_Start*`/`Fld_Step*`, `Fld_EndCurse`); `Fld_StartStrips`, `Fld_StepStrips` | .sbss `savedInvisibleTime`; .bss `stripSpeeds`, `stripOffsets` |
+| the walk | 800356FC-800374A0 | `Fld_StepLeader`, `Fld_ScrollView`, `Fld_MoveLeader` (asm, register wall) | - |
+| the player's frame | 800374A0-800387CC | `Fld_RunPlayer` (the chain), `Fld_PlayerFrame` (on the scratchpad stack) | .sbss `windowsOn`, `windowsDelay`, `toolRequest` |
+| the field's frame | 800387CC-80038DF4 | `Fld_RunFrame` (`fldRunning`, the leader and its shadow `leaderShadow`), `Fld_Frame` | - |
+
+The steps form the chain `Fld_RunPlayer` calls in this order, and each kind keeps its helpers
+together (Start, End, Step; the Start functions are the script's `Fld_ScrAnimate` actions 0-8 and
+the spell handlers of 33EE8), so the unit reads as one file that grew in that order. Its `.sdata`
+(800D25EC-800D2600) serves the input, the lift and the floors. `1EE88`'s `Fld_ResetMapProgram` is
+called only by `Fld_CallMapProgram` and 10770/13CAC, writes the lead block as the map program group
+does, and fits as its first function (section 9 leaves the boundary open). Suggested files:
+`fld_program.c` (1EE88 and the map programs), `fld_party.c` (the party, a new game, the map),
+`fld_player.c` (momentum to the player's frame, or split at the walk: `fld_walk.c` for
+`Fld_StepLeader` .. `Fld_MoveLeader`), `fld_frame.c` (the field's frame). Not moved: no byte
+evidence for a boundary inside the unit.
+
 ## 6. Config and source layout
 
 - `config/main.yaml`: 40 `c` subsegments (34 at the first split, six more in section 9); paired `.rodata`

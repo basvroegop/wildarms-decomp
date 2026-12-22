@@ -40,7 +40,7 @@ func_80156328
 */
 void func_80156328( void )
 {
-    D_8015F634->unk_18->unk_434[0] = 0x1E;
+    D_8015F634->unk_18->charMaps[0] = 0x1E;
     D_8015F634->unk_18->places[0].body.x = 0xFFF0;
     D_8015F634->unk_18->places[0].body.z = 0xFFF0;
     D_8015F634->unk_18->places[0].body.dir = 0xC;

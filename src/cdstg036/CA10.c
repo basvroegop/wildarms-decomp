@@ -746,7 +746,7 @@ func_8015D48C
 */
 void func_8015D48C( void )
 {
-    D_8015F634->unk_18->unk_434[1] = 0;
+    D_8015F634->unk_18->charMaps[1] = 0;
     D_8015F634->unk_18->places[1].body.x = 0x318;
     D_8015F634->unk_18->places[1].body.z = 0x320;
     D_8015F634->unk_18->places[1].body.dir = 0xC;

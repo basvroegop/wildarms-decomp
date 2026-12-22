@@ -13,9 +13,9 @@
 
 // The table at 0x80011420 in WILDARMS.EXE, unk80011420_t, is main's: include/main/game_state.h
 
-// What main runs a map program with as argv: func_8002FD50's first argument, the object in main()'s
-// frame, which is an array of ordering-table pointers (AGENTS.md, decision F: main fills words
-// 0-3 with ClearOTagR, and func_80066BBC uses word 4 as an ordering table as well). The map
+// What main runs a map program with as argv: Fld_RunMapProgram's first argument, the object in
+// main()'s frame, which is an array of ordering-table pointers (AGENTS.md, decision F: main fills
+// words 0-3 with ClearOTagR, and func_80066BBC uses word 4 as an ordering table as well). The map
 // programs add their primitives to tables 0 (entry 511, cdstg074), 2 (entry 1, cdstg098), 3
 // (entry 1, cdstg027) and 4 (entry 4, cdstg035). guess: 5 entries; main's object may be larger
 typedef struct {
@@ -49,8 +49,8 @@ typedef struct {
 } unkStageSprite_t;
 
 // One entry of a map program's handler table (the map unit's .data), by script argument: main
-// runs unk_0 with argc n > 0 (func_8002FB14: Exec( header, n, NULL )), and with argc 0 unk_4 of
-// the entry the record unk_24 of the table names (its unk_4, < 0 while off)
+// runs unk_0 with argc n > 0 (Fld_CallMapProgram: Exec( header, n, NULL )), and with argc 0
+// unk_4 of the entry the record unk_24 of the table names (its unk_4, < 0 while off)
 typedef struct {
     void                (*unk_0)( s32 n );
     // RULE-EXCEPTION: R25, the programs call unk_4 with different arguments: (record, argv, the

@@ -232,7 +232,7 @@ typedef struct {
     char    name[1];    // NUL-terminated ("Heal Berry", ..)
 } itemName_t;
 
-// 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's func_800349A4 reads the six
+// 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's Fld_StepEscape reads the six
 // halfwords of record D_800D2D0C as three pairs: the first goes to Fld_PlaceParty, the other two
 // to records 0 and 1 at gameState.vehicles (their x, z)
 typedef struct {
@@ -280,8 +280,8 @@ typedef struct {
 } guardianDef_t;
 
 // in address order
-extern s16              D_80011AB0[3];      // 10, 100, 500 (func_800345E4)
-extern s16              D_80011AB6;         // 8 (func_80033134)
+extern s16              D_80011AB0[3];      // 10, 100, 500 (Fld_StepDamageFloor)
+extern s16              D_80011AB6;         // 8 (Fld_KnockBack)
 extern char             charNames[][17];    // by character id (CHAR_*): "Rudy", "Jack",
                                             // "Cecilia", "Hanpan"; 17 bytes each (also read by
                                             // 33EE8, 41554, 48D0C, 4A38C, 5BA18, 6C9EC, 827E4,

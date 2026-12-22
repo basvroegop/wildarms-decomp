@@ -6,6 +6,6 @@
 //
 // 1EE88.c
 //
-void func_8002FAA8( void );
+void Fld_ResetMapProgram( void );
 
 #endif /* MAIN_1EE88_H */

@@ -669,7 +669,7 @@ s32 Btl_ItemWinUpdate( menuWindow_t *win )
                 if ( Btl_GetItemCountLeft( win->cursor[0] ) != 0
                      && Menu_CanUseItem( D_8010E6C0[win->cursor[0]] ) != 0 ) {
                     if ( D_8010E6C0[win->cursor[0]] == ITEM_BULLET_CLIP ) {
-                        if ( func_8003050C( 0 ) != 0 ) {
+                        if ( Game_FindInParty( 0 ) != 0 ) {
                             Snd_Play( 1 );
                             result = WINR_CLOSE | WINR_OPEN | 0x8000 | 3;
                             kind = -3;
@@ -861,7 +861,8 @@ void Btl_SkillWinOpen( menuWindow_t *win )
                                     ? menuState->skillSlot[0]
                                     : menuState->skillSlot[partyList.ids[menuState->slot]];
     Menu_OpenWindow( win, btlSkillWinPanels, 2 );
-    Menu_FillSkillList( win, ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
+    Menu_FillSkillList( win, ( win->flags & 0x8000 ) ? Game_FindInParty( 0 ) - 1
+                                                     : menuState->slot );
     D_800D2EC0 = -1;
     D_800D2EAC = -1;
     D_800D2F88 = D_800D2E94 = ( win->panel.rect.h - 48 ) / 12 * cols;
@@ -1095,7 +1096,7 @@ s32 Btl_SkillWinUpdate( menuWindow_t *win )
     }
     if ( refresh ) {
         Menu_FillSkillList( win,
-                            ( win->flags & 0x8000 ) ? func_8003050C( 0 ) - 1 : menuState->slot );
+                            ( win->flags & 0x8000 ) ? Game_FindInParty( 0 ) - 1 : menuState->slot );
     }
     if ( cursor >= 0 && !( win->flags & WINF_HOVER ) ) {
         texts = D_800C7608[id];
