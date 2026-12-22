@@ -60,7 +60,7 @@ extern RECT             D_800D2548;         // .sdata: the texture window of Sys
                                             // draw mode (53710)
 extern s32              textColour;         // .sdata: text colour
 extern char             *D_800D2564;        // .sdata: the default text (Menu_DrawText)
-extern s32              D_800D255C;         // .sdata
+extern s32              dimTextColour;         // .sdata
 extern s32              D_800D2C50;         // system flags
 extern u8               sndFlags;           // the Sound page's switches: SNDF_SE, SNDF_BGM
                                             // (51BE4.h; soundSwitchLabels)

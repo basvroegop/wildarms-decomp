@@ -225,7 +225,7 @@ void func_800AF0F4( s32 pad )
 func_800AF580
 
 Draws the map panel: the leader's dot (D_80104B88[15], blinking) and a dot for each of the 15
-places of D_800186CC in the current region that is known (flag 460 + i, or sysFlags & 0x22),
+places of teleportPlaces in the current region that is known (flag 460 + i, or sysFlags & 0x22),
 at their x, z / scale (32 on region 1, 10 elsewhere, offset -24, -26) in the panel, then the map
 image and the panel
 ================
@@ -255,9 +255,11 @@ void func_800AF580( u_long *ot, s32 buf )
     tile = D_80104B88;
     for ( i = 0; i < 15; i++ ) {
         if ( ( Game_TestFlag( i + 460 ) || ( sysFlags & 0x22 ) )
-             && D_800186CC[i].unk_1 == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
-            tile->x0 = screenPanel.rect.x + D_800186CC[i].unk_2 / scale + gameSettings.screenX + dx;
-            tile->y0 = screenPanel.rect.y + D_800186CC[i].unk_4 / scale + gameSettings.screenY + dy;
+             && teleportPlaces[i].world == ( worldMode & WORLD_MAP_MASK ) - 1 ) {
+            tile->x0 = screenPanel.rect.x + teleportPlaces[i].x / scale
+                       + gameSettings.screenX + dx;
+            tile->y0 = screenPanel.rect.y + teleportPlaces[i].z / scale
+                       + gameSettings.screenY + dy;
             AddPrim( ot, tile );
             tile++;
         }

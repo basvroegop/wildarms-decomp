@@ -5923,7 +5923,7 @@ s32 Fld_ScrSound( void )
 ================
 Fld_ScrMusic
 
-Script command: Snd_PlayMusic with the 24-bit id after it, which also goes to D_800D2D18 when
+Script command: Snd_PlayMusic with the 24-bit id after it, which also goes to fldMusic when
 none of its bits 0xF3F000 are set
 ================
 */
@@ -5935,7 +5935,7 @@ s32 Fld_ScrMusic( void )
     fldMap.script += 3;
     Snd_PlayMusic( id );
     if ( !( id & 0xF3F000 ) ) {
-        D_800D2D18 = id;
+        fldMusic = id;
     }
     return SCR_NEXT;
 }

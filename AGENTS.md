@@ -310,7 +310,7 @@ modules en alle workers:
   de sprite, `stripSpeeds`/`stripOffsets`), `Fld_PlayerFrame`, `leaderShadow` (was `D_800E1110`), `windowsOn`/`windowsDelay`,
   `fldRunning`, `toolRequest`, `vehicleBoarded`, `dirPadBits`, `sectorDirs`. Kaart en voorgestelde bestanden in
   `reports/units.md` (§5); geen grens verlegd. Zonder duidelijke rol: `func_80030ED8` (geen caller), `func_80032964`
-  (leeg), `D_800D2D0C`, `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
+  (leeg), `teleportPlace` (was `D_800D2D0C`), `D_80117A34`/`D_80117A38` (attribuut 0x40000 nu en vorige frame; de guard van besluit R zou mee
   moeten) en de geluiden van 281D4 die `Fld_DoMapRequests` zet (`D_800D2604` ..).
 - **Naamronde 121 (lane 121, 2026-12-22): units 55710, 6491C, 6824C.** Het frame, het tekenen en de camera van het
   gevecht, in 12 + 7 + 12 banners (R33). 55710: de debugmeter van main (`Sys_InitMeter` .. `Sys_DebugKeys`, `meterBar_t`),
@@ -1115,7 +1115,7 @@ Open:
 7. **Tussenstappen tot de data-conversie (geen [match]-blokkade, wel open):**
    - **Data van `4F968`/`97C70`:** omgezet naar C. Strings met asm-gebruikers staan nog als benoemde arrays
      (zie §2, aspsx 2.6x).
-   - **Cast in `func_800620B0`:** `(RECT *)D_800C8AE8` geeft de lege rect-lijst door via het adres van de
+   - **Cast in `Menu_OptionPageWindow` (was `func_800620B0`):** `(RECT *)mapLetters` (was `D_800C8AE8`) geeft de lege rect-lijst door via het adres van de
      rangletters. Die lijst heeft nog geen eigen symbool. `RECT x[] = { };` geeft een leeg `.data`-object op dat
      adres, maar het symbool en de rangletters vragen dan eerst een naamkeuze.
    - **Draft van `Menu_ItemWinDraw` (was `func_8005B5F8`):** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er

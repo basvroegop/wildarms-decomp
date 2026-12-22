@@ -246,19 +246,19 @@ typedef struct {
     char    name[1];    // NUL-terminated ("Heal Berry", ..)
 } itemName_t;
 
-// 0x0E-byte records, 15 entries scanned by 4F968's page 10; 1EEF4's Fld_StepEscape reads the six
-// halfwords of record D_800D2D0C as three pairs: the first goes to Fld_PlaceParty, the other two
-// to records 0 and 1 at gameState.vehicles (their x, z)
+// A place of the world map the spell Teleport goes to ("Surf Village", "Curan Abbey", ..; 15, each
+// with a flag from 460 on that lists it; invented names, R7): the list of 4F968's OPTION_TELEPORT,
+// the dots on 9E058's map, and where 1EEF4's Fld_StepEscape puts the party and the vehicles
 typedef struct {
-    u8  unk_0;
-    u8  unk_1;
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    s16 unk_8;
-    s16 unk_A;
-    s16 unk_C;
-} UnkStruct_800186CC;
+    u8  map;            // its name in placeNames
+    u8  world;          // the world map's number (worldMode's less 1)
+    s16 x;
+    s16 z;
+    s16 vehicle0X;      // for gameState.vehicles[0] and [1]
+    s16 vehicle0Z;
+    s16 vehicle1X;
+    s16 vehicle1Z;
+} teleportPlace_t;
 
 // The enemies' skills ("Brutal Attack!", "Powerful Blow!", "Paralysis!", .. enemySkillNames):
 // 0xA-byte records enemySkillDefs by the action of a command of kind 0xFD (214; used by 5BA18,
@@ -336,7 +336,8 @@ extern menuEntry_t      *itemMenuEntries[]; // the item window's list: "Use/Trad
 
 // the labels of the option pages (Menu_OptionPageDraw), page n for entry n of optionEntries; the
 // first character of each is skipped when shown
-extern char             *D_80017D90;        // page 0
+extern char             *D_80017D90;        // page 0: "Stereo", a leftover (the entry opens
+                                            // MSCREEN_CONTROLLER instead)
 extern char             *soundLabels[2];    // page 2: "Stereo", "Mono" (gameSettings.soundMode)
 extern char             *cursorLabels[2];   // page 4, first row: "Return", "Memory"
                                             // (gameSettings.cursorMemory)
@@ -360,15 +361,17 @@ extern char             *equipTexts[];      // the equip window's help: [EQUIP_*
                                             // [6] "Remaining bullets", [7], [8] "MP consumption"
 extern char             *D_80017FAC[];      // { "-------", "Cannot select." } (4E220, 515FC)
 extern char             *placeNames[];      // the place names, "Filgaia", "Elw World", "Surf
-                                            // Village", .. (4F968's pages 9 and 10)
+                                            // Village", .., by map (4F968's pages OPTION_MAP and
+                                            // OPTION_TELEPORT)
 extern char             *D_80019128[];      // messages: a flag byte (1: with sound 3), then the
                                             // text (UT0.OVR's Card_ShowMessage)
 extern char             *D_8001945C[21];    // the colour screen's texts ("Item" .. "Icon");
                                             // [20] is a message argument (UT0.OVR)
 extern char             *D_80019528[10];    // the button screen's texts ("0 Corner" ..
                                             // "Window"); [9] is a message argument (UT0.OVR)
-extern UnkStruct_800186CC D_800186CC[];
-extern u8               D_8001879E[];       // 0xFF-terminated list of excluded entries (4F968)
+extern teleportPlace_t teleportPlaces[];
+extern u8               hiddenMaps[];       // the maps the page OPTION_MAP leaves out: 25 (no
+                                            // program), then 0xFF
 extern charLevel_t      *charLevels[];      // per character id, its table of levels
 extern char             *D_800195B0[22];    // messages: [20] and [21] are 97C70's titles,
                                             // [0] and [2]..[7] the load screen's (UT0.OVR)

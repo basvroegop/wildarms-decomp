@@ -1064,12 +1064,12 @@ D_8001F0FC = 0x8001F0FC; // force_not_migration:True
 // ===== Game data defined in C =====
 // Sizes, so that the asm functions address members as symbol + offset.
 // 4F968 .data and .sdata
-D_800C8AE8 = 0x800C8AE8; // size:0x14
-D_800C8AFC = 0x800C8AFC; // size:0x18
-D_800D26F4 = 0x800D26F4; // size:0x1
-D_800D270C = 0x800D270C; // size:0x4
-D_800D2710 = 0x800D2710; // size:0x4
-D_800D2714 = 0x800D2714; // size:0x4
+mapLetters = 0x800C8AE8; // size:0x14
+optionPageWinHandlers = 0x800C8AFC; // size:0x18
+screenEntry = 0x800D26F4; // size:0x1
+optionPageCount = 0x800D270C; // size:0x4
+optionPageRows = 0x800D2710; // size:0x4
+optionPageCols = 0x800D2714; // size:0x4
 D_800D2718 = 0x800D2718; // size:0x1
 D_800D271C = 0x800D271C; // size:0x4
 D_800D2720 = 0x800D2720; // size:0x7
@@ -1768,6 +1768,13 @@ shopAskPanel = 0x800DD53C;
 guildAskPanel = 0x800DD554;
 buyStats = 0x800DD56C;
 screenPanel = 0x800DFF40;
+// lane 124: the option pages (4F968)
+// the Teleport places and the field's music
+teleportPlaces = 0x800186CC;
+hiddenMaps = 0x8001879E;
+dimTextColour = 0x800D255C;
+teleportPlace = 0x800D2D0C;
+fldMusic = 0x800D2D18;
 
 // ===== Game functions with invented names (R7) =====
 // Names from what the code does, not from evidence in the binary (there are no symbols): the window
@@ -3279,6 +3286,10 @@ Menu_OpenReload = 0x800AE788; // type:func
 Menu_CloseReload = 0x800AE92C; // type:func
 Menu_ReloadInput = 0x800AE974; // type:func
 Menu_AddScreenPanel = 0x800AEC44; // type:func
+// lane 124: the option pages (4F968)
+// the Teleport places and the field's music
+Menu_GetMapLetter = 0x80060588; // type:func
+Menu_GetMapNumber = 0x800605D8; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

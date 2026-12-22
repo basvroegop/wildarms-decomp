@@ -345,7 +345,7 @@ the walk and the field's frame. Banners in `1EEF4.c`:
 | group | text | what | data |
 |---|---|---|---|
 | the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram` (1EE88), `Fld_CallMapProgram` (script command, 13CAC's rectangles), `Fld_DoMapRequests` (the lead block's unk_60: a sound, a knock-down, system flags, 281D4's step and push sounds), `Fld_RunMapProgram` (each D_800D2D38 record, from 10770's frame) | - |
-| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `D_800D2D0C` |
+| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`), `Fld_Init`; `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
 | momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
 | steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
 | steps: the lift | 8003203C-80032964 | `Fld_IsLiftThrown`, `Fld_GrabActor`, `Fld_DropLift`, `Fld_StepLift` | .sdata `liftThrowDir`; .bss `liftShadow` |
@@ -543,6 +543,17 @@ The screens share the panels and the state, so this looks like one file. Only it
 (`screenPanelRect`), and 9E058 draws in it.
 
 Suggested file: `menu_shop.c`.
+
+**`4F968`: the option pages (lane 124, 2026-12-22; no boundary moved).** The window
+`MAINWIN_OPTION_PAGE` of the main menu, opened by 4E220's options list and, for `OPTION_TELEPORT`, by
+4A38C's spell list. Two banners in the `.c` file and its header:
+
+| unit | group | text | what | data |
+|---|---|---|---|---|
+| 4F968 | the list of maps | 80060588-8006062C | `Menu_GetMapLetter`, `Menu_GetMapNumber` (the kinds of `placeNames`' maps: worlds, towns, dungeons, ..; the debug page `OPTION_MAP`) | .data `mapLetters` |
+| 4F968 | the option pages | 8006062C-8006210C | `Menu_OptionPage*` | .data `optionPageWinHandlers`; .sdata `optionPageCount`, `optionPageRows`, `optionPageCols`, `screenEntry`; tables `teleportPlaces`, `hiddenMaps` |
+
+Suggested file: `menu_optionpage.c`.
 
 ## 6. Config and source layout
 

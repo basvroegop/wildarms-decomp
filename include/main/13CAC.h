@@ -12,15 +12,15 @@
 #define PAD_IN( bits, i )   ( ( bits ) & padActionMasks[i][0] || ( bits ) & padActionMasks[i][1] )
 
 /* The two windows of the field at fldWindows (0x14 bytes each; invented names, R7): a part of
-   the map, w x h tiles from tile (tileX, tileZ), shown at (x, y) on the screen; 4F968's page 5
-   moves the x/y of windows 1 and 2 through fldWindows[unk_24 - 1] */
+   the map, w x h tiles from tile (tileX, tileZ), shown at (x, y) on the screen; 4F968's
+   OPTION_SCREEN moves the x/y of windows 1 and 2 through fldWindows[cursor[0] - 1] */
 typedef struct {
     s16 tileX;                      // 0x2E, 0x19 (Fld_InitLayers); the actors' place in it
     s16 tileZ;                      // 0x17, 0x2B (Fld_PlaceActors)
     s16 w;                          // width in 16-pixel units (Fld_SetCullBounds)
     s16 h;                          // height in 16-pixel units
-    s16 x;                          // 0..223 on page 5
-    s16 y;                          // 8..167 on page 5
+    s16 x;                          // 0..223 on OPTION_SCREEN
+    s16 y;                          // 8..167 on OPTION_SCREEN
     s16 unk_C;                      // the view's offset into it (Fld_DrawActors)
     s16 unk_E;
     u8  unk_10[0x4];

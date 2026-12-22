@@ -68,7 +68,7 @@ keep their `D_` placeholder until their role is clear.
 | `4A38C.h`, `4C9D8.h`, `4E220.h` | the main menu's windows, each with its panels, rects and handler table: Item (`itemWin*`), the item menu (`itemMenuWin*`), Skill (`skillWin*`); Equip (`equipWin*`), the equipment list (`equipListWin*`); Status (`statusWin*`, `debugFlags`), Auto Battle (`autoBattleWin*`), Options (`optionsWin*`, the entries `OPTION_*`). The list they show (`menuListIds`, ..) is in `game_state.h` | the unit |
 | `515FC.h` | the Tools windows of the party menu (`toolsWin*`) | 515FC |
 | `546B4.h` | the random encounters (`fldEncounter`: `fldEncounter_t`, `ENCF_*`, `encountersOn`) and the wipe that opens a battle (`wipeMode`); the map's encounter tables are in `game_state.h` | 546B4 |
-| `4F968.h` | the menu pages of the settings block | 4F968 |
+| `4F968.h` | the option pages (`Menu_OptionPage*`, `optionPage*`, `MAINWIN_OPTION_PAGE`), the letters of the debug list of maps (`mapLetters`) | 4F968 |
 | `55710.h` | the battle's frame: the battle file (`btlFile_t`, `btlFileGroup_t`, `btlFileSlot_t`), the file tables (`fieldFiles` ..), the image areas (`btlImageArea_t`), the fields (`btlFieldDef_t`, `fieldDefs`), `eventEncounters`, the number counts (`btlNumCount_t`), the debug meter (`meterBar_t`, `meterBars`, ...), `btlEffectsLeft` | 55710 |
 | `5BA18.h` | the battle's unit helpers: moves, poses, the encounter, turn order and commands, HP/MP and states, hits, the status window, accessors, targeting, command setters | 5BA18 |
 | `62670.h` | the data of the battle state handlers (`Btl_State*`, by `BTL_STATE_*`) | 62670 |

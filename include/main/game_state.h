@@ -1234,7 +1234,7 @@ extern s32              itemWinEntries;     // the entries that fit in the Item 
 extern s32              skillWinEntries;    // (.sbss commons, defined by 4A38C and 83188)
 extern s32              menuListShown;      // the entries shown: less while the help line is
 // The world map mode (472B0, 4A38C, 4F968; the field units): 0 on the other maps; bits 0-6 the
-// world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes D_800186CC; 9E058, 33EE8),
+// world map's number + 1 ((worldMode & WORLD_MAP_MASK) - 1 indexes teleportPlaces; 9E058, 33EE8),
 // and WORLDF_FLYING the flight view: 1EEF4 sets it with the altitude D_800D2D9C[2] leaving 0. It
 // takes the large view (FLD_VIEW_COLS_LARGE x FLD_VIEW_ROWS_LARGE at half scale, Fld_SetViewSize),
 // tilts the view by D_800D2D9C (Gfx_ResetView) and bends the map's rows on a sine curve
