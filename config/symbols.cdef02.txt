@@ -5,15 +5,55 @@
 // jump tables migrate into their functions: the order GCC 2.7.2 emits (reports/units.md, section 1) =====
 D_8017C014 = 0x8017C014; // force_not_migration:True
 
-// ===== Functions WILDARMS.EXE calls or passes as callbacks at this address (placeholder names; the
-// same address is a function start in this overlay; reports/overlays.md) =====
-func_8017CC44 = 0x8017CC44; // type:func
-func_8017CDE4 = 0x8017CDE4; // type:func
-func_8017CFC8 = 0x8017CFC8; // type:func
-func_8017D040 = 0x8017D040; // type:func
-func_8017D214 = 0x8017D214; // type:func
-func_8017D408 = 0x8017D408; // type:func
-
 // ===== WILDARMS.EXE objects that config/symbols.main.txt does not list (main .bss commons,
 // owner open; btl_local.h, 8CCB8.h) =====
 D_8012D3F0 = 0x8012D3F0; // size:0x280
+
+// ===== Overlay functions with invented names (R7; reports/overlays.md, section 4) =====
+Btl_SpawnEffects = 0x8017C0AC; // type:func
+Btl_SetObjColorMatrix = 0x8017C608; // type:func
+Btl_SetSpawnScale = 0x8017C680; // type:func
+Btl_SetSpawnTurn = 0x8017C6C0; // type:func
+Btl_TurnAlongMove = 0x8017C74C; // type:func
+Btl_PlaceMove = 0x8017C910; // type:func
+Btl_SpawnScatter = 0x8017CA10; // type:func
+Btl_SpawnGlow = 0x8017CAAC; // type:func
+Btl_SpawnSpray = 0x8017CB80; // type:func
+Btl_FxPsychoCrack = 0x8017CC44; // type:func
+Btl_FxFastDrawHit = 0x8017CDE4; // type:func
+Btl_FxSonicBuster = 0x8017CE6C; // type:func
+Btl_FxMeteorDiveStart = 0x8017CFC8; // type:func
+Btl_FxMeteorDiveHit = 0x8017D040; // type:func
+Btl_FxTrickster = 0x8017D104; // type:func
+Btl_FxHealBlade = 0x8017D214; // type:func
+Btl_FxHealBladeRing = 0x8017D2C8; // type:func
+Btl_FxDivideShot = 0x8017D408; // type:func
+Btl_FxBlastCharge = 0x8017D554; // type:func
+Btl_FxSlashRave = 0x8017D5FC; // type:func
+Btl_ScatterMove = 0x8017D674; // type:func
+Btl_EffectScatter = 0x8017D7F0; // type:func
+Btl_EffectGlow = 0x8017DCDC; // type:func
+Btl_SetSprayMove = 0x8017E32C; // type:func
+Btl_EffectSpray = 0x8017E5C8; // type:func
+Btl_StepSonicBuster = 0x8017E8B8; // type:func
+Btl_StepTrickster = 0x8017E9D0; // type:func
+Btl_MoveTrickster = 0x8017EDCC; // type:func
+Btl_StepBlastCharge = 0x8017EF64; // type:func
+Btl_MoveBlastCharge = 0x8017F198; // type:func
+Btl_StepPhazerZapp = 0x8017F280; // type:func
+Btl_StepHealBlade = 0x8017F4A0; // type:func
+Btl_MoveHealBlade = 0x8017F718; // type:func
+Btl_EffectModels = 0x8017F7E0; // type:func
+Btl_EffectHealBladeRing = 0x801800EC; // type:func
+Btl_EffectDivideShot = 0x80180484; // type:func
+Btl_EffectPsychoCrack = 0x8018082C; // type:func
+
+// ===== Overlay data with invented names (R7) =====
+objColorMatrix = 0x80180AFC; // size:0x20
+objBackColor = 0x80180B1C; // size:0x4
+lightBackColor = 0x80180B20; // size:0x4
+spawnScale = 0x80180B24; // size:0x8
+spawnTurn = 0x80180B34; // size:0x8
+spraySoundFrames = 0x80180B5C; // size:0x4
+spawn = 0x80180B7C; // size:0x24
+modelsFrames = 0x80180BA0; // size:0x4
