@@ -863,7 +863,7 @@ s32 Btl_IsEnemySkillSpell( s32 id )
 Btl_GetEnemySkillTarget
 
 The 5-bit target field of id's enemySkillDefs record (invented name, R7; 858BC's
-func_8009856C reads it as Game_GetSpellTarget for the spells)
+Btl_TargetMonsterCmd reads it as Game_GetSpellTarget for the spells)
 ================
 */
 s32 Btl_GetEnemySkillTarget( s32 id )

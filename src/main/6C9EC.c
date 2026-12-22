@@ -484,7 +484,7 @@ s32 Btl_CanAffordSkill( s32 index, s32 id, s32 member )
             return 0;
         }
         n = gameState.chars[member].mp;
-        if ( D_800D28BC != 0 && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
+        if ( dualCastPicked != 0 && ( ctx->party->unit[member].cmds[1].kind & 0xF ) == CMD_SKILL ) {
             n -= Game_GetSpellDef( ctx->party->unit[member].cmds[1].action )->cost;
         }
         ok = 0;
@@ -502,7 +502,7 @@ Btl_GetMpLeft
 
 The mp of Jack or Cecilia (id) less what the member's pending second CMD_SKILL takes (invented
 name, R7): for Jack (with D_800D2F08 2) the cost of its gameState.fastDraws entry, for Cecilia
-(with D_800D28BC set) that of its spell
+(with dualCastPicked set) that of its spell
 ================
 */
 s32 Btl_GetMpLeft( s32 id )
@@ -520,7 +520,7 @@ s32 Btl_GetMpLeft( s32 id )
         break;
     case CHAR_CECILIA:
         n = gameState.chars[id].mp;
-        if ( D_800D28BC != 0 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
+        if ( dualCastPicked != 0 && ( ctx->party->unit[id].cmds[1].kind & 0xF ) == CMD_SKILL ) {
             n -= Game_GetSpellDef( ctx->party->unit[id].cmds[1].action )->cost;
         }
         break;
@@ -2132,7 +2132,7 @@ s32 Btl_ForEachUnit( btlCtx_t *ctx, s32 mode )
         case UNITS_AUTO_CMDS:
             if ( Btl_IsStanding( unit ) && unit->chr->autoBattle != 0
                  && !( unit->flags & 0x200 ) ) {
-                func_800995E0( ctx, unit );
+                Btl_AutoTurn( ctx, unit );
             }
             break;
         case UNITS_MARK_DOWN:

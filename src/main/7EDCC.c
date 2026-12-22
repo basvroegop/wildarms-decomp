@@ -1172,7 +1172,7 @@ void func_80092A10( menuWindow_t *win )
 func_80092A38
 
 Window handler 3 (update): modes 800/801 pick a party slot, 802/803 a second one (as 827E4's
-func_800934A8, with this window's D_800D2AF0 x D_800D2AF4 grid and Btl_PickMonsterTarget)
+Btl_PartyWinUpdate, with this window's D_800D2AF0 x D_800D2AF4 grid and Btl_PickMonsterTarget)
 ================
 */
 s32 func_80092A38( menuWindow_t *win )

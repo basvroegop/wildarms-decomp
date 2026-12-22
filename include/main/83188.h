@@ -10,31 +10,31 @@
 // this unit's .sbss: the empty panel list of its window without panels (a zero-length list at the
 // address of the .sbss variable after it), and its .sbss variables
 extern menuPanel_t   D_800D2B18_panels[];
-extern s32          D_800D2B08;
-extern s32          D_800D2B0C;
-extern s32          D_800D2B10;
-extern u8           D_800D2B18;
+extern s32          formationLeft;
+extern s32          formationLastStep;
+extern s32          statusOrderPlace;
+extern u8           skillTargetBits;
 
-// this unit's .bss: the panels of its windows and the party order lists of func_80093E68
-extern menuPanel_t   D_800DD2E8[2];
-extern s32          D_800DD318[3];      // party, in the old order
-extern s32          D_800DD324[3];      // party, in the new order (-1: not placed yet)
-extern s32          D_800DD330[4];
-extern menuPanel_t   D_800DD340[2];
-extern POLY_G4      D_800DD370[2][2];
-extern menuPanel_t   D_800DD400[2];
+// this unit's .bss: the panels of its windows and the party order lists of Btl_FormationWinUpdate
+extern menuPanel_t   btlFormationWinPanels[2];
+extern s32          formationOld[3];      // party, in the old order
+extern s32          formationNew[3];      // party, in the new order (-1: not placed yet)
+extern s32          formationCursors[4];
+extern menuPanel_t   btlStatusWinPanels[2];
+extern POLY_G4      statusGaugePolys[2][2];
+extern menuPanel_t   btlSkillWinPanels[2];
 
 // this unit's .data: the rect lists and the handler tables of its windows
-extern RECT                 D_800CA488[2];
-extern menuWindowHandler_t   D_800CA498[6];
-extern RECT                 D_800CA4B0[2];
-extern menuWindowHandler_t   D_800CA4C0[6];
-extern RECT                 D_800CA4D8_rects[];
-extern menuWindowHandler_t   D_800CA4D8[6];
-extern RECT                 D_800CA4F0[2];
-extern menuWindowHandler_t   D_800CA500[6];
+extern RECT                 btlFormationWinRects[2];
+extern menuWindowHandler_t   btlFormationWinHandlers[6];
+extern RECT                 btlStatusWinRects[2];
+extern menuWindowHandler_t   btlStatusWinHandlers[6];
+extern RECT                 btlItemWinRects[];
+extern menuWindowHandler_t   btlItemWinHandlers[6];
+extern RECT                 btlSkillWinRects[2];
+extern menuWindowHandler_t   btlSkillWinHandlers[6];
 
-extern s32  D_800D28BC;             // .sdata
+extern s32  dualCastPicked;             // .sdata
 
 // .sbss commons this unit reaches through $gp
 extern s32  D_800D2EAC;
@@ -44,16 +44,16 @@ extern s32  D_800D2EC0;
 // 83188.c
 //
 itemDef_t *Menu_GetItemDef( s32 id );
-s32  func_800950E4( s32 id );
-s32  func_800951A8( s32 id );
-s32  func_80095904( s32 slot, s32 value, menuPanel_t *panel );
+s32  Menu_CanUseItem( s32 id );
+s32  Menu_GetItemTarget( s32 id );
+s32  Menu_SetItemBright( s32 slot, s32 value, menuPanel_t *panel );
 
 // window handlers of this unit that its handler tables list ahead of their C definitions
-s32  func_80093E68( menuWindow_t *win );
-void func_800942A8( menuWindow_t *win, u_long *ot );
-void func_800945F4( menuPanel_t *base );
-void func_8009488C( menuWindow_t *win, u_long *ot, s32 buf );
-s32  func_800952EC( menuWindow_t *win );
-s32  func_80095BF4( menuWindow_t *win );
+s32  Btl_FormationWinUpdate( menuWindow_t *win );
+void Btl_FormationWinDraw( menuWindow_t *win, u_long *ot );
+void Btl_StatusWinSetup( menuPanel_t *base );
+void Btl_StatusWinDraw( menuWindow_t *win, u_long *ot, s32 buf );
+s32  Btl_ItemWinUpdate( menuWindow_t *win );
+s32  Btl_SkillWinUpdate( menuWindow_t *win );
 
 #endif /* MAIN_83188_H */

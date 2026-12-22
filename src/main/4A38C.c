@@ -226,7 +226,7 @@ s32 func_8005B55C( s32 index, s32 value )
 
     id = D_8010E6C0[index];
     if ( D_800D2C50 & 0x40000000 ) {
-        if ( Btl_GetItemCountLeft( index ) == 0 || func_800950E4( id ) == 0 ) {
+        if ( Btl_GetItemCountLeft( index ) == 0 || Menu_CanUseItem( id ) == 0 ) {
             value /= 2;
             return value;
         }

@@ -9,12 +9,12 @@ s16 partySize;
 
 /*
 ================
-func_80093404
+Btl_PartyWinOpen
 
 Window handler 1 (open)
 ================
 */
-void func_80093404( menuWindow_t *win )
+void Btl_PartyWinOpen( menuWindow_t *win )
 {
     win->mode = 0;
     if ( win->flags & 0x100 ) {
@@ -32,24 +32,24 @@ void func_80093404( menuWindow_t *win )
 
 /*
 ================
-func_80093480
+Btl_PartyWinClose
 
 Window handler 2 (release): releases the window (no panels)
 ================
 */
-void func_80093480( menuWindow_t *win )
+void Btl_PartyWinClose( menuWindow_t *win )
 {
     Menu_CloseWindow( win, D_800D2B08_panels, 0 );
 }
 
 /*
 ================
-func_800934A8
+Btl_PartyWinUpdate
 
 Window handler 3 (update): modes 900/901 pick a party slot, 902/903 pick a second one
 ================
 */
-s32 func_800934A8( menuWindow_t *win )
+s32 Btl_PartyWinUpdate( menuWindow_t *win )
 {
     btlCtx_t *ctx;
     s32 id;
@@ -152,7 +152,7 @@ s32 func_800934A8( menuWindow_t *win )
 
 /*
 ================
-func_80093834
+Btl_PartyWinDraw
 
 Window handler 4 (draw): per party member the name (coloured by Menu_CharColour) and the two
 value pairs coloured by Menu_ValueColour, the cursor box of modes 900-902 and the cursor sprites
@@ -161,7 +161,7 @@ over the members it points at
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail leaves the
 // delay slots of the two unk_20 tests empty because $v0 is live at the exit; decision A)
-s32 func_80093834( menuWindow_t *win, u_long *ot )
+s32 Btl_PartyWinDraw( menuWindow_t *win, u_long *ot )
 {
     menuPanel_t      *panel;
     gameChar_t      *ch;
@@ -241,24 +241,24 @@ s32 func_80093834( menuWindow_t *win, u_long *ot )
     }
 }
 
-RECT D_800CA470_rects[] = {};
-menuWindowHandler_t D_800CA470[6] = {
+RECT btlPartyWinRects[] = {};
+menuWindowHandler_t btlPartyWinHandlers[6] = {
     Menu_WinSetup,
-    func_80093404,
-    func_80093480,
-    func_800934A8,
-    func_80093834,
+    Btl_PartyWinOpen,
+    Btl_PartyWinClose,
+    Btl_PartyWinUpdate,
+    Btl_PartyWinDraw,
     Menu_WinDrawPanels
 };
 
 /*
 ================
-func_80093D4C
+Btl_PartyWindow
 
-Window message dispatcher: runs handler msg of D_800CA470 (no panels, no rects)
+Window message dispatcher: runs handler msg of btlPartyWinHandlers (no panels, no rects)
 ================
 */
-void func_80093D4C( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
+void Btl_PartyWindow( s32 msg, menuWindow_t *win, s32 arg2, s32 arg3 )
 {
-    D_800CA470[msg]( win, arg2, arg3, D_800D2B08_panels, D_800CA470_rects, 0, 1 );
+    btlPartyWinHandlers[msg]( win, arg2, arg3, D_800D2B08_panels, btlPartyWinRects, 0, 1 );
 }

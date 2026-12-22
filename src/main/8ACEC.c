@@ -5,18 +5,18 @@
 
 /*
 ================
-func_8009B90C
+Btl_JackSurvival
 
-Handler 4 of func_8009BA8C/func_8009BBFC
+Handler 4 of Btl_JackAutoTurn/Btl_JackAutoCmd
 ================
 */
-s32 func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackSurvival( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
 
     if ( Btl_PickUnitByHp( ctx, &group, &slot, 0 )->def->level >= unit->chr->level + 3 ) {
-        func_8009B500( ctx, unit, arg2, arg3, 1 );
+        Btl_JackBalanced( ctx, unit, arg2, arg3, 1 );
         return 1;
     }
     if ( !Btl_PickWeakUnit( ctx, &group, &slot, unit->attackElements ) ) {
@@ -28,12 +28,12 @@ s32 func_8009B90C( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009B9F8
+Btl_JackReserve
 
-Handler 5 of func_8009BA8C/func_8009BBFC
+Handler 5 of Btl_JackAutoTurn/Btl_JackAutoCmd
 ================
 */
-s32 func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
+s32 Btl_JackReserve( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 )
 {
     s16 group;
     s16 slot;
@@ -47,33 +47,33 @@ s32 func_8009B9F8( btlCtx_t *ctx, btlUnit_t *unit, s32 arg2, s32 arg3, s32 arg4 
 
 /*
 ================
-func_8009BA8C
+Btl_JackAutoTurn
 ================
 */
-void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_JackAutoTurn( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 var2 = 1;
     s32 var3 = 0;
 
-    if ( func_8009A8E8( ctx, unit, var2, var3, 1 ) ) {
+    if ( Btl_JackAutoDefend( ctx, unit, var2, var3, 1 ) ) {
         return;
     }
-    if ( !func_8009AA2C( ctx, unit, var2, var3, 0 ) ) {
+    if ( !Btl_JackAutoRecover( ctx, unit, var2, var3, 0 ) ) {
         switch ( unit->chr->autoBattle ) {
         case 1:
-            func_8009AF2C( ctx, unit, var2, var3, 0 );
+            Btl_JackAllOut( ctx, unit, var2, var3, 0 );
             break;
         case 2:
-            func_8009B500( ctx, unit, var2, var3, 0 );
+            Btl_JackBalanced( ctx, unit, var2, var3, 0 );
             break;
         case 3:
-            func_8009B868( ctx, unit, var2, var3, 0 );
+            Btl_JackDefense( ctx, unit, var2, var3, 0 );
             break;
         case 4:
-            func_8009B90C( ctx, unit, var2, var3, 0 );
+            Btl_JackSurvival( ctx, unit, var2, var3, 0 );
             break;
         case 5:
-            func_8009B9F8( ctx, unit, var2, var3, 0 );
+            Btl_JackReserve( ctx, unit, var2, var3, 0 );
             break;
         }
     }
@@ -86,10 +86,10 @@ void func_8009BA8C( btlCtx_t *ctx, btlUnit_t *unit )
 
 /*
 ================
-func_8009BBFC
+Btl_JackAutoCmd
 ================
 */
-void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit )
+void Btl_JackAutoCmd( btlCtx_t *ctx, btlUnit_t *unit )
 {
     s32 kind;
     s32 var2;
@@ -101,24 +101,24 @@ void func_8009BBFC( btlCtx_t *ctx, btlUnit_t *unit )
     var2 = 1;
     var3 = 0;
     kind = unit->chr->autoBattle - 1;
-    if ( func_8009AA2C( ctx, unit, var2, var3, 1 ) ) {
+    if ( Btl_JackAutoRecover( ctx, unit, var2, var3, 1 ) ) {
         return;
     }
     switch ( kind ) {
     case 0:
-        func_8009AF2C( ctx, unit, var2, var3, 1 );
+        Btl_JackAllOut( ctx, unit, var2, var3, 1 );
         break;
     case 1:
-        func_8009B500( ctx, unit, var2, var3, 1 );
+        Btl_JackBalanced( ctx, unit, var2, var3, 1 );
         break;
     case 2:
-        func_8009B868( ctx, unit, var2, var3, 1 );
+        Btl_JackDefense( ctx, unit, var2, var3, 1 );
         break;
     case 3:
-        func_8009B90C( ctx, unit, var2, var3, 1 );
+        Btl_JackSurvival( ctx, unit, var2, var3, 1 );
         break;
     case 4:
-        func_8009B9F8( ctx, unit, var2, var3, 1 );
+        Btl_JackReserve( ctx, unit, var2, var3, 1 );
         break;
     }
 }

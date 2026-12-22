@@ -1150,22 +1150,22 @@ D_800C8990 = 0x800C8990; // size:0x10
 D_800C892C = 0x800C892C; // size:0xC
 // 827E4 and 83188 .data and .sdata: the empty rect lists of the windows without panels (zero-length RECT
 // arrays at the address of the handler table after each)
-D_800CA470_rects = 0x800CA470; // type:RECT size:0x0
-D_800CA4D8_rects = 0x800CA4D8; // type:RECT size:0x0
+btlPartyWinRects = 0x800CA470; // type:RECT size:0x0
+btlItemWinRects = 0x800CA4D8; // type:RECT size:0x0
 // 858BC .data: the empty rect list of its window (a zero-length RECT array at the address of the
 // handler table D_800CA518); the size of D_800CA564, so that the asm users reach its members as
 // D_800CA564 + n
-D_800CA518_rects = 0x800CA518; // type:RECT size:0x0
-D_800CA564 = 0x800CA564; // size:0x39
+btlForceWinRects = 0x800CA518; // type:RECT size:0x0
+autoFastDrawOrder = 0x800CA564; // size:0x39
 // 515FC .data: the empty rect list of its windows (a zero-length RECT array at the address of the
 // handler table after it)
 D_800C8B14_rects = 0x800C8B14; // type:RECT size:0x0
-D_800CA488 = 0x800CA488; // size:0x10
-D_800CA4B0 = 0x800CA4B0; // size:0x10
-D_800CA4F0 = 0x800CA4F0; // size:0x10
-D_800CA498 = 0x800CA498; // size:0x18
-D_800CA4C0 = 0x800CA4C0; // size:0x18
-D_800CA500 = 0x800CA500; // size:0x18
+btlFormationWinRects = 0x800CA488; // size:0x10
+btlStatusWinRects = 0x800CA4B0; // size:0x10
+btlSkillWinRects = 0x800CA4F0; // size:0x10
+btlFormationWinHandlers = 0x800CA498; // size:0x18
+btlStatusWinHandlers = 0x800CA4C0; // size:0x18
+btlSkillWinHandlers = 0x800CA500; // size:0x18
 D_800D28A0 = 0x800D28A0; // size:0x4
 D_800D28A4 = 0x800D28A4; // size:0x4
 D_800D28A8 = 0x800D28A8; // size:0x3
@@ -1173,13 +1173,13 @@ D_800D28AC = 0x800D28AC; // size:0x4
 D_800D28B0 = 0x800D28B0; // size:0x4
 D_800D28B4 = 0x800D28B4; // size:0x4
 D_800D28B8 = 0x800D28B8; // size:0x2
-D_800D28BC = 0x800D28BC; // size:0x4
+dualCastPicked = 0x800D28BC; // size:0x4
 // 827E4 and 83188 .sbss: the empty panel lists of their windows without panels (zero-length lists at the
 // address of the .sbss variable after each)
 D_800D2B08_panels = 0x800D2B08; // size:0x0 allow_duplicated:True
-D_800D2B08 = 0x800D2B08; // size:0x4 allow_duplicated:True
+formationLeft = 0x800D2B08; // size:0x4 allow_duplicated:True
 D_800D2B18_panels = 0x800D2B18; // size:0x0 allow_duplicated:True
-D_800D2B18 = 0x800D2B18; // size:0x1 allow_duplicated:True
+skillTargetBits = 0x800D2B18; // size:0x1 allow_duplicated:True
 // and the empty panel list of the window of func_8009648C/func_800964DC (858BC), at the
 // address of 8CCB8's first .sbss variable, the colour D_800D2B20
 D_800D2B20_panels = 0x800D2B20; // size:0x0 allow_duplicated:True
@@ -1550,6 +1550,32 @@ secondCmdMember = 0x800D2874;
 nextHitByGroup = 0x800D2A90;
 nextHitBySlot = 0x800D2A94;
 forceGains = 0x8001D7CC;
+// 827E4, 83188, 858BC (lane 119): the battle menu windows (party, formation, status, items,
+// skills, Force), the monsters' AI (rates, handlers), the Auto Battle lists and plans of Rudy
+// and Jack, the TMD converter's work area
+btlFormationWinPanels = 0x800DD2E8;
+formationLastStep = 0x800D2B0C;
+formationOld = 0x800DD318;
+formationNew = 0x800DD324;
+formationCursors = 0x800DD330;
+btlStatusWinPanels = 0x800DD340;
+statusGaugePolys = 0x800DD370;
+statusOrderPlace = 0x800D2B10;
+btlSkillWinPanels = 0x800DD400;
+tmdConv = 0x800D2F84;
+monsterAiFns = 0x800CA530;
+aiSkillRates = 0x800DD430;
+aiRunRates = 0x800DD450;
+autoArmOrder = 0x800CA558;
+autoSpellOrder = 0x800CA5A0;
+rudyDefendPcts = 0x800CA5F8;
+rudyHealPcts = 0x800CA604;
+rudyBalancedMasks = 0x800CA624;
+jackDefendPcts = 0x800CA628;
+jackHealPcts = 0x800CA634;
+jackBalancedMasks = 0x800CA654;
+rudyHealOrder = 0x800D28C0;
+jackHealOrder = 0x800D28C8;
 // @@GLOBALS112
 
 // ===== Game functions with invented names (R7) =====
@@ -2594,6 +2620,109 @@ Btl_GetMonsterMoveKind = 0x800819B4; // type:func
 Btl_GetMonsterCmdMoveKind = 0x80081A90; // type:func
 Btl_TryReflect = 0x80081C1C; // type:func
 Btl_GetSpellAmount = 0x80081D3C; // type:func
+// 827E4, 83188, 858BC, 8ACEC (lane 119): the battle menu windows (Btl_*Window: the party, the
+// unit formation, the member's status, items, skills, Force; by the ring's captions), the item
+// checks, the TMD converter, the monsters' AI (monsterAiFns), Rudy's and Jack's Auto Battle (their
+// plans by autoBattleNames, as Cecilia's in 8B14C) and its lists
+Btl_PartyWinOpen = 0x80093404; // type:func
+Btl_PartyWinClose = 0x80093480; // type:func
+Btl_PartyWinUpdate = 0x800934A8; // type:func
+Btl_PartyWinDraw = 0x80093834; // type:func
+Btl_PartyWindow = 0x80093D4C; // type:func
+Btl_FormationWinOpen = 0x80093DA8; // type:func
+Btl_FormationWinClose = 0x80093E40; // type:func
+Btl_FormationWinUpdate = 0x80093E68; // type:func
+Btl_FormationWinDraw = 0x800942A8; // type:func
+Btl_FormationWindow = 0x80094514; // type:func
+Btl_ShowMemberName = 0x80094570; // type:func
+Btl_StatusWinSetup = 0x800945F4; // type:func
+Btl_StatusWinOpen = 0x80094708; // type:func
+Btl_StatusWinClose = 0x80094798; // type:func
+Btl_StatusWinUpdate = 0x800947C0; // type:func
+Btl_StatusWinDraw = 0x8009488C; // type:func
+Btl_StatusWindow = 0x8009506C; // type:func
+Menu_CanUseItem = 0x800950E4; // type:func
+Menu_GetItemTarget = 0x800951A8; // type:func
+Btl_ItemWinOpen = 0x80095234; // type:func
+Btl_ItemWinClose = 0x800952C4; // type:func
+Btl_ItemWinUpdate = 0x800952EC; // type:func
+Menu_SetItemBright = 0x80095904; // type:func
+Btl_ItemWinDraw = 0x8009598C; // type:func
+Btl_ItemWindow = 0x800959AC; // type:func
+Btl_SkillWinOpen = 0x80095A08; // type:func
+Btl_SkillWinClose = 0x80095BCC; // type:func
+Btl_SkillWinUpdate = 0x80095BF4; // type:func
+Btl_SkillWinDraw = 0x80096410; // type:func
+Btl_SkillWindow = 0x80096430; // type:func
+Btl_ForceWinOpen = 0x8009648C; // type:func
+Btl_ForceWinClose = 0x800964DC; // type:func
+Btl_ForceWinUpdate = 0x80096504; // type:func
+Btl_ForceWinDraw = 0x8009693C; // type:func
+Btl_ForceWindow = 0x80096BE8; // type:func
+Btl_TmdConvBegin = 0x80096C44; // type:func
+Btl_TmdConvCount = 0x80096C78; // type:func
+Btl_TmdMoveTPage = 0x80096F0C; // type:func
+Btl_TmdMoveClut = 0x80096F54; // type:func
+Btl_TmdConvF3 = 0x80096FA4; // type:func
+Btl_TmdConvFT3 = 0x8009706C; // type:func
+Btl_TmdConvG3 = 0x800971C8; // type:func
+Btl_TmdConvGT3 = 0x80097320; // type:func
+Btl_TmdConvPrims = 0x800974E4; // type:func
+Btl_ConvertTmd = 0x80097728; // type:func
+Btl_PickMonsterSkill = 0x80097844; // type:func
+Btl_LoadMonsterAi = 0x80097AC8; // type:func
+Btl_PartyOutlevels = 0x80097B30; // type:func
+Btl_TryMonsterSkill = 0x80097BD0; // type:func
+Btl_AiNone = 0x80097C98; // type:func
+Btl_AiFleeOutleveled = 0x80097CA0; // type:func
+Btl_AiSkillOutleveled = 0x80097CEC; // type:func
+Btl_AiTargetWeakest = 0x80097D48; // type:func
+Btl_AiFleeLate = 0x80097FDC; // type:func
+Btl_AiHalfHpSkill = 0x80098010; // type:func
+Btl_AiFullOrLowHpSkill = 0x800980C4; // type:func
+Btl_AiLowHpBoostSkill = 0x80098138; // type:func
+Btl_AiLowHpSkill = 0x800981C8; // type:func
+Btl_AiAmbushSkill = 0x80098224; // type:func
+Btl_RunMonsterAi = 0x80098264; // type:func
+Btl_TargetMonsterCmdSlot = 0x800982E0; // type:func
+Btl_TargetMonsterCmd = 0x8009856C; // type:func
+Btl_ListAutoArms = 0x800987B8; // type:func
+Btl_FindAutoArm = 0x80098998; // type:func
+Btl_ListAutoFastDraws = 0x800989F0; // type:func
+Btl_FindAutoFastDraw = 0x80098B30; // type:func
+Btl_ListAutoSpells = 0x80098BBC; // type:func
+Btl_FindAutoSpell = 0x80098D48; // type:func
+Btl_FindAutoItem = 0x80098E9C; // type:func
+Btl_GetAutoForce = 0x80098F48; // type:func
+Btl_AutoUseItem = 0x80098F78; // type:func
+Btl_AutoHealBerry = 0x8009901C; // type:func
+Btl_AutoHealBerryDefense = 0x800990E8; // type:func
+Btl_AutoHealBerryReserve = 0x8009920C; // type:func
+Btl_AutoHealBerryByPlan = 0x800992A8; // type:func
+Btl_AutoLoveRune = 0x80099324; // type:func
+Btl_AutoLifeRune = 0x80099430; // type:func
+Btl_AutoHealRunes = 0x8009953C; // type:func
+Btl_AutoTurn = 0x800995E0; // type:func
+Btl_PickAutoCmd = 0x800996D8; // type:func
+Btl_RudyAutoDefend = 0x80099810; // type:func
+Btl_RudyAutoRecover = 0x80099954; // type:func
+Btl_RudyAllOut = 0x80099BF4; // type:func
+Btl_RudyBalanced = 0x8009A078; // type:func
+Btl_RudyDefense = 0x8009A490; // type:func
+Btl_RudySurvival = 0x8009A534; // type:func
+Btl_RudyReserve = 0x8009A620; // type:func
+Btl_RudyAutoTurn = 0x8009A6B4; // type:func
+Btl_RudyAutoCmd = 0x8009A784; // type:func
+Btl_JackAutoDefend = 0x8009A8E8; // type:func
+Btl_JackAutoRecover = 0x8009AA2C; // type:func
+Btl_CheckFastDrawTarget = 0x8009AE34; // type:func
+Btl_JackAllOut = 0x8009AF2C; // type:func
+Btl_JackBalanced = 0x8009B500; // type:func
+Btl_JackDefense = 0x8009B868; // type:func
+Btl_JackSurvival = 0x8009B90C; // type:func
+Btl_JackReserve = 0x8009B9F8; // type:func
+Btl_JackAutoTurn = 0x8009BA8C; // type:func
+Btl_JackAutoCmd = 0x8009BBFC; // type:func
 // @@FUNCS112
 
 // ===== Game tables (unattributed rodata, still asm) =====

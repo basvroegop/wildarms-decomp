@@ -259,7 +259,7 @@ typedef struct {
     u16 response;
     u16 parry;
     u16 resistance;
-    u8  unk_6A[2];              /* copied to D_800DD450 (func_80097AC8, 858BC) */
+    u8  unk_6A[2];              /* copied to aiRunRates (Btl_LoadMonsterAi, 858BC) */
     u8  unk_6C[8];              /* Btl_SetMonsterAttack takes the last slot i with unk_74[i] set and
                                    unk_6C[i] 0xFF (or i 7) as the command's unk_2 */
     u8  unk_74[8];
@@ -527,10 +527,10 @@ typedef struct {
     u16     unk_2;                  /* bits 0-3: the record kind, 0x8, 0xA or 0xE */
 } btlMeshBlock_t;
 
-// the last three words of a record: byte offsets of its vertices (func_800971C8, 858BC)
+// the last three words of a record: byte offsets of its vertices (Btl_TmdConvG3, 858BC)
 typedef struct {
     POLY_FT3    unk_0[2];           /* kind 0x8 */
-    u_long      unk_40[3];          /* not written by 858BC's func_8009706C */
+    u_long      unk_40[3];          /* not written by 858BC's Btl_TmdConvFT3 */
 } btlMeshFT3_t;
 
 typedef struct {
@@ -539,7 +539,7 @@ typedef struct {
 } btlMeshGT3_t;
 
 typedef struct {
-    POLY_F3     unk_0[2];           /* kind 0xC (858BC's func_80096FA4) */
+    POLY_F3     unk_0[2];           /* kind 0xC (858BC's Btl_TmdConvF3) */
     u_long      unk_28[3];
 } btlMeshF3_t;
 

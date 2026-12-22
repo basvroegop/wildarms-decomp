@@ -54,7 +54,7 @@ typedef struct {
                                     // none (Game_CanEquip, 97C70). EQUIP_RUNE's bit 0 also makes
                                     // stats percentages (Game_GetEquipStat)
     itemDefHalf_t   unk_2;          // half: bit 0 used up (Game_UseUpItem), bits 1-2 tested by
-                                    // func_800950E4, bits 3-7 a field; byte[1]: a status mask
+                                    // Menu_CanUseItem, bits 3-7 a field; byte[1]: a status mask
                                     // (Spell_Field), with unk_4..unk_7 or-ed into a battle
                                     // unit's attackElements..nullElements (Btl_LoadElements)
     u8              unk_4;
@@ -94,7 +94,7 @@ typedef struct {
 // Item ids the code names (itemNames; invented names, R7): the berries that do not wake a
 // fallen character (33EE8), the items the field allows only on the world map (4A38C's
 // Menu_CanUseItemHere), the two coins of the battle's item sound (712B4), the items of the Auto
-// Battle (858BC's func_80098E9C, 8B14C), and the 21 Guardian runes
+// Battle (858BC's Btl_FindAutoItem, 8B14C), and the 21 Guardian runes
 // "Earth Rune" .. "Hope Rune", ITEM_FIRST_RUNE on, worn in the EQUIP_RUNE slot (a rune index is
 // id - ITEM_FIRST_RUNE; 6C9EC, 858BC, 8B14C)
 #define ITEM_HEAL_BERRY         0x00        // "Heal Berry"
@@ -381,7 +381,7 @@ extern UnkEntry_8001C8D8 *D_8001C8D8[214];  // by skill id; func_80071740 takes 
                                             // own list is empty
 extern enemySkillDef_t  enemySkillDefs[214]; // by skill id (5BA18, 6C9EC, 8CCB8)
 extern char             *forceHelp[];       // per party id, the help texts of its four Force
-                                            // commands (858BC func_80096504: [id * 4 + command])
+                                            // commands (858BC Btl_ForceWinUpdate: [id * 4 + command])
 extern char             *forceNames[13];    // the Force commands, four per character id: "ARM
                                             // Lock On", "Summon Guardian", "Protector", "Fury
                                             // Shot" (Rudy), "Accelerator", .. (Jack), "Mystic",

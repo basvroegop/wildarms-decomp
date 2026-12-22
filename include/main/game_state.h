@@ -331,11 +331,11 @@ typedef struct {
 typedef struct {
     u8      id;             // the low four bits are its kind, the fastDrawDefs record (858BC);
                             // 0xFF = empty
-    u8      cost;           // cost, against the character's mp (func_80098B30); fastDrawDef_t.cost
+    u8      cost;           // cost, against the character's mp (Btl_FindAutoFastDraw); fastDrawDef_t.cost
 } fastDrawSlot_t;
 
 // The party: character id per slot (gameState.party, partyList, 7EDCC's D_800DD2D8). Copied
-// as one 12-byte object (func_80093E68, func_800906C8, Btl_CopyPartyList), so a struct
+// as one 12-byte object (Btl_FormationWinUpdate, func_800906C8, Btl_CopyPartyList), so a struct
 // (invented names, R7)
 typedef struct {
     s32     ids[3];
@@ -631,7 +631,7 @@ typedef struct {
     fldPlayer_t         *player;        // the player record fldPlayer (= D_801341E8)
     UnkEntry_801341EC   unk_414[3];     // per party slot (= D_801341EC; 858BC reads [2] as
                                         // D_801341F4)
-    s32                 unk_420[3];     // character id per slot, in the order func_80093E68
+    s32                 unk_420[3];     // character id per slot, in the order Btl_FormationWinUpdate
                                         // sets (= D_801341F8)
     u32                 unk_42C;        // 55710 clears it (= D_80134204)
     u16                 unk_430;        // counted up by 62670 (capped at 9999 by 55710;
@@ -1180,7 +1180,7 @@ extern menuState_t      battleMenuState;    // the battle menus' state
 extern menuRing_t *menuRing;
 
 // the entry list the item windows show (4A38C, 4F968, 83188, 97C70)
-extern u8               D_8010E6C0[];       // filled by func_80098BBC (858BC)
+extern u8               D_8010E6C0[];       // filled by Btl_ListAutoSpells (858BC)
 extern u8               D_80104E00[];       // count per D_8010E6C0 slot
 
 // a character's nine stats, two rows (row 1: with a candidate entry in place). 33EE8's
