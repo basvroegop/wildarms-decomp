@@ -632,8 +632,6 @@ void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef06/nonmatchings/btl_fx_item", Btl_EffectRevive);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectRevive
@@ -646,26 +644,13 @@ to 0x20, the light to the first entry's end and the unit's object takes colour m
 (Btl_SetObjTint). Step 2: each entry counts down, then moves and leaves a plain effect (0x3C) at
 its place every eighth frame; once its frames run out it goes; the record ends when no entry is
 left, takes one from btlEffectsLeft and the colours go back
-NON_MATCHING: 47 of 338 words off after alignment (EU 82), frame and registers as retail. Lane 142
-found what was missing: the shuffle's second index and live are one variable (retail keeps both in
-$s3, which gives the frame and the spilled step), move->left takes move->frames in one expression,
-and every access goes through move. Two walls are left:
-1. Step 1's loop: the source below reads as retail does, but CSE turns every access through move into
-entry's own addresses, which it cannot do when two paths join between move's assignment and the
-stores: with a conditional there EU is exact in this loop. No such conditional is known. With move
-taken from Btl_CircleMoveXZ's result the loop is 3 instructions off, but retail passes that result
-on without keeping it
-2. The head: retail sets entry, angle and i after the division, which needs one more instruction after
-it when GCC schedules the block. With the count read into i first (i = rec->count) the order is
-right, but then the count sits in $s1 instead of $v1
-Also group B: retail's frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the
-unused VECTOR here); Btl_EffectGather has its center VECTOR (written, never read) at the same offset
-Excluded: move set at the loop top, in the for header, twice; every order of the head
 ================
 */
 void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR center;     // group B: the unused 16 bytes of retail's frame
+    // EU (cdk) keeps the same 0x10 below pos (make eucheck: source): one VECTOR, as
+    // Btl_EffectGather's center. R36: declared, unused
+    VECTOR center;
     VECTOR pos;
     s16 order[16];
     btlModel_t *model;
@@ -683,14 +668,16 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     switch ( rec->step ) {
     case 1:
         rec->step++;
-        step = 0x1000 / rec->count;
         entry = rec->entries;
         angle = 0;
-        for ( i = 15; i >= 0; i-- ) {
+        step = 0x1000 / rec->count;
+        for ( i = 0; i < 16; i++ ) {
             order[i] = i;
         }
         for ( i = 0; i < 16; i++ ) {
             a = rand() % 16;
+            // RULE-EXCEPTION: R30, live is also the shuffle's second index: retail and EU keep both in
+            // $s3, and with a local of its own the frame is 8 bytes smaller
             live = rand() % 16;
             t = order[a];
             order[a] = order[live];
@@ -700,13 +687,13 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 move = &entry->move;
-                Btl_PlaceView( Btl_CircleMoveXZ( move, angle,
-                                              btlEffectArgs[rec - btlEffects].arg ),
+                Btl_PlaceView( Btl_CircleMoveXZ( move, angle, btlEffectArgs[rec - btlEffects].arg ),
                                &obj->view );
                 move->from = move->pos;
                 move->to = move->pos;
                 move->to.vy = -0x9600;
-                move->left = order[i] * 4 + ( move->frames = 32 );
+                move->left = order[i] * 4 + 32;
+                move->frames = 32;
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
@@ -753,7 +740,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

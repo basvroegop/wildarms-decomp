@@ -1274,8 +1274,6 @@ s32 Btl_EffectHide( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef07/nonmatchings/btl_fx_ally1", Btl_EffectRevive);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectRevive
@@ -1288,13 +1286,13 @@ light to the first entry's end and the unit's object takes colour mode 5 (Btl_Se
 each entry counts down, then moves and leaves a plain effect (0x3C) at its place every eighth
 frame; once its frames run out it goes; the record ends when no entry is left, takes one from
 btlEffectsLeft and the colours go back
-NON_MATCHING: a byte twin of cdef06's Btl_EffectRevive, and its draft: the walls and what was tried
-are noted there
 ================
 */
 void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR center;     // group B: the unused 16 bytes of retail's frame, as in cdef06
+    // EU (cdk) keeps the same 0x10 below pos (make eucheck: source): one VECTOR, as
+    // Btl_EffectGather's center. R36: declared, unused
+    VECTOR center;
     VECTOR pos;
     s16 order[16];
     btlModel_t *model;
@@ -1312,14 +1310,16 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     switch ( rec->step ) {
     case 1:
         rec->step++;
-        step = 0x1000 / rec->count;
         entry = rec->entries;
         angle = 0;
-        for ( i = 15; i >= 0; i-- ) {
+        step = 0x1000 / rec->count;
+        for ( i = 0; i < 16; i++ ) {
             order[i] = i;
         }
         for ( i = 0; i < 16; i++ ) {
             a = rand() % 16;
+            // RULE-EXCEPTION: R30, live is also the shuffle's second index: retail and EU keep both in
+            // $s3, and with a local of its own the frame is 8 bytes smaller
             live = rand() % 16;
             t = order[a];
             order[a] = order[live];
@@ -1329,13 +1329,13 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                 move = &entry->move;
-                Btl_PlaceView( Btl_CircleMoveXZ( move, angle,
-                                              btlEffectArgs[rec - btlEffects].arg ),
+                Btl_PlaceView( Btl_CircleMoveXZ( move, angle, btlEffectArgs[rec - btlEffects].arg ),
                                &obj->view );
                 move->from = move->pos;
                 move->to = move->pos;
                 move->to.vy = -0x9600;
-                move->left = order[i] * 4 + ( move->frames = 32 );
+                move->left = order[i] * 4 + 32;
+                move->frames = 32;
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
@@ -1382,7 +1382,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
