@@ -1276,7 +1276,7 @@ void func_8017F7CC( btlCtx_t *ctx, btlEffect_t *rec )
                 move = &entry->move;
                 Btl_PlaceView( move, &model->view );
                 // RULE-EXCEPTION: R30, scale is also the shrink step here: retail keeps both in
-                // one register (as cdef08 func_8017EDDC)
+                // one register (as cdef08 Btl_EffectFreezeModel)
                 scale = move->ease;
                 model->view.scale.vx -= scale;
                 model->view.scale.vz -= scale;
@@ -1577,7 +1577,7 @@ s32 func_801804EC( btlCtx_t *ctx, btlEffect_t *rec )
 ================
 func_8018074C
 
-Effect handler (the template of cdef08 func_8017F2B8). Step 1: the record moves on; each entry's
+Effect handler (the template of cdef08 Btl_EffectDispell). Step 1: the record moves on; each entry's
 object (one without a model) shows (kind gfxId, 1) on a circle around its place at the radius of
 the first entry's to.vz, the turn split evenly between the entries from 0x400 (0xC00 for an
 enemy target), which also sets the effect's end angle arg one turn on; the scene is coloured

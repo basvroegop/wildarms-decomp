@@ -1,5 +1,9 @@
-// C4.c -- BIN\CDEF.BIN entry 8, a battle effect overlay; placeholder unit name (R7)
-// Boundaries and evidence: reports/overlays.md.
+// C4.c -- the effects of Cecilia's spells on enemies, first part: Break, Arm. Down, Slow Down,
+// Sleep, Analyze, Freeze, Dispell, Prison, their stronger ones and the ailments (spellNames 16-23,
+// 48, 50, 53, 55, 64, 67, 83, 96, 97, 100-109); also of the enemy skills of rocks ("Stardust!")
+// and ice ("Blizzard Breath!") (BIN\CDEF.BIN entry 8, loaded at 0x8017C000). All names are
+// invented (R7): the spells' own names come from main's tables, the other names say what the code
+// does. Map and evidence: reports/overlays.md, section 4. The unit name is a placeholder.
 
 #include "common.h"
 #include "cdef08/C4.h"
@@ -7,14 +11,17 @@
 
 #include <rand.h>
 
+/* ===== Arm. Down, Slow Down and the ailments ===== */
+
 /*
 ================
-func_8017C0C4
+Btl_SpawnRiseRing
 
-Starts effect 0x1F5 on unit: 5 entries of the given kind at the unit's place plus its offset
+Starts FXKIND_RISE_RING on unit: five sprites gfxId that open into a ring around it as wide as unit
+and rise, leaving sprites trailGfxId behind
 ================
 */
-s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
+s32 Btl_SpawnRiseRing( btlCtx_t *ctx, btlUnit_t *unit, s32 gfxId, s32 trailGfxId )
 {
     btlEffectEntry_t entries[5];
     btlEffect_t *effect;
@@ -23,14 +30,14 @@ s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 
     for ( i = 0; i < 5; i++ ) {
         entries[i].flags = 4;
-        entries[i].gfxId = kind;
+        entries[i].gfxId = gfxId;
         entries[i].move.from = Btl_GetUnitMove( unit )->pos;
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
     }
-    n = Btl_StartUpperEffect( ctx, 0x1F5, 5, entries );
+    n = Btl_StartUpperEffect( ctx, FXKIND_RISE_RING, 5, entries );
     if ( n >= 0 ) {
         effect = &btlEffects[n];
-        effect->timer = time;
+        effect->timer = trailGfxId;
         effect->entries[0].move.left
                 = Btl_SizeKindRadius( Btl_GetUnitSizeKind( unit ) ) / 256 + 0x14;
     }
@@ -39,14 +46,14 @@ s32 func_8017C0C4( btlCtx_t *ctx, btlUnit_t *unit, s32 kind, s32 time )
 
 /*
 ================
-func_8017C1F0
+Btl_FxBreak
 
-Starts effect 0x1F4 from unit on target six times: one entry of kind 0x5E at target's place
-plus its offset, at height 0, its to.vz target's Btl_SizeKindRadius value / 256, D_800D2D30
-pointed at that place; record i keeps both units and i (arg2), its timer i * 4
+The spells "Break", "Hi-Break", "Gaia Crash", "Mega Break" (7762C's Btl_SpellCmdBreak) and the
+enemy skills of rocks (enemySkillKinds[10]: "Stardust!", "Rock Gazer!", "Geo Storm!"): six rocks
+(model 0x5E), four frames apart, that fall on target (FXKIND_BREAK)
 ================
 */
-s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxBreak( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
     btlEffect_t *effect;
@@ -62,7 +69,7 @@ s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.from.vy = 0;
     entry.move.to.vz = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
     for ( i = 0; i < 6; i++ ) {
-        id = Btl_StartUpperEffect( ctx, 0x1F4, 1, &entry );
+        id = Btl_StartUpperEffect( ctx, FXKIND_BREAK, 1, &entry );
         if ( id >= 0 ) {
             effect = &btlEffects[id];
             effect->timer = i * 4;
@@ -77,12 +84,12 @@ s32 func_8017C1F0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C354
+Btl_FxBreakHit
 
-Command callback
+The hit of "Break" and its family: sound 6, a burst (0x50) and a flinch
 ================
 */
-void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+void Btl_FxBreakHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 6 );
     Btl_StartBurst( ctx, target, 0x10, 1, 4, 0x50, 0x50 );
@@ -91,33 +98,40 @@ void func_8017C354( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C3D0
+Btl_FxArmDown
+
+The spell "Arm. Down" (7762C's Btl_SpellCmdArmDown): the rising ring of sprites 0x49
 ================
 */
-void func_8017C3D0( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+void Btl_FxArmDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_8017C0C4( ctx, target, 0x49, 0x49 );
+    Btl_SpawnRiseRing( ctx, target, 0x49, 0x49 );
 }
 
 /*
 ================
-func_8017C3F8
+Btl_FxSlowDown
+
+The spell "Slow Down" and the ailments "Poison" .. "Senseless" (7762C's Btl_SpellCmdSlowDown,
+Btl_SpellCmdAilment): the rising ring of sprites 0x4B
 ================
 */
-void func_8017C3F8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+void Btl_FxSlowDown( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
-    func_8017C0C4( ctx, target, 0x4B, 0x4B );
+    Btl_SpawnRiseRing( ctx, target, 0x4B, 0x4B );
 }
+
+/* ===== Sleep ===== */
 
 /*
 ================
-func_8017C420
+Btl_FxSleepStart
 
-Command callback: Btl_StartPlainEffect kind 4, 0x3D at target's place plus its offset, raised by its
-height
+The start of the spell "Sleep" (7762C's Btl_SpellCmdSleep): a plain effect of kind 4 (0x3D) over
+target
 ================
 */
-s32 func_8017C420( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxSleepStart( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
 
@@ -130,13 +144,13 @@ s32 func_8017C420( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C4D8
+Btl_FxSleep
 
-Starts effect 0x1F6 on target: 12 entries of kind 0x7F at its place plus its offset, raised by
-its height, each after a random delay below 16
+The spell "Sleep": 12 sprites (0x7F) over target, each after a random delay below 16 frames
+(FXKIND_SLEEP)
 ================
 */
-s32 func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxSleep( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[12];
     btlEffect_t *effect;
@@ -151,7 +165,7 @@ s32 func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entries[i].move.from.vy -= Btl_GetUnitHeight( target );
         entries[i].move.frames = rand() % 16;
     }
-    id = Btl_StartUpperEffect( ctx, 0x1F6, 12, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_SLEEP, 12, entries );
     if ( id >= 0 ) {
         effect = &btlEffects[id];
         effect->entries[0].move.left
@@ -163,13 +177,12 @@ s32 func_8017C4D8( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017C634
+Btl_FxSleepHit
 
-Command callback: Btl_StartPlainEffect kind 0, 0x7F at target's place plus its offset, raised by its
-height; sound 9
+The hit of the spell "Sleep": a plain effect (0x7F) over target and sound 9
 ================
 */
-s32 func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxSleepHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
 
@@ -181,36 +194,38 @@ s32 func_8017C634( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     return 0;
 }
 
+/* ===== Analyze ===== */
+
 /*
 ================
-func_8017C6F4
+Btl_RunAnalyzeSpell
 
-Command handler: a closing frame of 16 line squares round the target's screen place. Step 0
-shows the command (Btl_SupportSpellShot), sets the frame delays (D_8017F994: the first 0, the rest 1)
-and plays sound 0x22. Steps 1-16 each, once its delay has run out, set up part k (4 lines,
-kind 1): a square from (-150, -110)..(150, 110) about the screen centre towards the target's
-screen place in 16 steps, its corners white and black in turn. Step 17 sets the delays again
-(the first 8, the rest 0); steps 18-33 drop the parts one by one, and step 18 + k jumps to step
-39 when Btl_IsMagicBlocked says the command is over. Steps 34-38 show the battle messages
-msg..msg + 4 (0x10, or 0x16 for a target with stats flag 0x8000) with the target's name, level,
-hp / maxHp, mp / maxMp and its Btl_LowestBit rank, each once btlMsgBox is idle; step
-39 frees the parts, runs Btl_CastSpell and returns 1
+The command handler of the spell "Analyze" (7762C's Btl_SpellCmdAnalyze): a frame of 16 line
+squares that closes on the target, then what there is to know about it. Step 0 turns the camera
+(Btl_SupportSpellShot), sets the squares' delays (analyzeDelays: the first 0, the rest 1) and plays
+sound 0x22. Steps 1-16 each, once its delay has run out, set up line set k (4 lines): a square from
+(-150, -110)..(150, 110) about the screen centre towards the target's screen place in 16 steps, its
+corners white and black in turn. Step 17 sets the delays again (the first 8, the rest 0); steps
+18-33 drop the squares one by one, and jump to step 39 when the magic is blocked
+(Btl_IsMagicBlocked). Steps 34-38 show the messages msg..msg + 4 (0x10, or 0x16 for a boss) with
+the target's name, level, hp / maxHp, mp / maxMp and its first weak element, each once btlMsgBox is
+idle; step 39 frees the lines, casts the spell (Btl_CastSpell) and returns 1
 ================
 */
-s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
+s32 Btl_RunAnalyzeSpell( btlCtx_t *ctx, btlUnit_t *unit )
 {
-    btlUnit_t            *target;
-    btlObj_t             *obj;
+    btlUnit_t *target;
+    btlObj_t *obj;
     btlLine_t *lines;
-    btlLineSet_t         *part;
-    s32                  x[2];
-    s32                  y[2];
-    VECTOR               pos;
-    s32                  group;
-    s32                  slot;
-    s32                  msg;
-    s32                  done;
-    s32                  i;
+    btlLineSet_t *part;
+    s32 x[2];
+    s32 y[2];
+    VECTOR pos;
+    s32 group;
+    s32 slot;
+    s32 msg;
+    s32 done;
+    s32 i;
 
     group = unit->cmd->targetGroup;
     slot = unit->cmd->targetSlot;
@@ -229,9 +244,9 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
     case 0:
         unit->step++;
         Btl_SupportSpellShot( ctx, unit );
-        D_8017F994[0] = 0;
+        analyzeDelays[0] = 0;
         for ( i = 1; i < 16; i++ ) {
-            D_8017F994[i] = 1;
+            analyzeDelays[i] = 1;
         }
         Snd_Play( 0x22 );
         break;
@@ -252,8 +267,8 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
     case 15:
     case 16:
         i = unit->step - 1;
-        if ( D_8017F994[i] ) {
-            D_8017F994[i]--;
+        if ( analyzeDelays[i] ) {
+            analyzeDelays[i]--;
             break;
         }
         lines = Btl_NewLineSet( i, 4, 1, 0 )->lines;
@@ -316,9 +331,9 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
         break;
     case 17:
         unit->step++;
-        D_8017F994[0] = 8;
+        analyzeDelays[0] = 8;
         for ( i = 1; i < 16; i++ ) {
-            D_8017F994[i] = 0;
+            analyzeDelays[i] = 0;
         }
         break;
     case 18:
@@ -338,8 +353,8 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
     case 32:
     case 33:
         i = unit->step - 18;
-        if ( D_8017F994[i] ) {
-            D_8017F994[i]--;
+        if ( analyzeDelays[i] ) {
+            analyzeDelays[i]--;
             break;
         }
         part = &btlLineSets[i];
@@ -388,15 +403,19 @@ s32 func_8017C6F4( btlCtx_t *ctx, btlUnit_t *unit )
     return done;
 }
 
+/* ===== Freeze ===== */
+
 /*
 ================
-func_8017CC60
+Btl_FxFreeze
 
-Starts effect 0x1F7 from unit to target: two entries from the one's place to the other's (each
-plus its offset), the first of kind 0x60, the second of kind 0x4F; sound 0x1A
+The spells "Freeze", "Hi-Freeze", "Ice Needle", "Blizard" (7762C's Btl_SpellCmdFreeze) and the
+enemy skills of ice and water (enemySkillKinds[16]: "Blizzard Breath!", "Water Gun!", "Cold Sleep!"
+and the like): a sprite (0x60) that flies from unit to target, with a model (0x4F) stretched out
+behind it (FXKIND_FREEZE), and sound 0x1A
 ================
 */
-s32 func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxFreeze( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[2];
     s32 i;
@@ -415,7 +434,7 @@ s32 func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         Btl_AddPos( &entries[i].move.from, Btl_GetUnitOffset( unit ) );
         Btl_AddPos( &entries[i].move.to, Btl_GetUnitOffset( target ) );
     }
-    id = Btl_StartUpperEffect( ctx, 0x1F7, 2, entries );
+    id = Btl_StartUpperEffect( ctx, FXKIND_FREEZE, 2, entries );
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
@@ -425,13 +444,13 @@ s32 func_8017CC60( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017CDA4
+Btl_FxFreezeModel
 
-Starts effect 0x1F8 on target: one entry of kind 0x5F at its place plus its offset, for 16
-frames; the record keeps target and its Btl_SizeKindRadius value
+The second part of "Freeze", when it reaches target (Btl_EffectFreeze): a model (0x5F) of target's
+size over it for 16 frames (FXKIND_FREEZE_MODEL)
 ================
 */
-s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxFreezeModel( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
     s32 id;
@@ -441,7 +460,7 @@ s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.from = Btl_GetUnitMove( target )->pos;
     entry.move.left = 0x10;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( target ) );
-    id = Btl_StartUpperEffect( ctx, 0x1F8, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, FXKIND_FREEZE_MODEL, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].arg = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256;
         btlEffectArgs[id].unit = target;
@@ -453,9 +472,8 @@ s32 func_8017CDA4( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 ================
 Btl_FxFreezeHit
 
-The ice hit, of the spells "Freeze", "Hi-Freeze", "Ice Needle" and "Blizard" (7762C's
-Btl_SpellCmdFreeze) and, in cdef03, of "Phazer Zapp" with ELEM_WATER (invented name, R7): sound
-0x1D, a burst, a model burst and a flinch
+The hit of "Freeze" and its family: sound 0x1D, a burst (0x6C), a model burst (6) and a flinch.
+cdef03 has a twin, for "Phazer Zapp" with ELEM_WATER
 ================
 */
 void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -466,14 +484,17 @@ void Btl_FxFreezeHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     Btl_FlinchTargetBy( ctx, target, unit );
 }
 
+/* ===== Dispell ===== */
+
 /*
 ================
-func_8017CF28
+Btl_FxDispell
 
-Starts effect 0x1F9 on target: one entry of kind 0x60, 0x40 frames left
+The start of the spells "Dispell", "Eraser", "Hi-Dispell" (7762C's Btl_SpellCmdDispell): target in
+a light of its own for 64 frames (FXKIND_TARGET_LIGHT)
 ================
 */
-s32 func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxDispell( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
     s32 id;
@@ -481,7 +502,7 @@ s32 func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.flags = 4;
     entry.gfxId = 0x60;
     entry.move.left = 0x40;
-    id = Btl_StartUpperEffect( ctx, 0x1F9, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, FXKIND_TARGET_LIGHT, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
@@ -490,12 +511,13 @@ s32 func_8017CF28( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017CF98
+Btl_FxDispellHit
 
-Starts effect 0x1FA on target: 16 entries of kind 0x48 at its place plus its offset; sound 5
+The spells "Dispell", "Eraser", "Hi-Dispell" once the light is over: 16 sprites (0x48) that fly out
+from target in a circle (FXKIND_DISPELL), and sound 5
 ================
 */
-s32 func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxDispellHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entries[16];
     btlEffectEntry_t *entry;
@@ -509,20 +531,22 @@ s32 func_8017CF98( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         Btl_AddPos( &entry->move.from, Btl_GetUnitOffset( target ) );
         entry->move.left = Btl_SizeKindRadius( Btl_GetUnitSizeKind( target ) ) / 256 + 0x14;
     }
-    Btl_StartUpperEffect( ctx, 0x1FA, 16, entries );
+    Btl_StartUpperEffect( ctx, FXKIND_DISPELL, 16, entries );
     Snd_Play( 5 );
     return 0;
 }
 
+/* ===== Prison ===== */
+
 /*
 ================
-func_8017D090
+Btl_FxPrison
 
-Starts effect 0x1FB from unit to target: one entry of kind 0x5C from the one's place to the
-other's (each plus its offset); the record keeps target
+The spells "Prison", "Hi-Prison" (Btl_RunPrisonSpell): a model (0x5C) that flies from unit to
+target (FXKIND_PRISON)
 ================
 */
-s32 func_8017D090( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+s32 Btl_FxPrison( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     btlEffectEntry_t entry;
     s32 id;
@@ -533,7 +557,7 @@ s32 func_8017D090( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     entry.move.to = Btl_GetUnitMove( target )->pos;
     Btl_AddPos( &entry.move.from, Btl_GetUnitOffset( unit ) );
     Btl_AddPos( &entry.move.to, Btl_GetUnitOffset( target ) );
-    id = Btl_StartUpperEffect( ctx, 0x1FB, 1, &entry );
+    id = Btl_StartUpperEffect( ctx, FXKIND_PRISON, 1, &entry );
     if ( id >= 0 ) {
         btlEffectArgs[id].target = target;
     }
@@ -542,12 +566,12 @@ s32 func_8017D090( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017D18C
+Btl_FxPrisonHit
 
-Command callback
+The hit of "Prison": sound 0x27 and a ring (0x58)
 ================
 */
-void func_8017D18C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
+void Btl_FxPrisonHit( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 {
     Snd_Play( 0x27 );
     Btl_StartRing( ctx, target, 0x58, 0x58 );
@@ -555,26 +579,26 @@ void func_8017D18C( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
 
 /*
 ================
-func_8017D1D8
+Btl_RunPrisonSpell
 
-Command driver (the template of 7762C's Btl_RunAttackSpell for one group): step 0 starts
-func_8017D090 on each live target of the command's group (or its one slot) and lists each
-target Btl_TestBit finds with bit 23 in btlReflects (Btl_StartReflectEffect, once per unit). Step 1,
-once btlEffectsLeft is down, runs func_8017D18C on the targets not listed. Step 2, once
-btlEffectsLeft is down again, runs Btl_CastSpell, then Btl_TryReflect on a listed pair or, for a
-target with bit 25, sets its model's scale from its scale and radius (half the height with
-bit 32); returns 1 when done
+The command handler of the spells "Prison", "Hi-Prison" (7762C's Btl_SpellCmdPrison), the template
+of 7762C's Btl_RunAttackSpell for one group: step 0 starts Btl_FxPrison on each live target of the
+command's group (or its one slot) and lists each target with UST_REFLECT in btlReflects
+(Btl_StartReflectEffect, once per unit). Step 1, once btlEffectsLeft is down, runs Btl_FxPrisonHit
+on the targets not listed. Step 2, once btlEffectsLeft is down again, casts the spell
+(Btl_CastSpell), then runs Btl_TryReflect on a listed pair or shrinks a target with UST_PRISON: its
+model's scale from its scale and radius (half the height with UST_BANISH); returns 1 when done
 ================
 */
-s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
+s32 Btl_RunPrisonSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    btlUnit_t           *target;
-    btlObj_t            *view;
-    s32                 ret;
-    s32                 group;
-    s32                 j;
-    s32                 n;
-    s32                 slot;
+    btlUnit_t *target;
+    btlObj_t *view;
+    s32 ret;
+    s32 group;
+    s32 j;
+    s32 n;
+    s32 slot;
 
     ret = 0;
     switch ( unit->step ) {
@@ -587,7 +611,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
             n = 0;
             for ( j = 0; j < ctx->groups.group[group].count; j++, n++ ) {
                 slot = ctx->groups.group[group].ids[j];
-                    target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
+                target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
                 if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
                     Btl_StartReflectEffect( ctx, unit, target );
                     btlReflects[n].caster = unit;
@@ -595,7 +619,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     target->flags |= 0x40;
                 }
                 if ( target->hp != 0 ) {
-                    func_8017D090( ctx, unit, target );
+                    Btl_FxPrison( ctx, unit, target );
                 }
             }
         } else {
@@ -606,7 +630,7 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 btlReflects[0].target = target;
                 target->flags |= 0x40;
             }
-            func_8017D090( ctx, unit, target );
+            Btl_FxPrison( ctx, unit, target );
         }
         break;
     case 1:
@@ -620,13 +644,13 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                     slot = ctx->groups.group[group].ids[j];
                     target = &ctx->groups.group[unit->cmd->targetGroup].unit[slot];
                     if ( btlReflects[n].target == NULL ) {
-                        func_8017D18C( ctx, unit, target );
+                        Btl_FxPrisonHit( ctx, unit, target );
                     }
                 }
             } else {
                 target = &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot];
                 if ( btlReflects[0].target == NULL ) {
-                    func_8017D18C( ctx, unit, target );
+                    Btl_FxPrisonHit( ctx, unit, target );
                 }
             }
         }
@@ -682,29 +706,29 @@ s32 func_8017D1D8( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     return ret;
 }
 
+/* ===== The handlers ===== */
 
 /*
 ================
-func_8017DA18
+Btl_EffectBreak
 
-Effect handler. Step 1 waits out the record's timer, then moves on; each entry's model
-turns on (Btl_SetModel, flag 0x1) at turn 0x400, 0x1000, 0x1000 and starts a random point
-(-10..9 times 0xA00 in x and z) that arcs to the record target's place (plus its offset): the
-arc's peak height (move.frames) is 0x12C00 above the target's height, and Btl_StartPlainEffect's
-kind 0, 0x67 shows at the start. Step 2 moves each model along the arc (Btl_Bezier per axis, the
-time move.left counting up by 0x10), spinning it by 0x3C a frame (the other way for a party target);
-at 0x200 it plays sound 6, runs Btl_FlinchTargetBy and Btl_StartBurst's hit on the target and is
-dropped. The record ends when no entry is left, and takes one from btlEffectsLeft
+The handler of FXKIND_BREAK ("Break" and its family, the enemy skills of rocks). Step 1, after the
+record's delay: each entry's model shows at a random point of the ground (-10..9 times 0xA00 in x
+and z), to fly to the record target's place in an arc whose control point (move.frames) is 0x12C00
+above the target's head, and a plain effect (0x67) starts there. Step 2 moves each model along the
+arc (Btl_Bezier per axis, the time move.left counting up by 0x10), spinning it by 0x3C a frame (the
+other way for a party target); at 0x200 it plays sound 6, makes the target flinch, starts a burst
+(0x50) and goes. The record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
-void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectBreak( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t *entry;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     live;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    btlMove_t *move;
+    s32 i;
+    s32 live;
 
     switch ( rec->step ) {
     case 1:
@@ -718,7 +742,7 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 move = &entry->move;
                 Btl_SetModel( entry->objId, entry->gfxId );
-                model->flags |= 0x1;
+                model->flags |= MDLF_SHOWN;
                 model->view.rot.vx = 0x400;
                 model->view.rot.vy = 0x1000;
                 model->view.rot.vz = 0x1000;
@@ -779,16 +803,16 @@ void func_8017DA18( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017E008
+Btl_LeaveRingTrail
 
-Every eighth frame of the record's first entry, shows Btl_StartPlainEffect's kind 0, the record's
-timer, at the entry's place
+The trail of Btl_EffectRiseRing: every eighth frame of the record's first entry, a plain effect of
+the sprite in the record's timer at the entry's place
 ================
 */
-void func_8017E008( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry )
+void Btl_LeaveRingTrail( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry )
 {
-    // (func_8017C634 builds Btl_StartPlainEffect's place in it; this function takes entry's instead)
-    // R36: declared, unused; cdef08 func_8017C634 uses it at sp+0x20
+    // (Btl_FxSleepHit builds Btl_StartPlainEffect's place in it; this one takes entry's instead)
+    // R36: declared, unused; cdef08 Btl_FxSleepHit uses it at sp+0x20
     btlEffectEntry_t spot;
 
     if ( !( rec->entries[0].move.frames & 7 ) ) {
@@ -798,27 +822,28 @@ void func_8017E008( btlCtx_t *ctx, btlEffect_t *rec, btlEffectEntry_t *entry )
 
 /*
 ================
-func_8017E06C
+Btl_EffectRiseRing
 
-Effect handler; the first entry's move.frames counts the frames (func_8017E008). Step 1: the record
-moves on and each entry shows its object (kind gfxId, 1) at the centre of a circle, a turn split
-evenly between the entries from a random start (to.vy, Btl_CircleMoveXZ); the light D_8017F9D4
-starts at 0x20. Step 2: each radius grows by 5 a frame up to the first entry's move.left; then the
-record moves on. Step 3: the circle turns by 0x10 a frame while each entry sinks by 0x500 to
--0x12C00; the record ends when every entry is there, takes one from btlEffectsLeft, is freed and the
-colours go back. Steps 1 and 3 point the camera at the first entry's place
+The handler of FXKIND_RISE_RING (named for what it does; "Arm. Down", "Slow Down" and the
+ailments); the first entry's move.frames counts the frames (Btl_LeaveRingTrail). Step 1: each entry
+shows its sprite in the middle of a ring, a turn split evenly between the entries from a random
+start (to.vy, Btl_CircleMoveXZ); the back colour lightBackColor goes to 0x20. Step 2: each radius
+grows by 5 a frame up to the first entry's move.left. Step 3: the ring turns by 0x10 a frame while
+each entry rises by 0x500 to -0x12C00; the record ends when every entry is there, takes one from
+btlEffectsLeft, is freed and the light goes back. Steps 1 and 3 keep the light at the first entry's
+place
 ================
 */
-void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectRiseRing( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     angle;
-    s32                     step;
-    s32                     live;
+    btlMove_t *move;
+    s32 i;
+    s32 angle;
+    s32 step;
+    s32 live;
 
     rec->entries[0].move.frames++;
     switch ( rec->step ) {
@@ -837,9 +862,10 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
                                &obj->view );
             }
         }
-        D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
-        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
+        lightBackColor.r = lightBackColor.g = lightBackColor.b = 0x20;
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, lightBackColor.r, lightBackColor.g, lightBackColor.b, 0, 0,
+                           LIGHTF_BACK );
         Btl_StopLight( ctx );
         Btl_PlaceLight( ctx, rec->entries[0].move.pos );
         break;
@@ -852,7 +878,7 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
                 move->to.vz += 5;
                 Btl_PlaceView( Btl_CircleMoveXZ( move, move->to.vy, move->to.vz ),
                                &obj->view );
-                func_8017E008( ctx, rec, entry );
+                Btl_LeaveRingTrail( ctx, rec, entry );
                 if ( move->to.vz < rec->entries[0].move.left ) {
                     live++;
                 }
@@ -872,7 +898,7 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
                 move->pos.vy -= 0x500;
                 Btl_PlaceView( Btl_CircleMoveXZ( move, move->to.vy, move->to.vz ),
                                &obj->view );
-                func_8017E008( ctx, rec, entry );
+                Btl_LeaveRingTrail( ctx, rec, entry );
                 if ( move->pos.vy > -0x12C00 ) {
                     live++;
                 }
@@ -882,7 +908,7 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
-            Btl_ReturnLightColor( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
             Btl_ReturnLight( ctx, 0x20 );
             return;
         }
@@ -893,27 +919,26 @@ void func_8017E06C( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017E45C
+Btl_EffectSleep
 
-Effect handler; plays sound 9 every 24 frames. Step 1: the record moves on and each entry
-shows its object (kind gfxId, 1) at the centre of a circle, angle i * 0x1000 / n (to.vy,
-Btl_CircleMoveXZ). Step 2: each entry waits out its frames, then its radius grows by 10 a frame
-up to the first entry's move.left, when it gets a random 16..30 frame wait; once every radius is
-out the record moves on. Step 3: each entry waits again, then rises by 0xA00 a frame and goes
-once its height is no longer below 0; the record ends when none is left, takes one from
-btlEffectsLeft and is freed (Btl_FreeEffectObjs)
+The handler of FXKIND_SLEEP ("Sleep"); plays sound 9 every 24 frames. Step 1: each entry shows its
+sprite in the middle of a circle over the target, angle i * 0x1000 / n (to.vy, Btl_CircleMoveXZ).
+Step 2: each entry waits out its frames, then its radius grows by 10 a frame up to the first
+entry's move.left, when it gets a random 16..30 frame wait; once every radius is out the record
+moves on. Step 3: each entry waits again, then sinks by 0xA00 a frame and goes on the ground; the
+record ends when none is left, takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs)
 ================
 */
-void func_8017E45C( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectSleep( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     angle;
-    s32                     step;
-    s32                     live;
+    btlMove_t *move;
+    s32 i;
+    s32 angle;
+    s32 step;
+    s32 live;
 
     if ( !( rec->timer % 24 ) ) {
         Snd_Play( 9 );
@@ -997,27 +1022,27 @@ void func_8017E45C( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017E82C
+Btl_EffectFreeze
 
-Effect handler, as cdef01's Btl_EffectSkyBeam but the models face half a turn more when the record
-target is a party unit, and when nothing is left func_8017CDA4 runs from the unit on the target
-before the record ends
+The handler of FXKIND_FREEZE ("Freeze" and its family, the enemy skills of ice), as cdef01's
+Btl_EffectSkyBeam but the models face half a turn more when the record target is a party unit, and
+when nothing is left Btl_FxFreezeModel runs from the unit on the target before the record ends
 ================
 */
-void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectFreeze( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR                  prev;
-    VECTOR                  next;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
+    VECTOR prev;
+    VECTOR next;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
-    btlMove_t        *move;
-    s32                     i;
-    s32                     live;
-    s32                     angle;
-    s32                     dy;
-    s32                     dxz;
-    s32                     dist;
+    btlMove_t *move;
+    s32 i;
+    s32 live;
+    s32 angle;
+    s32 dy;
+    s32 dxz;
+    s32 dist;
 
     switch ( rec->step ) {
     case 1:
@@ -1028,8 +1053,8 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
                     Btl_SetModel( entry->objId, entry->gfxId );
-                    model->flags |= 0x1;
-                    model->flags |= 0x4;
+                    model->flags |= MDLF_SHOWN;
+                    model->flags |= MDLF_CLUT;
                     model->clutRow = 6;
                     Btl_PlaceView( move, &model->view );
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
@@ -1055,9 +1080,10 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
                 }
             }
         }
-        D_8017F9D4.r = D_8017F9D4.g = D_8017F9D4.b = 0x20;
-        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, 2 );
-        Btl_SetLightColor( ctx, D_8017F9D4.r, D_8017F9D4.g, D_8017F9D4.b, 0, 0, 4 );
+        lightBackColor.r = lightBackColor.g = lightBackColor.b = 0x20;
+        Btl_SetLightColor( ctx, 0x2000, 0x2000, 0x2000, 0, 0, LIGHTF_COLOR );
+        Btl_SetLightColor( ctx, lightBackColor.r, lightBackColor.g, lightBackColor.b, 0, 0,
+                           LIGHTF_BACK );
         Btl_StopLight( ctx );
         break;
     case 2:
@@ -1099,12 +1125,12 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
         }
         if ( !live ) {
             Gfx_SetFade( 0xFF, 0xFF, 0xFF, 0xFA, 0xFA, 0xFA, 1, -1 );
-            func_8017CDA4( ctx, btlEffectArgs[rec - btlEffects].unit,
-                           btlEffectArgs[rec - btlEffects].target );
+            Btl_FxFreezeModel( ctx, btlEffectArgs[rec - btlEffects].unit,
+                               btlEffectArgs[rec - btlEffects].target );
             rec->step = 0;
             btlEffectsLeft--;
             Btl_FreeEffectObjs( rec );
-            Btl_ReturnLightColor( ctx, 0x20, 6 );
+            Btl_ReturnLightColor( ctx, 0x20, LIGHTF_COLOR | LIGHTF_BACK );
             Btl_ReturnLight( ctx, 0x20 );
             return;
         }
@@ -1117,25 +1143,24 @@ void func_8017E82C( btlCtx_t *ctx, btlEffect_t *rec )
 
 /*
 ================
-func_8017EDDC
+Btl_EffectFreezeModel
 
-Effect handler. Step 1: each model entry, on its first frame (16 frames left), shows its model,
-scales it by the record's btlEffectArgs word arg (in 1/60 steps, a quarter of it kept as the
-entry's shrink step) and runs Btl_PlayAnim on the record unit's Btl_GetUnitObjId; it places the
-model, and when the delay runs out moves the record on with 4 frames left. Step 2: each model
-shrinks by its step until its frames run out, then is dropped; the record ends when no entry
-is left, and takes one from btlEffectsLeft
+The handler of FXKIND_FREEZE_MODEL (the second part of "Freeze"). Step 1: each entry's model shows
+on its first frame, scaled by the record's btlEffectArgs word arg (in 1/60 steps, a quarter of it
+kept as the entry's shrink step), with Btl_PlayAnim on the record unit's object; when its 16 frames
+run out the record moves on with 4 frames left. Step 2: each model shrinks by its step until its
+frames run out, then goes; the record ends when no entry is left, and takes one from btlEffectsLeft
 ================
 */
-void func_8017EDDC( btlCtx_t *ctx, btlEffect_t *rec )
+void Btl_EffectFreezeModel( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlEffectEntry_t *entry;
-    btlModel_t              *model;
-    btlAnimObj_t            *obj;
-    s32                     i;
-    s32                     live;
-    s32                     n;
-    s32                     scale;
+    btlModel_t *model;
+    btlAnimObj_t *obj;
+    s32 i;
+    s32 live;
+    s32 n;
+    s32 scale;
 
     switch ( rec->step ) {
     case 1:
@@ -1144,7 +1169,7 @@ void func_8017EDDC( btlCtx_t *ctx, btlEffect_t *rec )
             if ( ( entry->flags & 0x1 ) && Btl_GetEntryObj( entry, &model, &obj ) ) {
                 if ( entry->move.left == 0x10 ) {
                     Btl_SetModel( entry->objId, entry->gfxId );
-                    model->flags |= 0x1;
+                    model->flags |= MDLF_SHOWN;
                     n = rec - btlEffects;
                     scale = ( btlEffectArgs[n].arg << 12 ) / 60;
                     entry->move.ease = scale / 4;

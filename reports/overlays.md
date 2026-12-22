@@ -324,8 +324,8 @@ of the named type is declared first (compiled in the real unit, then removed aga
   - 0x40 = one `UnkEffectEntry_80087A74`, at sp+0x10 (frame 0x68, no other locals): cdgd00
     func_8017CFB4, cdgd05 func_8017C620, cdgd07 func_8017C82C, cdgd09 func_8017C6F8, cdgd10
     func_8017D64C, cdgd15 func_8017CF58, cdgd17 func_8017C6FC, cdgd19 func_8017C770; at sp+0x20,
-    above the outgoing arguments (frame 0x68): cdef08 func_8017E008. Siblings with a real
-    `UnkEffectEntry_80087A74 entry` at sp+0x10 in a 0x68 frame: cdef08 func_8017C1F0, cdef09
+    above the outgoing arguments (frame 0x68): cdef08 Btl_LeaveRingTrail. Siblings with a real
+    `UnkEffectEntry_80087A74 entry` at sp+0x10 in a 0x68 frame: cdef08 Btl_FxBreak, cdef09
     func_8017C07C (spawners).
   - 16 bytes = one `VECTOR`, directly below model (sp+0x28, model sp+0x38): cdef00 Btl_EffectGlow
     and its byte twin cdef01 Btl_EffectGlow. Sibling: cdef00 Btl_EffectScatter keeps a VECTOR it
@@ -384,7 +384,7 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
   branch instead of once after the if / else; cross-jumping merges the copies, and the extra
   references give rec retail's register. This is the plain C behind the permuter's
   `do { } while ( 0 )` states of part 6.
-- **One local for scale and the shrink step** (RULE-EXCEPTION R30): cdef08 func_8017EDDC (the
+- **One local for scale and the shrink step** (RULE-EXCEPTION R30): cdef08 Btl_EffectFreezeModel (the
   permuter's only exact state) and cdef09 func_8017F7CC (with move used in step 2 as in step 1).
 - **One index local in a cue** (R30): cdgd20 func_8017C01C's 123 cue loads the group's index and
   then the unit's slot into one local `n`; the 140 cue keeps the plain expression. Its flag
@@ -436,11 +436,11 @@ draft.
   call before the model's shrink as retail has it. Closed: cdef05 Btl_EffectBeam (and its byte
   twin Btl_EffectCrimsonStorm, by hand: twinport refuses a same-unit twin whose source calls an
   undeclared function), Btl_EffectNegativeRainbow (with a delay), cdef01 Btl_EffectSkyBeam, Btl_EffectPhaser (the
-  length is called for and dropped), cdef08 func_8017E82C, cdef11 func_8017C508, cdef12
+  length is called for and dropped), cdef08 Btl_EffectFreeze, cdef11 func_8017C508, cdef12
   func_8017C854, func_8017CE3C, cdgd10 func_8017C79C, cdgd11 func_8017CFC8, cdgd13
   func_8017C8B4, cdgd15 func_8017C65C.
 - **The camera call at the end of each step** (cdef12 func_8017CE3C/C854, cdef11 func_8017C508,
-  cdef05 Btl_EffectBreath, cdef08 func_8017F5D8): writing `func_80079FA8( ctx, ... )` in each case
+  cdef05 Btl_EffectBreath, cdef08 Btl_EffectPrison): writing `func_80079FA8( ctx, ... )` in each case
   (and in step 2 as the else of the "nothing left" test) instead of once after the switch gives
   the record pointer the extra references that win it retail's register over the live count;
   cross-jumping merges the copies again. The permuter's only exact states for CE3C moved that
@@ -452,20 +452,20 @@ draft.
 - **Declaration order:** cdef02 Btl_StepTrickster (entry step) is exact with move declared first, as
   its sibling Btl_StepSonicBuster has it; with move last only the prologue's schedule differs.
 - **Statement order the scheduler keeps:** cdgd15 func_8017C65C writes the model's width before
-  its flag 0x8; cdgd10 func_8017C79C counts live after the call; cdef08 func_8017DA18 sets vz
+  its flag 0x8; cdgd10 func_8017C79C counts live after the call; cdef08 Btl_EffectBreak sets vz
   before vy = 0 and unk_0 before unk_4 = 0; cdef09 func_8017C8C4 stores the record's unk_C and
   unk_10 before its units.
 - **Local tables from the unit's first rodata:** cdef09 func_8017C8C4's three s16[8] tables are
   D_8017C000-D_8017C020 (their INCLUDE_RODATA lines are gone; GCC emits the initialisers in the
   same place). D_80180C90 (cdef01) is one CVECTOR (config/symbols.cdef01.txt now sizes it).
-- **Also new C:** cdef05 Btl_EffectBreath (as Btl_EffectFireBreath), cdef08 func_8017E06C (a ring that
-  widens, turns and sinks), func_8017DA18 (models thrown along a func_800A1B10 arc).
+- **Also new C:** cdef05 Btl_EffectBreath (as Btl_EffectFireBreath), cdef08 Btl_EffectRiseRing (a ring that
+  widens, turns and sinks), Btl_EffectBreak (models thrown along a func_800A1B10 arc).
 - **setVector, and one local for step and count:** cdef11 func_8017D394 sets the circle with
   `setVector( &entry->unk_4.unk_1C, angle, angle, rec->unk_6 )` (retail reloads vy for the call
   and stores vz in its delay slot, which the three plain stores do not give), counts live after
   func_8006CF9C (the permuter's lead), and keeps the angle step of step 1 and the live count of
   step 2 in one local n (RULE-EXCEPTION R30, as cdef06 Btl_EffectGather). The same sharing does not
-  move cdef08 func_8017E45C, func_8017F2B8 or cdef06 Btl_EffectHeal.
+  move cdef08 Btl_EffectSleep, Btl_EffectDispell or cdef06 Btl_EffectHeal.
 - **Tried, still open:**
   - cdef03 Btl_StepTrumpCard: retail keeps live in $s6 and spills unit; that needs live to cross a
     call, which `live = 1` at the start of each case gives (scheduling then sinks it, as
@@ -474,8 +474,8 @@ draft.
   - cdef09 func_801804EC: `return 0` in each case gives retail's per-case exits; the register
     wall (a1/a2/a3) stays. Permuter (default, temps, 10 min): best 350.
   - cdef09 func_8017CBCC: first draft parked (register allocation, 0x28 bytes short).
-  - cdef08 func_8017F2B8 (the angle step in the for header: 53 words; frame 8 bytes too big),
-    func_8017E45C, cdef01 Btl_StepWildBunch (i * 10 written inline four times is not CSEd across
+  - cdef08 Btl_EffectDispell (the angle step in the for header: 53 words; frame 8 bytes too big),
+    Btl_EffectSleep, cdef01 Btl_StepWildBunch (i * 10 written inline four times is not CSEd across
     the rounding branches: worse).
   - cdef02 Btl_StepPhazerZapp: unchanged. GNU as without `-no-pad-sections` would pad AC.o's
     .rodata to its jump table's 8, which is retail's layout, but that flag is global and no
@@ -506,7 +506,7 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
   a pointer to the copy. Step 1 clears its row count before the step's stores.
 - **cdef09, group B under B2** (the unused 0x40 above the outgoing arguments is cdef06
   Btl_EffectBulletClip's burst slot, first among the locals): func_8018074C (same template as cdef08
-  func_8017F2B8: entry set first, the angle step in the for header, live counted after the
+  Btl_EffectDispell: entry set first, the angle step in the for header, live counted after the
   place call), func_8017E9F0 (move set first in each body, used for every field),
   func_8017DD28 (its colour MATRIX and CVECTOR are local initialisers: the unit's rodata
   D_8017C030/D_8017C050, INCLUDE_RODATA lines gone), func_8017D4D8 (the scatter offset as its
@@ -516,7 +516,7 @@ cdef/cdgd under the rules: 548 -> 554 of 655 (cdef 303 -> 309, cdgd 245).
 - **Parked with drafts (reason in each banner):** cdef05 Btl_EffectEmLaser (260 words: the entry
   loop's strength-reduced pointer; moving move into each path as in the cdef09 handlers does
   not help), cdef09 func_8017E194 (step 1's head: retail reloads unk_4 around the step
-  store, as if the step were a stack variable), cdef08 func_8017F2B8 (53 words now; retail
+  store, as if the step were a stack variable), cdef08 Btl_EffectDispell (53 words now; retail
   reduces move to its own register and copies it).
 - **Tried, still open:** cdef09 func_8017CFE8 (the late load of the end's vz is not a constant
   association; retail loads it after storing vx).
@@ -557,7 +557,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   step of mode 1): retail merges the tails of the i == 0 / else arms, which only happens when the
   vy update is in both arms (after vx, before vz for the dx/dz arms; with the Btl_GetUnitHeight call
   for the unit arms); `move` set before the two size calls fixes the switch index's register.
-- **Locals for values the switch carries:** cdef08 func_8017C6F4 keeps group and slot in a1/a2
+- **Locals for values the switch carries:** cdef08 Btl_RunAnalyzeSpell keeps group and slot in a1/a2
   until step 34's message call (locals, not re-reads), the square's bounds in two stack arrays
   `x[2]`, `y[2]` and walks the lines with `lines++`; a `part = &D_800D2C44[i]` pointer (main's
   idiom for parts) gives the base-first add. cdef11 func_8017CA8C (byte twin of main's
@@ -565,13 +565,13 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   0 once landed (RULE-EXCEPTION R30: retail keeps both in $s3); `live = 0` before the timer test
   gives retail's `slt` on the loop entry.
 - **Drafts closer:** cdef09 func_801804EC (56 words: a radius pointer and a return per step;
-  left: the pointer's register, so the two call tails cross-jump here), cdef08 func_8017E45C
+  left: the pointer's register, so the two call tails cross-jump here), cdef08 Btl_EffectSleep
   (registers and frame only: step 2's tests through entry->unk_4 and the place call on
   &entry->unk_4 give retail's loop pointer; left: one dead-pseudo frame slot more than retail and
   a register rotation; the permuter's exact states all add fake code).
 - **Tried, still open:** cdef09 func_8017CFE8 (the vz / vx interleave: statement orders, a dx /
   dz pair, the forms of the sum; the permuter's best state reads C.vz into a temporary first),
-  cdef08 func_8017F2B8 (the permuter's best state computes &entry->unk_4 before func_800A17F0
+  cdef08 Btl_EffectDispell (the permuter's best state computes &entry->unk_4 before func_800A17F0
   and copies it after: a clue for retail's reduced move register, no plain form found), the
   flags-0x01000000 spawners (cdef00 C7DC / C8AC etc.: a pos pointer, the if inverted, target
   from pos; CSE always folds the copy that retail keeps), cdef09 func_8017E194.
@@ -587,8 +587,8 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
 
 cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
 
-- **cdef08 func_8017D1D8** (undrafted until now): the command driver of 7762C's func_8008BC8C
-  for one group (start func_8017D090, func_8017D18C on the unlisted targets, func_80081C1C on
+- **cdef08 Btl_RunPrisonSpell** (undrafted until now): the command driver of 7762C's func_8008BC8C
+  for one group (start Btl_FxPrison, Btl_FxPrisonHit on the unlisted targets, func_80081C1C on
   the listed pairs, then a scale from unk_1D2 and unk_104). Three levers:
   - the target's slot as its own statement (`slot = ctx->unk_64[group].unk_C[j];`) puts the
     slot load before the unit->unk_128 reload, as retail has it;
@@ -624,8 +624,8 @@ cdef/cdgd under the rules: 566 -> 567 of 655 (cdef 320 -> 321, cdgd 246).
   permuter (default, 15 min): only fake states), cdef09 func_8017CFE8 (statement orders of vy
   / vx / vz change nothing: the sched1 order decides; retail's to.vz reuses from.vx's $v0;
   permuter (default, 20 min) best 220, reading to.vz into a temporary first), cdef08
-  func_8017E45C (the fourth dead slot is the switch index's sign extension, which the matched
-  siblings E06C / DA18 also have; retail has three), cdef08 func_8017F2B8 (spelling the place
+  Btl_EffectSleep (the fourth dead slot is the switch index's sign extension, which the matched
+  siblings E06C / DA18 also have; retail has three), cdef08 Btl_EffectDispell (spelling the place
   calls on &entry->unk_4 changes nothing), cdef09 func_8017E194 (statement orders of step 1's
   head; retail rematerialises unk_4 for the loop test), cdef03 Btl_StepCosmicNova (live set before
   or after func_8006FC2C: same colouring), cdef01 Btl_StepBazookaBlast (unchanged).
@@ -655,7 +655,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
 - **A scan for implicit int:** every parked draft compiled with `void` -> `s32`: no other one
   improves.
 - **Clues, not adopted (steering):**
-  - cdef08 func_8017E45C: the permuter's only exact state (frame included) adds a never-read
+  - cdef08 Btl_EffectSleep: the permuter's only exact state (frame included) adds a never-read
     `live = 0;` in case 1. Plain variants (live = 0 once before the switch; live shared with
     step or with angle, R30): worse. Matched sibling E06C keeps all four dead pseudos, so the
     missing slot is not the switch index's;
@@ -670,7 +670,7 @@ cdef/cdgd under the rules: 568 -> 569 of 655 (cdef 322 -> 323, cdgd 246).
     `i++; i--;`.
 - **Tried, still open:** cdef09 func_8017CFE8 (from / to pointer locals, indexed entries,
   to.vy from from.vy), func_801804EC (steps 2 and 3 as one static inline helper: 9 words
-  longer, 2.7 does not fold the inlined flag), cdef08 func_8017F2B8 (the 8 frame bytes are one
+  longer, 2.7 does not fold the inlined flag), cdef08 Btl_EffectDispell (the 8 frame bytes are one
   dead-pseudo slot, as in E45C). cdef01 Btl_EffectArchSmash (never drafted) is the 0x50 family
   (model at sp+0x78, 0x50 unread below it).
 - **Tools (scratch, /tmp/lane-ovl-12):** `f.py` compiles one unit with a variant in place of

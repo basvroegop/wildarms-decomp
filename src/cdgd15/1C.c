@@ -510,7 +510,7 @@ ends and takes one from btlEffectsLeft
 */
 void func_8017CF58( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10
+    // R36: declared, unused; cdef08 Btl_FxBreak uses it at sp+0x10
     btlEffectEntry_t entry;
     btlMove_t *move = &rec->entries[0].move;
     s32 d;

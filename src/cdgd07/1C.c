@@ -12,10 +12,10 @@ func_8017C01C
 
 The guardian's command handler (a guardianCmds handler), as cdgd05's: step 0 loads model 0xB at
 scale 0 and plays its first animation of D_8017D218, step 1 grows it to 0xC00, step 2 on the cue
-frame of the kind (D_8017D268) fades the colour back, darkens the scene, points the view above
-the model and starts the effects, steps 2-4 play the animations of the table one after the
-other, step 5 fades to white 60 frames after the cue once no effect is left, step 6 waits for the fade and returns 1.
-Each frame plays the sound of the loaded animation's D_8017D238 row on its cue frames
+frame of the kind (D_8017D268) fades the colour back, darkens the scene, points the view above the
+model and starts the effects, steps 2-4 play the animations of the table one after the other, step
+5 fades to white 60 frames after the cue once no effect is left, step 6 waits for the fade and
+returns 1. Each frame plays the sound of the loaded animation's D_8017D238 row on its cue frames
 ================
 */
 s32 func_8017C01C( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -288,7 +288,7 @@ by 0x20); then the record ends and takes one from btlEffectsLeft
 */
 void func_8017C82C( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    // R36: declared, unused; cdef08 func_8017C1F0 uses it at sp+0x10
+    // R36: declared, unused; cdef08 Btl_FxBreak uses it at sp+0x10
     btlEffectEntry_t entry;
     btlMove_t *move = &rec->entries[0].move;
     s32 d;

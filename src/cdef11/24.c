@@ -484,7 +484,7 @@ Effect handler. Step 1: for each entry that Btl_GetEntryObj finds no model for, 
 record target's Btl_GetUnitObj object (identity colour matrix, grey 0x40) on its first frame
 (64 frames left), then counts it down and drops the colour when it runs out; the record ends
 when no entry is left, takes one from btlEffectsLeft and is freed (Btl_FreeEffectObjs). cdef08's
-func_8017F0AC is this function
+Btl_EffectTargetLight is this function
 ================
 */
 void func_8017D188( btlCtx_t *ctx, btlEffect_t *rec )
