@@ -2946,7 +2946,7 @@ spellCmds handler of "Life Guard": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLifeGuard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C854, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxLifeGuard, 1 );
 }
 
 /*
@@ -2958,7 +2958,7 @@ spellCmds handler of "Hyper", "Hyper Plus": runs Btl_RunSupportSpell (invented n
 */
 s32 Btl_SpellCmdHyper( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017C874, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxHyper, 1 );
 }
 
 /*
@@ -2970,7 +2970,7 @@ spellCmds handler of "Hi-Revive", "Regenerate": runs Btl_RunSupportSpell (invent
 */
 s32 Btl_SpellCmdHiRevive( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CA80, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxHiRevive, 1 );
 }
 
 /*
@@ -2994,7 +2994,7 @@ spellCmds handler of "Restore", "Hi-Restore": runs Btl_RunSupportSpell (invented
 */
 s32 Btl_SpellCmdRestore( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CC1C, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxRestore, 1 );
 }
 
 /*
@@ -3006,7 +3006,7 @@ spellCmds handler of "Counter Up", "Hi-Cntr Up": runs Btl_RunSupportSpell (inven
 */
 s32 Btl_SpellCmdCounterUp( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CD74, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxCounterUp, 1 );
 }
 
 /*
@@ -3018,7 +3018,7 @@ spellCmds handler of "Anti Magic": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdAntiMagic( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_CamHighCentre, func_8017CDA4, 0 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_CamHighCentre, Btl_FxAntiMagic, 0 );
 }
 
 /*
@@ -3030,7 +3030,7 @@ spellCmds handler of "Bomb": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdBomb( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CE40, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxBomb, 1 );
 }
 
 /*
@@ -3055,7 +3055,7 @@ spellCmds handler of "Soul Guard", "Soul Shield": runs Btl_RunSupportSpell (inve
 */
 s32 Btl_SpellCmdSoulGuard( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017CF80, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxSoulGuard, 1 );
 }
 
 /*
@@ -3067,7 +3067,7 @@ spellCmds handler of "Lock State": runs Btl_RunSupportSpell (invented name, R7)
 */
 s32 Btl_SpellCmdLockState( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
 {
-    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, func_8017D0C0, 1 );
+    return Btl_RunSupportSpell( ctx, unit, obj, Btl_SupportSpellShot, Btl_FxLockState, 1 );
 }
 
 /*

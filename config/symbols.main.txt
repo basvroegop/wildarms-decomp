@@ -3881,22 +3881,13 @@ func_8017C634 = 0x8017C634; // type:func
 func_8017C6E8 = 0x8017C6E8; // type:func
 func_8017C764 = 0x8017C764; // type:func
 func_8017C7EC = 0x8017C7EC; // type:func
-func_8017C854 = 0x8017C854; // type:func
-func_8017C874 = 0x8017C874; // type:func
 func_8017C878 = 0x8017C878; // type:func
-func_8017CA80 = 0x8017CA80; // type:func
 func_8017CBF4 = 0x8017CBF4; // type:func
-func_8017CC1C = 0x8017CC1C; // type:func
 func_8017CC60 = 0x8017CC60; // type:func
-func_8017CD74 = 0x8017CD74; // type:func
-func_8017CDA4 = 0x8017CDA4; // type:func
-func_8017CE40 = 0x8017CE40; // type:func
 func_8017CE90 = 0x8017CE90; // type:func
 func_8017CF28 = 0x8017CF28; // type:func
-func_8017CF80 = 0x8017CF80; // type:func
 func_8017CF98 = 0x8017CF98; // type:func
 func_8017CFE8 = 0x8017CFE8; // type:func
-func_8017D0C0 = 0x8017D0C0; // type:func
 func_8017D140 = 0x8017D140; // type:func
 func_8017D2B0 = 0x8017D2B0; // type:func
 func_8017D368 = 0x8017D368; // type:func
@@ -3936,6 +3927,16 @@ Btl_RunBlowSpell = 0x8017CFD4; // type:func
 Btl_FxReflect = 0x8017D3E8; // type:func
 Btl_FxAirScreen = 0x8017D408; // type:func
 Btl_FxQuick = 0x8017D4FC; // type:func
+// cdef10
+Btl_FxLifeGuard = 0x8017C854; // type:func
+Btl_FxHyper = 0x8017C874; // type:func
+Btl_FxHiRevive = 0x8017CA80; // type:func
+Btl_FxRestore = 0x8017CC1C; // type:func
+Btl_FxCounterUp = 0x8017CD74; // type:func
+Btl_FxAntiMagic = 0x8017CDA4; // type:func
+Btl_FxBomb = 0x8017CE40; // type:func
+Btl_FxSoulGuard = 0x8017CF80; // type:func
+Btl_FxLockState = 0x8017D0C0; // type:func
 
 // The effect handler tables of the battle overlays, by effect kind (Btl_RunUpperEffects, 8CCB8): one per
 // hundred kinds from 200 to 1499, each at its fixed address in the overlay of those kinds

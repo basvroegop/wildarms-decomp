@@ -301,7 +301,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
   needs two. The camera setups of those overlays take (ctx, obj).
 - **One local for two meanings** (the permuter's lead): cdef06 Btl_EffectGather keeps the scatter
   offset of step 1 and the live count of step 2 in one saved register (R30), and so do its
-  twins cdef07 Btl_EffectGather and cdef10 func_8017EA98.
+  twins cdef07 Btl_EffectGather and cdef10 Btl_EffectGather.
 - **Declaration order:** a `move = &entry->unk_4` pointer declared before the flags pointer
   fixes the prologue schedule of the entry steps (cdef03 Btl_StepGuiltyBlade; cdef01 Btl_StepBazookaBlast
   down to 34 words).
@@ -312,7 +312,7 @@ cdef/cdgd under the rules: 479 -> 501 of 655 (cdef 260 -> 275, cdgd 219 -> 226).
   model loop share one counter (BUG, R36).
 - **Others:** cdef00 Btl_EffectScatter (MIN/MAX in the form a < b ? a : b; `( flags & 0x20 ) != 0`)
   and its twins cdef01 Btl_EffectScatter, cdef02 Btl_EffectScatter; cdef06 Btl_EffectSparkle (twin cdef10
-  func_8017E69C), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
+  Btl_EffectSparkle), func_8017CB60 (implicit int: retail keeps $v0 live at the exit, so a
   delay slot stays empty); cdef05 Btl_EffectMissile.
 
 ### Part 6 (2026-11-29): unused stack areas (group B) in cdef/cdgd
@@ -336,7 +336,7 @@ of the named type is declared first (compiled in the real unit, then removed aga
 - **Group B and something else:** cdgd19 func_8017CEE8 (shared shrink tail), cdgd06
   func_8017D0B4 and its twins cdgd12 func_8017CA9C, cdgd16 func_8017CB94 (loop pointer), cdgd20
   func_8017C960 (R25: &pos to func_80079FA8), cdef06 Btl_EffectRevive and twins cdef07 Btl_EffectRevive,
-  cdef10 func_8017E154 (unused VECTOR at sp+0x20 below pos; registers and frame still open;
+  cdef10 Btl_EffectRevive (unused VECTOR at sp+0x20 below pos; registers and frame still open;
   cdef06 Btl_EffectGather has its never-read center VECTOR at the same offset).
 - **Not yet drafted, same layouts (candidates):**
   - VECTOR below model (sp+0x20, model sp+0x30, frame 0x78): cdgd13 func_8017D9A0, cdgd15
@@ -346,11 +346,11 @@ of the named type is declared first (compiled in the real unit, then removed aga
     Also VECTOR below model at sp+0x28 (model sp+0x38): cdef02 Btl_EffectGlow, cdef03
     Btl_EffectGlow (larger siblings of cdef00 Btl_EffectGlow).
   - 0x40 at sp+0x10, model sp+0x50: cdgd18 func_8017C760, cdef07 Btl_EffectSpread, cdef10
-    func_8017D984; matched sibling cdef06 Btl_EffectBulletClip has a real `UnkEffectEntry_80087A74 burst`
+    Btl_EffectSpread; matched sibling cdef06 Btl_EffectBulletClip has a real `UnkEffectEntry_80087A74 burst`
     at sp+0x10 and model at sp+0x50 (frame 0x98).
   - 0x40 at sp+0x20 above the outgoing arguments, model sp+0x60: cdef06 Btl_EffectHeal (twins
-    cdef07 Btl_EffectHeal, cdef10 func_8017DD8C), cdef09 func_8017EDA8, func_8017E9F0,
-    func_8017F53C, func_8018074C, func_8017D4D8, cdef04 Btl_EffectMystic, cdef10 func_8017F490;
+    cdef07 Btl_EffectHeal, cdef10 Btl_EffectHeal), cdef09 func_8017EDA8, func_8017E9F0,
+    func_8017F53C, func_8018074C, func_8017D4D8, cdef04 Btl_EffectMystic, cdef10 Btl_EffectCoil;
     cdef09 func_8017DD28 has 0x40 at sp+0x28 (model sp+0x90).
   - 0x50 at sp+0x10, model sp+0x60 (the 0x50 family, about 30): cdgd09 func_8017C8FC (twins
     cdgd17 func_8017C9C0, cdgd19 func_8017CA30), cdgd02 func_8017D69C (twin cdgd20
@@ -365,9 +365,9 @@ of the named type is declared first (compiled in the real unit, then removed aga
     func_8017CBF4, cdgd02 func_8017CA50, cdgd03 func_8017CC58, cdgd06 func_8017C7D8, cdgd09
     func_8017CF0C, cdgd11 func_8017C780, cdgd13 func_8017CF70, cdgd14 func_8017CFF0, cdgd17
     func_8017CFC4 (twin cdgd19 func_8017D2C8), cdef07 Btl_EffectHide, cdef07 Btl_EffectField (twin
-    cdef10 func_8017F028; frame 0xC0), cdef03 Btl_EffectVoid (frame 0xC8).
+    cdef10 Btl_EffectField; frame 0xC0), cdef03 Btl_EffectVoid (frame 0xC8).
   - 0x80 at sp+0x10, model sp+0x90 (two entries' worth): cdgd07 func_8017CB88, cdgd12
-    func_8017CF40. 0x44 below model sp+0x60: cdef07 Btl_EffectAura, cdef10 func_8017D1D8.
+    func_8017CF40. 0x44 below model sp+0x60: cdef07 Btl_EffectAura, cdef10 Btl_EffectAura.
 - **No-op stores:** cdef01 Btl_FxBazooka (drafted, otherwise exact) and cdgd01 func_8017C020
   (not drafted; retail loads the model's turn vx and vz and stores them back unchanged beside
   vy += 0x80, in step 1). A scan of every open cdef/cdgd function for a load stored back
@@ -394,10 +394,10 @@ cdef/cdgd under the rules: 519 -> 528 of 655 (cdef 280 -> 287, cdgd 239 -> 241).
 - **Store order from chained assignments:** cdgd03 func_8017C97C (the spawner of func_8017CA80's
   template) writes `unk_0 = unk_4 = n` and `D_8012D3F0[id].unk_0` before `.unk_4`.
 - **B2 (relative reading), new:** cdef04 Btl_EffectMystic and its twin-in-all-but-constants cdef10
-  func_8017F490 (turn 0xC0, kind rec->unk_6) have the unused 0x40 at sp+0x20, directly below model
+  Btl_EffectCoil (turn 0xC0, kind rec->unk_6) have the unused 0x40 at sp+0x20, directly below model
   and above the outgoing arguments: cdef06 Btl_EffectBulletClip's burst holds the same slot among its
   locals (its sp+0x10). The same layout and sibling hold for cdef06 Btl_EffectHeal (twins cdef07
-  Btl_EffectHeal, cdef10 func_8017DD8C) and cdef09 func_8017F53C, parked with drafts.
+  Btl_EffectHeal, cdef10 Btl_EffectHeal) and cdef09 func_8017F53C, parked with drafts.
 - **Parked with drafts (reason in each banner):** cdef06 Btl_EffectHeal (17 words: the step-2
   loop's strength reduction base), cdef09 func_8017F53C (22 words: angle / move against entry
   registers; the permuter is exact only with a `do { } while ( 0 )` around a step body).
@@ -538,7 +538,7 @@ cdef/cdgd under the rules: 554 -> 566 of 655 (cdef 309 -> 320, cdgd 245 -> 246).
   (fields still through `move`) makes `&entry->unk_4` the loop pointer with `move` a copy, as
   retail has it. Closed: cdgd18 func_8017C760; cdef06 Btl_EffectHeal (also `move` set after the
   radius step and `live++` after the call) and its byte twins cdef07 Btl_EffectHeal and cdef10
-  func_8017DD8C (twinport); cdef01 Btl_EffectModels (`func_8006CF9C( &entry->unk_4, ... )`).
+  Btl_EffectHeal (twinport); cdef01 Btl_EffectModels (`func_8006CF9C( &entry->unk_4, ... )`).
   Conversely cdef09 func_8017F53C needed `move` in step 1 too, which drops entry's references
   below the angle's and move's.
 - **The mode dispatchers** (cdef00 Btl_EffectModels, cdef01 Btl_EffectModels, cdef02 Btl_EffectModels,
