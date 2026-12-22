@@ -409,6 +409,29 @@ modules en alle workers:
   `func_80022980` (zet `D_800D2EFC`, dat niets leest), `D_800D2550`, `D_800D2560`, `keepPartyPlace` (was `D_800D2F0C`), `textSpacing.unk_2` en
   `fldActor_t.unk_84`/`unk_9C`/`unk_9E` (werkwoorden van de mapprogramma's); de extensies `D_800D2568`/`70`/`78` en
   33EE8's `func_80044F64`/`78`/`88` met `D_800D2624` (`viewZoom` bij een plaats op de wereldkaart): benoemd in ronde 126.
+- **Naamronde 126 (lane 126, 2026-12-22): units 7D52C, 9EC7C, de laatste placeholdertypen en de restjes van main.**
+  7D52C: de commando's achter de skills van de monsters (`enemySkillCmds`, 214 entries naar `enemySkillNames`, en
+  `enemySkillKinds` met `ESKF_*`; `Btl_RunEnemySkill`, `Btl_*EnemySkillCmd*`) en de genezende items
+  (`Btl_ItemCmdHealBerry` .. `Btl_ItemCmdSheriffWhop`: de index in `itemCmds` is het id van `itemNames`, sterk bewijs).
+  9EC7C: de Magic Map (`Menu_*MagicMap*`), de schermbeveiliging (`Menu_*Saver*`, `saverWork`, `MSCREEN_SAVER`; de optie
+  "Screen Svr") en "Best 5 Runners!!" (`Menu_*BestRunners*`, `MSCREEN_BEST_RUNNERS`). Wat main met de mapprogramma's deelt:
+  `mapIface`/`mapIface_t` (het leadblok 0x80011420; members naar main's objecten) en `mainIface` in alle 127 programma's,
+  `MAPREQ_*`, `scriptBlock` (precies de 128 scriptvariabelen; `wonMap`, `monstersBeaten`, `returnArea`, `showGella`,
+  `encounterSound`, `timerSound`, `breakScriptForced` zijn variabelen 100..106), `mapTint`, `viewClip`, `padBlock`,
+  `progRecs` en `mapRect_t`. Het gevecht: `actionFiles_t` (`ids[0]` is het nummer van de CDEF-overlay, sterk bewijs;
+  `enemySkillFiles`, `summonFiles`, `actionFileLists`, `Btl_LoadActionFiles`), de maten van een unit
+  (`radius`, `height`, `sizeKind`), `armMuzzles`/`muzzlePos`, de klappen en ringen van 8CCB8, en één set TMD-typen in
+  `btl_local.h` (R1: `tmdGT3_t` stond er twee keer). 33EE8: `Fld_*ViewZoom` (`viewZoomTarget`), `Fld_ScrMapProgram`,
+  `Fld_ScrBreakActor`, `Fld_ScrSetEntrance` (`gameState.entranceX`..: waar Escape heen gaat), `gameState.partyX`.. (was
+  `unk_470`..), `partyRoles` (was `unk_43A`), `keepPartyPlace`, de tellers van de gereedschappen. 41554: de members van
+  `menuTextBox_t` met `TEXTBOX_*`, en de pools (`textSprtPool`, `sprtPool`, ...). Er is geen `unk*_t` meer in main. Kaarten in
+  `reports/units.md` (§5); geen grens verlegd (aanwijzing: `7D52C | 7EDCC` misschien op 0x8008EF38). Alleen op gedrag
+  berusten `breakScriptForced`, `Btl_SkillSetBadOmen`, `Spell_DownState` (geen gebruiker) en
+  `Menu_SetAutoBattleListLen` (zet alleen 6). Zonder duidelijke rol, caller of inhoud: `func_80047C88`, `func_8004D5E0`,
+  `func_8005523C`, `func_800885C0`, `func_8008A668`, `func_8008DD28`, `func_8008E1CC`, `func_8009D950`/`D958`, `func_8009E090`,
+  `func_8009E154`/`E15C`, `func_8009EED4`, `func_800A2C54`, `func_800A32A4`, `func_800A34B0`, `func_800A5AC4` (spreuk 80
+  zonder naam), `func_800A72C0`; `scriptBlock.unk_50`..`unk_C0` en `unk_D4`. Zo'n 220 `D_`-globals van main wachten nog,
+  de meeste in 13CAC, 8CCB8, 55710, 1EEF4, 7762C en 5BA18.
 - **Globals (besluit van de gebruiker, 2026-12-20): lowerCamel, zonder prefix.** Een global met een duidelijke rol krijgt
   een naam zoals typen en members (`gameState`, `fldView`, `viewW`, `scaleX`, `player`), gemarkeerd als verzonnen (R7)
   waar dat zo is, en via `config/symbols.<m>.txt` zodat asm en overlays meegaan. Onduidelijke globals houden `D_`.

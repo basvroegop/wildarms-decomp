@@ -209,7 +209,7 @@ colour textColour. In mode 400 also the cursor box on the selected row
 void Btl_ForceWinDraw( menuWindow_t *win, u_long *ot )
 {
     // EU (cdk) keeps the same 8 bytes below clut (make eucheck: source); RECT is the window
-    // frame's placement type (unkWindowFrame_t.unk_8). R36: declared, unused
+    // frame's placement type (menuPanel_t.rect). R36: declared, unused
     RECT                rect;
     btlCtx_t            *ctx = btlCtx;
     s32                 id = partyList.ids[menuState->slot];
