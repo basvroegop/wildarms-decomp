@@ -373,28 +373,6 @@ s32 Btl_CeciliaAllOut( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, s3
     return ret;
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same code and CFG as retail; register allocation swaps ctx (retail $s5) and
-// spell (retail $s4). The reuse of `i` and `idx` is what brings the other locals onto retail's
-// registers; it stays open until the swap is explained. Global-alloc priority (greg dump):
-// ctx 4*23/199 = 0.462, spell 4*16/145 = 0.441, so ctx is allocated first; retail needs spell
-// first (one more spell ref, or two fewer ctx refs). Declaration order and if-nesting are flat.
-// Permuter (default, decl, temps, control, types): every exact state adds loop depth around
-// spell's refs (a do/while (0) round a `spell = -1`, or round the search loops), the one weight
-// that tips the priority; none is source. Starting spell's life after the first call gives
-// retail's registers but moves the -1 out of the prologue. Wall: register (priority), open.
-// Sweep 2 (2026-12-02): forms that add one spell reference outside the loops (the bits 0x2 test
-// inverted, the last search arm inverted, spell != -1 for the tests, an early exit of the outer
-// search loop on spell >= 0, the bits 0x1 arm with one slot = -1 under a spell test): flat or worse
-// (153..1470 against 145)
-// Lane 20 (2026-12-05): ret as `i`, the search test as two nested ifs, a separate count local:
-// flat (29 words) or worse
-// Lane 102: EU (cdk) reads the targets bits with no `& 0x1F` and tests 2 and 1 on one shifted
-// value: two direct field tests (now in place; US unchanged, EU exact there, the extra spell
-// reference is cse'd, so its priority does not move). EU's remaining differences are all in the
-// search loops (+0x100..+0x198; before, they ran to the end): cdk hoists &spellDefs out of the
-// outer loop here, EU only to the inner loop's preheader (so EU's outer loop differs; a separate
-// count local is worse in US and EU)
 /*
 ================
 Btl_CeciliaBalanced
@@ -412,8 +390,8 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
     s16 spell = -1;
     s16 uses = -1;
     s16 item = -1;
-    s32 idx;
-    s32 i;
+    s32 idx;    // RULE-EXCEPTION: R30, the rune, then the number of spells; retail keeps both in $s3
+    s32 i;      // RULE-EXCEPTION: R30, the Force, then the spell in the list; both in $s1
     s32 j;
     s32 mask;
     s32 ret;
@@ -439,12 +417,16 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
             idx = Btl_ListAutoSpells( ceciliaBalancedKinds[j] );
             for ( i = 0; i < idx; i++ ) {
                 spell = menuListIds[i];
-                if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[spell].mask )
-                     && !Btl_GroupIgnores( ctx, group, spellDefs[spell].mask ) ) {
-                    j = 3;
-                    break;
+                if ( Btl_PickWeakUnit( ctx, &group, &slot, spellDefs[spell].mask ) ) {
+                    if ( Btl_GroupIgnores( ctx, group, spellDefs[spell].mask ) ) {
+                        spell = -1;
+                    } else {
+                        j = 3;
+                        break;
+                    }
+                } else {
+                    spell = -1;
                 }
-                spell = -1;
             }
         }
     }
@@ -501,9 +483,6 @@ s32 Btl_CeciliaBalanced( btlCtx_t *ctx, btlUnit_t *unit, s32 member, s32 which, 
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/btl_auto_cecilia", Btl_CeciliaBalanced);
-#endif
 
 /*
 ================

@@ -139,6 +139,8 @@ if ( ( first = slot ) < 0 ), first/end in one if/else or with defaults and if ( 
 much worse), end as if/else, a separate amount local (R30 split: 63 words), a pointer loop
 (69), ch = gameState.chars + i, the compare and clamp operands swapped, -( hp - maxHp ).
 US keeps 8 unread frame bytes (artefact; EU 0). Open
+Lane 142: about 1400 forms, none below US 23 and EU 25 words. With e set before first = slot the
+prologue is retail's, and the whole loop comes out one register lower
 ================
 */
 s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )

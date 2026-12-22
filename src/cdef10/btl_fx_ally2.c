@@ -904,8 +904,6 @@ void Btl_EffectHeal( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/btl_fx_ally2", Btl_EffectRevive);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectRevive
@@ -918,13 +916,13 @@ the light to the first entry's end and the unit's object takes colour mode 5 (Bt
 2: each entry counts down, then moves and leaves a plain effect (0x3C) at its place every eighth
 frame; once its frames run out it goes; the record ends when no entry is left, takes one from
 btlEffectsLeft and the colours go back
-NON_MATCHING: a byte twin of cdef06's Btl_EffectRevive, and its draft: the walls and what was tried
-are noted there
 ================
 */
 void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR center;     // group B: the unused 16 bytes of retail's frame, as in cdef06
+    // EU (cdk) keeps the same 0x10 below pos (make eucheck: source): one VECTOR, as
+    // Btl_EffectGather's center. R36: declared, unused
+    VECTOR center;
     VECTOR pos;
     s16 order[16];
     btlModel_t *model;
@@ -934,7 +932,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     btlMove_t *move;
     s32 i;
     s32 a;
-    s32 b;
     s32 t;
     s32 angle;
     s32 step;
@@ -946,27 +943,29 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         angle = 0;
         step = 0x1000 / rec->count;
-        for ( i = 15; i >= 0; i-- ) {
+        for ( i = 0; i < 16; i++ ) {
             order[i] = i;
         }
         for ( i = 0; i < 16; i++ ) {
             a = rand() % 16;
-            b = rand() % 16;
+            // RULE-EXCEPTION: R30, live is also the shuffle's second index: retail and EU keep both in
+            // $s3, and with a local of its own the frame is 8 bytes smaller
+            live = rand() % 16;
             t = order[a];
-            order[a] = order[b];
-            order[b] = t;
+            order[a] = order[live];
+            order[live] = t;
         }
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
-                Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, angle,
-                                              btlEffectArgs[rec - btlEffects].arg ),
+                move = &entry->move;
+                Btl_PlaceView( Btl_CircleMoveXZ( move, angle, btlEffectArgs[rec - btlEffects].arg ),
                                &obj->view );
-                entry->move.from = entry->move.pos;
-                entry->move.to = entry->move.pos;
-                entry->move.to.vy = -0x9600;
-                entry->move.frames = 32;
-                entry->move.left = order[i] * 4 + 32;
+                move->from = move->pos;
+                move->to = move->pos;
+                move->to.vy = -0x9600;
+                move->left = order[i] * 4 + 32;
+                move->frames = 32;
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
@@ -993,7 +992,7 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
                     } else {
                         move->left--;
                     }
-                    if ( entry->move.left > 0 ) {
+                    if ( move->left > 0 ) {
                         live++;
                     } else {
                         entry->flags &= ~0x1;
@@ -1013,7 +1012,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1258,8 +1256,6 @@ void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef10/nonmatchings/btl_fx_ally2", Btl_EffectField);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectField
@@ -1273,7 +1269,6 @@ each model by 0x100 up to 0x3000 while its radius grows by 4 up to the first ent
 step 3 waits out the record's timer and then sets the colours and the light back, step 4 fades the
 models by 2 a frame and drops them. When no entry is left in a step, the next one starts; after
 step 4 the record ends and takes one from btlEffectsLeft
-NON_MATCHING: a byte twin of cdef07's Btl_EffectField, and its draft: one word, noted there
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -1361,7 +1356,9 @@ s32 Btl_EffectField( btlCtx_t *ctx, btlEffect_t *rec )
                     }
                 }
                 Btl_CircleMoveXZ( &entry->move, move->to.vy, move->to.vz );
-                Btl_PlaceView( &entry->move, &model->view );
+                // move once more, as at the top of the loop: US and EU both compute it here again
+                move = &entry->move;
+                Btl_PlaceView( move, &model->view );
             }
         }
         if ( !live ) {
@@ -1373,7 +1370,6 @@ s32 Btl_EffectField( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

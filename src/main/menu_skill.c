@@ -141,7 +141,6 @@ void Menu_SkillWinClose( menuWindow_t *win )
     Menu_CloseWindow( win, skillWinPanels, 2 );
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 Menu_SkillWinUpdate
@@ -168,14 +167,7 @@ s32 Menu_SkillWinUpdate( menuWindow_t *win )
     s32 entry;
     char **texts;
     char *text;
-    union {
-        armSlot_t  e0;
-        fastDrawSlot_t  e1;
-        u8          e2;
-    } tmp;
-    // EU (cdk) keeps the same 8 bytes (make eucheck: source); the window functions use RECTs.
-    // R36: declared, unused
-    RECT rect;
+    u8 tmp[16];     // guess: size, 10 to 16 bytes give the same frame
 
     game = &gameState;
     refresh = 0;
@@ -283,19 +275,22 @@ s32 Menu_SkillWinUpdate( menuWindow_t *win )
                 win->mode = 200;
                 switch ( list ) {
                 case CHAR_RUDY:
-                    tmp.e0 = game->arms[win->cursor[1]];
-                    game->arms[win->cursor[1]] = game->arms[win->cursor[0]];
-                    game->arms[win->cursor[0]] = tmp.e0;
+                    memcpy( tmp, &game->arms[win->cursor[1]], sizeof( game->arms[0] ) );
+                    memcpy( &game->arms[win->cursor[1]], &game->arms[win->cursor[0]],
+                            sizeof( game->arms[0] ) );
+                    memcpy( &game->arms[win->cursor[0]], tmp, sizeof( game->arms[0] ) );
                     break;
                 case CHAR_JACK:
-                    tmp.e1 = game->fastDraws[win->cursor[1]];
-                    game->fastDraws[win->cursor[1]] = game->fastDraws[win->cursor[0]];
-                    game->fastDraws[win->cursor[0]] = tmp.e1;
+                    memcpy( tmp, &game->fastDraws[win->cursor[1]], sizeof( game->fastDraws[0] ) );
+                    memcpy( &game->fastDraws[win->cursor[1]], &game->fastDraws[win->cursor[0]],
+                            sizeof( game->fastDraws[0] ) );
+                    memcpy( &game->fastDraws[win->cursor[0]], tmp, sizeof( game->fastDraws[0] ) );
                     break;
                 case CHAR_CECILIA:
-                    tmp.e2 = game->spells[win->cursor[1]];
-                    game->spells[win->cursor[1]] = game->spells[win->cursor[0]];
-                    game->spells[win->cursor[0]] = tmp.e2;
+                    memcpy( tmp, &game->spells[win->cursor[1]], sizeof( game->spells[0] ) );
+                    memcpy( &game->spells[win->cursor[1]], &game->spells[win->cursor[0]],
+                            sizeof( game->spells[0] ) );
+                    memcpy( &game->spells[win->cursor[0]], tmp, sizeof( game->spells[0] ) );
                     break;
                 }
                 refresh = 1;
@@ -351,20 +346,6 @@ s32 Menu_SkillWinUpdate( menuWindow_t *win )
     }
     return result;
 }
-#else
-// Not matched (schedule only: 7 words in the one-byte swap of case 2; the frame matches with the
-// RECT above). Retail reads unk_24[0] ahead of the tmp store, which sched.c only allows when that
-// store is not a struct/union MEM (true_dependence: MEM_IN_STRUCT_P); `*(u8 *)&tmp` there gives
-// retail's schedule (a cast-pun, not source). Retail also adds index + base for spells (ours
-// base + index); gameState.spells instead of game-> is worse. Open: the case-2 spelling.
-// Lane 45: permuter control (15 min): only fake states (do/while, a changed swap) at 585-660.
-// Lane near-55 (make why): a schedule, not registers. Block-scoped temps per case (no union) keep
-// the frame (2.7 shares the slot at 0x20), but a u8 (or u8[1]) tmp in case 2 goes to a register
-// (s0/s1 swap, 116 words); retail's byte is a stack scalar outside any struct: still open
-// Lane 70 (make why): 41 words by LCS (107 positional, two extra load-delay nops in case 2);
-// a schedule in the case-2 swap, not a register order: out of scope for a priority lane
-INCLUDE_ASM("asm/main/nonmatchings/menu_skill", Menu_SkillWinUpdate);
-#endif
 
 /*
 ================

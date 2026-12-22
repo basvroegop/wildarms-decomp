@@ -146,19 +146,40 @@ void Btl_StopCamera( btlCtx_t *ctx, s32 mask )
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: exact but for the unused search loop: here it leaves an 8-byte phantom slot
-// (frame 0x48, retail 0x40) and swaps i and the ids cursor ($a1/$a2). The unit local (as in
-// Btl_GetMonstersSizeKind) gives retail's address order in its index. The slot is the pseudo of the
-// loop's copied entry test (i < ctx->groups.count): combine folds i = 0 into it (blez) and leaves a
-// USE of the dead pseudo after the code label that ends the early-return block, and reload
-// gives it a slot (Btl_GetMonstersSizeKind has no label before its loop). Tried: while, goto,
-// continue, nested ifs, an if/else instead of the return, a local bound, ctx->groups.count > i,
-// ++i, the unit taken before the count test, local order. Permuter (2026-12-01, decl and control
-// with stack diffs, 10 minutes): only do { } while ( 0 ) around the group (fixes the swap, not the
-// slot; Section F). Lane 69: an id local for ctx->groups.ids[i], ctx->groups.group + index, a while
-// with i++ first, count > 0: none removes the slot. EU (cdk) has the same 72-byte frame as ours, so
-// US's source differs here
+/*
+================
+Btl_HasBoss
+
+Whether the first unit of one of the groups in the fight is a boss (MONF_BOSS). An inline helper
+(decision W): US and EU (cdk) are exact with it. The guard on the count and the do loop are what
+the bytes show: a for loop leaves an 8-byte phantom slot in US and swaps two registers in both
+================
+*/
+static inline s32 Btl_HasBoss( btlCtx_t *ctx )
+{
+    btlGroup_t  *group;
+    btlUnit_t   *unit;
+    s32         i;
+    s32         n;
+
+    i = 0;
+    if ( ctx->groups.count <= 0 ) {
+        return 0;
+    }
+    n = ctx->groups.count;
+    do {
+        group = &ctx->groups.group[ctx->groups.ids[i]];
+        if ( group->count != 0 ) {
+            unit = &group->unit[group->ids[0]];
+            if ( unit->def->flags & MONF_BOSS ) {
+                return 1;
+            }
+        }
+    } while ( ++i < n );
+    return 0;
+}
+
+// R36: the answer of Btl_HasBoss is not used, as in retail
 /*
 ================
 Btl_PlaceCamera
@@ -172,11 +193,8 @@ are kept in camPresets
 */
 void Btl_PlaceCamera( btlCtx_t *ctx )
 {
-    btlGroup_t          *group;
     VECTOR              to0;
     VECTOR              to1;
-    btlUnit_t           *unit;
-    s32                 i;
     s32                 x;
     s32                 z;
 
@@ -185,16 +203,7 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
         ctx->cam.handler[CAM_AT] = CAMH_HOME;
         return;
     }
-    // R36: the search's result is not used, as in retail
-    for ( i = 0; i < ctx->groups.count; i++ ) {
-        group = &ctx->groups.group[ctx->groups.ids[i]];
-        if ( group->count != 0 ) {
-            unit = &group->unit[group->ids[0]];
-            if ( unit->def->flags & MONF_BOSS ) {
-                break;
-            }
-        }
-    }
+    Btl_HasBoss( ctx );
     if ( gameSettings.battleView == MVS_SIDE ) {
         x = abs( ctx->cam.home[CAM_EYE].vx ) / 10;
         z = abs( ctx->cam.home[CAM_EYE].vz ) / 10;
@@ -237,9 +246,6 @@ void Btl_PlaceCamera( btlCtx_t *ctx )
     ctx->cam.handler[CAM_AT] = CAMH_MOVE;
     camPresets[1] = to1;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/btl_camera", Btl_PlaceCamera);
-#endif
 
 /*
 ================

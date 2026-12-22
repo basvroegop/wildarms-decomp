@@ -549,7 +549,7 @@ void main( void )
                             }
                             if ( startChoice == START_NEW ) {
                                 newGame = 1;
-                                gameState.map = charStarts[startChar].map;
+                                gameState.map = charStarts[startChar * 4];
                             }
                             if ( startChoice == START_NONE ) {
                                 startState = 0;

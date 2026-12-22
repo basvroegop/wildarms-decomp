@@ -151,42 +151,44 @@ void Gfx_SetScreenOffset( void )
 
 /* ===== The environments of a frame ===== */
 
-#ifdef NON_MATCHING
-// NON_MATCHING: EU exact under cdk (make why: US-only residue), US 31 words: sched1 order only.
-// - bottom before top: its HImode truncation loads screenH with lhu, shared with the multiply
-//   (retail and EU); top first gives lh and a phantom 8-byte slot (the old 0x20 frame)
-// - the sign test as & 0x80000000: 2.7.2 gives retail's srl 15/beq, cdk EU's sll 16/bgez; < 0
-//   gives sll/bgez in both, ( u16 )x >= 0x8000 and >> 15 cost EU words
-// - left (lane 95): retail loads screenH, screenW, screenX before the multiply and the prologue,
-//   and computes w and bottom before the screenY load and the x store; ours loads screenX and
-//   stores x right after the multiply. Same with: the 164 statement orders that keep x the first
-//   store (the 33 EU-exact ones all at 31), declaration order, setRECT, a RECT * local, a local
-//   for screenH, the y local dropped. Permuter (default, control, decl, temps, types, 10 min
-//   each): only noise states (casts, dead branches)
 /*
 ================
 Gfx_UpdateDrawArea
 
 Sets the draw area drawAreas[0] to the settings' screen in frame buffer frame (below its 8-line
-top border), clipped to the frame buffer, then the GTE screen offset
+top border), clipped to the frame buffer, then the GTE screen offset. The settings are read into
+s16 locals, as is each value stored: with the members in the expressions the loads come in another
+order (US)
 ================
 */
 void Gfx_UpdateDrawArea( s32 frame )
 {
+    s16 width;
+    s16 height;
+    s16 offsetX;
+    s16 offsetY;
     s16 top;
     s16 bottom;
     s16 y;
+    s16 w;
+    s16 h;
 
-    bottom = gameSettings.screenH - 8;
-    top = gameSettings.screenH * frame + 8;
-    y = gameSettings.screenY + top;
-    drawAreas[0].x = gameSettings.screenX;
-    drawAreas[0].w = gameSettings.screenW - gameSettings.screenX;
-    drawAreas[0].h = bottom - gameSettings.screenY;
+    width = gameSettings.screenW;
+    height = gameSettings.screenH;
+    offsetX = gameSettings.screenX;
+    offsetY = gameSettings.screenY;
+    bottom = height - 8;
+    top = height * frame + 8;
+    drawAreas[0].x = offsetX;
+    y = offsetY + top;
     drawAreas[0].y = y;
-    if ( gameSettings.screenX & 0x80000000 ) {
+    w = width - offsetX;
+    drawAreas[0].w = w;
+    h = bottom - offsetY;
+    drawAreas[0].h = h;
+    if ( offsetX & 0x80000000 ) {   // below 0: a comparison with 0 gives sll/bgez, not srl/beq
         drawAreas[0].x = 0;
-        drawAreas[0].w = gameSettings.screenW + gameSettings.screenX;
+        drawAreas[0].w = width + offsetX;
     }
     if ( y < top ) {
         drawAreas[0].y = top;
@@ -194,9 +196,6 @@ void Gfx_UpdateDrawArea( s32 frame )
     }
     Gfx_SetScreenOffset();
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/gfx_screen", Gfx_UpdateDrawArea);
-#endif
 
 /*
 ================

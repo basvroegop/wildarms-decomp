@@ -1,9 +1,9 @@
 # The open functions
 
-The functions whose C does not count as matched: 65 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 66 have complete C, and for all 66
+The functions whose C does not count as matched: 37 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 38 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-22 (lane 141).
+table. State of 2026-12-22 (lane 142, which matched 28 of the 66 that were open).
 
 - **Bytes:** the size in retail.
 - **US off:** words that differ under GCC 2.7.2, by position as `make diff` counts them, and in brackets what is left
@@ -18,90 +18,58 @@ table. State of 2026-12-22 (lane 141).
 
 | Module | Function | File | Bytes | US off | EU off | The wall | Behaviour, runs | Coverage |
 |---|---|---|---|---|---|---|---|---|
-| main | `Btl_CalcDamage` | `btl_turn.c` | 1140 | 58 (58) | 34 | registers: value, kind and unit rotate (value is unset on one path) | equal, 830 | 283/284, 48/50 |
-| main | `Btl_CeciliaBalanced` | `btl_auto_cecilia.c` | 972 | 29 (29) | 54 | registers: ctx and spell swapped (priorities 0.462 and 0.441) | equal, 826 | all |
-| main | `Btl_DrawTmd` | `btl_draw.c` | 1392 | 30 (30) | 38 | registers: tmd, i, ctx and the addPrim masks | equal, 844 | all |
-| main | `Btl_ListAutoFastDraws` | `btl_auto.c` | 320 | 47 (6) | 0 | one instruction: retail masks id with 0xFF again; EU exact | equal, 755 | all |
-| main | `Btl_MarkGroundFaces` | `btl_draw.c` | 336 | 73 (24) | 23 | loop: retail walks two pointers, this source one | equal, 101 | all |
-| main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2 | equal, 842 | all |
-| main | `Btl_PlaceCamera` | `btl_camera.c` | 1072 | 16 (16) | 6 | a phantom 8-byte slot of the search loop; i and the cursor swapped | equal, 778 | all |
-| main | `Btl_StepQuadAnim` | `btl_anim.c` | 1344 | 197 (39) | 17 | one instruction: a constant 1 loaded early, in $a2 | equal, 811 | all |
+| main | `Btl_CalcDamage` | `btl_turn.c` | 1140 | 58 (58) | 34 | registers: value, kind and unit rotate (value is unset on one path; 1300 forms tried) | equal, 830 | 283/284, 48/50 |
+| main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2; exact in both when it goes through the parameter `obj` (R30, the user's decision) | equal, 842 | all |
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
 | main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a flag that means nothing (R17) | equal, 892 | all |
-| main | `Fld_FindSlope` | `fld_ground.c` | 1324 | 157 (51) | 70 | the distances: `\|d\|` in two arms, retail with a copy | equal, 1500 | 303/303, 84/86 |
 | main | `Fld_MoveLeader` | `fld_player.c` | 2468 | 46 (46) | 43 | registers: pl and x swapped (priorities 0.228 and 0.237) | equal, 1428 | all |
-| main | `Fld_StepViewMotion` | `fld_layer.c` | 424 | 103 (46) | 25 | the base the addresses are formed from; a phantom 8-byte slot | equal, 828 | all |
-| main | `Game_InitNewGame` | `fld_party.c` | 1204 | 267 (170) | 168 | registers and frame: what is spilled (four section pointers); a first draft | equal, 756 | 301/301, 27/28 |
 | main | `Game_TestFlag` | `fld_expr.c` | 68 | 0 | 1 | none: byte-exact, but only with two locals that steer the compiler (R17) | equal, 753 | all |
-| main | `Gfx_UpdateDrawArea` | `gfx_screen.c` | 212 | 31 (27) | 0 | schedule of 2.7.2 only; EU exact | equal, 754 | all |
-| main | `Menu_DrawSprites` | `menu_sprite.c` | 1176 | 32 (29) | 66 | registers: du and dx swapped | equal, 796 | all |
-| main | `Menu_MoveCursor` | `menu_main.c` | 1208 | 18 (17) | 17 | registers: scroll and step swapped in the page keys | equal, 911 | 292/293, 89/90 |
-| main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: the shift of sel's sign extension split over the branch | equal, 1500 | all |
-| main | `Menu_Printf` | `menu_prim.c` | 888 | 208 (77) | 53 | a phantom 8-byte slot and a copy of textSpacing.advance | equal, 768 | 220/222, 32/34 |
-| main | `Menu_SkillWinUpdate` | `menu_skill.c` | 1952 | 107 (41) | 181 | one address: the operands of an addition and its place; not looked into yet | equal, 1422 | all |
-| main | `Snd_Tick` | `snd_driver.c` | 640 | 145 (74) | 69 | frame and registers (a phantom slot); not looked into yet | equal, 784 | all |
-| main | `Spell_Heal` | `game_spell.c` | 872 | 23 (22) | 25 | registers: slot and first swapped; the loop's one off | equal, 1500 | 218/218, 49/50 |
+| main | `Menu_MoveCursor` | `menu_main.c` | 1208 | 18 (17) | 17 | registers: scroll and step swapped in the page keys (180 forms tried) | equal, 911 | 292/293, 89/90 |
+| main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: sel's sign extension split over the branch; exact when that is written out by hand (R17) | equal, 1500 | all |
+| main | `Spell_Heal` | `game_spell.c` | 872 | 23 (22) | 25 | registers: slot and first swapped; the loop's one off (1400 forms tried) | equal, 1500 | 218/218, 49/50 |
 | main | `Sys_ExecOpening` | `sys_res.c` | 488 | 6 (6) | frame | frame only: 0x68 unread bytes of no known type | equal, 751 | 96/120, 11/14 |
 | main | `Sys_InitMeter` | `sys_meter.c` | 388 | 0 | 1 | none: byte-exact, but only with address arithmetic (R4) | equal, 751 | all |
 | boot | `main` | `boot_main.c` | 3016 | 0 | 391 | none: byte-exact, but it needs the unread locals `rect` and `tile` (R17) | equal, 1500 | 745/752, 61/66 |
 | opening | `main` | `title_main.c` | 6156 | 1451 (449) | 324 | registers, all through the function; a first draft | equal, 1444 | 1507/1537, 212/224 |
-| ut0 | `Card_DrawFileScreen` | `card_events.c` | 4832 | 3 (3) | 462 | 3 words: a temporary in $v0, retail $v1 | equal, 1183 | all |
-| cdef01 | `Btl_StepBazookaBlast` | `btl_fx_arm2.c` | 668 | 15 (15) | 0 | registers: rec and unit swapped by 2.7.2 only; EU exact | equal, 854 | all |
 | cdef03 | `Btl_StepCosmicNova` | `btl_fx_fastdraw2.c` | 812 | 159 (74) | 45 | schedule: `live = 1` sinks past a call, which moves the registers | equal, 774 | all |
-| cdef05 | `Btl_EffectEmLaser` | `btl_fx_enemy.c` | 2336 | 261 (104) | 191 | registers: move and the loop pointer swapped in step 1; order of the `ofs` stores | equal, 785 | 582/584, 49/50 |
-| cdef06 | `Btl_EffectRevive` | `btl_fx_item.c` | 1352 | 313 (159) | 164 | registers: `&entry->move` gets no loop register of its own; frame 8 bytes short | equal, 764 | 331/334, 37/39 |
-| cdef07 | `Btl_EffectField` | `btl_fx_ally1.c` | 1128 | 1 (1) | 55 | one word: move copied from the loop register, not entry + 4 | equal, 853 | all |
-| cdef07 | `Btl_EffectRevive` | `btl_fx_ally1.c` | 1352 | 313 (159) | 164 | byte twin of cdef06's: the same wall | equal, 764 | 331/334, 37/39 |
-| cdef08 | `Btl_EffectDispell` | `btl_fx_dispell.c` | 800 | 53 (53) | 32 | registers: `&entry->move` gets no loop register of its own; frame 8 bytes too large | equal, 760 | all |
-| cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 141 | step 1's head: a reload of move.left and the place of the increment | equal, 949 | all |
+| cdef08 | `Btl_EffectDispell` | `btl_fx_dispell.c` | 800 | 58 (57) | 22 | registers: the loop register of `&entry->move` and live belong before entry and i; US frame 8 bytes too large | equal, 760 | all |
+| cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 108 | step 1's head: retail loads the count again after the division, in a block of its own | equal, 949 | all |
 | cdef09 | `Btl_EffectFlashRing` | `btl_fx_foe2.c` | 608 | 60 (20) | 5 | registers: step 2's line and radius pointer | equal, 763 | all |
-| cdef09 | `Btl_FxSpark` | `btl_fx_foe2.c` | 344 | 43 (15) | 15 | schedule: the loop tail loads to.vz too early | equal, 752 | all |
-| cdef09 | `Btl_RunValkyrieSpell` | `btl_fx_foe2.c` | 1052 | 233 (125) | 76 | registers and frame: what is spilled (ret, count, the hoisted party pointer) | equal, 918 | all |
-| cdef10 | `Btl_EffectField` | `btl_fx_ally2.c` | 1128 | 1 (1) | 55 | byte twin of cdef07's: the same word | equal, 853 | all |
-| cdef10 | `Btl_EffectRevive` | `btl_fx_ally2.c` | 1352 | 313 (159) | 164 | byte twin of cdef06's: the same wall | equal, 764 | 331/334, 37/39 |
 | cdgd00 | `Btl_RunGurdijeffCmd` | `btl_guardian_earth.c` | 852 | 47 (47) | 47 | frame: 0x18 unread bytes of no known type; ctx and obj swapped | equal, 1035 | all |
-| cdstg000 | `Map_StartFlightSky` | `map_000_filgaia.c` | 1052 | 203 (133) | - | registers: the quads' -16 kept in s0 across loops | equal, 843 | 259/263, 17/22 |
-| cdstg000 | `Map_StepFlightSky` | `map_000_filgaia.c` | 2276 | 4 (4) | - | frame only: 16 unread bytes of no proven type | equal, 774 | all |
-| cdstg001 | `Map_StepTileGrid` | `map_001_elw_world.c` | 916 | 6 (6) | - | frame only: 16 unread bytes of no proven type | equal, 764 | all |
+| cdstg000 | `Map_StepFlightSky` | `map_000_filgaia.c` | 2276 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type (the user's decision) | equal, 774 | all |
+| cdstg001 | `Map_StepTileGrid` | `map_001_elw_world.c` | 916 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type (the user's decision) | equal, 764 | all |
 | cdstg003 | `Map_StepSpriteField` | `map_003_curan_abbey.c` | 664 | 137 (36) | - | registers: evaluation order of x1 puts kind in the wrong one | equal, 757 | all |
 | cdstg005 | `Map_EnterBestTime` | `map_005_adlehyde.c` | 564 | 0 | - | none: byte-exact, but only with a cast (R4) | equal, 756 | 141/141, 11/12 |
-| cdstg005 | `Map_GetTargetRing` | `map_005_adlehyde.c` | 176 | 15 (15) | - | registers: two pairs swapped (z and dz, dist and ring) | equal, 776 | all |
+| cdstg005 | `Map_GetTargetRing` | `map_005_adlehyde.c` | 176 | 0 | - | none: byte-exact, but `ring` first holds the distance in z (R30, the user's decision) | equal, 776 | all |
 | cdstg020 | `Map_StepSpriteField` | `map_020_curan_abbey.c` | 664 | 137 (36) | - | byte twin of cdstg003's: the same wall | equal, 758 | all |
 | cdstg035 | `Map_StepWaveStrips` | `map_035_berry_cave.c` | 1240 | 10 (10) | - | loop: `i + 1` in v2 is combined with the lines' and reduced | equal, 846 | all |
 | cdstg036 | `Map_StepWaveStrips` | `map_036_memory_temple.c` | 1196 | 34 (34) | - | loop: as cdstg035's; and rec and odd swapped | equal, 1500 | 299/299, 23/24 |
-| cdstg038 | `Map_StartHorizon` | `map_038_mountain_pass.c` | 1528 | 287 (189) | - | registers: which constants the loops hoist; a spill (frame 8 bytes short) | equal, 850 | 376/382, 20/26 |
-| cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 3 (3) | - | 3 words: the layer loaded into another register; also an unread VECTOR of no proven type | equal, 756 | all |
+| cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 756 | all |
 | cdstg046 | `Map_ActorRoute` | `map_046_pleasing_garden.c` | 1988 | 462 (156) | - | registers in state 0, and an early load of mainIface | equal, 847 | 488/491, 64/67 |
 | cdstg047 | `Map_StepWaveStrips` | `map_047_ghost_ship.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
 | cdstg049 | `Map_StepWaveStrips` | `map_049_tripillar.c` | 1288 | 10 (10) | - | loop: as cdstg035's | equal, 1328 | all |
 | cdstg059 | `Map_StepWaveStrips` | `map_059_forest_prison.c` | 1244 | 10 (10) | - | loop: as cdstg035's | equal, 901 | all |
-| cdstg062 | `Map_ClipActorStep` | `map_062_heaven_corridor.c` | 1128 | 14 (14) | - | registers: ddx and its absolute value; ddz and the row pointer | equal, 1348 | all |
-| cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 251 (130) | - | frame: 16 unread bytes of no proven type; then registers | equal, 754 | all |
-| cdstg076 | `Map_StepRushBand` | `map_076.c` | 428 | 59 (50) | - | registers: all one off from the layer's scrollY on | equal, 754 | all |
-| cdstg083 | `Map_StartRisingStrips` | `map_083_adlehyde_sky.c` | 264 | 35 (13) | - | loop: which constants are hoisted | equal, 818 | all |
-| cdstg084 | `Map_StepTwinGrids` | `map_084.c` | 1524 | 339 (125) | - | frame: as cdstg073's; then registers | equal, 754 | all |
-| cdstg106 | `Map_StepQuadRow` | `map_106_pandemonium.c` | 1348 | 3 (3) | - | 3 words: addPrim's mask hoisted, retail rebuilds it in the loop | equal, 754 | all |
+| cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
+| cdstg076 | `Map_StepRushBand` | `map_076.c` | 428 | 59 (50) | - | registers: retail loads the layers' pointer after the address of the effect's record (1350 forms tried) | equal, 754 | all |
+| cdstg084 | `Map_StepTwinGrids` | `map_084.c` | 1524 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
+| cdstg106 | `Map_StepQuadRow` | `map_106_pandemonium.c` | 1348 | 3 (3) | - | 3 words: addPrim's mask hoisted, retail rebuilds it in the loop; exact with any unused division in the loop | equal, 754 | all |
 | cdstg118 | `Map_StepWaveStrips` | `map_118_berry_cave.c` | 1240 | 10 (10) | - | loop: as cdstg035's | equal, 846 | all |
-| cdstg125 | `Map_StepTwinGrids` | `map_125_malduke.c` | 1568 | 251 (130) | - | byte twin of cdstg073's: the same wall | equal, 754 | all |
+| cdstg125 | `Map_StepTwinGrids` | `map_125_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 
 To see one: `tools/dk make equiv F=<function> M=<module> V=1`; its bytes: `tools/dk make why F=<function> M=<module>`.
 
 ## What was never run
 
-Together the runs reach 99.6% of retail's instructions and 97.9% of the branch sides. The checks that the assembler
+Together the runs reach 99.5% of retail's instructions and 98.2% of the branch sides. The checks that the assembler
 puts behind a division (a zero divisor, 0x80000000 / -1) are not counted.
 
-- **Cannot happen:** a `rand()` below 0 (the three `Btl_EffectRevive`, `Btl_EffectEmLaser`, `Map_ActorRoute`); the
-  rounding of a negative number where the number is a constant or a counter (`Map_StartFlightSky`, `Map_StartHorizon`,
-  `Menu_Printf`); the last test of a switch whose other values are already gone (`Btl_CalcDamage`, `Menu_MoveCursor`,
-  `Map_ActorRoute`); a loop that always has a round (`Spell_Heal`); a test that repeats an earlier one
-  (`Fld_DrawLayer`, `Map_EnterBestTime`, `Map_StepWaveStrips` of cdstg036); the copy loop for an unaligned
-  destination, which is on the stack (`Sys_ExecOpening`, and opening's `main`).
-- **Can happen, and was not reached:** a full item list in `Game_InitNewGame`; two sides in `Fld_FindSlope` (the
-  body's edge exactly on the quarter's, and one of the tests for a step away from the slope); in opening's `main` part
-  of the "PUSH START BUTTON" tiles, 30 instructions in all; in boot's `main` a few late states of the logo (its bytes
-  are retail's).
+- **Cannot happen:** a `rand()` below 0 (`Map_ActorRoute`); the last test of a switch whose other values are already
+  gone (`Btl_CalcDamage`, `Menu_MoveCursor`, `Map_ActorRoute`); a loop that always has a round (`Spell_Heal`); a test
+  that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`, `Map_StepWaveStrips` of cdstg036); the copy loop
+  for an unaligned destination, which is on the stack (`Sys_ExecOpening`, and opening's `main`).
+- **Can happen, and was not reached:** in opening's `main` part of the "PUSH START BUTTON" tiles, 30 instructions in
+  all; in boot's `main` a few late states of the logo (its bytes are retail's).
 
 ## Where retail itself reads what was never set
 
@@ -116,10 +84,9 @@ A port has to choose something here: the C does what the PlayStation did only as
   draft). No such command is known.
 - **`Fld_MoveLeader`:** `hit` is not set for a diagonal direction (its test can then succeed, but does nothing), and
   `dx`/`dz` are not set when `moveTarget` gets a target during `Fld_StepLeader`.
-- **Counts larger than a local array:** `Btl_EffectRevive` (more than 16 entries), `Btl_EffectEmLaser` (more than 2 of
-  a kind) and `Btl_RunValkyrieSpell` (more than 4 targets) would read past their arrays. The game's own starters make
-  16 and 4 entries. For `Btl_EffectRevive` the tool prints a "perhaps" for it: with 45 entries both sides overwrite
-  their own stack, each differently.
+- **Counts larger than a local array** (all three are matched now): `Btl_EffectRevive` (more than 16 entries),
+  `Btl_EffectEmLaser` (more than 2 of a kind) and `Btl_RunValkyrieSpell` (more than 4 targets) would read past their
+  arrays. The game's own starters make 16 and 4 entries.
 
 ## What `make equiv` does
 
@@ -161,8 +128,7 @@ Options (`A="..."`): `-c` also the matched functions, `-M n` n mutants of each, 
   value that is overwritten or never negative, an argument that the callee does not take, the unused fourth word of a
   `VECTOR`. The real misses are of three kinds: a limit that only matters at one exact value (9998 for 9999), a loop's
   end that needs a full table, two strings that must be equal.
-- **Three drafts that EU's compiler turns into exactly EU's code** (`Btl_StepBazookaBlast`, `Btl_ListAutoFastDraws`,
-  `Gfx_UpdateDrawArea`) come out equal.
+- **28 functions whose drafts it had called `equal`** became byte-exact matches in lane 142.
 - It found one real difference: opening's `main` compared `runFlags` as a signed number, retail as an unsigned one.
   That is repaired.
 
@@ -183,17 +149,34 @@ It is a test, not a proof. **It cannot see:**
 
 ## Where a match is nearest
 
-Not tried in lane 141, which did not chase bytes. In this order:
+What lane 142 left, after matching 28. The notes above each draft say what was tried.
 
-1. **`Btl_ListAutoFastDraws`, `Btl_StepBazookaBlast`, `Gfx_UpdateDrawArea`:** exact in EU, so the source is right or
-   nearly so; what is left is what 2.7.2 alone does with it.
-2. **`Btl_MonsterReact`** (2 words), **`Map_StepQuadRow`** (3), **`Card_DrawFileScreen`** (3), **`Btl_StepQuadAnim`**
-   (one instruction): one constant or temporary in another register, everything else exact.
-3. **`Map_StepWaveStrips`:** one spelling closes five programs (cdstg035, 047, 049, 059, 118) and most of cdstg036.
-   **`Btl_EffectField`:** one word closes two.
-4. **`Btl_CeciliaBalanced`, `Fld_MoveLeader`, `Menu_DrawSprites`, `Btl_DrawTmd`:** two variables swapped by a hair's
-   breadth in the compiler's priorities. `Btl_DrawQuadAnim` (matched in lane 141) had the same wall: the same
-   statement at the end of both arms of an `if` counted its variable once more, and the compiler merged the two again
-   afterwards.
-5. **The frames** (`Btl_UseItem`, `Sys_ExecOpening`, `Map_StepFlightSky`, `Map_StepTileGrid`): exact but for stack
-   bytes that nothing reads. They wait for a type, or for a decision, not for more tries.
+**Byte-exact, and waiting for a decision** (no more tries needed):
+
+1. **Six step functions of one template** (`Map_StepFlightSky`, `Map_StepTileGrid`, `Map_StepHorizon`,
+   `Map_StepTwinGrids` in three programs). All have 16 unread bytes after their `SVECTOR v`. Left open on 2026-12-17
+   because no sister uses a local there. New since then: everything else in them is exact now, and the start handlers of
+   the same units (`Map_StartFlightSky`, `Map_StartHorizon`, matched) declare `RECT tw[3]` and never use `tw[0]`, so an
+   `SVECTOR v[3]` of which only `v[0]` is used would fit the author. In the last four also a scroll line of the layer is
+   computed and not used; in `Map_StepFlightSky` the same line is used. There is no EU key: the programs are the same.
+2. **`Map_GetTargetRing`:** `ring = 0x48; ring -= actor->body.z;`, so that `ring` holds the distance in z before it
+   holds the ring. **`Btl_MonsterReact`:** exact in US and EU when the -1 goes through the parameter `obj`.
+3. **The frames** (`Btl_UseItem`, `Sys_ExecOpening`, `Btl_RunGurdijeffCmd`): stack bytes that nothing reads, of a size
+   that is no known type. EU has the same bytes, so the locals were there.
+
+**Open, in the order of what a try could give:**
+
+1. **`Map_StepWaveStrips`:** one spelling closes five programs (cdstg035, 047, 049, 059, 118) and most of cdstg036.
+   About 3000 forms tried; `( i | 1 )` for `i + 1` is one word off, so the question is why the compiler does not combine
+   that index with the lines'.
+2. **`Btl_EffectDispell`:** the loop is right since lane 142, four registers rotate. `Btl_EffectRevive` and
+   `Btl_EffectEmLaser` had the same wall and are matched. **`Btl_EffectFlame`:** all but the head of step 1.
+   **`Btl_EffectFlashRing`:** 5 words in EU.
+3. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code.
+4. **`Fld_DrawLayer`** (`x` is one or two references short), **`Fld_MoveLeader`**, **`Menu_MoveCursor`**,
+   **`Spell_Heal`**, **`Btl_CalcDamage`:** a few variables swapped by the compiler's priorities, the same in US and EU,
+   so the source counts a variable more or less often than the draft does.
+5. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one;
+   lane 142 did not work on the last two.
+
+What closed the 28 is in `AGENTS.md`, "Bekende spellingen (lane 142)".

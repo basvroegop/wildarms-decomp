@@ -1296,37 +1296,29 @@ void Btl_EffectMindDamage( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef05/nonmatchings/btl_fx_enemy", Btl_EffectEmLaser);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectEmLaser
 
 The handler of FXKIND_EM_LASER ("EM Laser!"). The place is the unit's (Btl_GetUnitMove) raised by
 its Btl_GetUnitOffset offset. Step 1: the record moves on; each entry with a model turns it on
-(Btl_SetModel, MDLF_SHOWN and MDLF_CLUT, clutRow 3) at the place plus ofs[][i], aims it at a random
-point along x (( rand() % 64 - 32 ) * 0xA00), half a turn more when the record target is a party
-unit, and stretches it to that length; an entry without one shows its object (kind gfxId, 1) at the
-place plus ofs[][i - 2]. Step 2: each model steps its move with a random jitter of -3..2 * 0xA00 on
-each axis, aims and stretches the same way and shows Btl_StartPlainEffect's kind 0, 0x6D at the
-move's end every sixth frame until its frames run out; each object stays at its place, counting its
-frames down. When nothing is left, sound 0x25, Btl_FxEnemyBolt from the unit on the target, and the
-record ends, taking one from btlEffectsLeft
-NON_MATCHING: 261 of 584 words differ. Lane 11: move set before the object's move.pos stores
-(and the stores through it) gives retail's step-1 loop pointer &entry->move.pos.vz; left
-is a register swap (retail keeps move in $s0 and the loop pointer in $s1 in both steps, this
-build the reverse; in step 1 combine folds move into the call's $a0) and the prologue, where
-retail schedules the ofs stores in source order. Tried: move after the model test in step 2
-(worse), the ofs initialiser (a .rodata copy)
-Lane 43: move set and used for every entry->move access in step 2, in step 1 (set at the entry
-test or in the model branch) or both: US unchanged or worse, EU worse (252-278 words)
+(Btl_SetModel, MDLF_SHOWN and MDLF_CLUT, clutRow 3) at the place plus its own offset (ofsX, ofsY,
+ofsZ), aims it at a random point along x (( rand() % 64 - 32 ) * 0xA00), half a turn more when the
+record target is a party unit, and stretches it to that length; an entry without one shows its
+object (kind gfxId, 1) at the place plus the offset of entry i - 2. Step 2: each model steps its
+move with a random jitter of -3..2 * 0xA00 on each axis, aims and stretches the same way and shows
+Btl_StartPlainEffect's kind 0, 0x6D at the move's end every sixth frame until its frames run out;
+each object stays at its place, counting its frames down. When nothing is left, sound 0x25,
+Btl_FxEnemyBolt from the unit on the target, and the record ends, taking one from btlEffectsLeft
 ================
 */
 void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
 {
     btlMove_t aim;
     VECTOR d;
-    s32 ofs[3][2];
+    s32 ofsX[2] = { -0x5000, 0x5000 };
+    s32 ofsY[2] = { -0x6400, -0x6400 };
+    s32 ofsZ[2] = { -0xBE00, -0xBE00 };
     btlModel_t *model;
     btlAnimObj_t *obj;
     btlEffectEntry_t *entry;
@@ -1337,12 +1329,6 @@ void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
     s32 dy;
     s32 dxz;
 
-    ofs[0][0] = -0x5000;
-    ofs[0][1] = 0x5000;
-    ofs[1][0] = -0x6400;
-    ofs[1][1] = -0x6400;
-    ofs[2][0] = -0xBE00;
-    ofs[2][1] = -0xBE00;
     aim.from = Btl_GetUnitMove( btlEffectArgs[rec - btlEffects].unit )->pos;
     Btl_AddPos( &aim.from, Btl_GetUnitOffset( btlEffectArgs[rec - btlEffects].unit ) );
     switch ( rec->step ) {
@@ -1352,40 +1338,39 @@ void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
+                    move = &entry->move;
                     Btl_SetModel( entry->objId, entry->gfxId );
                     model->flags |= MDLF_SHOWN;
                     model->flags |= MDLF_CLUT;
                     model->clutRow = 3;
-                    aim.pos.vx = aim.from.vx + ofs[0][i];
-                    aim.pos.vy = aim.from.vy + ofs[1][i];
-                    aim.pos.vz = aim.from.vz + ofs[2][i];
+                    aim.pos.vx = aim.from.vx + ofsX[i];
+                    aim.pos.vy = aim.from.vy + ofsY[i];
+                    aim.pos.vz = aim.from.vz + ofsZ[i];
                     Btl_PlaceView( &aim, &model->view );
-                    entry->move.from.vx = ( rand() % 64 - 32 ) * 0xA00;
-                    entry->move.from.vy = 0;
-                    entry->move.from.vz = 0;
+                    move->from.vx = ( rand() % 64 - 32 ) * 0xA00;
+                    move->from.vy = 0;
+                    move->from.vz = 0;
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (btl_model.h)
-                    angle = Btl_AngleTo( aim.pos.vz, aim.pos.vx, entry->move.from.vz,
-                                           entry->move.from.vx );
+                    angle = Btl_AngleTo( aim.pos.vz, aim.pos.vx, move->from.vz, move->from.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
                     model->view.rot.vx = Btl_NegAngleTo( aim.pos.vy, aim.pos.vz,
-                                                           entry->move.from.vy,
-                                                           entry->move.from.vz ) & 0xFFF;
-                    dy = ( entry->move.from.vy - aim.pos.vy ) / 256;
-                    d.vx = ( entry->move.from.vx - aim.pos.vx ) / 256;
-                    d.vy = ( entry->move.from.vy - aim.pos.vy ) / 256;
-                    d.vz = ( entry->move.from.vz - aim.pos.vz ) / 256;
+                                                         move->from.vy, move->from.vz ) & 0xFFF;
+                    dy = ( move->from.vy - aim.pos.vy ) / 256;
+                    d.vx = ( move->from.vx - aim.pos.vx ) / 256;
+                    d.vy = ( move->from.vy - aim.pos.vy ) / 256;
+                    d.vz = ( move->from.vz - aim.pos.vz ) / 256;
                     dxz = SquareRoot0( d.vx * d.vx + d.vz * d.vz );
                     model->view.scale.vy = ( SquareRoot0( dy * dy + dxz * dxz ) << 12 ) / 100;
                 } else {
-                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
                     move = &entry->move;
-                    move->pos.vx = aim.from.vx + ofs[0][i - 2];
-                    move->pos.vy = aim.from.vy + ofs[1][i - 2];
-                    move->pos.vz = aim.from.vz + ofs[2][i - 2];
+                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
+                    move->pos.vx = aim.from.vx + ofsX[i - 2];
+                    move->pos.vy = aim.from.vy + ofsY[i - 2];
+                    move->pos.vz = aim.from.vz + ofsZ[i - 2];
                     Btl_PlaceView( move, &obj->view );
                 }
             }
@@ -1396,50 +1381,49 @@ void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
         live = 0;
         for ( i = 0; i < rec->count; i++, entry++ ) {
             if ( entry->flags & 0x1 ) {
-                move = &entry->move;
                 if ( Btl_GetEntryObj( entry, &model, &obj ) ) {
-                    aim.pos.vx = aim.from.vx + ofs[0][i];
-                    aim.pos.vy = aim.from.vy + ofs[1][i];
-                    aim.pos.vz = aim.from.vz + ofs[2][i];
+                    move = &entry->move;
+                    aim.pos.vx = aim.from.vx + ofsX[i];
+                    aim.pos.vy = aim.from.vy + ofsY[i];
+                    aim.pos.vz = aim.from.vz + ofsZ[i];
                     Btl_PlaceView( &aim, &model->view );
                     Btl_StepMove( move );
-                    entry->move.pos.vx += ( rand() % 6 - 3 ) * 0xA00;
-                    entry->move.pos.vy += ( rand() % 6 - 3 ) * 0xA00;
-                    entry->move.pos.vz += ( rand() % 6 - 3 ) * 0xA00;
+                    move->pos.vx += ( rand() % 6 - 3 ) * 0xA00;
+                    move->pos.vy += ( rand() % 6 - 3 ) * 0xA00;
+                    move->pos.vz += ( rand() % 6 - 3 ) * 0xA00;
                     // RULE-EXCEPTION: R25, undeclared: retail keeps the s16 result unextended
                     // (btl_model.h)
-                    angle = Btl_AngleTo( aim.pos.vz, aim.pos.vx, entry->move.pos.vz,
-                                           entry->move.pos.vx );
+                    angle = Btl_AngleTo( aim.pos.vz, aim.pos.vx, move->pos.vz, move->pos.vx );
                     model->view.rot.vy = angle;
                     if ( btlEffectArgs[rec - btlEffects].target->chr ) {
                         model->view.rot.vy = angle + 0x800;
                     }
                     model->view.rot.vx = Btl_NegAngleTo( aim.pos.vy, aim.pos.vz,
-                                                           entry->move.pos.vy,
-                                                           entry->move.pos.vz );
-                    dy = ( entry->move.pos.vy - aim.pos.vy ) / 256;
-                    d.vx = ( entry->move.pos.vx - aim.pos.vx ) / 256;
-                    d.vy = ( entry->move.pos.vy - aim.pos.vy ) / 256;
-                    d.vz = ( entry->move.pos.vz - aim.pos.vz ) / 256;
+                                                         move->pos.vy, move->pos.vz );
+                    dy = ( move->pos.vy - aim.pos.vy ) / 256;
+                    d.vx = ( move->pos.vx - aim.pos.vx ) / 256;
+                    d.vy = ( move->pos.vy - aim.pos.vy ) / 256;
+                    d.vz = ( move->pos.vz - aim.pos.vz ) / 256;
                     dxz = SquareRoot0( d.vx * d.vx + d.vz * d.vz );
                     model->view.scale.vy = ( SquareRoot0( dy * dy + dxz * dxz ) << 12 ) / 100;
-                    if ( entry->move.left % 6 == 0 ) {
+                    if ( move->left % 6 == 0 ) {
                         Snd_Play( 0x1B );
                         Btl_StartPlainEffect( ctx, 0, 0x6D, entry->move.pos, 0x7D00 );
                     }
-                    if ( entry->move.left > 0 ) {
+                    if ( move->left > 0 ) {
                         live++;
                     } else {
                         entry->flags &= ~0x1;
                         model->used = 0;
                     }
                 } else {
-                    entry->move.pos.vx = aim.from.vx + ofs[0][i - 2];
-                    entry->move.pos.vy = aim.from.vy + ofs[1][i - 2];
-                    entry->move.pos.vz = aim.from.vz + ofs[2][i - 2];
-                    Btl_PlaceView( &entry->move, &obj->view );
-                    if ( entry->move.left > 0 ) {
-                        entry->move.left--;
+                    move = &entry->move;
+                    move->pos.vx = aim.from.vx + ofsX[i - 2];
+                    move->pos.vy = aim.from.vy + ofsY[i - 2];
+                    move->pos.vz = aim.from.vz + ofsZ[i - 2];
+                    Btl_PlaceView( move, &obj->view );
+                    if ( move->left > 0 ) {
+                        move->left--;
                         live++;
                     } else {
                         entry->flags &= ~0x1;
@@ -1458,7 +1442,6 @@ void Btl_EffectEmLaser( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

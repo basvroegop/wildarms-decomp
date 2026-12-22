@@ -40,7 +40,7 @@ typedef struct screenFade_t screenFade_t;             // gfx_fade.h
 // built from them (RotMatrix, ScaleMatrix, TransMatrix: Gfx_SetView). The field's is fldView
 // (fld_layer), which main hands to Gfx_SetView (sys_main) each frame; the battle records
 // (btl_local.h: btlObj_t, btlLineSet_t, btlModel_t, btlAnimObj_t) start with or carry one, and
-// fld_layerinit's Gfx_ResetView..Gfx_IsViewMoved work on any of them
+// fld_layer's Gfx_ResetView..Gfx_IsViewMoved work on any of them
 typedef struct {
     s32     heading;                // rot.vz in 24 steps, 0..23 (4096 / 170; Gfx_SetView)
     SVECTOR rot;                    // RotMatrix's angles
@@ -294,7 +294,7 @@ typedef struct {
                         // "All Out", ..); 1..5 select the btl_auto_rudy, btl_auto_jack or
                         // btl_auto_cecilia handler
     u8      tools[4];   // the character's four tools, toolNames ids ("Bombs", .. "Wand"),
-                        // 0xFF = none (menu_tools, fld_party, fld_player)
+                        // 0xFF = none (menu_tools, fld_player)
     u8      unk_33;
 } gameChar_t;
 
@@ -479,7 +479,7 @@ typedef struct {
 // character stands. leader points at the party leader's (Game_InitNewGame, Fld_Init form
 // &places[party.ids[0]]), so the records and leader's target are one type; its first 0x28 bytes are
 // read as an actor's body (the extent at centreX..depth, the layer). Fld_PlaceActors (fld_actor)
-// places its actor there, Fld_SetLeader (fld_party) copies body.x, body.z and body.dir / 3 to
+// places its actor there, Fld_SetLeader (fld_player) copies body.x, body.z and body.dir / 3 to
 // D_80134248..D_80134250, fld_script sets them
 typedef struct {
     fldBody_t       body;
@@ -820,7 +820,7 @@ typedef struct {
 // only for a member of an object that is not small data, and EU's code (cdk) adds +0x194 to the
 // address of scriptBlock (Btl_MonsterBeaten). Those units define SCRIPT_BLOCK_AS_EXT and declare it
 // themselves; the rest sees variables 100 to 106 as loose words: wonMap (btl_state.h),
-// monstersBeaten (btl_monster.h), returnArea (fld_party.h; Fld_ScrReturn), showGella
+// monstersBeaten (btl_monster.h), returnArea (fld_player.h; Fld_ScrReturn), showGella
 // (menu_window.h), encounterSound, timerSound (fld_script.h) and breakScriptForced (fld_effect.h)
 typedef struct {
     scriptBlock_t   block;
@@ -840,8 +840,8 @@ typedef union {
     s32     word;           // both halves at once
 } fldShake_t;
 
-// The view's motion and the screen shake at viewMotion (used by gfx_screen, fld_layerinit,
-// fld_layer, fld_anim, fld_player, fld_tool, fld_script; invented names, R7). One object:
+// The view's motion and the screen shake at viewMotion (used by gfx_screen, fld_layer,
+// fld_anim, fld_player, fld_tool, fld_script; invented names, R7). One object:
 // Fld_StepViewMotion (fld_layer) reaches its start from the address of shakeX, and Fld_InitLayers
 // clears it member by member
 typedef struct {
@@ -852,7 +852,7 @@ typedef struct {
     fldShake_t shakeY;      // the y shake
 } fldMotion_t;
 
-// The colour of the map, mapTint (used by fld_layerinit, fld_layer, fld_anim, gfx_fade, fld_script,
+// The colour of the map, mapTint (used by fld_layer, fld_anim, gfx_fade, fld_script,
 // menu_runners and the map programs; invented names, R7): Fld_RunAnim's sprites, the layers' tiles
 // and the item icons are drawn in it. Each component steps to its target; it starts from the
 // rectangle's tint (Fld_SetupLayer)
@@ -1082,7 +1082,7 @@ typedef struct {
     u8                  *end;       // where the script goes on after it (Fld_ScrTarget)
 } scriptLoop_t;
 
-// The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layerinit, fld_layer,
+// The field map block fldMap (used by sys_main, fld_load, sys_res, fld_layer,
 // fld_player, fld_leaderanim, fld_actor, fld_actorstate, fld_effect, fld_contact, fld_script,
 // fld_expr, menu_text, menu_skill, menu_tools, sys_print, btl_state and the map programs;
 // invented names, R7): the state of the field script, then pointers into the loaded map data, most
@@ -1233,7 +1233,7 @@ extern s16              partySize;          // party size, entries used in party
 // the settings
 extern gameSettings_t   gameSettings;
 extern s32              saverDelay;         // the screen saver's delay in frames, 3599..324000
-                                            // on page 3 (sys_main, fld_party; invented name, R7)
+                                            // on page 3 (sys_main, fld_player; invented name, R7)
 
 // the script and map block (owner open: .bss)
 extern fldMap_t    fldMap;
@@ -1243,7 +1243,7 @@ extern progRec_t        *progRecs;          // .sbss common, defined by the unit
                                             // through $gp (fld_program, fld_script)
 extern s16              currentRect;        // the fldMap.rects rectangle the view is in; a
                                             // .sbss common, defined by the units that reach it
-                                            // through $gp (sys_main, fld_layerinit, gfx_fade,
+                                            // through $gp (sys_main, fld_layer, gfx_fade,
                                             // fld_program, fld_script)
 
 extern s16              scriptWindows;      // the script keeps the windows open (Fld_ScrWindow,
@@ -1253,7 +1253,7 @@ extern s16              scriptWindows;      // the script keeps the windows open
 
 extern u8               startForce[2];      // what Game_InitForces (btl_unit) copies into each
                                             // gameState.forces entry; a .sbss common, defined by
-                                            // fld_party (Game_InitNewGame sets [0] through $gp and
+                                            // fld_player (Game_InitNewGame sets [0] through $gp and
                                             // [1] by symbol, as aspsx does in a common)
 
 // the party leader's last places, x and z (owner open: .bss; fld_player's Fld_Init fills them,
@@ -1262,7 +1262,7 @@ extern s32              leaderTrailX[16];
 extern s32              leaderTrailZ[16];
 
 // Three halfwords set by fld_script's Fld_StartMap (owner open). One object: Gfx_ResetView
-// (fld_layerinit) does not move the load of [1] above its store, Fld_StepInput (fld_player) steps
+// (fld_layer) does not move the load of [1] above its store, Fld_StepInput (fld_player) steps
 // all three against a table of 6-byte records (flightViews), and fld_player's handlers load [2]
 // after their member stores, as for an array element. Fld_StepInput moves each one step a frame
 // towards its flightViews value: [0] by 8, [1] by 1, [2] by 0x40

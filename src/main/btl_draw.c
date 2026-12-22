@@ -161,29 +161,23 @@ void Btl_DrawShadow( btlMesh_t *tex, s32 id, u_long *ot, s32 flag, VECTOR *out,
     }
 }
 
-#ifdef NON_MATCHING
-// NON_MATCHING: the group walk is exact; loop wall in the record loop: retail keeps two
-// pointers, to poly[0] and poly[2] (poly[1] at -4), stepped by 0x4C held in a register;
-// here GCC keeps one record pointer. Tried: rec++ and rec[i].
-// Lane 99: EU (cdk) has the same two pointers and the same 0x4C register (make why: source, 23
-// words in both). Also tried: a u_long * to poly for [0] (load and mark) with [1], [2] via
-// rec[i] (no change), an inner j loop over the three offsets (53), i as s16/u16/u8/u32 (none
-// closer), rec++ (23 words; GCC rebases rec to &poly[0] but keeps one pointer). Permuter
-// default 15 min: 965 -> 795, only by reusing g as a temp (not source). Open
 /*
 ================
 Btl_MarkGroundFaces
 
 Marks (bit 15 of its first vertex offset) every record of the first block of each group of tex's
-model whose three vertices all lie at a height of -10 or more
+model whose three vertices all lie at a height of -10 or more. The records are walked by their size
+in words, with a second cursor on their vertex offsets
 ================
 */
 void Btl_MarkGroundFaces( btlMesh_t *tex )
 {
     btlMeshFT3_t        *rec;
+    u_long              *offsets;       // rec's vertOffsets
     SVECTOR             *v[3];
     u32                 g;
     s32                 i;
+    s32                 step;           // a record's size in words
 
     tex->cursor = (u_long *)( tex->data + 0xC );
     tex->groups = *tex->cursor;
@@ -193,20 +187,20 @@ void Btl_MarkGroundFaces( btlMesh_t *tex )
         tex->cursor++;
         tex->block = (btlMeshBlock_t *)( tex->data + *tex->cursor );
         tex->cursor++;
+        step = sizeof( btlMeshFT3_t ) / sizeof( u_long );
         rec = (btlMeshFT3_t *)( tex->block + 1 );
-        for ( i = 0; i < tex->block->count; i++ ) {
-            v[0] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[0] & 0x7FFF ) );
-            v[1] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[1] & 0x7FFF ) );
-            v[2] = (SVECTOR *)( tex->verts + ( rec[i].vertOffsets[2] & 0x7FFF ) );
+        offsets = rec->vertOffsets;
+        for ( i = 0; i < tex->block->count;
+              i++, rec = (btlMeshFT3_t *)( (u_long *)rec + step ), offsets += step ) {
+            v[0] = (SVECTOR *)( tex->verts + ( offsets[0] & 0x7FFF ) );
+            v[1] = (SVECTOR *)( tex->verts + ( rec->vertOffsets[1] & 0x7FFF ) );
+            v[2] = (SVECTOR *)( tex->verts + ( rec->vertOffsets[2] & 0x7FFF ) );
             if ( v[0]->vy >= -10 && v[1]->vy >= -10 && v[2]->vy >= -10 ) {
-                rec[i].vertOffsets[0] |= 0x8000;
+                offsets[0] |= 0x8000;
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/btl_draw", Btl_MarkGroundFaces);
-#endif
 
 /*
 ================
@@ -278,8 +272,6 @@ void Btl_AddLayer( u_long *ot, s32 buf, btlCtx_t *ctx )
 
 /* ===== The TMD models and the lines ===== */
 
-INCLUDE_ASM("asm/main/nonmatchings/btl_draw", Btl_DrawTmd);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_DrawTmd
@@ -291,21 +283,6 @@ mode bit 0x2) and in front (depth below BTL_OT_LEN) into ot at its depth (layer 
 depth / 32. MDLF_COLOR takes the colour from rec's color, MDLF_OPAQUE makes the textured ones
 opaque, MDLF_CLUT puts them on CLUT row clutRow (8: black and opaque); *ft3 and *f3 are left at the
 next free primitives
-
-NON_MATCHING: same size, CFG and instructions; 30 of 348 words differ, all register numbers
-(retail: tmd $a2, i $t8, ctx $t7; here $t9, $t7, $t6). Declaration order does not move them;
-without the tmd local 339 words differ. Open as well: the guard before each run. Retail tests
-the mode, then the count, then the mode again at the loop top; only an if around the loop gives
-that (while ( mode && i < n ), for with a break, while ( mode ) with the count inside: the
-mode test at the bottom or no entry test)
-Lane 70 (make why): retail gives the first run's hoisted addPrim mask (0xFF000000, reg 287, 1391)
-$t6 ahead of ctx ($t7, 1778) and i ($t8, 1704), the second run's mask $t9 and tmd $a2; so the mask
-must outrank ctx and i (or both drop below 1391), and tmd's $a2 is a conflict, not an order
-Lane 92: by the conflict lists (-dg) reg 191 is the first run's mask (9 refs over 276 insns, 978)
-and reg 287 the second's (1391). EU (cdk) has the same rotation (the first mask $t6 ahead of rec,
-ctx, i), so the masks outrank them in the source: more weighted uses or shorter lives, not a
-2.7.2 artefact. No change: ctx or i set first; worse: one addPrim with a ?: slot (366 words).
-Permuter (decl, 900 s): 1365 -> 1315 only with fake code (else if ( i ), a temp)
 ================
 */
 void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32 layer )
@@ -380,7 +357,8 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                     pft3++;
                 }
             }
-            hdr = (tmdHeader_t *)( tnf3 + 1 );
+            tnf3++;
+            hdr = (tmdHeader_t *)tnf3;
         }
     }
     if ( ( hdr->mode & 0x25 ) == 0x21 ) {
@@ -415,13 +393,13 @@ void Btl_DrawTmd( btlModel_t *rec, POLY_FT3 **ft3, POLY_F3 **f3, u_long *ot, s32
                     pf3++;
                 }
             }
-            hdr = (tmdHeader_t *)( nf3 + 1 );
+            nf3++;
+            hdr = (tmdHeader_t *)nf3;
         }
     }
     *ft3 = pft3;
     *f3 = pf3;
 }
-#endif
 
 /*
 ================

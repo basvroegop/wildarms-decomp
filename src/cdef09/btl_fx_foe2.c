@@ -292,26 +292,18 @@ s32 Btl_FxValkyrie( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target, s32 n )
     return 0;
 }
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/btl_fx_foe2", Btl_RunValkyrieSpell);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_RunValkyrieSpell
 
 The command handler of the spell "Valkyrie" ("A spiritual attack/random"; btl_spellcmd's
-Btl_SpellCmdValkyrie): step 0 lists the live party slots (when unit has no character), then picks 8
-targets, each a random unit of a random group (or a random listed party slot), noted in
-valkyrieGroups / valkyrieSlots; each target with UST_REFLECT is listed in btlReflects
-(Btl_StartReflectEffect, once per unit), and Btl_FxValkyrie starts part i on it. Step 1, once
-btlEffectsLeft is down, runs Btl_TryReflect on the listed ones and Btl_SpellHitTargetsStill on the
-other live ones, then casts the spell (Btl_CastSpell); returns 1 when done
-NON_MATCHING: lane 103 draft, US
-125 words (LCS), EU (cdk) 76 (was 157 / 116). From both compilers: group is set to 4 in the
-party arm and stored from its register; the slot-list loop and step 1 compute target first
-(target's register); EU has no party pointer (US's spilled ctx + 0x1E64 is 2.7.2's hoisted
-invariant). Open: both load unit->flags at the end of each arm and test it at the join (the
-tail written in both arms does not cross-jump: 14 calls); the registers (EU: unit $s5, ctx $s4,
-count $fp, i $s3; US spills ret, count and the hoisted pointer)
+Btl_SpellCmdValkyrie), after the drivers there (Btl_RunAttackSpell): step 0 lists the live party
+slots (when unit has no character), then picks 8 targets, each a random unit of a random group (or a
+random listed party slot), noted in valkyrieGroups / valkyrieSlots; each target with UST_REFLECT is
+listed in btlReflects (Btl_StartReflectEffect, once per unit), and Btl_FxValkyrie starts part i on
+it. Step 1, once btlEffectsLeft is down, runs Btl_TryReflect on the listed ones and
+Btl_SpellHitTargetsStill on the other live ones, then casts the spell (Btl_CastSpell); returns 1
+when done
 ================
 */
 s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
@@ -323,6 +315,7 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     s32 i;
     s32 group;
     s32 slot;
+    s32 n;
 
     ret = 0;
     switch ( unit->step ) {
@@ -340,38 +333,49 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
                 }
             }
         }
-        for ( i = 0; i < 8; i++ ) {
+        n = 0;
+        for ( i = 0; i < 8; i++, n++ ) {
             if ( unit->chr != NULL ) {
                 group = ctx->groups.ids[rand() % ctx->groups.count];
                 valkyrieGroups[i] = group;
                 slot = ctx->groups.group[group].ids[rand() % ctx->groups.group[group].count];
                 valkyrieSlots[i] = slot;
                 target = &ctx->groups.group[group].unit[slot];
+                if ( !( unit->flags & 0x40 )
+                     && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    Btl_StartReflectEffect( ctx, unit, target );
+                    btlReflects[n].caster = unit;
+                    btlReflects[n].target = target;
+                    target->flags |= 0x40;
+                }
+                Btl_FxValkyrie( ctx, unit, target, i );
             } else {
-                group = 4;
+                group = GROUP_PARTY;
                 valkyrieGroups[i] = group;
                 slot = slots[rand() % count];
                 valkyrieSlots[i] = slot;
-                target = &ctx->groups.group[GROUP_PARTY].unit[slot];
+                target = &ctx->groups.group[group].unit[slot];
+                if ( !( unit->flags & 0x40 )
+                     && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
+                    Btl_StartReflectEffect( ctx, unit, target );
+                    btlReflects[n].caster = unit;
+                    btlReflects[n].target = target;
+                    target->flags |= 0x40;
+                }
+                Btl_FxValkyrie( ctx, unit, target, i );
             }
-            if ( !( unit->flags & 0x40 ) && Btl_TestBit( target->stateBits, UST_REFLECT ) ) {
-                Btl_StartReflectEffect( ctx, unit, target );
-                btlReflects[i].caster = unit;
-                btlReflects[i].target = target;
-                target->flags |= 0x40;
-            }
-            Btl_FxValkyrie( ctx, unit, target, i );
         }
         break;
     case 1:
         if ( btlEffectsLeft <= 0 ) {
             btlEffectsLeft = 0;
-            for ( i = 0; i < 8; i++ ) {
+            n = 0;
+            for ( i = 0; i < 8; i++, n++ ) {
                 group = valkyrieGroups[i];
                 slot = valkyrieSlots[i];
                 target = &ctx->groups.group[group].unit[slot];
-                if ( btlReflects[i].target != NULL ) {
-                    Btl_TryReflect( ctx, btlReflects[i].caster, btlReflects[i].target );
+                if ( btlReflects[n].target != NULL ) {
+                    Btl_TryReflect( ctx, btlReflects[n].caster, btlReflects[n].target );
                 } else if ( target->hp != 0 ) {
                     Btl_SpellHitTargetsStill( ctx, group, slot );
                 }
@@ -383,26 +387,15 @@ s32 Btl_RunValkyrieSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
     }
     return ret;
 }
-#endif
 
 /* ===== Spark ===== */
 
-INCLUDE_ASM("asm/cdef09/nonmatchings/btl_fx_foe2", Btl_FxSpark);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_FxSpark
 
 The spells "Spark", "Hi-Spark", "Plasma" (btl_spellcmd's Btl_SpellCmdSpark): two crossed models
 (0x5D) that fly from above unit (at height 0x258) over target and as far past it (FXKIND_SPARK)
-NON_MATCHING: scheduling wall in the loop tail. Retail loads the destination's vz only after it
-stores the new vx (as if the two could alias), and fills the loop branch's delay slot with the next
-iteration's first move; this build hoists the load. Tried: index form, x + (x - c) Lane 12: from /
-to pointer locals (other base registers for the alias test), the indexed entries[i] form, and to.vy
-copied from from.vy: no change or worse; the order is sched1's priority, not a memory dependence
-Lane 67: the vy store between vx and vz, vz before vx, every mix of x + (x - c), -c + x and x -= c -
-x: 11..15 words (EU the same); x * 2 - c gives retail's word count but an sll. The permuter's best
-(55) loads from.vx and from.vz into temporaries first: retail reads both from values before to.vz
 ================
 */
 s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
@@ -411,6 +404,7 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     btlEffectEntry_t *entry;
     s32 i;
     s32 id;
+    s32 dist;
 
     for ( i = 0; i < 2; i++ ) {
         entry = &entries[i];
@@ -420,8 +414,10 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
         entry->move.from.vy = -0x25800;
         entry->move.to = Btl_GetUnitMove( target )->pos;
         entry->move.to.vy = -0x25800;
-        entry->move.to.vx += entry->move.to.vx - entry->move.from.vx;
-        entry->move.to.vz += entry->move.to.vz - entry->move.from.vz;
+        dist = entry->move.to.vx - entry->move.from.vx;
+        entry->move.to.vx += dist;
+        dist = entry->move.to.vz - entry->move.from.vz;
+        entry->move.to.vz += dist;
     }
     id = Btl_StartUpperEffect( ctx, FXKIND_SPARK, 2, entries );
     if ( id >= 0 ) {
@@ -430,7 +426,6 @@ s32 Btl_FxSpark( btlCtx_t *ctx, btlUnit_t *unit, btlUnit_t *target )
     }
     return 0;
 }
-#endif
 
 /* ===== Silence ===== */
 
@@ -782,6 +777,12 @@ head's four statements tried. Lane 12: step 3 walks entry->move.ease as retail o
 fields are read through entry->move with move (set before the timer test) for Btl_StepMove
 and after the place call, which takes &entry->move; the empty last delay slot is the implicit
 int (s32, R36)
+Lane 142: in step 1 move is set before Btl_StartEntryAnim and everything goes through it, and step 3
+counts move->left down (EU's code shows both). Left in US and EU: step 1's head. Retail increments
+the step, divides, then loads the count again and leaves that load's delay slot empty, as if a
+block ended between the division and the loop test. All orders, the constant or the count in a
+local, a guard (rec->count > 0) before the loop (it tests twice) and, as a probe, an empty loop at
+every place do not give it
 ================
 */
 // R36: no return value; falls off the end as retail does (implicit int: retail keeps $v0
@@ -815,9 +816,9 @@ s32 Btl_EffectFlame( btlCtx_t *ctx, btlEffect_t *rec )
             step = 0x1000 / rec->count;
             for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
                 if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
-                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
-                    entry->move.ease = angle;
                     move = &entry->move;
+                    Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
+                    move->ease = angle;
                     move->frames = Btl_GetUnitHeight( btlEffectArgs[rec - btlEffects].unit ) / 256
                                    + 0x32;
                     Btl_PlaceView( move, &obj->view );
@@ -883,7 +884,7 @@ s32 Btl_EffectFlame( btlCtx_t *ctx, btlEffect_t *rec )
                         r = btlEffectArgs[rec - btlEffects].arg * entry->move.left /
                             entry->move.frames / 256;
                     } else {
-                        entry->move.left--;
+                        move->left--;
                         centre = entry->move.from;
                         r = btlEffectArgs[rec - btlEffects].arg / 256;
                     }
@@ -1552,6 +1553,8 @@ Lane 67: the radii read directly (no pointer) and line declared per case: EU 26 
 US residue 29 -> 20 (only step 2 left). Retail gives step 2's line $a0 before the copy of
 rec->step ($a2); here the copy wins. The permuter's 30 and 60 both wrap the else arm or its
 call in do { } while ( 0 ) (loop depth weights line's references): fake
+Lane 142: about 900 forms, none below 5 words in EU. Step 2's line must rank above the switch's copy
+of rec->step in the allocation; here it ranks below it (4000 against 5333)
 ================
 */
 s32 Btl_EffectFlashRing( btlCtx_t *ctx, btlEffect_t *rec )

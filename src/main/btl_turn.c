@@ -1287,6 +1287,9 @@ priority wall: value is live from the entry (the uninitialised default path), so
 is the lowest of the three. Exact only when every value reference from the multiply on is
 weighted by two loop levels (the tail inside two nested do { } while ( 0 ): a fakematch, R17).
 A third pseudo for the tail (s4) and a static inline helper for it (score 373) do not help
+Lane 142: about 1300 forms of the head, the switch's arms and the tail. Nearest: the elements' factor
+applied in two steps (value *= Btl_SetupElements( unit, 7 ); value /= 16;), US 32 but EU 37 words,
+so not taken over
 ================
 */
 s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )

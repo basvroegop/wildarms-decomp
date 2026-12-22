@@ -164,7 +164,7 @@ PsyQ-bibliotheek. Het zijn dus verschillende programma's.
     `symbols.opening.txt` geven ze hun adres per programma.
   - **Matched:** een functie in een gedeeld bestand telt als matched in elk programma dat het bestand linkt.
 - **Tooling [geverifieerd]:** splat 0.50.1 (`config/main.yaml`), met alle tools in het image `wildarms-tools`
-  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **91 units** (na lane 140)
+  (`docker/Dockerfile`, aanroepen via `tools/dk`). De spelcode staat in **89 units** (na lane 142)
   (`src/main/<prefix>_<onderwerp>.c`, verzonnen namen). Bewijs, zekerheid, open grenzen en het bestandsplan staan in
   `reports/units.md`.
 - **Een functie omzetten naar C binnen een unit:** verwijder haar `INCLUDE_ASM` en de `INCLUDE_RODATA` van haar
@@ -240,12 +240,12 @@ modules en alle workers:
   - **Na een hernoeming of splitsing:** `tools/dk make split`, en verwijder de objecten van de oude namen onder
     `build/` (of bouw schoon). `make progress` en `make diff` lezen elk object dat er staat, dus oude objecten geven
     foute cijfers.
-- **Bestanden gesplitst (lanes 135-140, 2026-12-22): klaar.** Main heeft nu **91** eigen bronbestanden (45 vóór lane
-  135), opening twee. Geen grens geweigerd; de bytes zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*,
+- **Bestanden gesplitst (lanes 135-140, 2026-12-22): klaar.** Main heeft nu **89** eigen bronbestanden (45 vóór lane
+  135; 91 tot lane 142), opening twee. Geen grens geweigerd; de bytes zijn gelijk. Een groene gate bewijst alleen dat een grens *kan*,
   niet dat het origineel hem had.
   - `fld_actor` -> `fld_leaderanim`, `fld_actor`, `fld_actorstate`; `fld_effect` -> `fld_effect`, `fld_ground`;
-  - `fld_program` + `fld_player` -> `fld_program`, `fld_party`, `fld_player`;
-  - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layerinit`, `fld_layer`, `fld_anim`, `gfx_fade`;
+  - `fld_program` + `fld_player` -> `fld_program`, `fld_player` (tot lane 142 ook `fld_party`);
+  - `fld_layer` -> `sys_res`, `sys_pad`, `fld_layer` (tot lane 142 ook `fld_layerinit`), `fld_anim`, `gfx_fade`;
   - `fld_script` -> `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_script`, `fld_expr` (lane 136;
     alleen de common `partySize` gaat over de grenzen, en elke handlertabel houdt haar type in haar eigen header);
   - lane 137: `btl_main` -> `sys_meter`, `btl_main`, `btl_util`; `btl_turn` + `btl_state` -> `btl_model`, `btl_turn`,
@@ -276,8 +276,9 @@ modules en alle workers:
   aan de gedeelde bestanden, de libraryobjecten en opening: de regel klopt.
   - **Vier grenzen erbij (besluit orchestrator):** `menu_prim`, `btl_monsterwin`, `menu_name` (na `game_save`) en
     `menu_runners` beginnen waar EU een nieuw object begint. Ook `title_main` | `movie_play` is zo bewezen.
-  - **Tegengesproken, niet veranderd (aan de gebruiker):** `fld_party` | `fld_player` en `fld_layerinit` | `fld_layer`
-    (lane 135). Hun commons staan in EU door elkaar in één reeks: waarschijnlijk was het telkens één bestand.
+  - **Weer samengevoegd (besluit van de gebruiker, lane 142):** `fld_party` + `fld_player` = `fld_player`, en
+    `fld_layerinit` + `fld_layer` = `fld_layer`. Van elk paar staan de commons in EU door elkaar in één ononderbroken
+    reeks: waarschijnlijk was het telkens één bestand. De bytes zijn gelijk; de dubbele definities zijn weg.
   - **Open:** `btl_monsterwin` en `btl_partywin` kunnen één bestand zijn; `game_save` kan het eind van `menu_screen` zijn;
     `menu_main` | `menu_party` ligt waarschijnlijk na `Menu_RunPartyMenu`.
   - **Grens van de methode:** EU zwijgt waar een bestand geen eigen commons of statics heeft. Bewijs:
@@ -295,7 +296,7 @@ modules en alle workers:
      controleer dat ook voor commons die al in een andere header stonden (lane 136: `grappleState`, `encounterDelay`,
      `keepPartyPlace`, `newGame`; lane 137: `btlLinesUsed`, `camShotKind`, `btlHoldFrames`, `actionFiles`,
      `effectOverlay`, `effectBin`, `actingObjId`, alle nu in `btl_main.h`; lane 138: `debugFlags`, `leaderScreenX` in
-     `sys_main.h`, `fldRunning`, `toolRequest`, `windowsOn` in `fld_player.h`, `forcedEnemySkill` in `fld_party.h`;
+     `sys_main.h`, `fldRunning`, `toolRequest`, `windowsOn`, `forcedEnemySkill` in `fld_player.h`;
      lane 139: `screenDepth`, `screenStack` in `menu_screen.h`; lane 140: `gameFlags`, `savedMap`, `workBuffer` in
      `game_save.h`, `mapDots` in `menu_map.h`).
   5. **cc1 draait met `-w`**, dus een vergeten `#include` valt niet op: compileer de nieuwe bestanden een keer met
@@ -937,8 +938,8 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   (was `func_8004F9D8`), snd_driver `func_80063B00`.
 - **W. Een inline helper met US- en EU-bewijs (besluit van de gebruiker, 2026-12-12).** Een `static inline` helper telt
   als echt als hij US en EU (cdk) exact maakt, geen gewone C-vorm zonder helper dat doet, en hij een benoembare taak heeft
-  (R16). Het label noemt het bewijs. Toegepast: btl_draw `func_800784E4`; btl_auto `Btl_ListAutoFastDraws` (was
-  `func_800989F0`) alleen als EU het bevestigt.
+  (R16). Het label noemt het bewijs. Toegepast: btl_draw `func_800784E4`; fld_ground
+  `Fld_FindSlope` (lane 142). btl_auto `Btl_ListAutoFastDraws` heeft geen helper nodig (`% 16`, lane 142).
 - **X. Een generieke local hergebruikt als extra referentie (besluit van de gebruiker, 2026-12-14).** btl_turn
   `func_8006EB1C`: `k` (het snelheidsverschil) houdt ook de wisselkans (`k = D_800C8E88[j]; if ( func_8006C054( 100, k
   ) )`). Direct meegeven laat `k` `$a3` verliezen aan de giv `&ids[k]` (17 woorden); US en EU (cdk) zijn exact met het
@@ -967,8 +968,7 @@ De gebruiker volgt het advies van de orchestrator. Uitvoering in een aparte lane
   - **Muisfuncties:** zelf declareren, met de signature uit de code van `MOUSE.OBJ` en `// RULE-EXCEPTION: R6`
     (het object komt uit de 3.0-set en heeft geen SDK-header).
   - **Libsnd-namen uit de linkvolgorde:** houden, met hun markering.
-  - **Open blijven:** `volatile` op `vsyncMode` (was `D_800D3024`), de no-op-store in `func_80063B00`, de `u8`-helper in
-    `Btl_ListAutoFastDraws` (was `func_800989F0`), de gemeenschappelijke staart van sys_main, en het leadblok.
+  - **Open blijven:** `volatile` op `vsyncMode` (was `D_800D3024`), de no-op-store in `func_80063B00`, de gemeenschappelijke staart van sys_main, en het leadblok.
 
 ### Opgeschoond en beslist door de orchestrator (2026-11-29, op verzoek van de gebruiker)
 
@@ -1010,9 +1010,10 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 | geval | functies | wat er beslist moet worden |
 |---|---|---|
 | `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): sys_res en btl_monster zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); fld_encounter `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
-| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: game_item `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), sys_res `Sys_ExecOpening` (was `func_80024F48`) (0x68), btl_party `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only), btl_memberwin `Btl_SkillWinUpdate` (was `func_80095BF4`) (0x10, byte-exact met `RECT rects[2]`, MATCH-PENDING: geen enkel type van 16 bytes in de familie); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
+| Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: game_item `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), sys_res `Sys_ExecOpening` (was `func_80024F48`) (0x68), btl_party `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
 | Registerprioriteit door een ongeïnitialiseerde local | btl_turn `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
-| CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `Map_StepFlightSky` (was `func_8015D4B4`), cdstg001 `Map_StepTileGrid` (was `func_80153F40`), cdstg038 `Map_StepHorizon` (was `func_80157B24`), `Map_StepTwinGrids` (was cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`). **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel) | een zuster of ander bewijs voor het type |
+| CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | cdstg000 `Map_StepFlightSky` (was `func_8015D4B4`), cdstg001 `Map_StepTileGrid` (was `func_80153F40`), cdstg038 `Map_StepHorizon` (was `func_80157B24`), `Map_StepTwinGrids` (was cdstg073 `func_8015E8BC`, cdstg084 `func_80155250`, cdstg125 `func_80156C2C`). **Open gelaten (gebruiker, 2026-12-17):** herhaling in zes programma's is geen bewijs voor het type (geen zuster, geen EU-sleutel). **Nieuw (lane 142):** alle zes zijn verder byte-exact; de starthandlers van dezelfde units (`Map_StartFlightSky`, `Map_StartHorizon`, matched) declareren `RECT tw[3]` en gebruiken `tw[0]` nooit, dus `SVECTOR v[3]` met alleen `v[0]` past bij de schrijver. In 038, 073, 084 en 125 wordt ook een scrollregel van de laag berekend en niet gebruikt (in 000 wel gebruikt; lijkt op besluit O, zonder EU-sleutel) | of dit bewijs genoeg is voor `SVECTOR v[3]` en voor de ongebruikte scrollregel |
+| Twee betekenissen in één local (R30) | cdstg005 `Map_GetTargetRing`: byte-exact met `ring = 0x48; ring -= actor->body.z;` (geen EU-sleutel). btl_monster `Btl_MonsterReact`: US en EU exact als de -1 via de parameter `obj` gaat (lane 142) | of dit onder de hergebruikte locals van §6 punt 10 en besluit X valt |
 | Scalaire store via `unk_44` | cdstg005 `Map_EnterBestTime` (was `func_8015D3E8`): alleen exact met `*(s32 *)mainIface->unk_44 = ...` (was `D_8015F634`) (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
 | `func_80079FA8` krijgt een pointer waar main een `VECTOR` by value declareert | **opgelost 2026-12-05 onder besluit A** (orchestrator): de overlays roepen hem zonder prototype aan (`FUNC_80079FA8_UNPROTOTYPED`-guard in `btl_camera.h`, `BUG` + `RULE-EXCEPTION: R25`); cdgd20 `Btl_EffectBarrage` (was `func_8017C960`) matched. cdgd00 `Btl_RunGurdijeffCmd` (was `func_8017C01C`) blijft open: 0x18 ongelezen bytes (geen één type) en een `s0`/`s1`-wissel | — |
 
@@ -1087,8 +1088,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   - `rec->unk_6 *= -1` geeft retails `lh`, `= -rec->unk_6` geeft `lhu`;
   - EU's code beslist tussen entry- en move-toegang (cdgd01 D4A4, cdgd06 C7D8, cdgd14 C79C, cdgd00 C580).
 - **Open uit de B3-lane:** 7EDCC `Btl_MonsterWinDraw` (was `func_80092E0C`) (8 bytes, waarschijnlijk een `RECT`) wacht op 7EDCC's `.sdata` in de
-  dot-vorm; cdef07 `Btl_EffectField` (was `func_8017F510`) (1 woord) en tweeling cdef10 `Btl_EffectField` (was `func_8017F028`); cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen
-  (spill-muur, geen B3).
+  dot-vorm. (`Btl_EffectField` en `Btl_EffectRevive` zijn matched in lane 142.)
 - **Opgelost (main-lane 16, 2026-12-04):** `UnkFileSlot_800D2FB0.unk_0` is een union (`word`/`file[4]`, besluit C);
   `Btl_StateLoadMonsters` (was `func_80073934`) matched. R4 vangt nu ook `((T *)&x)[i]`.
 - **Header-lane ronde 17 (2026-12-07):** de verzoeken uit ut0 (lanes 26, 27, 29, 32) zijn verwerkt: `D_80019978[3]` staat
@@ -1115,8 +1115,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   exact). Andere handlers die beide mengen, zijn kandidaten.
 - **Opgelost (lane 45):** `displayState` (was `D_80104F00`) staat in `symbols.main.txt` (zonder grootte; main's asm blijft gelijk), ut0
   `func_801B9E5C` matched. `tools/permute` geeft ongeprototypeerde callees `int f();` in de base (besluit A).
-- **Open (lane 45):** cdef07 `Btl_EffectField` (was `func_8017F510`) is alleen exact met een tweede, dode `move = &entry->unk_4` in de `for`-kop
-  (bevestigt GCC's `loop.c`: `move` moet twee keer gezet worden); EU wordt er slechter van, dus niet overgenomen.
+- **Opgelost (lane 142; open sinds lane 45):** cdef07 en cdef10 `Btl_EffectField`: `move = &entry->move;` staat een tweede keer
+  tussen twee aanroepen in de lus, niet in de `for`-kop; US en EU exact.
 - **Open uit lane 44 (2026-12-07):** 4A38C `Menu_SkillWinDraw` (was `func_8005CBB8`) roept `func_800AB9D0` zonder prototype aan (retail sign-extendt
   het resultaat niet, 97C70 wel): guard `FUNC_800AB9D0_UNPROTOTYPED` in `97C70.h` onder besluit A; de aanroep heeft nog een
   `RULE-EXCEPTION: R25`-notitie nodig zodra de draft matcht. `game_tables.h`: `D_80017EFC` heeft minstens 10 entries;
@@ -1132,9 +1132,8 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   beide takken gezet), gaat naar de globale allocatie; een local die maar in één blok leeft, krijgt local-alloc. Dat
   verschuift registers. Een gedeelde local die op één plek wegvalt (een veld direct lezen in plaats van via `cmd`) kan
   een register vrijmaken (712B4 `Btl_PartyStartSkill` (was `func_80083C74`)).
-- **Open uit lane 54 (2026-12-08):** 6491C `func_800761D4` staat één instructie af (de constante 1 van
-  `--mdl->unk_14 == 1` in `a2` bovenaan het tick-blok; EU heeft hetzelfde, dus bron). De draft bevat nog een letterlijke
-  no-op-store (`unk_34 == 0x8000`) en een `goto held`: herbekijken vóór hij telt. `func_80077D08` staat op 256 woorden.
+- **Opgelost (lane 142; open sinds lane 54):** btl_anim `Btl_StepQuadAnim` (was `func_800761D4`) en btl_draw `Btl_DrawTmd` (was
+  `func_80077D08`).
 - **Bekende spellingen (lane 56):** een wislus oplopend schrijven (`for ( i = 0; i < 8; i++ ) a[i] = -1;`): GCC keert hem
   om en zet de teller na de gehoiste constante, zoals retail (`Btl_FastDrawTrickster` (was `func_8008B468`)). Lusvariabelen op functieniveau of per
   case-blok declareren verandert de allocatie.
@@ -1198,34 +1197,29 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   `for ( i = first; ...)` (281D4 `Fld_FindBreakable` (was `func_8003A130`)). Absolute `lui`-toegang tot twee members, gelezen en geschreven: `p = &D_x;
   p->a += ...;` (546B4 `Fld_StepEncounters` (was `func_800659B0`); EU houdt de basis in een register). Herlaadt EU een net opgeslagen waarde, dan
   switcht de bron op het veld zelf (41554 `func_80054950`). In een cijferlus de store vóór `n /= base` (53710 `func_80064330`).
-  Open: 6491C `Btl_MarkGroundFaces` (was `func_80076DF0`) (twee recordpointers met stap 0x4C; US 24, EU 23 woorden).
 - **Bekende spellingen (lane 100):** een lopende pointer die ook op offset 0 gelezen wordt, kost een register; indexeer bij
   elk gebruik (`Fld_GetRect( i )->`, 13CAC `func_80026A40`). Stores in hetzelfde blok als een constante returnwaarde komen na
   `v0 = const`; zet ze aan het eind van elke arm (33EE8 `Fld_ScrSetTarget` (was `func_8004F458`)). `setRECT` laadt x, y, w, h vóór elke store (13CAC
   `Gfx_AddDrawArea` (was `func_8002E9D8`)). Vormt EU een memberadres als symbool + k en telt het er nog een constante bij, dan verwees de bron naar het
-  member op +k, vaak een pointer-local uit de zusterfunctie (858BC `Btl_ForceWinDraw` (was `func_8009693C`), besluiten B3 en O). Open: 13CAC
-  `func_8002B368` (registermuur, 34 woorden), 51BE4 `func_80063804` (US-frame 68 ongelezen bytes, EU 4: artefact; waarschijnlijk
-  een helper).
+  member op +k, vaak een pointer-local uit de zusterfunctie (858BC `Btl_ForceWinDraw` (was `func_8009693C`), besluiten B3 en O).
 - **Bekende spellingen (lane 101):** `s16`-locals voor tabelwaarden (palet, schaduw) geven retails kopieën per lus; één
   `return` na het werk binnen één `if` verlaagt de referenties van een pointerparameter (41554 `func_800546A4`). In een groepslus
   een verse local als eerste in de body en een eigen pointer-local per lus (8CCB8 `Btl_UseEnemySkill` (was `func_800A0A54`)). `x * 64` naar een `u8` houdt
   de afgekapte waarde, `x << 6` niet; `angle += step, line++` in de `for`-kop (6824C `Btl_ForceRings` (was `func_80078E6C`), US exact, EU niet: lijst L;
   6824C's `.sbss` staat in C, met `6824C_tail`). In tekstprinters het teken als `s32` en de kleur eerst in de lusbody. Open:
-  41554 `func_80057704` (20 woorden: 8 frame-bytes, 2.7.2-artefact, en een kopie van `D_800D2554.unk_0`), 33EE8 `Spell_Heal` (was `func_80048038`)
+  33EE8 `Spell_Heal` (was `func_80048038`)
   (US 23, EU 25: `slot`/`first` en `ch` een register verschoven; bronspelling).
 - **Bekende spellingen (lane 102):** `if ( c ) r = A; else r = B;` voor de eindwaarde houdt een bestaand label vóór `r = B`,
   zodat jump2 de staarten samenvoegt; een `?:` maakt een nieuw label (33EE8 `Fld_ScrWait` (was `func_8004D5FC`)). `int` tegenover `s32`: een
   `while ( n-- )`-teller als `s32` (typedef van `signed int`) houdt een kopie van de oude waarde, als `int` wordt het
   verlagen-en-vergelijken-met--1 (53710 `func_8006440C`; gemeten: `s32` kost 60 woorden). Een bufferadres in een saved register
   komt uit een pointer-local die elke ronde gezet wordt; een andere kopievolgorde van parameters bij de entry komt uit het
-  lopen over een kopie (`for ( p = fmt; ... )`). Open: 74684 `Btl_MonsterReact` (was `func_80085EA8`) (2 woorden), 8B14C `Btl_CeciliaBalanced` (was `func_8009CA04`) (29),
-  6824C `func_80079348` (16), 41554 `func_80056068` (32).
+  lopen over een kopie (`for ( p = fmt; ... )`). Open: 74684 `Btl_MonsterReact` (was `func_80085EA8`) (2 woorden).
 - **Bekende spellingen (lane 104):** GCC voegt gelijke staarten van switch-cases samen; houdt retail de staart van één case
   apart, zet dan `live = 1;` in de andere cases ná de staptest (cdef03 `Btl_StepTrumpCard` (was `func_8017F158`), US en EU exact; ook de declaratievolgorde
   `move`, `unit`, `target`, `flags` telde voor EU). Blijft een constante store na een call bij ons naar beneden schuiven, dan helpt
   geen plaatsing: zoek een echte lus of macro (cdef03 `Btl_StepCosmicNova` (was `func_80180C04`), open). Besluit Y toegepast op zes spawn-wrappers (ook
-  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)). Open: cdef06 `Btl_EffectRevive` (was `func_8017D4F0`) en tweelingen cdef10 `Btl_EffectRevive` (was `func_8017E154`), cdef07
-  `Btl_EffectRevive` (was `func_8017EFC8`) (retail geeft `&entry->unk_4` een eigen register in de step-1-lus; `step` naar de stack, `unit` in `$fp`).
+  cdef02 `Btl_SpawnGlow` (was `func_8017CAAC`), cdef03 `Btl_SpawnGlow` (was `func_8017CB70`)).
 - **Bekende spellingen (lane 105, CDSTG):** de luspass haalt constanten alleen uit de lus zolang het budget het toelaat, en
   dat krimpt per verplaatste waarde: de volgorde van de verplaatsbare waarden bepaalt welke constanten in de lus blijven
   (cdstg083). Een constante die in `$a1` in de lus herbouwd wordt, is nooit verplaatst; `$a3` wijst op reload (cdstg106).
@@ -1238,6 +1232,47 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   store via een pointer laat 2.7.2 via pointers gelezen waarden vergeten: zet de vlag-`|=` vóór de andere stores als retail
   een veld herlaadt; zet een pointer-local vóór zijn eigen veldtest (281D4 `func_8003DD70`). `*dst = ...; src++; dst++;` en
   `*dst++ = ...; src++;` ordenen de ophogingen anders. Open: 33EE8 `Game_TestFlag` (was `func_80050E4C`) (EU 1 woord), 472B0 `Menu_MoveCursor` (was `func_80057FF0`) (17).
+- **Bekende spellingen (lane 142): registers en prioriteit.**
+  - **Dezelfde regel in beide armen.** GCC voegt de kopieën pas na de allocatie samen. Een toewijzing, een store of een hele staart met
+    aanroepen die in elke arm voluit staat, telt dus vaker mee en wisselt registers: `Btl_CeciliaBalanced`,
+    `Btl_RunValkyrieSpell` (retail laadt aan het eind van beide armen dezelfde waarde), `Map_StartRisingStrips` (tag en code). Zo ook
+    gelijke switch-cases: schrijf ze twee keer uit in plaats van `case 2: case 4:` (`Btl_StepBazookaBlast`).
+  - **Gedeelde local.** Een waarde in een ander register dan local-alloc zou geven, leeft in meer dan één blok. Eén `i` voor de zoeklus
+    en de lus erin, één `p` voor alle puntarrays (`Map_StartHorizon`, `Map_StartFlightSky`, `Game_InitNewGame`). Een local met twee
+    ongerelateerde taken kan ook de framegrootte verklaren (`Btl_EffectRevive`: `live` is ook de tweede index van het schudden; R30).
+  - **Eigen local.** Elke tekenlus neemt haar primitive in een eigen pointer (`Menu_DrawSprites`). Een aparte teller voor één array
+    (`i++, n++`) bepaalt de volgorde van de ophogingen (`Btl_RunValkyrieSpell`). Een constante die vreemd vroeg in een register staat, is
+    een local die daar gezet is (`Btl_StepQuadAnim`).
+  - **Prioriteit.** Een pseudo met een constante waarde krijgt een dubbele levensduur; registers van inkomende argumenten komen het
+    laatst aan de beurt.
+- **Bekende spellingen (lane 142): het lusregister van `&entry->move`.** De luspass voegt alle adressen samen in de *laatste* toegang in de
+  bron. Schrijft de laatste regel het member op offset 0 (`move->frames = 32;` na `move->left = ...`), dan is dat adres
+  `&entry->move` zelf en blijven alle toegangen op `move` (`Btl_EffectRevive`, cdgd01 `Btl_EffectJets`). Een tweede
+  `move = &entry->move;` tussen twee aanroepen houdt `move` buiten de lusvariabelen (`Btl_EffectField`). Staan er twee armen, dan
+  begint elke arm met die regel, vóór `Btl_StartEntryAnim` (`Btl_EffectEmLaser`). EU's listing toont per toegang welke pointer het is.
+- **Bekende spellingen (lane 142): lussen.**
+  - Een lijst oplopend vullen (`order[i] = i;`): GCC keert de lus om, en dat geeft de volgorde van de kop na een deling.
+  - Een zoeklus met een spookslot van 8 bytes en index en cursor verwisseld: `i = 0; if ( count > 0 ) { n = count; do { ... goto found;
+    ... i++; } while ( i < n ); }` (`Btl_PlaceCamera`) (staat nu in de inline helper `Btl_HasBoss`, besluit W: `return` in plaats van een `goto`). Twee pointers die vóór de lus gezet zijn, lopen samen op (`Snd_Tick`).
+  - Records doorlopen met de grootte in een local (`Btl_MarkGroundFaces`); een pointer die eerst zelf stapt en dan gekopieerd wordt
+    (`nf3++; hdr = (tmdHeader_t *)nf3;`, `Btl_DrawTmd`).
+  - Dode voorwaardelijke code overleeft cse tot flow: ze telt mee in de lusdrempel en houdt variabelen in leven. Een uitdrukking in de
+    binnenlus (`row % 2 * 64`) wordt eruit gehaald en verlaagt de drempel voor wat erna komt (`Map_StepTwinGrids`).
+- **Bekende spellingen (lane 142): waarden.**
+  - `x % 16` in plaats van `x & 0xF` op een `u8`-member dat twee keer gelezen wordt, geeft retails extra `andi 0xFF`
+    (`Btl_ListAutoFastDraws`, `Game_InitNewGame`).
+  - Members eerst in `s16`-locals lezen en elk resultaat via een eigen `s16`-local opslaan (`Gfx_UpdateDrawArea`). Een kopie van een
+    `lh`-waarde in een delay slot plus 8 bytes frame: de local is `s16` en wordt in elke arm gezet (`Menu_Printf`).
+  - Kleine arrays met een beginwaarde (tot 8 bytes: `s32 ofsX[2] = { -0x5000, 0x5000 };`) worden per element opgeslagen, na alle
+    register-saves en in bronvolgorde; losse toewijzingen geven een andere proloog (`Btl_EffectEmLaser`).
+  - Een deelsom in een local direct vóór de aanroep, en dan `b * 16 + gaps` (`Card_DrawFileScreen`); de toewijzing in de test van een
+    clamp: `if ( ( vol += step ) > target ) vol = target;` (`Snd_Tick`); members lezen vóór de pointers naar hetzelfde object gevormd
+    worden (`Fld_StepViewMotion`); één local die na elkaar x, y en z houdt, ordent de loads (`Btl_FxSpark`).
+  - Een wissel via `memcpy` met één `u8 tmp[16]` (`Menu_SkillWinUpdate`); een kleine tabel als platte `s16`-array
+    (`charStarts[i * 4 + 1]`, `Game_InitNewGame`).
+- **Werkwijze (lane 142):** series varianten (volgorden, plaatsen, locals) parallel compileren tegen US én EU sloot meer dan losse
+  pogingen. Zoek bij een lusmuur een gematchte functie met hetzelfde instructiepatroon en vergelijk deel 4 van `make why`. Wat open
+  bleef en wat al uitgesloten is, staat in `reports/open.md` en boven elke draft.
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
@@ -1358,11 +1393,9 @@ Klaar (2026-11-24):
 Open:
 1. ~~Tooling in C~~: klaar (`make diff`, `make rules`, `make progress`).
 2. ~~PsyQ-libs~~: klaar (PsyQ 3.7, 238 objecten afgesplitst, 507 functies ORIGINAL-ASM). Open: lib-bss.
-3. ~~Unitgrenzen~~: klaar (91 units na lane 140, de laatste splitsing); per grens het bewijs in
+3. ~~Unitgrenzen~~: klaar (89 units: 91 na lane 140, de laatste splitsing, en twee paren weer samengevoegd in lane 142); per grens het bewijs in
    `reports/units.md` §3 en §11.
    - **Open:** 10 grensposities met lage zekerheid.
-   - **Aan de gebruiker:** EU's objectindeling spreekt `fld_party` | `fld_player` en `fld_layerinit` | `fld_layer` tegen
-     (§2, "Bestanden gesplitst").
    - **`menu_party` gesplitst (2026-12-03)** op de aparte literalkopieën: `menu_party` | `menu_skill` (0x8005AFAC,
      sinds lane 140 `menu_item`; zekerheid medium; ook 0x8005B028 kan) | `menu_status` (0x8005EE40). **Besloten (gebruiker, 2026-12-12):**
      `menu_skill` | `menu_equip` op 0x8005D5F8. De bytes laten ook 0x8005DE0C toe; gekozen omdat window 4 (slot) window

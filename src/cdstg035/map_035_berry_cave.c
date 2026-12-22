@@ -212,6 +212,11 @@ and reduces it (-dL: worth while with three, not with two); without the grouping
 Lane 68: 216 spellings of the upper / lower lines and v2 (i * 2 + 2, 2 * ( i + 1 ), << 1, a y2
 local) no better; a second counter y2 += step * 2 is 5 words off (only its init sits before the
 hoisted constants, where a reduced giv's init goes)
+Lane 142: ( i | 1 ) in place of v2's ( i + 1 ) is one word off (ori for addiu), and -~i two: all is
+right once the loop pass does not take that i + 1 for the lines'. Excluded: 2600 forms with casts,
+masks, local variables of each type, a reused x, y or odd; unused code in the loop (the benefit of
+the three together is 248, so the loop would need 70 insns more); the lower line in a local with
+the upper one written out (then the loop pass reduces the upper one: 9 words, aligned)
 ================
 */
 void Map_StepWaveStrips( progRec_t *rec, mapOts_t *arg, s32 buf )

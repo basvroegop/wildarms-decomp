@@ -343,6 +343,12 @@ life 2 (savings 2) is not, so 20 <= threshold <= 29 against 117 insns; retail's 
 6 x threshold insns, or its two masks were still separate pseudos before the loop pass. The GTE
 macros are inline_c.h's (inline_o.h would add moves to $12, not in retail). Permuter (default, 20
 minutes): 2215 -> 2200 only
+Lane 142: byte-exact with a signed / or % by a power of two in the loop whose result is not used,
+almost anywhere and of almost anything (x = i % 2; x = rowPlace.vz / 4; x = rowTrans.vz / 4). Its
+branch survives until flow, so the loop pass counts its insns and leaves the mask in the loop. So
+the original most likely computed something here that this step does not use, as Map_StepTwinGrids
+of cdstg073 does (the template's scroll); nothing shows what, so the draft leaves it out. Without
+it 1000 variants gave nothing (shape set in the loop: 67 words; q = rowQuads[buf]: 19)
 ================
 */
 void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )

@@ -231,26 +231,27 @@ Map_GetTargetRing
 For the script of a prize game: how far the script's actor (map->actor) is from the target at
 (0x250, 0x48), in rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
 
-Parked, 15 words off: the actor's base loaded first and the index added after (actor =
-unk_2C; actor += index) gives retail's first block (42 -> 15). Left: two register pairs, the
-z load and dz (v0 / v1 swapped) and dist / ring (retail a0 / v1, here v1 / a0); declaration
-orders, dz first, a return chain and a nested default do not swap them. With dz in ring's
-local (R30) 3 words: z and 0x48 swap registers (ring = 0x48; ring -= z closes it: not adopted)
+Parked, byte-exact, but with two meanings in one local (lane 142; for the user, R30): retail loads
+the z into v0 and builds 0x48 - z in v1, which only global-alloc gives, so that value lives in a
+local used in another block too; ring is the one in v1. The actor's base is loaded first and the
+index added after (actor = actors; actor += index). A dz of its own: 2 words at best (dist summed
+in two steps, dz = z; dz = 0x48 - dz), ring = 0x48 - z in one step 3 words
 ================
 */
 s32 Map_GetTargetRing( void )
 {
     fldActor_t          *actor;
     s32                 dx;
-    s32                 dz;
     s32                 dist;
-    s32                 ring;
+    s32                 ring;           // first 0x48 - z, then the ring
 
     actor = mainIface->actors;
     actor += mainIface->map->actor;
-    dx = 0x250 - actor->body.x;
-    dz = 0x48 - actor->body.z;
-    dist = Map_Sqrt( dx * dx + dz * dz );
+    dx = 0x250;
+    dx -= actor->body.x;
+    ring = 0x48;
+    ring -= actor->body.z;
+    dist = Map_Sqrt( dx * dx + ring * ring );
     if ( dist < 4 ) {
         ring = 0;
     } else if ( dist < 12 ) {

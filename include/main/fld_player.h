@@ -1,4 +1,5 @@
-// fld_player.h -- what fld_player.c defines: the player on the field, its steps and frame
+// fld_player.h -- what fld_player.c defines: the party, its leader, a new game, the map; the player
+// on the field, its steps and frame
 
 #ifndef MAIN_FLD_PLAYER_H
 #define MAIN_FLD_PLAYER_H
@@ -25,6 +26,11 @@ extern s16              pushZ;              // (Fld_StepPushFloor; also menu_mai
                                             // fld_encounter)
 
 // .sbss commons this unit reaches through $gp (defined here)
+extern s32              leaderId;           // the party leader (Fld_SetLeader); passed to
+                                            // Game_GetCharLook by fld_load's Sys_LoadChBin
+extern s16              forcedEnemySkill;   // a skill every monster uses while it is set (< 0 for
+                                            // none; btl_ai), loaded with a new game
+                                            // (Game_InitNewGame; invented name, R7)
 extern s32              dropTimer;          // frames until the drop ends (Fld_StepDrop; invented
                                             // name, R7)
 extern s16              teleportPlace;      // the entry of teleportPlaces Fld_StepEscape puts the
@@ -50,6 +56,18 @@ extern s32              fldRunning;         // the field runs this frame: no bat
 extern u8               toolRequest;        // the leader's tool is asked for (set by Fld_RunPlayer;
                                             // fld_tool and fld_script clear it; also menu_main,
                                             // menu_party; invented name, R7)
+
+// read by this unit's C and fld_script's (owner open: .bss)
+extern s32              returnArea;         // script variable 102: the area (Fld_SelectArea) of the
+                                            // leader's kept place, gameState.partyX.., -1 for
+                                            // none (fld_script; invented name, R7)
+
+// owner open (the game tables, rodata)
+// Where each character starts a new game: map, x, z and direction per character id, to
+// gameState.charMaps and .places (Game_InitNewGame); sys_main starts the game on the map of the
+// character picked (invented name, R7). One flat array, as the resource's equip and tools lists:
+// a struct or two dimensions give other code in US and EU
+extern s16              charStarts[3 * 4];
 
 // read only by this unit's C so far (owners open: .sbss, .bss)
 extern s32              leaderClutShown;    // what of the leader's look is in VRAM, -1 nothing
@@ -79,6 +97,17 @@ extern s32              stripOffsets[24];   // sprite (Fld_StepStrips; fld_anim'
 //
 // fld_player.c
 //
+// the party, a new game, the map
+s32  Fld_IsDebugWalk( void );
+void Fld_SetLeaderLayer( s16 layer );
+s32  Fld_ViewDir( s32 dir );        // dir turned by the view, 0..23
+void Sys_ResetSaver( void );
+void Game_InitNewGame( void );
+s32  Game_FindInParty( s32 id );    // 1 + id's party slot, 0 if not in the party
+void Fld_SetLeader( s32 id );       // makes id the current leaderId
+void Game_SetTool( s32 ch, s32 tool );      // sets gameState.chars[ch].tool
+void Fld_SetMap( s32 n );
+
 // setting the player up
 void Fld_Init( s32 mode );
 s32  func_80030ED8( void );

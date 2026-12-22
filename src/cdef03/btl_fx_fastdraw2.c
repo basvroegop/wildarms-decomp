@@ -1998,6 +1998,8 @@ or without the from.vz store) gives every register in US and EU (6 / 7 words lef
 rises above Btl_GetTargetPos, the 0x2000 store sits before the arguments). A static inline helper or
 a plain block there changes nothing; a do-while macro is the only C that gives that loop note,
 and nothing else in the overlays shows such a macro: open, not a fakematch to take
+Lane 142: the first scheduling pass moves live = 1 down to the end of its block; blocks end only at
+labels and jumps, so its place in the source does not matter
 ================
 */
 s32 Btl_StepCosmicNova( btlCtx_t *ctx, btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,

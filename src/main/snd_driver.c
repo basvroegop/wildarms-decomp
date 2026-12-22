@@ -620,25 +620,26 @@ Per frame (the VSync callback): moves the master volume and each track's volume 
 (volStep) toward its target, and keys off the voices whose time (voiceFrames) runs out.
 ================
 */
-#ifdef NON_MATCHING
 void Snd_Tick( void )
 {
-    s32 changed;
-    s32 i;
-    sndTrack_t *track;
+    s32         changed;
+    s32         i;
+    sndTrack_t  *track;
+    u8          *slot;
+    u16         *frames;
+    sndSfx_t    *sfx;
+    s16         prog;
 
     changed = 0;
     if ( masterVol[0] < masterVol[1] ) {
-        masterVol[0] += volStep;
         changed = 1;
-        if ( masterVol[1] < masterVol[0] ) {
+        if ( ( masterVol[0] += volStep ) > masterVol[1] ) {
             masterVol[0] = masterVol[1];
         }
     }
-    if ( masterVol[1] < masterVol[0] ) {
-        masterVol[0] -= volStep;
+    if ( masterVol[0] > masterVol[1] ) {
         changed = 1;
-        if ( masterVol[0] < masterVol[1] ) {
+        if ( ( masterVol[0] -= volStep ) < masterVol[1] ) {
             masterVol[0] = masterVol[1];
         }
     }
@@ -650,16 +651,14 @@ void Snd_Tick( void )
         track = &sndTracks[i];
         changed = 0;
         if ( track->vol < track->volTarget ) {
-            track->vol += volStep;
             changed = 1;
-            if ( track->volTarget < track->vol ) {
+            if ( ( track->vol += volStep ) > track->volTarget ) {
                 track->vol = track->volTarget;
             }
         }
-        if ( track->volTarget < track->vol ) {
+        if ( track->vol > track->volTarget ) {
             changed = 1;
-            track->vol -= volStep;
-            if ( track->vol < track->volTarget ) {
+            if ( ( track->vol -= volStep ) < track->volTarget ) {
                 track->vol = track->volTarget;
             }
         }
@@ -672,28 +671,20 @@ void Snd_Tick( void )
         }
     }
 
-    for ( i = 0; i < SND_VOICES; i++ ) {
-        if ( voiceSlots[i] != 0xFF && voiceFrames[i] != 0 ) {
-            if ( --voiceFrames[i] == 0 ) {
-                SsUtKeyOff( i, vabIds[voiceBanks[i]], voiceSfx[i]->prog,
-                            voiceSfx[i]->tone, voiceSfx[i]->note );
-                voiceSlots[i] = 0xFF;
-                voiceFrames[i] = 0;
+    slot = voiceSlots;
+    frames = voiceFrames;
+    for ( i = 0; i < SND_VOICES; i++, slot++, frames++ ) {
+        if ( *slot != 0xFF && *frames != 0 ) {
+            if ( --*frames == 0 ) {
+                sfx = voiceSfx[i];
+                prog = sfx->prog;
+                SsUtKeyOff( i, vabIds[voiceBanks[i]], prog, sfx->tone, sfx->note );
+                *slot = 0xFF;
+                *frames = 0;
             }
         }
     }
 }
-#else
-// Not matched (register/frame): call set and CFG match. Retail reloads the target volume
-// masterVol[1] before the step down (as if the first step had stored through a pointer) and has
-// 8 more bytes of frame; inline helpers StepVolume( s16 *vol, s16 target ) in several shapes give
-// the reload but not the rest. Open: the helper's exact shape.
-// Lane 100: a helper StepVolume( s16 *vol, s16 *target ) doing both steps (target by pointer)
-// gives no reload at all: inlined, both pointers are constants and cse sees no alias between
-// masterVol[0] and [1]. The US frame has 68 unread bytes (EU 4; eucheck: artefact), so the
-// original leaves many dead pseudos: a helper with more parameters or locals is still likely.
-INCLUDE_ASM("asm/main/nonmatchings/snd_driver", Snd_Tick);
-#endif
 
 /*
 ================

@@ -890,15 +890,16 @@ columns. Mode 200 picks an entry and uses it (Btl_PickSkill); with window flag 0
 only picks the entry for Btl_SetCmdArg, else mode 201 picks the target of the entry
 
 Byte-exact only with an unused local of 9 to 16 bytes. EU (cdk) keeps the same 0x10 (make eucheck:
-source, gap 20 in US and EU). No sibling window function (btl_memberwin, btl_partywin,
-menu_optionpage, menu_tools, menu_shop) uses a 16-byte type, but they declare RECTs: an array of two
-(decision Q)
+source, gap 20 in US and EU). Menu_SkillWinUpdate, the same window in the main menu, has a buffer of
+that size among its locals and swaps two entries of the list through it: a leftover of that code
+(decision B2)
 ================
 */
 s32 Btl_SkillWinUpdate( menuWindow_t *win )
 {
-    // decision Q: 2 RECTs, the family's type; EU (cdk) keeps the same 0x10 (make eucheck: source)
-    RECT rects[2];  // R36: declared, unused (see above)
+    // EU (cdk) keeps the same 0x10 (make eucheck: source)
+    // R36: declared, unused; Menu_SkillWinUpdate uses it at sp+0x20 (decision B2)
+    u8 tmp[16];
     btlCtx_t *ctx;
     s32 refresh;    // set to 0 at entry and never again: retail zeroes $s7 after
                     // Menu_GetSkillWinChar and only tests it before Menu_FillSkillList (a dead

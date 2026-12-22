@@ -1043,8 +1043,6 @@ s32 Btl_StepBazooka( btlCtx_t *ctx, btlEffect_t *rec, s32 i, btlEffectEntry_t *e
     return live;
 }
 
-INCLUDE_ASM("asm/cdef01/nonmatchings/btl_fx_arm2", Btl_StepBazookaBlast);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_StepBazookaBlast
@@ -1052,17 +1050,8 @@ Btl_StepBazookaBlast
 The steps of the pillar of "Bazooka" (MODELS_BAZOOKA_BLAST). Step 1 (32 frames) sets the colours
 and FXF_MOVE; step 3 (32 frames) makes every unit of the target group flinch and starts up to 16
 pairs of sprays (0x51, 0x50) at the entry's start; steps 2 and 4 take 8 frames; at step 5 it goes
-NON_MATCHING: exact in EU (cdk) as written (lane 103); US 15 words, register-only: retail gives
-rec $s4 and unit $s5, this build the reverse (global alloc: unit 3428 over rec 3025; one
-weighted reference less on unit, or two more on rec, would flip it). EU settled the counters: step
-3's first loop has its own counter (EU keeps it apart from i), the second loop reuses i (EU
-keeps it in i's register); unit is initialised before flags (EU computes the record base first).
-Before lane 103: i counted both loops (34 words in US, R30 exception), see lanes 12 and 67
-The US flip needs unit live through case 1's code (unit 70 -> 80 insns) or two more weighted
-references on rec: case 1 with its break inside the if (falling into case 3, same semantics)
-gives exactly the priorities, 1 word off in US and EU (case 1's branch then goes to case 3, not
-to the end); the permuter's exact states are that form (it masks branch targets) or a
-do { } while ( 0 ). Not flipped: group in the block, the two spawns as two ifs, a pos local
+Steps 2 and 4 are the same code, written out twice: with one body for both, rec and unit change
+registers in US (the compiler merges the two copies after it has given out the registers)
 ================
 */
 s32 Btl_StepBazookaBlast( btlCtx_t *ctx, btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,
@@ -1107,6 +1096,13 @@ s32 Btl_StepBazookaBlast( btlCtx_t *ctx, btlEffect_t *rec, s32 i, btlEffectEntry
         }
         break;
     case 2:
+        move->frames = 8;
+        move->left = 8;
+        live = 1;
+        if ( i == rec->count - 1 ) {
+            rec->step++;
+        }
+        break;
     case 4:
         move->frames = 8;
         move->left = 8;
@@ -1123,7 +1119,6 @@ s32 Btl_StepBazookaBlast( btlCtx_t *ctx, btlEffect_t *rec, s32 i, btlEffectEntry
     }
     return live;
 }
-#endif
 
 /*
 ================

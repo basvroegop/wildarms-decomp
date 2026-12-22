@@ -1850,7 +1850,7 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
 Game_InitForces
 
 Sets every party slot's Force record (gameState.forces) from the two bytes of startForce, which
-fld_party loads with a new game (invented name, R7)
+fld_player loads with a new game (invented name, R7)
 ================
 */
 void Game_InitForces( void )

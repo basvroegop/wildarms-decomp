@@ -632,8 +632,6 @@ void Btl_EffectGather( btlCtx_t *ctx, btlEffect_t *rec )
     }
 }
 
-INCLUDE_ASM("asm/cdef06/nonmatchings/btl_fx_item", Btl_EffectRevive);
-#ifdef NON_MATCHING
 /*
 ================
 Btl_EffectRevive
@@ -646,23 +644,13 @@ to 0x20, the light to the first entry's end and the unit's object takes colour m
 (Btl_SetObjTint). Step 2: each entry counts down, then moves and leaves a plain effect (0x3C) at
 its place every eighth frame; once its frames run out it goes; the record ends when no entry is
 left, takes one from btlEffectsLeft and the colours go back
-NON_MATCHING: first draft (315 words; frame 8 bytes short, registers). Also group B: retail's
-frame has 16 bytes at sp+0x20, below pos (sp+0x30), that nothing touches (the unused VECTOR
-here); Btl_EffectGather has its center VECTOR (written, never read) at the same offset. Open:
-retail spills the angle step (sp+0x68) and keeps unit in $fp. cdef07 func_8017EFC8 and cdef10
-func_8017E154 are the same function
-Lane 104: on opcodes only 8 of 336 differ; the rest is colouring. Retail reduces &entry->move in
-the step-1 loop to its own register ($s2, +0x40 a pass; entry->gfxId is -3($s2)) and copies it to
-move ($s0) for the stores: one more register live over the loop, hence the step spill and unit in
-$fp. Here CSE folds move = &entry->move into entry+N addresses (entry is the class leader), so
-loop.c finds that giv not worth while. Tried, same or worse: move in step 1 (set before or after
-Btl_StartEntryAnim, with or without move in step 2, block-scoped), &rec->entries[i] instead of
-entry++, step before entry (EU's order)
 ================
 */
 void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
 {
-    VECTOR center;     // group B: the unused 16 bytes of retail's frame
+    // EU (cdk) keeps the same 0x10 below pos (make eucheck: source): one VECTOR, as
+    // Btl_EffectGather's center. R36: declared, unused
+    VECTOR center;
     VECTOR pos;
     s16 order[16];
     btlModel_t *model;
@@ -672,7 +660,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
     btlMove_t *move;
     s32 i;
     s32 a;
-    s32 b;
     s32 t;
     s32 angle;
     s32 step;
@@ -684,27 +671,29 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
         entry = rec->entries;
         angle = 0;
         step = 0x1000 / rec->count;
-        for ( i = 15; i >= 0; i-- ) {
+        for ( i = 0; i < 16; i++ ) {
             order[i] = i;
         }
         for ( i = 0; i < 16; i++ ) {
             a = rand() % 16;
-            b = rand() % 16;
+            // RULE-EXCEPTION: R30, live is also the shuffle's second index: retail and EU keep both in
+            // $s3, and with a local of its own the frame is 8 bytes smaller
+            live = rand() % 16;
             t = order[a];
-            order[a] = order[b];
-            order[b] = t;
+            order[a] = order[live];
+            order[live] = t;
         }
         for ( i = 0; i < rec->count; i++, entry++, angle += step ) {
             if ( ( entry->flags & 0x1 ) && !Btl_GetEntryObj( entry, &model, &obj ) ) {
                 Btl_StartEntryAnim( entry, obj, entry->gfxId, 1 );
-                Btl_PlaceView( Btl_CircleMoveXZ( &entry->move, angle,
-                                              btlEffectArgs[rec - btlEffects].arg ),
+                move = &entry->move;
+                Btl_PlaceView( Btl_CircleMoveXZ( move, angle, btlEffectArgs[rec - btlEffects].arg ),
                                &obj->view );
-                entry->move.from = entry->move.pos;
-                entry->move.to = entry->move.pos;
-                entry->move.to.vy = -0x9600;
-                entry->move.frames = 32;
-                entry->move.left = order[i] * 4 + 32;
+                move->from = move->pos;
+                move->to = move->pos;
+                move->to.vy = -0x9600;
+                move->left = order[i] * 4 + 32;
+                move->frames = 32;
             }
         }
         Btl_SetFieldColor( ctx, 0x20, 0x20, 0x20, 0x20, 0 );
@@ -731,7 +720,7 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
                     } else {
                         move->left--;
                     }
-                    if ( entry->move.left > 0 ) {
+                    if ( move->left > 0 ) {
                         live++;
                     } else {
                         entry->flags &= ~0x1;
@@ -751,7 +740,6 @@ void Btl_EffectRevive( btlCtx_t *ctx, btlEffect_t *rec )
         break;
     }
 }
-#endif
 
 /*
 ================

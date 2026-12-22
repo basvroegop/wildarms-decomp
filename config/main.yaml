@@ -118,22 +118,19 @@ segments:
       - [0x11D28, c, gfx_screen]
       - [0x123A8, c, cd_file]
       - [0x12B34, c, fld_load]
-      # sys_res, sys_pad, fld_layerinit, fld_layer, fld_anim, gfx_fade: one file (13CAC) until lane 135; the
-      # cuts are group boundaries (reports/units.md, section 11)
+      # sys_res, sys_pad, fld_layer, fld_anim, gfx_fade: one file (13CAC) until lane 135; the cuts are group
+      # boundaries (reports/units.md, section 11)
       - [0x13CAC, c, sys_res]
       - [0x148E4, c, sys_pad]
-      - [0x15A54, c, fld_layerinit]
-      - [0x16F38, c, fld_layer]
+      - [0x15A54, c, fld_layer]
       - [0x1A8F0, c, fld_anim]
       - [0x1CEA4, c, gfx_fade]
       - [0x1E30C, c, gfx_vram]
       # fld_program: from Fld_ResetMapProgram, outside the file boot and opening hold as gfx_vram, to
       # Fld_RunMapProgram (the first and the last two reach progRecs through $gp and write the lead block).
-      # fld_party and fld_player were one file with fld_program's end until lane 135: Fld_Init is the first
-      # function to reach fld_player's .sdata through $gp (reports/units.md, section 11)
+      # fld_player was one file with fld_program's end until lane 135 (reports/units.md, section 11)
       - [0x1EE88, c, fld_program]
-      - [0x1F314, c, fld_party]
-      - [0x1FDF4, c, fld_player]
+      - [0x1F314, c, fld_player]
       # fld_leaderanim, fld_actor, fld_actorstate: one file until lane 135; no evidence for or against the two
       # cuts between them (reports/units.md, section 11)
       - [0x281D4, c, fld_leaderanim]

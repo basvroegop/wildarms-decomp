@@ -9,6 +9,9 @@ audio) and `STR\` (movies) are outside this report.
 `map_*`, `card_*`); before, a unit was called after the offset of its text. The parts that log a lane ("Part
 6" ..) and the appendix keep the offsets; `reports/units.md`, section 12, converts them.
 
+**Open functions.** The logs call functions "parked" or "still open" as they stood then. What is open now stands in
+`reports/open.md`.
+
 Status after this lane: 165 byte gates OK after `rm -rf build asm && make split && make -j12 check`.
 
 ## 1. How it was determined
@@ -117,8 +120,7 @@ libraries and game services through WILDARMS.EXE, not through their own copies.
     (0x0-0x2EC), so the first .data object belongs to unit card_events.
 - **Shared code:** Card_ForgetEvents, 0x10 bytes. Its masked bytes equal SsSetStereo/_SsVmDamperOff in
   main, boot and opening, but it is only a two-instruction store and is not a library copy.
-- **Progress:** 46 of 47 functions matched under the rules; Card_DrawFileScreen is a draft that does not
-  match yet. The .data is still assembly.
+- **Progress:** all 47 functions matched under the rules. The .data is still assembly.
 - **Placeholders left (lane 133):** the two empty functions without a caller (`func_801B5A40`,
   `func_801B9E54`) and four words that are set and never read (`D_801BF3F8`, `D_801BF3FC`, `D_801BF400`,
   `D_801BF404`).

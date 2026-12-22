@@ -329,15 +329,6 @@ void Menu_DrawCursor( s32 x, s32 y, s32 w, s32 h, s32 flags )
     nextCursor = frame;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/menu_prim", Menu_Printf);
-#ifdef NON_MATCHING
-// not exact (draft, 20 words, all from two linked 2.7.2 artefacts): retail's frame is 8 bytes
-// larger (unread; make why: artefact, cdk frames agree) and it copies textSpacing.advance into a
-// pseudo of its own ($a1, in the bgez delay slot) that both arms take step from. Lane 101: c as
-// s32 (retail's signed % 32 and / 32, range tests without masking) and the colour assignment
-// first in the body closed the rest (110 -> 20 words). Tried for the copy/slot: step = width
-// first, a width local (s16, s32), ( step = ... ) < 0, ?: and abs() before the test,
-// while ( ( c = *p++ ) != 0 ), setRGB0. Open.
 /*
 ================
 Menu_Printf
@@ -353,7 +344,7 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     SPRT *sprt;
     u8 *p;
     s32 c;
-    s32 step;
+    s16 step;
     s16 x0;
     s16 y0;
     u16 clut;
@@ -365,9 +356,8 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     sprt = nextTextSprt;
     x0 = gameSettings.screenX + ( drawPanel->rect.x + x );
     y0 = gameSettings.screenY + ( drawPanel->rect.y + y );
-    step = textSpacing.advance;
-    if ( step < 0 ) {
-        step = -step;
+    if ( textSpacing.advance < 0 ) {
+        step = -textSpacing.advance;
         while ( *p ) {
             c = *p++;
             if ( ( c >= 0x81 && c < 0xA0 ) || ( c >= 0xE0 && c < 0xFD ) ) {
@@ -400,6 +390,7 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
             sprt++;
         }
     } else {
+        step = textSpacing.advance;
         while ( *p ) {
             c = *p++;
             sprt->r0 = sprt->g0 = sprt->b0 = drawPanel->bright;
@@ -431,7 +422,6 @@ void Menu_Printf( s32 x, s32 y, s32 colour, s32 digits, char *fmt, ... )
     textSprtCount += sprt - nextTextSprt;
     nextTextSprt = sprt;
 }
-#endif
 
 /*
 ================

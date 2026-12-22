@@ -77,21 +77,6 @@ void Card_ForgetEvents( void )
 
 INCLUDE_RODATA("asm/ut0/nonmatchings/card_events", D_801B0000);
 
-INCLUDE_ASM("asm/ut0/nonmatchings/card_events", Card_DrawFileScreen);
-// NON_MATCHING: 3 words off, the outline width ( blocks - 1 ) * 2 + blocks * 16: retail has
-// (blocks - 1) * 2 in $v1 and blocks * 16 in $v0 (the sum in $v0); every spelling tried swaps them
-// (also 2 * ( .. ) + 16 * blocks, << for either term, 16U: 3 off; blocks * 16 first: 16 off)
-// Lane 42: no saved register: local-alloc ties the sum to its first operand; retail ties it to
-// blocks * 16 but computes it second. Also tried 2 * ( blocks - 1 ) last, - 2 + blocks * 2: 16 off
-// Lane 45: blocks * 18 - 2, ( blocks * 9 - 1 ) * 2, a gap local before the rsin calls or in a comma:
-// worse; permuter temps + control (27 min): nothing. A (s16) on blocks * 16 gives retail's
-// registers for the operands, but the sum then follows the other one
-// Lane 93: EU under cdk computes it exactly as US (v1 = (b-1)*2, v0 = b*16, addu v0,v0,v1) and
-// ours@cdk swaps them too, so it is source. Our RTL is (plus (b-1)*2 b*16), tied to its first
-// operand; retail needs b*16 as the first operand yet computed second (expand_binop only swaps when
-// the first is not a REG). Also tried: b*16 first in any spelling (+ << 0x10 2*): 16 off (the tie is
-// right, b*16 is born first and loses $v0); blocks * 2 - 2 (fold moves the -2), + 0, ( blocks - 0 )
-#ifdef NON_MATCHING
 /*
 ================
 Card_DrawFileScreen
@@ -111,6 +96,7 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
     s32 j;
     s32 n;          // icons drawn on the card
     s32 blocks;     // the file's blocks (or the card's), then the block being drawn
+    s32 gaps;       // the 2 pixels between the blocks' icons, together
     s32 u;
     s32 v;
     s32 r;
@@ -234,8 +220,9 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
         r = rsin( framePulseR ) * 79 / ONE + 0xB0;
         g = rsin( framePulseG ) * 79 / ONE + 0xB0;
         b = rsin( framePulseB ) * 79 / ONE + 0xB0;
+        gaps = ( blocks - 1 ) * 2;
         Card_DrawFrame( cardFrames[buf], ot, &cardOnePanel, j * 18 + 0x12, chosenCard * 0x38 + 0x10,
-                       ( blocks - 1 ) * 2 + blocks * 16, 0x10, r, g, b );
+                       blocks * 16 + gaps, 0x10, r, g, b );
         framePulseR = ( framePulseR + 0x30 ) & 0xFFF;
         framePulseG = ( framePulseG + 0x30 ) & 0xFFF;
         framePulseB = ( framePulseB + 0x30 ) & 0xFFF;
@@ -331,7 +318,6 @@ void Card_DrawFileScreen( u_long *ot, s32 buf )
     AddPrim( ot + 1, &cardBackdropModes[buf] );
     pulseFrame++;
 }
-#endif
 
 /* ===== Opening the events ===== */
 

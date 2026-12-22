@@ -37,7 +37,6 @@ INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_801511FC);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_80151214);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_80151218);
 // the texture windows of Map_StartHorizon (its RECT tw[3]; goes once that function is C)
-INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_801573E4);
 
 /*
 ================
@@ -91,9 +90,6 @@ void Map_TakeActorItem( void )
     actor->def->item = -1;
 }
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/map_038_mountain_pass", Map_StartHorizon);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StartHorizon
@@ -105,11 +101,9 @@ textured quads (horizonRow) and their points (horizonRowPoints: x -160 + 64 k, y
 windows from the local RECTs, two shaded bands (horizonBands) with their points horizonBandPoints
 and draw modes, and a white band (horizonWhiteBands) with its draw mode
 
-Parked (2026-12-02): the quads' texture coordinates are chained assignments (retail stores them
-in pairs: v2 = v3, u0 = u2, u1 = u3, v0 = v1); the INCLUDE_RODATA list moved to the top so the
-RECT initializer can follow it. Left are registers: retail hoists the clut 0x7A0A and the -48 of
-the row loop into the buffer loop (loop.c here finds -48 not desirable) and spills the row's
-base, which shifts the allocation of the whole function (frame 0x48 here 0x40)
+i counts the records and, once the free one is found, the five quads of the row, as retail's
+registers show. The colours are chained assignments, component by component, like the texture
+coordinates (retail loads each constant right before its two or four stores)
 ================
 */
 void Map_StartHorizon( s32 n )
@@ -122,7 +116,6 @@ void Map_StartHorizon( s32 n )
     s32             count;
     s32             i;
     s32             buf;
-    s32             k;
 
     count = 0;
     rec = mapRecs;
@@ -178,14 +171,14 @@ void Map_StartHorizon( s32 n )
                 poly->v0 = poly->v1 = 144;
                 poly->v2 = poly->v3 = 208;
                 setStgTexWindow( &horizonWindows[buf][1], &tw[1] );
-                for ( k = 0; k < 5; k++ ) {
-                    poly = &horizonRow[buf][k];
+                for ( i = 0; i < 5; i++ ) {
+                    poly = &horizonRow[buf][i];
                     poly->tag = 9 << 24;
                     setcode( poly, 0x2D );
                     poly->tpage = getTPage( 0, 1, 832, 0 );
                     poly->clut = getClut( 160, 488 );
-                    p = &horizonRowPoints[k];
-                    p->vx = k * 64 - 160;
+                    p = &horizonRowPoints[i];
+                    p->vx = i * 64 - 160;
                     p->vy = -48;
                     p->vz = 0;
                 }
@@ -194,39 +187,39 @@ void Map_StartHorizon( s32 n )
                 band = &horizonBands[buf][0];
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
-                setRGB0( band, 232, 240, 184 );
-                setRGB1( band, 232, 240, 184 );
-                setRGB2( band, 0, 0, 0 );
-                setRGB3( band, 0, 0, 0 );
-                horizonBandPoints[0].vx = -160;
-                horizonBandPoints[0].vy = -112;
-                horizonBandPoints[0].vz = 0;
+                band->r0 = band->r1 = 232;
+                band->g0 = band->g1 = 240;
+                band->b0 = band->b1 = 184;
+                band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
+                p = &horizonBandPoints[0];
+                p->vx = -160;
+                p->vy = -112;
+                p->vz = 0;
                 setStgDrawMode( &horizonModes[buf][0], 0, 1, getTPage( 0, 1, 0, 0 ) );
                 band = &horizonBands[buf][1];
                 band->tag = 8 << 24;
                 setcode( band, 0x3A );
-                setRGB0( band, 174, 180, 138 );
-                setRGB1( band, 174, 180, 138 );
-                setRGB2( band, 0, 0, 0 );
-                setRGB3( band, 0, 0, 0 );
-                horizonBandPoints[1].vx = -160;
-                horizonBandPoints[1].vy = -48;
-                horizonBandPoints[1].vz = 0;
+                band->r0 = band->r1 = 174;
+                band->g0 = band->g1 = 180;
+                band->b0 = band->b1 = 138;
+                band->r2 = band->g2 = band->b2 = band->r3 = band->g3 = band->b3 = 0;
+                p = &horizonBandPoints[1];
+                p->vx = -160;
+                p->vy = -48;
+                p->vz = 0;
                 setStgDrawMode( &horizonModes[buf][1], 0, 1, getTPage( 0, 1, 0, 0 ) );
                 band = &horizonWhiteBands[buf];
                 band->tag = 8 << 24;
                 setcode( band, 0x38 );
-                setRGB0( band, 255, 255, 255 );
-                setRGB1( band, 255, 255, 255 );
-                setRGB2( band, 255, 255, 255 );
-                setRGB3( band, 255, 255, 255 );
+                band->r0 = band->r1 = band->r2 = band->r3 = 255;
+                band->g0 = band->g1 = band->g2 = band->g3 = 255;
+                band->b0 = band->b1 = band->b2 = band->b3 = 255;
                 setStgDrawMode( &horizonWhiteModes[buf], 0, 1, getTPage( 0, 1, 0, 0 ) );
             }
             return;
         }
     }
 }
-#endif
 
 INCLUDE_ASM("asm/cdstg038/nonmatchings/map_038_mountain_pass", Map_StepHorizon);
 
@@ -241,19 +234,17 @@ layer's x / 4, v with the frame count horizonTicks) and the four quads (corners 
 and the white band through the GTE into entry 511 of the first ordering table, with their draw
 modes and texture windows
 
-Parked (2026-12-02): exact except 3 words and the frame. The frame: retail has 16 unread bytes
-at sp+8 beside the SVECTOR at sp+0 (as cdstg000 Map_StepFlightSky, 001 Map_StepTileGrid, 073 / 125's
-grid updates: an unused area without a B2 sibling, deferred); the draft holds them with an
-unused VECTOR. The 3 words: retail loads the layer into the interface pointer's register (a2),
-here v0 (layer local or not, the wrap as if or ?:, permuter: no state). The four quads read
-each corner through a pointer (retail forms its address per corner)
+Parked: byte-exact since lane 142, but only with locals that nothing uses, which the user has to
+decide on: the layer's place y (lines copied from the template: cdstg000's Map_StepFlightSky
+uses it) and 16 bytes of the frame. No EU answer: its program is this one
+The four quads read each corner through a pointer (retail forms its address per corner)
 ================
 */
 void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
     SVECTOR         v;
-    // R36: declared, unused: retail's frame has 16 unread bytes at sp+8 (a VECTOR's size); no
-    // sibling with a used local there (B2 not met), so the function stays parked
+    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
+    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
     VECTOR          w;
     u_long          *ot;
     SVECTOR         *p;
@@ -261,6 +252,7 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_G4         *band;
     POLY_FT4        *poly;
     s32             scroll;
+    s32             y;
     s32             k;
     s32             i;
 
@@ -275,6 +267,13 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     scroll = layer->scrollX;
     if ( scroll < 0 ) {
         scroll = layer->cols * 16 + scroll % ( layer->cols * 16 );
+    }
+    // R36, for the user to decide: y is not used here; the same lines as in cdstg000's
+    // Map_StepFlightSky, which scrolls its texture by it. The compiler drops them, but only after
+    // they have kept layer live (retail's a2)
+    y = layer->scrollY;
+    if ( y < 0 ) {
+        y = layer->rows * 16 + y % ( layer->rows * 16 );
     }
     ot = arg->ot[0];
 

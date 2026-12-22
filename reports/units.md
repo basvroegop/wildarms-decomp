@@ -1,6 +1,6 @@
 # Translation units of the game code (WILDARMS.EXE)
 
-The game text (0x80021390-0x800B0654, 1648 functions) is split into **91 units**, one C file each
+The game text (0x80021390-0x800B0654, 1648 functions) is split into **89 units**, one C file each
 (`src/main/<prefix>_<topic>.c`; invented names, R7). Until lane 134 (2026-12-22) a unit was called after its file
 offset: section 12 has the old names, which sections 8 and 10 still use, and section 11 the file plan, done since lane 140.
 Six of the units are also linked into SCUS_946.08 and OPENING.EXE (section 9). Each unit's rodata is a paired `.rodata`
@@ -75,14 +75,12 @@ Ranges are VRAM, end exclusive. "start feasible X..Y" is the range of functions 
 | `fld_load.c` | 80023754-800248CC | - | - | - | - | - | 14 | $gp/abs conflict on stgFileIds, sysFileIds; start feasible 80023314..80023754 (8 positions) | existence medium, position medium |
 | `sys_res.c` | 800248CC-80025504 | 800114F4-80011570 | - | 800D25AC-800D25E0 | - | - | 8 | $gp/abs conflict on mapImagesEnd, leaderId; start feasible 800248B8..80025208 (8 positions) | existence medium, position medium |
 | `sys_pad.c` | 80025504-80026674 | - | 800C7654-800C7714 | 800D25E0-800D25E8 | - | - | 10 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
-| `fld_layerinit.c` | 80026674-80027B58 | - | - | - | - | - | 18 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
-| `fld_layer.c` | 80027B58-8002B510 | - | - | - | - | - | 11 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
+| `fld_layer.c` | 80026674-8002B510 | - | - | - | - | - | 29 | group boundary, split in lane 135; joined with the layers' set-up again in lane 142 (section 11) | existence: a choice (section 11) |
 | `fld_anim.c` | 8002B510-8002DAC4 | - | 800C7714-800C7724 | - | 800D29C8-800D29D8 | - | 10 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
 | `gfx_fade.c` | 8002DAC4-8002EF2C | - | - | - | - | - | 9 | group boundary, split in lane 135 (section 11); end: section 9 | existence: a choice (section 11) |
 | `gfx_vram.c` | 8002EF2C-8002FAA8 | - | - | 800D25E8-800D25EC | - | - | 17 | opening holds func_8002EF2C-Gfx_StepClutAnims as one file (section 9) | existence high, position high |
 | `fld_program.c` | 8002FAA8-8002FF34 | - | - | - | - | - | 4 | the end of `gfx_vram`'s file (section 9) | existence high, position high |
-| `fld_party.c` | 8002FF34-80030A14 | - | - | - | - | - | 9 | group boundary, split in lane 135 (section 11); a proven boundary (rodata 80011570 J→D; $gp/abs conflict on windowsOn, scrollBounds) lies somewhere in 8002DAC4..80030A14 | existence high, position low |
-| `fld_player.c` | 80030A14-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 68 | the last start that proven boundary allows; split in lane 135 (section 11) | existence high, position low |
+| `fld_player.c` | 8002FF34-80038DF4 | 80011570-800115AC | 800C7724-800C772C | 800D25EC-800D2600 | - | - | 77 | group boundary, split from `fld_program` in lane 135, joined with the party's functions again in lane 142 (section 11); a proven boundary (rodata 80011570 J→D; $gp/abs conflict on windowsOn, scrollBounds) lies somewhere in 8002DAC4..80030A14 | existence high, position low |
 | `fld_leaderanim.c` | 80038DF4-80039C84 | 800115AC-800115C0 | 800C772C-800C7D60 | 800D2600-800D261C | - | - | 1 | rodata 800115AC jtbl residue 0→4; $gp/abs conflict on vehicleBoarded, footprintStepCount, stepSound, footprintStepSound +1; start feasible 80038D70..80038DF4 (2 positions) | existence high, position high |
 | `fld_actor.c` | 80039C84-8003B964 | - | 800C7D60-800C7DB8 | - | - | - | 28 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
 | `fld_actorstate.c` | 8003B964-8003E324 | - | 800C7DB8-800C7DE4 | - | - | - | 17 | group boundary, split in lane 135 (section 11) | existence: a choice (section 11) |
@@ -303,7 +301,7 @@ boundary from 0x800852A4 to 0x80085314, inside the feasible range of section 3 (
 | group | text | what | data |
 |---|---|---|---|
 | helpers | 8009BD6C-8009C654 | `Btl_CeciliaCast` (a spell for a member, if she can pay), `Btl_AutoDefendMember` (no caller), `Btl_CeciliaAutoDefend`, `Btl_CeciliaAutoRecover` (Revive, Restore, Heal; Revive Fruit, Medicine), `Btl_CeciliaPickSpell` | .data 800CA658 (`ceciliaDefendPcts`), 800CA664 (`ceciliaHealPcts`); .sdata 800D28D0 (`ceciliaHealOrder`) |
-| the plans | 8009C654-8009D824 | one per `autoBattleNames` entry: `Btl_CeciliaAllOut`, `Btl_CeciliaBalanced` (asm, register wall), `Btl_CeciliaDefense`, `Btl_CeciliaSurvival`, `Btl_CeciliaReserve`; `Btl_CeciliaAutoTurn`, `Btl_CeciliaAutoCmd` (by `unit->chr->autoBattle`) | .data 800CA684 (`ceciliaBalancedKinds`); rodata 8001EF94 (jump table) |
+| the plans | 8009C654-8009D824 | one per `autoBattleNames` entry: `Btl_CeciliaAllOut`, `Btl_CeciliaBalanced`, `Btl_CeciliaDefense`, `Btl_CeciliaSurvival`, `Btl_CeciliaReserve`; `Btl_CeciliaAutoTurn`, `Btl_CeciliaAutoCmd` (by `unit->chr->autoBattle`) | .data 800CA684 (`ceciliaBalancedKinds`); rodata 8001EF94 (jump table) |
 | the ARM accessors (btl_armhit since lane 139) | 8009D824-8009D8D8 | `Btl_GetArmDef`, `Game_IsArmUsable`, `Game_GetArmTarget`, `func_8009D8B4` (`armDef_t.unk_8`, no use found) | - |
 
 Rudy's and Jack's plans are btl_auto_rudy's and btl_auto_jack's (btl_auto's dispatchers pick them by party slot);
@@ -358,7 +356,7 @@ the `.c` files:
 | btl_forcewin | the Force window | 8009648C-80096C44 | `battleMenuWindows[10]`: `Btl_ForceWin*`, `Btl_ForceWindow` (by `forceNames`, `forceHelp`) | .data 800CA518 (`btlForceWinRects`, `btlForceWinHandlers`) |
 | btl_tmd | the TMD converter | 80096C44-80097814 | `Btl_TmdConvBegin`, `Btl_TmdConvCount`, `Btl_TmdMoveTPage`, `Btl_TmdMoveClut`, `Btl_TmdConvF3`/`FT3`/`G3`/`GT3`, `Btl_TmdConvPrims`, `Btl_ConvertTmd` (no caller): a TMD into the battle's model records (`tmdConv_t`, `btlMeshHeader_t`, `tmdF3_t` ..) | .sbss 800D2F84 (`tmdConv`, rest_sbss) |
 | btl_ai | the monsters' AI | 80097814-800987B8 | `Btl_CanPaySpell`, `Btl_PickMonsterSkill` (weighted by `skillRates`), `Btl_LoadMonsterAi`, `Btl_PartyOutlevels`, `Btl_TryMonsterSkill`, the ten handlers `Btl_Ai*` (`monsterAiFns`, by `btlMonster_t.ai`), `Btl_RunMonsterAi`, `Btl_TargetMonsterCmdSlot`, `Btl_TargetMonsterCmd` | .data 800CA530 (`monsterAiFns`); .bss 800DD430 (`aiSkillRates`, `aiRunRates`) |
-| btl_auto | Auto Battle: the lists | 800987B8-80098F48 | `Btl_ListAutoArms`, `Btl_FindAutoArm`, `Btl_ListAutoFastDraws` (asm), `Btl_FindAutoFastDraw`, `Btl_ListAutoSpells`, `Btl_FindAutoSpell`, `Btl_GetRuneIndex`, `Btl_FindAutoItem` | .data 800CA558 (`autoArmOrder`), 800CA564 (`autoFastDrawOrder`), 800CA5A0 (`autoSpellOrder`), 800CA5E8 (no user) |
+| btl_auto | Auto Battle: the lists | 800987B8-80098F48 | `Btl_ListAutoArms`, `Btl_FindAutoArm`, `Btl_ListAutoFastDraws`, `Btl_FindAutoFastDraw`, `Btl_ListAutoSpells`, `Btl_FindAutoSpell`, `Btl_GetRuneIndex`, `Btl_FindAutoItem` | .data 800CA558 (`autoArmOrder`), 800CA564 (`autoFastDrawOrder`), 800CA5A0 (`autoSpellOrder`), 800CA5E8 (no user) |
 | btl_auto | Auto Battle: Forces, items and runes | 80098F48-800995D0 | `Btl_GetAutoForce`, `Btl_AutoUseItem`, the berries (`Btl_AutoHealBerry`, `...Defense`, `...Reserve`, `...ByPlan`), the healing runes' Guardians (`Btl_AutoLoveRune`, `Btl_AutoLifeRune`, `Btl_AutoHealRunes`) | - |
 | btl_auto | Auto Battle: the turn | 800995D0-80099810 | `func_800995D0`, `func_800995D8` (empty), `Btl_AutoTurn`, `Btl_PickAutoCmd` (by party slot) | - |
 | btl_auto_rudy | Rudy's Auto Battle | 80099810-8009A8E8 | `Btl_RudyAutoDefend`, `Btl_RudyAutoRecover`, one per plan (`Btl_RudyAllOut` .. `Btl_RudyReserve`), `Btl_RudyAutoTurn`, `Btl_RudyAutoCmd` | .data 800CA5F8 (`rudyDefendPcts`), 800CA604 (`rudyHealPcts`), 800CA624 (`rudyBalancedMasks`); .sdata 800D28C0 (`rudyHealOrder`) |
@@ -375,14 +373,14 @@ text, and Cecilia's (btl_auto_cecilia) follow in the same shape, so Rudy's, Jack
 one file per character or one for the three; section 11 chose one per character. No byte evidence proves a
 boundary between the themes.
 
-**`fld_program`, `fld_party`, `fld_player`: the party on the field (lane 120, 2026-12-22; one file, `1EEF4`, and
-the one function of `1EE88` until lane 135 cut them anew).** The map programs main runs (`fld_program`), the party
-(`fld_party`), the player's frame with its chain of steps, the walk and the field's frame (`fld_player`). Banners:
+**`fld_program`, `fld_player`: the party on the field (lane 120, 2026-12-22; one file, `1EEF4`, and the one
+function of `1EE88` until lane 135 cut them anew).** The map programs main runs (`fld_program`); the party, the
+player's frame with its chain of steps, the walk and the field's frame (`fld_player`). Banners:
 
 | group | text | what | data |
 |---|---|---|---|
-| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram`, `Fld_CallMapProgram` (script command, fld_layerinit's rectangles), `Fld_DoMapRequests` (`mapIface`'s requests: a sound, a knock-down, system flags, fld_leaderanim's step and push sounds), `Fld_RunMapProgram` (each progRecs record, from sys_main's frame) | - |
-| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame` (asm), `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`); from 80030A14 on in `fld_player`: `Fld_Init`, `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
+| the map programs | 8002FAA8-8002FF34 | `Fld_ResetMapProgram`, `Fld_CallMapProgram` (script command, fld_layer's rectangles), `Fld_DoMapRequests` (`mapIface`'s requests: a sound, a knock-down, system flags, fld_leaderanim's step and push sounds), `Fld_RunMapProgram` (each progRecs record, from sys_main's frame) | - |
+| the party, a new game, the map | 8002FF34-80030F18 | `Fld_IsDebugWalk`, `Fld_SetLeaderLayer`, `Fld_ViewDir`, `Sys_ResetSaver`, `Game_InitNewGame`, `Game_FindInParty`, `Fld_SetLeader`, `Game_SetTool`, `Fld_SetMap` (`gameState.map`, `charMaps`); setting the player up, 80030A14: `Fld_Init`, `func_80030ED8` (no caller) | rodata `charStarts` (owner open); .sbss `leaderId`, `partySize`, `teleportPlace` |
 | momentum | 80030F18-80031010 | the leader's speed per direction on ground with attribute 0x40000 and in the flying vehicle: `Fld_ClearMomentum` .. `Fld_AnyMomentum` | .bss `momentum` (owner open) |
 | steps: script, turn, input | 80031010-8003203C | `Fld_StepLeaderScript` (`fldLeaderMove`), `Fld_FaceTarget`, `Fld_IsPlayerBusy`, `Fld_ShuffleDirPads`, `Fld_StepInput` (the pad, the vehicles, the lift), `Fld_StepTurn` | .data 800C7724 (`sectorDirs`); .sdata `vehicleBoarded`, `dirPadBits`; .sbss `turnFrame` |
 | steps: the lift | 8003203C-80032964 | `Fld_IsLiftThrown`, `Fld_GrabActor`, `Fld_DropLift`, `Fld_StepLift` | .sdata `liftThrowDir`; .bss `liftShadow` |
@@ -423,13 +421,13 @@ Banners in the `.c` files and their headers:
 | btl_util | chances, moves and helpers | 8006C04C-8006C638 | `Btl_Chance`, `Btl_PickWeighted`, `Btl_Vary`, `Btl_StepMove`, `Btl_EaseMove`, `Btl_RunMove`, `Btl_SwapShorts`, `Btl_LowestBit`, `Btl_MulMovePos`, `Btl_DivMovePos`; `func_8006C04C` (empty) | - |
 | btl_anim | the battle states | 8007553C-80075704 | `Btl_RunState` | .data 800C8FD0 (`btlStateHandlers`: btl_state's states, open point 12 in AGENTS.md) |
 | btl_anim | the models' animation scripts | 80075704-800761D4 | `Btl_AnimateObj`, `Btl_PosePartAt` (command 10), `Btl_PosePart` (command 1), `Btl_ComposePart`; `func_80076104` (empty, command 9) | .data `poseCmdSizes`, `poseAtCmdSizes`; rodata 8001E858 (a jump table) |
-| btl_anim | the animated sprites | 800761D4-80076908 | `Btl_StepQuadAnim` (asm), `Btl_DrawQuadAnim` | - |
-| btl_draw | the meshes | 80076908-80077180 | `Btl_DrawMesh`, `Btl_DrawShadow`, `Btl_MarkGroundFaces` (asm), `Btl_DrawFieldMesh`; `Btl_AddLayer` (unreachable, decision I) | .data `fieldInBack` (to 800C9174) |
-| btl_draw | the TMD models and the lines | 80077180-8007790C | `Btl_DrawTmd` (asm), `Btl_DrawLines` | - |
+| btl_anim | the animated sprites | 800761D4-80076908 | `Btl_StepQuadAnim`, `Btl_DrawQuadAnim` | - |
+| btl_draw | the meshes | 80076908-80077180 | `Btl_DrawMesh`, `Btl_DrawShadow`, `Btl_MarkGroundFaces`, `Btl_DrawFieldMesh`; `Btl_AddLayer` (unreachable, decision I) | .data `fieldInBack` (to 800C9174) |
+| btl_draw | the TMD models and the lines | 80077180-8007790C | `Btl_DrawTmd`, `Btl_DrawLines` | - |
 | btl_draw | the camera, the frame's animation, the draw passes | 8007790C-800789BC | `Btl_SetCamera`, `Btl_AnimateObjs`, `Btl_DrawObjs`, `Btl_DrawField`, `Btl_DrawAnimObjs`, `Btl_DrawModels` | - |
 | btl_draw | the models and the line sets | 800789BC-80078E6C | `Btl_OpenModel`, `Btl_SetModel`, `Btl_SetModelFlags`, `Btl_DrawLineSets`, `Btl_FreeLineSets`, `Btl_NewLineSet` | common `btlLinesUsed` |
 | btl_camera | the rings of lines | 80078E6C-80079324 | `Btl_ForceRings` (Jack's Force, btl_party), `Btl_StepLineRing` (an effect step of cdef00-03) | .sbss 800D2A80 (`ringFrame`, `ringInner`, `ringOuter`; `btl_camera_tail`) |
-| btl_camera | placing the camera | 80079324-80079FA8 | `Btl_StopCamera`, `Btl_PlaceCamera` (asm), `Btl_CamSummon`, `Btl_CamFixedOnUnit`, `Btl_CamFixedShot` (kind 17), `Btl_CamEyeToward`/`By`, `Btl_CamFollowUnit`, `Btl_CamCloseIn`, `Btl_CamLookAt`, `Btl_CamOrbit`; `func_800799D0` (no caller) | .data 800C9174-800C9324 (`summonEyes`, `summonAt`, `camFixedEye`, `camFixedPlaces`); common `camPresets` |
+| btl_camera | placing the camera | 80079324-80079FA8 | `Btl_StopCamera`, `Btl_PlaceCamera`, `Btl_CamSummon`, `Btl_CamFixedOnUnit`, `Btl_CamFixedShot` (kind 17), `Btl_CamEyeToward`/`By`, `Btl_CamFollowUnit`, `Btl_CamCloseIn`, `Btl_CamLookAt`, `Btl_CamOrbit`; `func_800799D0` (no caller) | .data 800C9174-800C9324 (`summonEyes`, `summonAt`, `camFixedEye`, `camFixedPlaces`); common `camPresets` |
 | btl_camera | moving the light | 80079FA8-8007A1A0 | `Btl_PlaceLight`, `Btl_StopLight`, `Btl_ReturnLight`, `Btl_OrbitLight`, `Btl_MoveLight` | - |
 | btl_camera | the handlers of the eye, the point looked at, the light | 8007A1A0-8007B000 | `Btl_CamEye*` and `Btl_RunCamEye` (`CAMH_*`), `Btl_CamAt*` and `Btl_RunCamAt`, `Btl_Light*` and `Btl_RunLight` (`LIGHTH_*`) | .data `camEyeHandlers`, `camAtHandlers`, `lightHandlers` |
 | btl_camera | the shake | 8007B000-8007B138 | `Btl_ShakeCamera` | - |
@@ -462,11 +460,11 @@ and their headers:
 |---|---|---|---|---|
 | sys_res | resuming the field, another program, the resources | 800248CC-80025504 | `Fld_ReloadMap`, `Sys_LoadUtBin` (UT0/1/2.BIN), `Fld_Resume` (after a menu or a battle), `Sys_SeekStream` (no caller), `Sys_ExecOpening` (asm; runs OPENING.EXE for good), `Menu_EnterOverlayScreen` (loads UT0.OVR), `Sys_GetResource`, `Sys_GetDevBuffer` | .sdata 800D25AC-800D25E0 (the directory "UT0", the fixed buffers); commons `lastResource`, `mapImagesEnd`, `lastMapResource`, `lastMapResourceEntry`, `partySize` |
 | sys_pad | the controllers and the mouse | 80025504-80026674 | `Sys_InitPads`, `Sys_StopPads`, `Sys_InitMouse`, `Sys_ReleasedButtons`, `Sys_PressedButtons` (with repeat), `Sys_PadHook` (an empty hook), `Sys_ReadPads` (the action bits), `Sys_GetPadActions`, `Sys_GetPadActionsCopy`, `Gfx_AddMouseCursor` | .data 800C7654-800C7714 (`padActionMasks`, `repeatActions`, `repeatCounts`); .sdata `resetHeld`; commons `padActions`, `padActionsCopy`; .bss `mouseCursor` |
-| fld_layerinit | the view | 80026674-80026838 | `Gfx_ResetView` .. `Gfx_IsViewMoved` | - |
-| fld_layerinit | the layers: colours, rectangles, set-up | 80026838-80027B58 | `Fld_ShowLayers`, `Fld_SetBgColour`, `Fld_ResetWindows`, `Fld_RedrawLayers`, `Fld_FindRect`, `Fld_EnterRect`, `Fld_SetupLayer`, `Fld_PlaceLayer`, `Fld_InitLayerPrims`, `Fld_LoadLayers`, `Fld_InitLayers`, `Fld_SetLayerBorder` | commons `scrollBounds`, `currentRect`, `fldLayerCount`, `bgR`/`bgG`/`bgB` |
+| fld_layer | the view | 80026674-80026838 | `Gfx_ResetView` .. `Gfx_IsViewMoved` | - |
+| fld_layer | the layers: colours, rectangles, set-up | 80026838-80027B58 | `Fld_ShowLayers`, `Fld_SetBgColour`, `Fld_ResetWindows`, `Fld_RedrawLayers`, `Fld_FindRect`, `Fld_EnterRect`, `Fld_SetupLayer`, `Fld_PlaceLayer`, `Fld_InitLayerPrims`, `Fld_LoadLayers`, `Fld_InitLayers`, `Fld_SetLayerBorder` | commons `scrollBounds`, `currentRect`, `fldLayerCount`, `bgR`/`bgG`/`bgB` |
 | fld_layer | drawing the layer tiles | 80027B58-8002A0EC | `Fld_DrawLayer` (asm), `Fld_DrawLayerGlow`, `Fld_DrawWorldLayer` | - |
 | fld_layer | the layer grid, the windows, the layers' frame | 8002A0EC-8002B368 | `Fld_ProjectLayer`, `Fld_RedrawWindows`, `Fld_PlaceWindowGrid`, `Fld_PlaceWindows`, `Fld_UpdateLayers`, `Fld_AddWindow`, `Fld_AddLayers` | commons `scrollBounds`, `fldLayerCount`, `layerTileSize`; `fldWindows` (owner open) |
-| fld_layer | the view's motion | 8002B368-8002B510 | `Fld_StepViewMotion` (asm) | - |
+| fld_layer | the view's motion | 8002B368-8002B510 | `Fld_StepViewMotion` | - |
 | fld_anim | the quad lists and the animations | 8002B510-8002DAC4 | `Fld_InitQuadLists`, `Fld_ResetLayerCounts`, `Fld_ResetAnim`, `Fld_InitAnim`, `Fld_ClearQuadLists`, `Fld_PlaceQuad`, `Fld_PlaceLine`, `Fld_QueueItemIcon`, `Fld_RunAnim`, `Fld_AddQuadLists` | .data 800C7714 (`iconCorners`); .sbss 800D29C8 (`ropePending`, `ropeDepth`); common `grappleRope`; `quadLists`, `ropeLines`, `quadAreas` (owners open) |
 | gfx_fade | the fades | 8002DAC4-8002E8C0 | `Gfx_InitFade`, `Gfx_StartFade`, `Gfx_SetFade`, `Gfx_IsFading`, `Gfx_RunFades` (also the colour fade `mapTint` and `viewClip`) | common `currentRect`; `screenFade` (owner open) |
 | gfx_fade | the draw areas | 8002E8C0-8002EC48 | `Gfx_ClipToScreen`, `Gfx_AddDrawArea`, `Gfx_AddScreenArea` | - |
@@ -476,7 +474,7 @@ and their headers:
 | fld_effect | spawning and running the effects | 800426A0-800428E0 | `Fld_SpawnEffect`, `Fld_RunEffects`, `Fld_CountEffects`, `Fld_FreeEffects` | .sdata `effectFrames`; common `effectsMade`; `fldEffects` (owner open) |
 | fld_effect | breaking an actor | 800428E0-80042D68 | `Fld_BreakActor` (a thrown actor lands; the script's command) | .data `shardDX`, `shardDY` |
 | fld_ground | the ground: quarter tiles and tiles | 80042D68-80043E34 | `Fld_GetQuarterAttr`, `Fld_ReadTileAhead`, `Fld_GetActorTileWord`, `Fld_GetActorTile`, `Fld_LoadQuarterAttrs` | .data `vehicleAttrs`; .bss `quarterAttrs` |
-| fld_ground | slopes, steps and the actors in the way | 80043E34-80044B08 | `Fld_FindSlope` (asm), `Fld_BlockStep`, `Fld_LeaderHitsActor` | - |
+| fld_ground | slopes, steps and the actors in the way | 80043E34-80044B08 | `Fld_FindSlope`, `Fld_BlockStep`, `Fld_LeaderHitsActor` | - |
 
 These six files hold the field's frame around the layers: everything the field's frame (fld_player's `Fld_Frame`,
 sys_main's main loop) calls to set up, draw and finish a frame, with the controllers and the resources
@@ -501,7 +499,7 @@ rectangles, a table of six handlers and a dispatcher; `mainMenuWindows` gives th
 | menu_party | the party window (0) | 8005A164-8005AFAC | `Menu_PartyWin*`, `Menu_PartyWindow` | .data `partyWinRects`, `partyWinHandlers`; .bss `partyWinPanels` |
 | menu_item | the Item window (1) | 8005AFAC-8005BBC8 | `Menu_CanUseItemHere`, `Menu_GetItemBright`, `Menu_ItemWin*`, `Menu_ItemWindow` | .data `itemWinHandlers`; common `itemWinEntries` |
 | menu_item | the item menu (2): "Use/Trade", "Arrange" | 8005BBC8-8005BF74 | `Menu_ItemMenuWin*`, `Menu_ItemMenuWindow` | .data `itemMenuWinHandlers` |
-| menu_skill | the Skill window (3) | 8005BF74-8005D5F8 | `Menu_CanCastSpellHere`, `func_8005C054` (empty), `Menu_GetSkillWinChar`, `Menu_GetSkillBright`, `Menu_SkillWin*` (`Menu_SkillWinUpdate` asm), `Menu_SkillWindow` | .data `skillWinRects`, `skillWinHandlers`; .bss `skillWinPanels`; commons `skillWinEntries`, `skillHelpShown` |
+| menu_skill | the Skill window (3) | 8005BF74-8005D5F8 | `Menu_CanCastSpellHere`, `func_8005C054` (empty), `Menu_GetSkillWinChar`, `Menu_GetSkillBright`, `Menu_SkillWin*`, `Menu_SkillWindow` | .data `skillWinRects`, `skillWinHandlers`; .bss `skillWinPanels`; commons `skillWinEntries`, `skillHelpShown` |
 | menu_equip | the Equip window (4) | 8005D5F8-8005DE0C | `Menu_EquipWin*`, `Menu_GetMemberBright`, `Menu_EquipWindow` | .data `equipWinRects`, `equipWinHandlers`; .bss `equipWinPanels` |
 | menu_equip | the equipment list (5) | 8005DE0C-8005EE40 | `Menu_EquipListWin*`, `Menu_EquipListWindow` | .data `equipListWinRects`, `equipListWinHandlers`; .bss `equipListWinPanels` |
 | menu_status | the Status window (7) | 8005EE40-8005FA78 | `Menu_StatusWin*`, `Menu_StatusWindow` | .data `statusWinRects`, `statusSprtX` .. `statusSprtV`, `statusWinHandlers`; .bss `statusWinPanels`; common `levelCap` |
@@ -680,7 +678,7 @@ one header, `ut0.h`, by group. The `.data` (801BE23C-801BFA20) is one block, sti
 | unit | group | text | what | data |
 |---|---|---|---|---|
 | card_events | erasing, the events pending | 801B09AC-801B0AD4 | `Card_Erase`, `Card_ClearEvents`, `Card_PulseBright`, `Card_ForgetEvents` | `eraseTries`, `pulseFrame` |
-| card_events | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` (still assembly, with a draft) | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
+| card_events | drawing the file screen | 801B0AD4-801B1DB4 | `Card_DrawFileScreen` | `cardAskTitles`, `cardMessageRect`, `framePulse*`, `backdropPulse*` |
 | card_events | opening the events | 801B1DB4-801B20A0 | `Card_OpenEvents`, `Card_CloseEvents` | `cardEvent`, `cardEventsOpen`, `swCard*`, `hwCard*` |
 | card_files | the file screen (`MSCREEN_CARD_FILES`) | 801B20A0-801B260C, 801B2830-801B4738 | opening and closing it, its messages (`cardMessages`, `CARDMSG_*`), `Card_WatchCards`, `Card_FileScreenFrame` (`CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`) | `cardDirs`, `cardMode`, `cardCursor`, `cardCursorRow`, `chosenCard`, `chosenFile`, `watchStep`, `undeleteFailed`; with the save screen `cardScreenState`, `cardStep`, `cardPick` |
 | card_files | Shift-JIS titles | 801B260C-801B2830 | `Card_AsciiToSjis` (the SDK's kanji sample), `Card_TextToSjis` | `asciiTable`, `asciiKTable` |
@@ -741,7 +739,7 @@ moved).** Banners in the `.c` and its header (R33). Text 80019B90-8001AB7C.
   because every jump table sits in the same `.s` as its labels. The global `jlabel` workaround is gone.
 - `src/main/*.c`: generated by splat, then given the R32 purpose line and `#include "main/main.h"`.
   `func_800267E4` and `Fld_IsTileAnimRunning` moved unchanged into the old `13CAC.c`
-  (`fld_layerinit.c` and `gfx_vram.c` now).
+  (`fld_layer.c` and `gfx_vram.c` now).
 - `.data`/`.sdata`/`.sbss`/`.bss` are attributed by name, still as asm. A unit that defines its data in
   C must switch that subsegment to the dot form (`.data`, ...).
 
@@ -941,7 +939,8 @@ is probably `546B4`'s first .sbss variable (open).
 
 **Decision of the user (2026-12-22):** the source files get real names, and the large ones are split. This section is
 the plan and its outcome. The renaming (lane 134; section 12 has the conversion table) and the splitting (lanes 135 to
-140) are both done: WILDARMS.EXE has 91 files of its own, OPENING.EXE two. Four cuts were not in the plan; the layout of
+140) are both done: WILDARMS.EXE has 89 files of its own (91 until lane 142 joined two
+pairs again), OPENING.EXE two. Four cuts were not in the plan; the layout of
 the EU release shows them ("EU's object layout" below).
 The plan replaces the file names section 5 suggests: the groups there are still the reasoning, the names and the cuts
 here are the final ones.
@@ -982,14 +981,12 @@ of the file above its first function. "Present file" gives the file that holds t
 | `fld_load.c` | 80023754-800248CC | `fld_load` (12B34) | 14 | 314 | unit boundary on `$gp` evidence, medium |
 | `sys_res.c` | 800248CC-80025504 | done (from `fld_layer`, 13CAC) | 8 | 397 | unit boundary on `$gp` evidence, medium |
 | `sys_pad.c` | 80025504-80026674 | done (from `fld_layer`, 13CAC) | 10 | 397 | group |
-| `fld_layerinit.c` | 80026674-80027B58 | done (from `fld_layer`, 13CAC) | 18 | 725 | group (the view and the layers' set-up, two groups) |
-| `fld_layer.c` | 80027B58-8002B510 | done (`fld_layer`, 13CAC) | 11 | 1147 | group (drawing, the grid, the view's motion) |
+| `fld_layer.c` | 80026674-8002B510 | done (`fld_layer`, 13CAC) | 29 | 1870 | group (the view, the set-up, drawing, the grid, the view's motion); `fld_layerinit.c` (80026674-80027B58) was cut from it in lane 135 and joined again in lane 142 (EU) |
 | `fld_anim.c` | 8002B510-8002DAC4 | done (from `fld_layer`, 13CAC) | 10 | 805 | group |
 | `gfx_fade.c` | 8002DAC4-8002EF2C | done (from `fld_layer`, 13CAC) | 9 | 317 | group (the fades, the draw areas, the place name) |
 | `gfx_vram.c` | 8002EF2C-8002FAA8 | `gfx_vram` (1E30C) | 17 | 457 | proven (shared with opening) |
 | `fld_program.c` | 8002FAA8-8002FF34 | done (`fld_program`, 1EE88, and `fld_player`, 1EEF4) | 4 | 145 | proven (end of `gfx_vram`'s shared file); takes 1EEF4's first group |
-| `fld_party.c` | 8002FF34-80030A14 | done (from `fld_player`, 1EEF4) | 9 | 334 | group |
-| `fld_player.c` | 80030A14-80038DF4 | done (`fld_player`, 1EEF4) | 68 | 3572 | reading: `Fld_Init` is the first user of the player's `.sdata` through `$gp`, so the cut cannot lie later (the group of §5 loses its last two functions) |
+| `fld_player.c` | 8002FF34-80038DF4 | done (`fld_player`, 1EEF4) | 77 | 3907 | group; `fld_party.c` (8002FF34-80030A14) was cut from it in lane 135 and joined again in lane 142 (EU) |
 | `fld_leaderanim.c` | 80038DF4-80039C84 | done (from `fld_actor`, 281D4) | 1 | 352 | proven |
 | `fld_actor.c` | 80039C84-8003B964 | done (`fld_actor`, 281D4) | 28 | 907 | group |
 | `fld_actorstate.c` | 8003B964-8003E324 | done (from `fld_actor`, 281D4) | 17 | 1067 | group |
@@ -1091,8 +1088,8 @@ possible, not that the original had it.
 |---|---|---|---|
 | `fld_actor` (281D4) | 135 | `fld_leaderanim` (376), `fld_actor` (917), `fld_actorstate` (1092) | Byte-exact at the first try. The common `actorCount` is reached through `$gp` from both `fld_actor` and `fld_actorstate`: both define it tentatively. Nothing else is shared as small data, no `static` crosses a cut. |
 | `fld_effect` (2D704) | 135 | `fld_effect` (1891), `fld_ground` (676) | Byte-exact at the first try. No small data is shared: of the commons only `groundAhead` is `fld_ground`'s, reached through `$gp` there alone. The guards of `grappleRope` and `grappleStepZ` stay with `fld_effect`. |
-| `fld_program` (1EE88), `fld_player` (1EEF4) | 135 | `fld_program` (167), `fld_party` (349), `fld_player` (3640) | Byte-exact at the first try. The commons divide well: `progRecs` and `currentRect` are `fld_program`'s alone, `startForce` `fld_party`'s; `leaderId`, `partySize` and `teleportPlace` are reached through `$gp` from both `fld_party` and `fld_player`, so both define them. No small data of `fld_player` is reached from the other two, not even absolutely. `Game_InitNewGame` (asm) also reaches `forcedEnemySkill` through `$gp`: its file must define that common once the function is C (it does since lane 138). |
-| `fld_layer` (13CAC) | 135 | `sys_res` (440), `sys_pad` (413), `fld_layerinit` (673), `fld_layer` (1233), `fld_anim` (825), `gfx_fade` (340) | Byte-exact, once each `.sdata` word stood in the right file. The commons divide by file but for three: `scrollBounds` and `fldLayerCount` are reached through `$gp` from both `fld_layerinit` and `fld_layer`, `currentRect` from `fld_layerinit` and `gfx_fade`, so both define them. The two statics are `fld_anim`'s alone. The larger view of `scriptBlock` (decision R) is needed by `sys_res` only, for `Fld_Resume`. |
+| `fld_program` (1EE88), `fld_player` (1EEF4) | 135 | `fld_program` (167), `fld_party` (349), `fld_player` (3640) | Byte-exact at the first try. The commons divide well: `progRecs` and `currentRect` are `fld_program`'s alone, `startForce` `fld_party`'s; `leaderId`, `partySize` and `teleportPlace` are reached through `$gp` from both `fld_party` and `fld_player`, so both define them. No small data of `fld_player` is reached from the other two, not even absolutely. `Game_InitNewGame` also reaches `forcedEnemySkill` through `$gp`: its file must define that common once the function is C (it does since lane 138). **`fld_party` and `fld_player` joined again in lane 142 (`fld_player`, 3979): byte-exact; the three double definitions are gone.** |
+| `fld_layer` (13CAC) | 135 | `sys_res` (440), `sys_pad` (413), `fld_layerinit` (673), `fld_layer` (1233), `fld_anim` (825), `gfx_fade` (340) | Byte-exact, once each `.sdata` word stood in the right file. The commons divide by file but for three: `scrollBounds` and `fldLayerCount` are reached through `$gp` from both `fld_layerinit` and `fld_layer`, `currentRect` from `fld_layerinit` and `gfx_fade`, so both define them. The two statics are `fld_anim`'s alone. The larger view of `scriptBlock` (decision R) is needed by `sys_res` only, for `Fld_Resume`. **`fld_layerinit` and `fld_layer` joined again in lane 142 (`fld_layer`, 1896): byte-exact; the two double definitions are gone.** |
 | `fld_script` (33EE8) | 136 | `fld_contact` (499), `menu_list` (299), `game_item` (1080), `game_spell` (1553), `fld_tool` (437), `fld_script` (2576), `fld_expr` (1004) | Byte-exact at the first try, all six cuts. One small global crosses them: the common `partySize`, reached through `$gp` from `game_item`, `fld_script` and `fld_expr`, so all three define it. All thirteen tool counters are `fld_tool`'s alone, `levelCap` is `game_item`'s, the other commons `fld_script`'s; no part reaches absolutely what another reaches through `$gp`. The views follow their one user: `partyMenuRequest` (decision N) `fld_script`, `groundAhead` as an array (decision R) `game_item`. Nothing had to go to `game_tables.h`: no file but `game_item` uses `itemUseFn_t`, none but `game_spell` uses `spellFn_t` (which needs `btlUnit_t` besides). |
 | `btl_draw` (6491C) | 137 | `btl_anim` (473), `btl_draw` (1118) | Byte-exact at the first try. No small global crosses the cut: the common `partySize` is `btl_anim`'s alone. The pointer view of `layerGlowCounts` (decision I) is needed by `btl_draw` only, for `Btl_AddLayer`. |
 | `btl_camera` (6824C) | 137 | `btl_camera` (1101), `btl_shot` (1113) | Byte-exact at the first try. Neither part reaches a common through `$gp`; the three `static`s of the rings stay with `btl_camera`, their only user. `Btl_AngleTo`, undeclared on purpose (R25), has callers in both. |
@@ -1160,17 +1157,17 @@ no such data, or the names happen to ascend across the cut, EU says nothing.
 
 *Cuts of the plan it confirms:* `menu_text | menu_panel`, `menu_panel | menu_sprite`, `menu_sprite | menu_window` (the
 commons go back at each), `title_main | movie_play` (`Rewind_Switch`, 80177188, and `vlcbuf0`, 80184240, are statics
-behind the title's commons), and of the earlier lanes `sys_res | sys_pad`, `sys_pad | fld_layerinit`, `fld_layer |
+behind the title's commons), and of the earlier lanes `sys_res | sys_pad`, `sys_pad | fld_layer`, `fld_layer |
 fld_anim`, `fld_anim | gfx_fade`, `fld_effect | fld_ground`, `fld_tool | fld_script`, `sys_meter | btl_main`,
 `btl_armcmd | btl_fastdrawcmd`, `btl_fastdrawcmd | btl_spellcmd`. Weakly, by (c): `menu_item | menu_skill` (a gap of 4
 bytes between `itemWinEntries`, 800D2AB0, and `skillWinEntries`, 800D2AB8).
 
-*Cuts it contradicts* (not changed; for the user to decide). In both, one ascending run without a gap holds the
-commons of the two files mixed. So they were one file, or the first file also defined commons it does not use:
-- `fld_party | fld_player` (lane 135): `startForce` and `forcedEnemySkill`, which `fld_party` uses, stand among
-  `fldRunning`, `dropTimer`, `dashMaxSpeed`, `toolRequest` (800D2978-800D29A4), which only `fld_player` uses.
-- `fld_layerinit | fld_layer` (lane 135): `layerTileSize` (800D2941), which only `fld_layer` uses, stands between
-  `bgB` and `bgG` of `fld_layerinit`; in `.bss` the run from `layerPoints` to `layerUpperStarts` mixes them too.
+*Cuts it contradicts.* In both, one ascending run without a gap holds the commons of the two files mixed. So they were
+one file, or the first file also defined commons it does not use. The user chose the first reading (2026-12-22):
+- `fld_party | fld_player` (cut in lane 135, joined again as `fld_player` in lane 142): `startForce` and `forcedEnemySkill`, which `fld_party` uses, stand among
+  `fldRunning`, `dropTimer`, `dashMaxSpeed`, `toolRequest` (800D2978-800D29A4), which only the player's part uses.
+- `fld_layerinit | fld_layer` (cut in lane 135, joined again as `fld_layer` in lane 142): `layerTileSize` (800D2941),
+  which only the drawing uses, stands between `bgB` and `bgG` of the set-up; in `.bss` the run from `layerPoints` to `layerUpperStarts` mixes them too.
 
 *It says nothing* of `menu_controller | menu_map` (one ascending run), `menu_map | menu_saver` (it has no data), the
 cuts of the old `33EE8` before `fld_tool`, `fld_actor | fld_actorstate`, the cuts of the old `5BA18` and most of
@@ -1200,7 +1197,7 @@ The byte gate decides. Per split:
 | present file | what to watch |
 |---|---|
 | `fld_layer` (13CAC), done | The `.sdata` in C: 800D25AC-800D25DC is `sys_res`'s, 800D25E0 `sys_pad`'s. `.sbss` in C: `ropePending`, `ropeDepth` go to `fld_anim`, with the asm tail (now `fld_anim_tail`) behind them. `.rodata`: all of it is `sys_res`'s. Asm `.data`: `sys_pad` up to 800C7714, then `fld_anim`. |
-| `fld_player` (1EEF4), `fld_program` (1EE88), done | The `.rodata`, `.data` and `.sdata` are all `fld_player`'s, so `fld_program` and `fld_party` are text only. Both reach some globals absolutely that `fld_player` reaches through `$gp`: check that no definition moves with them. |
+| `fld_player` (1EEF4), `fld_program` (1EE88), done | The `.rodata`, `.data` and `.sdata` are all `fld_player`'s, so `fld_program` (and `fld_party`, until lane 142) are text only. Both reach some globals absolutely that `fld_player` reaches through `$gp`: check that no definition moves with them. |
 | `fld_actor` (281D4), done | `fld_leaderanim` takes the `.rodata`, all of the `.sdata` and 0x634 bytes of the `.data`; the rest of the `.data` follows the text (800C7D60 `fld_actor`, 800C7DB8 `fld_actorstate`). |
 | `fld_effect` (2D704), done | One jump table each (800115C0, 800115E8), both 8-aligned, no pad between them; `.data` from 800C7F64 is `fld_ground`'s. |
 | `fld_script` (33EE8), done | Seven files. `.sdata` in C: 800D2620-24 `fld_contact`, 800D2628-2C `game_item`, 800D2630-40 `fld_script`. Jump tables: 800115FC `fld_tool`, the rest `fld_script` (from 8001162C). `.data` is asm and follows the text. The static inline `Fld_ActorDefFlagOff` stands in `fld_tool`'s range. `game_item` and `game_spell` share no handler type after all: each has its own. |
@@ -1226,7 +1223,7 @@ gate.
 
 | lane | present files | new files | risk |
 |---|---|---|---|
-| field 1, done (lane 135) | `fld_layer` (13CAC); `fld_program` + `fld_player` (1EE88, 1EEF4) | `sys_res`, `sys_pad`, `fld_layerinit`, `fld_anim`, `gfx_fade`; `fld_party` | medium: 13CAC's small data in C |
+| field 1, done (lane 135) | `fld_layer` (13CAC); `fld_program` + `fld_player` (1EE88, 1EEF4) | `sys_res`, `sys_pad`, `fld_layerinit`, `fld_anim`, `gfx_fade`; `fld_party` (`fld_layerinit` and `fld_party` joined with their neighbours again in lane 142) | medium: 13CAC's small data in C |
 | field 2, done (lane 135) | `fld_actor` (281D4); `fld_effect` (2D704) | `fld_leaderanim`, `fld_actorstate`; `fld_ground` | low |
 | field 3, done (lane 136) | `fld_script` (33EE8) | `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_expr` | medium: seven files, a large header |
 | battle 1, done (lane 137) | `btl_main` (55710); `btl_turn` + `btl_state` (5BA18, 62670) | `sys_meter`, `btl_util`; `btl_model`, `btl_status`, `btl_target` | medium: 55710's data in C |
@@ -1245,8 +1242,9 @@ Until this lane a unit was called after the file offset of its text (R7: a place
 the name of its unit (`include/<module>/<unit>.h`), and so has the asm (`asm/<module>/nonmatchings/<unit>/`).
 
 **Split since:** an old name below then stands for several files (section 11, "Done"). `281D4`: `fld_leaderanim`,
-`fld_actor`, `fld_actorstate`. `2D704`: `fld_effect`, `fld_ground`. `1EE88` and `1EEF4`: `fld_program`, `fld_party`,
-`fld_player`. `13CAC`: `sys_res`, `sys_pad`, `fld_layerinit`, `fld_layer`, `fld_anim`, `gfx_fade`. `33EE8`:
+`fld_actor`, `fld_actorstate`. `2D704`: `fld_effect`, `fld_ground`. `1EE88` and `1EEF4`: `fld_program`,
+`fld_player` (and `fld_party` in lanes 135 to 141). `13CAC`: `sys_res`, `sys_pad`, `fld_layer`
+(and `fld_layerinit` in lanes 135 to 141), `fld_anim`, `gfx_fade`. `33EE8`:
 `fld_contact`, `menu_list`, `game_item`, `game_spell`, `fld_tool`, `fld_script`, `fld_expr`. `55710`: `sys_meter`,
 `btl_main`, `btl_util`. `5BA18`: `btl_model`, `btl_turn`, `btl_status`, `btl_target` and the first function of
 `btl_state`. `6491C`: `btl_anim`, `btl_draw`. `6824C`: `btl_camera`, `btl_shot`. `74684`: `btl_monster` and the last

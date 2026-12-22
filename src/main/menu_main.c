@@ -77,6 +77,8 @@ Menu_MoveCursor
 
 Moves cursor idx of win over a grid of count entries, rows x cols of them shown, by the pad's
 actions, with the sounds cursorSounds allows. Returns what it did (CURSOR_*)
+Lane 142: about 180 more forms (the page keys' two arms, their order, scroll and step per arm or
+shared, the clamps written out in each arm): none below 18 words in US or 17 in EU
 ================
 */
 s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
