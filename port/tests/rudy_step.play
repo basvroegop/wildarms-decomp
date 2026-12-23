@@ -1,0 +1,6 @@
+# rudy_step.play -- included by rudy.play: to the actor of the kind `kind`, and a picture
+talk kind max 9000
+wait 30
+let step = step + 1
+shot build/port/shots/newgame/r$step.png
+show kind map leaderX leaderZ running gameFlags:4 gameFlags+4:4 gameFlags+8:4

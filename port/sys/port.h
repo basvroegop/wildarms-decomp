@@ -100,6 +100,36 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
 unsigned Input_Buttons( int port );
+unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
+
+int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
+void Play_Frame( void );
+unsigned Play_Buttons( void );
+unsigned Play_Symbol( const char *name );           // the address of a symbol of the matching build, or 0
+void Explore_Start( unsigned seed );                // explore.c, a player that finds its way
+void Explore_StartGoal( int x, int z, int kind, int inside );   // to a place, or to the actor of a kind >= 0; inside: through no other door
+int Explore_Arrived( void );
+unsigned Explore_Buttons( void );
+void Explore_Report( void );
+extern unsigned randomSeed;                         // of the game's rand (libc.c)
+
+/* ===== Memory cards (card.c); the files on them are port/psyq/libcard.c's ===== */
+
+#define CARD_SECTOR_BYTES   128
+#define CARD_SECTORS        1024                    // 16 blocks of 64, the first holds the directory
+
+typedef enum {
+    CARD_ABSENT,
+    CARD_IS_NEW,                                    // put in the slot since the last write
+    CARD_PRESENT
+} cardState_t;
+
+int  Card_Choose( int slot, const char *path );     // --card1, --card2: an image, or "none"
+void Card_Init( void (*format)( int slot ) );       // finds the default images; makes those that are not there
+cardState_t Card_State( int slot );                 // reads the image again when its file has changed
+void Card_ClearNew( int slot );
+int  Card_Read( int slot, int sector, int count, void *data );          // 0 when there is no card
+int  Card_Write( int slot, int sector, int count, const void *data );   // at most 64 sectors; on disk when it returns 1
 
 /* ===== The screen (raster.c, screen.c, window.c) ===== */
 
@@ -127,6 +157,7 @@ typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
 
 int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE,...; 0 when it is wrong
 void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
+void Screen_WriteShot( const char *path, shot_t what );     // writes one now
 
 extern int  windowOpen, windowFull, windowWhole;
 

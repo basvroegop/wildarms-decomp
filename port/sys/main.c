@@ -147,6 +147,7 @@ void Port_FrameDrawn( unsigned microseconds )
     Screen_TakeShots();
     CheckWatches();
     DoPokes();
+    Play_Frame();
     if ( frameLimit && frameCount >= frameLimit ) {
         Port_Exit( 0 );
     }
@@ -268,6 +269,9 @@ static void Usage( void )
 {
     fprintf( stderr, "usage: wildarms [options]\n"
         "  --disc=PATH      the disc image, the .bin of a BIN/CUE dump (default: disc/Wild Arms (USA).bin)\n"
+        "  --card1=FILE, --card2=FILE\n"
+        "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
+        "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
         "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
         "                   F10: scale by whole numbers\n"
         "  --headless       no window\n"
@@ -283,7 +287,8 @@ static void Usage( void )
         "  --shot-vram=LIST the same for the whole video memory\n"
         "  --dump=LIST      write the console's memory to a file: FRAME:FILE,...\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
-        "                   triangle l1 l2 r1 r2 start select)\n" );
+        "                   triangle l1 l2 r1 r2 start select)\n"
+        "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
 }
 
@@ -300,6 +305,7 @@ int main( int argc, char **argv )
 
         if ( !strncmp( a, "--disc=", 7 ) ) {
             disc = a + 7;
+        } else if ( ( !strncmp( a, "--card1=", 8 ) || !strncmp( a, "--card2=", 8 ) ) && Card_Choose( a[6] - '1', a + 8 ) ) {
         } else if ( !strcmp( a, "--fast" ) ) {
             clockFast = 1;
         } else if ( !strcmp( a, "--window" ) ) {
@@ -320,6 +326,7 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, SHOT_SCREEN ) )
                     && !( !strncmp( a, "--shot-vram=", 12 ) && Screen_ParseShots( a + 12, SHOT_VRAM ) )
                     && !( !strncmp( a, "--dump=", 7 ) && Screen_ParseShots( a + 7, SHOT_RAM ) )
+                    && !( !strncmp( a, "--play=", 7 ) && Play_Load( a + 7 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();
         }

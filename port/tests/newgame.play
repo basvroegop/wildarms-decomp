@@ -1,0 +1,23 @@
+# newgame.play -- starts a new game with one of the three characters and lets the exploring player play:
+#                 who=0..2,seed=S,frames=F     Pictures: build/port/shots/newgame/WHO-SEED-N.png, every fifth part
+include names.play
+until cardState == 1 and screens == 1 max 2000
+press right                                 # "New Game"
+wait 8
+press cross
+until cardState == 5
+wait 20
+loop who
+    press down
+    wait 8
+end
+press cross
+until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+let part = 0
+loop 5
+    explore frames seed+part
+    shot build/port/shots/newgame/$who-$seed-$part.png
+    show part map leaderX leaderZ running
+    let part = part + 1
+end
+stop

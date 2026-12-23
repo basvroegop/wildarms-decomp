@@ -7,6 +7,8 @@
       Compares the primitives at the same address in two dumps of the 2 MB of memory (--dump, and the original's read
       through a debugger): places, colours, texture places and the link to the next one. Both have to be at the same
       frame of the same scene. That tests the game and the geometry functions without any drawing.
+  compare.py sheet OUT.png COLUMNS PICTURE.png...
+      Puts many pictures on one sheet, left to right, to look them over at once.
 
 A picture of an emulator is no measure for the last bit: some round texture places down or leave the dithering out."""
 import struct
@@ -64,6 +66,18 @@ def pictures(ours, original, out=None):
         write_png(out, rows)
 
 
+def sheet(out, columns, *paths):
+    columns, rows = int(columns), []
+    for start in range(0, len(paths), columns):
+        row = [read_png(path) for path in paths[start:start + columns]]
+        width, height = max(len(p[0]) for p in row), max(len(p) for p in row) + 4
+        blank = [(255, 0, 255)] * (width + 4)
+        for y in range(height):
+            rows.append(sum((p[y] + blank[len(p[y]):] if y < len(p) else blank for p in row), []))
+    full = max(map(len, rows))
+    write_png(out, [row + [(0, 0, 0)] * (full - len(row)) for row in rows])
+
+
 # the words after the tag for each command, without the semi-transparency bit
 LENGTHS = {0x20: 4, 0x24: 7, 0x28: 5, 0x2C: 9, 0x30: 6, 0x34: 9, 0x38: 8, 0x3C: 12, 0x40: 3, 0x50: 4, 0x60: 3, 0x64: 4,
            0x74: 3, 0x7C: 3}
@@ -88,6 +102,6 @@ def lists(ours, original):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 4 or sys.argv[1] not in ('pictures', 'lists'):
+    if len(sys.argv) < 4 or sys.argv[1] not in ('pictures', 'lists', 'sheet'):
         sys.exit(__doc__)
     globals()[sys.argv[1]](*sys.argv[2:])

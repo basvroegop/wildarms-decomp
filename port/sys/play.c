@@ -1,0 +1,786 @@
+// play.c -- the scripted player: --play=FILE[,NAME=VALUE...] presses buttons by a list that can look into memory
+//
+// One command a line; # starts a comment. A command runs at the frame the one before it ended.
+//
+//     wait N                       N frames
+//     press BUTTONS [N]            holds them N frames (default 4), then lets go for 4
+//     hold BUTTONS [N]             from now on (or N frames); hold none lets go
+//     until COND [max N]           waits until it is true; after N frames (default 3600) the run fails
+//     mash BUTTONS N until COND [max N]     a press every N frames until it is true
+//     walk X Z [max N]             steers the leader to a place in a straight line, 8 dots near
+//     monkey N [SEED]              N frames of any direction and button, the same for the same SEED
+//     explore N [SEED]             N frames of walking everywhere, speaking to all in the way (explore.c)
+//     go X Z [max N]               finds its way to a place on this map, or off the map; ends after a talk there as well
+//     talk KIND [max N]            finds its way to the actor of a kind (the number in the map's scripts): a person, a door
+//     go X Z inside, talk KIND inside [max N]  the same, but keeps away from the other doors
+//     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
+//     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
+//     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
+//     random SEED                  sets the game's rand
+//     include FILE                 stop         fail TEXT
+//
+// VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
+// (N a number or a name) with the size 1, 2, 4 or, for numbers that can be negative, s1, s2; an @ goes through the pointer at the place so far
+// (gameState+0x408@+4:4). A symbol is one of the matching build's (build/main.elf, build/ut0.elf) or an address with 0x.
+// COND is VALUE OP VALUE with == != < > <= >= & (a common bit) or !& (none), joined by "and".  $NAME in a file name or a text is
+// the value of NAME.
+#include <ctype.h>
+#include <elf.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "port.h"
+
+#define MAX_LINES       20000
+#define MAX_NAMES       200
+#define MAX_DEPTH       16
+#define DEFAULT_MAX     3600
+#define RELEASE_FRAMES  4
+
+// where the game keeps the leader's place (include/main/game_state.h): gameState.leader->body.x and .z
+#define LEADER_POINTER  0x408
+#define LEADER_X        4
+#define LEADER_Z        8
+
+typedef struct {
+    char    *text;
+    char    file[40];
+    int     number;
+    int     match;                          // for if, else, loop and end: the line that belongs to it
+    int     counter;                        // loop: the rounds left
+} line_t;
+
+static line_t       lines[MAX_LINES];
+static int          lineCount, at;
+
+static struct {
+    char        name[32], place[96];        // a place, or
+    long        value;
+} names[MAX_NAMES];
+static int          nameCount;
+
+static unsigned     playButtons;            // what the player holds now
+static int          active;
+static int          started;                // the command at `at` has begun, at this frame
+static int          startFrame;
+static int          trying;
+static unsigned     monkeySeed;
+
+static void Fail( const char *format, ... ) __attribute__(( noreturn, format( printf, 1, 2 ) ));
+
+static void Fail( const char *format, ... )
+{
+    char    text[300];
+    va_list args;
+
+    va_start( args, format );
+    vsnprintf( text, sizeof( text ), format, args );
+    va_end( args );
+    Log_Always( "play: %s:%d: %s: %s", lines[at].file, lines[at].number, lines[at].text, text );
+    Port_Exit( 4 );
+}
+
+/* ===== Symbols of the matching build ===== */
+
+static char *LoadFile( const char *path )
+{
+    FILE    *file = fopen( path, "rb" );
+    char    *data;
+    long    size;
+
+    if ( !file ) {
+        return NULL;
+    }
+    fseek( file, 0, SEEK_END );
+    size = ftell( file );
+    rewind( file );
+    data = malloc( size + 1 );
+    if ( !data || fread( data, 1, size, file ) != size ) {
+        fclose( file );
+        free( data );
+        return NULL;
+    }
+    data[size] = 0;
+    fclose( file );
+    return data;
+}
+
+unsigned Play_Symbol( const char *name )
+{
+    static const char *const    paths[2] = { "build/main.elf", "build/ut0.elf" };
+    static char                 *elf[2];
+    int                         f, i, k;
+
+    for ( f = 0; f < 2; f++ ) {
+        const Elf32_Ehdr    *head;
+        const Elf32_Shdr    *section;
+
+        if ( !elf[f] && !( elf[f] = LoadFile( paths[f] ) ) ) {
+            continue;
+        }
+        head = (const Elf32_Ehdr *)elf[f];
+        section = (const Elf32_Shdr *)( elf[f] + head->e_shoff );
+        for ( i = 0; i < head->e_shnum; i++ ) {
+            const Elf32_Sym *symbol = (const Elf32_Sym *)( elf[f] + section[i].sh_offset );
+
+            for ( k = 0; section[i].sh_type == SHT_SYMTAB && k < section[i].sh_size / sizeof( *symbol ); k++ ) {
+                if ( symbol[k].st_shndx != SHN_UNDEF
+                     && !strcmp( elf[f] + section[section[i].sh_link].sh_offset + symbol[k].st_name, name ) ) {
+                    return symbol[k].st_value;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* ===== Values ===== */
+
+static const char *SkipSpace( const char *p )
+{
+    while ( *p == ' ' || *p == '\t' ) {
+        p++;
+    }
+    return p;
+}
+
+static const char *TakeWord( const char *p, char *word, int size )
+{
+    int n = 0;
+
+    p = SkipSpace( p );
+    while ( isalnum( (unsigned char)*p ) || *p == '_' ) {
+        if ( n < size - 1 ) {
+            word[n++] = *p;
+        }
+        p++;
+    }
+    word[n] = 0;
+    return p;
+}
+
+static int FindName( const char *name )
+{
+    int i;
+
+    for ( i = 0; i < nameCount; i++ ) {
+        if ( !strcmp( names[i].name, name ) ) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static void SetName( const char *name, const char *place, long value )
+{
+    int i = FindName( name );
+
+    if ( i < 0 ) {
+        if ( nameCount == MAX_NAMES ) {
+            Fail( "too many names" );
+        }
+        i = nameCount++;
+        snprintf( names[i].name, sizeof( names[i].name ), "%s", name );
+    }
+    snprintf( names[i].place, sizeof( names[i].place ), "%s", place );
+    names[i].value = value;
+}
+
+static long ReadAt( unsigned addr, int size, int isSigned )
+{
+    if ( !Mem_IsRam( (void *)addr, size ) ) {
+        Fail( "0x%08X is not in the console's memory", addr );
+    }
+    return size == 1 ? ( isSigned ? *(signed char *)addr : *(unsigned char *)addr )
+         : size == 2 ? ( isSigned ? *(short *)addr : *(unsigned short *)addr ) : *(int *)addr;
+}
+
+// SYMBOL[+N|@...][:SIZE]; the address and the size are given back, a size of 0 when there is none
+static const char *TakePlace( const char *p, unsigned *addr, int *size, int *isSigned )
+{
+    char word[64];
+
+    p = TakeWord( p, word, sizeof( word ) );
+    *addr = isdigit( (unsigned char)word[0] ) ? strtoul( word, NULL, 0 ) : Play_Symbol( word );
+    if ( !*addr ) {
+        Fail( "no such name: %s", word );
+    }
+    while ( *p == '+' || *p == '@' ) {          // +N: further on; @: through the pointer there
+        if ( *p == '@' ) {
+            *addr = ReadAt( *addr, 4, 0 );
+            p++;
+        } else if ( isdigit( (unsigned char)p[1] ) ) {
+            *addr += strtoul( p + 1, (char **)&p, 0 );
+        } else {
+            int i;
+
+            p = TakeWord( p + 1, word, sizeof( word ) );
+            i = FindName( word );
+            if ( i < 0 || names[i].place[0] ) {
+                Fail( "no such number: %s", word );
+            }
+            *addr += names[i].value;
+        }
+    }
+    *size = *isSigned = 0;
+    if ( *p == ':' ) {
+        *isSigned = p[1] == 's';
+        *size = strtol( p + 1 + *isSigned, (char **)&p, 10 );
+        if ( *size != 1 && *size != 2 && *size != 4 ) {
+            Fail( "a size is 1, 2 or 4" );
+        }
+    }
+    return p;
+}
+
+static const char *TakeTerm( const char *p, long *value )
+{
+    char        word[64];
+    unsigned    addr;
+    int         i, size, isSigned;
+
+    p = SkipSpace( p );
+    if ( *p == '-' ) {
+        p = TakeTerm( p + 1, value );
+        *value = -*value;
+        return p;
+    }
+    TakeWord( p, word, sizeof( word ) );
+    i = FindName( word );
+    if ( i >= 0 ) {
+        *value = names[i].value;
+        if ( names[i].place[0] ) {
+            TakePlace( names[i].place, &addr, &size, &isSigned );
+            *value = ReadAt( addr, size, isSigned );
+        }
+        return TakeWord( p, word, sizeof( word ) );
+    }
+    if ( isdigit( (unsigned char)*p ) ) {
+        char *end;
+
+        *value = strtoul( p, &end, 0 );
+        if ( *end != ':' && *end != '+' && *end != '@' ) {
+            return end;
+        }
+    }
+    p = TakePlace( p, &addr, &size, &isSigned );
+    *value = size ? ReadAt( addr, size, isSigned ) : (long)addr;
+    return p;
+}
+
+static const char *TakeValue( const char *p, long *value )
+{
+    p = SkipSpace( TakeTerm( p, value ) );
+    while ( ( *p == '+' || *p == '-' || *p == '*' ) && p[1] == ' ' ) {
+        long    more;
+        char    sign = *p;
+
+        p = SkipSpace( TakeTerm( p + 1, &more ) );
+        *value = sign == '+' ? *value + more : sign == '-' ? *value - more : *value * more;
+    }
+    return p;
+}
+
+static const char *TakeCondition( const char *p, int *result )
+{
+    static const char *const signs[8] = { "==", "!=", "<=", ">=", "<", ">", "&", "!&" };
+
+    *result = 1;
+    for ( ;; ) {
+        long    a, b;
+        int     i;
+
+        p = TakeValue( p, &a );
+        for ( i = 0; i < 8 && strncmp( p, signs[i], strlen( signs[i] ) ); i++ ) {
+        }
+        if ( i == 8 ) {
+            Fail( "a comparison is missing at \"%s\"", p );
+        }
+        p = TakeValue( p + strlen( signs[i] ), &b );
+        *result &= i == 0 ? a == b : i == 1 ? a != b : i == 2 ? a <= b : i == 3 ? a >= b : i == 4 ? a < b
+                 : i == 5 ? a > b : ( ( a & b ) != 0 ) == ( i == 6 );
+        if ( strncmp( p, "and ", 4 ) ) {
+            return p;
+        }
+        p += 4;
+    }
+}
+
+// $NAME in a text becomes its value.
+static void Expand( const char *from, char *to, int size )
+{
+    int n = 0;
+
+    from = SkipSpace( from );
+    while ( *from && n < size - 24 ) {
+        if ( *from == '$' ) {
+            char    word[64];
+            long    value;
+
+            from = TakeWord( from + 1, word, sizeof( word ) );
+            TakeTerm( word, &value );
+            n += sprintf( to + n, "%ld", value );
+        } else {
+            to[n++] = *from++;
+        }
+    }
+    to[n] = 0;
+}
+
+/* ===== The file ===== */
+
+static char *Word( const char *text, char *word, int size )
+{
+    return (char *)SkipSpace( TakeWord( text, word, size ) );
+}
+
+static void ReadLines( const char *path )
+{
+    char    *data = LoadFile( path ), *line, *next, word[64];
+    int     number = 0;
+
+    if ( !data ) {
+        Port_Stop( "--play: there is no file %s", path );
+    }
+    for ( line = data; line; line = next ) {
+        char *end;
+
+        next = strchr( line, '\n' );
+        if ( next ) {
+            *next++ = 0;
+        }
+        number++;
+        if ( ( end = strchr( line, '#' ) ) ) {
+            *end = 0;
+        }
+        line = (char *)SkipSpace( line );
+        for ( end = line + strlen( line ); end > line && isspace( (unsigned char)end[-1] ); ) {
+            *--end = 0;
+        }
+        if ( !*line ) {
+            continue;
+        }
+        end = Word( line, word, sizeof( word ) );
+        if ( !strcmp( word, "include" ) ) {
+            char other[256];
+
+            if ( strchr( end, '/' ) || !strrchr( path, '/' ) ) {
+                snprintf( other, sizeof( other ), "%s", end );
+            } else {
+                snprintf( other, sizeof( other ), "%.*s/%s", (int)( strrchr( path, '/' ) - path ), path, end );
+            }
+            ReadLines( other );
+            continue;
+        }
+        if ( lineCount == MAX_LINES ) {
+            Port_Stop( "--play: more than %d lines", MAX_LINES );
+        }
+        lines[lineCount].text = line;
+        lines[lineCount].number = number;
+        snprintf( lines[lineCount++].file, sizeof( lines[0].file ), "%s",
+                  strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path );
+    }
+}
+
+static void MatchLines( void )
+{
+    int     open[MAX_DEPTH], depth = 0, i;
+    char    word[64];
+
+    for ( i = 0; i < lineCount; i++ ) {
+        Word( lines[i].text, word, sizeof( word ) );
+        lines[i].match = lines[i].counter = -1;
+        if ( !strcmp( word, "if" ) || !strcmp( word, "loop" ) ) {
+            if ( depth == MAX_DEPTH ) {
+                Port_Stop( "--play: too many ifs and loops in each other" );
+            }
+            open[depth++] = i;
+        } else if ( !strcmp( word, "else" ) || !strcmp( word, "end" ) ) {
+            if ( !depth ) {
+                Port_Stop( "--play: %s:%d: %s without its beginning", lines[i].file, lines[i].number, word );
+            }
+            lines[open[depth - 1]].match = i;
+            lines[i].match = open[depth - 1];
+            open[depth - 1] = i;
+            depth -= word[1] == 'n';
+        }
+    }
+    if ( depth ) {
+        Port_Stop( "--play: %s:%d: end is missing", lines[open[depth - 1]].file, lines[open[depth - 1]].number );
+    }
+}
+
+int Play_Load( const char *argument )
+{
+    char    text[512], *p, *next;
+
+    if ( !*argument || strlen( argument ) >= sizeof( text ) ) {
+        return 0;
+    }
+    strcpy( text, argument );
+    next = strchr( text, ',' );
+    if ( next ) {
+        *next++ = 0;
+    }
+    for ( p = next; p; p = next ) {
+        char *value = strchr( p, '=' );
+
+        next = strchr( p, ',' );
+        if ( next ) {
+            *next++ = 0;
+        }
+        if ( !value ) {
+            return 0;
+        }
+        *value++ = 0;
+        SetName( p, "", strtol( value, NULL, 0 ) );
+    }
+    ReadLines( text );
+    MatchLines();
+    active = 1;
+    return 1;
+}
+
+/* ===== The commands ===== */
+
+unsigned Play_Buttons( void )
+{
+    return playButtons;
+}
+
+static const char *TakeButtons( const char *p, unsigned *buttons )
+{
+    char word[64];
+
+    *buttons = 0;
+    do {
+        p = TakeWord( p + ( *p == '+' ), word, sizeof( word ) );
+        if ( strcmp( word, "none" ) ) {
+            unsigned button = Input_ButtonByName( word, strlen( word ) );
+
+            if ( !button ) {
+                Fail( "no such button: %s", word );
+            }
+            *buttons |= button;
+        }
+    } while ( *p == '+' );
+    return SkipSpace( p );
+}
+
+// "max N" at the end of a command
+static int TakeMax( const char *p )
+{
+    long value = DEFAULT_MAX;
+
+    p = SkipSpace( p );
+    if ( !strncmp( p, "max ", 4 ) ) {
+        p = SkipSpace( TakeValue( p + 4, &value ) );
+    }
+    if ( *p ) {
+        Fail( "what is \"%s\"?", p );
+    }
+    return value;
+}
+
+static int GiveUp( int frames, int max )
+{
+    if ( frames < max ) {
+        return 0;
+    }
+    if ( !trying ) {
+        Fail( "not after %d frames", frames );
+    }
+    Log_Always( "play: %s:%d: %s: not after %d frames, going on", lines[at].file, lines[at].number, lines[at].text, frames );
+    return 1;
+}
+
+static int MonkeyRandom( int n )
+{
+    monkeySeed = monkeySeed * 1664525 + 1013904223;
+    return ( monkeySeed >> 16 ) % n;
+}
+
+// Mostly walks and talks: a direction for a while, cross now and then, seldom another button.
+static void Monkey( void )
+{
+    static const unsigned   ways[4] = { BUTTON_UP, BUTTON_RIGHT, BUTTON_DOWN, BUTTON_LEFT };
+    static const unsigned   others[8] = {
+        BUTTON_CIRCLE, BUTTON_CIRCLE, BUTTON_TRIANGLE, BUTTON_SQUARE, BUTTON_L1, BUTTON_R1, BUTTON_L2, BUTTON_R2
+    };
+    static int              wayLeft, buttonLeft;
+    static unsigned         way, button;
+
+    if ( --wayLeft <= 0 ) {
+        wayLeft = 10 + MonkeyRandom( 90 );
+        way = MonkeyRandom( 8 ) ? ways[MonkeyRandom( 4 )] : 0;
+        if ( !MonkeyRandom( 4 ) ) {
+            way |= ways[MonkeyRandom( 4 )];
+        }
+    }
+    if ( --buttonLeft <= -12 ) {
+        buttonLeft = 4;
+        button = MonkeyRandom( 3 ) ? BUTTON_CROSS : MonkeyRandom( 3 ) ? 0 : others[MonkeyRandom( 8 )];
+    }
+    playButtons = way | ( buttonLeft > 0 ? button : 0 );
+}
+
+// Holds the direction to a place on the map; 1 when the leader is there. The leader is where gameState.leader points.
+static int WalkTo( long x, long z )
+{
+    static unsigned leader;
+    int             dx, dz;
+
+    if ( !leader ) {
+        leader = Play_Symbol( "gameState" );
+    }
+    dx = x - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_X, 4, 1 );
+    dz = z - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_Z, 4, 1 );
+    playButtons = ( dx > 8 ? BUTTON_RIGHT : dx < -8 ? BUTTON_LEFT : 0 ) | ( dz > 8 ? BUTTON_DOWN : dz < -8 ? BUTTON_UP : 0 );
+    return !playButtons;
+}
+
+// Does the command at `at`; 1 when it is over, so that the next one can begin in the same frame.
+static int Step( const char *text )
+{
+    char        word[64], other[300];
+    const char  *p = Word( text, word, sizeof( word ) );
+    int         frames = frameCount - startFrame;
+    unsigned    buttons, addr;
+    int         yes, size, isSigned;
+    long        value;
+
+    if ( !strcmp( word, "wait" ) ) {
+        TakeValue( p, &value );
+        return frames >= value;
+    }
+    if ( !strcmp( word, "press" ) ) {
+        p = TakeButtons( p, &buttons );
+        value = 4;
+        if ( *p ) {
+            TakeValue( p, &value );
+        }
+        playButtons = frames < value ? buttons : 0;
+        return frames >= value + RELEASE_FRAMES;
+    }
+    if ( !strcmp( word, "hold" ) ) {
+        p = TakeButtons( p, &playButtons );
+        if ( !*p ) {
+            return 1;
+        }
+        TakeValue( p, &value );
+        playButtons = frames < value ? playButtons : 0;
+        return frames >= value;
+    }
+    if ( !strcmp( word, "until" ) ) {
+        value = TakeMax( TakeCondition( p, &yes ) );
+        return yes || GiveUp( frames, value );
+    }
+    if ( !strcmp( word, "mash" ) ) {
+        p = TakeValue( TakeButtons( p, &buttons ), &value );
+        if ( strncmp( p, "until ", 6 ) || value < 2 ) {
+            Fail( "mash BUTTONS N until COND" );
+        }
+        p = TakeCondition( p + 6, &yes );
+        playButtons = !yes && frames % value < ( value < 8 ? value / 2 : 4 ) ? buttons : 0;
+        value = TakeMax( p );
+        if ( yes || GiveUp( frames, value ) ) {
+            playButtons = 0;
+            return 1;
+        }
+        return 0;
+    }
+    if ( !strcmp( word, "walk" ) ) {
+        long z;
+
+        p = TakeValue( TakeValue( p, &value ), &z );
+        if ( WalkTo( value, z ) || GiveUp( frames, TakeMax( p ) ) ) {
+            playButtons = 0;
+            return 1;
+        }
+        return 0;
+    }
+    if ( !strcmp( word, "monkey" ) ) {
+        long seed = 1;
+
+        p = TakeValue( p, &value );
+        if ( *p ) {
+            TakeValue( p, &seed );
+        }
+        if ( frames == 0 ) {
+            monkeySeed = seed * 7919;
+        }
+        if ( frames >= value ) {
+            playButtons = 0;
+            return 1;
+        }
+        Monkey();
+        return 0;
+    }
+    if ( !strcmp( word, "go" ) || !strcmp( word, "talk" ) ) {
+        long    z = 0;
+        int     inside;
+
+        p = TakeValue( p, &value );
+        if ( *word == 'g' ) {
+            p = TakeValue( p, &z );
+        }
+        inside = !strncmp( p, "inside", 6 );
+        if ( inside ) {
+            p = Word( p, other, sizeof( other ) );
+        }
+        if ( frames == 0 ) {
+            Explore_StartGoal( value, z, *word == 't' ? value : -1, inside );
+        }
+        if ( Explore_Arrived() || GiveUp( frames, TakeMax( p ) ) ) {
+            playButtons = 0;
+            return 1;
+        }
+        playButtons = Explore_Buttons();
+        return 0;
+    }
+    if ( !strcmp( word, "explore" ) ) {
+        long seed = 1;
+
+        p = TakeValue( p, &value );
+        if ( *p ) {
+            TakeValue( p, &seed );
+        }
+        if ( frames == 0 ) {
+            Explore_Start( seed );
+        }
+        if ( frames >= value ) {
+            Explore_Report();
+            playButtons = 0;
+            return 1;
+        }
+        playButtons = Explore_Buttons();
+        return 0;
+    }
+    if ( !strcmp( word, "let" ) ) {
+        p = Word( p, word, sizeof( word ) );
+        if ( *p == ':' ) {
+            SetName( word, SkipSpace( p + 1 ), 0 );
+        } else if ( *p == '=' ) {
+            TakeValue( p + 1, &value );
+            SetName( word, "", value );
+        } else {
+            Fail( "let NAME = VALUE or let NAME : PLACE" );
+        }
+        return 1;
+    }
+    if ( !strcmp( word, "poke" ) ) {
+        p = SkipSpace( TakePlace( p, &addr, &size, &isSigned ) );
+        if ( *p != '=' || !size ) {
+            Fail( "poke PLACE:SIZE = VALUE" );
+        }
+        TakeValue( p + 1, &value );
+        if ( !Mem_IsRam( (void *)addr, size ) ) {
+            Fail( "0x%08X is not in the console's memory", addr );
+        }
+        memcpy( (void *)addr, &value, size );
+        return 1;
+    }
+    if ( !strcmp( word, "random" ) ) {
+        TakeValue( p, &value );
+        randomSeed = value;
+        return 1;
+    }
+    if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
+        Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );
+        Screen_WriteShot( other, word[0] == 'd' ? SHOT_RAM : p[0] == '-' ? SHOT_VRAM : SHOT_SCREEN );
+        return 1;
+    }
+    if ( !strcmp( word, "say" ) ) {
+        Expand( p, other, sizeof( other ) );
+        Log_Always( "play: %s", other );
+        return 1;
+    }
+    if ( !strcmp( word, "show" ) ) {
+        int n = 0;
+
+        while ( *p && n < 260 ) {
+            const char *from = p;
+
+            p = TakeValue( p, &value );
+            n += snprintf( other + n, sizeof( other ) - n, " %.*s= %ld (0x%lX)", (int)( p - from ), from, value, value );
+        }
+        Log_Always( "play:%s", other );
+        return 1;
+    }
+    if ( !strcmp( word, "fail" ) ) {
+        Expand( p, other, sizeof( other ) );
+        Fail( "%s", other );
+    }
+    if ( !strcmp( word, "stop" ) ) {
+        Port_Exit( 0 );
+    }
+    if ( !strcmp( word, "if" ) ) {
+        TakeCondition( p, &yes );
+        if ( !yes ) {
+            at = lines[at].match;           // the line after the else or the end
+        }
+        return 1;
+    }
+    if ( !strcmp( word, "else" ) ) {        // the end of the part that was done
+        for ( ; !strncmp( lines[at].text, "else", 4 ); at++ ) {
+            int depth = 1;
+
+            while ( depth ) {
+                Word( lines[++at].text, word, sizeof( word ) );
+                depth += !strcmp( word, "if" ) || !strcmp( word, "loop" );
+                depth -= !strcmp( word, "end" );
+            }
+        }
+        at--;
+        return 1;
+    }
+    if ( !strcmp( word, "loop" ) ) {
+        value = 0x7FFFFFFF;
+        if ( *p ) {
+            TakeValue( p, &value );
+        }
+        lines[at].counter = value;
+        if ( value <= 0 ) {
+            at = lines[at].match;
+        }
+        return 1;
+    }
+    if ( !strcmp( word, "end" ) ) {
+        int from = lines[at].match;
+
+        if ( !strncmp( lines[from].text, "loop", 4 ) && --lines[from].counter > 0 ) {
+            at = from;                      // the line after the loop
+        }
+        return 1;
+    }
+    Fail( "no such command" );
+}
+
+void Play_Frame( void )
+{
+    int steps;
+
+    if ( !active ) {
+        return;
+    }
+    for ( steps = 0; at < lineCount; steps++ ) {
+        const char *text = lines[at].text;
+
+        if ( steps > 100000 ) {
+            Fail( "a loop in which no time passes" );
+        }
+        if ( !started ) {
+            started = 1;
+            startFrame = frameCount;
+        }
+        trying = !strncmp( text, "try ", 4 );
+        if ( !Step( trying ? text + 4 : text ) ) {
+            return;
+        }
+        at++;
+        started = 0;
+    }
+    Log_Always( "play: the end of the file" );
+    Port_Exit( 0 );
+}

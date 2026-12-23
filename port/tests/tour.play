@@ -1,0 +1,10 @@
+# tour.play -- one visit of tour.sh:  slot=N,toMap=N,toX=X,toZ=Z,toDir=D,frames=F
+include load.play
+wait 10
+include goto.play
+wait 60
+shot build/port/shots/tour/m$toMap-$toX-$toZ-a.png
+explore frames toMap
+shot build/port/shots/tour/m$toMap-$toX-$toZ-b.png
+show map leaderX leaderZ running screens
+stop

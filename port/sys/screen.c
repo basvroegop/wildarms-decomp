@@ -209,19 +209,24 @@ static void WriteMemory( const char *path )
     Log_Always( "memory %s", path );
 }
 
-void Screen_TakeShots( void )
+void Screen_WriteShot( const char *path, shot_t what )
 {
     static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 1 };
-    int                         i;
+
+    if ( what == SHOT_RAM ) {
+        WriteMemory( path );
+    } else {
+        WritePng( path, what == SHOT_VRAM ? &allMemory : &area );
+    }
+}
+
+void Screen_TakeShots( void )
+{
+    int i;
 
     for ( i = 0; i < shotCount; i++ ) {
-        if ( shots[i].frame != frameCount ) {
-            continue;
-        }
-        if ( shots[i].what == SHOT_RAM ) {
-            WriteMemory( shots[i].path );
-        } else {
-            WritePng( shots[i].path, shots[i].what == SHOT_VRAM ? &allMemory : &area );
+        if ( shots[i].frame == frameCount ) {
+            Screen_WriteShot( shots[i].path, shots[i].what );
         }
     }
 }

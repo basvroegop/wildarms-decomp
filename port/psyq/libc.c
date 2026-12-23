@@ -91,12 +91,12 @@ char *strcat( char *to, const char *from )
 
 /* ===== Random numbers ===== */
 
-static unsigned seed = 0;
+unsigned randomSeed = 0;
 
 int rand( void )
 {
-    seed = seed * 1103515245 + 12345;
-    return seed >> 16 & 0x7FFF;
+    randomSeed = randomSeed * 1103515245 + 12345;
+    return randomSeed >> 16 & 0x7FFF;
 }
 
 /* ===== Printing ===== */

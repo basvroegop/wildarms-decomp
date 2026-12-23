@@ -1,0 +1,36 @@
+# menus.play -- opens every window of the main menu, three steps deep, with pictures:  slot=N
+# Pictures: build/port/shots/menus/SAVE-ENTRY-DEPTH.png
+include load.play
+wait 60
+let entry = 0
+loop 6
+    press triangle
+    until running & 4
+    wait 24
+    loop entry
+        press down
+        wait 6
+    end
+    let depth = 0
+    loop 5
+        shot build/port/shots/menus/$save-$entry-$depth.png
+        if running & 4                                  # using an item can close the menu
+            press cross
+            wait 24
+        end
+        let depth = depth + 1
+    end
+    shot build/port/shots/menus/$save-$entry-$depth.png
+    if running & 4
+        press down
+        wait 6
+        press cross
+        wait 24
+    end
+    let depth = depth + 1
+    shot build/port/shots/menus/$save-$entry-$depth.png
+    mash circle 12 until running !& 4 and screens == 0 max 600
+    wait 30
+    let entry = entry + 1
+end
+stop
