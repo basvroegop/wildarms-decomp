@@ -273,6 +273,7 @@ static void Usage( void )
         "  --headless       no window\n"
         "  --fullscreen     start on the full screen\n"
         "  --scale=whole    scale by whole numbers only (default: --scale=fit)\n"
+        "  --no-dither      leave the console's dot pattern in smooth colours out\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
@@ -306,6 +307,8 @@ int main( int argc, char **argv )
             wantWindow = 0;
         } else if ( !strcmp( a, "--fullscreen" ) ) {
             windowFull = 1;
+        } else if ( !strcmp( a, "--no-dither" ) ) {
+            noDither = 1;
         } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {
             windowWhole = a[8] == 'w';
         } else if ( !strncmp( a, "--frames=", 9 ) ) {

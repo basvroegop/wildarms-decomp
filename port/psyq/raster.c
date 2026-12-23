@@ -5,7 +5,9 @@
 //   on the right or bottom edge; two polygons that share an edge never draw a dot twice.
 // - Four corners are two triangles, 0 1 2 and 1 2 3. A triangle or line that spans 1024 dots or more across, or 512 or
 //   more down, is not drawn.
-// - Colours and texture places run linearly over the screen (no perspective), with 12 bits behind the point.
+// - Colours and texture places run linearly over the screen (no perspective), with 12 bits behind the point. They start
+//   half a step up at the leftmost corner, so a dot takes the nearest texel. (The recomp rounds down instead: its
+//   textures on slanted faces differ from these by up to a texel.)
 // - A texel times a colour counts 0x80 as 1. Texel 0 is not drawn. Bit 15 of a texel says whether it blends, when the
 //   primitive is semi-transparent.
 // - Dithering is only for what is shaded: gouraud or a texture times a colour, never for rectangles.
@@ -26,6 +28,8 @@
 
 #define MODE_DITHER     0x200           // command E1
 #define MODE_PAGE       0x9FF           // what a textured polygon brings itself
+
+int             noDither;
 
 typedef enum { TEX_4BIT, TEX_8BIT, TEX_15BIT, TEX_NONE, TEX_COUNT } texture_t;
 
@@ -206,7 +210,7 @@ static void SetPaint( paint_t *p, int code, unsigned clut )
     p->raw = ( code & CODE_TEXTURE ) && ( code & CODE_RAW );
     p->semi = ( code & CODE_SEMI ) != 0;
     p->blend = draw.mode >> 5 & 3;
-    p->dither = ( draw.mode & MODE_DITHER ) != 0;
+    p->dither = ( draw.mode & MODE_DITHER ) && !noDither;
     p->pageX = ( draw.mode & 0xF ) * 64;
     p->pageY = ( draw.mode >> 4 & 1 ) * 256;
     if ( p->texture == TEX_4BIT || p->texture == TEX_8BIT ) {

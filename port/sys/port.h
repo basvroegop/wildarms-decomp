@@ -98,7 +98,7 @@ int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRA
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
 unsigned Input_Buttons( int port );
 
-/* ===== The screen (screen.c, window.c) ===== */
+/* ===== The screen (raster.c, screen.c, window.c) ===== */
 
 #define VRAM_W              1024
 #define VRAM_H              512
@@ -106,6 +106,8 @@ unsigned Input_Buttons( int port );
 #define PICTURE_MAX_H       512
 
 extern unsigned short   vram[VRAM_H][VRAM_W];       // video memory (libgpu.c)
+
+extern int  noDither;                               // --no-dither: leave out the pattern in smooth colours
 
 // the part of video memory the display shows
 typedef struct {
