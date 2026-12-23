@@ -454,6 +454,27 @@ void Fld_EffectBombs( fldEffect_t *rec )
 
 /*
 ================
+Fld_PieceShown
+
+Is the piece drawn this frame: on odd counts of workC when it blinks, else always.
+
+Decision W: Fld_EffectPGlove is exact in US and EU (cdk) only when the value it tests comes back
+from an inline call (retail keeps that 1 in a call-saved register and compares the body's state
+with it); written out, as `if ( 1 )` or with no test, it is 3 words off in US and 4 in EU.
+Fld_EffectShard is exact with and without the call. guess: the helper's name and its parameter
+(any inline function that returns 1 there gives the same bytes)
+================
+*/
+static inline s32 Fld_PieceShown( fldEffect_t *rec, s32 blinks )
+{
+    if ( blinks ) {
+        return rec->workC & 1;
+    }
+    return 1;
+}
+
+/*
+================
 Fld_StartShard
 
 Start handler (effectKinds): starts the record's animation id at entry arg2 (mirrored at random)
@@ -542,7 +563,7 @@ void Fld_EffectShard( fldEffect_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     rec->anim.pos.vy = sy;
-    if ( rec->workC & 1 ) {
+    if ( Fld_PieceShown( rec, 1 ) ) {
         Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
         effectShadow.pos.vx = rec->anim.pos.vx;
         effectShadow.pos.vy = rec->anim.pos.vy;
@@ -629,24 +650,11 @@ void Fld_StartPGlove( fldEffect_t *rec, s32 id, s32 arg2 )
     Fld_InitAnim( &effectShadow, 0x25A, 0x13, 0, 2, 0 );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/fld_effect", Fld_EffectPGlove);
-#ifdef NON_MATCHING
 /*
 ================
 Fld_EffectPGlove
 
 Update handler: Fld_EffectShard without effectShadow, drawn every frame
-
-NON_MATCHING, MATCH-PENDING by review (2026-12-01): byte-exact only with the constant flag
-below (draw = 1, tested right away), which is a fakematch (R17): the flag carries no meaning
-and only steers the register. What it shows: retail's state switch compares with a 1 that
-lives in $s2, a call-saved register, so in the original a value of 1 was live across the draw
-call. Sibling Fld_EffectShard tests a real flag, rec->workC & 1, at that spot, so the original
-may have had a real condition there. Without the flag the 1 is loaded into $v0 at the compare
-(3 of 276 words); a flag that is set and not tested is dropped
-Lane 79 (2026-12-12): EU (cdk) is exact with the flag and 4 words off without it, so EU also
-has a value of 1 live there; still held, no decision covers a constant flag and no meaningful
-source for the 1 was found
 ================
 */
 void Fld_EffectPGlove( fldEffect_t *rec )
@@ -658,7 +666,6 @@ void Fld_EffectPGlove( fldEffect_t *rec )
     s32             dx;
     s32             dz;
     s32             moved;
-    s32             draw;
     s32             y;
     s32             scale;
     s16             sx;
@@ -697,8 +704,7 @@ void Fld_EffectPGlove( fldEffect_t *rec )
         sy = ( body->z - layer->scrollY - viewH / 2 ) * scale;
     }
     rec->anim.pos.vy = sy;
-    draw = 1;
-    if ( draw ) {
+    if ( Fld_PieceShown( rec, 0 ) ) {
         Fld_RunAnim( &rec->anim, body->y >> 5, -1, NULL );
     }
     if ( fldRunning ) {
@@ -737,7 +743,6 @@ void Fld_EffectPGlove( fldEffect_t *rec )
         rec->anim.hold++;
     }
 }
-#endif
 
 /* ===== The footprints (FLDFX_FOOTPRINT) ===== */
 
