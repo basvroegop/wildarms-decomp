@@ -199,6 +199,8 @@ A map started with the place of another one (`charStarts` with only the map chan
 | 6 | the start-up program, the title and the films | the whole game from the start |
 | 7 | the Deck: full screen, sharp picture, controls, a package to install | |
 
+Ideas for after that, all optional: `WISHLIST.md`.
+
 ## Layout
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it.
