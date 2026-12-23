@@ -381,8 +381,15 @@ void Window_Run( void ) __attribute__(( noreturn ));        // on the program's 
 
 extern int  frameCount;                             // frames drawn (DrawOTag)
 
-void Port_FrameDrawn( unsigned microseconds );      // counts a frame and its drawing; ends the run after --frames
+void Port_DrawingTook( unsigned microseconds );     // for the frame that comes to its end
+void Port_FrameDrawn( void );                       // counts a frame; ends the run after --frames
 void Port_LogTimes( void );
 void Port_CallOnStack( void (*function)( void ), void *top );
+
+// Runs a function of the port on a stack of its own (program.c). The game reads some variables it has never set, for
+// example how often the sprites of some spells play (the effects that set an entry's flags to 4 and not its arg). They hold what
+// earlier calls left on the stack, on the console mostly other functions of the game. What differs from run to run must
+// not be left there: times, the host's addresses (writing a file leaves some), and whatever drawing does.
+void Port_Apart( void (*function)( void ) );
 
 #endif

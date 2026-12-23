@@ -314,14 +314,11 @@ static void WriteWanted( void )
     }
 }
 
-// On a stack of its own, like the drawing (DrawOTag() in libgpu.c): what it left on the game's could change a battle.
 void Screen_WriteShot( const char *path, shot_t what )
 {
-    static unsigned stack[16384] __attribute__(( aligned( 16 ) ));
-
     wanted.path = path;
     wanted.what = what;
-    Port_CallOnStack( WriteWanted, stack + sizeof( stack ) / sizeof( *stack ) );
+    Port_Apart( WriteWanted );
 }
 
 void Screen_TakeShots( void )

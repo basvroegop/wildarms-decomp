@@ -473,7 +473,7 @@ static void Run( void )
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
         Screen_ShowInstead( canvas, WIDTH * scaleX / detail, HEIGHT * scaleY / detail, detail );
-        Port_FrameDrawn( 0 );
+        Port_FrameDrawn();
         Clock_WaitVBlank();
         Sound_VBlank();
 

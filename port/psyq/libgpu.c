@@ -438,30 +438,31 @@ static void DrawList( void )
     }
 }
 
-// On a stack of its own. The game reads some variables it has never set, for example how often the sprites of some spells play
-// (the effects that set an entry's flags to 4 and not its arg). They hold what earlier calls left on the stack, on the
-// console mostly other functions of the game. Drawing must not write there, or the course of a battle would hang on the
-// resolution and on every change of the drawing functions.
-void DrawOTag( u_long *p )
+static void DrawFrame( void )
 {
-    static u_long   stack[16384] __attribute__(( aligned( 16 ) ));
-    unsigned        start = Clock_Microseconds(), took;
+    unsigned start = Clock_Microseconds(), took;
 
     Fine_Follow();
     Corner_NextFrame();
-    list = p;
-    Port_CallOnStack( DrawList, stack + sizeof( stack ) / sizeof( *stack ) );
+    DrawList();
     took = Clock_Microseconds() - start;
-    Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", p, tags, packets, commands );
-    if ( drawSyncCallback ) {
-        drawSyncCallback();
-    }
+    Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", list, tags, packets, commands );
     if ( drawCost > 1 ) {
         while ( Clock_Microseconds() - start < took * drawCost ) {
         }
     }
     Fine_Drawn( took * drawCost );
-    Port_FrameDrawn( took );
+    Port_DrawingTook( took );
+}
+
+void DrawOTag( u_long *p )
+{
+    list = p;
+    Port_Apart( DrawFrame );                    // the course of a battle must not hang on the resolution
+    if ( drawSyncCallback ) {
+        drawSyncCallback();
+    }
+    Port_FrameDrawn();
 }
 
 DRAWENV *PutDrawEnv( DRAWENV *env )
@@ -507,7 +508,8 @@ DISPENV *PutDispEnv( DISPENV *env )
     if ( env->isrgb24 ) {
         // a film's picture is loaded, not drawn: this is its frame
         Film_ShowFrame();
-        Port_FrameDrawn( Film_TakeTime() );
+        Port_DrawingTook( Film_TakeTime() );
+        Port_FrameDrawn();
     }
     return env;
 }

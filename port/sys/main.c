@@ -117,14 +117,18 @@ void Port_LogTimes( void )
 
 int drawCost = 1;
 
-void Port_FrameDrawn( unsigned microseconds )
+void Port_DrawingTook( unsigned microseconds )
 {
-    frameCount++;
     drawTotal += microseconds;
     if ( microseconds > drawMost ) {
         drawMost = microseconds;
-        drawMostAt = frameCount;
+        drawMostAt = frameCount + 1;
     }
+}
+
+void Port_FrameDrawn( void )
+{
+    frameCount++;
     Screen_TakeShots();
     CheckWatches();
     DoPokes();
