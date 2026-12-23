@@ -59,6 +59,7 @@ typedef struct {
 
 static void sb_putn(sbuf_t *s, const char *t, size_t n)
 {
+    if (s->n + n > 64u << 20) die("a listing over 64 MB: a loop that does not end?");
     if (s->n + n + 1 > s->cap) {
         s->cap = (s->n + n + 1) * 2 + 64;
         s->p = xrealloc(s->p, s->cap);
@@ -428,7 +429,7 @@ typedef struct {
     int ntexts;
     int nrects, ndefs, nimages, nanims, nvabs, maxstate;
     uint32_t progrecs;
-    int nkinds, nscripts;   /* entries of the tables of script offsets */
+    int nkinds, nrectscripts, nscripts;   /* entries of the tables of script offsets */
     uint32_t bytes[K_COUNT];
     sbuf_t out;
 } mapdata_t;
@@ -520,6 +521,13 @@ static int plausible_text(const uint8_t *p, uint32_t n)
         else if (c >= 0x20 || !textcodes[c].name) return 0;
     }
     return p[n - 1] == 0 && plain >= 1 && plain * 2 >= n - 1;
+}
+
+/* Every loop over the data goes on through this: one that stays where it is stops the tool. */
+static uint32_t advance(const mapdata_t *m, uint32_t from, uint32_t to)
+{
+    if (to <= from) die("cdstg%03d: no progress at 0x%08X", m->n, BASE + from);
+    return to;
 }
 
 /* ---- decoding ---- */
@@ -922,7 +930,7 @@ static void follow(mapdata_t *m, stack_t_ *todo, dec_t *c)
             if (c->timer) push(todo, c->timer);
             for (k = 0; k < c->naddrs; k++) m->label[c->addrs[k]] |= 2;
             if (ends_flow(m->d[p])) break;
-            p = next;
+            p = advance(m, p, next);
             if (p >= m->text) break;
         }
     }
@@ -1344,7 +1352,7 @@ static void fit_gap(mapdata_t *m, dec_t *c, uint32_t p, uint32_t q)
             len[i * 2 + 1] = t;
         }
     }
-    for (i = 0, open = 0; fit[0] & 1 && i < n; i += m->isize[p + i]) {
+    for (i = 0, open = 0; fit[0] & 1 && i < n; i = advance(m, p + i, p + i + m->isize[p + i]) - p) {
         if (len[i * 2]) {
             m->item[p + i] = I_DEAD_CMD;
             m->isize[p + i] = len[i * 2];
@@ -1382,7 +1390,7 @@ static void classify(mapdata_t *m, dec_t *c)
             m->ntexts++;
         }
     }
-    for (p = m->sbeg; p < m->send; p = q) {
+    for (p = m->sbeg; p < m->send; p = advance(m, p, q)) {
         if (m->kind[p] != K_UNKNOWN) { q = p + 1; continue; }
         for (q = p + 1; q < m->send && m->kind[q] == K_UNKNOWN && !(m->label[q] & 6); q++) { }
         if (m->label[p] & 6) {      /* pointed at, and no text */
@@ -1474,9 +1482,14 @@ static void dump_scripts(mapdata_t *m, dec_t *c)
         }
     }
     c->refs = 0;
-    for (p = m->sbeg; p < m->send; p = q) {
+    for (p = m->sbeg; p < m->send; p = advance(m, p, q)) {
         if (p == kinds && m->nkinds) { q = kinds + m->nkinds * 2; put_offsets(m, p, q, "kindScripts", "actor kind"); continue; }
-        if (p == rects && m->nrects) { q = rects + m->nrects * 2; put_offsets(m, p, q, "rectScripts", "rectangle"); continue; }
+        if (p == rects && m->nrectscripts) {
+            q = rects + m->nrectscripts * 2;
+            put_offsets(m, p, q, "rectScripts", "rectangle");
+            if (m->nrectscripts != m->nrects) sb_printf(&m->out, "; but there are %d rectangles\n", m->nrects);
+            continue;
+        }
         if (p == scripts && m->nscripts) {     /* an empty table must not hold p in place */
             q = scripts + m->nscripts * 2;
             put_offsets(m, p, q, "scripts", "number: 0 the map is loaded, 1 an item, 2 the Guitar");
@@ -1875,7 +1888,7 @@ static void a_line(asm_t *a)
     } else if (a_take(a, ".text")) {
         a_text(a);
     } else if (a_take(a, ".align")) {
-        while (a->pos & 3) a_byte(a, 0);
+        while (!a->err && (a->pos & 3)) a_byte(a, 0);
     } else if (a_take(a, ".byte")) {
         for (a_ws(a); isxdigit((unsigned char)*a->p); a_ws(a)) {
             a_byte(a, hexval(a->p[0]) << 4 | hexval(a->p[1]));
@@ -2046,10 +2059,28 @@ static int load_map(mapdata_t *m, int n)
     return 1;
 }
 
+/* The script offsets from p up to end or up to the first script they or the tables before them lead to
+   (first); returns how many. */
+static int add_starts(mapdata_t *m, stack_t_ *todo, uint32_t p, uint32_t end, uint32_t *first)
+{
+    int n = 0;
+
+    for (; p + 2 <= end && p + 2 <= *first; p += 2, n++) {
+        int v = rd16(m->d + p);
+
+        mark(m, p, 2, K_TABLE);
+        if (v < 2) continue;
+        push(todo, to_off(v));
+        if (to_off(v) >= m->sbeg && to_off(v) < *first) *first = to_off(v);
+    }
+    return n;
+}
+
 static void dump_map(mapdata_t *m, const uint8_t *arc, size_t arclen)
 {
     const char *place = table_str("placeNames", m->n, NMAPS, 0);
     stack_t_ todo = { 0 };
+    uint32_t first;
     sbuf_t s = { 0 }, nt = { 0 };
     dec_t c = { 0 };
     uint32_t p, end;
@@ -2092,31 +2123,13 @@ static void dump_map(mapdata_t *m, const uint8_t *arc, size_t arclen)
     c.s = &s;
     c.note = &nt;
     c.refs = 1;
-    /* the tables of starts: one script per actor kind and per rectangle; scripts ends where the first
-       script begins */
-    end = m->desc[D_RECTSCRIPTS];
-    m->nkinds = (end - m->sbeg) / 2;
-    m->nscripts = 0;
-    if (m->desc[D_SCRIPTS]) {
-        uint32_t first = m->send;
-
-        for (i = 0; i < m->nkinds + m->nrects; i++) {
-            int v = rd16(m->d + (i < m->nkinds ? m->sbeg + i * 2 : end + (i - m->nkinds) * 2));
-            if (v >= 2 && to_off(v) < first) first = to_off(v);
-        }
-        for (p = m->desc[D_SCRIPTS]; p + 2 <= first; p += 2, m->nscripts++) {
-            int v = rd16(m->d + p);
-            if (v >= 2 && to_off(v) >= m->desc[D_SCRIPTS] && to_off(v) < first) first = to_off(v);
-        }
-    }
-    for (i = 0; i < m->nkinds + m->nrects + m->nscripts; i++) {
-        int v;
-        p = i < m->nkinds ? m->sbeg + i * 2 : i < m->nkinds + m->nrects ? end + (i - m->nkinds) * 2
-            : m->desc[D_SCRIPTS] + (i - m->nkinds - m->nrects) * 2;
-        v = rd16(m->d + p);
-        mark(m, p, 2, K_TABLE);
-        if (v >= 2) push(&todo, to_off(v));
-    }
+    /* the tables of starts, one behind the other; none has a count, and the last ends where the first script
+       begins. rectScripts should have one entry per rectangle: in a few maps it does not. */
+    first = m->send;
+    m->nkinds = add_starts(m, &todo, m->sbeg, m->desc[D_RECTSCRIPTS], &first);
+    m->nrectscripts = add_starts(m, &todo, m->desc[D_RECTSCRIPTS],
+                                 m->desc[D_SCRIPTS] ? m->desc[D_SCRIPTS] : m->send, &first);
+    if (m->desc[D_SCRIPTS]) m->nscripts = add_starts(m, &todo, m->desc[D_SCRIPTS], m->send, &first);
     program_refs(m);
     follow(m, &todo, &c);
     classify(m, &c);
@@ -2139,7 +2152,7 @@ static void dump_map(mapdata_t *m, const uint8_t *arc, size_t arclen)
         m->bytes[i] = k;
         if (k) out(m, "%-20s %6u bytes\n", kind_names[i], k);
     }
-    for (p = DESC; p < m->text; p = end) {
+    for (p = DESC; p < m->text; p = advance(m, p, end)) {
         int k = m->kind[p];
         for (end = p + 1; end < m->text && m->kind[end] == k; end++) { }
         if (k == K_UNKNOWN || k == K_DEAD || k == K_CONST) {
