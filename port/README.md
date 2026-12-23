@@ -323,13 +323,14 @@ second time, into a finer picture beside it, and the window shows that one. The 
   is now the same at every resolution, because it is made the same way. A graphics card would have to be asked for it, or draw as well.
 - The console's rules (the four ways to blend, mask bits, dithering, colour tables that change between two primitives, copies within
   the picture it is drawing) are a few lines here, and a list of special cases on a card.
-- Every test runs without a graphics card, and the same picture comes out on every machine.
-- It is little work: the game draws 1 to 3 times the 320 x 240 dots a frame. What it costs: "Load", below.
+- Every test runs without a graphics card, and the picture does not depend on which one a machine has.
+- It turned out to be quick enough, also for a Steam Deck ("What it costs", below).
 
-**What gets sharper:** everything in battles that is a model, the ground, shadows, rings, rays, sprites that turn or are enlarged, lines, the
-vehicles and the world map, and textures that lie slanted or far away show more of their dots. **What does not:** pictures made of dots.
-Maps, people, letters, windows, icons and the title are drawn dot for dot and stay blocks of 2 x 2 to 4 x 4 on exactly the same places; no
-filter goes over them. Films and the screens of 640 x 480 are shown as they are: they already have the dots.
+**What gets sharper:** in battles the models, the ground, shadows, rings, rays, and sprites that turn or are enlarged; the view of the
+world from the air; and slanted lines. Textures that lie slanted or far away show more of their dots. **What does not:** pictures made
+of dots. Maps, the world map on foot, people, letters, windows, icons and the title are drawn dot for dot and stay blocks of 2 x 2 to
+4 x 4 on exactly the same places; no filter goes over them. Films and the screens of 640 x 480 are shown as they are: they already
+have the dots.
 
 **How it works**
 
@@ -347,29 +348,57 @@ filter goes over them. Films and the screens of 640 x 480 are shown as they are:
   still stands there when it is drawn. The game never sees it. Flat pictures ignore it, or their dots would no longer lie on whole
   blocks. It is an option of its own because it changes how things move, not only how sharp they are.
 
-**Changing it** takes effect with the next picture, at any moment, also over a battle. The finer picture takes 5, 10 or 18 MB.
+**Changing it** takes effect with the next picture, at any moment, also over a battle. The finer picture takes 4, 9 or 16 MB of
+memory, the fractions of the corners 8 MB.
 
 **A machine that is too slow.** The game never slows down for it: when five of sixteen pictures are late and drawing is the larger part of the
 time, the resolution goes one step down until there is room again for at least ten seconds (twice as long each time that fails). The log says
 `drawing takes too long` and `resolution: 3 x`; the setting stays as it was.
 
-LOADTABLE
+**What it costs.** Milliseconds a frame, the game and the drawing together: usual / the slowest one. A frame of the field has 16.7, one of
+a battle 33.3, because battles run at 30 frames a second.
+
+| | | 1 x | 2 x | 3 x | 4 x |
+|---|---|---|---|---|---|
+| Steam Deck (OLED) | field | 2.1 / 3.7 | 3.7 / 7.7 | 4.9 / 9.2 | 6.2 / 11.4 |
+| | menus | 2.0 / 3.4 | 3.6 / 6.5 | 4.7 / 8.2 | 5.8 / 10.6 |
+| | over the world | 1.6 / 3.6 | 3.9 / 8.5 | 6.0 / 12.8 | 8.5 / 18.5 |
+| | battle | 1.3 / 2.4 | 3.0 / 5.9 | 4.6 / 10.5 | 6.5 / 15.8 |
+| | a Guardian | 1.5 / 3.4 | 3.9 / 8.8 | 6.2 / 17.4 | 8.9 / 26.4 |
+| Ryzen 7 7800X3D | field | 1.1 / 2.3 | 1.7 / 3.2 | 2.0 / 3.9 | 2.3 / 4.7 |
+| | menus | 1.1 / 2.0 | 1.6 / 3.6 | 2.0 / 4.1 | 2.3 / 6.4 |
+| | over the world | 0.8 / 2.5 | 2.0 / 5.8 | 2.9 / 5.6 | 4.0 / 7.1 |
+| | battle | 0.6 / 1.2 | 1.4 / 2.7 | 2.0 / 4.6 | 2.8 / 7.6 |
+| | a Guardian | 0.8 / 1.8 | 1.8 / 4.3 | 2.7 / 6.8 | 3.9 / 9.6 |
+
+That is as fast as it goes. At the game's own pace a processor saves power and takes longer. On the same Deck, full screen (3440 x 1440)
+with the sound on: a battle at 3 x 7.8 / 17.0, a Guardian at 4 x 9.8 / 28.5, over the world at 4 x 8.3 / 18.1. No picture was left out in
+any of these, at most 12 in a thousand came at an uneven pace (5 at 1 x), and the resolution never went down by
+itself. **So a Deck can play at 4 x, and at 3 x it has room to spare.** On its own screen (800 lines) 4 x hardly shows more than 3 x and
+costs 1.2 to 1.4 times as much, so 3 x is the one to begin with there. How long the battery lasts has not been measured. In processor time a
+second, on the Ryzen: the field 65, 105, 153 and 219 ms, a battle 68, 123, 170 and 237 ms at 1 x to 4 x.
+
+`port/tests/speed.sh` measures this, on any machine; its top says how to take it along.
 
 **On the screen** the finer picture goes the same way as the console's: enlarged by a whole number, then smoothly to size.
-WINDOWTEXT
+At 1280 x 800 the picture is 1067 x 800: letters and maps look the same at every factor, 3 x is enlarged a little and 4 x made a little
+smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot for dot.
 
 **What to know**
 
 - Slanted edges lie up to half a dot of the console's further left and up than at 1 x. The console asks for the corner of a dot, so there they lie half a
   dot too far right and down on the average; upright edges and corners are in the same places.
-- Some textures have edges that were hidden by the few dots: a sky of 4 x 4 checks, the stairs in the picture of a leaf. They are in the game's
-  data.
-- Models have small gaps between their parts that a dot of the console covers; now and then one shows.
+- A very thin part of a model can leave a few loose dots: the game itself leaves out polygons that look flat when their corners are put
+  on whole dots, at every resolution.
+- Shadows that are seen from low above the ground keep their corners on whole dots, or slits would show between their parts. Their
+  edges therefore go by whole dots of the console, also with smooth movement.
 - **The game reads variables it has never set.** Some effects of battles say "play so often" without saying how often
   (`src/main/`'s `btlSpawn_t`, the flag 4 without its `arg`), and take what earlier calls left on the stack. On the console that is always the same; here it
   also depended on what the port's own functions left there, so a finer picture, or a picture written by a test, could change how long
-  sparks fly. Drawing and writing pictures now have a stack of their own. That moved 12 of 656 pictures of battles at 1 x against the port
-  before it, each by a few sprites of an effect; no battle ends differently.
+  sparks fly. Drawing and writing pictures now have a stack of their own, so the factor makes no difference. Against the port before
+  this, 12 of 656 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing: the old
+  program differs from itself in 2 of them, in others when it is only put at another address, and with the unused stack filled
+  with zeros in both, one is left. The new program gives the same 656 pictures every time.
 
 **For a wider picture (16:9, 16:10)** this gives: a picture whose size is not the console's (`Screen`'s hand-over to the window has a width, a height
 and a factor); `Fine_Need`, `Fine_Coarse` and the tiles work for any place, but the finer picture is as wide as video memory, and the areas
@@ -480,7 +509,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
-| `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; two minutes. `finer_test.c` is the part without the game |
+| `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at. `finer_test.c` is the part without the game |
+| `speed.sh` | milliseconds a frame at each resolution, here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |

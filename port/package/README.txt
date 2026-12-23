@@ -14,16 +14,20 @@ tools; left stick or direction pad. While a controller is connected the keyboard
 Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2,
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or choose Settings in the game's own Options window: full
-screen, picture size, dithering, volume, the start (with or without the film), the keyboard. They are kept in
-~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not open over a film
-or while a save is read or written.
+screen, picture size, resolution, smooth movement, dithering, volume, the start (with or without the film), the keyboard.
+They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
+open over a film or while a save is read or written.
+Resolution: 1 x is the original's picture. 2 x to 4 x draw battles and the view from the air with sharper edges; maps,
+people and letters stay as they are. Smooth movement keeps slowly moving models from trembling, from 2 x on. On a machine
+that is too slow the resolution goes down a step by itself; the game keeps its speed.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game", or "./wildarms --skip-intro" in a terminal.
 
 On a Steam Deck: start it from Steam; on the desktop itself, Steam's own layout turns the buttons into keys. The game
 makes 60 pictures a second: set the screen to 60 Hz (button "...", Performance, Refresh Rate or Frame Limit). At 90 Hz
-walking looks less even, at 40 Hz every third picture is left out.
+walking looks less even, at 40 Hz every third picture is left out. Resolution: 3 x is a good choice for the Deck's own
+screen; 4 x is playable too, but shows little more there and asks more of the processor.
 
 When something goes wrong: ~/.local/share/wildarms/log.txt, and log-previous.txt of the time before. When it does not
 start at all: "./wildarms --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.

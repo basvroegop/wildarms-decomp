@@ -9,7 +9,8 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | wish | asked by | state |
 |---|---|---|
 | Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
-| Resolution and aspect ratio (widescreen) | user, 2026-12-23 | open; first after the settings menu |
+| Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
+| Aspect ratio (widescreen) | user, 2026-12-23 | open; next |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | open; the sound allows for it since step 5 |
@@ -28,8 +29,8 @@ choice of a button ("press the button you want"), and pages (the menu scrolls fr
 
 ## Resolution and aspect ratio
 
-- Resolution: `port/` draws the picture itself, dot for dot as the console does (320 x 240). Sharper polygons need a
-  renderer that works at a multiple of that, or on the graphics card; the field's flat pictures stay as they are.
+- Resolution: done. Polygons get sharp edges, the field's flat pictures stay as they are. How, and what a wider picture can build on:
+  `README.md`, "A higher resolution".
 - Aspect ratio: 4:3 as now, and wider. Wider means showing more at the sides, not stretching. To be found out per part: battles
   are 3D and should be the easier half; the field is built from tiles for a 320 dot view and leaves out what lies beyond; menus
   and texts stay in the middle.
