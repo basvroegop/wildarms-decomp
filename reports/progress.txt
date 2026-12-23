@@ -1,6 +1,6 @@
 module main (extracted/WILDARMS.EXE)
-  matched under the rules   1629 / 1641  functions ( 99.3%)     570248 / 584320   bytes ( 97.6%)
-  bytes matched             1629 / 1641  functions ( 99.3%)     570248 / 584320   bytes ( 97.6%)
+  matched under the rules   1631 / 1641  functions ( 99.4%)     572328 / 584320   bytes ( 97.9%)
+  bytes matched             1631 / 1641  functions ( 99.4%)     572328 / 584320   bytes ( 97.9%)
  unit src/main/sys_main.c
   matched under the rules     15 / 15    functions (100.0%)       5212 / 5212     bytes (100.0%)
   bytes matched               15 / 15    functions (100.0%)       5212 / 5212     bytes (100.0%)
@@ -65,8 +65,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     30 / 31    functions ( 96.8%)       7600 / 7820     bytes ( 97.2%)
   bytes matched               30 / 31    functions ( 96.8%)       7600 / 7820     bytes ( 97.2%)
  unit src/main/game_spell.c
-  matched under the rules     60 / 61    functions ( 98.4%)      10156 / 11028    bytes ( 92.1%)
-  bytes matched               60 / 61    functions ( 98.4%)      10156 / 11028    bytes ( 92.1%)
+  matched under the rules     61 / 61    functions (100.0%)      11028 / 11028    bytes (100.0%)
+  bytes matched               61 / 61    functions (100.0%)      11028 / 11028    bytes (100.0%)
  unit src/main/fld_tool.c
   matched under the rules      4 / 4     functions (100.0%)       4372 / 4372     bytes (100.0%)
   bytes matched                4 / 4     functions (100.0%)       4372 / 4372     bytes (100.0%)
@@ -92,8 +92,8 @@ module main (extracted/WILDARMS.EXE)
   matched under the rules     19 / 19    functions (100.0%)       4760 / 4760     bytes (100.0%)
   bytes matched               19 / 19    functions (100.0%)       4760 / 4760     bytes (100.0%)
  unit src/main/menu_main.c
-  matched under the rules     12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
-  bytes matched               12 / 13    functions ( 92.3%)       5540 / 6748     bytes ( 82.1%)
+  matched under the rules     13 / 13    functions (100.0%)       6748 / 6748     bytes (100.0%)
+  bytes matched               13 / 13    functions (100.0%)       6748 / 6748     bytes (100.0%)
  unit src/main/menu_party.c
   matched under the rules      7 / 7     functions (100.0%)       5760 / 5760     bytes (100.0%)
   bytes matched                7 / 7     functions (100.0%)       5760 / 5760     bytes (100.0%)
@@ -2111,11 +2111,11 @@ module cdstg002 (build/blobs/CDSTG_002.BIN)
    __main                       0x8015E57C  0x8 bytes
    __SN_ENTRY_POINT             0x8015E584  0x10 bytes
 module cdstg003 (build/blobs/CDSTG_003.BIN)
-  matched under the rules     18 / 19    functions ( 94.7%)       4340 / 5004     bytes ( 86.7%)
-  bytes matched               18 / 19    functions ( 94.7%)       4340 / 5004     bytes ( 86.7%)
+  matched under the rules     19 / 19    functions (100.0%)       5004 / 5004     bytes (100.0%)
+  bytes matched               19 / 19    functions (100.0%)       5004 / 5004     bytes (100.0%)
  unit src/cdstg003/map_003_curan_abbey.c
-  matched under the rules     13 / 14    functions ( 92.9%)       3752 / 4416     bytes ( 85.0%)
-  bytes matched               13 / 14    functions ( 92.9%)       3752 / 4416     bytes ( 85.0%)
+  matched under the rules     14 / 14    functions (100.0%)       4416 / 4416     bytes (100.0%)
+  bytes matched               14 / 14    functions (100.0%)       4416 / 4416     bytes (100.0%)
  unit src/cdstg000/map_common.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -2349,11 +2349,11 @@ module cdstg019 (build/blobs/CDSTG_019.BIN)
    __main                       0x8015D8A0  0x8 bytes
    __SN_ENTRY_POINT             0x8015D8A8  0x10 bytes
 module cdstg020 (build/blobs/CDSTG_020.BIN)
-  matched under the rules     15 / 16    functions ( 93.8%)       2988 / 3652     bytes ( 81.8%)
-  bytes matched               15 / 16    functions ( 93.8%)       2988 / 3652     bytes ( 81.8%)
+  matched under the rules     16 / 16    functions (100.0%)       3652 / 3652     bytes (100.0%)
+  bytes matched               16 / 16    functions (100.0%)       3652 / 3652     bytes (100.0%)
  unit src/cdstg020/map_020_curan_abbey.c
-  matched under the rules     10 / 11    functions ( 90.9%)       2400 / 3064     bytes ( 78.3%)
-  bytes matched               10 / 11    functions ( 90.9%)       2400 / 3064     bytes ( 78.3%)
+  matched under the rules     11 / 11    functions (100.0%)       3064 / 3064     bytes (100.0%)
+  bytes matched               11 / 11    functions (100.0%)       3064 / 3064     bytes (100.0%)
  unit src/cdstg000/map_common.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
@@ -3122,11 +3122,11 @@ module cdstg075 (build/blobs/CDSTG_075.BIN)
    __main                       0x80152C6C  0x8 bytes
    __SN_ENTRY_POINT             0x80152C74  0x10 bytes
 module cdstg076 (build/blobs/CDSTG_076.BIN)
-  matched under the rules     32 / 33    functions ( 97.0%)      10212 / 10640    bytes ( 96.0%)
-  bytes matched               32 / 33    functions ( 97.0%)      10212 / 10640    bytes ( 96.0%)
+  matched under the rules     33 / 33    functions (100.0%)      10640 / 10640    bytes (100.0%)
+  bytes matched               33 / 33    functions (100.0%)      10640 / 10640    bytes (100.0%)
  unit src/cdstg076/map_076.c
-  matched under the rules     27 / 28    functions ( 96.4%)       9624 / 10052    bytes ( 95.7%)
-  bytes matched               27 / 28    functions ( 96.4%)       9624 / 10052    bytes ( 95.7%)
+  matched under the rules     28 / 28    functions (100.0%)      10052 / 10052    bytes (100.0%)
+  bytes matched               28 / 28    functions (100.0%)      10052 / 10052    bytes (100.0%)
  unit src/cdstg000/map_common.c
   matched under the rules      5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)
   bytes matched                5 / 5     functions (100.0%)        588 / 588      bytes (100.0%)

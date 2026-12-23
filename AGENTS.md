@@ -1208,7 +1208,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   de afgekapte waarde, `x << 6` niet; `angle += step, line++` in de `for`-kop (6824C `Btl_ForceRings` (was `func_80078E6C`), US exact, EU niet: lijst L;
   6824C's `.sbss` staat in C, met `6824C_tail`). In tekstprinters het teken als `s32` en de kleur eerst in de lusbody. Open:
   33EE8 `Spell_Heal` (was `func_80048038`)
-  (US 23, EU 25: `slot`/`first` en `ch` een register verschoven; bronspelling).
+  (US 23, EU 25: `slot`/`first` en `ch` een register verschoven; bronspelling; matched in lane 144).
 - **Bekende spellingen (lane 102):** `if ( c ) r = A; else r = B;` voor de eindwaarde houdt een bestaand label vóór `r = B`,
   zodat jump2 de staarten samenvoegt; een `?:` maakt een nieuw label (33EE8 `Fld_ScrWait` (was `func_8004D5FC`)). `int` tegenover `s32`: een
   `while ( n-- )`-teller als `s32` (typedef van `signed int`) houdt een kopie van de oude waarde, als `int` wordt het
@@ -1231,7 +1231,7 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   de lus leeg: los eerst het returntype op (besluit A), dan de lusvorm. Een clamp test tegen de constante zelf (`r < 0`). Een
   store via een pointer laat 2.7.2 via pointers gelezen waarden vergeten: zet de vlag-`|=` vóór de andere stores als retail
   een veld herlaadt; zet een pointer-local vóór zijn eigen veldtest (281D4 `func_8003DD70`). `*dst = ...; src++; dst++;` en
-  `*dst++ = ...; src++;` ordenen de ophogingen anders. Open: 33EE8 `Game_TestFlag` (was `func_80050E4C`) (EU 1 woord), 472B0 `Menu_MoveCursor` (was `func_80057FF0`) (17).
+  `*dst++ = ...; src++;` ordenen de ophogingen anders. Open: 33EE8 `Game_TestFlag` (was `func_80050E4C`) (EU 1 woord), 472B0 `Menu_MoveCursor` (was `func_80057FF0`) (17; matched in lane 144).
 - **Bekende spellingen (lane 142): registers en prioriteit.**
   - **Dezelfde regel in beide armen.** GCC voegt de kopieën pas na de allocatie samen. Een toewijzing, een store of een hele staart met
     aanroepen die in elke arm voluit staat, telt dus vaker mee en wisselt registers: `Btl_CeciliaBalanced`,
@@ -1290,6 +1290,32 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
   kan zien dat de volgende loads een ander veld lezen (zelfde pointer, andere offset), en CSE voegt twee loads van hetzelfde veld
   samen als er geen store tussen staat. Houdt retail de store vóór de load en leest hij het veld daarna nog een keer, dan las de
   bron het veld door een pointer die de compiler niet tot dezelfde kan herleiden (cdef09 `Btl_EffectFlame`, open: welke is onbekend).
+- **Bekende spellingen (lane 144): een eigen local voor het bedrag.** Houdt een `result` eerst een bedrag en daarna de vlag die
+  de functie teruggeeft, dan erft het bedrag de registervoorkeur van de returnwaarde en schuift de hele lus een register op. Een
+  eigen `amount` naast `result`, en de tabelpointer (`e = &spellDefs[id];`) vóór de kopie van de parameter (`first = slot;`),
+  gaven `Spell_Heal` in US en EU exact. Lane 101 mat de splitsing zonder die volgorde (63 woorden): probeer ze samen.
+- **Bekende spellingen (lane 144): één paar locals voor twee toetsen.** `Menu_MoveCursor`: `scroll` en `step` op functieniveau,
+  door page-down en page-up gedeeld; elke arm houdt de paginagrootte in een eigen `page` (`step = page; if ( rest < step ) step =
+  rest; scroll = step;` en `scroll = page; step = page;` tegenover `scroll = win->top; step = win->top;`). Een vlag als
+  `step = 0; if ( c ) step = 1;` geeft een andere pseudo dan `step = c;`. Meerdere vormen zijn in US gelijk; EU beslist ertussen.
+- **Bekende spellingen (lane 144): `( s16 )` op de plaats in `setXYWH`.** Zonder cast hergroepeert fold `x0 + w` over de som van de
+  plaats en deelt CSE delen ervan tussen de hoeken; `setXYWH( p, ( s16 )( a + x ), ( s16 )( b + y ), w, h )` houdt de plaats als één
+  afgekapte waarde, die retail per hoek opnieuw optelt. Zo sloten cdstg003/020 `Map_StepSpriteField` en cdstg076 `Map_StepRushBand`
+  (daar vielen de locals `left`/`top` weg; `setXY4` ernaast houdt zijn uitgeschreven sommen). CDSTG heeft geen EU-sleutel; lane 89
+  vond dezelfde cast met EU in `Btl_StatusWinDraw`. Kandidaat voor elke open tekenfunctie waar alleen de groepering van een som afwijkt.
+- **De scheduler van 2.7.2, gemeten (lane 144).** `sched.c` plant een blok van achter naar voren op prioriteit (de langste keten
+  naar het eind van het blok; een load telt 2). Een instructie die de enige set van een pseudo is, komt direct vóór haar gebruiker;
+  een variabele die twee keer gezet wordt, krijgt die voorrang niet en haar berekening komt vroeg. Een instructie zonder gebruiker
+  in het blok (`live = 1;`, een store) hangt aan de laatste sprong en zakt naar het eind, voorbij een call als de pseudo geen call
+  kruist. Lusnotities zijn barrières: alleen een lusgrens houdt zo'n statement boven een call. De volgorde van scalaire statements
+  en vroege locals doet er dus niet toe, de volgorde van stores wel (cdef03 `Btl_StepCosmicNova`, open).
+- **Local-alloc: wie krijgt `$v0` (lane 144).** In een blok krijgt de quantity met de hoogste `floor_log2( refs ) * refs / leven`
+  het laagste vrije register, en een bestemming deelt het register van een operand die daar sterft. In `i = rand() % 8; a = t[i].x;
+  b = t[i].z;` beslist dat of de rest of het product `i * 30` in `$v0` komt; retail's vorm vraagt één referentie meer naar het
+  product (cdstg046 `Map_ActorRoute`, open). Tel de referenties in `cc1 -df` voordat je varianten probeert.
+- **De levensduur van verplaatsbare waarden (lane 144).** Of de luspass een constante uit de lus haalt, hangt ook af van hoe lang
+  de eerder verplaatste waarden leven: in cdstg106 `Map_StepQuadRow` blijft het masker van `addPrim` in de lus zodra die 20 tot 26
+  instructies langer leven. Alleen dode code gaf dat tot nu toe (open).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
@@ -1457,7 +1483,7 @@ Open:
      adres, maar het symbool en de rangletters vragen dan eerst een naamkeuze.
    - **Draft van `Menu_ItemWinDraw` (was `func_8005B5F8`):** roept `func_80057A7C` nog met drie argumenten aan, terwijl het prototype er
      één heeft. Controleer dat tegen retail.
-8. ~~Window-cursor als `s16[2]`~~: klaar. De draft van `func_80057FF0` compileert, maar heeft nog een registermuur.
+8. ~~Window-cursor als `s16[2]`~~: klaar. `Menu_MoveCursor` (was `func_80057FF0`) is matched (lane 144).
 9. ~~`D_800D2554` als aggregaat~~: gedaan (2026-11-27). Het is een struct van twee s16, en de users lezen `.unk_0`.
    `D_800D2558` blijft los, omdat `Menu_DrawReload` (was `func_800AE594`) niet matcht als hij in dezelfde struct staat. Oorspronkelijke
    tekst: **`D_800D2554`** (tekstafstand) is vrijwel zeker een member van een aggregaat (`func_80061490`). Omzetten raakt
