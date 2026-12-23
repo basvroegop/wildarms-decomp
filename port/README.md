@@ -378,7 +378,7 @@ interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.e
 All 0.6 million calls that were compared wrote the same words. Both use the port's geometry unit, so that one is not
 tested by it.
 
-**Long play.** In step 7 the exploring player walked 40,000 frames from each of the 63 saves (294 battles, 1037 talks, 50 maps),
+**Long play.** In step 7 the exploring player walked 40,000 frames from each of the 63 saves (294 battles, 1037 talks, 51 maps),
 the monkey 30,000 frames from each, and six new games ran for 60,000: no stop. Four windows ran at normal speed for 25 minutes: the
 clock was right to the frame and the memory stayed below 24 MB.
 
