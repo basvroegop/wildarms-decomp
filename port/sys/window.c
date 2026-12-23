@@ -8,14 +8,17 @@
 // SDL2 is loaded when the window opens, so tests without one need neither SDL2 nor a display.
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 #include <math.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <unistd.h>
 #include <SDL2/SDL.h>
 #include "port.h"
 
 int             windowOpen;
 int             windowFull, windowWhole;        // --fullscreen, --scale=whole; keys change them
+int             windowKeyboard;                 // --keyboard
 
 /* ===== SDL2 ===== */
 
@@ -25,7 +28,8 @@ int             windowFull, windowWhole;        // --fullscreen, --scale=whole; 
     F( CreateRenderer ) F( GetRendererInfo ) F( GetRendererOutputSize ) F( CreateTexture ) F( DestroyTexture )      \
     F( UpdateTexture ) F( SetTextureScaleMode ) F( SetRenderTarget ) F( SetRenderDrawColor ) F( RenderClear )       \
     F( RenderCopy ) F( RenderPresent ) F( WaitEvent ) F( PushEvent ) F( GameControllerOpen )                        \
-    F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )
+    F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
+    F( ShowSimpleMessageBox )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -35,8 +39,15 @@ static struct {
 
 static void LoadSdl( void )
 {
-    void *library = dlopen( "libSDL2-2.0.so.0", RTLD_NOW | RTLD_LOCAL );
+    char    path[PATH_MAX];
+    void    *library = NULL;
 
+    if ( Package_Path( PACKAGE_SDL, path ) ) {
+        library = dlopen( path, RTLD_NOW | RTLD_LOCAL );
+    }
+    if ( !library ) {
+        library = dlopen( "libSDL2-2.0.so.0", RTLD_NOW | RTLD_LOCAL );
+    }
     if ( !library ) {
         Port_Stop( "the window needs the 32-bit SDL2 library: %s", dlerror() );
     }
@@ -172,7 +183,8 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_A, BUTTON_SQUARE }, { SDL_SCANCODE_S, BUTTON_TRIANGLE },
     { SDL_SCANCODE_Q, BUTTON_L1 }, { SDL_SCANCODE_W, BUTTON_R1 },
     { SDL_SCANCODE_1, BUTTON_L2 }, { SDL_SCANCODE_2, BUTTON_R2 },
-    { SDL_SCANCODE_RETURN, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
+    { SDL_SCANCODE_RETURN, BUTTON_CROSS }, { SDL_SCANCODE_ESCAPE, BUTTON_CIRCLE },
+    { SDL_SCANCODE_SPACE, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
 };
 
 // by place, as on the console: the lowest of the four buttons is the cross
@@ -213,16 +225,27 @@ static unsigned StickDirections( int x, int y )
     return held;
 }
 
-// every controller plays as the first one
+// Every controller plays as the first one. The keyboard plays only without a controller: on its desktop a Steam Deck
+// sends keys along with its buttons (Enter with A, Escape with B), and one press would be two buttons. --keyboard
+// lets both play.
 static void SendButtons( void )
 {
-    unsigned    held = keysHeld;
-    int         i;
+    static unsigned last;
+    unsigned        held = 0;
+    int             i, any = 0;
 
     for ( i = 0; i < MAX_PADS; i++ ) {
         if ( pads[i].handle ) {
+            any = 1;
             held |= pads[i].buttons | pads[i].triggers | StickDirections( pads[i].stickX, pads[i].stickY );
         }
+    }
+    if ( !any || windowKeyboard ) {
+        held |= keysHeld;
+    }
+    if ( held != last ) {
+        Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", held );
+        last = held;
     }
     Input_SetHeld( held );
 }
@@ -344,6 +367,17 @@ int Window_Possible( void )
     const char *x = getenv( "DISPLAY" ), *wayland = getenv( "WAYLAND_DISPLAY" );
 
     return ( x && *x ) || ( wayland && *wayland );
+}
+
+int Window_Message( const char *text )
+{
+    LoadSdl();
+    if ( sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
+        Log_Always( "no message box: %s", sdl.GetError() );         // for one, a system without X11's own fonts
+        execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
+        execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );
+    }
+    return 1;
 }
 
 void Window_Open( void )

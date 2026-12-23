@@ -268,14 +268,16 @@ static void *RunGame( void *unused )
 static void Usage( void )
 {
     fprintf( stderr, "usage: wildarms [options]\n"
-        "  --disc=PATH      the disc image, the .bin of a BIN/CUE dump (default: disc/Wild Arms (USA).bin)\n"
+        "  --disc=PATH      the disc image, the .bin of a BIN/CUE dump (default: $WILDARMS_DISC,\n"
+        "                   an image beside the program in a package, or disc/Wild Arms (USA).bin)\n"
         "  --card1=FILE, --card2=FILE\n"
         "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
         "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
         "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
         "                   F10: scale by whole numbers\n"
         "  --headless       no window\n"
-        "  --fullscreen     start on the full screen\n"
+        "  --fullscreen     start on the full screen (the default in a package; --no-fullscreen: a window)\n"
+        "  --keyboard       the keyboard plays as well while a controller is connected\n"
         "  --scale=whole    scale by whole numbers only (default: --scale=fit)\n"
         "  --no-dither      leave the console's dot pattern in smooth colours out\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
@@ -294,12 +296,13 @@ static void Usage( void )
 
 int main( int argc, char **argv )
 {
-    const char  *disc = getenv( "WILDARMS_DISC" );
-    int         i, wantWindow = Window_Possible();
+    const char  *disc = NULL;
+    int         i, wantWindow = Window_Possible(), packaged = Package_IsPackaged();
 
-    if ( !disc ) {
-        disc = "disc/Wild Arms (USA).bin";
+    if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
+        return Window_Message( argv[2] );       // from Package_SayStop
     }
+    windowFull = packaged;
     for ( i = 1; i < argc; i++ ) {
         const char *a = argv[i];
 
@@ -314,6 +317,10 @@ int main( int argc, char **argv )
             wantWindow = 0;
         } else if ( !strcmp( a, "--fullscreen" ) ) {
             windowFull = 1;
+        } else if ( !strcmp( a, "--no-fullscreen" ) ) {
+            windowFull = 0;
+        } else if ( !strcmp( a, "--keyboard" ) ) {
+            windowKeyboard = 1;
         } else if ( !strcmp( a, "--no-dither" ) ) {
             noDither = 1;
         } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {
@@ -333,8 +340,11 @@ int main( int argc, char **argv )
     }
 
     Crash_Init();
+    if ( packaged && wantWindow ) {
+        Package_Start();
+    }
     Mem_Map();
-    Disc_Open( disc );
+    Disc_Open( disc ? disc : Package_FindDisc() );
     Module_Init();
     if ( wantWindow ) {
         pthread_t game;

@@ -1,0 +1,26 @@
+# battle_wipe.play -- the way into a battle: loads a save, walks until a random battle comes, and takes pictures of
+# the wipe and of the battle's first seconds:  slot=N,seed=S,save=NAME
+# (the save must stand where monsters are)
+include load.play
+wait 60
+show map leaderX leaderZ
+loop 400
+    if running !& 0x04000000
+        explore 10 seed
+    end
+end
+until running & 0x04000000 max 10
+shot build/port/shots/wipe-$save-a.png
+wait 8
+shot build/port/shots/wipe-$save-b.png
+wait 14
+shot build/port/shots/wipe-$save-c.png
+wait 14
+shot build/port/shots/wipe-$save-d.png
+until running !& 0x04000000 max 120
+say the wipe is over
+wait 60
+shot build/port/shots/wipe-$save-e.png
+wait 120
+shot build/port/shots/wipe-$save-f.png
+stop

@@ -41,6 +41,19 @@ void Port_MissingFunction( const char *name ) __attribute__(( noreturn ));
 void Port_Stub( const char *name, const char *what );
 void Port_Exit( int code ) __attribute__(( noreturn ));     // the normal end: prints the totals
 
+/* ===== Started by a player (package.c) ===== */
+
+#define PACKAGE_SDL     "lib/libSDL2-2.0.so.0"
+
+// These write a path of at most PATH_MAX bytes.
+int  Package_Path( const char *name, char *path );      // a file beside the program; whether it is there
+void Package_DataPath( const char *name, char *path );  // a file in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms
+void Package_MakeFolders( const char *path );           // the folders a file is in
+int  Package_IsPackaged( void );
+const char *Package_FindDisc( void );                   // the disc image when --disc= does not name one
+void Package_Start( void );                             // the log to a file, and a box when the program stops
+void Package_SayStop( const char *text );               // that box; returns when there is none
+
 /* ===== Faults (crash.c) ===== */
 
 void Crash_Init( void );
@@ -159,10 +172,11 @@ int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE
 void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
 void Screen_WriteShot( const char *path, shot_t what );     // writes one now
 
-extern int  windowOpen, windowFull, windowWhole;
+extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 
 int  Window_Possible( void );                       // whether there is a display
 void Window_Open( void );
+int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
 void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 

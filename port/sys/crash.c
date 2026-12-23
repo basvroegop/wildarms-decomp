@@ -116,6 +116,9 @@ static void OnSignal( int number, siginfo_t *info, void *context )
         Crash_PrintPlace( *(unsigned *)regs[REG_ESP] );
     }
     PrintFrames( (const unsigned *)regs[REG_EBP] );
+    if ( number != SIGTERM ) {
+        Package_SayStop( "The program has stopped because of a fault in it." );
+    }
     _exit( 3 );
 }
 
