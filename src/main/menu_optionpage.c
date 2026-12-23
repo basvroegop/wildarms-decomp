@@ -427,6 +427,10 @@ s32 Menu_OptionPageUpdate( menuWindow_t *win )
     case OPTION_SCREEN:
         func_80022980( 1 );
         // BUG: pos stays unset for entry 0 (the screen offset), yet the clamps below go through it
+#ifdef PORT
+        // PORT: retail's register still holds the window there (reports/open.md)
+        pos = (fldWindow_t *)win;
+#endif
         if ( win->cursor[0] != 0 ) {
             pos = &fldWindows[win->cursor[0] - 1];
         }

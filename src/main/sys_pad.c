@@ -350,6 +350,10 @@ s32 Sys_ReadPads( void )
         }
     }
     padActionsCopy = padActions;
+#ifdef PORT
+    // PORT: retail falls off the end with padActions in $v0, and main reads that
+    return padActions;
+#endif
 }
 
 /*

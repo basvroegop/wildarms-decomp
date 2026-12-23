@@ -34,7 +34,7 @@ PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missin
 PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-builtin -fno-tree-loop-distribute-patterns -fno-pic -fno-pie \
     -fno-omit-frame-pointer \
     -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
-SYS_CFLAGS  := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer
+SYS_CFLAGS  := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer
 
 HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h)
 PORT_H   := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h)

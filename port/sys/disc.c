@@ -2,7 +2,6 @@
 //
 // The image is the raw one a dump gives (2352 bytes a sector), because the streamed music needs the subheaders and the
 // sound sectors, which hold more than the 2048 bytes a file has.
-#define _FILE_OFFSET_BITS 64
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

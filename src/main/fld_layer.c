@@ -54,6 +54,13 @@ void Gfx_ResetView( view_t *view )
     }
     for ( i = 0; i < fldLayerCount; i++, rec++ ) {
         rec->flags |= LAYERF_DIRTY;
+#ifdef PORT
+        // PORT: before the first map is up the layers have no grid; the console lets the store go to
+        // address 0
+        if ( rec->grid == NULL ) {
+            continue;
+        }
+#endif
         rec->grid->dirty = 1;
     }
 }

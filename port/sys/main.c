@@ -28,9 +28,58 @@ static jmp_buf          nextProgram;
 static char             programPath[128];
 static void             (*programEntry)( void );
 
+// --watch: values in the console's memory, logged when they change
+#define MAX_WATCHES         32
+
+static struct {
+    unsigned    addr, value;
+    int         size, known;
+} watches[MAX_WATCHES];
+static int              watchCount;
+
+static int ParseWatches( const char *list )
+{
+    while ( *list ) {
+        char        *end;
+        unsigned    addr = strtoul( list, &end, 16 );
+        int         size = 4;
+
+        if ( end == list || watchCount == MAX_WATCHES ) {
+            return 0;
+        }
+        if ( *end == ':' ) {
+            size = strtol( end + 1, &end, 10 );
+        }
+        if ( !Mem_IsRam( (void *)addr, 4 ) || ( size != 1 && size != 2 && size != 4 ) || addr % size ) {
+            return 0;
+        }
+        watches[watchCount].addr = addr;
+        watches[watchCount++].size = size;
+        list = end + ( *end == ',' );
+    }
+    return 1;
+}
+
+static void CheckWatches( void )
+{
+    int i;
+
+    for ( i = 0; i < watchCount; i++ ) {
+        unsigned value = 0;
+
+        memcpy( &value, (void *)watches[i].addr, watches[i].size );
+        if ( !watches[i].known || value != watches[i].value ) {
+            Log_Always( "watch 0x%08X: 0x%X", watches[i].addr, value );
+            watches[i].value = value;
+            watches[i].known = 1;
+        }
+    }
+}
+
 void Port_FrameDrawn( void )
 {
     frameCount++;
+    CheckWatches();
     if ( frameLimit && frameCount >= frameLimit ) {
         Port_Exit( 0 );
     }
@@ -139,6 +188,7 @@ static void Usage( void )
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
+        "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
         "                   triangle l1 l2 r1 r2 start select)\n" );
     exit( 1 );
@@ -162,6 +212,7 @@ int main( int argc, char **argv )
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
+                    && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();
         }

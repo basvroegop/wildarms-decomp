@@ -137,6 +137,10 @@ s32 Fld_ReadTileAhead( gameState_t *game, s32 mask, s32 flag )
         return *attr;
     }
     // R36: falls off the end as retail does, which leaves the tested runFlags bits in $v0
+#ifdef PORT
+    // PORT: the callers test bits of the value, so it has to be retail's
+    return runFlags & ( RUNF_BATTLE | RUNF_SCREEN );
+#endif
 }
 
 /*
