@@ -2000,6 +2000,15 @@ a plain block there changes nothing; a do-while macro is the only C that gives t
 and nothing else in the overlays shows such a macro: open, not a fakematch to take
 Lane 142: the first scheduling pass moves live = 1 down to the end of its block; blocks end only at
 labels and jumps, so its place in the source does not matter
+Lane 144, from sched.c: an insn nothing in its block uses is tied to the block's last jump, and
+that is why live = 1 sinks; a LOOP_BEG or LOOP_END note makes the next insn wait for all before it
+and holds all after it. Retail needs three things at once: live = 1 held below Btl_GetTargetPos
+without counting as inside a loop (in the one-pass loop it does follow the call, but its
+references weigh more and it trades $s7 for flags' $s3); the argument moves of Btl_TurnAlongMove
+kept out of the load delay of to.vz (a nop in retail), so a second hold before them; and the
+0x2000 store below those moves, where neither its priority nor its place in the source puts it
+(as the fifth argument's left operand it is 11 words off). An if with two equal arms does not
+merge away (13 words more). No source form found that gives the three
 ================
 */
 s32 Btl_StepCosmicNova( btlCtx_t *ctx, btlEffect_t *rec, s32 i, btlEffectEntry_t *entry,

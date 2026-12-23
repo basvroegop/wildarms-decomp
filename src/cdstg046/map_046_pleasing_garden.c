@@ -332,6 +332,16 @@ again
 Parked (2026-12-02), 2 places off: retail loads mainIface at the top, before the state test,
 and uses it only for the first rsin (only a single-use local gives that; the permuter's best
 state is the same local), and the registers of rand() % 8 and the route's start (x, z) in state 0
+Lane 144: (1) the early load is what CSE leaves of a read of mainIface before the test whose own
+result is dead: an unused local initialised from one of its members (scriptBlock_t *script =
+mainIface->script;) gives the same code as the single-use local (498 words, residue 103); which
+read the source had there is not shown by the bytes, so neither is taken. (2) State 0 is the order
+of two quantities of local-alloc: the remainder with the index (10 references over 6 insns) and
+the index times 30 (7 over 4). This build gives the remainder $v0 first, so the copy of rand()'s
+value moves to $v1; retail gives the product $v0 first, which needs an eighth reference to it (or
+three fewer to the remainder). An int local for the index (routes[k]) is 12 words off with every
+later register right, but loses retail's andi 0xFF; a route pointer puts the address in a register
+(18); 168 forms of the index's type, its assignment and the store's place: none exact
 ================
 */
 void Map_ActorRoute( s32 n, fldActor_t *actor )

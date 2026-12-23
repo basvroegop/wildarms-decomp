@@ -50,35 +50,13 @@ void Menu_PlacePanels( menuPanel_t *base, menuPanel_t *panels, RECT *rects, s32 
 
 /* ===== The cursor ===== */
 
-#ifdef NON_MATCHING
-// NON_MATCHING: same CFG, size and frame as retail; register allocation is one register off
-// (retail: pad $a3, sound $t0, page-down page $v1 / last $a1 / step $a2 / scroll $a0). Setting
-// step = page inside the last < count branch (retail copies it in that branch's delay slot)
-// splits page from step as retail does. Left: step outranks pad and scroll in global-alloc
-// priority, so pad lands one register low. Permuter (default, decl, temps, control, types on a
-// scratch copy with the s16[2] cursor): best state merges page and scroll into one variable,
-// which puts pad and sound on retail's registers but swaps step and scroll (a0/a2) and loses
-// page's own $v1. Wall: register (priority), open.
-// Lane 65: page-down and page-up each declare their own locals (lane 58's per-arm declarations): pad
-// and sound get retail's $a3/$t0; page-down takes the minimum in scroll (step = scroll after it):
-// US 63 -> 18 words, EU 90 -> 17, the same residue in both. Left: the else arm and the sums of
-// page-down, and page-up, hold scroll/step in $a2/$a0 where retail has $a0/$a2 (retail allocates
-// the pseudo that gets 0 and goes to top first). Page-up with the roles swapped (scroll =
-// top, step = page): EU 15, US 31 (the copy leaves the else arm's delay slot)
-// Lane 106: one scroll/step pair shared by page-down and page-up: 17 words (step outranks scroll,
-// 10243 vs 8125). The minimum taken in step, then scroll = step: US 63; with the remainder in its
-// own local (rest = count - last) or in page: US 23, EU 104/74. Permuter (decl, control, 420 s on
-// that base) stops at the same a0/a2 swap. Register priority wall, open.
-// Retail indexes the cursor by idx (callers pass 0 for the cursor and 1 for the second one), so
-// the pair is the s16[2] array menuWindow_t cursor.
 /*
 ================
 Menu_MoveCursor
 
 Moves cursor idx of win over a grid of count entries, rows x cols of them shown, by the pad's
-actions, with the sounds cursorSounds allows. Returns what it did (CURSOR_*)
-Lane 142: about 180 more forms (the page keys' two arms, their order, scroll and step per arm or
-shared, the clamps written out in each arm): none below 18 words in US or 17 in EU
+actions, with the sounds cursorSounds allows. Returns what it did (CURSOR_*). The cursors are the
+pair menuWindow_t cursor: callers pass 0 for the cursor and 1 for the second one
 ================
 */
 s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
@@ -86,6 +64,8 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
     s32 pad;
     s32 sound;
     s32 ret;
+    s32 scroll;
+    s32 step;
 
     pad = Sys_GetPadActions();
     sound = -1;
@@ -157,20 +137,21 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
             if ( pad & 0x2000000 ) {
                 s32 page;
                 s32 last;
-                s32 scroll;
-                s32 step;
 
                 page = rows * cols;
                 last = win->top + page;
                 if ( last < count ) {
-                    scroll = page;
-                    if ( count - last < scroll ) {
-                        scroll = count - last;
+                    step = page;
+                    if ( count - last < step ) {
+                        step = count - last;
                     }
-                    step = scroll;
+                    scroll = step;
                 } else {
                     scroll = 0;
-                    step = win->cursor[idx] < count - 1;
+                    step = 0;
+                    if ( win->cursor[idx] < count - 1 ) {
+                        step = 1;
+                    }
                 }
                 win->top += scroll;
                 ret = CURSOR_PAGE_KEY;
@@ -187,15 +168,15 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
                 sound = 0;
             }
             if ( pad & 0x800000 ) {
-                s32 scroll;
-                s32 step;
+                s32 page;
 
-                step = win->top;
-                scroll = rows * cols;
-                if ( step - scroll >= cols - 1 ) {
-                    step = scroll;
+                page = rows * cols;
+                if ( win->top - page >= cols - 1 ) {
+                    scroll = page;
+                    step = page;
                 } else {
-                    scroll = step;
+                    scroll = win->top;
+                    step = win->top;
                     if ( step == 0 && win->cursor[idx] > 0 ) {
                         step = 1;
                     }
@@ -235,9 +216,6 @@ s32 Menu_MoveCursor( menuWindow_t *win, s32 count, s32 rows, s32 cols, s32 idx )
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/menu_main", Menu_MoveCursor);
-#endif
 
 /*
 ================

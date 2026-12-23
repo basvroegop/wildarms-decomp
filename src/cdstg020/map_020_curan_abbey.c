@@ -67,9 +67,6 @@ void Map_StartSpriteField( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg020/nonmatchings/map_020_curan_abbey", Map_StepSpriteField);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepSpriteField
@@ -79,20 +76,9 @@ Step handler of Map_StartSpriteField's records: the record's sprite, at its plac
 RUNF_ACTORS_HELD is on, the place then moves against the player's step (times 16, plus 4) and
 wraps around at 0x1C00 by 0x1400. A record with a negative id ends
 
-Parked: the constant association is solved (div - 128 + x keeps x - 128 together, workA - 4 -
-step * 16 keeps step * 16 + 4; the old draft's locals and interface copy are gone); one
-register choice is left: retail loads kind right after workB into the register it shifts in
-place (t0, before x and y), this source later into another, which costs a delay slot (the same
-in cdstg003's twin Map_StepSpriteField). Declaration orders and kind first were compiled
-Lane 105: kind's register follows the evaluation order of x1, not kind's statement: retail
-loads w (kind * 8) after x1's division, so the sum came first; with w first (w + ( ... )), the
-draft's, GCC gives kind v1 and the load sits late. 54 term orders of x1 compiled: sum-first
-spellings give kind t0 (retail's x and y registers too) but fold reassociates the sum (x - 128
-no longer shared); the closest, x + ( rec->workA / 16 - 128 ) + w, is one operand order off
-(not adopted: not a spelling anyone writes beside x0's). setXYWH (any x0 spelling): worse.
-Permuter (control, from that state): exact only with a ( long long ) cast on x1's division
-(Section F, not taken)
-Lane 142: as in cdstg003's
+The coordinates go through setXYWH with the place cast to the member's type: the cast keeps GCC's
+folder from regrouping x0 + w (x - 128 stays one shared term and the width is read after the
+division, as in retail). Without the cast, or with the corners written out, the sums regroup
 ================
 */
 void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -112,12 +98,8 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     poly = &fieldSpritePrims[buf][rec->workB];
     kind = rec->workF;
-    setXY4( poly,
-            rec->workA / 16 - 128 + x, rec->y / 16 - 64 + y,
-            fieldSpriteAreas[kind].w + ( rec->workA / 16 - 128 + x ), rec->y / 16 - 64 + y,
-            rec->workA / 16 - 128 + x, fieldSpriteAreas[kind].h + ( rec->y / 16 - 64 + y ),
-            fieldSpriteAreas[kind].w + ( rec->workA / 16 - 128 + x ),
-            fieldSpriteAreas[kind].h + ( rec->y / 16 - 64 + y ) );
+    setXYWH( poly, ( s16 )( rec->workA / 16 - 128 + x ), ( s16 )( rec->y / 16 - 64 + y ),
+             fieldSpriteAreas[kind].w, fieldSpriteAreas[kind].h );
     addPrim( ot, poly );
     if ( mainIface->runFlags & ( RUNF_ACTORS_HELD | RUNF_MENU ) ) {
         return;
@@ -137,7 +119,6 @@ void Map_StepSpriteField( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->y += 0x1400;
     }
 }
-#endif
 
 /*
 ================

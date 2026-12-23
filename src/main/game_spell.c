@@ -109,8 +109,6 @@ s32 Btl_AddHp( btlUnit_t *unit, s32 n )
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_spell", Spell_Heal);
-#ifdef NON_MATCHING
 /*
 ================
 Spell_Heal
@@ -122,25 +120,6 @@ UST_DISEASE is set; 0x27, 0x58 do not heal) and its slot is updated; 1. Elsewher
 heals hp by timer times Cecilia's STAT_SORCERY (0x25, 0x57: fully; 5, 0x25, 0x26, 0x57 skip a
 character with flag 0x40), then the entry is paid (Game_PaySpell); 0 when nothing changed, 2 once
 the entry runs out
-
-NON_MATCHING: registers only (call set, CFG and frame match). Retail keeps the heal amount
-and the result in one register, as one variable (an R30 case, as in menu_shop); with that, slot and
-its clamped copy first sit in s6 and s3 where GCC gives s3 and s6, and the loop's temporaries
-shift by one register. Tried: the declaration order, the amount as a ternary or inverted if.
-e = ... before first = slot gives retail's prologue (slot s6, first s3: slot stays CSE's canonical
-copy), but i loses its a3 preference (26 words)
-Sweep 2 (2026-12-02): every scalar local declared at each other width (s32, u32, s16, u16, s8, u8;
-Btl_CanAffordSkill closed with a u8 flag): none closer than the base
-Lane 101 (2026-12-17): result = 1 after the clamp instead of before it leaves US at 23 words and
-brings EU (cdk) from 33 to 25; US and EU now show the same residue (make why: source spelling):
-the slot/first prologue swap and the loop shift (retail: ch a2, ch->hp a1; ours: ch a1). Tried
-without effect: first = slot < 0 ? 0 : slot (before or after e), if ( slot < 0 ) first = 0,
-if ( ( first = slot ) < 0 ), first/end in one if/else or with defaults and if ( slot >= 0 ) (both
-much worse), end as if/else, a separate amount local (R30 split: 63 words), a pointer loop
-(69), ch = gameState.chars + i, the compare and clamp operands swapped, -( hp - maxHp ).
-US keeps 8 unread frame bytes (artefact; EU 0). Open
-Lane 142: about 1400 forms, none below US 23 and EU 25 words. With e set before first = slot the
-prologue is retail's, and the whole loop comes out one register lower
 ================
 */
 s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
@@ -152,10 +131,11 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     s32 first;
     s32 end;
     s32 result;
+    s32 amount;
     s32 i;
 
-    first = slot;
     e = &spellDefs[id];
+    first = slot;
     if ( first < 0 ) {
         first = 0;
     }
@@ -170,18 +150,18 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
         ctx = btlCtx;
         actor = &ctx->groups.group[ctx->group].unit[ctx->slot];
         if ( id == SPELL_HI_REVIVE || id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
-            result = unit->maxHp - unit->hp;
+            amount = unit->maxHp - unit->hp;
         } else {
-            result = e->timer * actor->stats[STAT_SORCERY];
+            amount = e->timer * actor->stats[STAT_SORCERY];
         }
         if ( Btl_TestBit( unit->stateBits, UST_DOWN ) ) {
-            result = 0;
+            amount = 0;
         }
         if ( Btl_TestBit( unit->stateBits, UST_DISEASE ) ) {
-            result = 0;
+            amount = 0;
         }
         if ( id != 0x27 && id != 0x58 ) {
-            unit->hitAmount = Btl_AddHp( unit, result );
+            unit->hitAmount = Btl_AddHp( unit, amount );
             Btl_ShowNum( BTLNUM_HEAL, group, slot );
             Btl_SaveHp( unit );
         }
@@ -206,11 +186,11 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
             }
             if ( e->power != 0 && ch->hp < ch->maxHp ) {
                 if ( id == SPELL_HI_HEAL || id == SPELL_HI_REMEDY ) {
-                    result = ch->maxHp - ch->hp;
+                    amount = ch->maxHp - ch->hp;
                 } else {
-                    result = e->timer * statTotals[0][2];
+                    amount = e->timer * statTotals[0][2];
                 }
-                ch->hp += result;
+                ch->hp += amount;
                 if ( ch->hp > ch->maxHp ) {
                     ch->hp = ch->maxHp;
                 }
@@ -223,7 +203,6 @@ s32 Spell_Heal( btlUnit_t *unit, s32 id, s32 group, s32 slot )
     }
     return result;
 }
-#endif
 
 /*
 ================

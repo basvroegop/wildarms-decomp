@@ -349,6 +349,15 @@ branch survives until flow, so the loop pass counts its insns and leaves the mas
 the original most likely computed something here that this step does not use, as Map_StepTwinGrids
 of cdstg073 does (the template's scroll); nothing shows what, so the draft leaves it out. Without
 it 1000 variants gave nothing (shape set in the loop: 67 words; q = rowQuads[buf]: 19)
+Lane 144: the mask is a movable of life 6 (insn 280 to its second use), moved while threshold x 6
+>= 117 (after three earlier moves the threshold is 20 to 26). Two more leads, neither counted:
+- byte-exact with setaddr( poly, getaddr( ot ) ); *ot = ( *ot & 0xFF000000 ) | ( (u_long)poly &
+  0x00FFFFFF ); the hand-written second half clears *ot before it masks poly, so the mask's life is
+  5. Written out by hand in both halves: 31 words (the mask in a saved register); nothing else in
+  the game links a primitive by hand, so this is a probe, not source
+- shape = rowCorners; anywhere inside the loop is one more moved value and leaves the mask in the
+  loop as retail, but shape then gets the last saved register and &shape[3] is folded (one insn
+  more)
 ================
 */
 void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )

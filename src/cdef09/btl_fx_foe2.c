@@ -1565,6 +1565,13 @@ rec->step ($a2); here the copy wins. The permuter's 30 and 60 both wrap the else
 call in do { } while ( 0 ) (loop depth weights line's references): fake
 Lane 142: about 900 forms, none below 5 words in EU. Step 2's line must rank above the switch's copy
 of rec->step in the allocation; here it ranks below it (4000 against 5333)
+Lane 144: retail's step 2 has line in $a0, the radius in $a1, the copy of rec->step in $a2 and the
+radius pointer in $a3, so line and the radius both rank above the copy, and the radius is live over
+the load of btlLineSets ($v1) and the test ($v0). One line for cases 1 and 2 (declared above the
+switch) does give line $a0, but the copy then takes $a1, the radius $v1 and the pointer $a2 as in
+step 3, and the two call tails cross-jump (148 words). Also without effect or worse: a pointer to
+the line set, the line set as the argument (the load moves into the else arm), 34 orders of the
+statements with a radius or pointer local, line shared by other subsets of the cases
 ================
 */
 s32 Btl_EffectFlashRing( btlCtx_t *ctx, btlEffect_t *rec )
