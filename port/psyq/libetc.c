@@ -74,6 +74,17 @@ static void WaitVBlank( void )
     Interrupt_Deliver();
 }
 
+// The fast clock stands still without this: it goes to the next vertical blank.
+void Interrupt_Wait( void )
+{
+    if ( clockFast ) {
+        WaitVBlank();
+    } else {
+        Clock_Pause();
+        Interrupt_Deliver();
+    }
+}
+
 int VSync( int mode )
 {
     int lines;

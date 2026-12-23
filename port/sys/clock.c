@@ -44,6 +44,13 @@ unsigned Clock_Microseconds( void )
     return Elapsed() / 1000;
 }
 
+void Clock_Pause( void )
+{
+    struct timespec millisecond = { 0, 1000000 };
+
+    nanosleep( &millisecond, NULL );
+}
+
 void Clock_WaitVBlank( void )
 {
     if ( clockFast ) {

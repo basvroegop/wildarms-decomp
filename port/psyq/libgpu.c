@@ -9,6 +9,7 @@
 #include "port.h"
 #include "interrupt.h"
 #include "raster.h"
+#include "film.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -455,5 +456,10 @@ DISPENV *PutDispEnv( DISPENV *env )
     display = *env;
     ShowDisplay();
     Log_Print( LOG_GPU, "PutDispEnv( %d, %d, %d x %d )", env->disp.x, env->disp.y, env->disp.w, env->disp.h );
+    if ( env->isrgb24 ) {
+        // a film's picture is loaded, not drawn: this is its frame
+        Film_ShowFrame();
+        Port_FrameDrawn( Film_TakeTime() );
+    }
     return env;
 }

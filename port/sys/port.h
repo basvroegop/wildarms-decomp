@@ -124,6 +124,7 @@ void Clock_Init( void );
 int  Clock_VBlanks( void );                         // vertical blanks since the start
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with
 
 /* ===== Input (input.c) ===== */
