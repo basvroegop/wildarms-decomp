@@ -1,0 +1,46 @@
+# options.play -- opens every page of the options and presses all directions on each of its entries:  slot=N,save=NAME
+# Pictures: build/port/shots/menus/oSAVE-OPTION-STEP.png
+include load.play
+wait 60
+let option = 0
+loop 6
+    press triangle
+    until running & 4
+    wait 24
+    loop 5                                      # to the ring's last entry
+        press down
+        wait 6
+    end
+    press cross
+    wait 24
+    loop option
+        press down
+        wait 6
+    end
+    press cross
+    wait 40
+    shot build/port/shots/menus/o$save-$option-0.png
+    let step = 0
+    loop 6
+        press right 12
+        press left 20
+        press up 3
+        press down
+        press right
+        press down
+        let step = step + 1
+        wait 4
+    end
+    shot build/port/shots/menus/o$save-$option-1.png
+    press cross
+    wait 24
+    shot build/port/shots/menus/o$save-$option-2.png
+    press down
+    press cross
+    wait 24
+    shot build/port/shots/menus/o$save-$option-3.png
+    mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+    wait 30
+    let option = option + 1
+end
+stop

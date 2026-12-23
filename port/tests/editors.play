@@ -1,0 +1,55 @@
+# editors.play -- the icon editor, the window editor and the load page of the options: draws a line, leaves by "Exit"
+#                 slot=N,save=NAME     Pictures: build/port/shots/menus/eSAVE-OPTION-STEP.png
+include load.play
+wait 60
+let cursorX : mouseCursor+8:s2
+let cursorY : mouseCursor+10:s2
+let option = 6
+loop 3
+    press triangle
+    until running & 4
+    wait 24
+    loop 5
+        press down
+        wait 6
+    end
+    press cross
+    wait 24
+    loop option
+        press down
+        wait 6
+    end
+    press cross
+    wait 120
+    shot build/port/shots/menus/e$save-$option-0.png
+    if option < 8
+        hold up
+        until cursorY <= 80                         # "<<": the icon comes into the drawing
+        hold right
+        until cursorX >= 164
+        hold none
+        press cross
+        wait 10
+        hold left 60
+        hold down+cross 20                          # a line in the first colour
+        wait 10
+        shot build/port/shots/menus/e$save-$option-1.png
+        hold down 200                               # the bottom right corner, then up and left to "Exit"
+        hold right 200
+        hold up
+        until cursorY <= 196
+        hold left
+        until cursorX <= 280
+        hold none
+        wait 5
+        shot build/port/shots/menus/e$save-$option-2.png
+        press cross
+        wait 60
+        shot build/port/shots/menus/e$save-$option-3.png
+    end
+    mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+    wait 30
+    shot build/port/shots/menus/e$save-$option-4.png
+    let option = option + 1
+end
+stop
