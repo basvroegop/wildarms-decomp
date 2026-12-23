@@ -1326,6 +1326,25 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **De levensduur van verplaatsbare waarden (lane 144).** Of de luspass een constante uit de lus haalt, hangt ook af van hoe lang
   de eerder verplaatste waarden leven: in cdstg106 `Map_StepQuadRow` blijft het masker van `addPrim` in de lus zodra die 20 tot 26
   instructies langer leven. Alleen dode code gaf dat tot nu toe (open).
+- **Bekende spellingen (lane 146): referenties die een latere pass weghaalt, tellen mee.** Flow telt de referenties voor
+  global-alloc vóór combine. Een geneste aanroep als twee statements (`value = Btl_Vary( x, 10, 0 ); value = Btl_Vary( value,
+  pct, n );` in plaats van `value = Btl_Vary( Btl_Vary( x, 10, 0 ), pct, n );`) geeft dezelfde code, maar `value` krijgt per arm
+  twee referenties meer: zo sloot `Btl_CalcDamage` (drie registers gewisseld; US exact, EU alleen het adres van
+  `forceLevelPcts` anders). Kandidaat voor elke registermuur waar een variabele net te weinig referenties heeft.
+- **Bekende spellingen (lane 146): tabel, tweeling, helper.**
+  - Rekent retail `base + j * size + k` per veld vanaf één tabelbasis, dan is de tabel een platte `s16`-array met benoemde
+    kolommen (`meterBars[j * BAR_SIZE + BAR_R]`, `Sys_InitMeter`), zoals `charStarts` in lane 142.
+  - De kopie van een functie in een mapprogramma kan de spelling geven: `Game_TestFlag` sloot met de vorm van cdstg049's
+    `Map_TestFlag` (`flag = gameFlags[i / 32] & ( 1 << ( i % 32 ) ); return flag ? -1 : 0;`), US en EU exact.
+  - Een constante die retail in een register houdt en test alsof ze een variabele is, kan de returnwaarde van een inline helper
+    zijn die in een zusterfunctie wel rekent (`Fld_PieceShown( rec, blinks )`, besluit W: `Fld_EffectShard` geeft 1,
+    `Fld_EffectPGlove` 0; US en EU exact voor beide).
+  - Een `switch` met alleen gelijkheidstests in retail (geen `slti`-boom) heeft een unsigned index (opening's `main`).
+  - Een local die eerst een deeluitdrukking houdt (`l = r >> 4; i = l % 32;`), verklaart dat retail die in het register van de
+    latere lusteller zet.
+- **Global-alloc: een pseudo met een constante waarde (lane 146, gemeten).** Het adres van een tabel dat de luspass uit de lus
+  haalt, telt zijn levensduur dubbel; tegenover een teller van dezelfde lus verliest het daardoor nipt (opening's `main`: 16
+  referenties over 142 tegen 11 over 72). Alleen een lusniveau dieper of twee referenties meer draait dat om (open).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**
