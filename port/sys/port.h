@@ -46,6 +46,9 @@ void Port_Exit( int code ) __attribute__(( noreturn ));     // the normal end: p
 void Crash_Init( void );
 void Crash_InitThread( void );                      // the game's own thread needs its own stack for faults
 void Crash_PrintCalls( void );                      // who called whom, up to here
+void Crash_PrintPlace( unsigned addr );             // the function at an address, by name
+// lowmem.c: whether the signal came from an access through NULL, and is settled
+int  LowMem_OnSignal( int number, unsigned addr, void *context );
 
 /* ===== The game's functions (modules.c) ===== */
 
