@@ -49,7 +49,7 @@ static const char *LoadSdl( void )
         library = dlopen( path, RTLD_NOW | RTLD_LOCAL );
     }
     if ( !library ) {
-        library = dlopen( "libSDL2-2.0.so.0", RTLD_NOW | RTLD_LOCAL );
+        library = dlopen( SYSTEM_SDL, RTLD_NOW | RTLD_LOCAL );
     }
     if ( !library ) {
         return dlerror();
@@ -547,6 +547,9 @@ static void KeepSound( void )
 
 int Window_Possible( void )
 {
+#ifdef _WIN32
+    return 1;
+#endif
     const char *x = getenv( "DISPLAY" ), *wayland = getenv( "WAYLAND_DISPLAY" );
 
     return ( x && *x ) || ( wayland && *wayland );
@@ -558,10 +561,12 @@ int Window_Message( const char *text )
 
     if ( wrong || sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
         Log_Always( "no message box: %s", wrong ? wrong : sdl.GetError() );     // for one, without X11's own fonts
+#ifndef _WIN32                                  // there windows/start.c shows the box, without SDL
         unsetenv( "LD_PRELOAD" );               // Steam's, for games; these are programs of the system
         unsetenv( "LD_LIBRARY_PATH" );
         execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
         execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );
+#endif
     }
     return 1;
 }

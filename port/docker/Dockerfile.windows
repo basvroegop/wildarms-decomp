@@ -1,0 +1,8 @@
+# The build image with a compiler for 32-bit Windows, and the SDL2 that goes into the package: SDL's own build for this compiler.
+#     docker build -t wildarms-windows -f port/docker/Dockerfile.windows port/docker
+# Then: WILDARMS_IMAGE=wildarms-windows port/pk make -C port WINDOWS=1 -j8       (port/README.md, "For Windows")
+FROM wildarms-port
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-mingw-w64-i686-win32 binutils-mingw-w64-i686 zip \
+    && rm -rf /var/lib/apt/lists/*
+ADD --checksum=sha256:b188d165dc4a0372042bff3d0c18e9bb90772581e92a7b8b47b521b47714f75c https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz /tmp/sdl.tar.gz
+RUN cd /tmp && tar xf sdl.tar.gz && mv SDL2-2.30.9/i686-w64-mingw32 /opt/sdl2-windows && rm -r sdl.tar.gz SDL2-2.30.9

@@ -6,14 +6,18 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
-#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include "windows/host.h"
+#else
+#include <signal.h>
+#include <sys/wait.h>
+#endif
 #include "port.h"
 
 #define DISC_BYTES      637163856       // track 1 of the American release, 2352 bytes a sector
@@ -48,6 +52,7 @@ int Package_IsPackaged( void )
     return Package_Path( PACKAGE_SDL, path );
 }
 
+#ifndef _WIN32                                  // that one is in windows/start.c
 void Package_DataPath( const char *name, char *path )
 {
     const char  *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" );
@@ -62,6 +67,7 @@ void Package_DataPath( const char *name, char *path )
         Port_Stop( "the path of %s is too long", name );
     }
 }
+#endif
 
 void Package_MakeFolders( const char *path )
 {
@@ -161,6 +167,26 @@ void Package_Start( void )
     setvbuf( stderr, NULL, _IOLBF, 0 );
 }
 
+#ifdef _WIN32
+static void SayMessage( char *message )
+{
+    Windows_Say( message, 0 );
+}
+
+void Package_Warn( const char *format, ... )
+{
+    char    text[PATH_MAX + 512];
+    va_list args;
+
+    va_start( args, format );
+    vsnprintf( text, sizeof( text ), format, args );
+    va_end( args );
+    Log_Always( "%s", text );
+    if ( boxes ) {
+        Windows_Say( text, 1 );
+    }
+}
+#else
 static void SayMessage( char *message )
 {
     char *const args[] = { "wildarms", "--message", message, NULL };
@@ -191,6 +217,7 @@ void Package_Warn( const char *format, ... )
         }
     }
 }
+#endif
 
 // The box comes from a new run of the program, which takes this one's place: whatever state this one is in, its
 // window is gone and the new one starts clean. Also called when the program has faulted.
