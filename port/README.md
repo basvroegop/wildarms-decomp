@@ -615,7 +615,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
     port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
     port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
 
-The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution each time; the run
+The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution and the picture's shape each time; the run
 must end the same as without it.
 
 **Battles.** `port/pk port/tests/battles.py` runs 1108 battles, eight at a time, in about ten minutes; `battles.py spell_2 guardian` only

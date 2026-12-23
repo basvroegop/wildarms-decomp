@@ -1,11 +1,11 @@
-# pictures.play -- the menu over a dialogue and a battle, and the effect of "Dithering" on the battle.  slot=N dither=0|1:
+# pictures.play -- the menu over a dialogue and a battle, and the effect of "Dithering" on the battle.  slot=N dither=0|1 row=N, the line to press down to:
 # whether the menu is to change it
 include port/tests/load.play
 wait 60
 if dither == 1
     press l3+r3
     wait 8
-    loop 4
+    loop row
         press down
     end
     press right

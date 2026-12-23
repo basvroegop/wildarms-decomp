@@ -1,10 +1,10 @@
-# volume.play -- music and voices in the field; after five seconds the volume goes from 10 to 5 in the menu.  slot=N change=0|1
+# volume.play -- music and voices in the field; after five seconds the volume goes from 10 to 5 in the menu.  slot=N change=0|1 row=N
 include port/tests/load.play
 wait 300
 if change == 1
     press l3+r3
     wait 8
-    loop 5
+    loop row
         press down
     end
     loop 5
