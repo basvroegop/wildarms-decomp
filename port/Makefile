@@ -1,0 +1,125 @@
+# The native port: port/pk make -C port -j8. Output: build/port/wildarms.
+#
+# Needs a finished matching build (tools/dk make split, tools/dk make -j8): the symbol tables of build/<module>.elf
+# say where the game's data lives in memory (port/README.md, "How the data and the overlays work").
+ROOT    := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
+ifneq ($(CURDIR),$(ROOT))
+# everything runs from the root of the checkout, as in the matching build
+.PHONY: all clean
+all clean $(filter-out all clean,$(MAKECMDGOALS)):
+	@$(MAKE) --no-print-directory -C $(ROOT) -f port/Makefile $@
+else
+
+SHELL       := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+.DELETE_ON_ERROR:
+.SUFFIXES:
+
+OUT     := build/port
+CC      := gcc -m32
+
+MODULES := main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 'cdgd%02g' 0 20) \
+           $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
+$(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf is missing: run tools/dk make split && tools/dk make -j8)))
+
+# The game's C, as the PlayStation's compiler saw it: old C, pointers that alias, shifts and sums that wrap, tentative
+# definitions, char signed. -O1 keeps the drafts' and the originals' evaluation order close to what is written.
+GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-builtin -fno-pic -fno-pie \
+    -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
+    -fdata-sections -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
+    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
+    -include port/include/game.h
+# The port's own code. port/psyq/ sees the SDK's headers, port/sys/ the host's.
+PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers
+PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-builtin -fno-pic -fno-pie -fno-omit-frame-pointer \
+    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
+SYS_CFLAGS  := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer -Iport/include
+
+HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h)
+PORT_H   := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h)
+MODTOOL  := $(OUT)/tools/modtool
+NAMES    := $(OUT)/psyq.names
+
+PSYQ_O   := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))
+SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/sys/*.c)) \
+            $(patsubst port/%.S,$(OUT)/%.o,$(wildcard port/sys/*.S))
+
+all: $(OUT)/wildarms
+
+$(MODTOOL): port/tools/modtool.c
+	@mkdir -p $(@D)
+	gcc -O2 -Wall -o $@ $<
+
+# every function of the PsyQ libraries, in main, boot, opening and the map programs' start-up code
+$(NAMES): build/main.elf
+	@mkdir -p $(@D)
+	cat asm/*/psyq/*.s asm/*/psyq/*/*.s | sed -n 's/^glabel \([^ ,]*\).*/\1/p' | sort -u > $@
+
+# One module: its C files (the ones its linker script names) compiled, the globals made absolute, the functions
+# renamed. The object is build/port/<module>/<path>.o.
+define MODULE_RULES
+$(1)_O := $$(patsubst build/$(1)/%,$(OUT)/$(1)/%,$$(sort $$(shell grep -o 'build/$(1)/src/[^ ()]*\.o' build/$(1).ld)))
+
+$(OUT)/$(1)/names: build/$(1).elf $(MODTOOL) $(NAMES)
+	@mkdir -p $$(@D)
+	@$(MODTOOL) names $(NAMES) $(1) > $$@
+
+$(OUT)/$(1)/%.o: %.c $(OUT)/$(1)/names $$(HEADERS) port/Makefile
+	@mkdir -p $$(@D)
+	@echo "CC $(1) $$<"
+	@$(CC) $(GAME_CFLAGS) -S -o $$(@:.o=.gcc.s) $$<
+	@$(MODTOOL) asm $(1) $$(@:.o=.gcc.s) $$(@:.o=.s) $$(@:.o=.sizes)
+	@$(CC) -c -o $$@ $$(@:.o=.s)
+	@objcopy --redefine-syms=$(OUT)/$(1)/names $$@
+endef
+$(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
+GAME_O := $(foreach m,$(MODULES),$($(m)_O))
+
+$(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
+	@mkdir -p $(@D)
+	@echo "CC $<"
+	@$(CC) $(PSYQ_CFLAGS) -c -o $@ $<
+	@sed 's/\(.*\)/\1 psx_\1/' $(NAMES) > $@.names
+	@objcopy --redefine-syms=$@.names $@
+
+$(OUT)/sys/%.o: port/sys/%.c $(PORT_H) port/Makefile
+	@mkdir -p $(@D)
+	@echo "CC $<"
+	@$(CC) $(SYS_CFLAGS) -c -o $@ $<
+
+$(OUT)/sys/%.o: port/sys/%.S port/Makefile
+	@mkdir -p $(@D)
+	@$(CC) -c -o $@ $<
+
+$(OUT)/modules.s: $(MODTOOL) $(NAMES) $(foreach m,$(MODULES),build/$(m).elf)
+	$(MODTOOL) table $(NAMES) $(MODULES) > $@
+
+$(OUT)/modules.o: $(OUT)/modules.s
+	$(CC) -c -o $@ $<
+
+# Library functions the game calls and port/psyq/ does not have yet: each becomes a function that stops the program
+# with its name. build/port/missing.txt lists them.
+$(OUT)/missing.s: $(GAME_O) $(PSYQ_O) $(SYS_O)
+	@nm $(GAME_O) $(PSYQ_O) $(SYS_O) | awk 'NF == 2 && $$1 == "U" && $$2 ~ /^psx_/ { want[$$2] = 1 } \
+	    NF == 3 && $$2 ~ /[TDBRC]/ { have[$$3] = 1 } \
+	    END { for ( s in want ) if ( !( s in have ) ) print substr( s, 5 ) }' | sort > $(OUT)/missing.txt
+	@awk '{ printf "\t.globl psx_%s\npsx_%s:\n\tpushl $$1f\n\tcall Port_MissingFunction\n\t.pushsection .rodata\n1:\t.string \"%s\"\n\t.popsection\n", $$1, $$1, $$1 } \
+	    END { print "\t.section .note.GNU-stack,\"\",@progbits" }' $(OUT)/missing.txt > $@
+	@echo "$$(wc -l < $(OUT)/missing.txt) library functions missing ($(OUT)/missing.txt)"
+
+$(OUT)/missing.o: $(OUT)/missing.s
+	@$(CC) -c -o $@ $<
+
+# Everything between 2 MB and 16 MB, so that a primitive's 24-bit tag can hold its address (port/README.md, 3).
+LDFLAGS := -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack
+
+$(OUT)/wildarms: $(GAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o
+	@printf '%s\n' $^ > $(OUT)/objects.txt
+	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt
+	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
+
+clean:
+	rm -rf $(OUT)
+
+.PHONY: all clean
+endif
