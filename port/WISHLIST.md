@@ -6,7 +6,53 @@ Things the original does not have, for when steps 4 to 7 of `README.md` are done
 
 | wish | asked by | state |
 |---|---|---|
+| Settings menu in the game | user, 2026-12-23 | open; the others need it, so it comes first |
+| Resolution and aspect ratio | user, 2026-12-23 | open |
+| Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
+| Minimap, and a large dungeon map on Select | user, 2026-12-23 | to be looked into |
+| Dual screen | user, 2026-12-23 | only once there is an Android port |
+
+## Settings menu in the game
+
+One place in the game itself for the port's settings: resolution, aspect ratio and every improvement of this list.
+
+- The game has an options window with pages (`OPTION_*`, `src/main/menu_status.c`, `menu_optionpage.c`): a "Port" entry there
+  fits best. It should also be reachable before a save is loaded.
+- The settings belong to the machine, not to a save: a file in `~/.local/share/wildarms/`, never the memory card, so that the
+  cards stay usable in emulators. The command line's options go on working and win over the file.
+
+## Resolution and aspect ratio
+
+- Resolution: `port/` draws the picture itself, dot for dot as the console does (320 x 240). Sharper polygons need a
+  renderer that works at a multiple of that, or on the graphics card; the field's flat pictures stay as they are.
+- Aspect ratio: 4:3 as now, and wider. Wider means showing more at the sides, not stretching. To be found out per part: battles
+  are 3D and should be the easier half; the field is built from tiles for a 320 dot view and leaves out what lies beyond; menus
+  and texts stay in the middle.
+
+## Button symbols
+
+A choice of which symbols the game shows: PlayStation (as now), ABXY as on Xbox and the Steam Deck, ABXY as Nintendo has them,
+perhaps the keyboard. "Automatic", by the controller that is connected, can be one of the choices.
+
+- The symbols are pictures (`buttonGlyphs`, "Controller Config."); own drawings are needed for the other sets. To be found out:
+  where else the game shows or names buttons, in its texts for example.
+- To decide then, for Nintendo: only the symbols, or A and B swapped as well, so that A on the right says yes.
+
+## Minimap and dungeon map
+
+A small map in a corner of the screen, that can be switched on and off, and a large map of the dungeon on Select. First a study:
+
+- The map's own tiles, with the ground's attributes (where one can walk), are in memory, so a map can be drawn from them without
+  drawing 127 by hand. To be found out: how floors above each other, separate rooms on one map, and hidden passages come out.
+- Only what the player has seen, or everything? Seen places would have to be kept per save, outside the memory card.
+- The world already has a map, the Magic Map (`src/main/menu_map.c`): its looks can be the example.
+- Select looks free while walking: in the game's C only menus and debug code read it there. Check it again before using it.
+
+## Dual screen
+
+For handhelds with two screens, once there is an Android port (not planned yet): the game on one, and the map, the party's state or
+the menu on the other. Keep the minimap's drawing apart from the game's picture, so that it can go to another screen.
 
 ## Quick battle transition
 
@@ -17,4 +63,4 @@ not jarring.
 - Where: `Btl_DrawWipe` and `Btl_IsWipeRunning` (`src/main/fld_encounter.c`), which `Btl_Enter` waits for. Loading takes no
   noticeable time, so the fade alone sets the length: start with about 8 frames (0.13 seconds) and let the user judge it.
 - To decide then: whether it also replaces the whirl of the special battles (wipe mode 1).
-- Needs a place for the port's own options (a settings file, a menu); there is none yet, only the command line.
+- Its switch goes into the settings menu above.
