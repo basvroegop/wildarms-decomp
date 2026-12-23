@@ -33,7 +33,8 @@ so everybody builds their own.
 8. **Same behaviour first.** 320x240, the original speed and the game's own logic, compared with the original. What
    the Deck adds (higher resolution, 16:10, quick saves) comes after that and can be switched off.
 9. **A higher resolution is a second picture beside the console's, drawn by the processor** ("A higher resolution"). The game
-   and the tests go on with the first one, so nothing the game does can depend on it.
+   and the tests go on with the first one, so nothing the game does can depend on it. A wider picture is a third, in the same
+   way ("A wider picture").
 
 ## Build and run
 
@@ -70,6 +71,8 @@ the opening film, the title. Options, most of them for tests:
 | `--sound-twins` | with `--fast` and `--skip-intro`: runs the original's sound library beside the port's, see "Sound" |
 | `--film-twins=FILE` | unpacks a film of the disc also with the original's code, compares, and ends; see "Films" |
 | `--resolution=N` | 1 (the console's, the default) to 4: so many times the dots across and down, see "A higher resolution" |
+| `--aspect=SHAPE` | `4:3` (the default), `16:10`, `16:9` or `screen`: a wider picture, see "A wider picture" |
+| `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
@@ -194,6 +197,7 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 |---|---|---|
 | Screen | `screen = window` or `full` | window; full in a package |
 | Picture size | `size = fill` or `whole` | fill |
+| Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
 | Resolution | `resolution = 1` to `4` | 1: as the original |
 | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | Dithering | `dithering = on` or `off` | on |
@@ -442,12 +446,60 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
   the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
   in both, one of them is left. The new program gives the same 1195 pictures each time.
 
-**For a wider picture (16:9, 16:10)** this gives: a picture whose size is not the console's (`Screen`'s hand-over to the window has a width, a height
-and a factor); `Fine_Need`, `Fine_Coarse` and the tiles work for any place, but the finer picture is as wide as video memory, and the areas
-of the two pictures lie side by side in it, so dots beyond the left and right edge need room of their own: an area per picture instead of
-one memory. `finer.c` clips to the draw area only at the end, so it can draw into a wider one; what the game leaves out before that
-(tiles beyond 320 dots, polygons beyond the edge) is the work to be done there. The console's memory can stay as it is
-beside it, and the check `same_...` of `resolution.py` shows that the game does not notice.
+## A wider picture
+
+`--aspect=16:10`, `16:9` or `screen`, the line "Picture shape" of the settings menu; 4:3 without it. A wider picture shows more at the
+sides: 384 dots across for 16:10, 426 for 16:9, at most 576 (21:9) with "as the screen". Nothing is stretched, and the height
+stays what it is. It works at every resolution.
+
+**What the game draws beyond its 320 dots**, looked at in pictures and in `src/main` before anything was built:
+
+| part | what the game does | what lies there | what the port does |
+|---|---|---|---|
+| battles | gives every polygon near the picture to the drawing chip, which cuts at the edge; ground, sky and models reach much further | nearly always enough for 21:9 | cuts later; nothing else |
+| rooms and towns | 21 columns of tiles and one to spare, the figures whose place is in view (`BODYF_IN_VIEW`), effects of the map near them | the rest of the room, if it is wider than the picture; see below | the game's own functions draw two strips more, from a camera further to the side |
+| the world map | the same, on a map that goes round at 4096 dots | always more land | the same; the figures from the camera itself |
+| flight | a list of the tiles its view holds, bands of light and sky as wide as the picture | more land and sky | an own list of the tiles, bands moved on |
+| windows, texts, menus | on the screen, 320 dots wide | nothing | in the middle; behind them the field stays wide |
+| fades, flashes, bars | one rectangle over the whole width | nothing | the rectangle becomes as wide as the picture |
+| the wipe into a battle | copies the finished picture and breaks it into tiles | the sides of the field | the wide picture broken into tiles, three times beside each other |
+| logos, films, title, saving | pictures of 320 or 640 dots | nothing | in the middle, black beside them |
+
+**How wide the rooms are.** A map holds many rooms beside each other, and the camera stops at the edge of one. Of about 1100 rooms
+in the 127 maps 579 are exactly as wide as the original picture (20 tiles): there is nothing beside them but another room or
+nothing, and they get black sides in any shape. 54 have 24 tiles, enough for 16:10; about 470 have 28 or more and fill 16:9; about
+290 have 36 or more and fill 21:9. So the outdoors, the towns, the halls and all battles become wide, and small rooms do not.
+A room between two widths stands in the middle with narrow black sides.
+
+**At the edge of a room** the wide camera stops where its own edge meets the room's, so there the game's own picture lies further to one side:
+the leader walks to the edge of the picture as in the original, only further from the middle.
+
+### How it works
+
+- **The console's picture stays.** Everything is drawn into video memory as without the option. The wide picture is a second one,
+  in rows below the console's that only the port knows (`port/sys/stage.c`), and every primitive is drawn there once more
+  (`port/psyq/wide.c`). The game reads only the first, so it cannot notice. The window shows the second.
+- **The strips beside the field** come from the game's functions (`port/game/sides.c`). Between a frame's work and its drawing
+  the port keeps the game's variables, the scratch pad, the geometry unit and the random numbers, moves the camera 256 dots to the side,
+  calls the drawing functions, copies the list, and puts everything back; the same to the other side. Sounds are silent meanwhile, and so is the
+  log. `src/` is unchanged: the linker leads four calls (`WRAPPED` in `port/Makefile`) through `port/sys/before.S`, which
+  gives this work a stack of its own, for some functions of the game read what earlier calls left on theirs.
+- **256 dots**, because clouds and mist that hang before the screen repeat after 256: they go on without a seam.
+- Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on.
+- Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
+  whom the original leaves standing because nobody can see them stands still at the side until they come near the
+  middle. Anything else would change random numbers, meetings and scripts.
+
+### What to know
+
+- Effects of single maps that hang before the screen (snow, sparks) can be cut where the original picture ends, and in rooms whose view is
+  turned or nearer they stay in the middle.
+- At 21:9 a cloud over the world can appear or go within the picture, far at the side: the game lets them go round at a width made
+  for its own.
+- In a battle seen from high above, at 21:9, the edge of the ground can show for a moment; at the start a unit that waits for its
+  entrance can stand at the side already.
+- The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
+- At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
 
 ## Sound
 
