@@ -125,6 +125,7 @@ void Port_Exit( int code )
     Port_LogTimes();
     Sound_Finish();
     Twins_Report();
+    SoundTwins_Report();
     Cover_Write();
     fflush( NULL );
     _exit( code );

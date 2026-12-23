@@ -362,42 +362,68 @@ static ProgAtr *FindProgram( int bank, int program )
     return &banks[bank].programs[program];
 }
 
-static VagAtr *FindTone( int bank, int program, int tone )
+// The bank that was used last. The library works out the volume of a whole sequence with its programs and tones, whatever
+// bank the sequence plays: when the last thing before a fade's step was a sound, the music gets the volumes of the sounds.
+static struct {
+    const VabHdr    *head;
+    ProgAtr         *programs;
+    VagAtr          *tones;
+} used;
+
+static ProgAtr *UseProgram( int bank, int program )
 {
     ProgAtr *found = FindProgram( bank, program );
-    VagAtr  *at;
 
-    if ( !found || tone < 0 ) {
-        return 0;
+    if ( found ) {
+        used.head = banks[bank].head;
+        used.programs = banks[bank].programs;
+        used.tones = banks[bank].tones;
     }
-    at = &banks[bank].tones[Extra( found )->index * TONES + tone];
-    return Mem_IsRam( at, sizeof( *at ) ) ? at : 0;
+    return found;
+}
+
+// index: a program's place among those with tones
+static VagAtr *UsedTone( int index, int tone )
+{
+    VagAtr *at = &used.tones[index * TONES + tone];
+
+    return tone >= 0 && Mem_IsRam( at, sizeof( *at ) ) ? at : 0;
+}
+
+static VagAtr *UseTone( int bank, int program, int tone )
+{
+    ProgAtr *found = UseProgram( bank, program );
+
+    return found ? UsedTone( Extra( found )->index, tone ) : 0;
+}
+
+// Copies a tone out or in.
+static int CopyTone( int bank, int program, int tone, const VagAtr *in, VagAtr *out )
+{
+    VagAtr *found;
+
+    Sound_Lock();
+    found = UseTone( bank, program, tone );
+    if ( found && in ) {
+        *found = *in;
+    } else if ( found ) {
+        *out = *found;
+    }
+    Sound_Unlock();
+    if ( !found ) {
+        Log_Print( LOG_SND, "bank %d, program %d, tone %d: no such tone", bank, program, tone );
+    }
+    return found ? 0 : -1;
 }
 
 short SsUtGetVagAtr( short id, short program, short tone, VagAtr *attributes )
 {
-    const VagAtr *found = FindTone( id, program, tone );
-
-    if ( !found ) {
-        Log_Print( LOG_SND, "SsUtGetVagAtr( %d, %d, %d ): no such tone", id, program, tone );
-        return -1;
-    }
-    *attributes = *found;
-    return 0;
+    return CopyTone( id, program, tone, 0, attributes );
 }
 
 short SsUtSetVagAtr( short id, short program, short tone, VagAtr *attributes )
 {
-    VagAtr *found = FindTone( id, program, tone );
-
-    if ( !found ) {
-        Log_Print( LOG_SND, "SsUtSetVagAtr( %d, %d, %d ): no such tone", id, program, tone );
-        return -1;
-    }
-    Sound_Lock();
-    *found = *attributes;
-    Sound_Unlock();
-    return 0;
+    return CopyTone( id, program, tone, attributes, 0 );
 }
 
 /* ===== Voices ===== */
@@ -414,6 +440,7 @@ typedef struct {
     int     age;                            // keys pressed since its own
     int     priority;
     int     sequence, bank, program, tone, note, velocity, pan;     // what it plays
+    int     index;                          // of the program, for UsedTone
 } voice_t;
 
 static voice_t          voices[SPU_VOICES];
@@ -483,7 +510,8 @@ static void Flush( void )
     keyOff = keyOn = 0;
 }
 
-static void Tick( void )
+// The tick, by its name in the library, so that a test finds it (port/sys/soundtwins.c).
+void SsSeqCalledTbyT( void )
 {
     Flush();
     Sequence_StepAll();
@@ -506,19 +534,20 @@ static void Pan( u_long side[2], u_long pan )
     }
 }
 
-// volume and pan are the note's; the bank, the program, the tone and the sequence have theirs too.
+// volume and pan are the note's; the bank (the one that was used last), the program, the tone and the sequence have
+// theirs too.
 static void SetVolume( int number, u_long volume, int pan )
 {
     voice_t         *v = &voices[number];
-    const ProgAtr   *program = FindProgram( v->bank, v->program );
-    const VagAtr    *tone = FindTone( v->bank, v->program, v->tone );
+    const ProgAtr   *program = &used.programs[v->program];
+    const VagAtr    *tone = UsedTone( v->index, v->tone );
     u_long          side[2];
     int             i;
 
-    if ( !program || !tone ) {
-        return;                             // its bank has been closed
+    if ( !tone ) {
+        return;                             // it has never played
     }
-    volume = volume * ( banks[v->bank].head->mvol * 0x3FFF ) / ( VOLUME_MOST * VOLUME_MOST );
+    volume = volume * ( used.head->mvol * 0x3FFF ) / ( VOLUME_MOST * VOLUME_MOST );
     volume = volume * program->mvol * tone->vol / ( VOLUME_MOST * VOLUME_MOST );
     side[0] = side[1] = volume;
     if ( v->sequence != NO_SEQUENCE ) {
@@ -599,7 +628,8 @@ static int ChooseVoice( int priority )
 // Gives a tone a voice; the caller sets the pitch and the volume.
 static int StartVoice( int sequence, int bank, int program, int tone, int note )
 {
-    const VagAtr    *attributes = FindTone( bank, program, tone );
+    ProgAtr         *found = UseProgram( bank, program );
+    const VagAtr    *attributes = UsedTone( Extra( found )->index, tone );
     int             number, sample, i;
     voice_t         *v;
 
@@ -615,6 +645,7 @@ static int StartVoice( int sequence, int bank, int program, int tone, int note )
     v->sequence = sequence;
     v->bank = bank;
     v->program = program;
+    v->index = Extra( found )->index;
     v->tone = tone;
     v->note = note;
     v->busy = 1;
@@ -645,14 +676,14 @@ static int NoteVolume( const voice_t *v )
 
 void Voice_KeyOnNote( int sequence, int bank, int program, int note, int velocity, int pan )
 {
-    const ProgAtr   *found = FindProgram( bank, program );
-    int             i;
+    ProgAtr *found = UseProgram( bank, program );
+    int     i;
 
-    if ( !found || Extra( (ProgAtr *)found )->index >= banks[bank].head->ps ) {
+    if ( !found || Extra( found )->index >= banks[bank].head->ps ) {
         return;
     }
     for ( i = 0; i < found->tones; i++ ) {
-        const VagAtr *tone = FindTone( bank, program, i );
+        const VagAtr *tone = UsedTone( Extra( found )->index, i );
 
         if ( tone && note >= tone->min && note <= tone->max ) {
             int number = StartVoice( sequence, bank, program, i, note );
@@ -695,6 +726,7 @@ void Voice_SetProgramVolume( int sequence, int bank, int program, int volume, in
 {
     int i;
 
+    UseProgram( bank, program );
     for ( i = 0; i < SPU_VOICES; i++ ) {
         const voice_t *v = &voices[i];
 
@@ -720,6 +752,7 @@ void Voice_Bend( int sequence, int bank, int program, int bend )
 {
     int i;
 
+    UseProgram( bank, program );
     bend -= 64;
     for ( i = 0; i < SPU_VOICES; i++ ) {
         const voice_t   *v = &voices[i];
@@ -727,7 +760,7 @@ void Voice_Bend( int sequence, int bank, int program, int bend )
         int             note = v->note, fine = 0, amount;
 
         if ( v->sequence != sequence || v->bank != bank || v->program != program
-             || !( tone = FindTone( bank, program, v->tone ) ) ) {
+             || !( tone = UsedTone( v->index, v->tone ) ) ) {
             continue;
         }
         if ( bend > 0 ) {
@@ -753,8 +786,7 @@ void Voice_SetHold( int on )
 
 short SsUtKeyOn( short id, short program, short tone, short note, short fine, short left, short right )
 {
-    const ProgAtr   *found = FindProgram( id, program );
-    const VagAtr    *attributes = FindTone( id, program, tone );
+    const VagAtr    *attributes;
     int             number = -1, pan = PAN_MIDDLE;
 
     if ( right < left ) {
@@ -762,15 +794,16 @@ short SsUtKeyOn( short id, short program, short tone, short note, short fine, sh
     } else if ( left < right ) {
         pan = VOLUME_MOST - left * 64 / right;
     }
-    if ( found && attributes && attributes->vag ) {
-        Sound_Lock();
+    Sound_Lock();
+    attributes = UseTone( id, program, tone );
+    if ( attributes && attributes->vag ) {
         number = StartVoice( NO_SEQUENCE, id, program, tone, note );
         if ( number >= 0 ) {
             next[number].pitch = FinePitch( attributes, note, fine );
             SetVolume( number, left > right ? left : right, pan );
         }
-        Sound_Unlock();
     }
+    Sound_Unlock();
     Log_Print( LOG_SND, "SsUtKeyOn( %d, %d, %d, note %d, %d, %d ) = %d", id, program, tone, note, left, right, number );
     return number;
 }
@@ -842,7 +875,11 @@ void SsInit( void )
         next[i].left = next[i].right = next[i].pitch = next[i].start = next[i].adsr1 = next[i].adsr2 = 0;
         changed[i] = 0;
     }
-    echoes = 0;
+    used.head = 0;
+    used.programs = 0;
+    used.tones = 0;
+    echoes = keyOn = 0;
+    keyOff = 0xFF0000;                              // the library forgets to clear the upper half
     holdPedal = 0;
     mono = 0;
     Spu_Set( SPU_MAIN_LEFT, 0x3FFF );
@@ -861,6 +898,6 @@ void SsStart( void )
         Port_Stop( "SsStart without SsSetTickMode" );
     }
     Sound_Lock();
-    Sound_SetTick( Tick );
+    Sound_SetTick( SsSeqCalledTbyT );
     Sound_Unlock();
 }

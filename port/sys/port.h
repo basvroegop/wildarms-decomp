@@ -69,11 +69,14 @@ int  Cover_Start( const char *argument );           // --cover=PLACES:HITS; 0 wh
 int  Cover_OnSignal( int number, void *context );   // 1 when it was one of its breakpoints
 void Cover_Write( void );
 
-/* ===== Handwritten code of the original beside the port's (twins.c) ===== */
+/* ===== Code of the original beside the port's (twins.c) ===== */
 
 int  Twins_Start( const char *argument );           // --twins=N; 0 when it cannot be done
 int  Twins_OnSignal( int number, void *context );
 void Twins_Report( void );
+int  SoundTwins_Start( void );                      // --sound-twins, the sound library (soundtwins.c)
+int  SoundTwins_OnSignal( int number, void *context );
+void SoundTwins_Report( void );
 
 /* ===== The game's functions (modules.c) ===== */
 

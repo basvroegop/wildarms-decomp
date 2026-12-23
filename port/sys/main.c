@@ -295,6 +295,7 @@ static void Usage( void )
         "  --cover=PLACES:HITS\n"
         "                   write which code of the game has run (port/tools/cover.py)\n"
         "  --twins=N        do every Nth call of each handwritten function also as the original does, and compare\n"
+        "  --sound-twins    with --fast: do every call of the sound library also as the original does, and compare\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
 }
@@ -328,6 +329,7 @@ int main( int argc, char **argv )
             windowKeyboard = 1;
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
+        } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
         } else if ( !strcmp( a, "--no-dither" ) ) {
             noDither = 1;
         } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {

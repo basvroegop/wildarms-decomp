@@ -1,0 +1,37 @@
+# mapsound.play -- every sound and tune of a map: slot=N,toMap=N,toX=X,toZ=Z,toDir=D,seconds=S (of each tune)
+include load.play
+include goto.play
+let sounds : fldMap+0x68:4
+let banks : fldMap+0x6C:4
+let tunes : mapSeqCount:s2
+let id = 0
+let record = 0
+music 0x20000                                   # only the sounds
+if banks != 0
+    if fldMap+0x6C@+0:1 & 1
+        loop 200
+            if fldMap+0x68@+record:1 != 0xFF
+                sound 0x40000 + id
+                wait 6
+                let id = id + 1
+                let record = record + 8
+            end
+        end
+    end
+end
+wait 60
+let tune = 0
+loop tunes
+    say tune $tune of map $toMap
+    music 0x40000 + tune
+    wait seconds * 30
+    music 0x10000                               # the volume down and up again
+    wait 90
+    music 0x200000
+    wait 90
+    wait seconds * 30
+    music 0x20000
+    wait 20
+    let tune = tune + 1
+end
+stop

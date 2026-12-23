@@ -47,11 +47,15 @@ PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c))
 SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/sys/*.c)) \
             $(patsubst port/%.S,$(OUT)/%.o,$(wildcard port/sys/*.S))
 
-all: $(OUT)/wildarms
+all: $(OUT)/wildarms $(OUT)/tools/wavcheck
 
 $(MODTOOL): port/tools/modtool.c
 	@mkdir -p $(@D)
 	gcc -O2 -Wall -o $@ $<
+
+$(OUT)/tools/wavcheck: port/tools/wavcheck.c
+	@mkdir -p $(@D)
+	gcc -O2 -Wall -o $@ $< -lm
 
 # every function of the PsyQ libraries, in main, boot, opening and the map programs' start-up code
 $(NAMES): build/main.elf
