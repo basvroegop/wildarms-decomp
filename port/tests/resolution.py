@@ -377,7 +377,7 @@ def sheet():
         for factor in 1, 4:
             picture = read(files[scene, factor][frame])
             by = 1280 * 3 // len(picture[0])
-            wide = [b''.join(row[x:x + 3] * by for x in range(0, len(row), 3)) if by > 1 else row for row in picture]
+            wide = [b''.join(row[x:x + 3] * by for x in range(0, len(row), 3)).ljust(1280 * 3, b'\0') for row in picture]
             pair.append([row for row in wide for _ in range(max(1, 960 // len(picture)))])
         height = max(map(len, pair))
         for part in pair:
@@ -390,8 +390,8 @@ def sheet():
     return '%d scenes, at 1 x beside 4 x' % len(SHEET)
 
 
-CHECKS = (drawing, same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_flight, same_save, same_title, flat,
-          fights, sheet)
+CHECKS = (drawing, same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_flight, same_save,
+          same_title, flat, fights, sheet)
 ALONE = (slow, speed, load)                         # these measure time
 
 
