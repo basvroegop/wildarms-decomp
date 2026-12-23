@@ -1811,7 +1811,13 @@ s32 Btl_UpdateGauge( btlUnit_t *unit, s32 kind )
             break;
         }
         n = forceGain;
+#ifdef PORT
+        // PORT: a unit without a command yet: the console reads address 0, which is no CMD_DEFEND
+        if ( ( unit->cmd != NULL && unit->cmd->kind == CMD_DEFEND )
+             || Btl_TestBit( unit->abilities, ABIL_FORCE_UP ) ) {
+#else
         if ( unit->cmd->kind == CMD_DEFEND || Btl_TestBit( unit->abilities, ABIL_FORCE_UP ) ) {
+#endif
             n *= 2;
         }
         unit->gauge += n;
