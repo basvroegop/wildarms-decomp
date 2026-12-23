@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <setjmp.h>
+#include <pthread.h>
 #include "port.h"
 
 #define GAME_STACK_SIZE     0x80000
@@ -124,9 +125,26 @@ static void DoPokes( void )
     }
 }
 
-void Port_FrameDrawn( void )
+static unsigned drawTotal, drawMost, drawMostAt;        // microseconds in DrawOTag; the slowest frame
+
+void Port_LogTimes( void )
+{
+    if ( frameCount ) {
+        Log_Always( "drawing: %.2f ms a frame, %.2f ms at most (frame %u); %.2f ms a frame in all",
+                    drawTotal / 1000.0 / frameCount, drawMost / 1000.0, drawMostAt,
+                    Clock_Microseconds() / 1000.0 / frameCount );
+    }
+}
+
+void Port_FrameDrawn( unsigned microseconds )
 {
     frameCount++;
+    drawTotal += microseconds;
+    if ( microseconds > drawMost ) {
+        drawMost = microseconds;
+        drawMostAt = frameCount;
+    }
+    Screen_TakeShots();
     CheckWatches();
     DoPokes();
     if ( frameLimit && frameCount >= frameLimit ) {
@@ -228,17 +246,40 @@ static void DoBootWork( void )
     Log_Print( LOG_SYS, "boot: %d files found, %d missing", count, missing );
 }
 
+// Runs one program after another, on the program's first thread or, with a window, on one of its own.
+static void *RunGame( void *unused )
+{
+    Crash_InitThread();
+    DoBootWork();
+    strcpy( programPath, GAME_PROGRAM );
+    setjmp( nextProgram );              // Port_StartProgram comes back here
+
+    programEntry = (void (*)( void ))LoadProgram( programPath );
+    if ( !Module_IsNative( (unsigned)programEntry ) ) {
+        Port_Stop( "%s is not in the port yet", programPath );
+    }
+    Port_CallOnStack( RunProgram, gameStack + sizeof( gameStack ) );
+    return NULL;
+}
+
 /* ===== The command line ===== */
 
 static void Usage( void )
 {
     fprintf( stderr, "usage: wildarms [options]\n"
         "  --disc=PATH      the disc image, the .bin of a BIN/CUE dump (default: disc/Wild Arms (USA).bin)\n"
+        "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
+        "                   F10: scale by whole numbers\n"
+        "  --headless       no window\n"
+        "  --fullscreen     start on the full screen\n"
+        "  --scale=whole    scale by whole numbers only (default: --scale=fit)\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
         "  --poke=LIST      write values into memory: FRAME:ADDR:SIZE=VALUE,...\n"
+        "  --shot=LIST      write what the screen shows as a PNG file: FRAME:FILE,...\n"
+        "  --shot-vram=LIST the same for the whole video memory\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
         "                   triangle l1 l2 r1 r2 start select)\n" );
     exit( 1 );
@@ -247,7 +288,7 @@ static void Usage( void )
 int main( int argc, char **argv )
 {
     const char  *disc = getenv( "WILDARMS_DISC" );
-    int         i;
+    int         i, wantWindow = Window_Possible();
 
     if ( !disc ) {
         disc = "disc/Wild Arms (USA).bin";
@@ -259,11 +300,21 @@ int main( int argc, char **argv )
             disc = a + 7;
         } else if ( !strcmp( a, "--fast" ) ) {
             clockFast = 1;
+        } else if ( !strcmp( a, "--window" ) ) {
+            wantWindow = 1;
+        } else if ( !strcmp( a, "--headless" ) ) {
+            wantWindow = 0;
+        } else if ( !strcmp( a, "--fullscreen" ) ) {
+            windowFull = 1;
+        } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {
+            windowWhole = a[8] == 'w';
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
                     && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
                     && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
+                    && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, 0 ) )
+                    && !( !strncmp( a, "--shot-vram=", 12 ) && Screen_ParseShots( a + 12, 1 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();
         }
@@ -273,15 +324,17 @@ int main( int argc, char **argv )
     Mem_Map();
     Disc_Open( disc );
     Module_Init();
-    Clock_Init();
-    DoBootWork();
-    strcpy( programPath, GAME_PROGRAM );
-    setjmp( nextProgram );              // Port_StartProgram comes back here
+    if ( wantWindow ) {
+        pthread_t game;
 
-    programEntry = (void (*)( void ))LoadProgram( programPath );
-    if ( !Module_IsNative( (unsigned)programEntry ) ) {
-        Port_Stop( "%s is not in the port yet", programPath );
+        Window_Open();
+        Clock_Init();
+        if ( pthread_create( &game, NULL, RunGame, NULL ) ) {
+            Port_Stop( "no thread for the game" );
+        }
+        Window_Run();
     }
-    Port_CallOnStack( RunProgram, gameStack + sizeof( gameStack ) );
+    Clock_Init();
+    RunGame( NULL );
     return 0;
 }

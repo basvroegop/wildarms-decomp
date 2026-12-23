@@ -66,6 +66,7 @@ int VSyncCallback( void (*f)() )
 static void WaitVBlank( void )
 {
     Clock_WaitVBlank();
+    Screen_VBlank();
     Interrupt_Deliver();
 }
 

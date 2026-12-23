@@ -39,6 +39,11 @@ int Clock_Lines( void )
                      : (int)( Elapsed() / 1000 * LINES_PER_FRAME * 60 / 1001 / 1000 );
 }
 
+unsigned Clock_Microseconds( void )
+{
+    return Elapsed() / 1000;
+}
+
 void Clock_WaitVBlank( void )
 {
     if ( clockFast ) {

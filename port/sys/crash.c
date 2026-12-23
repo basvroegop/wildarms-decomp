@@ -117,15 +117,20 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     _exit( 3 );
 }
 
-void Crash_Init( void )
+void Crash_InitThread( void )
 {
     static char     stack[65536];
     stack_t         alternate = { .ss_sp = stack, .ss_size = sizeof( stack ) };
+
+    sigaltstack( &alternate, NULL );
+}
+
+void Crash_Init( void )
+{
     struct sigaction action = { .sa_sigaction = OnSignal, .sa_flags = SA_SIGINFO | SA_ONSTACK };
     static const int numbers[] = { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGTRAP, SIGTERM };
     unsigned        i;
 
-    sigaltstack( &alternate, NULL );
     for ( i = 0; i < sizeof( numbers ) / sizeof( numbers[0] ); i++ ) {
         sigaction( numbers[i], &action, NULL );
     }

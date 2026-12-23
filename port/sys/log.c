@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <unistd.h>
 #include "port.h"
 
 static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "prim" };
@@ -81,7 +82,8 @@ void Port_Stop( const char *format, ... )
     Print( "STOP", format, args );
     va_end( args );
     Crash_PrintCalls();
-    exit( 2 );
+    fflush( NULL );
+    _exit( 2 );                                 // not exit: the other thread may be in the graphics driver
 }
 
 void Port_MissingFunction( const char *name )
@@ -115,5 +117,7 @@ void Port_Exit( int code )
     for ( i = 0; i < MAX_STUBS && stubs[i].name; i++ ) {
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
-    exit( code );
+    Port_LogTimes();
+    fflush( NULL );
+    _exit( code );
 }
