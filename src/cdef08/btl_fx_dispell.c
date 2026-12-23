@@ -86,6 +86,12 @@ in retail's source as we spell it. Excluded: rec->count > i (the same tree), six
 three places of rec->step++, for ( i = 0, live = 0; ...), live = i = 0, a while loop, continue
 in place of the if, entry->move.left for move->left, an if chain for the switch (keeps its 8
 bytes). Not tried: a guard around one loop that makes its copied test fold
+Lane 146: $s1 holds two pseudos, the loop pass's &entry->move of step 1 and live of step 2; one
+of them must rank above entry (4 x 24 / 94). The address cannot (7 references), so it is live:
+9 references over its 26 insns where it has 7, i.e. one more mention inside the loop or two
+outside it. Excluded: a guard around either loop (one test more), entry = &rec->entries[i] in
+either loop (85 words), live += ( left > 0 ) and the ?: forms (59), live as u32, s16 or u8,
+i = live = 0 in the for head, the other spellings of the last test. No structural lead left
 ================
 */
 void Btl_EffectDispell( btlCtx_t *ctx, btlEffect_t *rec )

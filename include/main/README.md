@@ -88,7 +88,7 @@ keep their `D_` placeholder until their role is clear.
 | `menu_tools.h` | the Tools windows of the party menu (`toolsWin*`) | menu_tools |
 | `fld_encounter.h` | the random encounters (`fldEncounter`: `fldEncounter_t`, `ENCF_*`, `encountersOn`) and the wipe that opens a battle (`wipeMode`); the map's encounter tables are in `game_state.h` | fld_encounter |
 | `menu_optionpage.h` | the option pages (`Menu_OptionPage*`, `optionPage*`, `MAINWIN_OPTION_PAGE`), the letters of the debug list of maps (`mapLetters`) | menu_optionpage |
-| `sys_meter.h` | the debug meter (`meterBar_t`, `meterBars`, `meterPrims`, ..) and keys (`Sys_DebugKeys`, `viewTurnSteps`), the player's mode characters (`Fld_DrawModeChars`) | sys_meter |
+| `sys_meter.h` | the debug meter (`meterBars` with `BAR_*`, `meterPrims`, ..) and keys (`Sys_DebugKeys`, `viewTurnSteps`), the player's mode characters (`Fld_DrawModeChars`) | sys_meter |
 | `btl_main.h` | the battle's frame: the battle file (`btlFile_t`, `btlFileGroup_t`, `btlFileSlot_t`), the file tables (`fieldFiles` ..), the image areas (`btlImageArea_t`), the fields (`btlFieldDef_t`, `fieldDefs`), `eventEncounters`, the number counts (`btlNumCount_t`), the block drawers, `btlEffectsLeft`; the commons it defines (`btlEncounter`, `btlLinesUsed`, `camShotKind`, `actionFiles`, `effectOverlay`, `btlHoldFrames`, `actingObjId`, ..) | btl_main |
 | `btl_util.h` | chances and draws (`Btl_Chance`, `Btl_PickWeighted`, `Btl_Vary`), the steps of a move (`Btl_StepMove`, `Btl_RunMove`) | btl_util |
 | `btl_model.h` | the frame rate (`btlFrameSteps`), angles, textures, views and moves, the units' poses and animations, free objects, the menu's callbacks, the encounter and the backdrop | btl_model |

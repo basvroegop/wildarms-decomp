@@ -1021,7 +1021,7 @@ zulke gevallen niet zelf. Ze laten de functie `MATCH-PENDING` of open, en zetten
 |---|---|---|
 | `encounterSound` (was `D_8010E158`)/`monstersBeaten` (was `D_8010E14C`) als members van `scriptBlock` (was `D_8010DFB8`) | **opgelost 2026-12-13 onder besluit R** (lane 85): sys_res en btl_monster zien +0x190/+0x194 als members van een unit-view `scriptBlockExt_t` (was `unk8010DFB8Ext_t`) (guard `SCRIPT_BLOCK_AS_EXT` (was `D_8010DFB8_AS_EXT`) in `game_state.h`; EU adresseert ze als blok-offsets); `returnArea` (was `D_8010E150`) blijft los voor `Fld_ScrReturn` (was `func_8004C150`); fld_encounter `Fld_RunEncounter` (was `func_800653E0`) leest `encounterSound` (was `D_8010E158`) los (zelfde bytes, besluit D) | — |
 | Ongebruikte stackgebieden zonder zuster | na besluit B3 (2026-12-02) alleen nog gaten die niet in één type passen: game_item `Btl_UseItem` (was `func_80047E08`) (0x20; `s32[8]` zou letterlijk onder Q vallen, maar `s32` is geen familietype: open), sys_res `Sys_ExecOpening` (was `func_80024F48`) (0x68), btl_party `Btl_RunSkillCmd` (was `func_8008457C`)/`Btl_MonsterRunSkill` (was `func_80087484`) (0x440 = 17 effect-entries), cdgd10 `Btl_EffectHalo` (was `func_8017D16C`) (0x20 onder model), boot `main` (`RECT rect` 8 bytes en `TILE tile[2]` 0x20, ongelezen; byte-exact, MATCH-PENDING; EU's `main` is andere bron, eucheck: eu-only); plus de CDSTG-gevallen (geen EU-sleutel) en de 'mixed'-gevallen | een ander type, een array, of een spelling |
-| Registerprioriteit door een ongeïnitialiseerde local | btl_turn `Btl_CalcDamage` (was `func_80070B78`): dezelfde opcodes als retail, drie registers gewisseld; `value` is ongeïnitialiseerd op het default-pad van de switch, dus de allocator rekent hem live vanaf de entry. Alleen exact met twee geneste `do { } while ( 0 )` (fakematch) | een andere bron of open laten |
+| Registerprioriteit door een ongeïnitialiseerde local | **opgelost 2026-12-23 (lane 146):** btl_turn `Btl_CalcDamage` matched met twee statements per arm in plaats van een geneste `Btl_Vary` | — |
 | CDSTG-rastersjabloon: 16 ongelezen bytes na een SVECTOR | **opgelost 2026-12-23 onder besluit Z**: `Map_StepFlightSky`, `Map_StepTileGrid`, `Map_StepHorizon` en `Map_StepTwinGrids` (073, 084, 125) zijn matched | — |
 | Twee betekenissen in één local (R30) | **beslist 2026-12-23:** cdstg005 `Map_GetTargetRing` telt (besluit AA, matched); btl_monster `Btl_MonsterReact` met de -1 via de parameter `obj` telt niet en blijft open | een andere bron voor `Btl_MonsterReact` |
 | Scalaire store via `unk_44` | cdstg005 `Map_EnterBestTime` (was `func_8015D3E8`): alleen exact met `*(s32 *)mainIface->unk_44 = ...` (was `D_8015F634`) (GCC 2.7.2 herlaadt dan de globale pointer). **Open gelaten (gebruiker, 2026-12-17):** geen union-view in de interface op basis van één store | ander bewijs voor een `s32 *`-view |
@@ -1326,6 +1326,24 @@ Alle verzoeken tot en met header-lane ronde 7 (2026-11-28) zijn verwerkt. Wat no
 - **De levensduur van verplaatsbare waarden (lane 144).** Of de luspass een constante uit de lus haalt, hangt ook af van hoe lang
   de eerder verplaatste waarden leven: in cdstg106 `Map_StepQuadRow` blijft het masker van `addPrim` in de lus zodra die 20 tot 26
   instructies langer leven. Alleen dode code gaf dat tot nu toe (open).
+- **Bekende spellingen (lane 146): referenties die een latere pass weghaalt, tellen mee.** Flow telt de referenties voor
+  global-alloc vóór combine. Een geneste aanroep als twee statements (`value = Btl_Vary( x, 10, 0 ); value = Btl_Vary( value,
+  pct, n );` in plaats van `value = Btl_Vary( Btl_Vary( x, 10, 0 ), pct, n );`) geeft dezelfde code, maar `value` krijgt per arm
+  twee referenties meer: zo sloot `Btl_CalcDamage` (drie registers gewisseld; US exact, EU alleen het adres van
+  `forceLevelPcts` anders). Kandidaat voor elke registermuur waar een variabele net te weinig referenties heeft.
+- **Bekende spellingen (lane 146): tabel, tweeling, helper.**
+  - Rekent retail `base + j * size + k` per veld vanaf één tabelbasis, dan is de tabel een platte `s16`-array met benoemde
+    kolommen (`meterBars[j * BAR_SIZE + BAR_R]`, `Sys_InitMeter`), zoals `charStarts` in lane 142.
+  - De kopie van een functie in een mapprogramma kan de spelling geven: `Game_TestFlag` sloot met de vorm van cdstg049's
+    `Map_TestFlag` (`flag = gameFlags[i / 32] & ( 1 << ( i % 32 ) ); return flag ? -1 : 0;`), US en EU exact.
+  - **Geen match:** een inline helper die in de ene functie altijd 1 geeft (`Fld_EffectPGlove`, parameter `blinks` 0) is de
+    constante vlag in een andere vorm, ook al zijn US en EU exact. Besluit W vraagt een taak die de functie zelf nodig heeft.
+  - Een `switch` met alleen gelijkheidstests in retail (geen `slti`-boom) heeft een unsigned index (opening's `main`).
+  - Een local die eerst een deeluitdrukking houdt (`l = r >> 4; i = l % 32;`), verklaart dat retail die in het register van de
+    latere lusteller zet.
+- **Global-alloc: een pseudo met een constante waarde (lane 146, gemeten).** Het adres van een tabel dat de luspass uit de lus
+  haalt, telt zijn levensduur dubbel; tegenover een teller van dezelfde lus verliest het daardoor nipt (opening's `main`: 16
+  referenties over 142 tegen 11 over 72). Alleen een lusniveau dieper of twee referenties meer draait dat om (open).
 - **Opgelost (lane 91, 2026-12-14):** `unk_0_0`/`unk_0_4` zijn `u8`-bitfields (EU leest ze met `lbu`; US-bytes gelijk);
   97C70 `func_800A9FBC` matched (US en EU exact). 97C70 is af.
 - **Unitgrenzen, niet verlegd:**

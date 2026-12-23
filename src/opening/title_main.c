@@ -479,27 +479,32 @@ INCLUDE_RODATA("asm/opening/nonmatchings/title_main", fontImage);
 INCLUDE_RODATA("asm/opening/nonmatchings/title_main", D_80142064);
 
 #ifdef NON_MATCHING
-// NON_MATCHING: same size, calls and control flow; 58 instructions differ (registers and two
-// delay slots) in three places. Open, in order:
+// NON_MATCHING: same calls and control flow, two instructions longer; with branch targets masked
+// 26 instructions differ, in two places (lane 146; the 1451 of make why are shifted offsets). Open:
 // - Group B (AGENTS.md, "Ongebruikte stackgebieden"): retail's frame has three areas nothing
 //   reads: 8 bytes below disp (as in boot's main), 0x50 bytes after title (a fifth pair of
 //   quads?) and 0x38 bytes below badge. The draft holds them with three unused locals, so even
 //   byte-exact it is MATCH-PENDING (R17).
 // - runFlags must be unsigned: retail switches on runFlags & 0x7F with equality tests only
-//   and compares runFlags < 100 with sltiu. Both come out so only from an unsigned object;
-//   main's sys_main.h declares it s32, and with u32 there main's byte gate fails. The cast at the
-//   comparison keeps the draft's behaviour retail's (make equiv).
-// - Register walls: the first block (retail keeps bootSettings in $v1 and stores semi first, in
-//   the load delay); the tile search (retail has k in $s3 and &promptTiles in $s1, mine the other
-//   way round, and fills the delay slot of the promptTilesLit test from the fall-through).
-//   Tried: statement order of the first block and of semi = 0, declaration order of the loop
-//   counters, a separate row/column pair for the search.
-//   Lane 66: sched1 moves semi = 0 (a pseudo that crosses calls, so free to move) down into the
-//   load delay of sysFlags, wherever it stands in the first block; retail's store stays first,
-//   so something in retail's source ties it there. In the search retail gives the hoisted
-//   invariants (&promptTiles, the row) the lower registers and the counters k, l the higher:
-//   global-alloc ranks the counters lower in retail. Tried also: k counting down.
-//   With u32 for runFlags the permuter score drops from 1335 to 530.
+//   (1, 0, 2, 3) and compares runFlags < 100 with sltiu. Both come out so only from an unsigned
+//   object; main's sys_main.h declares it s32, and with u32 there main's byte gate fails. The
+//   casts at the switch and the comparison give retail's code; a u32 declaration for opening alone
+//   would be a second view of one global (R2: the user's decision).
+// - The first block (16 instructions): retail keeps bootSettings in $v1 and stores semi in the
+//   load delay behind it. sched1 moves semi = 0 (a pseudo that crosses calls and has no user in
+//   the block, so free to move) down into the load delay of sysFlags, wherever it stands in the
+//   first block; in retail that delay holds a nop, so retail's set could not pass the calls: its
+//   pseudo crossed no call, or it had a user in the block. With the set behind the load,
+//   local-alloc gives bootSettings $v1 by itself. No source form found.
+// - The tile search (10 instructions): k and the hoisted &promptTiles swap registers (retail
+//   $s3 and $s1). global-alloc: k 11 references over 72 instructions (0.4583), the address 16
+//   over 142 (0.4507; its life counts double, a constant). The address needs two references
+//   more. `l = r >> 4; i = l % 32;` gave retail's $a1/$a2 there (lane 146).
+//   Exact for the whole search: `while ( promptTiles[j][i] ) { ...; break; }` in place of the
+//   `if` (one loop level deeper: 18 references), a loop that never loops: not source.
+//   Not exact: the store of 8 in both arms, the tests in the for heads, do/while and goto forms
+//   of either loop, n < 32 as the outer test, no first test, k counting down, the order of the
+//   declarations and of the stores, rand's result through n.
 // The images and sounds in OP0.BIN, which main loads to OP0_BUFFER
 static u8 *const op0Data[] = {
     (u8 *)0x80080000, (u8 *)0x800AED74, (u8 *)0x800AF36C, (u8 *)0x800AFCDC,
@@ -692,7 +697,7 @@ void main( void )
 
         if ( runFlags & OPSTEP_MOVIE ) {
             mask = 1;
-            switch ( runFlags & 0x7F ) {
+            switch ( (u32)runFlags & 0x7F ) {
             case 0:
                 Movie_DecodeNext();
                 runFlags++;
@@ -881,7 +886,8 @@ void main( void )
                         for ( k = 0; k < 2; k++ ) {
                             r = rand();
                             j = r % 4;
-                            i = ( r >> 4 ) % 32;
+                            l = r >> 4;
+                            i = l % 32;
                             if ( promptTiles[j][i] ) {
                                 for ( l = 0; l < 4; l++ ) {
                                     for ( n = 0; n < 32; n++ ) {

@@ -647,6 +647,9 @@ may have had a real condition there. Without the flag the 1 is loaded into $v0 a
 Lane 79 (2026-12-12): EU (cdk) is exact with the flag and 4 words off without it, so EU also
 has a value of 1 live there; still held, no decision covers a constant flag and no meaningful
 source for the 1 was found
+Lane 146: exact in US and EU too with the test behind an inline helper that returns rec->workC & 1 for
+Fld_EffectShard and 1 here (a parameter says which). Held by review: any inline function that returns 1
+gives the same bytes and Fld_EffectShard does not need it, so it is the constant flag in another form
 ================
 */
 void Fld_EffectPGlove( fldEffect_t *rec )

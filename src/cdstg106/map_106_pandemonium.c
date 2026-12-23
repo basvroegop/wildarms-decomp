@@ -358,6 +358,11 @@ Lane 144: the mask is a movable of life 6 (insn 280 to its second use), moved wh
 - shape = rowCorners; anywhere inside the loop is one more moved value and leaves the mask in the
   loop as retail, but shape then gets the last saved register and &shape[3] is folded (one insn
   more)
+Lane 146: the numbers. The threshold starts at 29 and loses 3 a move: 26 after rowMatrix's
+address, 23 after rowTurnMatrix's, 20 after the low mask; 20 x 6 = 120 >= 117, so the high mask
+moves. Retail's did not: its loop had at least 121 insns at the loop pass (four more than this
+one, gone again by the end), or one more value moved ahead of the mask. Nothing the step uses
+gives either; no structural lead left without a sister that shows the unused computation
 ================
 */
 void Map_StepQuadRow( progRec_t *rec, mapOts_t *arg, s32 buf )

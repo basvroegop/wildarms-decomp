@@ -1,9 +1,11 @@
 # The open functions
 
-The functions whose C does not count as matched: 19 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 20 have complete C, and for all of them
+The functions whose C does not count as matched: 16 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 17 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-23 (lane 145: seven map functions count since the user's decisions Z and AA; lane 144, which matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
+table. State of 2026-12-23 (lane 146 matched `Sys_InitMeter`,
+`Game_TestFlag` and `Btl_CalcDamage`; lane 145: seven map functions count since the user's decisions Z and AA; lane 144
+matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
 `Map_StepRushBand`; lane 143 matched `Map_StepWaveStrips` in six programs; lane 142 matched 28 of the 66 that were open).
 
 - **Bytes:** the size in retail.
@@ -19,18 +21,15 @@ table. State of 2026-12-23 (lane 145: seven map functions count since the user's
 
 | Module | Function | File | Bytes | US off | EU off | The wall | Behaviour, runs | Coverage |
 |---|---|---|---|---|---|---|---|---|
-| main | `Btl_CalcDamage` | `btl_turn.c` | 1140 | 58 (58) | 34 | registers: value, kind and unit rotate (value is unset on one path; 1300 forms tried) | equal, 830 | 283/284, 48/50 |
 | main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2; exact in both when it goes through the parameter `obj` (R30; the user ruled that out) | equal, 842 | all |
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
-| main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a flag that means nothing (R17) | equal, 892 | all |
+| main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a constant 1 that means nothing (a flag, or an inline helper that always returns 1; R17) | equal, 892 | all |
 | main | `Fld_MoveLeader` | `fld_player.c` | 2468 | 46 (46) | 43 | registers: pl and x swapped (priorities 0.228 and 0.237) | equal, 1428 | all |
-| main | `Game_TestFlag` | `fld_expr.c` | 68 | 0 | 1 | none: byte-exact, but only with two locals that steer the compiler (R17) | equal, 753 | all |
 | main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: sel's sign extension split over the branch; exact when that is written out by hand (R17) | equal, 1500 | all |
 | main | `Sys_ExecOpening` | `sys_res.c` | 488 | 6 (6) | frame | frame only: 0x68 unread bytes of no known type | equal, 751 | 96/120, 11/14 |
-| main | `Sys_InitMeter` | `sys_meter.c` | 388 | 0 | 1 | none: byte-exact, but only with address arithmetic (R4) | equal, 751 | all |
 | boot | `main` | `boot_main.c` | 3016 | 0 | 391 | none: byte-exact, but it needs the unread locals `rect` and `tile` (R17) | equal, 1500 | 745/752, 61/66 |
-| opening | `main` | `title_main.c` | 6156 | 1451 (449) | 324 | registers, all through the function; a first draft | equal, 1444 | 1507/1537, 212/224 |
+| opening | `main` | `title_main.c` | 6156 | 1475 (384; 26 with branch targets masked) | 75 | registers in two places: the first block (semi's store and bootSettings) and the tile search (k and the address of promptTiles swapped, 0.4583 against 0.4507); needs runFlags unsigned (R2) and three unread locals (R17) | equal, 1500 | 1507/1537, 212/224 |
 | cdef03 | `Btl_StepCosmicNova` | `btl_fx_fastdraw2.c` | 812 | 159 (74) | 45 | schedule: `live = 1` sinks past a call, which moves the registers; retail's order comes out only when the three statements are a loop's body (a probe) | equal, 774 | all |
 | cdef08 | `Btl_EffectDispell` | `btl_fx_dispell.c` | 800 | 58 (57) | 22 | registers: the loop register of `&entry->move` and live belong before entry and i; US frame 8 bytes too large | equal, 760 | all |
 | cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 108 | step 1's head: retail loads the count again after the division, in a block of its own | equal, 949 | all |
@@ -48,7 +47,7 @@ Together the runs reach (measured over the 26 drafts of lane 144) 99.4% of retai
 puts behind a division (a zero divisor, 0x80000000 / -1) are not counted.
 
 - **Cannot happen:** a `rand()` below 0 (`Map_ActorRoute`); the last test of a switch whose other values are already
-  gone (`Btl_CalcDamage`, `Map_ActorRoute`); a test
+  gone (`Map_ActorRoute`); a test
   that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`); the copy loop
   for an unaligned destination, which is on the stack (`Sys_ExecOpening`, and opening's `main`).
 - **Can happen, and was not reached:** in opening's `main` part of the "PUSH START BUTTON" tiles, 30 instructions in
@@ -63,8 +62,6 @@ A port has to choose something here: the C does what the PlayStation did only as
   offset) `pos` is never set, and the clamps below go through it all the same. In retail the register still holds the
   window that `Menu_RunMainMenu` is updating, so `pos` is `win`, and its panel's `rect.x` and `rect.y` are clamped to
   0..223 and 8..167. A native build would follow a wild pointer: `pos` has to be set there.
-- **`Btl_CalcDamage`:** the damage has no value for a command that is none of the switch's cases (noted above the
-  draft). No such command is known.
 - **`Fld_MoveLeader`:** `hit` is not set for a diagonal direction (its test can then succeed, but does nothing), and
   `dx`/`dz` are not set when `moveTarget` gets a target during `Fld_StepLeader`.
 - **Counts larger than a local array** (all three are matched now): `Btl_EffectRevive` (more than 16 entries),
@@ -152,8 +149,8 @@ source (2026-12-23); another spelling that gives the -1 the register $a2 is stil
 2. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code. Lane 144: the
    mask stays in the loop once the movables before it have 20 to 26 insns of life more; exact with the second half of
    `addPrim` written by hand or with `shape = rowCorners` inside the loop, neither of which counts.
-3. **`Fld_DrawLayer`** (`x` has 21 or 22 references in the source, 17 in the draft), **`Fld_MoveLeader`**,
-   **`Btl_CalcDamage`:** a few variables swapped by the compiler's priorities, the same in US and EU,
+3. **`Fld_DrawLayer`** (`x` has 21 or 22 references in the source, 17 in the draft), **`Fld_MoveLeader`:**
+   a few variables swapped by the compiler's priorities, the same in US and EU,
    so the source counts a variable more or less often than the draft does.
 4. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one.
    Lane 144 measured the first two in the scheduler and in local-alloc (the notes above the drafts); `Map_ActorRoute`
