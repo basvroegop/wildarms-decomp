@@ -428,7 +428,9 @@ def window_sleep():
         if scene == 'film':
             behind = [int(at) - int(sector) for sector, at in
                       re.findall(r'film: picture \d+ of sector (\d+) shown, the disc at (\d+)', log)]
-            assert len(behind) > 90 and max(behind) - min(behind) < 12, title + ': the film leaves its sound'
+            # a picture goes three sectors early at most, and the film follows the average of the sound: seven sectors
+            # to either side, a twentieth of a second; start.py allows as much
+            assert len(behind) > 90 and max(behind) - min(behind) < 20, title + ': the film leaves its sound'
         return '%s %.1f s: %d pictures in the second after it, %.2f s of sound in five' % (scene, pause, inside, heard)
 
     runs = [('field', 6), ('field', 0.7), ('film', 6), ('film', 0.7)]
