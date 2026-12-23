@@ -1,7 +1,8 @@
 // mips.c -- a small interpreter of the console's processor, to run the original's functions in tests
 //
-// The functions come from the matching build (build/main.elf), as they are on the disc. They read and write the console's
-// memory, mapped where the console has it; everything else goes past the hooks of the test (twins.c, soundtwins.c). It
+// The functions come from the matching build (build/main.elf, build/opening.elf), as they are on the disc. They read and write the console's
+// memory, mapped where the console has it; everything else goes past the hooks of the test (twins.c, soundtwins.c,
+// filmtwins.c). It
 // knows the instructions those functions use and stops at any other.
 #include <elf.h>
 #include <stdio.h>
@@ -18,22 +19,25 @@
 
 enum { V0 = 2, SP = 29, RA = 31 };
 
-static const unsigned   *code;          // main's program, as it is on the disc
+static const unsigned   *code;          // the program, as it is on the disc
 static unsigned         codeStart, codeEnd;
 static unsigned         stack[STACK_WORDS];
 
-int Mips_Load( void )
+int Mips_Load( const char *module )
 {
+    static const char   *loaded;
+    char                path[64];
     FILE            *file;
     Elf32_Ehdr      head;
     Elf32_Phdr      part;
     unsigned char   *data;
     int             i;
 
-    if ( code ) {
-        return 1;
+    if ( loaded ) {
+        return !strcmp( loaded, module );       // one program for a run
     }
-    file = fopen( "build/main.elf", "rb" );
+    snprintf( path, sizeof( path ), "build/%s.elf", module );
+    file = fopen( path, "rb" );
     if ( !file || fread( &head, sizeof( head ), 1, file ) != 1 ) {
         return 0;
     }
@@ -51,6 +55,7 @@ int Mips_Load( void )
         }
     }
     fclose( file );
+    loaded = module;
     return code != NULL;
 }
 
@@ -264,6 +269,13 @@ unsigned Mips_Run( unsigned pc, const unsigned *args, int count, const mipsHooks
         case 0x0D: set = rt; value = a | ( op & 0xFFFF );                       break;
         case 0x0E: set = rt; value = a ^ ( op & 0xFFFF );                       break;
         case 0x0F: set = rt; value = op << 16;                                  break;
+        case 0x10:                                              // mfc0, mtc0: nothing interrupts here
+            if ( rs == 0 ) {
+                load = rt;
+            } else if ( rs != 4 ) {
+                Port_Stop( "mips: instruction 0x%08X at 0x%08X", op, pc );
+            }
+            break;
         case 0x12:
             if ( op >> 25 & 1 ) {
                 RunGte( op );

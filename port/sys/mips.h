@@ -9,7 +9,7 @@ typedef struct {
     int     (*call)( unsigned addr, unsigned r[32] );
 } mipsHooks_t;
 
-int      Mips_Load( void );             // reads the program; 0 when it is not there
+int      Mips_Load( const char *module );       // reads a program, "main" or "opening"; 0 when it is not there
 unsigned Mips_Run( unsigned pc, const unsigned *args, int count, const mipsHooks_t *hooks );   // returns $v0
 
 #endif

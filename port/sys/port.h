@@ -78,6 +78,9 @@ void Twins_Report( void );
 int  SoundTwins_Start( void );                      // --sound-twins, the sound library (soundtwins.c)
 int  SoundTwins_OnSignal( int number, void *context );
 void SoundTwins_Report( void );
+int  FilmTwins_Choose( const char *path );          // --film-twins=FILE, the unpacking of a film (filmtwins.c)
+int  FilmTwins_On( void );
+void FilmTwins_Run( void ) __attribute__(( noreturn ));
 
 /* ===== The game's functions (modules.c) ===== */
 
@@ -153,7 +156,8 @@ unsigned Input_ButtonByName( const char *name, int length );    // 0 when there 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
 void Play_Frame( void );
 unsigned Play_Buttons( void );
-unsigned Play_Symbol( const char *name );           // the address of a symbol of the matching build, or 0
+unsigned Play_SymbolIn( const char *module, const char *name );     // the address of a symbol of build/<module>.elf, or 0
+unsigned Play_Symbol( const char *name );           // of the program that runs; main's also in ut0
 void Explore_Start( unsigned seed );                // explore.c, a player that finds its way
 void Explore_StartGoal( int x, int z, int kind, int inside );   // to a place, or to the actor of a kind >= 0; inside: through no other door
 int Explore_Arrived( void );

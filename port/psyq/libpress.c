@@ -97,7 +97,7 @@ static void SkipBits( bits_t *bits, int count )
 {
     bits->window <<= count;
     bits->have -= count;
-    if ( bits->have <= 16 ) {
+    while ( bits->have <= 16 ) {            // twice when the longest code took the last one
         bits->window |= (u_long)*bits->next++ << ( 16 - bits->have );
         bits->have += 16;
     }

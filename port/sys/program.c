@@ -19,6 +19,7 @@
 #define GAME_STACK_SIZE     0x80000
 
 #define BOOT_PROGRAM        "\\EXE\\SCUS_946.08;1"
+#define OPENING_PROGRAM     "\\EXE\\OPENING.EXE;1"
 #define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
 
 // Below 16 MB (port/README.md, 3); context.S switches to it.
@@ -201,6 +202,10 @@ void Program_RunAll( void )
     unsigned from, to;
 
     KeepVariables();
+    if ( FilmTwins_On() ) {
+        LoadProgram( OPENING_PROGRAM );         // for its tables
+        FilmTwins_Run();
+    }
     Module_WriteJump( (unsigned char *)BIOS_RESET, (unsigned)Reset );
     if ( skipIntro ) {
         DoBootWork();
