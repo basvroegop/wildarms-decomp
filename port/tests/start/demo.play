@@ -1,0 +1,16 @@
+# demo.play -- START in the demonstration leads to the title at once, and from there into the game
+include title.play
+until runFlags:4 != 0 max 20000                      # the title's music is over
+program main max 600
+say demo
+wait 300
+press start
+program opening max 200
+say back
+include names.play
+until step == 0 max 60                               # no film this time
+until bright == 128 max 120
+wait 10
+include begin.play
+until cardState == 1 and screens == 1 max 2000
+stop

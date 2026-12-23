@@ -1,0 +1,8 @@
+# clock.play -- the film by the real clock:  pictures=N
+include names.play
+program opening max 1200
+until step == 129 max 60
+wait pictures
+press start
+until step == 0 max 100
+stop
