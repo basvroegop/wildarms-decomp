@@ -1,0 +1,155 @@
+// package.c -- started by a player, outside this checkout: the files beside the program, the log, and message boxes
+//
+// The program counts as packaged when lib/ beside it holds the package's own SDL2. Then it can be started without any
+// option (Steam takes only a program, no script): it looks for the disc image itself, starts on the full screen,
+// writes the log to a file, and says in a box why it stopped.
+#include <dirent.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "port.h"
+
+#define DISC_BYTES      637163856       // track 1 of the American release, 2352 bytes a sector
+
+static int      boxes;                  // a stop is said in a box
+static char     logPath[PATH_MAX];
+
+/* ===== Places ===== */
+
+int Package_Path( const char *name, char *path )
+{
+    ssize_t length = readlink( "/proc/self/exe", path, PATH_MAX - 1 );
+    char    *slash;
+
+    if ( length <= 0 ) {
+        return 0;
+    }
+    path[length] = 0;
+    slash = strrchr( path, '/' );
+    if ( !slash || slash + 1 - path + strlen( name ) >= PATH_MAX ) {
+        return 0;
+    }
+    strcpy( slash + 1, name );
+    return access( path, F_OK ) == 0;
+}
+
+int Package_IsPackaged( void )
+{
+    char path[PATH_MAX];
+
+    return Package_Path( PACKAGE_SDL, path );
+}
+
+void Package_DataPath( const char *name, char *path )
+{
+    const char  *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" );
+    int         length;
+
+    if ( data && *data == '/' ) {
+        length = snprintf( path, PATH_MAX, "%s/wildarms/%s", data, name );
+    } else {
+        length = snprintf( path, PATH_MAX, "%s/.local/share/wildarms/%s", home ? home : ".", name );
+    }
+    if ( length >= PATH_MAX ) {
+        Port_Stop( "the path of %s is too long", name );
+    }
+}
+
+void Package_MakeFolders( const char *path )
+{
+    char    folder[PATH_MAX];
+    char    *p;
+
+    snprintf( folder, sizeof( folder ), "%s", path );
+    for ( p = folder + 1; *p; p++ ) {
+        if ( *p == '/' ) {
+            *p = 0;
+            mkdir( folder, 0755 );
+            *p = '/';
+        }
+    }
+}
+
+/* ===== The disc image ===== */
+
+// Looks in one folder for an image of the right size, whatever its name.
+static int FindDiscIn( const char *folder, char *path )
+{
+    DIR             *dir = opendir( folder );
+    struct dirent   *entry;
+    int             found = 0;
+
+    while ( dir && !found && ( entry = readdir( dir ) ) ) {
+        size_t      length = strlen( entry->d_name );
+        struct stat st;
+
+        found = length > 4 && !strcasecmp( entry->d_name + length - 4, ".bin" )
+                && snprintf( path, PATH_MAX, "%s/%s", folder, entry->d_name ) < PATH_MAX
+                && !stat( path, &st ) && S_ISREG( st.st_mode ) && st.st_size == DISC_BYTES;
+    }
+    if ( dir ) {
+        closedir( dir );
+    }
+    return found;
+}
+
+const char *Package_FindDisc( void )
+{
+    static char path[PATH_MAX];
+    char        folder[PATH_MAX], disc[PATH_MAX];
+    const char  *chosen = getenv( "WILDARMS_DISC" );
+
+    if ( chosen && *chosen ) {
+        return chosen;
+    }
+    if ( Package_IsPackaged() ) {
+        Package_Path( "", folder );
+        folder[strlen( folder ) - 1] = 0;
+        if ( FindDiscIn( folder, path ) || ( Package_Path( "disc", disc ) && FindDiscIn( disc, path ) ) ) {
+            return path;
+        }
+        Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to:\n%s",
+                   DISC_BYTES, folder );
+    }
+    return "disc/Wild Arms (USA).bin";
+}
+
+/* ===== The log and the boxes ===== */
+
+// The log of the run before is kept as well: who starts again after a fault still has it.
+void Package_Start( void )
+{
+    char previous[PATH_MAX];
+
+    boxes = 1;
+    Log_SetKinds( "sys,pad,card" );
+    if ( isatty( STDERR_FILENO ) ) {
+        return;
+    }
+    Package_DataPath( "log.txt", logPath );
+    Package_DataPath( "log-previous.txt", previous );
+    Package_MakeFolders( logPath );
+    rename( logPath, previous );
+    if ( !freopen( logPath, "a", stderr ) ) {
+        logPath[0] = 0;
+    }
+    setvbuf( stderr, NULL, _IOLBF, 0 );
+}
+
+// The box comes from a new run of the program, which takes this one's place: whatever state this one is in, its
+// window is gone and the new one starts clean. Also called when the program has faulted.
+void Package_SayStop( const char *text )
+{
+    static char message[1024];
+    char *const args[] = { "wildarms", "--message", message, NULL };
+
+    if ( boxes ) {
+        snprintf( message, sizeof( message ), "%s%s%s", text, logPath[0] ? "\n\nThe log: " : "", logPath );
+        fflush( NULL );
+        execv( "/proc/self/exe", args );
+    }
+}

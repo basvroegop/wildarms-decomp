@@ -52,7 +52,8 @@ The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. Fo
 | `--watch=ADDR[:SIZE],...` | shows values in memory when they change |
 | `--poke=FRAME:ADDR:SIZE=VALUE,...` | writes memory: another map, a battle |
 | `--headless`, `--window` | without or with a window; a window is the default when there is a display |
-| `--fullscreen`, `--scale=whole` | starts on the full screen; enlarges by whole numbers only |
+| `--fullscreen`, `--scale=whole` | starts on the full screen (a package does by itself; `--no-fullscreen`); enlarges by whole numbers only |
+| `--keyboard` | the keyboard plays as well while a controller is connected |
 | `--shot=FRAME:FILE.png,...` | writes what the screen shows; `--shot-vram=` writes the whole video memory |
 | `--card1=FILE`, `--card2=FILE` | the memory cards; `none` is an empty slot |
 | `--play=FILE[,NAME=VALUE...]` | a scripted player, see "Tests" |
@@ -70,11 +71,13 @@ A battle: poke `fldEncounter` once the map runs, first the backdrop (800E10FA) a
 | console | keyboard | controller |
 |---|---|---|
 | direction pad | arrows | direction pad, left stick |
-| cross, circle, square, triangle | Z, X, A, S | A, B, X, Y |
+| cross, circle, square, triangle | Z or Enter, X or Escape, A, S | A, B, X, Y |
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
-| start, select | Enter, Backspace | Start, Back |
+| start, select | Space, Backspace | Start, Back |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers. Every controller plays as the first one.
+While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
+with A and Escape along with B, and a player got the menu of Start with every A.
 
 **Memory cards** are raw images of 128 KB (`.mcd`), the format of most emulators and card readers. The defaults are
 `card1.mcd` and `card2.mcd` in `$XDG_DATA_HOME/wildarms` or `~/.local/share/wildarms`; a card that is not there is made,
@@ -88,8 +91,11 @@ A crash names the function and its callers. A function that has no native versio
 
     port/pk make -C port -j8 && docker build -t wildarms-package port/package && port/package/make.sh
 
-gives `build/port/wildarms-linux.tar.gz`: the program, its own 32-bit SDL2 (it looks for the system's screen, sound and controller
-libraries when it runs) and `wildarms.sh`, which finds the disc image and starts full screen. It needs glibc 2.34 or later and the system's
+gives `build/port/wildarms-linux.tar.gz`: the program and its own 32-bit SDL2 (it looks for the system's screen, sound and
+controller libraries when it runs). Steam takes a program but no script, so the program does it all itself when `lib/` with that
+SDL2 is beside it (`port/sys/package.c`): it finds the disc image by its size, starts on the full screen, writes
+`~/.local/share/wildarms/log.txt` (with every change of the buttons and where it came from) and says in a box why it stopped.
+`add-to-steam.sh` makes the menu entry that Steam lists. It needs glibc 2.34 or later and the system's
 32-bit X11 and OpenGL libraries, which Steam needs as well. Tried on a clean Debian 13 under a virtual screen, not yet on a Steam Deck. For your own use only.
 
 ## How the data and the overlays work
@@ -206,5 +212,5 @@ A map started with the place of another one (`charStarts` with only the map chan
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards.
-- `port/package/`: the package: its SDL2, the start script, the text for the player.
+- `port/package/`: the package: its SDL2, the script that brings it into Steam, the text for the player.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

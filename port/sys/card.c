@@ -37,22 +37,6 @@ int Card_Choose( int slot, const char *path )
 
 /* ===== The files ===== */
 
-// Makes the folders a file is in.
-static void MakeFolders( const char *path )
-{
-    char    folder[PATH_MAX];
-    char    *p;
-
-    strcpy( folder, path );
-    for ( p = folder + 1; *p; p++ ) {
-        if ( *p == '/' ) {
-            *p = 0;
-            mkdir( folder, 0755 );
-            *p = '/';
-        }
-    }
-}
-
 static int WriteAll( int fd, const unsigned char *data, size_t size )
 {
     while ( size ) {
@@ -178,17 +162,10 @@ void Card_Init( void (*format)( int slot ) )
     done = 1;
     for ( slot = 0; slot < 2; slot++ ) {
         if ( !cards[slot].chosen ) {
-            const char *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" );
-
-            if ( data && *data == '/' ) {
-                snprintf( cards[slot].path, PATH_MAX - 8, "%s/wildarms/card%d.mcd", data, slot + 1 );
-            } else {
-                snprintf( cards[slot].path, PATH_MAX - 8, "%s/.local/share/wildarms/card%d.mcd", home ? home : ".",
-                          slot + 1 );
-            }
+            Package_DataPath( slot ? "card2.mcd" : "card1.mcd", cards[slot].path );
         }
         if ( !cards[slot].none && access( cards[slot].path, F_OK ) && errno == ENOENT ) {
-            MakeFolders( cards[slot].path );
+            Package_MakeFolders( cards[slot].path );
             cards[slot].present = 1;
             cards[slot].isNew = 1;
             format( slot );             // writes the file

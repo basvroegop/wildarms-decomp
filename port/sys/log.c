@@ -77,11 +77,14 @@ void Log_Always( const char *format, ... )
 void Port_Stop( const char *format, ... )
 {
     va_list args;
+    char    text[512];
 
     va_start( args, format );
-    Print( "STOP", format, args );
+    vsnprintf( text, sizeof( text ), format, args );
     va_end( args );
+    fprintf( stderr, "[%5d] STOP %s\n", frameCount, text );
     Crash_PrintCalls();
+    Package_SayStop( text );
     fflush( NULL );
     _exit( 2 );                                 // not exit: the other thread may be in the graphics driver
 }
