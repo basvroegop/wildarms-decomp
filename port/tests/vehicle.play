@@ -1,0 +1,60 @@
+# vehicle.play -- goes to one of the three vehicles on the world map, boards it and rides:  slot=N,save=NAME,kind=0..2
+# Pictures: build/port/shots/vehicle/SAVE-KIND-STEP.png
+include load.play
+let player : gameState+0x410:4
+let riding : gameState+0x410@+18:s2
+let record = kind * 12
+let placed : gameState+0x440+record:1
+if placed == 0
+    fail this save does not have that vehicle
+end
+let vehicleX : gameState+0x444+record:s4
+let vehicleZ : gameState+0x448+record:s4
+let side = 0
+loop 4
+    if riding == 0
+        let toMap = 0
+        let toX = vehicleX
+        let toZ = vehicleZ
+        let toDir = 0
+        if side == 0
+            let toZ = toZ + 24
+        end
+        if side == 1
+            let toX = toX - 24
+        end
+        if side == 2
+            let toZ = toZ - 24
+        end
+        if side == 3
+            let toX = toX + 24
+        end
+        include goto.play
+        wait 60
+        shot build/port/shots/vehicle/$save-$kind-side$side.png
+        loop 3
+            if riding == 0 and running !& 3
+                try walk vehicleX vehicleZ max 40
+                press cross
+                wait 30
+            end
+        end
+        let side = side + 1
+    end
+end
+if riding == 0
+    fail not on board
+end
+until running !& 3 max 600
+wait 30
+shot build/port/shots/vehicle/$save-$kind-a.png
+hold square 30
+wait 60
+shot build/port/shots/vehicle/$save-$kind-b.png
+hold right 120
+hold up 120
+shot build/port/shots/vehicle/$save-$kind-c.png
+monkey 1500
+shot build/port/shots/vehicle/$save-$kind-d.png
+show map leaderX leaderZ running riding flightLevel:2
+stop
