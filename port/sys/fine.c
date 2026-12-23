@@ -13,7 +13,7 @@
 
 #define TILE            16
 #define TILES_W         ( VRAM_W / TILE )
-#define TILES_H         ( VRAM_H / TILE )
+#define TILES_H         ( VRAM_ROWS / TILE )
 #define EDGE            64                      // dots between two rows, so that they do not share places in the cache
 
 int                     resolution;             // the setting: 0 is the console's, 1 twice as many dots, ...
@@ -111,7 +111,7 @@ void Fine_Follow( void )
     memset( isFine, 0, sizeof( isFine ) );
     if ( by > 1 ) {
         fineStride = VRAM_W * by + EDGE;
-        fineDots = malloc( fineStride * VRAM_H * by * sizeof( *fineDots ) );
+        fineDots = malloc( fineStride * VRAM_ROWS * by * sizeof( *fineDots ) );
         if ( !fineDots ) {
             Log_Always( "no memory for a finer picture" );
             resolution = asked = lowered = 0;
@@ -205,7 +205,7 @@ void Fine_Coarse( int x0, int y0, int x1, int y1 )
     if ( coarseCount == PLACES ) {
         x0 = y0 = coarseCount = 0;                          // more than the game ever loads at once: then all of it
         x1 = VRAM_W - 1;
-        y1 = VRAM_H - 1;
+        y1 = VRAM_ROWS - 1;
     }
     coarse[coarseCount].x0 = x0;
     coarse[coarseCount].y0 = y0;

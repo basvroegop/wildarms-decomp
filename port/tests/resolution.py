@@ -113,8 +113,12 @@ def drawing():
 
 # ===== The same game =====
 
-def same(scene):
-    """Some words of the game's memory are places of this program's, which the system puts somewhere else at each start:
+KINDS = {**{'%d x' % factor: ('--resolution=%d' % factor,) for factor in FACTORS}, '4 x, --no-smooth': ('--resolution=4', '--no-smooth')}
+
+
+def same(scene, kinds=KINDS):
+    """kinds: the options to try, by the name for them.
+    Some words of the game's memory are places of this program's, which the system puts somewhere else at each start:
     the words in which four runs at 1 x differ are left out."""
     moments = SCENES[scene][2]
 
@@ -131,11 +135,10 @@ def same(scene):
             path.unlink()
         tidy(title)
         lines = [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
-                 if not re.search('resolution: |drawing: |picture |memory |port battle: |disc/', line)]
+                 if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
         return found, lines
 
-    kinds = [()] * 4 + [('--resolution=%d' % n,) for n in FACTORS] + [('--resolution=4', '--no-smooth')]
-    first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate(kinds))
+    first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate([()] * 4 + list(kinds.values())))
     assert len(first[0]) >= 2 * len(moments), 'only %d of the moments' % len(first[0])
     left_out = most = 0
     for name, data in first[0].items():
@@ -144,11 +147,11 @@ def same(scene):
         noise = {at // 4 * 4 + i for at in set().union(*differ[:3]) for i in range(4)}
         assert name.endswith(('.dump', '.ram')) or not noise, name + ': two runs at 1 x differ'
         most = max(most, len(noise))
-        for factor, places in zip(('2 x', '3 x', '4 x', '4 x, --no-smooth'), differ[3:]):
+        for kind, places in zip(kinds, differ[3:]):
             new = sorted(set(places) - noise)
-            assert not new, '%s at %s: %d bytes differ, the first at 0x%X' % (name, factor, len(new), new[0])
-    for factor, other in zip(('2 x', '3 x', '4 x', '4 x, --no-smooth'), others[3:]):
-        assert other[1] == first[1], 'another log at ' + factor
+            assert not new, '%s at %s: %d bytes differ, the first at 0x%X' % (name, kind, len(new), new[0])
+    for kind, other in zip(kinds, others[3:]):
+        assert other[1] == first[1], 'another log at ' + kind
     return '%d looks at the memories, the log and the length are the same%s' % (
         len(first[0]), ' (%d bytes of 2 MB differ anyway)' % most if most else '')
 

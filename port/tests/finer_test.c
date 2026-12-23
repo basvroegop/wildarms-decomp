@@ -14,7 +14,7 @@
 #include "raster.h"
 #include "corners.h"
 
-unsigned short  vram[VRAM_H][VRAM_W];
+unsigned short  vram[VRAM_ROWS][VRAM_W];
 drawState_t     draw;
 int             noDither, clockFast = 1;
 
@@ -76,21 +76,21 @@ static void FlatThing( void )
         *to++ = ( 0x60 + semi ) << 24 | ( Word() & 0xFFFFFF );
         *to++ = PLACE( x, y );
         *to++ = PLACE( w, h );
-        Raster_Rectangle( word );
+        Raster_Draw( word, 0 );
         break;
     case 1:                                             // with a texture
         *to++ = ( 0x64 + semi + Random( 2 ) ) << 24 | ( Word() & 0xFFFFFF );
         *to++ = PLACE( x, y );
         *to++ = ( Word() & 0x7FFF0000 ) | v << 8 | u;
         *to++ = PLACE( w, h );
-        Raster_Rectangle( word );
+        Raster_Draw( word, 0 );
         break;
     case 2:                                             // the same as polygons
         *to++ = ( 0x28 + semi ) << 24 | ( Word() & 0xFFFFFF );
         for ( i = 0; i < 4; i++ ) {
             *to++ = PLACE( x + i % 2 * w, y + i / 2 * h );
         }
-        Raster_Polygon( word );
+        Raster_Draw( word, 0 );
         break;
     default:
         *to++ = ( 0x2C + semi + Random( 2 ) ) << 24 | ( Word() & 0xFFFFFF );
@@ -98,7 +98,7 @@ static void FlatThing( void )
             *to++ = PLACE( x + i % 2 * w, y + i / 2 * h );
             *to++ = ( i == 1 ? draw.mode : Word() & 0x7FFF ) << 16 | ( v + i / 2 * ( h - less ) ) << 8 | ( u + i % 2 * ( w - less ) );
         }
-        Raster_Polygon( word );
+        Raster_Draw( word, 0 );
         break;
     }
 }
@@ -175,7 +175,7 @@ static int Seams( int factor, int number, int kind )
                     *to++ = ( k == 1 ? 0x128 : 0 ) << 16 | k / 2 * 15 << 8 | k % 2 * 15;
                 }
             }
-            Raster_Polygon( word );
+            Raster_Draw( word, 0 );
         }
     }
     for ( y = 0; y < 240 * factor; y++ ) {
@@ -211,7 +211,7 @@ static int Place( int factor, int number )
         y1 = y > y1 ? y : y1;
         word[i] = PLACE( x, y );
     }
-    Raster_Polygon( word );
+    Raster_Draw( word, 0 );
     for ( y = factor; y < 239 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
         for ( x = factor; x < 319 * factor; x++ ) {
@@ -267,13 +267,13 @@ static unsigned AnyThing( int factor, int number )
         word[0] = ( word[0] & 0xFFFFFF ) | ( 0x20 + Random( 0x60 ) ) << 24;
         switch ( word[0] >> 29 ) {
         case 1:
-            Raster_Polygon( word );
+            Raster_Draw( word, 0 );
             break;
         case 2:
-            Raster_Line( word, 2 + ( word[0] >> 28 & 1 ) + 2 );
+            Raster_Draw( word, 2 + ( word[0] >> 28 & 1 ) + 2 );
             break;
         default:
-            Raster_Rectangle( word );
+            Raster_Draw( word, 0 );
             break;
         }
     }

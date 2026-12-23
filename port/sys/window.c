@@ -20,6 +20,7 @@
 int             windowOpen;
 int             windowFull, windowWhole;        // settings (settings.c); keys change them too
 int             windowKeyboard;                 // a setting: the keyboard plays beside a controller
+volatile int    screenW, screenH;               // what there is to fill: the option "as the screen" (stage.c) goes by it
 
 /* ===== SDL2 ===== */
 
@@ -31,7 +32,8 @@ int             windowKeyboard;                 // a setting: the keyboard plays
     F( RenderCopy ) F( RenderPresent ) F( PollEvent ) F( GameControllerOpen ) F( QuitSubSystem )                    \
     F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
     F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
-    F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver )
+    F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver ) F( GetWindowFlags ) F( GetWindowSize ) F( SetWindowSize )     \
+    F( GetWindowDisplayIndex ) F( GetDisplayUsableBounds )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -71,6 +73,7 @@ static const char *LoadSdl( void )
 typedef struct {
     int         blank;                  // the vertical blank it belongs to
     int         w, h, by;               // by dots for each of the console's, across and down
+    int         more;                   // so many of w are more than the 4:3 of a television has
     unsigned    *dots;                  // each picture has room of its own; the pictures change hands, not the dots
 } picture_t;
 
@@ -112,11 +115,12 @@ unsigned *Window_Buffer( void )
     return next.dots;
 }
 
-void Window_Show( int w, int h, int by )
+void Window_Show( int w, int h, int more, int by )
 {
     next.blank = Clock_HostVBlanks();
     next.w = w;
     next.h = h;
+    next.more = more;
     next.by = by;
     pthread_mutex_lock( &lock );
     if ( waitingCount == WAITING ) {
@@ -213,24 +217,34 @@ static void MakeTextures( int w, int h, int by )
     enlargedBy = by;
 }
 
-// The television's picture is 4:3 and 240 lines high, or 480; fewer lines leave a black bar above and below. The dots
+// The television's picture is 4:3 and 240 lines high, or 480; fewer lines leave a black bar above and below. A wider picture
+// (stage.c) has its dots in the same proportion. When all of it does not fit the screen, it is made smaller. The dots
 // are first enlarged a whole number of times, to at least the size on the screen and less than twice that, and then
 // smoothly brought to size: sharp, and all equally large. (That comes near to dots that cover exactly their share of the
 // screen, whichever whole number it is.) A picture with more dots needs less enlarging, or none.
 static void DrawPicture( const picture_t *p )
 {
-    int         outW, outH, w, h, by, lines = p->h > 256 ? 480 : 240;
+    int         outW, outH, usual, w, h, by, lines = p->h > 256 ? 480 : 240;
     SDL_Rect    to;
 
     sdl.GetRendererOutputSize( renderer, &outW, &outH );
     if ( p->w == 0 || p->h == 0 || outW == 0 || outH == 0 ) {
         return;
     }
-    h = outW * 3 / 4 < outH ? outW * 3 / 4 : outH;
+    screenW = outW;
+    screenH = outH;
+    usual = p->w - p->more;
+    h = outW * 3 * usual / ( 4 * p->w );
+    if ( h > outH || ( p->more && h + h / 200 >= outH ) ) {     // a whole number of dots is not quite the screen's shape
+        h = outH;
+    }
     if ( windowWhole && h >= lines ) {
         h -= h % lines;
     }
-    w = h * 4 / 3;
+    w = h * 4 * p->w / ( 3 * usual );
+    if ( w > outW ) {
+        w = outW;
+    }
     to.w = w;
     to.h = h * p->h / lines;
     to.x = ( outW - to.w ) / 2;
@@ -439,6 +453,39 @@ static void FollowFull( void )
     }
 }
 
+// How wide a window is around a picture of this height. "As the screen" goes by the window and leaves it as it is.
+static int WidthFor( int shape, int h )
+{
+    return shape == 1 ? h * 16 / 10 : shape == 2 ? h * 16 / 9 : h * 4 / 3;
+}
+
+// A window (not the full screen) gets the shape of the picture when that changes, as high as it was if the screen has room.
+static void FollowShape( void )
+{
+    static int  now = -1;
+    int         shape = aspect, w, h, at;
+    SDL_Rect    room;
+
+    if ( now < 0 ) {
+        now = shape;                                        // as FollowFull
+    }
+    if ( now == shape || sdl.GetWindowFlags( window ) & ( SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MAXIMIZED ) ) {
+        return;
+    }
+    now = shape;
+    if ( shape == 3 ) {
+        return;
+    }
+    sdl.GetWindowSize( window, &w, &h );
+    w = WidthFor( shape, h );
+    at = sdl.GetWindowDisplayIndex( window );
+    if ( at >= 0 && !sdl.GetDisplayUsableBounds( at, &room ) && w > room.w ) {
+        h = h * room.w / w;
+        w = room.w;
+    }
+    sdl.SetWindowSize( window, w, h );
+}
+
 static void OnKey( const SDL_KeyboardEvent *event )
 {
     int         down = event->state == SDL_PRESSED;
@@ -596,7 +643,8 @@ void Window_Open( void )
     SDL_RendererInfo info;
 
     Window_Init();
-    window = sdl.CreateWindow( "Wild Arms", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720,
+    window = sdl.CreateWindow( "Wild Arms", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                               WidthFor( aspect, 720 ), 720,
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
                                | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );
     if ( window ) {
@@ -664,6 +712,7 @@ void Window_Run( void )
             OnEvent( &event );
         }
         FollowFull();
+        FollowShape();
         KeepSound();
         if ( TakePicture( &picture ) ) {
             DrawPicture( &picture );

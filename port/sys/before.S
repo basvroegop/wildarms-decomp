@@ -1,0 +1,76 @@
+// before.S -- the port's own work in the middle of a frame of the game, for a wider picture (port/game/sides.c)
+//
+// The linker leads the game's calls of a few functions here (WRAPPED in port/Makefile), and here they go on to the function
+// itself. Nothing is put on the game's stack on the way: some functions of the game read what earlier calls have left there.
+
+#ifdef _WIN32
+#define NAME( name )            _##name
+#define FUNCTION( name )        .globl _##name; _##name:
+#define END( name )
+#else
+#define NAME( name )            name
+#define FUNCTION( name )        .globl name; .type name, @function; name:
+#define END( name )             .size name, . - name
+#endif
+
+#define STACK_SIZE      0x20000
+
+        .text
+
+// Fld_AddLayers( ot, buf ): the first drawing of a frame, when the game's work for it is done. Before it Sides_Frame, with the
+// same arguments and a stack of its own.
+FUNCTION( __wrap_Fld_AddLayers )
+        cmpl    $0, NAME( wideBy )
+        je      1f
+        cmpl    $0, NAME( sidesRunning )
+        jne     1f
+        movl    %esp, gameEsp
+        movl    $stackEnd - 16, %esp
+#ifdef _WIN32
+        pushl   %fs:4                   // where the stack is, as in context.S
+        pushl   %fs:8
+        movl    $stackEnd, %fs:4
+        movl    $___ImageBase, %fs:8
+#endif
+        movl    gameEsp, %eax
+        pushl   8(%eax)
+        pushl   4(%eax)
+        call    NAME( Sides_Frame )
+        addl    $8, %esp
+#ifdef _WIN32
+        popl    %fs:8
+        popl    %fs:4
+#endif
+        movl    gameEsp, %esp
+1:      jmp     NAME( __real_Fld_AddLayers )
+        END( __wrap_Fld_AddLayers )
+
+// No sound while the game draws what lies beside its picture: it makes it when it draws the picture itself.
+FUNCTION( __wrap_Snd_Play )
+        cmpl    $0, NAME( sidesRunning )
+        je      NAME( __real_Snd_Play )
+        ret
+        END( __wrap_Snd_Play )
+
+FUNCTION( __wrap_Snd_PlayPanned )
+        cmpl    $0, NAME( sidesRunning )
+        je      NAME( __real_Snd_PlayPanned )
+        ret
+        END( __wrap_Snd_PlayPanned )
+
+// The frames in which the picture of the field breaks up into tiles, before a battle: wide.c does the same with the sides.
+FUNCTION( __wrap_Btl_DrawWipe )
+        movl    $1, NAME( wipeRunning )
+        jmp     NAME( __real_Btl_DrawWipe )
+        END( __wrap_Btl_DrawWipe )
+
+        .bss
+        .balign 16
+gameEsp:
+        .space  16
+stack:  .space  STACK_SIZE              // below 16 MB, like the game's: primitives may lie on it
+stackEnd:
+
+#ifndef _WIN32
+        .section .note.GNU-stack, "", @progbits
+#endif

@@ -166,6 +166,7 @@ static void Usage( void )
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
         "  --dither, --no-dither           the console's dot pattern in smooth colours\n"
+        "  --aspect=W:H                    4:3 (the console's), 16:10, 16:9 or screen: wider shows more at the sides\n"
         "  --resolution=N                  1 (the console's) to 4: so many times the dots across and down\n"
         "  --smooth, --no-smooth           with a higher one, corners of models between whole dots\n"
         "  --volume=N                      0 to 10 (the default)\n"
@@ -176,6 +177,7 @@ static void Usage( void )
         "  --wav=FILE       write the sound to a file, also without a window\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
+        "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
@@ -192,6 +194,18 @@ static void Usage( void )
         "  --film-twins=FILE  unpack a film of the disc (\\\\STR\\\\WAOP.STR;1) also as the original does, and compare\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
+}
+
+static int ParseSize( const char *text )
+{
+    int w, h;
+
+    if ( sscanf( text, "%dx%d", &w, &h ) != 2 || w < 1 || h < 1 || w > 16384 || h > 16384 ) {
+        return 0;
+    }
+    screenW = w;
+    screenH = h;
+    return 1;
 }
 
 int main( int argc, char **argv )
@@ -229,6 +243,7 @@ int main( int argc, char **argv )
             soundTwins = 1;
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
+        } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
         } else if ( !strncmp( a, "--slow=", 7 ) && atoi( a + 7 ) > 0 ) {
             drawCost = atoi( a + 7 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
