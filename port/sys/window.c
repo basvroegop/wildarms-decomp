@@ -357,7 +357,8 @@ void Window_Open( void )
         Port_Stop( "SDL2 does not start: %s", sdl.GetError() );
     }
     window = sdl.CreateWindow( "Wild Arms", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720,
-                               SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI );
+                               SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
+                               | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );
     if ( window ) {
         renderer = sdl.CreateRenderer( window, -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE );
     }
@@ -370,7 +371,7 @@ void Window_Open( void )
     sdl.GetRendererInfo( renderer, &info );
     Log_Print( LOG_SYS, "window: %s, %s", info.name,
                info.flags & SDL_RENDERER_PRESENTVSYNC ? "waits for the screen" : "does not wait for the screen" );
-    SetFull( windowFull );
+    sdl.ShowCursor( windowFull ? SDL_DISABLE : SDL_ENABLE );
     windowOpen = 1;
 }
 
