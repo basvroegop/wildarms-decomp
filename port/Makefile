@@ -96,6 +96,10 @@ $(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game
 	@$(CC) -c -o $@ $(@:.o=.s)
 	@objcopy $(RENAME_DATA) --redefine-syms=$(OUT)/main/names $@
 
+# the finer picture has up to sixteen times the dots: every processor of a PC works on several at once
+$(OUT)/psyq/finer.o: PSYQ_CFLAGS += -O3 -msse2 -mfpmath=sse -mstackrealign
+$(OUT)/sys/fine.o $(OUT)/sys/screen.o: SYS_CFLAGS += -O3 -msse2 -mstackrealign
+
 $(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"

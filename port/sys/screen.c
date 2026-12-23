@@ -23,14 +23,31 @@ static unsigned Colour15( unsigned dot )
     return ( r << 3 | r >> 2 ) << 16 | ( g << 3 | g >> 2 ) << 8 | ( b << 3 | b >> 2 );
 }
 
-// One row of the display as 0xRRGGBB. With 24-bit colours three bytes in a row make a dot.
-static void ReadRow( const displayArea_t *from, int row, unsigned *to )
+// How many dots the picture has for each of the console's, across and down. Films, and screens of 640 x 480, are shown as
+// they are: nothing in them would gain, and it would be four times as much to show.
+static int Detail( const displayArea_t *from )
+{
+    return from == &area && from->on && !from->rgb24 && from->w <= 320 && from->h <= 256 && from->x + from->w <= VRAM_W
+           && from->y + from->h <= VRAM_H ? fineBy : 1;
+}
+
+// One row of the picture as 0xRRGGBB; by is Detail's. With 24-bit colours three bytes in a row make a dot.
+static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
 {
     const unsigned short    *line = vram[( from->y + row ) & ( VRAM_H - 1 )];
     int                     i;
 
     if ( from == &insteadArea ) {
         memcpy( to, instead + row * from->w, from->w * sizeof( *to ) );
+        return;
+    }
+    if ( by > 1 ) {
+        static unsigned short dots[320 * FINE_MOST];
+
+        Fine_ReadRow( from->x, from->y, row, from->w, dots );
+        for ( i = 0; i < from->w * by; i++ ) {
+            to[i] = Colour15( dots[i] );
+        }
         return;
     }
     for ( i = 0; i < from->w; i++ ) {
@@ -48,27 +65,43 @@ static void ReadRow( const displayArea_t *from, int row, unsigned *to )
     }
 }
 
+// Whether the console's dots in the shown area are others than at the last call.
+static int HasChanged( void )
+{
+    static unsigned short   last[PICTURE_MAX_H][VRAM_W];
+    int                     words = area.rgb24 ? area.w * 3 / 2 : area.w, row, changed = 0;
+
+    if ( area.x + words > VRAM_W || area.y + area.h > VRAM_H ) {
+        return 1;                                   // it wraps
+    }
+    for ( row = 0; row < area.h; row++ ) {
+        if ( memcmp( last[row], &vram[area.y + row][area.x], words * sizeof( **last ) ) ) {
+            memcpy( last[row], &vram[area.y + row][area.x], words * sizeof( **last ) );
+            changed = 1;
+        }
+    }
+    return changed;
+}
+
 // Hands the shown buffer to the window. A repetition, at a vertical blank for which the game has no new picture, is left out
 // when nothing has changed in it: in the battles, which have 30 pictures a second, it would come together with the next
 // picture and make that one wait. Now and then it is sent all the same, for a window that has been covered.
 static void ShowInWindow( int repetition )
 {
-    static unsigned dots[2][PICTURE_MAX_W * PICTURE_MAX_H];
-    static int      last, lastW, lastH, lastBlank;
-    unsigned        *now = dots[!last];
-    int             row;
+    static displayArea_t    last;
+    static int              lastBlank;
+    int                     changed = HasChanged(), by = Detail( &area ), row;
+    unsigned                *dots;
 
-    for ( row = 0; row < area.h; row++ ) {
-        ReadRow( &area, row, &now[row * area.w] );
-    }
-    if ( repetition && Clock_HostVBlanks() - lastBlank < REPEAT && area.w == lastW && area.h == lastH
-         && !memcmp( now, dots[last], area.w * area.h * sizeof( *now ) ) ) {
+    if ( repetition && !changed && Clock_HostVBlanks() - lastBlank < REPEAT && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
     }
-    Window_Show( now, area.w, area.h );
-    last = !last;
-    lastW = area.w;
-    lastH = area.h;
+    dots = Window_Buffer();
+    for ( row = 0; row < area.h * by; row++ ) {
+        ReadRow( &area, by, row, &dots[row * area.w * by] );
+    }
+    Window_Show( area.w, area.h, by );
+    last = area;
     lastBlank = Clock_HostVBlanks();
 }
 
@@ -98,25 +131,27 @@ int Screen_ShowsFilm( void )
     return area.on && area.rgb24;
 }
 
-int Screen_Read( unsigned *dots, int *w, int *h )
+int Screen_Read( unsigned *dots, int *w, int *h, int *by )
 {
     int row;
 
-    for ( row = 0; row < area.h; row++ ) {
-        ReadRow( &area, row, &dots[row * area.w] );
+    *by = Detail( &area );
+    for ( row = 0; row < area.h * *by; row++ ) {
+        ReadRow( &area, *by, row, &dots[row * area.w * *by] );
     }
     *w = area.w;
     *h = area.h;
     return area.w > 0 && area.h > 0;
 }
 
-void Screen_ShowInstead( const unsigned *dots, int w, int h )
+void Screen_ShowInstead( const unsigned *dots, int w, int h, int by )
 {
     instead = dots;
-    insteadArea.w = w;
-    insteadArea.h = h;
+    insteadArea.w = w * by;
+    insteadArea.h = h * by;
     if ( windowOpen && dots ) {
-        Window_Show( dots, w, h );
+        memcpy( Window_Buffer(), dots, w * by * h * by * sizeof( *dots ) );
+        Window_Show( w, h, by );
     } else if ( windowOpen ) {
         ShowInWindow( 0 );
     }
@@ -167,9 +202,10 @@ static void WriteChunk( FILE *file, const char *type, const unsigned char *data,
 // Colours of 24 bits, not compressed: each row is a stored block of the zlib stream.
 static void WritePng( const char *path, const displayArea_t *from )
 {
-    unsigned        rowBytes = 1 + from->w * 3, a = 1, b = 0;
-    unsigned char   *data = malloc( 2 + from->h * ( 5 + rowBytes ) + 4 ), *at = data;
-    unsigned        *dots = malloc( from->w * sizeof( *dots ) );
+    int             by = Detail( from ), w = from->w * by, h = from->h * by;
+    unsigned        rowBytes = 1 + w * 3, a = 1, b = 0;
+    unsigned char   *data = malloc( 2 + h * ( 5 + rowBytes ) + 4 ), *at = data;
+    unsigned        *dots = malloc( w * sizeof( *dots ) );
     unsigned char   header[13];
     FILE            *file = fopen( path, "wb" );
     int             row, i;
@@ -179,18 +215,18 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     *at++ = 0x78;
     *at++ = 0x01;
-    for ( row = 0; row < from->h; row++ ) {
+    for ( row = 0; row < h; row++ ) {
         const unsigned char *start;
 
-        *at++ = row == from->h - 1;             // the last block
+        *at++ = row == h - 1;             // the last block
         *at++ = rowBytes;
         *at++ = rowBytes >> 8;
         *at++ = ~rowBytes;
         *at++ = ~rowBytes >> 8;
         start = at;
         *at++ = 0;                              // the row is not filtered
-        ReadRow( from, row, dots );
-        for ( i = 0; i < from->w; i++ ) {
+        ReadRow( from, by, row, dots );
+        for ( i = 0; i < w; i++ ) {
             *at++ = dots[i] >> 16;
             *at++ = dots[i] >> 8;
             *at++ = dots[i];
@@ -202,8 +238,8 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     at = Put32( at, b << 16 | a );
     memcpy( &header[8], "\x08\x02\x00\x00\x00", 5 );        // 8 bits a colour, no alpha
-    Put32( &header[0], from->w );
-    Put32( &header[4], from->h );
+    Put32( &header[0], w );
+    Put32( &header[4], h );
     fwrite( "\x89PNG\r\n\x1A\n", 1, 8, file );
     WriteChunk( file, "IHDR", header, sizeof( header ) );
     WriteChunk( file, "IDAT", data, at - data );
@@ -213,7 +249,7 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     free( data );
     free( dots );
-    Log_Always( "picture %s: %d x %d", path, from->w, from->h );
+    Log_Always( "picture %s: %d x %d", path, w, h );
 }
 
 /* ===== Pictures and memory at a frame, for tests ===== */

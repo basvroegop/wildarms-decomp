@@ -10,6 +10,7 @@
 #include "interrupt.h"
 #include "raster.h"
 #include "film.h"
+#include "corners.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -83,9 +84,14 @@ DISPENV *SetDefDispEnv( DISPENV *env, int x, int y, int w, int h )
 
 /* ===== Video memory ===== */
 
+static int IsInside( const RECT *r )
+{
+    return r->w > 0 && r->h > 0 && r->x >= 0 && r->y >= 0 && r->x + r->w <= VRAM_W && r->y + r->h <= VRAM_H;
+}
+
 static int CheckRect( const char *function, const RECT *r )
 {
-    if ( r->w <= 0 || r->h <= 0 || r->x < 0 || r->y < 0 || r->x + r->w > VRAM_W || r->y + r->h > VRAM_H ) {
+    if ( !IsInside( r ) ) {
         Log_Print( LOG_GPU, "%s: area %d, %d, %d x %d is not inside video memory", function, r->x, r->y, r->w, r->h );
         return r->w > 0 && r->h > 0;            // the coordinates wrap
     }
@@ -93,6 +99,16 @@ static int CheckRect( const char *function, const RECT *r )
 }
 
 #define DOT( x, y )     vram[( y ) & ( VRAM_H - 1 )][( x ) & ( VRAM_W - 1 )]
+
+// The finer picture gets what was just written into video memory.
+static void Follow( const RECT *r )
+{
+    if ( IsInside( r ) ) {
+        Fine_Coarse( r->x, r->y, r->x + r->w - 1, r->y + r->h - 1 );
+    } else {
+        Fine_Coarse( 0, 0, VRAM_W - 1, VRAM_H - 1 );        // it wraps, which the game never does
+    }
+}
 
 static void Fill( const RECT *r, int red, int green, int blue )
 {
@@ -104,6 +120,7 @@ static void Fill( const RECT *r, int red, int green, int blue )
             DOT( r->x + x, r->y + y ) = colour;
         }
     }
+    Follow( r );
 }
 
 int ClearImage( RECT *rect, u_char r, u_char g, u_char b )
@@ -127,6 +144,7 @@ int LoadImage( RECT *rect, u_long *p )
                 DOT( rect->x + x, rect->y + y ) = *from++;
             }
         }
+        Follow( rect );
     }
     return 0;
 }
@@ -150,10 +168,15 @@ int StoreImage( RECT *rect, u_long *p )
 int MoveImage( RECT *rect, int x, int y )
 {
     static u_short  line[VRAM_W];
-    int             i, j;
+    int             i, j, moved = 0;
+    RECT            to;
 
     Log_Print( LOG_GPU, "MoveImage( %d, %d, %d x %d, %d, %d )", rect->x, rect->y, rect->w, rect->h, x, y );
     if ( CheckRect( "MoveImage", rect ) ) {
+        setRECT( &to, x, y, rect->w, rect->h );
+        if ( fineBy > 1 && IsInside( rect ) && IsInside( &to ) ) {
+            moved = Fine_Move( rect->x, rect->y, rect->w, rect->h, x, y );
+        }
         for ( j = 0; j < rect->h; j++ ) {
             for ( i = 0; i < rect->w && i < VRAM_W; i++ ) {
                 line[i] = DOT( rect->x + i, rect->y + j );
@@ -161,6 +184,9 @@ int MoveImage( RECT *rect, int x, int y )
             for ( i = 0; i < rect->w && i < VRAM_W; i++ ) {
                 DOT( x + i, y + j ) = line[i];
             }
+        }
+        if ( !moved ) {
+            Follow( &to );
         }
     }
     return 0;
@@ -389,26 +415,40 @@ static const u_long *TagAddress( u_long tag )
     return (const u_long *)( tag < RAM_SIZE ? tag | RAM_BASE : tag );
 }
 
-void DrawOTag( u_long *p )
-{
-    const u_long    *tag = p;
-    int             tags = 0;
-    unsigned        start = Clock_Microseconds();
+static const u_long *list;
+static int          tags;
 
-    packets = commands = 0;
+static void DrawList( void )
+{
+    const u_long *tag = list;
+
+    packets = commands = tags = 0;
     for ( ;; ) {
         DrawPacket( tag );
         if ( ( *tag & 0xFFFFFF ) == TAG_END ) {
             break;
         }
         if ( ++tags > 100000 ) {
-            Port_Stop( "DrawOTag( %p ): the list has no end", p );
+            Port_Stop( "DrawOTag( %p ): the list has no end", list );
         }
         tag = TagAddress( *tag );
         if ( (u_long)tag & 3 ) {
-            Port_Stop( "DrawOTag( %p ): tag %p after %d entries", p, tag, tags );
+            Port_Stop( "DrawOTag( %p ): tag %p after %d entries", list, tag, tags );
         }
     }
+}
+
+// On a stack of its own, so that what drawing leaves on the stack is nothing the game could read by mistake: it hangs on the
+// resolution.
+void DrawOTag( u_long *p )
+{
+    static u_long   stack[16384] __attribute__(( aligned( 16 ) ));
+    unsigned        start = Clock_Microseconds();
+
+    Fine_Follow();
+    Corner_NextFrame();
+    list = p;
+    Port_CallOnStack( DrawList, stack + sizeof( stack ) / sizeof( *stack ) );
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", p, tags, packets, commands );
     if ( drawSyncCallback ) {
         drawSyncCallback();

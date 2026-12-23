@@ -3,6 +3,7 @@
 // The arithmetic is the chip's, as it is publicly documented: 44-bit sums, results cut to their fields with a bit in the
 // flag word for each cut, and a division that is a table and two steps of Newton's method instead of an exact one.
 #include "gte.h"
+#include "corners.h"
 
 gteState_t gte;
 
@@ -70,6 +71,14 @@ static int SetMac0( long long value )
         gte.flag |= FLAG_MAC0_NEG;
     }
     return gte.mac0 = value;
+}
+
+/* ===== Storing ===== */
+
+void Gte_StorePlace( void *to, int i )
+{
+    *(int *)to = *(int *)gte.sxy[i];
+    Corner_Note( to, gte.fraction[i][0], gte.fraction[i][1] );
 }
 
 /* ===== Loading ===== */
@@ -190,8 +199,12 @@ static void Project( int i, int last )
 
     *(int *)gte.sxy[0] = *(int *)gte.sxy[1];
     *(int *)gte.sxy[1] = *(int *)gte.sxy[2];
-    gte.sxy[2][0] = Limit( SetMac0( gte.ofx + gte.ir[0] * scale ) >> 16, -0x400, 0x3FF, FLAG_SX );
-    gte.sxy[2][1] = Limit( SetMac0( gte.ofy + gte.ir[1] * scale ) >> 16, -0x400, 0x3FF, FLAG_SY );
+    *(int *)gte.fraction[0] = *(int *)gte.fraction[1];
+    *(int *)gte.fraction[1] = *(int *)gte.fraction[2];
+    gte.fraction[2][0] = SetMac0( gte.ofx + gte.ir[0] * scale );
+    gte.sxy[2][0] = Limit( gte.mac0 >> 16, -0x400, 0x3FF, FLAG_SX );
+    gte.fraction[2][1] = SetMac0( gte.ofy + gte.ir[1] * scale );
+    gte.sxy[2][1] = Limit( gte.mac0 >> 16, -0x400, 0x3FF, FLAG_SY );
     if ( last ) {
         gte.ir0 = Limit( SetMac0( gte.dqb + gte.dqa * scale ) >> 12, 0, 0x1000, FLAG_IR0 );
     }

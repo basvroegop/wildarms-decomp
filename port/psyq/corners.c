@@ -1,0 +1,55 @@
+// corners.c -- what the geometry unit rounds off of a corner's place on the screen, kept for the finer picture
+//
+// The console puts every corner of a polygon on a whole dot, so a model that turns slowly trembles: its corners jump one
+// by one. The geometry unit knows the place to 1/65536 of a dot, and with more dots there is a use for that. The game must
+// not notice: it stores the whole dots in its primitive as ever and may read them again. So the fraction is noted here,
+// by the address the place was stored at (Gte_StorePlace), and looked up when the primitive at that address is drawn.
+//
+// It counts only if the same place still stands there and was put there for this picture or the one before. If the game has
+// moved the corner afterwards, or copied it from somewhere else, there is no fraction and the corner is where the console
+// has it. Models, most sprites that turn and the lines of a battle are stored right into their primitives.
+#include "port.h"
+#include "corners.h"
+
+#define NOTES           65536               // more than two pictures have corners
+
+typedef struct {
+    const void      *word;
+    unsigned        place;                  // what was stored
+    unsigned short  x, y;
+    int             frame;
+} note_t;
+
+static note_t   notes[NOTES];
+static int      frame;
+
+void Corner_NextFrame( void )
+{
+    frame++;
+}
+
+static note_t *NoteFor( const void *word )
+{
+    return &notes[(unsigned)word / 4 % NOTES];
+}
+
+void Corner_Note( const void *word, int fractionX, int fractionY )
+{
+    note_t *n = NoteFor( word );
+
+    n->word = word;
+    n->place = *(const unsigned *)word;
+    n->x = fractionX;
+    n->y = fractionY;
+    n->frame = frame;
+}
+
+void Corner_Find( const void *word, int *fractionX, int *fractionY )
+{
+    const note_t *n = NoteFor( word );
+
+    if ( n->word == word && n->place == *(const unsigned *)word && frame - n->frame <= 2 && !coarseCorners ) {
+        *fractionX = n->x;
+        *fractionY = n->y;
+    }
+}

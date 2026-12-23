@@ -25,10 +25,8 @@
 #define gte_avsz3()                 Gte_Avsz3()
 
 // storing
-#define gte_stsxy( r0 )             ( PORT_WORD( r0 ) = PORT_WORD( gte.sxy[2] ) )
-#define gte_stsxy3( r0, r1, r2 )    ( PORT_WORD( r0 ) = PORT_WORD( gte.sxy[0] ), \
-                                      PORT_WORD( r1 ) = PORT_WORD( gte.sxy[1] ), \
-                                      PORT_WORD( r2 ) = PORT_WORD( gte.sxy[2] ) )
+#define gte_stsxy( r0 )             Gte_StorePlace( r0, 2 )
+#define gte_stsxy3( r0, r1, r2 )    ( Gte_StorePlace( r0, 0 ), Gte_StorePlace( r1, 1 ), Gte_StorePlace( r2, 2 ) )
 #define gte_stsxy3_ft4( r0 )        gte_stsxy3( (char *)( r0 ) + 8, (char *)( r0 ) + 16, (char *)( r0 ) + 24 )
 #define gte_stszotz( r0 )           ( PORT_WORD( r0 ) = gte.sz[3] >> 2 )
 #define gte_stotz( r0 )             ( PORT_WORD( r0 ) = gte.otz )

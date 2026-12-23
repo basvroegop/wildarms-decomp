@@ -16,9 +16,9 @@
 
 // the three projected corners, at the places a primitive type has them
 #define StoreCorners( p )                                           \
-    ( *(long *)&( p )->x0 = *(long *)gte.sxy[0],                    \
-      *(long *)&( p )->x1 = *(long *)gte.sxy[1],                    \
-      *(long *)&( p )->x2 = *(long *)gte.sxy[2] )
+    ( Gte_StorePlace( &( p )->x0, 0 ),                              \
+      Gte_StorePlace( &( p )->x1, 1 ),                              \
+      Gte_StorePlace( &( p )->x2, 2 ) )
 
 // whether the face turns its front to the camera
 static int FacesCamera( void )

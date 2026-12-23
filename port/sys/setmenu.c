@@ -11,14 +11,13 @@
 //
 // The letters, the window's frame and the cursor are the game's, read from the player's disc (SY0.BIN) when it first
 // opens. In the game the frame is the one the player has made of it with the "Window" editor. Everything is drawn in 320 x 240
-// dots, twice as large where the game's picture is finer than that.
+// dots, each a block of dots where the game's picture is finer than that.
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
 
 #define WIDTH           320                     // of the drawing
 #define HEIGHT          240
-#define SCALE_MAX       2
 
 volatile int            setMenuOpen;
 
@@ -159,8 +158,9 @@ static void ChooseFrame( void )
 
 /* ===== Drawing ===== */
 
-static unsigned     canvas[WIDTH * SCALE_MAX * HEIGHT * SCALE_MAX], behind[WIDTH * SCALE_MAX * HEIGHT * SCALE_MAX];
+static unsigned     *canvas, *behind;           // PICTURE_DOTS each
 static int          scaleX, scaleY;             // of the drawing's dots on the canvas
+static int          detail;                     // of the picture behind: so many of its dots for each of the console's
 
 typedef enum { PUT, MIX, DARKEN } blend_t;      // over what is there; half of each; less light
 
@@ -283,15 +283,22 @@ static void DrawArrow( int x, int y, int up )
 // The game's picture at the place it has on the screen: over the whole width, its lines in the middle.
 static int TakePicture( void )
 {
-    static unsigned picture[PICTURE_MAX_W * PICTURE_MAX_H];
+    static unsigned *picture;
     int             w, h, x, y, top;
 
-    if ( !Screen_Read( picture, &w, &h ) ) {
+    if ( !picture ) {
+        picture = malloc( PICTURE_DOTS * sizeof( *picture ) );
+        behind = malloc( PICTURE_DOTS * sizeof( *behind ) );
+        canvas = malloc( PICTURE_DOTS * sizeof( *canvas ) );
+    }
+    if ( !picture || !behind || !canvas || !Screen_Read( picture, &w, &h, &detail ) ) {
         return 0;
     }
-    scaleX = w > WIDTH ? 2 : 1;
-    scaleY = h > 256 ? 2 : 1;
-    memset( behind, 0, sizeof( behind ) );
+    scaleX = ( w > WIDTH ? 2 : 1 ) * detail;
+    scaleY = ( h > 256 ? 2 : 1 ) * detail;
+    w *= detail;
+    h *= detail;
+    memset( behind, 0, PICTURE_DOTS * sizeof( *behind ) );
     top = ( HEIGHT * scaleY - h ) / 2;
     for ( y = 0; y < HEIGHT * scaleY; y++ ) {
         for ( x = 0; x < WIDTH * scaleX && y >= top && y < top + h; x++ ) {
@@ -428,7 +435,7 @@ static void Draw( int frame )
     const char *const           *help = row == BACK_ROW ? backHelp : row == DEFAULTS_ROW ? defaultsHelp : Settings_Get( row )->help;
     int                         i;
 
-    memcpy( canvas, behind, sizeof( canvas ) );
+    memcpy( canvas, behind, WIDTH * scaleX * HEIGHT * scaleY * sizeof( *canvas ) );
     DrawWindow( LIST_X, 4, LIST_W, 28 );
     DrawText( LIST_X + 14, 12, WHITE, "Settings" );
     DrawWindow( LIST_X, LIST_Y, LIST_W, VISIBLE * ROW_H + 16 );
@@ -465,7 +472,7 @@ static void Run( void )
     row = top = 0;
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
-        Screen_ShowInstead( canvas, WIDTH * scaleX, HEIGHT * scaleY );
+        Screen_ShowInstead( canvas, WIDTH * scaleX / detail, HEIGHT * scaleY / detail, detail );
         Port_FrameDrawn( 0 );
         Clock_WaitVBlank();
         Sound_VBlank();
@@ -517,7 +524,7 @@ void SetMenu_Look( int safe )
     Run();
     setMenuOpen = 0;
     Input_IgnoreHeld();                                 // what closed the menu is not for the game
-    Screen_ShowInstead( NULL, 0, 0 );
+    Screen_ShowInstead( NULL, 0, 0, 1 );
     Stream_Hold( 0 );
     Clock_Hold( 0 );
     Log_Print( LOG_SYS, "settings: the game goes on" );
