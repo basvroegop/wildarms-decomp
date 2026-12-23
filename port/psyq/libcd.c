@@ -47,9 +47,11 @@ int CdPosToInt( CdlLOC *p )
     return ( FromBcd( p->minute ) * 60 + FromBcd( p->second ) ) * SECTORS_PER_SECOND + FromBcd( p->sector ) - PREGAP;
 }
 
+// The drive is reset: a program that starts finds it standing still.
 int CdInit( void )
 {
     Log_Print( LOG_CD, "CdInit()" );
+    Stream_Stop();
     return 1;
 }
 

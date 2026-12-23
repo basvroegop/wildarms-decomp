@@ -171,13 +171,18 @@ long ResetRCnt( unsigned long spec )
 
 /* ===== Programs ===== */
 
-// A map program: its entry is a jump to its native main (port/sys/modules.c).
+// A map program is a call: its entry is a jump to its native main (port/sys/modules.c). A program like OPENING.EXE takes
+// the console over and never comes back.
 long Exec( struct EXEC *exec, long argc, char **argv )
 {
     static unsigned long last;
 
     if ( !Module_IsNative( exec->pc0 ) ) {
         Port_Stop( "Exec: no native program at 0x%08lX (0x%lX bytes at 0x%08lX)", exec->pc0, exec->t_size, exec->t_addr );
+    }
+    if ( Program_IsEntry( exec->pc0 ) ) {
+        Log_Print( LOG_SYS, "Exec( 0x%08lX )", exec->pc0 );
+        Program_StartLoaded( exec->pc0 );
     }
     if ( argc != 0 || exec->pc0 != last ) { // argc 0 is every frame's drawing
         last = exec->pc0;
@@ -200,7 +205,7 @@ long LoadExec( char *name, unsigned long stack, unsigned long size )
         path[i] = name[i];
     }
     path[i] = 0;
-    Port_StartProgram( path );
+    Program_StartFile( path );
 }
 
 // The game lends the scratchpad to its stack for speed. Its locals stay where they are here.

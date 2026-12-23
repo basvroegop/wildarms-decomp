@@ -26,6 +26,9 @@ void Interrupt_Deliver( void )
         return;                             // delivered as soon as they may
     }
     running = 1;
+    if ( delivered == 0 ) {
+        delivered = now;                    // the first call of a program: what passed before was not for it
+    }
     if ( now - delivered > 60 ) {
         Log_Print( LOG_SYS, "%d vertical blanks behind, skipped", now - delivered );
         delivered = now - 1;

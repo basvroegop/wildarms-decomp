@@ -1,33 +1,12 @@
-// main.c -- the start: options, the console's memory, and what the start-up program leaves for the game
+// main.c -- the start: options, the console's memory, and what tests do at every frame
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <setjmp.h>
 #include <pthread.h>
 #include "port.h"
 
-#define GAME_STACK_SIZE     0x80000
-
-// boot's data in its program file (SCUS_946.08), at the addresses the matching build gives them
-#define BOOT_PROGRAM        "\\EXE\\SCUS_946.08;1"
-#define BOOT_DIRS           0x80011430u     // char *bootDirs[]
-#define BOOT_EXTS           0x80011478u     // char *bootExts[]
-#define BOOT_FILES          0x800114B0u     // bootFile_t bootFiles[]
-// what boot fills in for the next program, below every program's own memory
-#define BOOT_SETTINGS       0x80011018u     // bootSettings_t
-#define FILE_LOCS           0x80011020u     // the disc position of every file id
-
-#define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
-
-// Below 16 MB (port/README.md, 3); context.S switches to it.
-static unsigned char    gameStack[GAME_STACK_SIZE] __attribute__(( aligned( 16 ) ));
-
 int                     frameCount;
 static int              frameLimit;
-
-static jmp_buf          nextProgram;
-static char             programPath[128];
-static void             (*programEntry)( void );
 
 // --watch: values in the console's memory, logged when they change
 #define MAX_WATCHES         32
@@ -153,113 +132,11 @@ void Port_FrameDrawn( unsigned microseconds )
     }
 }
 
-/* ===== Programs ===== */
-
-// Loads a program file the way the BIOS does and returns its entry.
-static unsigned LoadProgram( const char *path )
-{
-    unsigned char   header[SECTOR_BYTES];
-    unsigned        entry, addr, size, clearAddr, clearSize;
-    int             sector, fileSize;
-
-    if ( !Disc_FindFile( path, &sector, &fileSize ) ) {
-        Port_Stop( "there is no program %s on the disc", path );
-    }
-    Disc_ReadSector( sector, header );
-    if ( memcmp( header, "PS-X EXE", 8 ) ) {
-        Port_Stop( "%s is no program", path );
-    }
-    entry = *(unsigned *)&header[0x10];
-    addr = *(unsigned *)&header[0x18];
-    size = *(unsigned *)&header[0x1C];
-    clearAddr = *(unsigned *)&header[0x28];
-    clearSize = *(unsigned *)&header[0x2C];
-    if ( !Mem_IsRam( (void *)addr, size ) || ( clearSize && !Mem_IsRam( (void *)clearAddr, clearSize ) ) ) {
-        Port_Stop( "%s does not fit in memory: 0x%X bytes at 0x%08X", path, size, addr );
-    }
-    Log_Print( LOG_SYS, "%s: 0x%X bytes at 0x%08X, entry 0x%08X", path, size, addr, entry );
-    for ( ; size >= SECTOR_BYTES; size -= SECTOR_BYTES, addr += SECTOR_BYTES ) {
-        Disc_ReadSector( ++sector, (void *)addr );
-    }
-    if ( clearSize ) {
-        memset( (void *)clearAddr, 0, clearSize );
-    }
-    return entry;
-}
-
-static void RunProgram( void )
-{
-    programEntry();
-    Port_Stop( "the program %s returned", programPath );
-}
-
-void Port_StartProgram( const char *path )
-{
-    snprintf( programPath, sizeof( programPath ), "%s", path );
-    longjmp( nextProgram, 1 );
-}
-
-/* ===== The start-up program's work ===== */
-
-static int Bcd( int n )
-{
-    return n / 10 << 4 | n % 10;
-}
-
-// SCUS_946.08 shows the logos and meanwhile finds every file of its list on the disc; the port does only the second
-// part (step 6 brings the logos). The list, with the names, is read from the program itself.
-static void DoBootWork( void )
-{
-    static const unsigned char  settings[8] = {
-        0xD8,                           // sysFlags: SYSF_FILES, SYSF_CD, SYSF_CARD_SCREEN and 0x8
-        2,                              // map
-        3,                              // sndFlags: effects and music
-        0, 1, 0, 0, 0                   // attract, cdAudio, debug, ending, demo
-    };
-    const struct { signed char dir, ext; unsigned short onDemo; const char *name; } *file;
-    char *const     *dirs = (char *const *)BOOT_DIRS;
-    char *const     *exts = (char *const *)BOOT_EXTS;
-    unsigned char   *loc = (unsigned char *)FILE_LOCS;
-    int             count = 0, missing = 0;
-
-    LoadProgram( BOOT_PROGRAM );
-    for ( file = (const void *)BOOT_FILES; file->dir >= 0; file++, loc += 4 ) {
-        char    path[128];
-        int     sector, size;
-
-        memset( loc, 0, 4 );
-        if ( file->dir == 0 ) {
-            continue;
-        }
-        snprintf( path, sizeof( path ), "%s%s%s;1", dirs[file->dir], file->name, exts[file->ext] );
-        if ( Disc_FindFile( path, &sector, &size ) ) {
-            loc[0] = Bcd( ( sector + 150 ) / 4500 );
-            loc[1] = Bcd( ( sector + 150 ) / 75 % 60 );
-            loc[2] = Bcd( ( sector + 150 ) % 75 );
-            count++;
-        } else {
-            Log_Print( LOG_SYS, "boot: %s is not on the disc", path );
-            missing++;
-        }
-    }
-    memset( loc, 0xFF, 4 );
-    memcpy( (void *)BOOT_SETTINGS, settings, sizeof( settings ) );
-    Log_Print( LOG_SYS, "boot: %d files found, %d missing", count, missing );
-}
-
-// Runs one program after another, on the program's first thread or, with a window, on one of its own.
+// The game's thread: the program's first one or, with a window, one of its own.
 static void *RunGame( void *unused )
 {
     Crash_InitThread();
-    DoBootWork();
-    strcpy( programPath, GAME_PROGRAM );
-    setjmp( nextProgram );              // Port_StartProgram comes back here
-
-    programEntry = (void (*)( void ))LoadProgram( programPath );
-    if ( !Module_IsNative( (unsigned)programEntry ) ) {
-        Port_Stop( "%s is not in the port yet", programPath );
-    }
-    Port_CallOnStack( RunProgram, gameStack + sizeof( gameStack ) );
+    Program_RunAll();
     return NULL;
 }
 
@@ -273,6 +150,7 @@ static void Usage( void )
         "  --card1=FILE, --card2=FILE\n"
         "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
         "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
+        "  --skip-intro     without the logos, the films and the title: straight to the choice of a save\n"
         "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
         "                   F10: scale by whole numbers\n"
         "  --headless       no window\n"
@@ -317,6 +195,8 @@ int main( int argc, char **argv )
         } else if ( ( !strncmp( a, "--card1=", 8 ) || !strncmp( a, "--card2=", 8 ) ) && Card_Choose( a[6] - '1', a + 8 ) ) {
         } else if ( !strcmp( a, "--fast" ) ) {
             clockFast = 1;
+        } else if ( !strcmp( a, "--skip-intro" ) ) {
+            skipIntro = 1;
         } else if ( !strcmp( a, "--window" ) ) {
             wantWindow = 1;
         } else if ( !strcmp( a, "--headless" ) ) {

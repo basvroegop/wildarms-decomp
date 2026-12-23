@@ -29,8 +29,6 @@
 #define MODE_DITHER     0x200           // command E1
 #define MODE_PAGE       0x9FF           // what a textured polygon brings itself
 
-int             noDither;
-
 typedef enum { TEX_4BIT, TEX_8BIT, TEX_15BIT, TEX_NONE, TEX_COUNT } texture_t;
 
 typedef struct {
