@@ -77,11 +77,15 @@ endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 GAME_O := $(foreach m,$(MODULES),$($(m)_O))
 
-# functions of the game written again for the port: they see the game's headers, and must not use its globals
-$(OUT)/game/%.o: port/game/%.c $(HEADERS) port/Makefile
+# functions of the game written again for the port, and what the scripted player needs of the game: they are compiled as
+# a part of main, so they see its headers, its globals and its functions
+$(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game/*.h) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
-	@$(CC) $(GAME_CFLAGS) -c -o $@ $<
+	@$(CC) $(GAME_CFLAGS) -S -o $(@:.o=.gcc.s) $<
+	@$(MODTOOL) asm main $(@:.o=.gcc.s) $(@:.o=.s) $(@:.o=.sizes)
+	@$(CC) -c -o $@ $(@:.o=.s)
+	@objcopy --redefine-syms=$(OUT)/main/names $@
 
 $(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
 	@mkdir -p $(@D)

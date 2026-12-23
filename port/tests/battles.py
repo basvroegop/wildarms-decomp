@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""battles.py -- runs every action of a battle once, eight at a time: all ARMs, Fast Draws, spells, Forces, items, Guardians
+and the monsters' skills, each in a battle of its own with a picture of its middle.
+
+    port/pk port/tests/battles.py [--cover] [--sheets] [NAME...]
+
+NAME picks actions by the start of their names (arm, draw, spell, mystic, force, item, guardian, high, skill, or
+skill_017). Each run plays battle.play from the first save of build/port/cards/SCEVMC0-SCUS94608.mcd, a party of level 99.
+What it writes goes to build/port/battles/ (never into git): NAME.log, NAME.png, with --sheets sheet_*.png with 40
+pictures each in the order of the list, with --cover NAME.hits for port/tools/cover.py.
+"""
+import argparse
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+OUT = Path('build/port/battles')
+PROGRAM = 'build/port/wildarms'
+CARD = Path('build/port/cards/SCEVMC0-SCUS94608.mcd')
+LOAD_ADDRESS = 0x80011420
+ENCOUNTERS, ENCOUNTER_BYTES = 420, 0x47800          # in CDEN.BIN
+RUDY, JACK, CECILIA, FIRST_MONSTER = 0, 1, 2, 3
+ATTACK, DEFEND, SKILL, ITEM, GUARDIAN = 1, 2, 3, 4, 5
+RUNES = 21
+FALLBACK = 5                                        # a group of one large monster, for skills no monster has
+ALWAYS_NULL = {'Btl_UpdateGauge'}                   # reads unit->cmd before the first turn has set it, in every battle
+
+exe = Path('extracted/WILDARMS.EXE').read_bytes()[0x800:]
+symbols = {}
+for text in Path('config/symbols.main.txt').read_text().splitlines():
+    match = re.match(r'(\w+)\s*=\s*0x([0-9A-Fa-f]+);', text)
+    if match:
+        symbols[match.group(1)] = int(match.group(2), 16)
+
+
+def read(layout, address):
+    return struct.unpack_from('<' + layout, exe, address - LOAD_ADDRESS)
+
+
+def name(table, i):
+    at = read('I', symbols[table] + 4 * i)[0] - LOAD_ADDRESS
+    if not 0 <= at < len(exe):
+        return '?'
+    text = exe[at + 1:exe.index(b'\0', at + 1)]      # the first byte is the icon
+    return text.decode('ascii', 'replace')
+
+
+def monsters_with_skills():
+    """for every skill of the monsters: (encounter, the monster's place in it) of the first that has it"""
+    found = {}
+    with open('extracted/CDEN.BIN', 'rb') as file:
+        for encounter in range(ENCOUNTERS):
+            file.seek(encounter * ENCOUNTER_BYTES + 0x100)
+            data = file.read(0x700)
+            place = 0
+            for group in range(struct.unpack_from('<h', data, 6)[0]):
+                record = data[0x2C + group * 0xCC:]
+                for k in range(8):
+                    if record[108 + k] != 0xFF and (record[116 + k] or record[128]):
+                        found.setdefault(record[108 + k], (encounter, place))
+                place += record[0]
+    return found
+
+
+def actions():
+    """(name, label, encounter, who, kind, action, group, target, force); group -2: whom the action is meant for"""
+    group = 1                                       # two monsters
+    result = [('attack_%d' % who, 'Attack', group, who, ATTACK, 0, -2, -2, 0) for who in range(3)]
+    result += [('attack_3', 'Attack', group, FIRST_MONSTER, ATTACK, 0, -2, -2, 0)]
+    result += [('defend_%d' % who, 'Defend', group, who, DEFEND, 0, -2, -2, 0) for who in range(3)]
+    for i in range(8):
+        result.append(('arm_%d' % i, name('armNames', i), group, RUDY, SKILL, i, -2, -2, 0))
+    for i in range(16):
+        result.append(('draw_%02d' % i, name('fastDrawNames', i), group, JACK, SKILL, i, -2, -2, 0))
+    for i in range(16):
+        result.append(('learn_%02d' % i, name('fastDrawNames', i), group, JACK, SKILL, i | 0x10, -2, -2, 0))
+    for i in range(100):
+        if read('H', symbols['spellDefs'] + 14 * i + 6)[0] & 1:
+            result.append(('spell_%02d' % i, name('spellNames', i), group, CECILIA, SKILL, i, -2, -2, 0))
+    for i in range(181):
+        use, mystic = (read('H', symbols['itemDefs'] + 36 * i + at)[0] for at in (2, 28))
+        if use >> 1 & 1:
+            result.append(('item_%03d' % i, name('itemNames', i), group, RUDY, ITEM, i, -2, -2, 0))
+        if mystic >> 9 & 1:
+            result.append(('mystic_%03d' % i, name('itemNames', i), group, CECILIA, ITEM, i, -2, -2, 1))
+    for i in range(8):
+        result.append(('force_lockon_%d' % i, 'Lock On', group, RUDY, SKILL, i, -2, -2, 1))
+        result.append(('force_fury_%d' % i, 'Fury Shot', group, RUDY, SKILL, i, -2, -2, 4))
+    result.append(('force_protector', 'Protector', group, RUDY, DEFEND, 0, -2, -2, 3))
+    result.append(('force_accelerator', 'Accelerator', group, JACK, ATTACK, 0, -2, -2, 1))
+    result.append(('force_sonic', 'Sonic Vision', group, JACK, ATTACK, 0, -2, -2, 3))
+    for i in range(RUNES):
+        who = i % 3                                 # any of the three summons
+        result.append(('guardian_%02d' % i, name('guardianNames', i), group, who, GUARDIAN, i, -1, -1, 2))
+        result.append(('high_%02d' % i, name('guardianNames', i), group, CECILIA, GUARDIAN, i + RUNES, -1, -1, 3))
+    owners = monsters_with_skills()
+    for i in range(214):
+        encounter, place = owners.get(i, (FALLBACK, 0))
+        result.append(('skill_%03d' % i, name('enemySkillNames', i) + ('' if i in owners else ' (no monster has it)'),
+                       encounter, FIRST_MONSTER + place, SKILL, i, -2, -2, 0))
+    return result
+
+
+def run(action, cover):
+    title, label, encounter, who, kind, number, group, target, force = action
+    base = OUT / title
+    for ending in ('.png', '.log', '.hits'):
+        base.with_suffix(ending).unlink(missing_ok=True)
+    card = base.with_suffix('.mcd')
+    shutil.copy(CARD, card)
+    names = dict(slot=0, encounter=encounter, backdrop=encounter % 67, who=who, kind=kind, action=number, group=group,
+                 target=target, force=force, picture=base.with_suffix('.png'))
+    command = ['timeout', '60', PROGRAM, '--headless', '--fast', '--card1=%s' % card, '--card2=none', '--log=sys',
+               '--play=port/tests/battle.play,' + ','.join('%s=%s' % item for item in names.items())]
+    if cover:
+        command.insert(3, '--cover=%s:%s' % (OUT / 'places', base.with_suffix('.hits')))
+    done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    card.unlink()
+    log = done.stdout.decode('latin1')
+    base.with_suffix('.log').write_text(log)
+    turns = re.findall(r'battle: (?:\S+\.png|alone): (.*)', log)
+    stop = re.search(r'STOP.*|play: battle\.play:\d+: .*', log)
+    if done.returncode:
+        verdict = 'FAILS (exit %d) %s' % (done.returncode, stop.group(0) if stop else '')
+    elif not turns:
+        verdict = 'FAILS: no turn'
+    else:
+        verdict = 'ok: ' + turns[0]
+    odd = sorted(set(re.findall(r'(?:reads|writes) address .*, in\n\s+0x\w+\s+(\w+)', log)) - ALWAYS_NULL)
+    if odd:
+        verdict += '; through NULL: ' + ' '.join(odd)
+    return '%-18s %-24s %s' % (title, label[:24], verdict)
+
+
+def sheets(chosen):
+    for old in OUT.glob('sheet_*.png'):
+        old.unlink()
+    pictures = [OUT / (action[0] + '.png') for action in chosen]
+    pictures = [str(path) for path in pictures if path.exists()]
+    for i in range(0, len(pictures), 40):
+        path = OUT / ('sheet_%02d.png' % (i // 40))
+        subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(path), '5'] + pictures[i:i + 40], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('names', nargs='*')
+    parser.add_argument('--cover', action='store_true')
+    parser.add_argument('--sheets', action='store_true')
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    chosen = [a for a in actions() if not args.names or any(a[0].startswith(n) for n in args.names)]
+    if args.cover:
+        subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
+    with ThreadPoolExecutor(8) as pool:
+        lines = list(pool.map(lambda action: run(action, args.cover), chosen))
+    print('\n'.join(lines))
+    kinds = {}
+    for action, text in zip(chosen, lines):
+        count = kinds.setdefault(action[0].split('_')[0], [0, 0])
+        count[0] += ' ok: ' in text
+        count[1] += 1
+    print('\n' + ', '.join('%s %d of %d' % (kind, *count) for kind, count in kinds.items()))
+    if args.sheets:
+        sheets(chosen)
+    return any(' ok: ' not in text for text in lines)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

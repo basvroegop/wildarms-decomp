@@ -301,6 +301,11 @@ s32 Btl_ItemCmdSheriffWhop( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj, s32 a
     switch ( unit->step ) {
     case 0:
         unit->step++;
+#ifdef PORT
+        // PORT: the item loads no overlay, so the original jumps into the middle of another function
+        // of the last one loaded and is lost, unless that is cdef06, where the function is empty
+        break;
+#endif
         Btl_FxSheriffWhop( ctx,
                            &ctx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot] );
         break;

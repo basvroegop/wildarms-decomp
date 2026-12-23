@@ -13,6 +13,14 @@
 //     go X Z [max N]               finds its way to a place on this map, or off the map; ends after a talk there as well
 //     talk KIND [max N]            finds its way to the actor of a kind (the number in the map's scripts): a person, a door
 //     go X Z inside, talk KIND inside [max N]  the same, but keeps away from the other doors
+//     battle N [BACKDROP]          starts a battle with a group of monsters (0..419), as a step on the map does
+//     menu [max N]                 until the battle menu is open (cross turns over the messages on the way)
+//     order WHO KIND ACTION [GROUP SLOT [FORCE [SECOND]]]      with the battle menu open: what a unit does this turn. WHO
+//                                  is a character, or 3 and up a monster; KIND and ACTION are a btlCmd_t's; GROUP -2 is
+//                                  whom the action is meant for; FORCE 1..4 a Force command
+//     heal [lasting]               everybody healthy, full of MP and Force; lasting: no blow kills a monster
+//     turn [alone] [max N] [FILE]  lets the turn run until the menu is open again or the battle is over; alone: only
+//                                  who has an order acts. FILE becomes the picture of the middle of the action
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
@@ -23,7 +31,7 @@
 // (N a number or a name) with the size 1, 2, 4 or, for numbers that can be negative, s1, s2; an @ goes through the pointer at the place so far
 // (gameState+0x408@+4:4). A symbol is one of the matching build's (build/main.elf, build/ut0.elf) or an address with 0x.
 // COND is VALUE OP VALUE with == != < > <= >= & (a common bit) or !& (none), joined by "and".  $NAME in a file name or a text is
-// the value of NAME.
+// the value of NAME; NAME=TEXT after --play=FILE gives one that is a text.
 #include <ctype.h>
 #include <elf.h>
 #include <stdarg.h>
@@ -31,6 +39,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../game/fighter.h"
 
 #define MAX_LINES       20000
 #define MAX_NAMES       200
@@ -57,6 +66,7 @@ static int          lineCount, at;
 static struct {
     char        name[32], place[96];        // a place, or
     long        value;
+    int         isText;                     // place is a text for $NAME: --play=FILE,NAME=TEXT
 } names[MAX_NAMES];
 static int          nameCount;
 
@@ -185,6 +195,7 @@ static void SetName( const char *name, const char *place, long value )
     }
     snprintf( names[i].place, sizeof( names[i].place ), "%s", place );
     names[i].value = value;
+    names[i].isText = 0;
 }
 
 static long ReadAt( unsigned addr, int size, int isSigned )
@@ -310,7 +321,7 @@ static const char *TakeCondition( const char *p, int *result )
 // $NAME in a text becomes its value.
 static void Expand( const char *from, char *to, int size )
 {
-    int n = 0;
+    int n = 0, i;
 
     from = SkipSpace( from );
     while ( *from && n < size - 24 ) {
@@ -319,8 +330,13 @@ static void Expand( const char *from, char *to, int size )
             long    value;
 
             from = TakeWord( from + 1, word, sizeof( word ) );
-            TakeTerm( word, &value );
-            n += sprintf( to + n, "%ld", value );
+            i = FindName( word );
+            if ( i >= 0 && names[i].isText ) {
+                n += snprintf( to + n, size - n, "%s", names[i].place );
+            } else {
+                TakeTerm( word, &value );
+                n += sprintf( to + n, "%ld", value );
+            }
         } else {
             to[n++] = *from++;
         }
@@ -434,7 +450,12 @@ int Play_Load( const char *argument )
             return 0;
         }
         *value++ = 0;
-        SetName( p, "", strtol( value, NULL, 0 ) );
+        if ( isdigit( (unsigned char)*value ) || *value == '-' ) {
+            SetName( p, "", strtol( value, NULL, 0 ) );
+        } else {
+            SetName( p, value, 0 );
+            names[nameCount - 1].isText = 1;
+        }
     }
     ReadLines( text );
     MatchLines();
@@ -538,6 +559,60 @@ static int WalkTo( long x, long z )
     dz = z - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_Z, 4, 1 );
     playButtons = ( dx > 8 ? BUTTON_RIGHT : dx < -8 ? BUTTON_LEFT : 0 ) | ( dz > 8 ? BUTTON_DOWN : dz < -8 ? BUTTON_UP : 0 );
     return !playButtons;
+}
+
+// Pictures of an action whose length is not known before: one every so many frames, thinned out when there are too many.
+// At the end the middle one gets the name asked for.
+#define PICTURES    16
+
+static struct {
+    int     count, every, last;
+} pictures;
+
+static void PictureName( const char *path, int i, char *name, int size )
+{
+    snprintf( name, size, "%s.%d.png", path, i );
+}
+
+static void TakePicture( const char *path )
+{
+    char    from[320], to[320];
+    int     i;
+
+    if ( Fight_Shown() < pictures.last + pictures.every ) {
+        return;
+    }
+    if ( pictures.count == PICTURES ) {
+        for ( i = 0; i < PICTURES; i++ ) {
+            PictureName( path, i, from, sizeof( from ) );
+            PictureName( path, i / 2, to, sizeof( to ) );
+            if ( i % 2 ) {
+                rename( from, to );
+            } else {
+                remove( from );
+            }
+        }
+        pictures.count /= 2;
+        pictures.every *= 2;
+    }
+    pictures.last = Fight_Shown();
+    PictureName( path, pictures.count++, to, sizeof( to ) );
+    Screen_WriteShot( to, SHOT_SCREEN );
+}
+
+static void KeepMiddlePicture( const char *path )
+{
+    char    name[320];
+    int     i;
+
+    for ( i = 0; i < pictures.count; i++ ) {
+        PictureName( path, i, name, sizeof( name ) );
+        if ( i == pictures.count / 2 ) {
+            rename( name, path );
+        } else {
+            remove( name );
+        }
+    }
 }
 
 // Does the command at `at`; 1 when it is over, so that the next one can begin in the same frame.
@@ -655,6 +730,73 @@ static int Step( const char *text )
             return 1;
         }
         playButtons = Explore_Buttons();
+        return 0;
+    }
+    if ( !strcmp( word, "battle" ) ) {
+        long backdrop = 1;
+
+        p = TakeValue( p, &value );
+        if ( *p ) {
+            TakeValue( p, &backdrop );
+        }
+        Fight_Start( value, backdrop );
+        return 1;
+    }
+    if ( !strcmp( word, "menu" ) ) {
+        if ( Fight_IsMenuOpen() || GiveUp( frames, TakeMax( p ) ) ) {
+            playButtons = 0;
+            return 1;
+        }
+        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? BUTTON_CROSS : 0;
+        return 0;
+    }
+    if ( !strcmp( word, "order" ) ) {
+        long    v[7] = { 0, 0, 0, -2, -2, 0, 0 };
+        int     i;
+
+        for ( i = 0; *p && i < 7; i++ ) {
+            p = TakeValue( p, &v[i] );
+        }
+        if ( i < 3 || !Fight_IsMenuOpen() || !Fight_Order( v[0], v[1], v[2], v[3], v[4], v[5], v[6] ) ) {
+            Fail( "this cannot be ordered" );
+        }
+        return 1;
+    }
+    if ( !strcmp( word, "heal" ) ) {
+        Fight_Refresh( *p != 0 );
+        return 1;
+    }
+    if ( !strcmp( word, "turn" ) ) {
+        int alone = !strncmp( p, "alone", 5 );
+
+        if ( alone ) {
+            p = Word( p, other, sizeof( other ) );
+        }
+        value = DEFAULT_MAX;
+        if ( !strncmp( p, "max ", 4 ) ) {
+            p = SkipSpace( TakeValue( p + 4, &value ) );
+        }
+        Expand( p, other, sizeof( other ) );
+        if ( frames == 0 ) {
+            if ( !Fight_IsMenuOpen() ) {
+                Fail( "the battle menu is not open" );
+            }
+            Fight_Begin( alone );
+            pictures.count = pictures.last = 0;
+            pictures.every = 1;
+            return 0;
+        }
+        Fight_Frame( Log_On( LOG_SYS ) );
+        if ( Fight_IsTurnOver() || GiveUp( frames, value ) ) {
+            playButtons = 0;
+            Fight_Report( *other ? other : alone ? "alone" : "turn" );
+            KeepMiddlePicture( other );
+            return 1;
+        }
+        if ( *other ) {
+            TakePicture( other );
+        }
+        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? BUTTON_CROSS : 0;
         return 0;
     }
     if ( !strcmp( word, "let" ) ) {

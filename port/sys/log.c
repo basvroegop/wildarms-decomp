@@ -82,6 +82,7 @@ void Port_Stop( const char *format, ... )
     Print( "STOP", format, args );
     va_end( args );
     Crash_PrintCalls();
+    Cover_Write();
     fflush( NULL );
     _exit( 2 );                                 // not exit: the other thread may be in the graphics driver
 }
@@ -118,6 +119,7 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Cover_Write();
     fflush( NULL );
     _exit( code );
 }
