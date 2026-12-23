@@ -1,0 +1,74 @@
+# answers.play -- what answers a blow by itself: Bomb, Dummy Doll, Life Guard, an accessory that takes the blow, an element
+# the wearer absorbs, Rudy falling under Protector; and Banish: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 5
+battle encounter backdrop
+menu
+let kind = 0
+loop 6
+    let turns = 0
+    loop 7                                          # the monster picks whom it attacks itself
+        if running & 0x40000000
+            heal lasting
+            poke itemDefs+5046:1 = 0                # all three wear accessory 140: its absorbElements and
+            poke itemDefs+5073:1 = 0                # the second byte of its abilities
+            if kind == 3
+                poke itemDefs+5073:1 = 0x01         # ABIL_SACRIFICE
+            end
+            poke gameState+58:2 = 140
+            poke gameState+110:2 = 140
+            poke gameState+162:2 = 140
+            let i = 0
+            let unit = 7808
+            loop 3
+                poke btlCtx@+unit+29:4 = 0          # no states
+                poke btlCtx@+unit+33:2 = 0
+                state i 8 3                         # asleep: nobody dodges
+                if kind == 0
+                    state i 29 9                    # Bomb
+                end
+                if kind == 1
+                    state i 40 9 100                # Dummy Doll
+                end
+                if kind == 2
+                    health i 1
+                    state i 26 9                    # Life Guard
+                end
+                if kind == 3
+                    health i 1
+                end
+                let i = i + 1
+                let unit = unit + 472
+            end
+            if kind == 4                            # it absorbs all elements, and the monster has them all
+                poke itemDefs+5046:1 = 0xFF
+                poke btlCtx@+136@+89:1 = 0xFF
+            end
+            if kind == 5
+                state 0 8 0
+                health 0 1
+                order 0 2 0 -2 0 3                  # Protector
+            end
+            order 3 1 0
+            if turns == 2
+                turn alone max 2500 $picture.$kind.png
+            else
+                turn alone max 2500
+            end
+            let turns = turns + 1
+        end
+    end
+    let kind = kind + 1
+end
+if running !& 0x40000000
+    fail the battle is over
+end
+poke btlCtx@+7808+29:4 = 0
+heal lasting
+poke btlCtx@+136@+136:4 = 0                      # nothing special about the monster (btlMonster_t.flags)
+poke btlCtx@+128+245:4 = 0                          # abilities
+poke spellDefs+737:1 = 100                          # Banish never fails
+order 2 3 52
+turn alone max 2500 $picture.banish.png
+stop

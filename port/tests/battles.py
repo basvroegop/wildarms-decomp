@@ -102,6 +102,7 @@ def scenes():
     add('scene_ring', 'Equip, Unit, Auto, Run', 'ring')
     add('scene_flee', 'running away', 'flee', encounter=1)
     add('scene_protect', 'Protector, counters', 'protect')
+    add('scene_answers', 'Bomb, Life Guard, Banish', 'answers')
     add('scene_reflect', 'Reflect, Awaken, Prison', 'reflect', skill=26, sleep=164)
     add('scene_element', 'the eight elements', 'element')
     add('scene_revive', 'death and revival', 'revive')

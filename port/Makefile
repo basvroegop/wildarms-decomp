@@ -24,8 +24,9 @@ $(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf i
 
 # The game's C, as the PlayStation's compiler saw it: old C, pointers that alias, shifts and sums that wrap, tentative
 # definitions, char signed. -O1 keeps the drafts' and the originals' evaluation order close to what is written.
-GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-builtin -fno-pic -fno-pie \
-    -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
+# Loops may read past an array's end, as the original does: the tables lie where they lay on the console.
+GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-aggressive-loop-optimizations \
+    -fno-builtin -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
     -fdata-sections -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
     -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
     -include port/include/game.h
