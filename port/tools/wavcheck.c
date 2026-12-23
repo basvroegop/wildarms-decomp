@@ -132,7 +132,8 @@ int main( int argc, char **argv )
     double  first = 0;
 
     if ( argc < 2 ) {
-        fprintf( stderr, "usage: wavcheck FILE [clicks | levels STEP | silent FROM TO | sounds FROM TO | notes STEP | same OTHER]\n" );
+        fprintf( stderr, "usage: wavcheck FILE [clicks | levels STEP | silent FROM TO | sounds FROM TO |"
+                         " notes STEP | same OTHER]\n" );
         return 2;
     }
     Load( argv[1], &samples, &count );

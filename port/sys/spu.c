@@ -271,7 +271,8 @@ static void MakeTaps( void )
     for ( i = 0; i < TAPS; i++ ) {
         int n = i - MIDDLE;
 
-        taps[i] = n == 0 ? 0x4000 : n % 2 == 0 ? 0 : lrint( 32768 * sin( M_PI * n / 2 ) / ( M_PI * n ) * exp( -0.018 * n * n ) );
+        taps[i] = n == 0 ? 0x4000 : n % 2 == 0 ? 0
+                : lrint( 32768 * sin( M_PI * n / 2 ) / ( M_PI * n ) * exp( -0.018 * n * n ) );
     }
 }
 
@@ -316,8 +317,9 @@ static int Times( int a, int volume )
 static void Wall( int in, int to, int from )
 {
     int last = EchoRead( to, 1 );
+    int back = Times( EchoRead( from, 0 ), Signed( ECHO_WALL ) );
 
-    EchoWrite( to, Times( Clamp( in + Times( EchoRead( from, 0 ), Signed( ECHO_WALL ) ) - last ), Signed( ECHO_DULL ) ) + last );
+    EchoWrite( to, Times( Clamp( in + back - last ), Signed( ECHO_DULL ) ) + last );
 }
 
 // Smears the echo out in time without changing its colour.
@@ -437,7 +439,8 @@ static int RenderVoice( voice_t *v, int number, int listened )
         const short *s = &v->samples[v->place / PITCH_ONE];
         const short *w = weights[v->place % PITCH_ONE / ( PITCH_ONE / STEPS )];
 
-        out = ( ( s[0] * w[0] >> 15 ) + ( s[1] * w[1] >> 15 ) + ( s[2] * w[2] >> 15 ) + ( s[3] * w[3] >> 15 ) ) * v->envelope.level >> 15;
+        out = ( s[0] * w[0] >> 15 ) + ( s[1] * w[1] >> 15 ) + ( s[2] * w[2] >> 15 ) + ( s[3] * w[3] >> 15 );
+        out = out * v->envelope.level >> 15;
     }
     StepEnvelope( v, Reg( SPU_VOICE( number ) + SPU_ADSR1 ), Reg( SPU_VOICE( number ) + SPU_ADSR2 ) );
     v->place += pitch < PITCH_MOST ? pitch : PITCH_MOST;

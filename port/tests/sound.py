@@ -234,7 +234,8 @@ def track(title, alt, number, first, channel, length):
     clicks = totals(title)[4]
     assert best[0] > 0.99 and abs(best[1] / volume - 1) < 0.03 and not clicks, 'fits %.4f, volume %.3f for %.3f, %d clicks' % (
         *best[:2], volume, clicks)
-    return '%.2f s; fits %.4f with the sectors, volume %.3f for %.3f, no clicks, silent after' % (end - begin, *best[:2], volume)
+    return '%.2f s; fits %.4f with the sectors, volume %.3f for %.3f, no clicks, silent after' % (
+        end - begin, *best[:2], volume)
 
 
 def loop(title):
