@@ -14,4 +14,6 @@ if [ -d "$eu" ]; then
 fi
 psyq="$main/include/psyq"
 [ -d include/psyq ] || mkdir -p include/psyq
-exec docker run --rm -i -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$ext:/work/extracted:ro" -v "$psyq:/work/include/psyq:ro" $eumount wildarms-tools "$@"
+# No process may take more than 2 GB of data. Without a limit a runaway loop takes the whole machine down
+# (2026-12-23); docker cannot cap the swap here, so --memory alone would not stop one.
+exec docker run --rm -i --ulimit data="${WILDARMS_DATA_LIMIT:-2147483648}" -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$ext:/work/extracted:ro" -v "$psyq:/work/include/psyq:ro" $eumount wildarms-tools "$@"
