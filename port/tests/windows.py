@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """windows.py -- the program for Windows does what the one for Linux does: the same scripts in both, and everything compared
 
-    port/pk port/tests/windows.py folder DIR        runs the scripts here, and fills DIR with what a Windows PC needs
+    port/pk port/tests/windows.py folder DIR [OPTION...]
+                                                    runs the scripts here, and fills DIR with what a Windows PC needs; the
+                                                    options, such as --resolution=4, are for both programs
     (copy DIR to the PC, put the disc image in DIR/disc, start DIR/run.bat there, and copy DIR/out back)
     port/pk port/tests/windows.py compare DIR       compares
 
@@ -70,10 +72,10 @@ def options(name):
             '--shot-vram=' + ','.join('%d:out/%s-%d.png' % (frame, name, frame) for frame in frames), '--play=' + play]
 
 
-def run_here(name):
+def run_here(name, more):
     shutil.copy(CARDS / RUNS[name][0], OUT / 'out' / (name + '.mcd'))
     with open(OUT / 'out' / (name + '.log'), 'wb') as log:
-        done = subprocess.run(['timeout', '300', '../../wildarms', *options(name)], cwd=OUT, stdout=log, stderr=subprocess.STDOUT)
+        done = subprocess.run(['timeout', '300', '../../wildarms', *options(name), *more], cwd=OUT, stdout=log, stderr=subprocess.STDOUT)
     return name, done.returncode
 
 
@@ -93,7 +95,7 @@ def names_only(module, folder):
         + data[symbols[4]:symbols[4] + symbols[5]] + data[names[4]:names[4] + names[5]])
 
 
-def fill(folder):
+def fill(folder, more):
     shutil.rmtree(OUT, ignore_errors=True)
     for place in (OUT / 'out', folder / 'build/port/start', folder / 'out', folder / 'disc', folder / 'build', folder / 'port'):
         place.mkdir(parents=True, exist_ok=True)
@@ -106,11 +108,11 @@ def fill(folder):
     lines = ['@echo off', 'cd /d "%~dp0"', 'del /q out\\exits.txt 2>nul']
     for name in RUNS:
         shutil.copy(CARDS / RUNS[name][0], folder / 'out' / (name + '.mcd'))
-        lines += ['wildarms.exe %s > out\\%s.log 2>&1' % (' '.join('"%s"' % option for option in options(name)), name),
+        lines += ['wildarms.exe %s > out\\%s.log 2>&1' % (' '.join('"%s"' % option for option in options(name) + more), name),
                   '>> out\\exits.txt echo %s %%errorlevel%%' % name]
     (folder / 'run.bat').write_bytes('\r\n'.join(lines + ['']).encode())
     with ThreadPoolExecutor(8) as pool:
-        exits = dict(pool.map(run_here, RUNS))
+        exits = dict(pool.map(lambda name: run_here(name, more), RUNS))
     print('here: ' + ', '.join('%s %s' % (name, 'ok' if not code else 'EXIT %d' % code) for name, code in exits.items()))
     return any(exits.values())
 
@@ -174,6 +176,6 @@ def compare(folder):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3 or sys.argv[1] not in ('folder', 'compare'):
+    if len(sys.argv) < 3 or sys.argv[1] not in ('folder', 'compare') or (sys.argv[1] == 'compare' and len(sys.argv) > 3):
         sys.exit(__doc__)
-    sys.exit(bool((fill if sys.argv[1] == 'folder' else compare)(Path(sys.argv[2]))))
+    sys.exit(bool(fill(Path(sys.argv[2]), sys.argv[3:]) if sys.argv[1] == 'folder' else compare(Path(sys.argv[2]))))
