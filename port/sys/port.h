@@ -119,7 +119,10 @@ typedef struct {
 
 void Screen_SetDisplay( const displayArea_t *shown );
 void Screen_VBlank( void );
-int  Screen_ParseShots( const char *list, int allMemory );  // --shot=FRAME:FILE,...; 0 when it is wrong
+
+typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
+
+int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE,...; 0 when it is wrong
 void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
 
 extern int  windowOpen, windowFull, windowWhole;

@@ -163,17 +163,18 @@ static void WritePng( const char *path, const displayArea_t *from )
     Log_Always( "picture %s: %d x %d", path, from->w, from->h );
 }
 
-/* ===== Pictures at a frame, for tests ===== */
+/* ===== Pictures and memory at a frame, for tests ===== */
 
 #define MAX_SHOTS           64
 
 static struct {
-    int     frame, allMemory;
+    int     frame;
+    shot_t  what;
     char    path[256];
 } shots[MAX_SHOTS];
 static int  shotCount;
 
-int Screen_ParseShots( const char *list, int allMemory )
+int Screen_ParseShots( const char *list, shot_t what )
 {
     while ( *list ) {
         char    *end;
@@ -189,12 +190,23 @@ int Screen_ParseShots( const char *list, int allMemory )
             return 0;
         }
         shots[shotCount].frame = frame;
-        shots[shotCount].allMemory = allMemory;
+        shots[shotCount].what = what;
         memcpy( shots[shotCount++].path, list, length );
         list += length;
         list += *list == ',';
     }
     return 1;
+}
+
+// the console's 2 MB as they are
+static void WriteMemory( const char *path )
+{
+    FILE *file = fopen( path, "wb" );
+
+    if ( !file || fwrite( (void *)RAM_BASE, 1, RAM_SIZE, file ) != RAM_SIZE || fclose( file ) ) {
+        Port_Stop( "cannot write the memory to %s", path );
+    }
+    Log_Always( "memory %s", path );
 }
 
 void Screen_TakeShots( void )
@@ -203,8 +215,13 @@ void Screen_TakeShots( void )
     int                         i;
 
     for ( i = 0; i < shotCount; i++ ) {
-        if ( shots[i].frame == frameCount ) {
-            WritePng( shots[i].path, shots[i].allMemory ? &allMemory : &area );
+        if ( shots[i].frame != frameCount ) {
+            continue;
+        }
+        if ( shots[i].what == SHOT_RAM ) {
+            WriteMemory( shots[i].path );
+        } else {
+            WritePng( shots[i].path, shots[i].what == SHOT_VRAM ? &allMemory : &area );
         }
     }
 }

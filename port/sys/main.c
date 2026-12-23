@@ -281,6 +281,7 @@ static void Usage( void )
         "  --poke=LIST      write values into memory: FRAME:ADDR:SIZE=VALUE,...\n"
         "  --shot=LIST      write what the screen shows as a PNG file: FRAME:FILE,...\n"
         "  --shot-vram=LIST the same for the whole video memory\n"
+        "  --dump=LIST      write the console's memory to a file: FRAME:FILE,...\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
         "                   triangle l1 l2 r1 r2 start select)\n" );
     exit( 1 );
@@ -316,8 +317,9 @@ int main( int argc, char **argv )
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
                     && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
                     && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
-                    && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, 0 ) )
-                    && !( !strncmp( a, "--shot-vram=", 12 ) && Screen_ParseShots( a + 12, 1 ) )
+                    && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, SHOT_SCREEN ) )
+                    && !( !strncmp( a, "--shot-vram=", 12 ) && Screen_ParseShots( a + 12, SHOT_VRAM ) )
+                    && !( !strncmp( a, "--dump=", 7 ) && Screen_ParseShots( a + 7, SHOT_RAM ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();
         }
