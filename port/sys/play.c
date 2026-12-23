@@ -32,8 +32,9 @@
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     random SEED                  sets the game's rand
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
-//                                  moment without a button, and closes again; the script stands still with the game,
-//                                  so a run has to end the same with it and without; settings 0: no more
+//                                  moment without a button, and closes again, with another resolution; the script
+//                                  stands still with the game, so a run has to end the same with it and without;
+//                                  settings 0: no more, and the resolution as it was
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
@@ -496,6 +497,7 @@ int Play_Load( const char *argument )
 
 static int          settingsEvery, settingsFrames;  // the settings command: frames it stays open
 static unsigned     settingsSeed;
+static int          settingsResolution;             // what it was before
 
 static int SettingsRandom( int n )
 {
@@ -511,6 +513,7 @@ static int InSettings( void )
     }
     startFrame++;
     if ( --settingsFrames == 0 ) {
+        resolution = SettingsRandom( FINE_MOST );
         SetMenu_Ask();                      // the same buttons close it
     }
     return 1;
@@ -977,6 +980,11 @@ static int Step( const char *text )
         p = TakeValue( p, &value );
         if ( *p ) {
             TakeValue( p, &seed );
+        }
+        if ( value && !settingsEvery ) {
+            settingsResolution = resolution;
+        } else if ( !value && settingsEvery ) {
+            resolution = settingsResolution;
         }
         settingsEvery = value;
         settingsSeed = seed * 7919;

@@ -336,6 +336,15 @@ INLINE int FirstFrom( double place )
     return n + ( n < place - MIDDLE );
 }
 
+// The steps round off a little, and just outside its corners' places a polygon has no texels of its own any more: a row that
+// would begin or end there is moved in.
+INLINE int KeepIn( int value, int gain, int least, int most )
+{
+    int first = Min( value, value + gain ), last = Max( value, value + gain );
+
+    return last > most ? value - ( last - most ) : first < least ? value + ( least - first ) : value;
+}
+
 static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, const corner_t *c2, int gouraud, int fromFine )
 {
     const corner_t  *corners[3] = { c0, c1, c2 };
@@ -343,6 +352,7 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
     double          area, perX[VALUES] = { 0 }, perY[VALUES] = { 0 };
     int             step[VALUES] = { 0 }, value[VALUES];
     int             clipX0 = draw.clipX0 * fineBy, clipX1 = draw.clipX1 * fineBy + fineBy - 1;
+    int             least[2], most[2];
     int             y, last, i;
 
     if ( Max( Max( c0->x, c1->x ), c2->x ) - Min( Min( c0->x, c1->x ), c2->x ) >= 1024
@@ -369,6 +379,12 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
         perY[i] = ( b * ( mid->x - top->x ) - a * ( low->x - top->x ) ) / area;
         step[i] = perX[i] * ONE;
     }
+    for ( i = 0; i < 2; i++ ) {
+        int a = c0->v[TEX_U + i], b = c1->v[TEX_U + i], c = c2->v[TEX_U + i];
+
+        least[i] = Min( Min( a, b ), c ) * ONE;
+        most[i] = Max( Max( Max( a, b ), c ) * ONE - 1, least[i] );
+    }
     last = Min( FirstFrom( low->y ) - 1, draw.clipY1 * fineBy + fineBy - 1 );
     for ( y = Max( FirstFrom( top->y ), draw.clipY0 * fineBy ); y <= last; y++ ) {
         double          at = y + MIDDLE;
@@ -386,6 +402,9 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
                          + ( i < TEX_U ? 0.5 : 0 ) ) * ONE;
         }
         if ( p->texture != TEX_NONE ) {
+            for ( i = 0; i < 2; i++ ) {
+                value[TEX_U + i] = KeepIn( value[TEX_U + i], step[TEX_U + i] * ( x1 - x0 ), least[i], most[i] );
+            }
             GatherTexels( p, x1 - x0 + 1, value, step, fromFine );
         }
         DrawRow( p, x0, y, x1 - x0 + 1, value, step, gouraud );
@@ -473,7 +492,7 @@ static int Rectangle( const paint_t *p, const corner_t *c, int gouraud, int from
 
 void Finer_Polygon( const paint_t *p, const corner_t *corners, int count, int gouraud, int fromFine )
 {
-    if ( count == 4 && Rectangle( p, corners, gouraud, fromFine ) ) {
+    if ( count == 4 && IsWhole( corners, 4 ) && Rectangle( p, corners, gouraud, fromFine ) ) {
         return;
     }
     Triangle( p, &corners[0], &corners[1], &corners[2], gouraud, fromFine );

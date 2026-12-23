@@ -238,7 +238,8 @@ static int IsFromFine( const paint_t *p, const corner_t *c, int count, int outsi
     return 1;
 }
 
-// An upright rectangle whose texels are as large as the dots (or one is left over, as in tiles at the end of a page).
+// An upright rectangle whose texels are as large as the dots (or one is left over, as in tiles at the end of a page): a flat
+// picture, which stays on whole dots even when more is known of its corners. One without a texture may be a face of a model.
 static int IsFlat( const paint_t *p, const corner_t *c, int count, int gouraud )
 {
     int w = c[1].x - c[0].x, h = c[2].y - c[0].y;
@@ -248,7 +249,7 @@ static int IsFlat( const paint_t *p, const corner_t *c, int count, int gouraud )
         return 0;
     }
     if ( p->texture == TEX_NONE ) {
-        return !gouraud;
+        return !gouraud && IsWhole( c, count );
     }
     w = w < 0 ? -w : w;
     h = h < 0 ? -h : h;

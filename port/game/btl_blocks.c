@@ -150,17 +150,31 @@ void Btl_DrawFieldBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, 
 
 /* ===== The shadows ===== */
 
+// Seen from low above the ground a shadow is a few dots high, and which of its faces show their front is a matter of the
+// rounding to whole dots. So its corners then stay on those: with the fractions of a finer picture (corners.c) there would be
+// slits where a face was left out that has now some height.
+#define LOW             ( 4096 / 4 )     // of the ground's upward direction, how much points to the camera
+
+#define StoreWhole( p )                                             \
+    ( *(long *)&( p )->x0 = *(long *)gte.sxy[0],                    \
+      *(long *)&( p )->x1 = *(long *)gte.sxy[1],                    \
+      *(long *)&( p )->x2 = *(long *)gte.sxy[2] )
+
 void Btl_DrawShadowBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag )
 {
     btlMeshF3_t *rec = (btlMeshF3_t *)( hdr + 1 );
-    int         left = hdr->count;
+    int         left = hdr->count, isLow = gte.rot[2][1] < LOW && gte.rot[2][1] > -LOW;
 
     do {
         POLY_F3 *p = &rec->poly[flag != 0];
 
         LoadCorners( verts, rec->vertOffsets );
         if ( FacesCamera() ) {
-            StoreCorners( p );
+            if ( isLow ) {
+                StoreWhole( p );
+            } else {
+                StoreCorners( p );
+            }
             Link( &ot[Depth() >> ( 14 - depth )], p, 4 );
         }
         rec++;

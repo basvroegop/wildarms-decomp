@@ -2,7 +2,7 @@
 """battles.py -- runs every action of a battle once, eight at a time: all ARMs, Fast Draws, spells, Forces, items, Guardians
 and the monsters' skills, each in a battle of its own with a picture of its middle; then what else can happen in one.
 
-    port/pk port/tests/battles.py [--cover] [--sheets] [--twins N] [NAME...]
+    port/pk port/tests/battles.py [--cover] [--sheets] [--twins N] [--resolution N] [NAME...]
 
 NAME picks runs by the start of their names. One action each (port/tests/battle/action.play): attack, defend, arm, draw,
 learn, spell, item, mystic, force, guardian, high, skill, or skill_017. The other scripts of port/tests/battle/: state (every
@@ -13,7 +13,8 @@ level up, defeat ...).
 Each run loads a save from build/port/cards/, mostly the first of SCEVMC0-SCUS94608.mcd, a party of level 99.
 What it writes goes to build/port/battles/ (never into git): NAME.log, NAME.png, with --sheets sheet_*.png with 40
 pictures each in the order of the list, with --cover NAME.hits for port/tools/cover.py. --twins N compares every Nth call of a handwritten
-drawing function with the original's (port/sys/twins.c).
+drawing function with the original's (port/sys/twins.c). --resolution N draws N times as fine (2 to 4). PROGRAM=FILE tries
+another program.
 """
 import argparse
 import os
@@ -26,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OUT = Path('build/port/battles')
-PROGRAM = 'build/port/wildarms'
+PROGRAM = os.environ.get('PROGRAM', 'build/port/wildarms')
 CARDS = Path('build/port/cards')
 BEST = ('SCEVMC0-SCUS94608', 0)                     # (card, save): a party of level 99
 YOUNG = ('wild-arms.14496', 12)                     # one of level 10, 9 and 9
@@ -166,7 +167,7 @@ def single_actions():
     return result
 
 
-def run(action, cover, twins):
+def run(action, cover, twins, resolution):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
     for old in OUT.glob(title + '.*'):
@@ -174,9 +175,11 @@ def run(action, cover, twins):
     card = base.with_suffix('.mcd')
     shutil.copy(CARDS / (card_name + '.mcd'), card)
     names = dict(given, slot=slot, picture=base.with_suffix('.png') if script in ONE_PICTURE else base)
-    command = ['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
+    command = ['timeout', str(100 * resolution), PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
                '--card2=none', '--log=sys',
                '--play=port/tests/battle/%s.play,' % script + ','.join('%s=%s' % item for item in names.items())]
+    if resolution > 1:
+        command.insert(3, '--resolution=%d' % resolution)
     if twins:
         command.insert(3, '--twins=%d' % twins)
     if cover:
@@ -222,6 +225,7 @@ def main():
     parser.add_argument('--cover', action='store_true')
     parser.add_argument('--sheets', action='store_true')
     parser.add_argument('--twins', type=int, metavar='N')
+    parser.add_argument('--resolution', type=int, metavar='N', default=1)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     chosen = [a for a in actions() + scenes() if not args.names or any(a[0].startswith(n) for n in args.names)]
@@ -229,7 +233,7 @@ def main():
         subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
     with ThreadPoolExecutor(8) as pool:
         lines = []
-        for line in pool.map(lambda action: run(action, args.cover, args.twins), chosen):
+        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution), chosen):
             print(line, flush=True)
             lines.append(line)
     if args.twins:

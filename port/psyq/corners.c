@@ -11,7 +11,8 @@
 #include "port.h"
 #include "corners.h"
 
-#define NOTES           65536               // more than two pictures have corners
+#define NOTES           ( RAM_SIZE / 4 )     // one for every word of the console's memory: no two corners may share one,
+#define OTHER_NOTES     4096                // or a model tears open where one of them is lost
 
 typedef struct {
     const void      *word;
@@ -20,7 +21,7 @@ typedef struct {
     int             frame;
 } note_t;
 
-static note_t   notes[NOTES];
+static note_t   notes[NOTES], others[OTHER_NOTES];      // others: of variables of the program, on its stack for example
 static int      frame;
 
 void Corner_NextFrame( void )
@@ -30,7 +31,9 @@ void Corner_NextFrame( void )
 
 static note_t *NoteFor( const void *word )
 {
-    return &notes[(unsigned)word / 4 % NOTES];
+    unsigned at = (unsigned)word - RAM_BASE;
+
+    return at < RAM_SIZE ? &notes[at / 4] : &others[(unsigned)word / 4 % OTHER_NOTES];
 }
 
 void Corner_Note( const void *word, int fractionX, int fractionY )

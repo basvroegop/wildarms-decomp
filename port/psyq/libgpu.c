@@ -438,8 +438,10 @@ static void DrawList( void )
     }
 }
 
-// On a stack of its own, so that what drawing leaves on the stack is nothing the game could read by mistake: it hangs on the
-// resolution.
+// On a stack of its own. The game reads some variables it has never set, for example how often the sprites of some spells play
+// (the effects that set an entry's flags to 4 and not its arg). They hold what earlier calls left on the stack, on the
+// console mostly other functions of the game. Drawing must not write there, or the course of a battle would hang on the
+// resolution and on every change of the drawing functions.
 void DrawOTag( u_long *p )
 {
     static u_long   stack[16384] __attribute__(( aligned( 16 ) ));

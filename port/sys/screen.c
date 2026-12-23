@@ -298,15 +298,30 @@ static void WriteMemory( const char *path )
     Log_Always( "memory %s", path );
 }
 
-void Screen_WriteShot( const char *path, shot_t what )
+static struct {
+    const char  *path;
+    shot_t      what;
+} wanted;
+
+static void WriteWanted( void )
 {
     static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 1 };
 
-    if ( what == SHOT_RAM ) {
-        WriteMemory( path );
+    if ( wanted.what == SHOT_RAM ) {
+        WriteMemory( wanted.path );
     } else {
-        WritePng( path, what == SHOT_VRAM ? &allMemory : instead ? &insteadArea : &area );
+        WritePng( wanted.path, wanted.what == SHOT_VRAM ? &allMemory : instead ? &insteadArea : &area );
     }
+}
+
+// On a stack of its own, like the drawing (DrawOTag() in libgpu.c): what it left on the game's could change a battle.
+void Screen_WriteShot( const char *path, shot_t what )
+{
+    static unsigned stack[16384] __attribute__(( aligned( 16 ) ));
+
+    wanted.path = path;
+    wanted.what = what;
+    Port_CallOnStack( WriteWanted, stack + sizeof( stack ) / sizeof( *stack ) );
 }
 
 void Screen_TakeShots( void )

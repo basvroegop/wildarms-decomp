@@ -4,6 +4,17 @@
 
 #include "dots.h"
 
+// Whether all corners are on whole dots, for all that is known.
+INLINE int IsWhole( const corner_t *c, int count )
+{
+    int i, fraction = 0;
+
+    for ( i = 0; i < count; i++ ) {
+        fraction |= c[i].fractionX | c[i].fractionY;
+    }
+    return !fraction;
+}
+
 // The corners are the console's, in its dots. fromFine: the texture is a picture that lies in the finer one as well.
 void Finer_Polygon( const paint_t *p, const corner_t *corners, int count, int gouraud, int fromFine );
 void Finer_Line( const paint_t *p, const corner_t *from, const corner_t *to );
