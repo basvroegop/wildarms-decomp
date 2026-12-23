@@ -942,15 +942,32 @@ static void program_refs(mapdata_t *m)
 {
     uint32_t hi[32] = { 0 }, off;
     uint32_t pc0 = rd32(m->d) - BASE;
+    int i, call = 0;        /* 2: a jal, 1: its delay slot */
 
     for (off = m->text; off + 4 <= m->len; off += 4) {
-        uint32_t w = rd32(m->d + off), op = w >> 26, rs = w >> 21 & 31, rt = w >> 16 & 31, a = 0;
+        uint32_t w = rd32(m->d + off), op = w >> 26, rs = w >> 21 & 31, rt = w >> 16 & 31, rd = w >> 11 & 31;
+        uint32_t a = 0;
 
-        if (off >= pc0 + 0x10) a = w;
-        else if (op == 0x0F) hi[rt] = w << 16;
-        else if (op == 9 || op == 13 || (op >= 0x20 && op < 0x2F)) {
-            if (hi[rs]) a = op == 13 ? hi[rs] | (w & 0xFFFF) : hi[rs] + (int16_t)w;
-            if (op == 9 || op == 13) hi[rt] = 0;
+        if (off >= pc0 + 0x10) {        /* behind the start-up code: .data */
+            a = w;
+        } else if (op == 0x0F) {
+            hi[rt] = w << 16;
+        } else {
+            if (hi[rs]) {
+                if (op == 13) a = hi[rs] | (w & 0xFFFF);
+                else if (op == 9 || op >= 0x20) a = hi[rs] + (int16_t)w;
+            }
+            /* what the instruction writes holds no high half any more, except base + index */
+            if (op == 0) hi[rd] = (w & 0x3F) == 0x21 ? hi[rs] ? hi[rs] : hi[rt] : 0;
+            else if ((op >= 8 && op < 0x0F) || (op >= 0x20 && op < 0x28)) hi[rt] = 0;
+            else if (op == 0x12 && rs < 4) hi[rt] = 0;
+            hi[0] = 0;
+            if (op == 3 || (op == 0 && (w & 0x3F) == 9)) call = 2;
+        }
+        if (call && --call == 0) {      /* a call keeps $s0-$s7, $gp, $sp and $fp */
+            for (i = 1; i < 32; i++) {
+                if (i < 16 || i == 24 || i == 25 || i == 31) hi[i] = 0;
+            }
         }
         if (a >= BASE + DESC && a < BASE + m->text) m->label[a - BASE] |= 4;
     }
@@ -1175,40 +1192,73 @@ static void put_encounters(mapdata_t *m, uint32_t a, const char *what, int i)
     out(m, "\n");
 }
 
+/* How many encounterSet_t pointers there are from p: no count is stored, but the list ends before end and
+   before the first set behind it that one of them points at. */
+static int count_sets(mapdata_t *m, uint32_t p, uint32_t end)
+{
+    int n = 0;
+
+    for (; p + 4 <= end; p += 4, n++) {
+        uint32_t a = rd32(m->d + p), f = to_file(m, a);
+
+        if (is_mark(m, p) || (a && !f)) break;
+        if (f > p && f < end) end = f;
+    }
+    return n;
+}
+
+/* On a world map there are two lists, on foot and in a vehicle, with a list of regions for each; the first
+   region that holds the leader counts, so the one that holds every tile ends a list. The lists go on
+   behind it with copies of that one. */
+static void dump_world_encounters(mapdata_t *m)
+{
+    const uint8_t *d = m->d;
+    uint32_t sets = m->desc[D_ENCOUNTERS], regions = m->desc[D_REGIONS], set[2], reg[2];
+    int i, j, n;
+
+    for (i = 0; i < 2; i++) {
+        set[i] = to_file(m, rd32(d + sets + i * 4));
+        reg[i] = regions ? to_file(m, rd32(d + regions + i * 4)) : 0;
+        mark(m, sets + i * 4, 4, K_TABLE);
+        if (regions) mark(m, regions + i * 4, 4, K_TABLE);
+    }
+    for (i = 0; i < 2; i++) {
+        uint32_t end = set[!i] > set[i] ? set[!i] : m->text;
+
+        out(m, "%s\n", i ? "in a vehicle" : "on foot");
+        if (!set[i] || !reg[i]) continue;
+        n = count_sets(m, set[i], end);
+        for (j = 0; j < n; j++) {
+            const uint8_t *r = d + reg[i] + j * 4;
+
+            if (is_mark(m, reg[i] + j * 4) || (reg[!i] > reg[i] && reg[i] + j * 4 >= reg[!i])) break;
+            out(m, "  %d,%d .. %d,%d  ", r[0], r[1], r[2], r[3]);
+            mark(m, reg[i] + j * 4, 4, K_TABLE);
+            mark(m, set[i] + j * 4, 4, K_TABLE);
+            put_encounters(m, rd32(d + set[i] + j * 4), "region", j);
+        }
+        for (; j < n; j++) {
+            mark(m, set[i] + j * 4, 4, K_TABLE);
+            put_encounters(m, rd32(d + set[i] + j * 4), "  no region", j);
+        }
+    }
+}
+
 static void dump_encounters(mapdata_t *m)
 {
     const uint8_t *d = m->d;
-    uint32_t p, end;
-    int i, j, world = d[m->desc[D_HEADER]] != 0;
+    uint32_t p;
+    int i, j, n, world = d[m->desc[D_HEADER]] != 0;
 
     section(m, D_ENCOUNTERS, world ? "encounterSet_t **[vehicle], by region" : "encounterSet_t *, by rectangle");
     p = m->desc[D_ENCOUNTERS];
     if (p && world) {
-        for (i = 0; i < 2; i++) {
-            uint32_t list = to_file(m, rd32(d + p + i * 4));
-            uint32_t reg = m->desc[D_REGIONS] ? to_file(m, rd32(d + m->desc[D_REGIONS] + i * 4)) : 0;
-
-            mark(m, p + i * 4, 4, K_TABLE);
-            if (m->desc[D_REGIONS]) mark(m, m->desc[D_REGIONS] + i * 4, 4, K_TABLE);
-            out(m, "%s\n", i ? "in a vehicle" : "on foot");
-            if (!list || !reg) continue;
-            /* no count anywhere: Fld_FindEncounters walks the regions until one holds the leader, so a
-               list ends at the one that holds every tile */
-            for (j = 0; reg + j * 4 + 4 <= m->text; j++) {
-                const uint8_t *r = d + reg + j * 4;
-                out(m, "  %d,%d .. %d,%d  ", r[0], r[1], r[2], r[3]);
-                mark(m, reg + j * 4, 4, K_TABLE);
-                mark(m, list + j * 4, 4, K_TABLE);
-                put_encounters(m, rd32(d + list + j * 4), "region", j);
-                if (r[0] == 0 && r[1] == 0 && r[2] == 255 && r[3] == 255) break;
-                if (is_mark(m, reg + j * 4 + 4)) break;
-            }
-        }
+        dump_world_encounters(m);
     } else if (p) {
-        end = table_end(m, p);
-        for (i = 0; i < m->nrects && p + 4 <= end; i++, p += 4) {
+        n = count_sets(m, p, m->text);
+        for (i = 0; i < n; i++, p += 4) {
             mark(m, p, 4, K_TABLE);
-            put_encounters(m, rd32(d + p), "rectangle", i);
+            put_encounters(m, rd32(d + p), i < m->nrects ? "rectangle" : "no rectangle", i);
         }
     }
 
@@ -1523,6 +1573,9 @@ static void dump_scripts(mapdata_t *m, dec_t *c)
             if (m->kind[p] == K_PAD) {
                 put_line(m, p, ".align", "");
                 q = m->send;
+            } else if (m->kind[p] == K_MARK) {
+                put_line(m, p, ".self", "a self-pointer word");
+                q = p + 4;
             } else {
                 put_bytes(m, p, q - p, m->kind[p] == K_RECORD
                           ? m->label[p] & 4 ? "a record the program reads" : "a record a script points at" : "unknown");
@@ -1889,6 +1942,10 @@ static void a_line(asm_t *a)
         a_text(a);
     } else if (a_take(a, ".align")) {
         while (!a->err && (a->pos & 3)) a_byte(a, 0);
+    } else if (a_take(a, ".self")) {
+        uint32_t v = BASE + a->pos;
+        a_u16(a, v & 0xFFFF);
+        a_u16(a, v >> 16);
     } else if (a_take(a, ".byte")) {
         for (a_ws(a); isxdigit((unsigned char)*a->p); a_ws(a)) {
             a_byte(a, hexval(a->p[0]) << 4 | hexval(a->p[1]));
@@ -2059,19 +2116,23 @@ static int load_map(mapdata_t *m, int n)
     return 1;
 }
 
-/* The script offsets from p up to end or up to the first script they or the tables before them lead to
-   (first); returns how many. */
-static int add_starts(mapdata_t *m, stack_t_ *todo, uint32_t p, uint32_t end, uint32_t *first)
+/* The script offsets from p up to end, or up to the first script behind p that they or the tables before them
+   lead to; returns how many. */
+static int add_starts(mapdata_t *m, stack_t_ *todo, uint32_t p, uint32_t end)
 {
-    int n = 0;
+    int i, n = 0;
 
-    for (; p + 2 <= end && p + 2 <= *first; p += 2, n++) {
+    for (i = 0; i < todo->n; i++) {
+        if (todo->v[i] >= p && todo->v[i] < end) end = todo->v[i];
+    }
+    if (is_mark(m, end - 4) && end - 4 >= p) end -= 4;
+    for (; p + 2 <= end; p += 2, n++) {
         int v = rd16(m->d + p);
 
         mark(m, p, 2, K_TABLE);
         if (v < 2) continue;
         push(todo, to_off(v));
-        if (to_off(v) >= m->sbeg && to_off(v) < *first) *first = to_off(v);
+        if (to_off(v) >= p && to_off(v) < end) end = to_off(v);
     }
     return n;
 }
@@ -2080,7 +2141,6 @@ static void dump_map(mapdata_t *m, const uint8_t *arc, size_t arclen)
 {
     const char *place = table_str("placeNames", m->n, NMAPS, 0);
     stack_t_ todo = { 0 };
-    uint32_t first;
     sbuf_t s = { 0 }, nt = { 0 };
     dec_t c = { 0 };
     uint32_t p, end;
@@ -2125,11 +2185,10 @@ static void dump_map(mapdata_t *m, const uint8_t *arc, size_t arclen)
     c.refs = 1;
     /* the tables of starts, one behind the other; none has a count, and the last ends where the first script
        begins. rectScripts should have one entry per rectangle: in a few maps it does not. */
-    first = m->send;
-    m->nkinds = add_starts(m, &todo, m->sbeg, m->desc[D_RECTSCRIPTS], &first);
+    m->nkinds = add_starts(m, &todo, m->sbeg, m->desc[D_RECTSCRIPTS]);
     m->nrectscripts = add_starts(m, &todo, m->desc[D_RECTSCRIPTS],
-                                 m->desc[D_SCRIPTS] ? m->desc[D_SCRIPTS] : m->send, &first);
-    if (m->desc[D_SCRIPTS]) m->nscripts = add_starts(m, &todo, m->desc[D_SCRIPTS], m->send, &first);
+                                 m->desc[D_SCRIPTS] ? m->desc[D_SCRIPTS] : m->send);
+    if (m->desc[D_SCRIPTS]) m->nscripts = add_starts(m, &todo, m->desc[D_SCRIPTS], m->send);
     program_refs(m);
     follow(m, &todo, &c);
     classify(m, &c);
@@ -2243,15 +2302,15 @@ int main(int argc, char **argv)
     for (j = 0; j < nexprs; j++) if (exprs[j]) sb_printf(&sum, "  %02X %-18s %6ld\n", j, exprs[j]->fn, exprn[j]);
     sb_printf(&sum, "\ntexts %ld, script offsets that lead to no command %ld\n", texts, bad);
     sb_printf(&sum, "round trip: %d of %d maps assemble to the same bytes\n", same, nmaps);
-    if (!check) {
+    if (!check && !any && !npat) {
         char *path = xasprintf("%s/summary.txt", dir);
         FILE *f = fopen(path, "w");
         if (!f) die("cannot write %s", path);
         fwrite(sb_str(&sum), 1, sum.n, f);
         fclose(f);
-        printf("%d maps -> %s/\n", nmaps, dir);
         free(path);
     }
+    if (!check) printf("%d maps -> %s/\n", nmaps, dir);
     printf("%s", check ? sb_str(&sum) : strstr(sb_str(&sum), "\ncoverage") + 1);
     return same != nmaps;
 }
