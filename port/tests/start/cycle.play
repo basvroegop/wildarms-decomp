@@ -1,4 +1,5 @@
-# cycle.play -- nobody touches anything: the logos, the film, the title until its music ends, the demonstration, the title
+# cycle.play -- nobody touches anything: the logos, the film, the title until its music ends, the demonstration, the
+#               title
 #               again, and the film once more
 program opening max 900
 until runFlags:4 == 129 max 60

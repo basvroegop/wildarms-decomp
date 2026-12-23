@@ -1,8 +1,9 @@
 // filmtwins.c -- runs the original's unpacking of films beside the port's: --film-twins=FILE
 //
 // Takes every frame of a film from the disc and unpacks it twice: with the original DecDCTvlc of OPENING.EXE in the
-// interpreter of mips.c, and with port/psyq/libpress.c. The codes for the picture decoder must be the same to the last.
-// Also compares the tables that the original gives the decoder with the ones of libpress.c. No program of the disc runs.
+// interpreter of mips.c, and with port/psyq/libpress.c. The codes for the picture decoder must be the same to the
+// last. Also compares the tables that the original gives the decoder with the ones of libpress.c. No program of the
+// disc runs.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,7 +68,8 @@ void FilmTwins_Run( void )
         Port_Stop( "film twins: there is no film %s", filmPath );
     }
     CompareTables();
-    for ( end = at + size / SECTOR_BYTES; Film_ReadFrame( &at, end, header, (unsigned char *)FRAME_AT, &first ); frames++ ) {
+    end = at + size / SECTOR_BYTES;
+    for ( ; Film_ReadFrame( &at, end, header, (unsigned char *)FRAME_AT, &first ); frames++ ) {
         unsigned bytes = ( *(unsigned short *)FRAME_AT + 1 ) * 4;       // what the frame says it unpacks to
 
         if ( bytes > MOST_BYTES ) {
@@ -84,7 +86,9 @@ void FilmTwins_Run( void )
         codes += bytes / 2;
         // all of the room, so also that neither writes more than the other
         if ( memcmp( (void *)ORIGINAL_AT, (void *)NATIVE_AT, MOST_BYTES ) && ++wrong <= 10 ) {
-            for ( i = 0; ( (unsigned short *)ORIGINAL_AT )[i] == ( (unsigned short *)NATIVE_AT )[i]; i++ ) {
+            i = 0;
+            while ( ( (unsigned short *)ORIGINAL_AT )[i] == ( (unsigned short *)NATIVE_AT )[i] ) {
+                i++;
             }
             Log_Always( "film twins: frame %u: code %u of %u is 0x%04X, in the original 0x%04X", header[2], i, bytes / 2,
                         ( (unsigned short *)NATIVE_AT )[i], ( (unsigned short *)ORIGINAL_AT )[i] );

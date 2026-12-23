@@ -1,4 +1,5 @@
-# ending.play -- the end of the story: the script command for it, given in a save, then the last film to its end:  slot=N
+# ending.play -- the end of the story: the script command for it, given in a save, then the last film to its end:
+#               slot=N
 include title.play
 include begin.play
 include port/tests/load.play

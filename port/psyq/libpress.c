@@ -1,10 +1,11 @@
 // libpress.c -- libpress: the pictures of films, from packed bits to colours
 //
 // Two steps, as on the console. DecDCTvlc unpacks a frame's bits to the codes the decoder chip (MDEC) reads: for every
-// block of 8 x 8 dots the average, then pairs of a run of zeros and a value, with the variable-length codes of the MPEG-1
-// standard. port/sys/filmtwins.c compares that step with the original, code for code. DecDCTin and DecDCTout are the
-// chip: they turn the codes into dots after its public descriptions. The chip works beside the program and calls back
-// when a strip of dots is done; here the strip is done when DecDCTout returns, and it has called back itself.
+// block of 8 x 8 dots the average, then pairs of a run of zeros and a value, with the variable-length codes of the
+// MPEG-1 standard. port/sys/filmtwins.c compares that step with the original, code for code. DecDCTin and DecDCTout
+// are the chip: they turn the codes into dots after its public descriptions. The chip works beside the program and
+// calls back when a strip of dots is done; here the strip is done when DecDCTout returns, and it has called back
+// itself.
 #include <sys/types.h>
 #include <libetc.h>
 #include <libpress.h>
@@ -171,8 +172,8 @@ static const u_char zigzag[DOTS] = {        // where the values of a block go, o
     58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63
 };
 
-// How coarse each value is, in the order of the zigzag: the MPEG-1 standard's for whole pictures, but 2 for the average.
-// The library gives the chip the same for brightness and for colour.
+// How coarse each value is, in the order of the zigzag: the MPEG-1 standard's for whole pictures, but 2 for the
+// average. The library gives the chip the same for brightness and for colour.
 const u_char pressScales[DOTS] = {
      2, 16, 16, 19, 16, 19, 22, 22, 22, 22, 22, 22, 26, 24, 26, 27,
     27, 27, 26, 26, 26, 26, 27, 27, 27, 29, 29, 29, 34, 34, 34, 29,

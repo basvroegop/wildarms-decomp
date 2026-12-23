@@ -45,8 +45,8 @@ BUSY = 5                                            # programs that never rest b
 
 def run(title, *options, env=None, before=()):
     """runs the program; gives its log"""
-    done = subprocess.run([*before, 'timeout', '100', PROGRAM, '--card2=none', *options], env=dict(os.environ, **(env or {})),
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    done = subprocess.run([*before, 'timeout', '100', PROGRAM, '--card2=none', *options],
+                          env=dict(os.environ, **(env or {})), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log = done.stdout.decode('latin1')
     (OUT / (title + '.log')).write_text(log)
     if done.returncode:
@@ -153,7 +153,8 @@ def main():
             failed += not good
     pictures = sorted(path for name in MOVES for path in OUT.glob(name + '-*.png'))
     if pictures:
-        subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(OUT / 'sheet.png'), '6', *map(str, pictures)])
+        subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(OUT / 'sheet.png'), '6',
+                        *map(str, pictures)])
     print('\n%d of %d ok; the pictures: %s' % (len(chosen) - failed, len(chosen), OUT / 'sheet.png'))
     return failed != 0
 

@@ -49,7 +49,8 @@ int Film_ReadFrame( int *at, int end, void *header, unsigned char *data, int *fi
     int         sector, have = 0, i;
 
     for ( sector = *at; sector < end; sector++ ) {
-        if ( !Disc_ReadRaw( sector, raw ) || !( raw[KIND] & ( KIND_DATA | KIND_PICTURES ) ) || head->id != PICTURES_ID ) {
+        if ( !Disc_ReadRaw( sector, raw ) || !( raw[KIND] & ( KIND_DATA | KIND_PICTURES ) ) ||
+             head->id != PICTURES_ID ) {
             continue;                       // sound, or nothing of a film
         }
         if ( head->secCount != have ) {     // not the one that follows: start again with a first one
@@ -168,7 +169,8 @@ u_long StGetNext( u_long **addr, u_long **header )
     do {                                    // more than once only when the ring has been overrun
         found = Film_ReadFrame( &nextSector, now, head, data, &readFrame.sector );
         skipped++;
-    } while ( found && ( now - nextSector > ringSectors || head->frameCount < firstFrame || head->frameCount > lastFrame ) );
+    } while ( found && ( now - nextSector > ringSectors ||
+                         head->frameCount < firstFrame || head->frameCount > lastFrame ) );
     if ( !found ) {
         Interrupt_Wait();
         return 1;

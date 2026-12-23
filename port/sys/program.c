@@ -1,10 +1,10 @@
 // program.c -- the programs of the disc: loading one, starting it with everything as new, and changing to another
 //
 // The disc has three: SCUS_946.08 (the logos), OPENING.EXE (the films and the title) and WILDARMS.EXE (the game). Each
-// starts the next through the BIOS, LoadExec (which loads it) or Exec (when the program has loaded it itself), and none
-// ever returns. On the console a program that starts finds new variables, because its file is loaded over the old ones and
-// its start-up code clears the rest. Here three kinds of memory have to be made new (port/README.md, "How one program
-// follows another"):
+// starts the next through the BIOS, LoadExec (which loads it) or Exec (when the program has loaded it itself), and
+// none ever returns. On the console a program that starts finds new variables, because its file is loaded over the old
+// ones and its start-up code clears the rest. Here three kinds of memory have to be made new (port/README.md, "How one
+// program follows another"):
 // - the console's memory: loading does it, and ClearVariables does what the start-up code did;
 // - the native variables of the game's C and of the libraries (port/psyq/, port/game/): the Makefile puts them in two
 //   sections of their own, and RenewVariables brings those back to what they were at the start;
@@ -22,8 +22,8 @@
 #define OPENING_PROGRAM     "\\EXE\\OPENING.EXE;1"
 #define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
 
-// Vertical blanks the console takes, more or less: to read a program with its first files, and to start with the logo of
-// its own.
+// Vertical blanks the console takes, more or less: to read a program with its first files, and to start with the logo
+// of its own.
 #define READ_BLANKS         120
 #define RESET_BLANKS        900
 
@@ -104,8 +104,8 @@ static unsigned LoadProgram( const char *path )
 }
 
 // The console needs seconds to read a program, and the player lets go of the buttons that asked for it. Here the next
-// program would find them still held, and the ones that lead back to the title are the same that there start the console
-// again. So the screen stays black until they are free, or as long as the console would take.
+// program would find them still held, and the ones that lead back to the title are the same that there start the
+// console again. So the screen stays black until they are free, or as long as the console would take.
 static void WaitForButtons( int blanks )
 {
     static const displayArea_t dark;

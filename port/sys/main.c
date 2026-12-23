@@ -173,7 +173,7 @@ static void Usage( void )
         "  --cover=PLACES:HITS\n"
         "                   write which code of the game has run (port/tools/cover.py)\n"
         "  --twins=N        do every Nth call of each handwritten function also as the original does, and compare\n"
-        "  --sound-twins    with --fast: do every call of the sound library also as the original does, and compare\n"
+        "  --sound-twins    with --fast and --skip-intro: do every call of the sound library also as the original does, and compare\n"
         "  --film-twins=FILE  unpack a film of the disc (\\\\STR\\\\WAOP.STR;1) also as the original does, and compare\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
@@ -182,7 +182,7 @@ static void Usage( void )
 int main( int argc, char **argv )
 {
     const char  *disc = NULL;
-    int         i, wantWindow = Window_Possible(), packaged = Package_IsPackaged();
+    int         i, wantWindow = Window_Possible(), packaged = Package_IsPackaged(), soundTwins = 0;
 
     if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
         return Window_Message( argv[2] );       // from Package_SayStop
@@ -211,6 +211,7 @@ int main( int argc, char **argv )
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
+            soundTwins = 1;
         } else if ( !strcmp( a, "--no-dither" ) ) {
             noDither = 1;
         } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {
@@ -233,6 +234,10 @@ int main( int argc, char **argv )
         }
     }
 
+    if ( soundTwins && !skipIntro ) {
+        fprintf( stderr, "--sound-twins needs --skip-intro: it runs the library that is in WILDARMS.EXE\n" );
+        return 2;
+    }
     Crash_Init();
     if ( packaged && wantWindow ) {
         Package_Start();
