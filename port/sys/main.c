@@ -150,6 +150,7 @@ static void Usage( void )
         "  --card1=FILE, --card2=FILE\n"
         "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
         "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
+        "                   (for Windows: in $WILDARMS_DATA or the player's folder Saved Games\\Wild Arms)\n"
         "  --check          only looks whether the disc image and the libraries are there\n"
         "  --window         a window (the default when there is a display)\n"
         "  --headless       no window\n"
