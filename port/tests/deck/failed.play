@@ -1,0 +1,10 @@
+# failed.play -- saves on a disk that refuses (deck_shim.c): the game says so:  slot=N,to=M,fault=TEXT
+include port/tests/deck/screen.play
+include port/tests/deck/pick.play
+press cross
+until cardState == 4
+wait 120
+shot build/port/deck/failed-$fault.png
+press cross                                          # "OK": it reads the cards again
+until cardState == 1 max 2000
+stop

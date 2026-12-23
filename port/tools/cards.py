@@ -49,7 +49,8 @@ def files(card):
     return found
 
 
-def check(path):
+def faults(path):
+    """the rules of the format that a card breaks"""
     card, wrong = read(path), []
 
     def expect(truth, text):
@@ -89,7 +90,12 @@ def check(path):
     for number in range(1, 16):
         if entry(card, number)[0] in (MIDDLE, LAST):
             expect(number in owner, f'block {number}: in use by no file')
-    print(f'{path}: ' + (f'good, {len(names)} files' if not wrong else f'{len(wrong)} faults'))
+    return wrong
+
+
+def check(path):
+    wrong = faults(path)
+    print(f'{path}: ' + (f'good, {len(files(read(path)))} files' if not wrong else f'{len(wrong)} faults'))
     for text in wrong:
         print('    ' + text)
     return not wrong
@@ -134,4 +140,5 @@ def main():
         sys.exit(not same)
 
 
-main()
+if __name__ == '__main__':
+    main()

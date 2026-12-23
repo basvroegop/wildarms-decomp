@@ -6,7 +6,7 @@
 #include <unistd.h>
 #include "port.h"
 
-static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "prim" };
+static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "win", "prim" };
 
 static int kinds;
 
@@ -24,7 +24,7 @@ int Log_SetKinds( const char *list )
         int     i;
 
         if ( len == 3 && !strncmp( list, "all", 3 ) ) {
-            kinds |= ( 1 << LOG_COUNT ) - 1 - ( 1 << LOG_PRIM );
+            kinds |= ( 1 << LOG_COUNT ) - 1 - ( 1 << LOG_PRIM ) - ( 1 << LOG_WIN );
         } else {
             for ( i = 0; i < LOG_COUNT; i++ ) {
                 if ( strlen( kindNames[i] ) == len && !strncmp( list, kindNames[i], len ) ) {
@@ -87,7 +87,7 @@ void Port_Stop( const char *format, ... )
     Sound_Finish();
     Cover_Write();
     Package_SayStop( text );
-    fflush( NULL );
+    fflush( stderr );
     _exit( 2 );                                 // not exit: the other thread may be in the graphics driver
 }
 
@@ -123,10 +123,11 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Window_LogPictures();
     Sound_Finish();
     Twins_Report();
     SoundTwins_Report();
     Cover_Write();
-    fflush( NULL );
+    fflush( stderr );       // and no other file: a thread that waits for the disc holds that one
     _exit( code );
 }

@@ -3,7 +3,8 @@
 // A card has 1024 sectors of 128 bytes in 16 blocks. Block 0 is the directory: sector 0 says that the card is formatted,
 // sectors 1 to 15 describe blocks 1 to 15, sectors 16 to 35 list worn-out sectors. A file takes whole blocks, linked by
 // the directory. Reading and writing takes no time here: the event that says "done" comes before the call returns. The
-// images themselves are port/sys/card.c's.
+// images themselves are port/sys/card.c's. Their files on the disk change when the game is through with something
+// (Settle): the game writes a save to a file __tmp_file and then gives it its name.
 #include <sys/types.h>
 #include <sys/file.h>
 #include <kernel.h>
@@ -82,6 +83,36 @@ static int ReadDirectory( int slot, directory_t *dir )
     return 1;
 }
 
+// Whether the game is busy with a file: __tmp_file is on the card.
+static int IsBusy( const directory_t *dir )
+{
+    static const char   tmp[] = "__tmp_file";
+    int                 i, k;
+
+    for ( i = 0; i < DIR_ENTRIES; i++ ) {
+        for ( k = 0; tmp[k] && dir->entries[i].name[k] == tmp[k]; k++ ) {
+        }
+        if ( dir->entries[i].state == BLOCK_FIRST && !tmp[k] ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Something on the card has changed: does the file on the disk follow? Not while the game writes a new save. Erasing is
+// how a save over an older one begins, so after that it takes half a second. Else at once. 0 when the disk refuses.
+static int Settle( int slot, const directory_t *dir, int soon )
+{
+    if ( IsBusy( dir ) ) {
+        return 1;
+    }
+    if ( soon ) {
+        Card_SaveSoon( slot );
+        return 1;
+    }
+    return Card_Save( slot );
+}
+
 // Writes the whole directory in one go, so that no file is ever half there.
 static int WriteDirectory( int slot, directory_t *dir )
 {
@@ -123,7 +154,7 @@ static void FormatCard( int slot )
         }
         sectors[i][CARD_SECTOR_BYTES - 1] = Sum( sectors[i] );
     }
-    if ( Card_Write( slot, 0, FORMAT_SECTORS, sectors ) ) {
+    if ( Card_KeepOld( slot ) && Card_Write( slot, 0, FORMAT_SECTORS, sectors ) && Card_Save( slot ) ) {
         Card_ClearNew( slot );
     }
 }
@@ -258,7 +289,7 @@ long _card_write( long chan, long sector, unsigned char *buf )
 {
     int slot = ChannelSlot( chan );
     int there = Card_State( slot ) != CARD_ABSENT;
-    int done = there && ( !buf || Card_Write( slot, sector, 1, buf ) );
+    int done = there && ( !buf || ( Card_Write( slot, sector, 1, buf ) && Card_Save( slot ) ) );
 
     Log_Print( LOG_CARD, "_card_write( 0x%lX, %ld, %p ): %s", chan, sector, buf, done ? "done" : "failed" );
     if ( done ) {
@@ -326,7 +357,7 @@ static int Create( int slot, directory_t *dir, const char *name, int blocks )
     for ( i = 0; i < 20 && name[i]; i++ ) {
         dir->entries[taken[0]].name[i] = name[i];
     }
-    return WriteDirectory( slot, dir ) ? taken[0] : -1;
+    return WriteDirectory( slot, dir ) && Settle( slot, dir, 0 ) ? taken[0] : -1;
 }
 
 long open( char *path, unsigned long flags )
@@ -415,6 +446,9 @@ static long Transfer( long fd, unsigned char *buf, long n, int writing )
         buf += sectors * CARD_SECTOR_BYTES;
         left -= sectors * CARD_SECTOR_BYTES;
     }
+    if ( writing && done ) {
+        done = Settle( slot, &dir, 0 );
+    }
     Log_Print( LOG_CARD, "%s( %ld, 0x%lX ) at 0x%lX: %s", writing ? "write" : "read", fd, n, files[fd].at,
                done ? "done" : "failed" );
     if ( files[fd].flags & O_NOWAIT ) {
@@ -455,7 +489,7 @@ static int SetErased( char *path, int from, int by )
     for ( i = 0; i < count; i++ ) {
         dir.entries[blocks[i]].state += by;
     }
-    return count && WriteDirectory( slot, &dir );
+    return count && WriteDirectory( slot, &dir ) && Settle( slot, &dir, 1 );
 }
 
 long erase( char *path )
@@ -484,7 +518,7 @@ long rename( char *from, char *to )
             for ( i = 0; i < 20 && newName[i]; i++ ) {
                 dir.entries[first].name[i] = newName[i];
             }
-            done = WriteDirectory( slot, &dir );
+            done = WriteDirectory( slot, &dir ) && Settle( slot, &dir, 0 );
         }
     }
     Log_Print( LOG_CARD, "rename( \"%s\", \"%s\" ) = %d", from, to, done );

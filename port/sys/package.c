@@ -6,14 +6,18 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
+#include <signal.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "port.h"
 
 #define DISC_BYTES      637163856       // track 1 of the American release, 2352 bytes a sector
+#define OTHER_MAX       300
 
 static int      boxes;                  // a stop is said in a box
 static char     logPath[PATH_MAX];
@@ -76,20 +80,37 @@ void Package_MakeFolders( const char *path )
 
 /* ===== The disc image ===== */
 
-// Looks in one folder for an image of the right size, whatever its name.
-static int FindDiscIn( const char *folder, char *path )
+// Looks in one folder for an image of the right size, whatever its name. In other: what is wrong with a file that looks like
+// an image but is not the right one.
+static int FindDiscIn( const char *folder, char *path, char *other )
 {
-    DIR             *dir = opendir( folder );
-    struct dirent   *entry;
-    int             found = 0;
+    static const char *const    kinds[] = { ".chd", ".iso", ".img", ".pbp", ".ecm", ".zip", ".7z", ".rar" };
+    DIR                         *dir = opendir( folder );
+    struct dirent               *entry;
+    int                         found = 0;
 
     while ( dir && !found && ( entry = readdir( dir ) ) ) {
-        size_t      length = strlen( entry->d_name );
+        const char  *end = strrchr( entry->d_name, '.' );
         struct stat st;
+        unsigned    i;
 
-        found = length > 4 && !strcasecmp( entry->d_name + length - 4, ".bin" )
-                && snprintf( path, PATH_MAX, "%s/%s", folder, entry->d_name ) < PATH_MAX
-                && !stat( path, &st ) && S_ISREG( st.st_mode ) && st.st_size == DISC_BYTES;
+        if ( !end || snprintf( path, PATH_MAX, "%s/%s", folder, entry->d_name ) >= PATH_MAX || stat( path, &st )
+             || !S_ISREG( st.st_mode ) ) {
+            continue;
+        }
+        if ( !strcasecmp( end, ".bin" ) ) {
+            found = st.st_size == DISC_BYTES;
+            if ( !found ) {
+                snprintf( other, OTHER_MAX, "\n\n\"%.200s\" has %lld bytes: not complete, or another disc.", entry->d_name,
+                          (long long)st.st_size );
+            }
+        }
+        for ( i = 0; i < sizeof( kinds ) / sizeof( kinds[0] ) && !*other; i++ ) {
+            if ( !strcasecmp( end, kinds[i] ) ) {
+                snprintf( other, OTHER_MAX, "\n\n\"%.200s\" has to be unpacked or converted to BIN/CUE first.",
+                          entry->d_name );
+            }
+        }
     }
     if ( dir ) {
         closedir( dir );
@@ -100,7 +121,7 @@ static int FindDiscIn( const char *folder, char *path )
 const char *Package_FindDisc( void )
 {
     static char path[PATH_MAX];
-    char        folder[PATH_MAX], disc[PATH_MAX];
+    char        folder[PATH_MAX], disc[PATH_MAX], other[OTHER_MAX] = "";
     const char  *chosen = getenv( "WILDARMS_DISC" );
 
     if ( chosen && *chosen ) {
@@ -109,11 +130,11 @@ const char *Package_FindDisc( void )
     if ( Package_IsPackaged() ) {
         Package_Path( "", folder );
         folder[strlen( folder ) - 1] = 0;
-        if ( FindDiscIn( folder, path ) || ( Package_Path( "disc", disc ) && FindDiscIn( disc, path ) ) ) {
+        if ( FindDiscIn( folder, path, other ) || ( Package_Path( "disc", disc ) && FindDiscIn( disc, path, other ) ) ) {
             return path;
         }
-        Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to:\n%s",
-                   DISC_BYTES, folder );
+        Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to:\n%s%s",
+                   DISC_BYTES, folder, other );
     }
     return "disc/Wild Arms (USA).bin";
 }
@@ -140,16 +161,45 @@ void Package_Start( void )
     setvbuf( stderr, NULL, _IOLBF, 0 );
 }
 
+static void SayMessage( char *message )
+{
+    char *const args[] = { "wildarms", "--message", message, NULL };
+    sigset_t    none;
+
+    sigemptyset( &none );
+    sigprocmask( SIG_SETMASK, &none, NULL );
+    fflush( stderr );
+    execv( "/proc/self/exe", args );
+}
+
+void Package_Warn( const char *format, ... )
+{
+    char    text[PATH_MAX + 512];
+    va_list args;
+    pid_t   child;
+
+    va_start( args, format );
+    vsnprintf( text, sizeof( text ), format, args );
+    va_end( args );
+    Log_Always( "%s", text );
+    if ( boxes && ( child = fork() ) >= 0 ) {
+        if ( !child ) {
+            SayMessage( text );
+            _exit( 1 );
+        }
+        while ( waitpid( child, NULL, 0 ) < 0 && errno == EINTR ) {
+        }
+    }
+}
+
 // The box comes from a new run of the program, which takes this one's place: whatever state this one is in, its
 // window is gone and the new one starts clean. Also called when the program has faulted.
 void Package_SayStop( const char *text )
 {
-    static char message[1024];
-    char *const args[] = { "wildarms", "--message", message, NULL };
+    static char message[PATH_MAX + 1024];
 
     if ( boxes ) {
         snprintf( message, sizeof( message ), "%s%s%s", text, logPath[0] ? "\n\nThe log: " : "", logPath );
-        fflush( NULL );
-        execv( "/proc/self/exe", args );
+        SayMessage( message );
     }
 }

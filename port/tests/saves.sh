@@ -3,7 +3,7 @@
 #
 #     port/pk port/tests/saves.sh SCRIPT [FOLDER [OUTPUT [NAME=VALUE,...]]]
 #
-# The script gets slot=N and save=IMAGE_NUMBER * 100 + N. Every run has its own copy of the image. Messages and pictures
+# The script gets slot=N and save=IMAGE_NUMBER * 100 + N. Every run has its own copy of the image.
 # $OPTIONS adds options, $LIMIT is the seconds a run may take. Messages and pictures
 # go to OUTPUT (build/port/shots/saves): save data and pictures are the user's and never go into git.
 script=$1

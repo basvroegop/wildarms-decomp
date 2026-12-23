@@ -6,6 +6,7 @@
 #include <signal.h>
 #include <elf.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <unistd.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -130,6 +131,30 @@ void Crash_InitThread( void )
     stack_t         alternate = { .ss_sp = stack, .ss_size = sizeof( stack ) };
 
     sigaltstack( &alternate, NULL );
+}
+
+// With a window the program ends the same way whether the player closes it, Steam stops it or its terminal goes away.
+// A thread of its own waits for those signals: a handler could come in the middle of anything.
+static void *WaitForSignal( void *wanted )
+{
+    int number;
+
+    sigwait( wanted, &number );
+    Log_Always( "told to end: %s", strsignal( number ) );
+    Port_Exit( 0 );
+}
+
+void Crash_EndOnSignal( void )
+{
+    static sigset_t wanted;
+    pthread_t       thread;
+
+    sigemptyset( &wanted );
+    sigaddset( &wanted, SIGTERM );
+    sigaddset( &wanted, SIGINT );
+    sigaddset( &wanted, SIGHUP );
+    pthread_sigmask( SIG_BLOCK, &wanted, NULL );            // in this thread and all that it starts
+    pthread_create( &thread, NULL, WaitForSignal, &wanted );
 }
 
 void Crash_Init( void )

@@ -1,0 +1,241 @@
+// deck_shim.c -- the rest of the machine, for deck.py: disks that fail, screens of another pace, controllers that come and go
+//
+// A 32-bit library that is loaded before the port (LD_PRELOAD) and stands between it and the C library and SDL2. What it
+// does is chosen with variables:
+//
+//     SHIM_CARD=kill:N       ends the program, as a flat battery would, before the Nth call that changes a card's file
+//     SHIM_CARD=full, sync, name     the disk is full, does not keep what is written, does not put a file in place
+//     SHIM_HZ=N              a screen of N pictures a second: SDL_RenderPresent returns when the screen has taken the picture
+//     SHIM_DRAW=none         drawing costs nothing, as with a graphics card, to see what the program itself needs
+//     SHIM_PICTURES=FILE     a line for each picture that the window gets: when, its size, its brightness
+//     SHIM_CONTROL=FIFO      takes lines while the program runs: plug, unplug, button N 0|1, axis N VALUE
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <errno.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include <pthread.h>
+#include <time.h>
+#include <SDL2/SDL.h>
+
+static void *RealDlsym( void *handle, const char *name )
+{
+    static void *(*real)( void *, const char * );
+
+    if ( !real ) {
+        real = dlvsym( RTLD_NEXT, "dlsym", "GLIBC_2.34" );
+    }
+    return real( handle, name );
+}
+
+#define REAL( name )    static __typeof__( &name ) real; if ( !real ) { real = (__typeof__( &name ))RealDlsym( RTLD_NEXT, #name ); }
+
+/* ===== The disk ===== */
+
+// The next call that changes a card: ends the program when its turn has come. Returns the error it is to give, or 0.
+static int CardFault( const char *kind, int error )
+{
+    static int  calls;
+    const char  *fault = getenv( "SHIM_CARD" );
+
+    if ( !fault ) {
+        return 0;
+    }
+    if ( !strncmp( fault, "kill:", 5 ) && ++calls == atoi( fault + 5 ) ) {
+        kill( getpid(), SIGKILL );
+        pause();
+    }
+    return strcmp( fault, kind ) ? 0 : error;
+}
+
+static int IsCard( int fd )
+{
+    char    link[40], path[512];
+    ssize_t length;
+
+    snprintf( link, sizeof( link ), "/proc/self/fd/%d", fd );
+    length = readlink( link, path, sizeof( path ) - 1 );
+    path[length < 0 ? 0 : length] = 0;
+    return strstr( path, ".mcd" ) != NULL;
+}
+
+ssize_t write( int fd, const void *data, size_t size )
+{
+    REAL( write );
+    if ( size >= 0x4000 && IsCard( fd ) ) {
+        // in two halves, so that the program can also end with half a file
+        if ( CardFault( "full", 1 ) ) {
+            static int half;
+
+            half = !half;
+            if ( half ) {
+                return real( fd, data, size / 2 );
+            }
+            errno = ENOSPC;
+            return -1;
+        }
+        if ( size > 0x10000 ) {
+            size = 0x10000;
+        }
+    }
+    return real( fd, data, size );
+}
+
+int fsync( int fd )
+{
+    int error = IsCard( fd ) ? CardFault( "sync", EIO ) : 0;
+
+    REAL( fsync );
+    if ( error ) {
+        errno = error;
+        return -1;
+    }
+    return real( fd );
+}
+
+int rename( const char *from, const char *to )
+{
+    int error = strstr( to, ".mcd" ) ? CardFault( "name", EACCES ) : 0;
+
+    REAL( rename );
+    if ( error ) {
+        errno = error;
+        return -1;
+    }
+    return real( from, to );
+}
+
+/* ===== The screen ===== */
+
+static void         *sdl;                       // the library that the port has loaded
+static double       hz;
+static FILE         *pictures;
+
+#define SDL( name ) ( (__typeof__( &SDL_##name ))RealDlsym( sdl, "SDL_" #name ) )
+
+static double Now( void )
+{
+    struct timespec now;
+
+    clock_gettime( CLOCK_MONOTONIC, &now );
+    return now.tv_sec + now.tv_nsec / 1e9;
+}
+
+static void Present( SDL_Renderer *renderer )
+{
+    static double   last;
+    double          next;
+    struct timespec until;
+
+    if ( !hz ) {
+        SDL( RenderPresent )( renderer );
+        return;
+    }
+    // the first refresh from now on that has no picture yet
+    next = ( (long long)( Now() * hz ) + 1 ) / hz;
+    if ( next < last + 0.5 / hz ) {
+        next = last + 1 / hz;
+    }
+    last = next;
+    until.tv_sec = next;
+    until.tv_nsec = ( next - until.tv_sec ) * 1e9;
+    while ( clock_nanosleep( CLOCK_MONOTONIC, TIMER_ABSTIME, &until, NULL ) ) {
+    }
+}
+
+static int Update( SDL_Texture *texture, const SDL_Rect *rect, const void *dots, int pitch )
+{
+    const unsigned char *p = dots;
+    int                 w = pitch / 4, h = 0, i;
+    unsigned            sum = 0;
+
+    if ( pictures ) {
+        SDL( QueryTexture )( texture, NULL, NULL, NULL, &h );
+        for ( i = 0; i < pitch * h; i++ ) {
+            sum += p[i];
+        }
+        fprintf( pictures, "%.4f %d %d %.2f\n", Now(), w, h, sum / 3.0 / ( w * h ) );
+        fflush( pictures );
+    }
+    return SDL( UpdateTexture )( texture, rect, dots, pitch );
+}
+
+static int NoCopy( SDL_Renderer *renderer, SDL_Texture *texture, const SDL_Rect *from, const SDL_Rect *to )
+{
+    return 0;
+}
+
+static int NoClear( SDL_Renderer *renderer )
+{
+    return 0;
+}
+
+/* ===== The controller ===== */
+
+static void *Control( void *path )
+{
+    FILE            *fifo = fopen( path, "r" );
+    char            line[100];
+    SDL_Joystick    *pad = NULL;
+    int             device = -1, n, value;
+
+    while ( fifo && fgets( line, sizeof( line ), fifo ) ) {
+        SDL( LockJoysticks )();
+        if ( !strcmp( line, "plug\n" ) ) {
+            device = SDL( JoystickAttachVirtual )( SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 15, 0 );
+            pad = SDL( JoystickOpen )( device );
+            SDL( JoystickSetVirtualAxis )( pad, 4, -32768 );            // the triggers at rest
+            SDL( JoystickSetVirtualAxis )( pad, 5, -32768 );
+        } else if ( !strcmp( line, "unplug\n" ) ) {
+            SDL( JoystickDetachVirtual )( device );
+            SDL( JoystickClose )( pad );
+        } else if ( sscanf( line, "button %d %d", &n, &value ) == 2 ) {
+            SDL( JoystickSetVirtualButton )( pad, n, value );
+        } else if ( sscanf( line, "axis %d %d", &n, &value ) == 2 ) {
+            SDL( JoystickSetVirtualAxis )( pad, n, value );
+        }
+        SDL( UnlockJoysticks )();
+    }
+    return NULL;
+}
+
+/* ===== In between ===== */
+
+static void Start( void )
+{
+    const char  *fifo = getenv( "SHIM_CONTROL" ), *file = getenv( "SHIM_PICTURES" );
+    pthread_t   thread;
+
+    hz = atof( getenv( "SHIM_HZ" ) ? getenv( "SHIM_HZ" ) : "0" );
+    pictures = file ? fopen( file, "w" ) : NULL;
+    if ( fifo ) {
+        pthread_create( &thread, NULL, Control, (void *)fifo );
+    }
+}
+
+void *dlsym( void *handle, const char *name )
+{
+    const char *draw = getenv( "SHIM_DRAW" );
+
+    if ( !strcmp( name, "SDL_Init" ) ) {
+        sdl = handle;
+        Start();
+    }
+    if ( !strcmp( name, "SDL_RenderPresent" ) ) {
+        return Present;
+    }
+    if ( !strcmp( name, "SDL_UpdateTexture" ) ) {
+        return Update;
+    }
+    if ( draw && !strcmp( name, "SDL_RenderCopy" ) ) {
+        return NoCopy;
+    }
+    if ( draw && !strcmp( name, "SDL_RenderClear" ) ) {
+        return NoClear;
+    }
+    return RealDlsym( handle, name );
+}

@@ -150,6 +150,7 @@ static void Usage( void )
         "  --card1=FILE, --card2=FILE\n"
         "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
         "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
+        "  --check          only looks whether the disc image and the libraries are there\n"
         "  --skip-intro     without the logos, the films and the title: straight to the choice of a save\n"
         "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
         "                   F10: scale by whole numbers\n"
@@ -160,7 +161,7 @@ static void Usage( void )
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
         "  --no-dither      leave the console's dot pattern in smooth colours out\n"
-        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
+        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
@@ -186,6 +187,12 @@ int main( int argc, char **argv )
 
     if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
         return Window_Message( argv[2] );       // from Package_SayStop
+    }
+    if ( argc == 2 && !strcmp( argv[1], "--check" ) ) {
+        Window_Init();
+        Disc_Open( Package_FindDisc() );
+        printf( "Everything is there.\n" );
+        return 0;
     }
     windowFull = packaged;
     for ( i = 1; i < argc; i++ ) {
@@ -242,9 +249,13 @@ int main( int argc, char **argv )
     if ( packaged && wantWindow ) {
         Package_Start();
     }
+    if ( wantWindow ) {
+        Crash_EndOnSignal();
+    }
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );
     Module_Init();
+    Card_Open();
     Sound_Init();
     if ( wantWindow ) {
         pthread_t game;

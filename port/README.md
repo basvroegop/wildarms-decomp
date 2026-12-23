@@ -46,7 +46,8 @@ the opening film, the title. Options, most of them for tests:
 
 | option | what it does |
 |---|---|
-| `--log=all` or `sys,cd,gpu,snd,pad,card,prim` | shows library calls; `prim` (every primitive) is not in `all` |
+| `--log=all` or `sys,cd,gpu,snd,pad,card,prim,win` | shows library calls; `prim` (every primitive) and `win` (the pace of every picture) are not in `all` |
+| `--check` | looks for the disc and the libraries, says what is missing, and ends |
 | `--skip-intro` | straight to the choice of a save, without the logos, the films and the title |
 | `--fast` | time passes only in `VSync`: every run is the same, as fast as it can be |
 | `--frames=N` | stops after N frames and lists the stubs that were called |
@@ -89,9 +90,17 @@ with A and Escape along with B, and a player got the menu of Start with every A.
 
 **Memory cards** are raw images of 128 KB (`.mcd`), the format of most emulators and card readers. The defaults are
 `card1.mcd` and `card2.mcd` in `$XDG_DATA_HOME/wildarms` or `~/.local/share/wildarms`; a card that is not there is made,
-formatted. A change is written to `<image>.tmp` first, which then takes the image's name, so a crash leaves the old or the new
-card, never half of one. An image that another program has changed counts as a card that was swapped. The console does not
+formatted. An image that another program has changed counts as a card that was swapped. The console does not
 look at the checksum of sector 0 and some converters write a wrong one: such a card is accepted, and mended at the next write.
+
+What keeps the saves safe (`port/sys/card.c`):
+- The game deletes the old save before it writes the new one. So it writes to a card in memory, and the file follows when the
+  save is complete: first `<image>.tmp`, brought to the disk, which then takes the image's name. Whatever ends the program, the
+  file is the card before the save or the one after it. If the disk refuses, the game says "Save failed!" and the file stays.
+- A card that another copy of the program changed in the meantime is never written over: the save fails, and the
+  game then sees the new card.
+- A file that is no card (another size, unreadable, a link to nowhere) is left alone: the slot is empty and a box says why. A
+  damaged card that the player lets the game format is kept as `<image>.old`.
 
 A crash names the function and its callers. A function that has no native version stops the program with its name.
 
@@ -104,7 +113,24 @@ controller libraries when it runs). Steam takes a program but no script, so the 
 SDL2 is beside it (`port/sys/package.c`): it finds the disc image by its size, starts on the full screen, writes
 `~/.local/share/wildarms/log.txt` (with every change of the buttons and where it came from) and says in a box why it stopped.
 `add-to-steam.sh` makes the menu entry that Steam lists. It needs glibc 2.34 or later and the system's
-32-bit X11 and OpenGL libraries, which Steam needs as well. Tried on a clean Debian 13 under a virtual screen, not yet on a Steam Deck. For your own use only.
+32-bit X11 and OpenGL libraries, which Steam needs as well; without them, or with the wrong disc image, a box says so (with the
+system's own `kdialog` or `zenity` when SDL cannot show one). For your own use only.
+
+Tried on virtual screens and a virtual desktop (`port/tests/deck.py`). The packages of steps 3 to 5 were also played on a Steam Deck
+through Steam; those of step 6 and 7 not yet.
+
+### What to try on a real Deck
+
+1. **The start:** unpack the package over the old one, start it from Steam in gaming mode. The old saves must be there.
+2. **The pace:** walk through a town for a minute at 60 Hz. Close the game with the Steam button and read the last line of the log that
+   begins with `pictures:`; at 60 Hz it should name only a few at an uneven pace. On an OLED Deck, at 90 Hz as well.
+3. **Sleep:** press the power button in the field, in a film and in a battle; wait a minute, wake it. Picture, music and buttons should go
+   on within a second or two.
+4. **Sound:** connect and take away headphones, with and without Bluetooth, while music plays.
+5. **The Steam button and the "..." menu** while walking: the hero must stop, and walk again after it.
+6. **A second controller,** and the Deck in a dock with a television of 1080p or 4K.
+7. **Closing from Steam's menu** right after a save, then starting again: the save is there.
+8. **The battery and the heat** in half an hour of play, beside another small game.
 
 ## How the data and the overlays work
 
@@ -203,7 +229,22 @@ console would take.
 **The window** (`port/sys/window.c`) has the first thread and the game a second one. At each `PutDispEnv` the game hands
 over a picture and goes on, by its own clock of 59.94 frames a second; the window shows the pictures in order at the pace
 of its screen and skips the oldest when it falls behind. So the game's speed does not depend on the screen's. SDL2 is
-loaded when a window opens; without one it is not needed.
+loaded when a window opens; without one it is not needed. Before each picture the window takes all buttons that wait: at a
+screen slower than the game they would queue up otherwise. When it loses the keyboard it lets go of all buttons.
+
+The picture is 4:3, enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
+It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second, in a battle half as many.
+Measured with a simulated screen, 35 seconds in the field:
+
+| screen | pictures at an uneven pace | left out |
+|---|---|---|
+| 59.9, 60, 60.1 Hz | 2 to 10 of 2100 | 0 or 1 |
+| 40 Hz | | a third |
+| 90 Hz | all: they stay one and two turns of the screen by turns | 0 |
+
+A battle at 60 Hz: 9 to 14 of 1200, none left out, and none at 40 Hz either.
+
+At normal speed the program needs 5 to 8 hundredths of a processor core, not counting the enlarging by the graphics card.
 
 **Comparing with the original.** `port/tools/compare.py lists` compares the primitives in two memory dumps of the same
 scene. That tests the game and the geometry functions without any drawing. `compare.py pictures` counts dots. The
@@ -308,6 +349,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `explore.play`, `monkey.play` | a long walk, or any buttons, from a save |
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
+| `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
@@ -336,6 +378,10 @@ interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.e
 All 0.6 million calls that were compared wrote the same words. Both use the port's geometry unit, so that one is not
 tested by it.
 
+**Long play.** In step 7 the exploring player walked 40,000 frames from each of the 63 saves (294 battles, 1037 talks, 51 maps),
+the monkey 30,000 frames from each, and six new games ran for 60,000: no stop. Four windows ran at normal speed for 25 minutes: the
+clock was right to the frame and the memory stayed below 24 MB.
+
 **A new game** starts with each of the three characters. `rudy.play` gets through the village, over the world map and two halls into
 Berry Cave, where it pulls a lever and lights a bomb. Beyond that the player loses a battle (at level 1, alone, and it only presses
 cross); the game then goes back to the load screen, as it should. The bosses and the rest of the story have not been played.
@@ -352,13 +398,14 @@ A map started with the place of another one (`charStarts` with only the map chan
 | 4 | the battles and their overlays | every action and every group of monsters runs from start to end: **done** (2026-12-23); compared with the original by pictures: 23 actions, 7 backdrops, the states |
 | 5 | sound: sequences, samples, streamed music | effects, sequences, echo, streamed music and voices, stereo and fades sound: **done** (2026-12-23) by measurement; nobody has listened yet |
 | 6 | the start-up program, the title and the films | the whole game from the start, and back, any number of times: **done** (2026-12-23); the script command of the ending was run by hand in a save, not by playing the story to its end |
-| 7 | the Deck: full screen, sharp picture, controls, a package to install | |
+| 7 | the Deck: full screen, sharp picture, controls, a package to install | saves survive anything, sleep, screens and devices that change, a package that explains itself: **done** (2026-12-23) as far as it can be tested without a Deck; the list "What to try on a real Deck" is open |
 
 Ideas for after that, all optional: `WISHLIST.md`.
 
 ## Layout
 
-- `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it.
+- `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it. `Dockerfile.test` adds a
+  desktop for `deck.py`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,

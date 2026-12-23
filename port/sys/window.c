@@ -4,6 +4,7 @@
 // the screen: it hands a picture over at each change of the display, by its own 59.94 Hz clock, and goes on. The window
 // shows the pictures in order at its screen's own pace, whatever that is: on a 60 Hz screen one picture in about 17
 // seconds stays a frame longer, on 90 Hz every second one does. When the screen is slower the oldest is skipped.
+// The log's last lines say how that went.
 //
 // SDL2 is loaded when the window opens, so tests without one need neither SDL2 nor a display.
 #include <stdlib.h>
@@ -27,10 +28,10 @@ int             windowKeyboard;                 // --keyboard
     F( Init ) F( GetError ) F( SetHint ) F( CreateWindow ) F( SetWindowFullscreen ) F( ShowCursor )                 \
     F( CreateRenderer ) F( GetRendererInfo ) F( GetRendererOutputSize ) F( CreateTexture ) F( DestroyTexture )      \
     F( UpdateTexture ) F( SetTextureScaleMode ) F( SetRenderTarget ) F( SetRenderDrawColor ) F( RenderClear )       \
-    F( RenderCopy ) F( RenderPresent ) F( WaitEvent ) F( PushEvent ) F( GameControllerOpen )                        \
+    F( RenderCopy ) F( RenderPresent ) F( PollEvent ) F( GameControllerOpen ) F( QuitSubSystem )                    \
     F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
     F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
-    F( GetCurrentAudioDriver )
+    F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -38,7 +39,8 @@ static struct {
     SDL_FUNCTIONS( DECLARE )
 } sdl;
 
-static void LoadSdl( void )
+// Returns what is wrong, or NULL.
+static const char *LoadSdl( void )
 {
     char    path[PATH_MAX];
     void    *library = NULL;
@@ -50,57 +52,82 @@ static void LoadSdl( void )
         library = dlopen( "libSDL2-2.0.so.0", RTLD_NOW | RTLD_LOCAL );
     }
     if ( !library ) {
-        Port_Stop( "the window needs the 32-bit SDL2 library: %s", dlerror() );
+        return dlerror();
     }
 #define LOAD( name )                                                    \
     *(void **)&sdl.name = dlsym( library, "SDL_" #name );               \
     if ( !sdl.name ) {                                                  \
-        Port_Stop( "this SDL2 has no SDL_" #name );                     \
+        return "it has no SDL_" #name;                                  \
     }
     SDL_FUNCTIONS( LOAD )
+    return NULL;
 }
 
 /* ===== The pictures on their way from the game to the window ===== */
 
 #define WAITING         2
+#define LOOK_AROUND     4000000         // nanoseconds without a picture before the window looks at the buttons again
 
 typedef struct {
+    int         blank;                  // the vertical blank it belongs to
     int         w, h;
     unsigned    dots[PICTURE_MAX_W * PICTURE_MAX_H];
 } picture_t;
 
 static pthread_mutex_t  lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t   arrived;
 static picture_t        waiting[WAITING];       // the oldest first
 static int              waitingFirst, waitingCount;
+static int              shown, skipped, uneven;     // pictures; see CountPicture
+
+static void OpenQueue( void )
+{
+    pthread_condattr_t clock;
+
+    pthread_condattr_init( &clock );
+    pthread_condattr_setclock( &clock, CLOCK_MONOTONIC );
+    pthread_cond_init( &arrived, &clock );
+}
 
 // On the game's thread.
 void Window_Show( const unsigned *dots, int w, int h )
 {
-    SDL_Event   event = { .type = SDL_USEREVENT };
-    picture_t   *p;
+    picture_t *p;
 
     pthread_mutex_lock( &lock );
     if ( waitingCount == WAITING ) {
         waitingFirst = ( waitingFirst + 1 ) % WAITING;
         waitingCount--;
+        skipped++;
     }
     p = &waiting[( waitingFirst + waitingCount++ ) % WAITING];
+    p->blank = Clock_VBlanks();
     p->w = w;
     p->h = h;
     memcpy( p->dots, dots, w * h * sizeof( *dots ) );
+    pthread_cond_signal( &arrived );
     pthread_mutex_unlock( &lock );
-    sdl.PushEvent( &event );
 }
 
+// Waits a short while for a picture; 0 when none came.
 static int TakePicture( picture_t *to )
 {
-    int taken;
+    struct timespec until;
+    int             taken;
 
     pthread_mutex_lock( &lock );
+    if ( waitingCount == 0 ) {
+        clock_gettime( CLOCK_MONOTONIC, &until );
+        until.tv_nsec += LOOK_AROUND;
+        until.tv_sec += until.tv_nsec / 1000000000;
+        until.tv_nsec %= 1000000000;
+        pthread_cond_timedwait( &arrived, &lock, &until );
+    }
     taken = waitingCount > 0;
     if ( taken ) {
         const picture_t *p = &waiting[waitingFirst];
 
+        to->blank = p->blank;
         to->w = p->w;
         to->h = p->h;
         memcpy( to->dots, p->dots, p->w * p->h * sizeof( *p->dots ) );
@@ -109,6 +136,30 @@ static int TakePicture( picture_t *to )
     }
     pthread_mutex_unlock( &lock );
     return taken;
+}
+
+// A picture is on the screen now. Uneven: the time since the one before it is more than a quarter of a vertical blank
+// from what it is in the game.
+static void CountPicture( const picture_t *p )
+{
+    static unsigned last;
+    static int      lastBlank;
+    unsigned        now = Clock_Microseconds();
+    int             off = (int)( now - last ) - ( p->blank - lastBlank ) * 16683;
+
+    if ( shown++ && ( off > 4171 || off < -4171 ) ) {
+        uneven++;
+    }
+    Log_Print( LOG_WIN, "blank %d shown at %u: %d late", p->blank, now, off );
+    last = now;
+    lastBlank = p->blank;
+}
+
+void Window_LogPictures( void )
+{
+    if ( shown ) {
+        Log_Always( "pictures: %d shown, %d of them at an uneven pace; %d skipped", shown, uneven, skipped );
+    }
 }
 
 /* ===== Drawing the window ===== */
@@ -140,7 +191,8 @@ static void MakeTextures( int w, int h, int by )
 }
 
 // The television's picture is 4:3 and 240 lines high, or 480; fewer lines leave a black bar above and below. The dots
-// are first enlarged a whole number of times and then smoothly brought to size: sharp, and all equally large.
+// are first enlarged a whole number of times and then smoothly brought to size: sharp, and all equally large. (That
+// comes near to dots that cover exactly their share of the screen, whichever whole number it is.)
 static void DrawPicture( const picture_t *p )
 {
     int         outW, outH, w, h, lines = p->h > 256 ? 480 : 240;
@@ -330,6 +382,18 @@ static void OnPadAxis( const SDL_ControllerAxisEvent *event )
     }
 }
 
+// The window has lost the keyboard: another one, or Steam's overlay, gets the end of a press that began here.
+static void LetGo( void )
+{
+    int i;
+
+    keysHeld = 0;
+    for ( i = 0; i < MAX_PADS; i++ ) {
+        pads[i].buttons = pads[i].triggers = 0;
+        pads[i].stickX = pads[i].stickY = 0;
+    }
+}
+
 static void SetFull( int full )
 {
     windowFull = full;
@@ -364,6 +428,7 @@ static void OnKey( const SDL_KeyboardEvent *event )
 /* ===== The sound device ===== */
 
 #define SOUND_BUFFER        512             // samples the device takes at a time: 12 ms
+#define SOUND_AGAIN         3000000         // microseconds before it looks for a device again
 
 static void                 (*fillSound)( short *out, int count );
 static SDL_AudioDeviceID    soundDevice;
@@ -388,30 +453,51 @@ static void OpenSoundDevice( void )
     sdl.PauseAudioDevice( soundDevice, 0 );
 }
 
+static void StartSound( void )
+{
+    if ( sdl.InitSubSystem( SDL_INIT_AUDIO ) < 0 ) {
+        Log_Always( "no sound: %s", sdl.GetError() );
+        return;
+    }
+    OpenSoundDevice();
+    if ( !soundDevice ) {
+        sdl.QuitSubSystem( SDL_INIT_AUDIO );            // it may have found another sound system by the next time
+    }
+}
+
 void Window_OpenSound( void (*fill)( short *out, int count ) )
 {
     fillSound = fill;
     sdl.SetHint( SDL_HINT_AUDIO_DEVICE_APP_NAME, "Wild Arms" );
-    if ( sdl.InitSubSystem( SDL_INIT_AUDIO ) < 0 ) {
-        Log_Always( "no sound: %s", sdl.GetError() );
-        fillSound = NULL;
-        return;
-    }
-    OpenSoundDevice();
+    StartSound();
 }
 
-// A device came or went.
+// The device is gone, and with it perhaps the sound system.
 static void OnSoundDevice( const SDL_AudioDeviceEvent *event )
 {
-    if ( !fillSound || event->iscapture ) {
-        return;
-    }
-    if ( event->type == SDL_AUDIODEVICEREMOVED && soundDevice && event->which == soundDevice ) {
+    if ( event->type == SDL_AUDIODEVICEREMOVED && !event->iscapture && soundDevice && event->which == soundDevice ) {
+        Log_Always( "the sound device is gone" );
         sdl.CloseAudioDevice( soundDevice );
         soundDevice = 0;
+        sdl.QuitSubSystem( SDL_INIT_AUDIO );
     }
-    if ( !soundDevice ) {
-        OpenSoundDevice();
+}
+
+// Looks for a device again now and then as long as there is none.
+static void KeepSound( void )
+{
+    static unsigned tried;
+    static int      pause;                  // before the next try: longer and longer
+
+    if ( !fillSound || soundDevice ) {
+        pause = 0;
+    } else if ( !pause ) {
+        tried = Clock_Microseconds();
+        pause = SOUND_AGAIN;
+    } else if ( Clock_Microseconds() - tried > pause ) {
+        StartSound();
+        tried = Clock_Microseconds();
+        pause = pause < 10 * SOUND_AGAIN ? pause * 2 : pause;
     }
 }
 
@@ -426,25 +512,43 @@ int Window_Possible( void )
 
 int Window_Message( const char *text )
 {
-    LoadSdl();
-    if ( sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
-        Log_Always( "no message box: %s", sdl.GetError() );         // for one, a system without X11's own fonts
+    const char *wrong = LoadSdl();
+
+    if ( wrong || sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
+        Log_Always( "no message box: %s", wrong ? wrong : sdl.GetError() );     // for one, without X11's own fonts
+        unsetenv( "LD_PRELOAD" );               // Steam's, for games; these are programs of the system
+        unsetenv( "LD_LIBRARY_PATH" );
         execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
         execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );
     }
     return 1;
 }
 
+void Window_Init( void )
+{
+    const char *wrong = LoadSdl();
+
+    if ( wrong ) {
+        Port_Stop( "The window needs the 32-bit SDL2 library: %s", wrong );
+    }
+    sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
+    sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
+    if ( sdl.Init( SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER ) < 0 ) {
+        wrong = sdl.GetError();
+    } else if ( !getenv( "SDL_VIDEODRIVER" ) && !strcmp( sdl.GetCurrentVideoDriver(), "offscreen" ) ) {
+        wrong = "no screen was found";      // SDL's last resort: the game would run with nothing to see
+    }
+    if ( wrong ) {
+        Port_Stop( "No window can be opened: %s.\n\nWithout a screen, or without the system's 32-bit libraries for X11, "
+                   "which Steam needs as well, the game cannot run.", wrong );
+    }
+}
+
 void Window_Open( void )
 {
     SDL_RendererInfo info;
 
-    LoadSdl();
-    sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
-    sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
-    if ( sdl.Init( SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER ) < 0 ) {
-        Port_Stop( "SDL2 does not start: %s", sdl.GetError() );
-    }
+    Window_Init();
     window = sdl.CreateWindow( "Wild Arms", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720,
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
                                | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );
@@ -455,58 +559,67 @@ void Window_Open( void )
         renderer = sdl.CreateRenderer( window, -1, SDL_RENDERER_TARGETTEXTURE );
     }
     if ( !renderer ) {
-        Port_Stop( "no window: %s", sdl.GetError() );
+        Port_Stop( "No window can be opened: %s", sdl.GetError() );
     }
     sdl.GetRendererInfo( renderer, &info );
     Log_Print( LOG_SYS, "window: %s, %s", info.name,
                info.flags & SDL_RENDERER_PRESENTVSYNC ? "waits for the screen" : "does not wait for the screen" );
     sdl.ShowCursor( windowFull ? SDL_DISABLE : SDL_ENABLE );
+    OpenQueue();
     windowOpen = 1;
 }
 
-// On the first thread, until the window is closed.
+static void OnEvent( const SDL_Event *event )
+{
+    switch ( event->type ) {
+    case SDL_QUIT:
+        Log_Always( "the window is closed" );
+        Port_Exit( 0 );
+    case SDL_WINDOWEVENT:
+        if ( event->window.event == SDL_WINDOWEVENT_FOCUS_LOST ) {
+            LetGo();
+        }
+        break;
+    case SDL_KEYDOWN:
+    case SDL_KEYUP:
+        OnKey( &event->key );
+        break;
+    case SDL_AUDIODEVICEADDED:
+    case SDL_AUDIODEVICEREMOVED:
+        OnSoundDevice( &event->adevice );
+        break;
+    case SDL_CONTROLLERDEVICEADDED:
+        AddPad( event->cdevice.which );
+        break;
+    case SDL_CONTROLLERDEVICEREMOVED:
+        RemovePad( event->cdevice.which );
+        break;
+    case SDL_CONTROLLERBUTTONDOWN:
+    case SDL_CONTROLLERBUTTONUP:
+        OnPadButton( &event->cbutton );
+        break;
+    case SDL_CONTROLLERAXISMOTION:
+        OnPadAxis( &event->caxis );
+        break;
+    }
+    SendButtons();
+}
+
+// On the first thread, until the window is closed. The events come first, all of them: a slow screen must not keep the
+// buttons waiting behind its pictures.
 void Window_Run( void )
 {
     static picture_t    picture;
     SDL_Event           event;
 
-    while ( sdl.WaitEvent( &event ) ) {
-        switch ( event.type ) {
-        case SDL_QUIT:
-            Port_Exit( 0 );
-        case SDL_USEREVENT:
-            if ( TakePicture( &picture ) ) {
-                DrawPicture( &picture );
-            }
-            break;
-        case SDL_WINDOWEVENT:
-            if ( event.window.event == SDL_WINDOWEVENT_EXPOSED ) {
-                DrawPicture( &picture );
-            }
-            break;
-        case SDL_KEYDOWN:
-        case SDL_KEYUP:
-            OnKey( &event.key );
-            break;
-        case SDL_AUDIODEVICEADDED:
-        case SDL_AUDIODEVICEREMOVED:
-            OnSoundDevice( &event.adevice );
-            break;
-        case SDL_CONTROLLERDEVICEADDED:
-            AddPad( event.cdevice.which );
-            break;
-        case SDL_CONTROLLERDEVICEREMOVED:
-            RemovePad( event.cdevice.which );
-            break;
-        case SDL_CONTROLLERBUTTONDOWN:
-        case SDL_CONTROLLERBUTTONUP:
-            OnPadButton( &event.cbutton );
-            break;
-        case SDL_CONTROLLERAXISMOTION:
-            OnPadAxis( &event.caxis );
-            break;
+    for ( ;; ) {
+        while ( sdl.PollEvent( &event ) ) {
+            OnEvent( &event );
         }
-        SendButtons();
+        KeepSound();
+        if ( TakePicture( &picture ) ) {
+            DrawPicture( &picture );
+            CountPicture( &picture );
+        }
     }
-    Port_Stop( "the window stopped: %s", sdl.GetError() );
 }

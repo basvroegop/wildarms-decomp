@@ -71,6 +71,7 @@ static void WaitVBlank( void )
 {
     Clock_WaitVBlank();
     Screen_VBlank();
+    Card_VBlank();
     Interrupt_Deliver();
 }
 

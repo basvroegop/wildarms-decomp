@@ -1,0 +1,25 @@
+# two.play -- a save while another copy of the program (deck.py) writes to the same card:  slot=N,to=M,busy=0|1
+include port/tests/deck/screen.play
+include port/tests/deck/pick.play
+if busy == 0
+    say the other one may write now
+    wait 60
+    until cardState == 1 max 2000                    # the game has seen that the card is another
+else
+    press cross 1
+    until cardStep:s2 >= 5
+    say the other one may write now
+    wait 120
+    shot build/port/deck/two.png
+    press cross                                      # "Save failed!"
+end
+include port/tests/deck/pick.play
+press cross
+until cardState == 4
+until cardState == 2 max 600
+let there = to * 48
+if cardSaves+there:s2 != 1
+    fail nothing was saved
+end
+say saved
+stop

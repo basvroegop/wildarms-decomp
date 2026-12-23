@@ -1,0 +1,13 @@
+# battle.play -- a save, and then a battle that goes on by itself:  slot=N
+include port/tests/load.play
+wait 40
+battle 40 3
+menu max 2500
+heal lasting
+loop 200
+    order 0 1 0
+    order 1 1 0
+    order 2 1 0
+    turn max 4000
+    heal lasting
+end
