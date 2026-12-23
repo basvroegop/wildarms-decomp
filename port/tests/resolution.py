@@ -9,7 +9,8 @@ NAME picks checks by the start of their names; without one, all of them.
                     where the console has them, no fraction of a corner lost, nothing written elsewhere
     same_...        the same play at 1, 2, 3 and 4 x: the console's video memory, its whole memory, the calls of the libraries
                     and the length are the same at several moments and at the end. In the field, in menus, a battle, the
-                    way into one, a Guardian, a save, and from the logos over the film and the title to the choice of a save
+                    way into one, a Guardian, a flight over the world, a save, and from the logos over the film and the title to the
+                    choice of a save
     flat            menus, the title, a film and the field: made smaller again a higher picture is that of 1 x, dot for dot
     fights          battles made smaller again: nearly the picture of 1 x, and nothing has moved by a dot
     slow            a machine on which drawing takes too long: the resolution goes down, the game keeps its pace
@@ -37,6 +38,7 @@ from deck import CARD, PROGRAM                      # noqa: E402
 
 OUT = Path('build/port/resolution')
 BEST = Path('build/port/cards/SCEVMC0-SCUS94608.mcd')       # a party of level 99
+WORLD = Path('build/port/cards/wild-arms.14504.mcd')         # its save 6 has the vehicle that flies
 FIELD, SEAL = 12, 1                                 # saves of CARD: on a map with fights, on a seal
 FACTORS = (2, 3, 4)
 POOL = ThreadPoolExecutor(8)
@@ -52,7 +54,7 @@ def action(encounter, who, kind, number, force=2):
             'force=%d,picture=$-turn' % (encounter, encounter % 67, who, kind, number, force))
 
 
-# the script ($: where it may write), the card, frames to look at, how it starts
+# the script ($: where it may write; $title: the name alone), the card, frames to look at, how it starts
 SCENES = {
     'field': (same_play(1, FIELD), CARD, (400, 1500, 2900)),
     'walk': (same_play(4, FIELD), CARD, (600, 1600, 2400)),
@@ -61,6 +63,7 @@ SCENES = {
     'wipe': ('port/tests/resolution/wipe.play,slot=%d,name=$' % FIELD, CARD, (305, 312, 320, 330, 345, 360, 411)),
     'guardian': (action(1, 0, 5, 2), BEST, (400, 443, 500, 600, 700)),
     'spell': (action(1, 2, 3, 26), BEST, (340, 380, 420)),
+    'flight': ('port/tests/vehicle.play,slot=6,kind=1,folder=%s,save=$title' % OUT, WORLD, (900, 1500, 2100)),
     'save': (same_play(5, SEAL), CARD, (450, 560)),
     'title': (same_play(6, FIELD), CARD, (200, 400, 650, 730, 900, 1070), '--intro'),
 }
@@ -73,7 +76,7 @@ def run(title, scene, *options, limit=100):
     copy = OUT / (title + '.mcd')
     shutil.copy(card, copy)
     done = subprocess.run(['timeout', str(limit), PROGRAM, '--headless', '--fast', '--log=sys,cd', '--card2=none',
-                           '--card1=%s' % copy, '--play=' + play.replace('$', str(base)), *(more or ['--skip-intro']),
+                           '--card1=%s' % copy, '--play=' + play.replace('$title', title).replace('$', str(base)), *(more or ['--skip-intro']),
                            *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     copy.unlink()
     log = done.stdout.decode('latin1')
@@ -81,6 +84,12 @@ def run(title, scene, *options, limit=100):
     assert done.returncode == 0, '%s: exit %d %s' % (title, done.returncode, ''.join(
         re.findall(r'STOP.*|play: \w+\.play:\d+: .*', log)[-1:]))
     return log
+
+
+def tidy(title):
+    """away with what the scripts themselves write"""
+    for path in *OUT.glob(title + '-turn*'), *OUT.glob(title + '-1-*.png'), OUT / (title + '.ram'), OUT / (title + '.png'):
+        path.unlink(missing_ok=True)
 
 
 def pictures(title, scene):
@@ -118,8 +127,9 @@ def same(scene):
         last = OUT / (title + '.ram')
         files = [path for path in dumps + videos + [last] if path.exists()]
         found = {path.name[len(title):]: path.read_bytes() for path in files}
-        for path in files + list(OUT.glob(title + '-turn*')) + list(OUT.glob(title + '.png')):
+        for path in files:
             path.unlink()
+        tidy(title)
         lines = [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
                  if not re.search('resolution: |drawing: |picture |memory |port battle: |disc/', line)]
         return found, lines
@@ -167,6 +177,10 @@ def same_guardian():
     return same('guardian')
 
 
+def same_flight():
+    return same('flight')
+
+
 def same_save():
     return same('save')
 
@@ -210,7 +224,7 @@ def flat():
         title = 'flat-%s-%d' % (scene, factor)
         option, files = pictures(title, scene)
         run(title, scene, option, '--resolution=%d' % factor)
-        (OUT / (title + '.ram')).unlink(missing_ok=True)
+        tidy(title)
         return files
 
     scenes = {'menus': (6, 0.5), 'field': (6, 0.5), 'save': (1, 0), 'title': (0, 0)}
@@ -246,8 +260,7 @@ def fights():
         title = 'fights-%s-%d' % (scene, factor)
         option, files = pictures(title, scene)
         run(title, scene, option, '--resolution=%d' % factor)
-        for path in *OUT.glob(title + '-turn*'), OUT / (title + '.ram'), OUT / (title + '.png'):
-            path.unlink(missing_ok=True)
+        tidy(title)
         return files
 
     def distance(one, other, x, y):
@@ -303,20 +316,13 @@ def slow():
 
 
 def speed():
-    text = []
-    for scene in 'field', 'menus', 'battle', 'guardian':
-        numbers = []
-        for factor in 1, *FACTORS:
-            found = []
-            for _ in range(2):                          # the better one: others use this machine as well
-                log = run('speed', scene, '--resolution=%d' % factor)
-                found.append(tuple(map(float, re.search(r'drawing: ([\d.]+) ms a frame, ([\d.]+) ms at most', log).groups())))
-            numbers.append(min(found))
-        assert numbers[-1][0] < 12, '%s: %.1f ms a frame at 4 x' % (scene, numbers[-1][0])
-        text.append('%s %s' % (scene, ' '.join('%.1f/%.0f' % pair for pair in numbers)))
-    for path in OUT.glob('speed*'):
-        path.unlink()
-    return 'ms a frame, usual/most, at 1 2 3 4 x: ' + '; '.join(text)
+    """speed.sh, which runs on another machine as well"""
+    done = subprocess.run(['port/tests/speed.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    text = done.stdout.decode().strip()
+    assert done.returncode == 0, text
+    for scene, *numbers in (line.replace('/', ' ').split() for line in text.splitlines()[2:]):
+        assert float(numbers[-2]) < 12, '%s: %s ms a frame at 4 x' % (scene, numbers[-2])
+    return text
 
 
 def load():
@@ -341,8 +347,8 @@ def load():
 
 # ===== The sheet =====
 
-SHEET = (('field', 1500), ('menus', 700), ('battle', 600), ('guardian', 443), ('guardian', 600), ('spell', 380), ('wipe', 320),
-         ('wipe', 345), ('title', 900))
+SHEET = (('field', 1500), ('menus', 700), ('battle', 600), ('guardian', 443), ('guardian', 600), ('spell', 380), ('flight', 1500),
+         ('wipe', 320), ('wipe', 345), ('title', 900))
 
 
 def write(path, rows):
@@ -360,8 +366,7 @@ def sheet():
         title = 'sheet-%s-%d' % (scene, factor)
         option, files = pictures(title, scene)
         run(title, scene, option, '--resolution=%d' % factor)
-        for path in *OUT.glob(title + '-turn*'), OUT / (title + '.ram'), OUT / (title + '.png'):
-            path.unlink(missing_ok=True)
+        tidy(title)
         return dict(zip(SCENES[scene][2], files))
 
     jobs = [(scene, factor) for scene in dict(SHEET) for factor in (1, 4)]
@@ -385,7 +390,7 @@ def sheet():
     return '%d scenes, at 1 x beside 4 x' % len(SHEET)
 
 
-CHECKS = (drawing, same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_save, same_title, flat,
+CHECKS = (drawing, same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_flight, same_save, same_title, flat,
           fights, sheet)
 ALONE = (slow, speed, load)                         # these measure time
 
