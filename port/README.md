@@ -233,13 +233,16 @@ loaded when a window opens; without one it is not needed. Before each picture th
 screen slower than the game they would queue up otherwise. When it loses the keyboard it lets go of all buttons.
 
 The picture is 4:3, enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
-It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second. Measured with a simulated screen, 35 seconds in the field:
+It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second, in a battle half as many.
+Measured with a simulated screen, 35 seconds in the field:
 
 | screen | pictures at an uneven pace | left out |
 |---|---|---|
-| 59.9, 60, 60.1 Hz | 2 to 6 of 2100 | 0 |
+| 59.9, 60, 60.1 Hz | 2 to 10 of 2100 | 0 or 1 |
 | 40 Hz | | a third |
 | 90 Hz | all: they stay one and two turns of the screen by turns | 0 |
+
+A battle at 60 Hz: 9 to 14 of 1200, none left out, and none at 40 Hz either.
 
 At normal speed the program needs 5 to 8 hundredths of a processor core, not counting the enlarging by the graphics card.
 
@@ -374,6 +377,10 @@ interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.e
 (`port/sys/twins.c`).
 All 0.6 million calls that were compared wrote the same words. Both use the port's geometry unit, so that one is not
 tested by it.
+
+**Long play.** In step 7 the exploring player walked 40,000 frames from each of the 63 saves (294 battles, 1037 talks, 50 maps),
+the monkey 30,000 frames from each, and six new games ran for 60,000: no stop. Four windows ran at normal speed for 25 minutes: the
+clock was right to the frame and the memory stayed below 24 MB.
 
 **A new game** starts with each of the three characters. `rudy.play` gets through the village, over the world map and two halls into
 Berry Cave, where it pulls a lever and lights a bomb. Beyond that the player loses a battle (at level 1, alone, and it only presses
