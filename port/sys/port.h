@@ -86,11 +86,14 @@ const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS func
 /* ===== The disc (disc.c) ===== */
 
 #define SECTOR_BYTES         2048
+#define RAW_SECTOR_BYTES     2352
 
 void Disc_Open( const char *path );
 int  Disc_FindFile( const char *name, int *sector, int *size );     // "\\DIR\\NAME.EXT;1"; 0 when it is not there
 const char *Disc_FileAt( int sector, int *first );  // the file a sector belongs to
 void Disc_ReadSector( int sector, void *data );     // its 2048 bytes, native jumps written in
+int  Disc_ReadRaw( int sector, void *raw );         // all its bytes, from any thread; 0 when it cannot be read
+void Disc_ReadAhead( int sector, int count );       // these will be needed soon
 
 /* ===== Time (clock.c) ===== */
 
@@ -196,6 +199,29 @@ void Spu_Write( int addr, const void *data, int size );     // to its memory; da
 // The next count samples, left and right in turn. stream: as much of the disc's sound. out NULL: nobody listens.
 void Spu_Render( short *out, const short *stream, int count );
 
+/* ===== The sound's clock and output (sound.c) ===== */
+
+#define SOUND_RATE          44100
+
+extern int  soundOff;                               // --no-sound
+
+void Sound_Init( void );
+int  Sound_OpenWav( const char *path );             // --wav; 0 when it cannot be written
+void Sound_OpenDevice( void );                      // with a window
+void Sound_Lock( void );                            // around everything with the chip, the sequencer and the stream
+void Sound_Unlock( void );
+void Sound_SetTick( void (*function)( void ) );     // called locked, 60000 / 1001 times a second of sound
+void Sound_VBlank( void );                          // on the game's thread, after its work for a vertical blank
+void Sound_Finish( void );                          // completes the file
+
+/* ===== The disc's sound (stream.c) ===== */
+
+void Stream_SetFilter( int on, int file, int channel );     // which sectors sound; off: all
+void Stream_Start( int sector, int sectorsPerSecond );      // the disc plays from there, by itself
+void Stream_Stop( void );
+int  Stream_Sector( void );                         // where the disc is, -1 when it does not play
+void Stream_Render( short *out, int count );        // called locked: the next count samples, left and right in turn; silence if none
+
 /* ===== The screen (raster.c, screen.c, window.c) ===== */
 
 #define VRAM_W              1024
@@ -229,6 +255,7 @@ extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 int  Window_Possible( void );                       // whether there is a display
 void Window_Open( void );
 int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
+void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 

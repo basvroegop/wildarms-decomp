@@ -29,7 +29,8 @@ int             windowKeyboard;                 // --keyboard
     F( UpdateTexture ) F( SetTextureScaleMode ) F( SetRenderTarget ) F( SetRenderDrawColor ) F( RenderClear )       \
     F( RenderCopy ) F( RenderPresent ) F( WaitEvent ) F( PushEvent ) F( GameControllerOpen )                        \
     F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
-    F( ShowSimpleMessageBox )
+    F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
+    F( GetCurrentAudioDriver )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -360,6 +361,60 @@ static void OnKey( const SDL_KeyboardEvent *event )
     }
 }
 
+/* ===== The sound device ===== */
+
+#define SOUND_BUFFER        512             // samples the device takes at a time: 12 ms
+
+static void                 (*fillSound)( short *out, int count );
+static SDL_AudioDeviceID    soundDevice;
+
+static void OnSound( void *unused, Uint8 *out, int bytes )
+{
+    fillSound( (short *)out, bytes / 4 );
+}
+
+// The system's own choice of device; the sound server moves the sound along when that changes.
+static void OpenSoundDevice( void )
+{
+    SDL_AudioSpec want = { .freq = SOUND_RATE, .format = AUDIO_S16SYS, .channels = 2, .samples = SOUND_BUFFER,
+                           .callback = OnSound };
+
+    soundDevice = sdl.OpenAudioDevice( NULL, 0, &want, NULL, 0 );
+    if ( !soundDevice ) {
+        Log_Always( "no sound device: %s", sdl.GetError() );
+        return;
+    }
+    Log_Print( LOG_SND, "sound: %s", sdl.GetCurrentAudioDriver() );
+    sdl.PauseAudioDevice( soundDevice, 0 );
+}
+
+void Window_OpenSound( void (*fill)( short *out, int count ) )
+{
+    fillSound = fill;
+    sdl.SetHint( SDL_HINT_AUDIO_DEVICE_APP_NAME, "Wild Arms" );
+    if ( sdl.InitSubSystem( SDL_INIT_AUDIO ) < 0 ) {
+        Log_Always( "no sound: %s", sdl.GetError() );
+        fillSound = NULL;
+        return;
+    }
+    OpenSoundDevice();
+}
+
+// A device came or went.
+static void OnSoundDevice( const SDL_AudioDeviceEvent *event )
+{
+    if ( !fillSound || event->iscapture ) {
+        return;
+    }
+    if ( event->type == SDL_AUDIODEVICEREMOVED && soundDevice && event->which == soundDevice ) {
+        sdl.CloseAudioDevice( soundDevice );
+        soundDevice = 0;
+    }
+    if ( !soundDevice ) {
+        OpenSoundDevice();
+    }
+}
+
 /* ===== The window ===== */
 
 int Window_Possible( void )
@@ -432,6 +487,10 @@ void Window_Run( void )
         case SDL_KEYDOWN:
         case SDL_KEYUP:
             OnKey( &event.key );
+            break;
+        case SDL_AUDIODEVICEADDED:
+        case SDL_AUDIODEVICEREMOVED:
+            OnSoundDevice( &event.adevice );
             break;
         case SDL_CONTROLLERDEVICEADDED:
             AddPad( event.cdevice.which );

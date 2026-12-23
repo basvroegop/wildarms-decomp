@@ -1,0 +1,4 @@
+# listen.play -- loads a save and stands still, to hear the map's music:  slot=N,seconds=S
+include load.play
+wait seconds * 60
+stop

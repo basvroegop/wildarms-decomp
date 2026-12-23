@@ -279,6 +279,8 @@ static void Usage( void )
         "  --fullscreen     start on the full screen (the default in a package; --no-fullscreen: a window)\n"
         "  --keyboard       the keyboard plays as well while a controller is connected\n"
         "  --scale=whole    scale by whole numbers only (default: --scale=fit)\n"
+        "  --no-sound       do not open the sound device\n"
+        "  --wav=FILE       write the sound to a file, also without a window\n"
         "  --no-dither      leave the console's dot pattern in smooth colours out\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
@@ -324,6 +326,8 @@ int main( int argc, char **argv )
             windowFull = 0;
         } else if ( !strcmp( a, "--keyboard" ) ) {
             windowKeyboard = 1;
+        } else if ( !strcmp( a, "--no-sound" ) ) {
+            soundOff = 1;
         } else if ( !strcmp( a, "--no-dither" ) ) {
             noDither = 1;
         } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {
@@ -331,6 +335,7 @@ int main( int argc, char **argv )
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
+                    && !( !strncmp( a, "--wav=", 6 ) && Sound_OpenWav( a + 6 ) )
                     && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
                     && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
                     && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, SHOT_SCREEN ) )
@@ -351,11 +356,13 @@ int main( int argc, char **argv )
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );
     Module_Init();
+    Sound_Init();
     if ( wantWindow ) {
         pthread_t game;
 
         Window_Open();
         Clock_Init();
+        Sound_OpenDevice();
         if ( pthread_create( &game, NULL, RunGame, NULL ) ) {
             Port_Stop( "no thread for the game" );
         }

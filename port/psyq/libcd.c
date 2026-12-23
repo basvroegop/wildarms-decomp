@@ -21,8 +21,7 @@ static union {
 } sector;
 static int      sectorAt;               // bytes CdGetSector took from it
 
-static int      streaming;              // CdRead2: the disc plays by itself
-static int      streamStart, streamLine;
+static int      filterFile, filterChannel;      // CdlSetfilter: which sectors of a stream sound
 
 static int ToBcd( int n )
 {
@@ -91,14 +90,12 @@ CdlCB CdReadyCallback( CdlCB func )
     return before;
 }
 
-// where the disc is now: it moves by itself while it plays a stream, at double speed
+// where the disc is now: it moves by itself while it plays a stream
 static int CurrentSector( void )
 {
-    if ( !streaming ) {
-        return seekSector;
-    }
-    // 150 sectors a second, 262.5 lines 59.94 times a second
-    return streamStart + ( Clock_Lines() - streamLine ) / ( LINES_PER_FRAME * 60 / ( 2 * SECTORS_PER_SECOND ) );
+    int at = Stream_Sector();
+
+    return at < 0 ? seekSector : at;
 }
 
 static void LogRead( int first, int count )
@@ -141,7 +138,7 @@ static int Command( u_char com, u_char *param )
     case CdlSetloc:
     case CdlSeekL:
     case CdlSeekP:
-        streaming = 0;
+        Stream_Stop();
         seekSector = CdPosToInt( (CdlLOC *)param );
         break;
     case CdlSetmode:
@@ -149,18 +146,20 @@ static int Command( u_char com, u_char *param )
         break;
     case CdlSetfilter:
         Log_Print( LOG_CD, "CdlSetfilter file %d, channel %d", param[0], param[1] );
+        filterFile = param[0];
+        filterChannel = param[1];
         break;
     case CdlPause:
     case CdlStop:
         Log_Print( LOG_CD, "%s", com == CdlPause ? "CdlPause" : "CdlStop" );
         seekSector = CurrentSector();
-        streaming = 0;
+        Stream_Stop();
         break;
     case CdlMute:
     case CdlDemute:
         break;
     case CdlReadN:
-        streaming = 0;
+        Stream_Stop();
         DeliverSectors();
         break;
     case CdlGetlocP: {
@@ -226,7 +225,7 @@ int CdGetSector( void *madr, int size )
     return 1;
 }
 
-// Music from the disc: the position moves, so the game sees it start, loop and end; the sound itself is step 5.
+// Music from the disc: from here on it plays by itself (port/sys/stream.c), until another command.
 int CdRead2( long mode )
 {
     int         start;
@@ -235,10 +234,10 @@ int CdRead2( long mode )
     if ( mode & CdlModeStream ) {
         Port_Stop( "CdRead2: films are step 6" );
     }
-    Port_Stub( "CdRead2", "streamed music is silent until step 5" );
     Log_Print( LOG_CD, "CdRead2( 0x%lX ): plays %s + 0x%X", mode, file, ( seekSector - start ) * SECTOR_BYTES );
-    streaming = 1;
-    streamStart = seekSector;
-    streamLine = Clock_Lines();
+    if ( mode & CdlModeRT ) {
+        Stream_SetFilter( ( mode & CdlModeSF ) != 0, filterFile, filterChannel );
+        Stream_Start( seekSector, mode & CdlModeSpeed ? 2 * SECTORS_PER_SECOND : SECTORS_PER_SECOND );
+    }
     return 1;
 }

@@ -84,6 +84,7 @@ void Port_Stop( const char *format, ... )
     va_end( args );
     fprintf( stderr, "[%5d] STOP %s\n", frameCount, text );
     Crash_PrintCalls();
+    Sound_Finish();
     Cover_Write();
     Package_SayStop( text );
     fflush( NULL );
@@ -122,6 +123,7 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Sound_Finish();
     Twins_Report();
     Cover_Write();
     fflush( NULL );
