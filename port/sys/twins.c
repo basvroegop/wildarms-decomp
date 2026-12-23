@@ -158,7 +158,7 @@ int Twins_Start( const char *argument )
     int t;
 
     every = atoi( argument );
-    if ( every < 1 || !Mips_Load() ) {
+    if ( every < 1 || !Mips_Load( "main" ) ) {
         return 0;
     }
     before = malloc( RAM_SIZE );

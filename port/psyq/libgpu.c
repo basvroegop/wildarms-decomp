@@ -1,18 +1,17 @@
 // libgpu.c -- libgpu: video memory, the drawing environment, primitives and ordering tables
 //
-// Video memory is a 1024 x 512 image of 16-bit dots. Copies to, from and within it are done at once. DrawOTag walks the
-// list, checks every packet, keeps the drawing state (area, offset, texture page and window) and hands the primitives to
-// raster.c. What the display shows goes to port/sys/screen.c.
+// Video memory is a 1024 x 512 image of 16-bit dots (port/sys/screen.c, which also shows it). Copies to, from and
+// within it are done at once. DrawOTag walks the list, checks every packet, keeps the drawing state (area, offset,
+// texture page and window) and hands the primitives to raster.c.
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include "port.h"
 #include "interrupt.h"
 #include "raster.h"
+#include "film.h"
 
 #define TAG_END         0xFFFFFF
-
-u_short vram[VRAM_H][VRAM_W];
 
 drawState_t     draw;
 
@@ -457,5 +456,10 @@ DISPENV *PutDispEnv( DISPENV *env )
     display = *env;
     ShowDisplay();
     Log_Print( LOG_GPU, "PutDispEnv( %d, %d, %d x %d )", env->disp.x, env->disp.y, env->disp.w, env->disp.h );
+    if ( env->isrgb24 ) {
+        // a film's picture is loaded, not drawn: this is its frame
+        Film_ShowFrame();
+        Port_FrameDrawn( Film_TakeTime() );
+    }
     return env;
 }

@@ -1,0 +1,9 @@
+# title.play -- to be included: the opening's film plays or is about to; START ends it, and the title waits
+include names.play
+program opening max 900
+until step == 129 max 60
+wait 40
+press start
+until step == 0 max 60
+until bright == 128 max 120
+wait 10

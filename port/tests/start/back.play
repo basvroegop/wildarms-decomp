@@ -1,0 +1,26 @@
+# back.play -- three times from the title into a save and back with the buttons; then a new battle to its end:  slot=N
+include title.play
+loop 3
+    include begin.play
+    include port/tests/load.play
+    wait 60
+    show map leaderX leaderZ
+    shot build/port/start/back-map.png
+    press start+select+l1+l2+r1+r2 31                # half a second, as the game asks
+    program opening max 10
+    include title.play
+    shot build/port/start/back-title.png
+end
+include begin.play
+include port/tests/load.play
+wait 40
+battle 1
+menu max 2500
+shot build/port/start/back-battle.png
+fight max 9000
+wait 60
+until running !& 0x20000000 max 900
+wait 60
+say the map is back
+shot build/port/start/back-after.png
+stop

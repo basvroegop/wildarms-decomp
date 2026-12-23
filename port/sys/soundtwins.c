@@ -216,7 +216,7 @@ int SoundTwins_Start( void )
 {
     int i;
 
-    if ( !Mips_Load() ) {
+    if ( !Mips_Load( "main" ) ) {
         return 0;
     }
     for ( i = 0; i < ANSWER_COUNT; i++ ) {

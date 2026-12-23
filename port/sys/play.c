@@ -6,6 +6,7 @@
 //     press BUTTONS [N]            holds them N frames (default 4), then lets go for 4
 //     hold BUTTONS [N]             from now on (or N frames); hold none lets go
 //     until COND [max N]           waits until it is true; after N frames (default 3600) the run fails
+//     program NAME [max N]         waits until a program of the disc runs: boot, opening or main
 //     mash BUTTONS N until COND [max N]     a press every N frames until it is true
 //     walk X Z [max N]             steers the leader to a place in a straight line, 8 dots near
 //     monkey N [SEED]              N frames of any direction and button, the same for the same SEED
@@ -34,7 +35,8 @@
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
 // (N a number or a name) with the size 1, 2, 4 or, for numbers that can be negative, s1, s2; an @ goes through the pointer at the place so far
-// (gameState+0x408@+4:4). A symbol is one of the matching build's (build/main.elf, build/ut0.elf) or an address with 0x.
+// (gameState+0x408@+4:4). A symbol is one of the program that runs, from the matching build (build/main.elf and ut0.elf,
+// build/opening.elf, build/boot.elf), or an address with 0x.
 // COND is VALUE OP VALUE with == != < > <= >= & (a common bit) or !& (none), joined by "and".  $NAME in a file name or a text is
 // the value of NAME; NAME=TEXT after --play=FILE gives one that is a text.
 #include <ctype.h>
@@ -122,33 +124,51 @@ static char *LoadFile( const char *path )
     return data;
 }
 
-unsigned Play_Symbol( const char *name )
+unsigned Play_SymbolIn( const char *module, const char *name )
 {
-    static const char *const    paths[2] = { "build/main.elf", "build/ut0.elf" };
-    static char                 *elf[2];
-    int                         f, i, k;
+    static struct {
+        char    module[16], *elf;
+    } files[4];                                     // the three programs and ut0
+    int     f, i, k;
 
-    for ( f = 0; f < 2; f++ ) {
-        const Elf32_Ehdr    *head;
-        const Elf32_Shdr    *section;
+    for ( f = 0; files[f].elf && strcmp( files[f].module, module ); f++ ) {
+    }
+    if ( !files[f].elf ) {
+        char path[64];
 
-        if ( !elf[f] && !( elf[f] = LoadFile( paths[f] ) ) ) {
-            continue;
-        }
-        head = (const Elf32_Ehdr *)elf[f];
-        section = (const Elf32_Shdr *)( elf[f] + head->e_shoff );
+        snprintf( path, sizeof( path ), "build/%s.elf", module );
+        snprintf( files[f].module, sizeof( files[f].module ), "%s", module );
+        files[f].elf = LoadFile( path );
+    }
+    if ( files[f].elf ) {
+        const char          *elf = files[f].elf;
+        const Elf32_Ehdr    *head = (const Elf32_Ehdr *)elf;
+        const Elf32_Shdr    *section = (const Elf32_Shdr *)( elf + head->e_shoff );
+
         for ( i = 0; i < head->e_shnum; i++ ) {
-            const Elf32_Sym *symbol = (const Elf32_Sym *)( elf[f] + section[i].sh_offset );
+            const Elf32_Sym *symbol = (const Elf32_Sym *)( elf + section[i].sh_offset );
 
             for ( k = 0; section[i].sh_type == SHT_SYMTAB && k < section[i].sh_size / sizeof( *symbol ); k++ ) {
                 if ( symbol[k].st_shndx != SHN_UNDEF
-                     && !strcmp( elf[f] + section[section[i].sh_link].sh_offset + symbol[k].st_name, name ) ) {
+                     && !strcmp( elf + section[section[i].sh_link].sh_offset + symbol[k].st_name, name ) ) {
                     return symbol[k].st_value;
                 }
             }
         }
     }
     return 0;
+}
+
+unsigned Play_Symbol( const char *name )
+{
+    const char  *program = Program_Name();
+    unsigned    addr;
+
+    if ( *program && strcmp( program, "main" ) ) {
+        return Play_SymbolIn( program, name );
+    }
+    addr = Play_SymbolIn( "main", name );
+    return addr ? addr : Play_SymbolIn( "ut0", name );
 }
 
 /* ===== Values ===== */
@@ -656,6 +676,10 @@ static int Step( const char *text )
     if ( !strcmp( word, "until" ) ) {
         value = TakeMax( TakeCondition( p, &yes ) );
         return yes || GiveUp( frames, value );
+    }
+    if ( !strcmp( word, "program" ) ) {
+        p = Word( p, other, sizeof( other ) );
+        return !strcmp( Program_Name(), other ) || GiveUp( frames, TakeMax( p ) );
     }
     if ( !strcmp( word, "mash" ) ) {
         p = TakeValue( TakeButtons( p, &buttons ), &value );

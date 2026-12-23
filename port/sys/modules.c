@@ -25,6 +25,8 @@ typedef struct {
     unsigned            offset;     // where the module starts in the file
     unsigned            base;       // the address of that place
     const function_t    *functions; // in the order of their addresses
+    unsigned            entry;      // of a program of its own; 0: an overlay
+    unsigned            clearFrom, clearTo;     // the variables its start-up code clears
 } module_t;
 
 extern const module_t portModules[];
@@ -77,7 +79,7 @@ void Module_Init( void )
 }
 
 // the bytes of the jump; without a native function an instruction that stops the program (crash.c names the function)
-static void MakeJump( unsigned char jump[JUMP_SIZE], unsigned native )
+void Module_WriteJump( unsigned char *jump, unsigned native )
 {
     static const unsigned char  undefined[JUMP_SIZE] = { 0x0F, 0x0B, 0x0F, 0x0B, 0x0F, 0x0B, 0x90 };
 
@@ -109,7 +111,7 @@ void Module_PatchSector( int sector, unsigned char *data )
         unsigned char   jump[JUMP_SIZE];
         unsigned        i;
 
-        MakeJump( jump, patches[low].native );
+        Module_WriteJump( jump, patches[low].native );
         for ( i = 0; i < JUMP_SIZE; i++ ) {
             if ( patches[low].pos + i - start < SECTOR_BYTES ) {
                 data[patches[low].pos + i - start] = jump[i];
@@ -143,4 +145,18 @@ const char *Module_FunctionAt( unsigned addr )
         }
     }
     return found;
+}
+
+const char *Module_ProgramAt( unsigned entry, unsigned *clearFrom, unsigned *clearTo )
+{
+    const module_t *m;
+
+    for ( m = portModules; m->name; m++ ) {
+        if ( m->entry && m->entry == entry ) {
+            *clearFrom = m->clearFrom;
+            *clearTo = m->clearTo;
+            return m->name;
+        }
+    }
+    return NULL;
 }

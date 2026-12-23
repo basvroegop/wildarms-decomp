@@ -1,0 +1,5 @@
+# names.play -- the opening program's memory (include/opening/title_main.h); the names mean this only while it runs
+let step : runFlags:4                                # 0: the title waits; 129: a film plays; 130, 131: it fades
+let lit : promptTilesLit:4                           # how many of the 128 tiles of PUSH START BUTTON are there
+let bright : titleBright:4
+include port/tests/names.play

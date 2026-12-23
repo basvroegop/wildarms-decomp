@@ -33,6 +33,7 @@ typedef struct {
     symbol_t    *syms;
     int         count;
     unsigned    entry;      // __SN_ENTRY_POINT, or 0
+    const char  *elf;
 } module_t;
 
 static void Die( const char *fmt, ... )
@@ -116,6 +117,7 @@ static void LoadModule( module_t *m, const char *name )
     m->syms = calloc( n, sizeof( symbol_t ) );
     m->count = 0;
     m->entry = 0;
+    m->elf = elf;
     for ( j = 0; j < n; j++ ) {
         symbol_t *s = &m->syms[m->count];
 
@@ -345,9 +347,42 @@ static void DiscPlace( const char *name, const char **file, unsigned *offset, un
     }
 }
 
+// the instruction at an address of the module
+static unsigned Instruction( const module_t *m, unsigned addr )
+{
+    const Elf32_Ehdr    *eh = (const Elf32_Ehdr *)m->elf;
+    const Elf32_Shdr    *sh = (const Elf32_Shdr *)( m->elf + eh->e_shoff );
+    int                 i;
+
+    for ( i = 0; i < eh->e_shnum; i++ ) {
+        if ( sh[i].sh_type == SHT_PROGBITS && addr >= sh[i].sh_addr && addr + 4 <= sh[i].sh_addr + sh[i].sh_size ) {
+            return *(const unsigned *)( m->elf + sh[i].sh_offset + ( addr - sh[i].sh_addr ) );
+        }
+    }
+    Die( "%s has nothing at 0x%x", m->name, addr );
+    return 0;
+}
+
+// A program's start-up code first clears its variables, from the address it loads into $v0 to the one in $v1, each with
+// lui and addiu.
+static void ClearedPart( const module_t *m, unsigned *from, unsigned *to )
+{
+    unsigned code[4], i;
+
+    for ( i = 0; i < 4; i++ ) {
+        code[i] = Instruction( m, m->entry + i * 4 );
+    }
+    if ( code[0] >> 16 != 0x3C02 || code[1] >> 16 != 0x2442 || code[2] >> 16 != 0x3C03 || code[3] >> 16 != 0x2463 ) {
+        Die( "%s: this start-up code is unknown", m->name );
+    }
+    *from = ( code[0] << 16 ) + (short)code[1];
+    *to = ( code[2] << 16 ) + (short)code[3];
+}
+
 static void WriteTable( module_t *main, int count, char **names )
 {
-    int i, j;
+    int         i, j;
+    unsigned    entry[count], clearFrom[count], clearTo[count];
 
     printf( "# made by port/tools/modtool.c: the functions of every module and their native versions\n" );
     printf( "\t.section .rodata\n" );
@@ -355,7 +390,13 @@ static void WriteTable( module_t *main, int count, char **names )
         module_t m;
 
         LoadModule( &m, names[i] );
-        MarkMainFunctions( &m, main );
+        entry[i] = clearFrom[i] = clearTo[i] = 0;
+        if ( IsProgram( names[i] ) ) {
+            entry[i] = m.entry;
+            ClearedPart( &m, &clearFrom[i], &clearTo[i] );
+        } else {
+            MarkMainFunctions( &m, main );
+        }
         qsort( m.syms, m.count, sizeof( symbol_t ), CompareAddrs );
         printf( "%s_functions:\n", names[i] );
         for ( j = 0; j < m.count; j++ ) {
@@ -385,10 +426,11 @@ static void WriteTable( module_t *main, int count, char **names )
         unsigned    offset, base;
 
         DiscPlace( names[i], &file, &offset, &base );
-        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions\n\t.pushsection .rodata.str\n1:\t.string \"%s\"\n"
-                "2:\t.string \"%s;1\"\n\t.popsection\n", offset, base, names[i], names[i], file );
+        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions, 0x%x, 0x%x, 0x%x\n\t.pushsection .rodata.str\n"
+                "1:\t.string \"%s\"\n2:\t.string \"%s;1\"\n\t.popsection\n", offset, base, names[i], entry[i],
+                clearFrom[i], clearTo[i], names[i], file );
     }
-    printf( "\t.long 0, 0, 0, 0, 0\n\t.section .note.GNU-stack,\"\",@progbits\n" );
+    printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0\n\t.section .note.GNU-stack,\"\",@progbits\n" );
 }
 
 int main( int argc, char **argv )

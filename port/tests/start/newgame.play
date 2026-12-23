@@ -1,0 +1,19 @@
+# newgame.play -- a new game from the title, some of its first map, and back to the title
+include title.play
+include begin.play
+until cardState == 1 and screens == 1 max 2000
+press right                                          # "New Game"
+wait 8
+press cross
+until cardState == 5
+wait 20
+press cross                                          # the first of the three characters
+until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+explore 1500 1
+wait 90
+show map leaderX leaderZ
+shot build/port/start/newgame.png
+press start+select+l1+l2+r1+r2 31                    # half a second, as the game asks
+program opening max 10
+include title.play
+stop

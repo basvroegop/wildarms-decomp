@@ -4,6 +4,9 @@
 #include <string.h>
 #include "port.h"
 
+unsigned short          vram[VRAM_H][VRAM_W];   // what is in it stays when another program starts
+int                     noDither;
+
 static displayArea_t    area;
 static int              shownSinceVBlank;       // whether the window has this vertical blank's picture
 

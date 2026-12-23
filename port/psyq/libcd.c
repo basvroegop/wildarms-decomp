@@ -7,6 +7,7 @@
 #include <libcd.h>
 #include "port.h"
 #include "interrupt.h"
+#include "film.h"
 
 #define PREGAP              150         // sectors before sector 0 (two seconds)
 #define SECTORS_PER_SECOND  75
@@ -47,9 +48,17 @@ int CdPosToInt( CdlLOC *p )
     return ( FromBcd( p->minute ) * 60 + FromBcd( p->second ) ) * SECTORS_PER_SECOND + FromBcd( p->sector ) - PREGAP;
 }
 
+static void StopPlaying( void )
+{
+    Film_Stop();
+    Stream_Stop();
+}
+
+// The drive is reset: a program that starts finds it standing still.
 int CdInit( void )
 {
     Log_Print( LOG_CD, "CdInit()" );
+    StopPlaying();
     return 1;
 }
 
@@ -88,6 +97,12 @@ CdlCB CdReadyCallback( CdlCB func )
 
     readyCallback = func;
     return before;
+}
+
+// No sector is handed over by the DMA here, so there is nothing to tell its callback.
+void *CdDataCallback( void (*func)() )
+{
+    return 0;
 }
 
 // where the disc is now: it moves by itself while it plays a stream
@@ -138,7 +153,7 @@ static int Command( u_char com, u_char *param )
     case CdlSetloc:
     case CdlSeekL:
     case CdlSeekP:
-        Stream_Stop();
+        StopPlaying();
         seekSector = CdPosToInt( (CdlLOC *)param );
         break;
     case CdlSetmode:
@@ -153,13 +168,13 @@ static int Command( u_char com, u_char *param )
     case CdlStop:
         Log_Print( LOG_CD, "%s", com == CdlPause ? "CdlPause" : "CdlStop" );
         seekSector = CurrentSector();
-        Stream_Stop();
+        StopPlaying();
         break;
     case CdlMute:
     case CdlDemute:
         break;
     case CdlReadN:
-        Stream_Stop();
+        StopPlaying();
         DeliverSectors();
         break;
     case CdlGetlocP: {
@@ -194,6 +209,11 @@ int CdControl( u_char com, u_char *param, u_char *result )
     return ok;
 }
 
+int CdControlB( u_char com, u_char *param, u_char *result )
+{
+    return CdControl( com, param, result );
+}
+
 int CdControlF( u_char com, u_char *param )
 {
     return Command( com, param );
@@ -225,18 +245,18 @@ int CdGetSector( void *madr, int size )
     return 1;
 }
 
-// Music from the disc: from here on it plays by itself (port/sys/stream.c), until another command.
+// Music or a film from the disc: from here on it plays by itself (port/sys/stream.c), until another command.
 int CdRead2( long mode )
 {
     int         start;
     const char  *file = Disc_FileAt( seekSector, &start );
 
-    if ( mode & CdlModeStream ) {
-        Port_Stop( "CdRead2: films are step 6" );
-    }
     Log_Print( LOG_CD, "CdRead2( 0x%lX ): plays %s + 0x%X", mode, file, ( seekSector - start ) * SECTOR_BYTES );
     if ( mode & CdlModeRT ) {
         Stream_SetFilter( ( mode & CdlModeSF ) != 0, filterFile, filterChannel );
+        if ( mode & CdlModeStream ) {
+            Film_Start( seekSector );
+        }
         Stream_Start( seekSector, mode & CdlModeSpeed ? 2 * SECTORS_PER_SECOND : SECTORS_PER_SECOND );
     }
     return 1;

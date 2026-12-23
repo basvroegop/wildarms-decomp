@@ -11,6 +11,7 @@
 #define RAM_SIZE            0x200000u
 #define SCRATCH_BASE        0x1F800000u
 #define SCRATCH_SIZE        0x400u
+#define BIOS_RESET          0xBFC00000u             // a program that jumps here starts the console again
 
 void Mem_Map( void );
 int  Mem_IsRam( const void *p, unsigned size );     // whether p..p + size lies in the console's memory
@@ -77,6 +78,9 @@ void Twins_Report( void );
 int  SoundTwins_Start( void );                      // --sound-twins, the sound library (soundtwins.c)
 int  SoundTwins_OnSignal( int number, void *context );
 void SoundTwins_Report( void );
+int  FilmTwins_Choose( const char *path );          // --film-twins=FILE, the unpacking of a film (filmtwins.c)
+int  FilmTwins_On( void );
+void FilmTwins_Run( void ) __attribute__(( noreturn ));
 
 /* ===== The game's functions (modules.c) ===== */
 
@@ -85,6 +89,21 @@ void Module_Init( void );
 void Module_PatchSector( int sector, unsigned char *data );
 int  Module_IsNative( unsigned addr );              // whether a jump to a native function is at addr
 const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS function that starts at addr, or 0
+void Module_WriteJump( unsigned char *code, unsigned native );
+// The program (no overlay) whose start-up code is at entry, or 0, and the variables that code clears.
+const char *Module_ProgramAt( unsigned entry, unsigned *clearFrom, unsigned *clearTo );
+
+/* ===== The programs (program.c) ===== */
+
+extern int  skipIntro;                              // --skip-intro: straight to WILDARMS.EXE
+
+void Program_RunAll( void );                        // the game, from the first program on
+// These leave the running program for good.
+void Program_StartFile( const char *path ) __attribute__(( noreturn ));     // "\\DIR\\NAME.EXT;1", loaded here
+void Program_StartLoaded( unsigned entry ) __attribute__(( noreturn ));     // one that is in memory already
+int  Program_IsEntry( unsigned entry );             // whether a program starts there, not an overlay
+const char *Program_Name( void );                   // the one that runs: "boot", "opening", "main"
+int  Program_Count( void );                         // how many have been started
 
 /* ===== The disc (disc.c) ===== */
 
@@ -108,6 +127,7 @@ void Clock_Init( void );
 int  Clock_VBlanks( void );                         // vertical blanks since the start
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with
 
 /* ===== Input (input.c) ===== */
@@ -136,7 +156,8 @@ unsigned Input_ButtonByName( const char *name, int length );    // 0 when there 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
 void Play_Frame( void );
 unsigned Play_Buttons( void );
-unsigned Play_Symbol( const char *name );           // the address of a symbol of the matching build, or 0
+unsigned Play_SymbolIn( const char *module, const char *name );     // the address of a symbol of build/<module>.elf, or 0
+unsigned Play_Symbol( const char *name );           // of the program that runs; main's also in ut0
 void Explore_Start( unsigned seed );                // explore.c, a player that finds its way
 void Explore_StartGoal( int x, int z, int kind, int inside );   // to a place, or to the actor of a kind >= 0; inside: through no other door
 int Explore_Arrived( void );
@@ -232,7 +253,7 @@ void Stream_Render( short *out, int count );        // called locked: the next c
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
 
-extern unsigned short   vram[VRAM_H][VRAM_W];       // video memory (libgpu.c)
+extern unsigned short   vram[VRAM_H][VRAM_W];       // video memory (screen.c)
 
 extern int  noDither;                               // --no-dither: leave out the pattern in smooth colours
 
@@ -262,14 +283,12 @@ void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a
 void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
-/* ===== The start (main.c, context.S) ===== */
+/* ===== Frames (main.c), and the game's stack (context.S) ===== */
 
 extern int  frameCount;                             // frames drawn (DrawOTag)
 
 void Port_FrameDrawn( unsigned microseconds );      // counts a frame and its drawing; ends the run after --frames
 void Port_LogTimes( void );
-// Leaves the running program for good and starts another one from the disc.
-void Port_StartProgram( const char *path ) __attribute__(( noreturn ));
 void Port_CallOnStack( void (*function)( void ), void *top );
 
 #endif

@@ -39,16 +39,18 @@ The port needs a finished matching build: its symbol tables (`build/<module>.elf
 
     tools/dk make split && tools/dk make -j8
     port/pk make -C port -j8
-    port/pk timeout 60 build/port/wildarms --fast --log=all --frames=300
+    port/pk timeout 60 build/port/wildarms --headless --fast --log=all --frames=300
 
-The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. For tests:
+The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. The game starts as on the console: the logos,
+the opening film, the title. Options, most of them for tests:
 
 | option | what it does |
 |---|---|
 | `--log=all` or `sys,cd,gpu,snd,pad,card,prim` | shows library calls; `prim` (every primitive) is not in `all` |
+| `--skip-intro` | straight to the choice of a save, without the logos, the films and the title |
 | `--fast` | time passes only in `VSync`: every run is the same, as fast as it can be |
 | `--frames=N` | stops after N frames and lists the stubs that were called |
-| `--press=60:right,80:cross` | presses buttons at a frame. A new game: `60:right,80:cross,120:cross` |
+| `--press=60:right,80:cross` | presses buttons at a frame. A new game, with `--skip-intro`: `60:right,80:cross,120:cross` |
 | `--watch=ADDR[:SIZE],...` | shows values in memory when they change |
 | `--poke=FRAME:ADDR:SIZE=VALUE,...` | writes memory: another map, a battle |
 | `--headless`, `--window` | without or with a window; a window is the default when there is a display |
@@ -60,13 +62,17 @@ The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. Fo
 | `--dump=FRAME:FILE,...` | writes the 2 MB of memory, for `port/tools/compare.py` |
 | `--no-sound` | does not use the sound device; the music still runs and ends |
 | `--wav=FILE` | writes what sounds to a file, also without a device or a window; with `--fast` the same file every time |
-| `--sound-twins` | with `--fast`: runs the original's sound library beside the port's, see "Sound" |
+| `--sound-twins` | with `--fast` and `--skip-intro`: runs the original's sound library beside the port's, see "Sound" |
+| `--film-twins=FILE` | unpacks a film of the disc also with the original's code, compares, and ends; see "Films" |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
 
-    port/pk timeout 60 build/port/wildarms --headless --fast --press=60:right,80:cross,120:cross --frames=700 \
-        --shot=690:build/port/shots/map.png
+    port/pk timeout 60 build/port/wildarms --skip-intro --headless --fast --press=60:right,80:cross,120:cross \
+        --frames=700 --shot=690:build/port/shots/map.png
+
+`--skip-intro` never comes by itself, also not with `--play` or `--press`: what a script presses should do what the same
+buttons do for a player, and the tests of the logos, the films and the title are scripts too. The older tests give the option.
 
 A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Another first map: poke `charStarts` (80011A94: map, x, z, direction, 2 bytes each) at frame 5.
 
@@ -123,7 +129,7 @@ What follows from this:
 - A data table changed in `src/` under `#ifdef PORT` does nothing: the disc's bytes count. Change it at run time.
 - A native `&function` and the same function's address in the data are different numbers. Nothing in the source compares
   them today (searched with a pattern, not proven).
-- When the start-up program and the opening are added (step 6), a change of program must reset the native `static`s.
+- A native `static` does not come back by itself when a program starts again: see "How one program follows another".
 
 **Callbacks and time.** The console's interrupts come from inside library calls, on the game's thread. A CD read hands
 over all its sectors at once, inside `CdControlF`. That settles the loops that wait on a variable without calling the
@@ -152,6 +158,42 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
 - GCC for x86 evaluates arguments from right to left. All calls in the source with two arguments that call or change
   something were listed (50, step 3): the only two where both change something are `Btl_SwapShorts( &ids[rand() % n],
   &ids[rand() % n] )` in `btl_ai.c`, and a swap is the same both ways. `-Wsequence-point` finds nothing.
+
+## How one program follows another
+
+    SCUS_946.08 --> OPENING.EXE --> WILDARMS.EXE
+      the logos      film, title       the game
+
+| from | to | when |
+|---|---|---|
+| the logos | the opening | they are over; with Start held: straight into the game |
+| the film | the title (the same program) | it is over, or Start |
+| the title | the game | Start: the first press completes PUSH START BUTTON, the second goes on |
+| the title | the demonstration, in the game's program | its music is over, after a minute and a half |
+| the demonstration | the title, and after its music the film again | the scene is over, or Start |
+| the game | the title | Start, Select, L1, L2, R1 and R2 for half a second, not in the menus of the memory card |
+| the game | the ending film, then the title | the last script (`Fld_ScrEnding`) |
+| the logos, the title | the logos | the same six buttons: there they start the console again |
+
+`port/sys/program.c` loads and starts them. A program never returns: the BIOS call that starts the next one jumps off its stack.
+On the console it finds new variables, because its file is loaded over the old ones and its start-up code clears the rest. Here
+there are three kinds:
+
+| variables | what makes them new |
+|---|---|
+| the console's memory (every global with a symbol) | the file is loaded again; `ClearVariables` does what the start-up code did |
+| native variables of the game's C: the `static`s without a symbol, in `btl_camera`, `btl_uppereffect`, `fld_anim`, `fld_encounter`, `menu_screen`, and all of `port/game/` | `RenewVariables` |
+| native variables of the libraries, all of `port/psyq/`: callbacks, events, pads, banks, voices, sequences, the drawing state, the film | `RenewVariables` |
+| what stands for the hardware and the player's machine, `port/sys/`: video memory, the sound chip, the drive, the clocks, the cards, buttons, the window, the log, the scripted player | nothing: they go on, as on the console. The new program's `ResetCallback`, `CdInit`, `SsInit` and `ResetGraph` bring the chips to a known state; the sound's tick is taken away before |
+
+The second and third kind need no list to keep up: the Makefile puts every variable of those folders in two sections,
+`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program, and linking fails when a
+variable lies elsewhere. Files that several programs share (`cd_file.c`, `snd_driver.c`, ...) are compiled once for each,
+so they share no variables.
+
+The console needs seconds to read a program. Here the next one would find the buttons that asked for it still held, and the six
+that lead to the title start the console again there: so the screen stays black until they are free, at most as long as the
+console would take.
 
 ## How the picture gets on the screen
 
@@ -221,6 +263,33 @@ that starts again on the voice that still plays it cuts itself off with a small 
 6. A long stay: ten minutes of the same music, with the repeat in it.
 7. Take the headphones out, or turn the device off and on: the game must go on, with sound or without.
 
+## Films
+
+`src/opening/movie_play.c` plays them, with the library's two halves: the streaming part of libcd puts the sectors of a picture
+together (`port/psyq/film.c`), libpress unpacks its bits and makes dots of them (`libpress.c`).
+
+**In step with the sound.** Pictures and sound lie side by side on the disc, 150 sectors a second, of which a picture takes ten. The
+sound's clock says how many have passed (`Stream_Sector`), and a picture is there for the game when its last sector has. So the
+film follows the sound whatever the speed of the vertical blanks, and a slow machine leaves pictures out instead of falling behind.
+With `--log=cd` every picture shown is a line with its sector and the disc's, and the end of a film gives the most and the least
+distance: 19 to 26 sectors, the game's own two pictures of preparation, and never more than 5 apart (33 ms).
+For fast forward nothing has to be done here, but the title's wait and the film should then play at normal speed.
+
+**What it costs.** About 1 ms a picture (2 ms in the ending) and 5 at most; 19 was the most on a processor shared with five programs
+that never rest. There are 66 for each.
+
+**How sure it is.**
+- `--film-twins='\STR\WAOP.STR;1'` (and `WAEND`) unpacks every picture with the original's `DecDCTvlc` in the interpreter
+  and with ours: 2021 and 4842 pictures, 115 million codes, no difference. The tables that the original gives the chip are the same.
+- The chip (MDEC) has no original to compare with. Its calculation follows public descriptions, and four pictures of the
+  film were compared with the recomp's: the same picture at the same number, 0.4 apart on average, at most 8 of 255. The
+  last bit of its rounding is not known.
+- The line of the publisher in the logos is the recomp's to the dot.
+
+**What differs from the console.** The disc seeks at once, so the black moments while it reads are shorter or gone. Films of
+version 3 are refused, and the 16-bit mode was never tried: this disc has only version 2 and 24 bits. The logos and the title are interlaced on the
+console; here all 480 lines are shown at once.
+
 ## Tests
 
 `--play=FILE` lets a scripted player press the buttons. Its commands are listed at the top of `port/sys/play.c`: it waits for
@@ -238,6 +307,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `goto.play`, `tour.sh` | brings the party to a map; visits all 248 entrances in the maps' scripts (needs `tools/dk make maps`) |
 | `explore.play`, `monkey.play` | a long walk, or any buttons, from a save |
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
+| `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
@@ -281,7 +351,7 @@ A map started with the place of another one (`charStarts` with only the map chan
 | 3 | the field: map programs, scripts, menus; memory cards (from step 6) | every save loads, saving works, all maps, menus and vehicles run, a new game can be walked through: **done** (2026-12-23), except that a new game was only played by script as far as described under "Tests" |
 | 4 | the battles and their overlays | every action and every group of monsters runs from start to end: **done** (2026-12-23); compared with the original by pictures: 23 actions, 7 backdrops, the states |
 | 5 | sound: sequences, samples, streamed music | effects, sequences, echo, streamed music and voices, stereo and fades sound: **done** (2026-12-23) by measurement; nobody has listened yet |
-| 6 | the start-up program, the title and the films | the whole game from the start |
+| 6 | the start-up program, the title and the films | the whole game from the start, and back, any number of times: **done** (2026-12-23); the script command of the ending was run by hand in a save, not by playing the story to its end |
 | 7 | the Deck: full screen, sharp picture, controls, a package to install | |
 
 Ideas for after that, all optional: `WISHLIST.md`.
@@ -293,11 +363,12 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes.
-- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `sequence.c` plays the music.
-- `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
+- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `sequence.c` plays the music,
+  `film.c` and `libpress.c` show the films.
+- `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
-  for sound, `mips.c` the interpreter of both). The sound's files: see "Sound".
+  for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.

@@ -26,6 +26,9 @@ void Interrupt_Deliver( void )
         return;                             // delivered as soon as they may
     }
     running = 1;
+    if ( delivered == 0 ) {
+        delivered = now;                    // the first call of a program: what passed before was not for it
+    }
     if ( now - delivered > 60 ) {
         Log_Print( LOG_SYS, "%d vertical blanks behind, skipped", now - delivered );
         delivered = now - 1;
@@ -69,6 +72,17 @@ static void WaitVBlank( void )
     Clock_WaitVBlank();
     Screen_VBlank();
     Interrupt_Deliver();
+}
+
+// The fast clock stands still without this: it goes to the next vertical blank.
+void Interrupt_Wait( void )
+{
+    if ( clockFast ) {
+        WaitVBlank();
+    } else {
+        Clock_Pause();
+        Interrupt_Deliver();
+    }
 }
 
 int VSync( int mode )

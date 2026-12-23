@@ -18,7 +18,7 @@ SHELL       := /bin/bash
 OUT     := build/port
 CC      := gcc -m32
 
-MODULES := main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 'cdgd%02g' 0 20) \
+MODULES := boot opening main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 'cdgd%02g' 0 20) \
            $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
 $(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf is missing: run tools/dk make split && tools/dk make -j8)))
 
@@ -27,7 +27,7 @@ $(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf i
 # Loops may read past an array's end, as the original does: the tables lie where they lay on the console.
 GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-aggressive-loop-optimizations \
     -fno-builtin -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
-    -fdata-sections -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
+    -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
     -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
     -include port/include/game.h
 # The port's own code. port/psyq/ sees the SDK's headers, port/sys/ the host's.
@@ -36,6 +36,10 @@ PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-
     -fno-omit-frame-pointer \
     -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
 SYS_CFLAGS  := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer
+
+# The variables of the game's C and of the libraries go to two sections of their own, which port/sys/program.c brings
+# back to their first state when a program starts. port/sys/ keeps its own: it is the console and the player's machine.
+RENAME_DATA := --rename-section .data=program_data --rename-section .bss=program_bss
 
 HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h)
 PORT_H   := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h)
@@ -77,7 +81,7 @@ $(OUT)/$(1)/%.o: %.c $(OUT)/$(1)/names $$(HEADERS) port/Makefile
 	@$(CC) $(GAME_CFLAGS) -S -o $$(@:.o=.gcc.s) $$<
 	@$(MODTOOL) asm $(1) $$(@:.o=.gcc.s) $$(@:.o=.s) $$(@:.o=.sizes)
 	@$(CC) -c -o $$@ $$(@:.o=.s)
-	@objcopy --redefine-syms=$(OUT)/$(1)/names $$@
+	@objcopy $(RENAME_DATA) --redefine-syms=$(OUT)/$(1)/names $$@
 endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 GAME_O := $(foreach m,$(MODULES),$($(m)_O))
@@ -90,14 +94,14 @@ $(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game
 	@$(CC) $(GAME_CFLAGS) -S -o $(@:.o=.gcc.s) $<
 	@$(MODTOOL) asm main $(@:.o=.gcc.s) $(@:.o=.s) $(@:.o=.sizes)
 	@$(CC) -c -o $@ $(@:.o=.s)
-	@objcopy --redefine-syms=$(OUT)/main/names $@
+	@objcopy $(RENAME_DATA) --redefine-syms=$(OUT)/main/names $@
 
 $(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(CC) $(PSYQ_CFLAGS) -c -o $@ $<
 	@sed 's/\(.*\)/\1 psx_\1/' $(NAMES) > $@.names
-	@objcopy --redefine-syms=$@.names $@
+	@objcopy $(RENAME_DATA) --redefine-syms=$@.names $@
 
 $(OUT)/sys/%.o: port/sys/%.c $(PORT_H) port/Makefile
 	@mkdir -p $(@D)
@@ -131,6 +135,9 @@ $(OUT)/missing.o: $(OUT)/missing.s
 LDFLAGS := -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack
 
 $(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o
+	@objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
+	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$2 !~ /rel\.ro/ && $$3 !~ /^0*$$/ ) || / \*COM\*/ { print file, $$0; bad = 1 } \
+	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
 	@printf '%s\n' $^ > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi

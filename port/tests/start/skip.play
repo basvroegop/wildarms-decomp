@@ -1,0 +1,24 @@
+# skip.play -- START ends the film at any moment: after 0, 1, 6, 31, 156, 781 pictures and at the last; each time from
+#               the
+#              console's start, to which the buttons on the title lead back
+include names.play
+let after = 0
+loop 7
+    program opening max 900
+    until step == 129 max 60
+    wait after
+    press start 2
+    press start 2                                    # impatient: it fades already
+    until step == 0 max 60
+    until bright == 128 max 120
+    show after lit
+    press start+select+l1+l2+r1+r2
+    program boot max 10
+    let after = after * 5 + 1
+    if after > 1000
+        let after = 2014
+    end
+end
+program opening max 900
+say every one led to the title
+stop

@@ -16,7 +16,7 @@ grep -ohE 'GoTo [0-9]+, [0-9]+, [0-9]+, -?[0-9]+' build/maps/map*.txt | tr -d ',
     awk '$2 < 128 && $3 < 65534 && $4 < 65534 { print $2, $3, $4, $5 < 0 ? 0 : $5 }' | xargs -P 8 -n 4 sh -c '
     name=$out/m$0-$1-$2
     cp "$card" "$name.mcd"
-    timeout ${LIMIT:-60} build/port/wildarms --headless --fast --card1="$name.mcd" --card2=none \
+    timeout ${LIMIT:-60} build/port/wildarms --skip-intro --headless --fast --card1="$name.mcd" --card2=none \
         --play="port/tests/tour.play,slot=$slot,toMap=$0,toX=$1,toZ=$2,toDir=$3,frames=${FRAMES:-600}" \
         $OPTIONS > "$name.log" 2>&1
     end=$?
