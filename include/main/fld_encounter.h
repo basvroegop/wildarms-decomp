@@ -50,6 +50,9 @@ extern s32      wipeMode;
 extern MATRIX   wipeMatrix;     // a tile's rotation (.bss)
 
 void Btl_StartWipe( s32 mode );
+#ifdef PORT
+s32  Btl_IsWipeRunning( void );              // PORT: for Btl_Enter
+#endif
 void Btl_DrawWipe( u_long *ot, s32 buf );    // main passes ot[4] and the buffer
 
 #endif /* MAIN_FLD_ENCOUNTER_H */

@@ -99,6 +99,20 @@ void Btl_StartWipe( s32 mode )
     }
 }
 
+#ifdef PORT
+/*
+================
+Btl_IsWipeRunning
+
+PORT: whether the wipe has not faded out yet (Btl_Enter waits for it)
+================
+*/
+s32 Btl_IsWipeRunning( void )
+{
+    return ( runFlags & RUNF_WIPE ) && ( wipeMode == 0 || wipeMode == 1 ) && wipeBright != 0;
+}
+#endif
+
 /* ===== Finding, setting and starting an encounter ===== */
 
 /*

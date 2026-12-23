@@ -1076,6 +1076,13 @@ void Btl_Enter( void )
     ctx = btlCtx;
     handler = Btl_RunState;
     if ( btlLoadState != -1 ) {
+#ifdef PORT
+        // PORT: the console's disc took longer than the wipe; here the field is read at once, and the
+        // wipe would end before it can be seen
+        if ( Btl_IsWipeRunning() ) {
+            return;
+        }
+#endif
         Btl_LoadFile( 1, 0 );
         if ( btlLoadState != -1 ) {
             return;
