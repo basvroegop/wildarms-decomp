@@ -209,7 +209,8 @@ of its track, and films keep time with theirs: normal speed there.
 **What looks like a fault and is the original's.** The library sets a tune's volume with the bank that was used *last*, whichever
 tune it is. Some tones have a place beyond the right side: their volume turns into a slide (maps 14, 35, 38, 45, 46, 55). A
 track of the disc ends a second late, because the driver compares two ways to count sectors. The one track that repeats (the opening's
-music) is silent for some seconds in between. Very loud moments of a battle are cut off (27 samples in 81 seconds).
+music) is silent for some seconds in between. Very loud moments of a battle are cut off (27 samples in 81 seconds). A sound
+that starts again on the voice that still plays it cuts itself off with a small click.
 
 **What to listen for on a real device**, with a save in a town:
 1. Music in the town: no crackle, no stutter, also while the map changes or the window is dragged.
