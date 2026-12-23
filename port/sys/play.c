@@ -16,8 +16,8 @@
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
-// (N a number or a name) with the size 1, 2, 4 or, for numbers that can be negative, s1, s2; @PLACE:SIZE reads through the pointer there first
-// (@gameState+0x40c+8:2). A symbol is one of the matching build's (build/main.elf, build/ut0.elf) or an address with 0x.
+// (N a number or a name) with the size 1, 2, 4 or, for numbers that can be negative, s1, s2; an @ goes through the pointer at the place so far
+// (gameState+0x408@+4:4). A symbol is one of the matching build's (build/main.elf, build/ut0.elf) or an address with 0x.
 // COND is VALUE OP VALUE with == != < > <= >= & (a common bit) or !& (none), joined by "and".  $NAME in a file name or a text is
 // the value of NAME.
 #include <ctype.h>
@@ -192,21 +192,15 @@ static long ReadAt( unsigned addr, int size, int isSigned )
          : size == 2 ? ( isSigned ? *(short *)addr : *(unsigned short *)addr ) : *(int *)addr;
 }
 
-// [@]SYMBOL[+N...][:SIZE]; the address and the size are given back, a size of 0 when there is none
+// SYMBOL[+N|@...][:SIZE]; the address and the size are given back, a size of 0 when there is none
 static const char *TakePlace( const char *p, unsigned *addr, int *size, int *isSigned )
 {
-    char    word[64];
-    int     pointer;
+    char word[64];
 
-    p = SkipSpace( p );
-    pointer = *p == '@';
-    p = TakeWord( p + pointer, word, sizeof( word ) );
+    p = TakeWord( p, word, sizeof( word ) );
     *addr = isdigit( (unsigned char)word[0] ) ? strtoul( word, NULL, 0 ) : FindSymbol( word );
     if ( !*addr ) {
         Fail( "no such name: %s", word );
-    }
-    if ( pointer ) {
-        *addr = ReadAt( *addr, 4, 0 );
     }
     while ( *p == '+' || *p == '@' ) {          // +N: further on; @: through the pointer there
         if ( *p == '@' ) {
@@ -262,10 +256,7 @@ static const char *TakeTerm( const char *p, long *value )
         char *end;
 
         *value = strtoul( p, &end, 0 );
-        if ( *end != ':' && *end != '+' ) {
-            return end;
-        }
-        if ( *end == '+' && p[1] != 'x' ) {
+        if ( *end != ':' && *end != '+' && *end != '@' ) {
             return end;
         }
     }

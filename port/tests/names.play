@@ -1,7 +1,7 @@
 # names.play -- places in the game's memory that the tests look at (include/main/, include/ut0/)
 let map : gameState+6:2
-let leaderX : @gameState+0x408+4:s4
-let leaderZ : @gameState+0x408+8:s4
+let leaderX : gameState+0x408@+4:s4
+let leaderZ : gameState+0x408@+8:s4
 let running : runFlags:4
 let changing : mapChange:s2
 let start : startState:1
