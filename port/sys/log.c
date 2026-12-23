@@ -124,6 +124,7 @@ void Port_Exit( int code )
     }
     Port_LogTimes();
     Window_LogPictures();
+    Settings_Save();
     Sound_Finish();
     Twins_Report();
     SoundTwins_Report();

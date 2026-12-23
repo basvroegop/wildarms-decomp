@@ -3,6 +3,7 @@
 #include <libetc.h>
 #include "port.h"
 #include "interrupt.h"
+#include "film.h"
 
 static void (*vsyncCallback)( void );
 static int  delivered;                      // vertical blanks the game has had
@@ -72,6 +73,7 @@ static void WaitVBlank( void )
     Clock_WaitVBlank();
     Screen_VBlank();
     Card_VBlank();
+    Settings_VBlank();
     Interrupt_Deliver();
 }
 
@@ -98,6 +100,8 @@ int VSync( int mode )
     if ( mode == 1 ) {
         return lines;
     }
+    // The game has done its work for a frame and waits: the moment for the port's own menu.
+    SetMenu_Look( !running && !Film_IsPlaying() );
     // at least one vertical blank, and at least mode of them since the last call
     do {
         WaitVBlank();

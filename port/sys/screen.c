@@ -11,6 +11,8 @@ static displayArea_t    area;
 #define REPEAT              15                  // vertical blanks after which an unchanged picture is sent again
 
 static int              shownSinceVBlank;       // whether the window has this vertical blank's picture
+static const unsigned   *instead;               // Screen_ShowInstead: a picture of the port's own
+static displayArea_t    insteadArea;            // its size
 
 /* ===== Pictures ===== */
 
@@ -27,6 +29,10 @@ static void ReadRow( const displayArea_t *from, int row, unsigned *to )
     const unsigned short    *line = vram[( from->y + row ) & ( VRAM_H - 1 )];
     int                     i;
 
+    if ( from == &insteadArea ) {
+        memcpy( to, instead + row * from->w, from->w * sizeof( *to ) );
+        return;
+    }
     for ( i = 0; i < from->w; i++ ) {
         if ( !from->on ) {
             to[i] = 0;
@@ -55,7 +61,7 @@ static void ShowInWindow( int repetition )
     for ( row = 0; row < area.h; row++ ) {
         ReadRow( &area, row, &now[row * area.w] );
     }
-    if ( repetition && Clock_VBlanks() - lastBlank < REPEAT && area.w == lastW && area.h == lastH
+    if ( repetition && Clock_HostVBlanks() - lastBlank < REPEAT && area.w == lastW && area.h == lastH
          && !memcmp( now, dots[last], area.w * area.h * sizeof( *now ) ) ) {
         return;
     }
@@ -63,7 +69,7 @@ static void ShowInWindow( int repetition )
     last = !last;
     lastW = area.w;
     lastH = area.h;
-    lastBlank = Clock_VBlanks();
+    lastBlank = Clock_HostVBlanks();
 }
 
 void Screen_SetDisplay( const displayArea_t *shown )
@@ -85,6 +91,35 @@ void Screen_VBlank( void )
         ShowInWindow( 1 );
     }
     shownSinceVBlank = 0;
+}
+
+int Screen_ShowsFilm( void )
+{
+    return area.on && area.rgb24;
+}
+
+int Screen_Read( unsigned *dots, int *w, int *h )
+{
+    int row;
+
+    for ( row = 0; row < area.h; row++ ) {
+        ReadRow( &area, row, &dots[row * area.w] );
+    }
+    *w = area.w;
+    *h = area.h;
+    return area.w > 0 && area.h > 0;
+}
+
+void Screen_ShowInstead( const unsigned *dots, int w, int h )
+{
+    instead = dots;
+    insteadArea.w = w;
+    insteadArea.h = h;
+    if ( windowOpen && dots ) {
+        Window_Show( dots, w, h );
+    } else if ( windowOpen ) {
+        ShowInWindow( 0 );
+    }
 }
 
 /* ===== PNG files ===== */
@@ -234,7 +269,7 @@ void Screen_WriteShot( const char *path, shot_t what )
     if ( what == SHOT_RAM ) {
         WriteMemory( path );
     } else {
-        WritePng( path, what == SHOT_VRAM ? &allMemory : &area );
+        WritePng( path, what == SHOT_VRAM ? &allMemory : instead ? &insteadArea : &area );
     }
 }
 

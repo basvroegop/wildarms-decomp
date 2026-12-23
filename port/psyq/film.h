@@ -12,6 +12,7 @@ int  Film_ReadFrame( int *at, int end, void *header, unsigned char *data, int *f
 
 void Film_Start( int sector );              // the disc plays a film from there (CdRead2)
 void Film_Stop( void );                     // it does something else
+int  Film_IsPlaying( void );
 void Film_DecodeFrame( void );              // the frame read last goes to the picture decoder
 void Film_ShowFrame( void );                // the frame that was decoded is on the display
 void Film_AddTime( unsigned microseconds ); // unpacking and decoding took that long

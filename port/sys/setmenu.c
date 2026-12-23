@@ -1,0 +1,524 @@
+// setmenu.c -- the settings menu: a screen of the port's own, in the look of the game's windows
+//
+// It opens over whatever the game shows, at the one moment that is always safe: the game has done its work for a frame
+// and waits for the screen (VSync, port/psyq/libetc.c). Nothing of the game runs until it is closed, and nothing of the
+// game is touched. Its clock is held, so afterwards it goes on with the same frame as if no time had passed; the disc's
+// sound waits with it, and only the music of the sound chip plays on. While a film plays or a save is on its way to the
+// memory card it does not open.
+//
+// What it opens by: both sticks pressed or F1 (input.c), and the "Settings" entry of the game's own Options window
+// (port/game/option.c). What is in it: the table in settings.c.
+//
+// The letters, the window's frame and the cursor are the game's, read from the player's disc (SY0.BIN) when it first
+// opens. In the game the frame is the one the player has made of it with the "Window" editor. Everything is drawn in 320 x 240
+// dots, twice as large where the game's picture is finer than that.
+#include <stdlib.h>
+#include <string.h>
+#include "port.h"
+
+#define WIDTH           320                     // of the drawing
+#define HEIGHT          240
+#define SCALE_MAX       2
+
+volatile int            setMenuOpen;
+
+/* ===== The game's pictures ===== */
+
+#define ART_FILE        "\\SYS\\SY0.BIN;1"
+#define ART_ADDR        0x80164000u             // where the game loads it: it begins with addresses in there
+#define LZ_RING         4096
+#define LZ_START        0xFEE
+
+enum { ART_COLOURS, ART_FONT, ART_WINDOW, ART_CURSOR = 5 };
+
+// where in ART_COLOURS: tables of 16 colours
+#define COLOURS_FONT    0x000                   // 16 of them, a letter's colour is the row 15 - n
+#define COLOURS_WINDOW  0x200
+#define COLOURS_CURSOR  0xC00
+
+// the frame as the "Window" editor changes it, in video memory
+#define FRAME_X         898
+#define FRAME_Y         264
+#define FRAME_COLOURS_X 976
+#define FRAME_COLOURS_Y 256
+#define FRAME_SIDE      32                      // dots, 8 of them border on each side
+
+typedef unsigned char   colourIndex_t;
+
+static int              artLoaded, artMissing;
+static colourIndex_t    font[256][256], cursorCells[32][256];
+static colourIndex_t    frameDots[FRAME_SIDE][FRAME_SIDE], discFrame[FRAME_SIDE][FRAME_SIDE];
+static unsigned short   fontColours[16][16], cursorColours[16], frameColours[16], discFrameColours[16];
+
+// The game's packing: flag bytes, each bit for a byte as it is or for a repetition of what went before.
+static int Unpack( const unsigned char *from, const unsigned char *end, unsigned char *to, int size )
+{
+    unsigned char   ring[LZ_RING] = { 0 };
+    int             at = LZ_START, done = 0, flags = 0;
+
+    for ( from += 4; done < size; ) {
+        if ( !( ( flags >>= 1 ) & 0x100 ) ) {
+            if ( from >= end ) {
+                return 0;
+            }
+            flags = *from++ | 0xFF00;
+        }
+        if ( from + 2 > end ) {
+            return 0;
+        }
+        if ( flags & 1 ) {
+            to[done++] = ring[at++ % LZ_RING] = *from++;
+        } else {
+            int place = from[0] | ( from[1] & 0xF0 ) << 4, length = ( from[1] & 0xF ) + 3;
+
+            for ( from += 2; length-- && done < size; place++ ) {
+                to[done++] = ring[at++ % LZ_RING] = ring[place % LZ_RING];
+            }
+        }
+    }
+    return 1;
+}
+
+// A picture of 16 colours, 256 dots wide.
+static int UnpackPicture( const unsigned char *file, int size, int number, colourIndex_t (*to)[256], int rows )
+{
+    static unsigned char    packed[128 * 256];
+    unsigned                at = ( (const unsigned *)file )[number] - ART_ADDR;
+    int                     x, y;
+
+    if ( at >= size || !Unpack( file + at, file + size, packed, 128 * rows ) ) {
+        return 0;
+    }
+    for ( y = 0; y < rows; y++ ) {
+        for ( x = 0; x < 256; x++ ) {
+            to[y][x] = packed[y * 128 + x / 2] >> x % 2 * 4 & 15;
+        }
+    }
+    return 1;
+}
+
+static int LoadArt( void )
+{
+    static colourIndex_t    window[256][256];
+    int                     sector, size, i, done;
+    unsigned char           *file;
+    unsigned                colours;
+
+    if ( artLoaded || artMissing ) {
+        return artLoaded;
+    }
+    artMissing = 1;
+    if ( !Disc_FindFile( ART_FILE, &sector, &size ) || size < 64 ) {
+        Log_Always( "settings: %s is not on the disc", ART_FILE );
+        return 0;
+    }
+    file = malloc( size + SECTOR_BYTES );
+    for ( i = 0; i * SECTOR_BYTES < size; i++ ) {
+        Disc_ReadSector( sector + i, file + i * SECTOR_BYTES );
+    }
+    colours = ( (const unsigned *)file )[ART_COLOURS] - ART_ADDR;
+    done = colours + 0x1000 <= size && UnpackPicture( file, size, ART_FONT, font, 256 )
+           && UnpackPicture( file, size, ART_WINDOW, window, 256 )
+           && UnpackPicture( file, size, ART_CURSOR, cursorCells, 32 );
+    if ( done ) {
+        memcpy( fontColours, file + colours + COLOURS_FONT, sizeof( fontColours ) );
+        memcpy( cursorColours, file + colours + COLOURS_CURSOR, sizeof( cursorColours ) );
+        memcpy( discFrameColours, file + colours + COLOURS_WINDOW, sizeof( discFrameColours ) );
+        for ( i = 0; i < FRAME_SIDE; i++ ) {
+            memcpy( discFrame[i], &window[8 + i][8], FRAME_SIDE );
+        }
+    } else {
+        Log_Always( "settings: %s is not what was expected", ART_FILE );
+    }
+    free( file );
+    artLoaded = done;
+    artMissing = !done;
+    return done;
+}
+
+// The player's own frame if the game has one in video memory, else the one on the disc.
+static void ChooseFrame( void )
+{
+    const unsigned short    *own = &vram[FRAME_COLOURS_Y][FRAME_COLOURS_X];
+    int                     x, y, any = 0;
+
+    memcpy( frameDots, discFrame, sizeof( frameDots ) );
+    memcpy( frameColours, discFrameColours, sizeof( frameColours ) );
+    for ( x = 0; x < 16; x++ ) {
+        any |= own[x];
+    }
+    if ( any && !strcmp( Program_Name(), "main" ) ) {
+        memcpy( frameColours, own, sizeof( frameColours ) );
+        for ( y = 0; y < FRAME_SIDE; y++ ) {
+            for ( x = 0; x < FRAME_SIDE; x++ ) {
+                frameDots[y][x] = vram[FRAME_Y + y][FRAME_X + x / 4] >> x % 4 * 4 & 15;
+            }
+        }
+    }
+}
+
+/* ===== Drawing ===== */
+
+static unsigned     canvas[WIDTH * SCALE_MAX * HEIGHT * SCALE_MAX], behind[WIDTH * SCALE_MAX * HEIGHT * SCALE_MAX];
+static int          scaleX, scaleY;             // of the drawing's dots on the canvas
+
+typedef enum { PUT, MIX, DARKEN } blend_t;      // over what is there; half of each; less light
+
+static void Dot( int x, int y, unsigned colour, blend_t blend )
+{
+    int i, j;
+
+    if ( x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT ) {
+        return;
+    }
+    for ( j = 0; j < scaleY; j++ ) {
+        for ( i = 0; i < scaleX; i++ ) {
+            unsigned *to = &canvas[( y * scaleY + j ) * WIDTH * scaleX + x * scaleX + i];
+
+            if ( blend == PUT ) {
+                *to = colour;
+            } else if ( blend == MIX ) {
+                *to = ( ( *to >> 1 ) & 0x7F7F7F ) + ( ( colour >> 1 ) & 0x7F7F7F );
+            } else {
+                unsigned    r = *to >> 16 & 255, g = *to >> 8 & 255, b = *to & 255;
+
+                r = r > colour ? r - colour : 0;
+                g = g > colour ? g - colour : 0;
+                b = b > colour ? b - colour : 0;
+                *to = r << 16 | g << 8 | b;
+            }
+        }
+    }
+}
+
+// The console's 15 bits; a colour of 0 is a hole.
+static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
+{
+    unsigned r = colour & 31, g = colour >> 5 & 31, b = colour >> 10 & 31;
+
+    if ( colour ) {
+        Dot( x, y, ( r << 3 | r >> 2 ) << 16 | ( g << 3 | g >> 2 ) << 8 | ( b << 3 | b >> 2 ), blend );
+    }
+}
+
+#define LETTER_W        8
+#define LETTER_H        12
+#define LETTER_STEP     7                       // the game's own menus set them that close
+
+enum { WHITE = 1, GREY = 6 };                   // the game's numbers for the letters' colours
+
+static void DrawText( int x, int y, int colour, const char *text )
+{
+    int i, j;
+
+    for ( ; *text; text++, x += LETTER_STEP ) {
+        int c = *text & 0x7F;
+
+        for ( j = 0; j < LETTER_H; j++ ) {
+            for ( i = 0; i < LETTER_W; i++ ) {
+                ColourDot( x + i, y + j, fontColours[15 - colour][font[c / 32 * 16 + j][c % 32 * 8 + i]], PUT );
+            }
+        }
+    }
+}
+
+// Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.
+static int FramePlace( int at, int size )
+{
+    return at < 8 ? at : at >= size - 8 ? at - size + FRAME_SIDE : 8 + ( at - 8 ) % 16;
+}
+
+#define SHADOW          8
+
+static void DrawWindow( int x, int y, int w, int h )
+{
+    int i, j;
+
+    for ( j = 0; j < h; j++ ) {
+        for ( i = 0; i < w; i++ ) {
+            ColourDot( x + i, y + j, frameColours[frameDots[FramePlace( j, h )][FramePlace( i, w )]], PUT );
+        }
+    }
+    for ( j = SHADOW; j < h + SHADOW; j++ ) {
+        for ( i = j < h ? w : SHADOW; i < w + SHADOW; i++ ) {
+            int away = i - w > j - h ? i - w : j - h;
+
+            Dot( x + i, y + j, 0x80 * ( SHADOW - away ) / SHADOW, DARKEN );
+        }
+    }
+}
+
+#define CURSOR_H        13
+#define CURSOR_CELLS    16                      // its pattern moves: pictures of 32 x 16 dots, eight in a row
+
+static void DrawCursor( int x, int y, int w, int frame )
+{
+    int i, j, cell = frame / 2 % CURSOR_CELLS;
+
+    for ( j = 0; j < CURSOR_H; j++ ) {
+        for ( i = 0; i < w; i++ ) {
+            if ( i == 0 || j == 0 ) {
+                Dot( x + i, y + j, 0x808080, MIX );
+            } else if ( i == w - 1 || j == CURSOR_H - 1 ) {
+                Dot( x + i, y + j, 0x101010, MIX );
+            } else {
+                ColourDot( x + i, y + j, cursorColours[cursorCells[cell / 8 * 16 + j][cell % 8 * 32 + i % 32]], MIX );
+            }
+        }
+    }
+}
+
+// There is more above (up) or below.
+static void DrawArrow( int x, int y, int up )
+{
+    int i, j;
+
+    for ( j = 0; j < 4; j++ ) {
+        for ( i = -j; i <= j; i++ ) {
+            Dot( x + i, up ? y + j : y + 3 - j, 0xF8F8F8, PUT );
+        }
+    }
+}
+
+// The game's picture at the place it has on the screen: over the whole width, its lines in the middle.
+static int TakePicture( void )
+{
+    static unsigned picture[PICTURE_MAX_W * PICTURE_MAX_H];
+    int             w, h, x, y, top;
+
+    if ( !Screen_Read( picture, &w, &h ) ) {
+        return 0;
+    }
+    scaleX = w > WIDTH ? 2 : 1;
+    scaleY = h > 256 ? 2 : 1;
+    memset( behind, 0, sizeof( behind ) );
+    top = ( HEIGHT * scaleY - h ) / 2;
+    for ( y = 0; y < HEIGHT * scaleY; y++ ) {
+        for ( x = 0; x < WIDTH * scaleX && y >= top && y < top + h; x++ ) {
+            behind[y * WIDTH * scaleX + x] = picture[( y - top ) * w + x * w / ( WIDTH * scaleX )];
+        }
+    }
+    return 1;
+}
+
+/* ===== The menu ===== */
+
+#define VISIBLE         8                       // rows; more than that move along with the cursor
+#define ROW_H           16
+#define LIST_X          16
+#define LIST_Y          34
+#define LIST_W          288
+#define HELP_Y          ( LIST_Y + VISIBLE * ROW_H + 16 + 4 )
+#define VALUE_X         152
+#define REPEAT_AFTER    20                      // frames a direction is held before it repeats
+#define REPEAT_EVERY    4
+
+#define TONE_MOVE       1100
+#define TONE_CHANGE     1650
+#define TONE_NO         300
+
+#define DEFAULTS_ROW    Settings_Count()        // behind the options
+#define BACK_ROW        ( Settings_Count() + 1 )
+#define ROWS            ( Settings_Count() + 2 )
+
+static int          row, top;                   // under the cursor; the first one that is shown
+static int          sure;                       // "All defaults" has been picked once
+static const char   *problem;                   // why the settings could not be kept
+static int          wanted, wantedAt;           // SetMenu_Ask
+
+static void Move( int by )
+{
+    row = ( row + by + ROWS ) % ROWS;
+    top = row < top ? row : row >= top + VISIBLE ? row - VISIBLE + 1 : top;
+    sure = 0;
+    Sound_Blip( TONE_MOVE );
+}
+
+// round: after the last choice comes the first one. A number has an end.
+static void Change( int by, int round )
+{
+    int most, value;
+
+    if ( row >= DEFAULTS_ROW ) {
+        return;
+    }
+    most = Settings_Most( row );
+    value = *Settings_Get( row )->value + by;
+    if ( round ) {
+        value = ( value + most + 1 ) % ( most + 1 );
+    }
+    if ( value < 0 || value > most ) {
+        Sound_Blip( TONE_NO );
+        return;
+    }
+    Settings_Set( row, value );
+    Sound_Blip( TONE_CHANGE );
+}
+
+// What a press does; 0 closes the menu.
+static int Press( unsigned pressed )
+{
+    int isList = row < DEFAULTS_ROW && Settings_Get( row )->choices;
+
+    if ( pressed & BUTTON_CIRCLE || ( pressed & BUTTON_CROSS && row == BACK_ROW ) ) {
+        return 0;
+    }
+    if ( pressed & ( BUTTON_UP | BUTTON_DOWN ) ) {
+        Move( pressed & BUTTON_UP ? -1 : 1 );
+    } else if ( pressed & ( BUTTON_LEFT | BUTTON_RIGHT ) ) {
+        Change( pressed & BUTTON_LEFT ? -1 : 1, isList );
+    } else if ( pressed & BUTTON_CROSS && row == DEFAULTS_ROW ) {
+        if ( sure ) {
+            problem = Settings_Reset();
+        }
+        sure = !sure;
+        Sound_Blip( TONE_CHANGE );
+    } else if ( pressed & BUTTON_CROSS && isList ) {
+        Change( 1, 1 );
+    }
+    return 1;
+}
+
+static void DrawRow( int i, int y )
+{
+    const setting_t *s;
+    char            number[] = "10";
+
+    if ( i >= DEFAULTS_ROW ) {
+        DrawText( LIST_X + 14, y, WHITE, i == BACK_ROW ? "Back" : "All defaults" );
+        if ( i == DEFAULTS_ROW && sure ) {
+            DrawText( LIST_X + VALUE_X, y, WHITE, "Press again" );
+        }
+        return;
+    }
+    s = Settings_Get( i );
+    DrawText( LIST_X + 14, y, WHITE, s->label );
+    if ( i == row ) {
+        int end = s->choices ? strlen( s->choices[*s->value].text ) : s->most + 3;
+
+        DrawText( LIST_X + VALUE_X - 10, y, WHITE, "<" );
+        DrawText( LIST_X + VALUE_X + end * LETTER_STEP + 3, y, WHITE, ">" );
+    }
+    if ( s->choices ) {
+        DrawText( LIST_X + VALUE_X, y, WHITE, s->choices[*s->value].text );
+    } else {
+        int bar;
+
+        for ( bar = 0; bar < s->most; bar++ ) {
+            int x, h;
+
+            for ( x = 0; x < 5; x++ ) {
+                for ( h = 0; h < 9; h++ ) {
+                    Dot( LIST_X + VALUE_X + bar * 7 + x, y + 1 + h, bar < *s->value ? 0xF8F8F8 : 0x404040,
+                         bar < *s->value ? PUT : DARKEN );
+                }
+            }
+        }
+        number[0] = *s->value >= 10 ? '0' + *s->value / 10 : ' ';
+        number[1] = '0' + *s->value % 10;
+        DrawText( LIST_X + VALUE_X + s->most * 7 + 4, y, WHITE, number );
+    }
+}
+
+static void Draw( int frame )
+{
+    static const char *const    defaultsHelp[2] = { "Everything as it was when the port was", "new, also in the file." };
+    static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
+    static const char *const    backHelp[2] = { "On with the game. What you have changed", "is kept." };
+    const char *const           *help = row == BACK_ROW ? backHelp : row == DEFAULTS_ROW ? defaultsHelp : Settings_Get( row )->help;
+    int                         i;
+
+    memcpy( canvas, behind, sizeof( canvas ) );
+    DrawWindow( LIST_X, 4, LIST_W, 28 );
+    DrawText( LIST_X + 14, 12, WHITE, "Settings" );
+    DrawWindow( LIST_X, LIST_Y, LIST_W, VISIBLE * ROW_H + 16 );
+    DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, LIST_W - 16, frame );
+    for ( i = top; i < ROWS && i < top + VISIBLE; i++ ) {
+        DrawRow( i, LIST_Y + 11 + ( i - top ) * ROW_H );
+    }
+    if ( top > 0 ) {
+        DrawArrow( LIST_X + LIST_W / 2, LIST_Y + 3, 1 );
+    }
+    if ( top + VISIBLE < ROWS ) {
+        DrawArrow( LIST_X + LIST_W / 2, LIST_Y + VISIBLE * ROW_H + 9, 0 );
+    }
+    DrawWindow( LIST_X, HELP_Y, LIST_W, 40 );
+    if ( problem ) {
+        DrawText( LIST_X + 10, HELP_Y + 8, WHITE, "These settings cannot be saved:" );
+        DrawText( LIST_X + 10, HELP_Y + 21, WHITE, problem );
+        return;
+    }
+    if ( row < DEFAULTS_ROW && Settings_IsGiven( row ) ) {
+        help = givenHelp;
+    }
+    DrawText( LIST_X + 10, HELP_Y + 8, WHITE, help[0] );
+    DrawText( LIST_X + 10, HELP_Y + 21, WHITE, help[1] );
+}
+
+static void Run( void )
+{
+    unsigned    held, last = 0, pressed;
+    int         frame, heldFor = 0, open = 1;
+
+    wanted = sure = 0;
+    problem = NULL;
+    row = top = 0;
+    for ( frame = 0; open; frame++ ) {
+        Draw( frame );
+        Screen_ShowInstead( canvas, WIDTH * scaleX, HEIGHT * scaleY );
+        Port_FrameDrawn( 0 );
+        Clock_WaitVBlank();
+        Sound_VBlank();
+
+        held = Input_Buttons( 0 );
+        pressed = held & ~last;
+        heldFor = held == last ? heldFor + 1 : 0;
+        if ( heldFor >= REPEAT_AFTER && ( heldFor - REPEAT_AFTER ) % REPEAT_EVERY == 0 ) {
+            pressed |= held & ( BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT );
+        }
+        last = held;
+        if ( problem && ( pressed || wanted ) ) {
+            open = 0;                                   // it has been read
+        } else if ( !Press( pressed ) || wanted ) {
+            problem = Settings_Save();
+            open = problem != NULL;
+        }
+        wanted = 0;
+    }
+}
+
+/* ===== The way in and out ===== */
+
+#define ASKED_LONG_AGO  30                      // vertical blanks: the game did not wait for the screen meanwhile
+
+void SetMenu_Ask( void )
+{
+    wanted = 1;
+    wantedAt = Clock_VBlanks();
+}
+
+void SetMenu_Look( int safe )
+{
+    if ( !wanted ) {
+        return;
+    }
+    wanted = 0;
+    if ( !safe || Card_IsBusy() || Screen_ShowsFilm() || Clock_VBlanks() - wantedAt > ASKED_LONG_AGO || !LoadArt()
+         || !TakePicture() ) {
+        Log_Print( LOG_SYS, "settings: not now" );
+        return;
+    }
+    Log_Print( LOG_SYS, "settings: the menu opens" );
+    ChooseFrame();
+    Clock_Hold( 1 );
+    Stream_Hold( 1 );
+    Input_IgnoreHeld();
+    setMenuOpen = 1;
+    Run();
+    setMenuOpen = 0;
+    Input_IgnoreHeld();                                 // what closed the menu is not for the game
+    Screen_ShowInstead( NULL, 0, 0 );
+    Stream_Hold( 0 );
+    Clock_Hold( 0 );
+    Log_Print( LOG_SYS, "settings: the game goes on" );
+}

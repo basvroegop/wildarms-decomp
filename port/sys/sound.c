@@ -11,8 +11,10 @@
 //
 // For a fast-forward that leaves the music alone (port/WISHLIST.md): run clock.c's vertical blanks faster and leave this
 // file as it is.
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "port.h"
 
@@ -21,6 +23,7 @@
 #define DEVICE_PATIENCE     1000000         // microseconds without a question before the device counts as gone
 
 int                     soundOff;           // --no-sound
+int                     soundVolume = VOLUME_FULL;      // the volume setting (settings.c)
 
 static pthread_mutex_t  lock = PTHREAD_MUTEX_INITIALIZER;
 static void             (*tick)( void );
@@ -91,6 +94,61 @@ void Sound_Finish( void )
     }
 }
 
+/* ===== The player's volume, and the menu's tones ===== */
+
+#define GAIN_FULL       65536
+#define GAIN_STEP       32                  // a sample: from silent to full in 46 ms, so that a change does not click
+#define BLIP_SAMPLES    1800                // 41 ms
+#define BLIP_LOUDNESS   3000
+
+static int  blipHertz, blipLeft;
+
+void Sound_Blip( int hertz )
+{
+    Sound_Lock();
+    blipHertz = hertz;
+    blipLeft = BLIP_SAMPLES;
+    Sound_Unlock();
+}
+
+static int Clip( int sample )
+{
+    return sample > 32767 ? 32767 : sample < -32768 ? -32768 : sample;
+}
+
+// The last thing before the sound leaves: the chip, the music and the disc know nothing of it. At full volume, without a
+// tone, not a bit changes. The square of the setting comes near to even steps for the ear.
+static void ApplyVolume( short *samples, int count )
+{
+    static int  gain = -1;
+    int         wanted = GAIN_FULL / ( VOLUME_FULL * VOLUME_FULL ) * soundVolume * soundVolume;
+
+    if ( soundVolume == VOLUME_FULL ) {
+        wanted = GAIN_FULL;
+    }
+    if ( gain < 0 || !samples ) {
+        gain = wanted;
+    }
+    if ( !samples || ( gain == GAIN_FULL && wanted == GAIN_FULL && !blipLeft ) ) {
+        return;
+    }
+    for ( ; count > 0; count--, samples += 2 ) {
+        int tone = 0;
+
+        if ( blipLeft ) {
+            double along = (double)( BLIP_SAMPLES - blipLeft-- ) / BLIP_SAMPLES;
+
+            tone = BLIP_LOUDNESS * ( 1 - along ) * ( 1 - along )
+                   * sin( 2 * M_PI * blipHertz * along * BLIP_SAMPLES / SOUND_RATE );
+        }
+        if ( gain != wanted ) {
+            gain += abs( wanted - gain ) < GAIN_STEP ? wanted - gain : gain < wanted ? GAIN_STEP : -GAIN_STEP;
+        }
+        samples[0] = Clip( samples[0] + tone ) * (long long)gain >> 16;
+        samples[1] = Clip( samples[1] + tone ) * (long long)gain >> 16;
+    }
+}
+
 /* ===== Making sound ===== */
 
 static void Make( short *out, int count )
@@ -112,6 +170,7 @@ static void Make( short *out, int count )
         }
         Stream_Render( stream, n );
         Spu_Render( to, stream, n );
+        ApplyVolume( to, n );
         if ( wav ) {
             wavBytes += fwrite( to, 1, n * 4, wav );
         }

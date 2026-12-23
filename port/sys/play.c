@@ -31,6 +31,9 @@
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     random SEED                  sets the game's rand
+//     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
+//                                  moment without a button, and closes again; the script stands still with the game,
+//                                  so a run has to end the same with it and without; settings 0: no more
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
@@ -491,8 +494,41 @@ int Play_Load( const char *argument )
 
 /* ===== The commands ===== */
 
+static int          settingsEvery, settingsFrames;  // the settings command: frames it stays open
+static unsigned     settingsSeed;
+
+static int SettingsRandom( int n )
+{
+    settingsSeed = settingsSeed * 1664525 + 1013904223;
+    return ( settingsSeed >> 16 ) % n;
+}
+
+// Whether the frame belongs to the menu that the settings command has opened. The cursor goes round in it.
+static int InSettings( void )
+{
+    if ( !settingsEvery || !setMenuOpen ) {
+        return 0;
+    }
+    startFrame++;
+    if ( --settingsFrames == 0 ) {
+        SetMenu_Ask();                      // the same buttons close it
+    }
+    return 1;
+}
+
+static void OpenSettings( void )
+{
+    if ( settingsEvery && !playButtons && !SettingsRandom( settingsEvery ) ) {
+        settingsFrames = 5 + SettingsRandom( 40 );
+        SetMenu_Ask();
+    }
+}
+
 unsigned Play_Buttons( void )
 {
+    if ( settingsEvery && setMenuOpen ) {
+        return settingsFrames > 4 && settingsFrames % 8 < 4 ? BUTTON_DOWN : 0;
+    }
     return playButtons;
 }
 
@@ -935,6 +971,17 @@ static int Step( const char *text )
         Log_Always( "play:%s", other );
         return 1;
     }
+    if ( !strcmp( word, "settings" ) ) {
+        long seed = 1;
+
+        p = TakeValue( p, &value );
+        if ( *p ) {
+            TakeValue( p, &seed );
+        }
+        settingsEvery = value;
+        settingsSeed = seed * 7919;
+        return 1;
+    }
     if ( !strcmp( word, "fail" ) ) {
         Expand( p, other, sizeof( other ) );
         Fail( "%s", other );
@@ -988,7 +1035,7 @@ void Play_Frame( void )
 {
     int steps;
 
-    if ( !active ) {
+    if ( !active || InSettings() ) {
         return;
     }
     for ( steps = 0; at < lineCount; steps++ ) {
@@ -1003,6 +1050,7 @@ void Play_Frame( void )
         }
         trying = !strncmp( text, "try ", 4 );
         if ( !Step( trying ? text + 4 : text ) ) {
+            OpenSettings();
             return;
         }
         at++;

@@ -5,6 +5,10 @@
 
 #include "common.h"
 #include "main/main.h"
+#ifdef PORT
+// PORT: an entry of the port's own in the Options window (port/game/option.c)
+#include "option.h"
+#endif
 
 // Commons this unit reaches through $gp (tentative definitions; AGENTS.md section 2, $gp-model)
 s16 optionCount;
@@ -477,6 +481,10 @@ void Menu_OptionsWinOpen( menuWindow_t *win )
     if ( sysFlags & SYSF_DEBUG ) {
         rows = 10;
     }
+#ifdef PORT
+    // PORT: its settings menu, behind the original's entries
+    rows = Option_AddEntry( win, rows );
+#endif
     optionCount = rows;
     win->panel.rect.h = ( rows + 1 ) * 16;
 }
@@ -521,6 +529,13 @@ s32 Menu_OptionsWinUpdate( menuWindow_t *win )
         }
         break;
     case CURSOR_PICK:
+#ifdef PORT
+        // PORT: that menu opens over this window
+        if ( Option_Pick( win->cursor[0] ) ) {
+            menuSound = 1;
+            break;
+        }
+#endif
         if ( win->cursor[0] == OPTION_CONTROLLER || win->cursor[0] == OPTION_ICON
              || win->cursor[0] == OPTION_WINDOW ) {
             menuSound = 1;

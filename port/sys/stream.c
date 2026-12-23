@@ -26,6 +26,7 @@
 #define AHEAD               256             // sectors the system is asked to read ahead: under two seconds
 
 static int      playing, position;          // the next sector to pass
+static int      held;                       // Stream_Hold
 static int      wantFilter, wantFile, wantChannel;
 static int      sectorSamples;              // of sound between two sectors
 static int      untilSector;
@@ -189,6 +190,13 @@ void Stream_Stop( void )
     Sound_Unlock();
 }
 
+void Stream_Hold( int on )
+{
+    Sound_Lock();
+    held = on;
+    Sound_Unlock();
+}
+
 int Stream_Sector( void )
 {
     int at;
@@ -204,11 +212,11 @@ void Stream_Render( short *out, int count )
     static int  end[2];                     // the last sample, 256 times as fine
 
     for ( ; count > 0; count--, out += 2 ) {
-        if ( playing && untilSector-- == 0 ) {
+        if ( playing && !held && untilSector-- == 0 ) {
             PassSector();
             untilSector = sectorSamples - 1;
         }
-        if ( waitingCount ) {
+        if ( waitingCount && !held ) {
             memcpy( out, waiting[waitingFirst], 2 * sizeof( *out ) );
             waitingFirst = ( waitingFirst + 1 ) % WAITING;
             waitingCount--;

@@ -1,0 +1,3 @@
+# stand.play -- a save, and then nothing without an end:  slot=N
+include port/tests/load.play
+wait 1000000

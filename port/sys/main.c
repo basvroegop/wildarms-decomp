@@ -151,16 +151,20 @@ static void Usage( void )
         "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
         "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
         "  --check          only looks whether the disc image and the libraries are there\n"
-        "  --skip-intro     without the logos, the films and the title: straight to the choice of a save\n"
-        "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
-        "                   F10: scale by whole numbers\n"
+        "  --window         a window (the default when there is a display)\n"
         "  --headless       no window\n"
-        "  --fullscreen     start on the full screen (the default in a package; --no-fullscreen: a window)\n"
-        "  --keyboard       the keyboard plays as well while a controller is connected\n"
-        "  --scale=whole    scale by whole numbers only (default: --scale=fit)\n"
+        "  --settings=FILE  where the settings menu (F1) keeps what the player has set; none: nowhere (default:\n"
+        "                   settings.txt beside the memory cards, and none without a window)\n"
+        "These win over that file:\n"
+        "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
+        "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
+        "  --dither, --no-dither           the console's dot pattern in smooth colours\n"
+        "  --volume=N                      0 to 10 (the default)\n"
+        "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
+        "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
+        "For tests and for finding faults:\n"
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
-        "  --no-dither      leave the console's dot pattern in smooth colours out\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
@@ -170,7 +174,7 @@ static void Usage( void )
         "  --shot-vram=LIST the same for the whole video memory\n"
         "  --dump=LIST      write the console's memory to a file: FRAME:FILE,...\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
-        "                   triangle l1 l2 r1 r2 start select)\n"
+        "                   triangle l1 l2 r1 r2 start select; l3 is one half of the menu's l3+r3)\n"
         "  --cover=PLACES:HITS\n"
         "                   write which code of the game has run (port/tools/cover.py)\n"
         "  --twins=N        do every Nth call of each handwritten function also as the original does, and compare\n"
@@ -195,6 +199,7 @@ int main( int argc, char **argv )
         return 0;
     }
     windowFull = packaged;
+    Settings_Init();
     for ( i = 1; i < argc; i++ ) {
         const char *a = argv[i];
 
@@ -203,29 +208,19 @@ int main( int argc, char **argv )
         } else if ( ( !strncmp( a, "--card1=", 8 ) || !strncmp( a, "--card2=", 8 ) ) && Card_Choose( a[6] - '1', a + 8 ) ) {
         } else if ( !strcmp( a, "--fast" ) ) {
             clockFast = 1;
-        } else if ( !strcmp( a, "--skip-intro" ) ) {
-            skipIntro = 1;
+        } else if ( Settings_TakeOption( a ) ) {
         } else if ( !strcmp( a, "--window" ) ) {
             wantWindow = 1;
         } else if ( !strcmp( a, "--headless" ) ) {
             wantWindow = 0;
-        } else if ( !strcmp( a, "--fullscreen" ) ) {
-            windowFull = 1;
-        } else if ( !strcmp( a, "--no-fullscreen" ) ) {
-            windowFull = 0;
-        } else if ( !strcmp( a, "--keyboard" ) ) {
-            windowKeyboard = 1;
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
             soundTwins = 1;
-        } else if ( !strcmp( a, "--no-dither" ) ) {
-            noDither = 1;
-        } else if ( !strcmp( a, "--scale=whole" ) || !strcmp( a, "--scale=fit" ) ) {
-            windowWhole = a[8] == 'w';
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
+                    && !( !strncmp( a, "--settings=", 11 ) && Settings_ChooseFile( a + 11 ) )
                     && !( !strncmp( a, "--wav=", 6 ) && Sound_OpenWav( a + 6 ) )
                     && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
                     && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
@@ -241,13 +236,14 @@ int main( int argc, char **argv )
         }
     }
 
-    if ( soundTwins && !skipIntro ) {
-        fprintf( stderr, "--sound-twins needs --skip-intro: it runs the library that is in WILDARMS.EXE\n" );
-        return 2;
-    }
     Crash_Init();
     if ( packaged && wantWindow ) {
         Package_Start();
+    }
+    Settings_Load( wantWindow );
+    if ( soundTwins && !skipIntro ) {
+        fprintf( stderr, "--sound-twins needs --skip-intro: it runs the library that is in WILDARMS.EXE\n" );
+        return 2;
     }
     if ( wantWindow ) {
         Crash_EndOnSignal();

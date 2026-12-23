@@ -1,0 +1,72 @@
+# same.play -- a stretch of play that has to end the same with the settings menu opening again and again (every=N) and
+# without it (every=0): scene=N (below) seed=N slot=N name=TEXT.  The memory goes to $name.ram, the picture to $name.png
+include port/tests/names.play
+let field = 1
+let battle = 2
+let menus = 3
+let walk = 4
+let save = 5
+let title = 6
+settings every seed
+if scene == title
+    include port/tests/start/title.play
+    wait 200
+    press start
+    wait 20
+    press cross
+    program main max 900
+end
+if scene != title
+    include port/tests/load.play
+    wait 60
+    random 7
+end
+if scene == field                                   # talks, opens menus, walks into fights
+    monkey 3000 seed
+end
+if scene == walk                                    # through doors
+    explore 3000 seed
+end
+if scene == battle
+    battle 1 1
+    menu
+    fight max 6000
+    wait 100
+end
+if scene == menus
+    loop 6
+        press triangle
+        wait 20
+        loop 12
+            press down
+            wait 3
+            press cross
+            wait 20
+        end
+        mash circle 12 until running !& 4 and screens == 0 max 600
+        wait 30
+    end
+end
+if scene == save
+    mash cross 30 until running & 0x20000000 max 900
+    until screens == 1
+    wait 5
+    until cardState == 1 max 2000
+    press cross
+    until cardState == 2
+    loop 3
+        press right
+    end
+    press cross
+    until cardState == 3
+    press left
+    press cross
+    until cardState == 4
+    until cardState == 2 max 600
+    wait 60
+end
+settings 0
+wait 30
+dump $name.ram
+shot $name.png
+stop
