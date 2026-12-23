@@ -9,6 +9,7 @@ static void (*vsyncCallback)( void );
 static int  delivered;                      // vertical blanks the game has had
 static int  lastVSync;                      // the vertical blank and the line VSync last returned at
 static int  lastLine;
+static unsigned lastTime;                   // the same in microseconds
 static int  blocked, running;
 
 int Interrupt_Block( int on )
@@ -100,6 +101,7 @@ int VSync( int mode )
     if ( mode == 1 ) {
         return lines;
     }
+    Fine_Pace( Clock_Microseconds() - lastTime, mode > 1 ? mode : 1 );
     // The game has done its work for a frame and waits: the moment for the port's own menu.
     SetMenu_Look( !running && !Film_IsPlaying() );
     // at least one vertical blank, and at least mode of them since the last call
@@ -108,6 +110,7 @@ int VSync( int mode )
     } while ( Clock_VBlanks() < lastVSync + mode );
     lastVSync = Clock_VBlanks();
     lastLine = Clock_Lines();
+    lastTime = Clock_Microseconds();
     return lines;
 }
 

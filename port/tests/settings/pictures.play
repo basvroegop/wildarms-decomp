@@ -5,8 +5,9 @@ wait 60
 if dither == 1
     press l3+r3
     wait 8
-    press down
-    press down
+    loop 4
+        press down
+    end
     press right
     shot build/port/settings/way-field.png
     press circle

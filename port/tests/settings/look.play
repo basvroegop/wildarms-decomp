@@ -5,7 +5,7 @@ press l3+r3
 wait 10
 shot build/port/settings/field-1.png
 let n = 2
-loop 7
+loop 9
     press down
     shot build/port/settings/field-$n.png
     let n = n + 1

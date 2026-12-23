@@ -34,11 +34,73 @@ static struct {
 } coarse[PLACES];
 static int              coarseCount;
 
+/* ===== A machine that is too slow ===== */
+
+// The game waits for nothing but its own clock. When drawing does not fit in the time of a frame the resolution goes
+// down a step, and up again when there is room. A frame is late when the game's work and the drawing took longer than
+// the vertical blanks it wants to wait for.
+#define BLANK_TIME      16683                   // microseconds
+#define FRAMES          16                      // looked at together
+#define LATE            5                       // so many of them
+#define PATIENCE        600                     // frames before going up again; twice as many each time that fails
+
+static int              lowered;                // the steps in force
+static unsigned         drawn;                  // microseconds since the last wait
+static int              seen, late, calm, wait = PATIENCE;
+
+static void ForgetPace( void )
+{
+    lowered = 0;
+    seen = late = calm = 0;
+    wait = PATIENCE;
+}
+
+void Fine_Drawn( unsigned microseconds )
+{
+    drawn += microseconds;
+}
+
+// The game waits for so many vertical blanks, so long after it went on from the last wait.
+void Fine_Pace( unsigned microseconds, int blanks )
+{
+    unsigned    room = blanks * BLANK_TIME, drawing = drawn, finer;
+
+    drawn = 0;
+    if ( resolution == 0 || drawing == 0 || clockFast ) {
+        return;                                                 // drew nothing: loading, or a film
+    }
+    late += microseconds > room && drawing > microseconds / 2;
+    // what it would take a step up, with some to spare
+    finer = microseconds - drawing + drawing / ( fineBy * fineBy ) * ( fineBy + 1 ) * ( fineBy + 1 );
+    calm = finer < room / 4 * 3 ? calm + 1 : 0;
+    if ( ++seen == FRAMES ) {
+        if ( late >= LATE && fineBy > 1 ) {
+            lowered++;
+            calm = 0;
+            wait = wait < PATIENCE * 16 ? wait * 2 : wait;
+            Log_Print( LOG_SYS, "drawing takes too long: %u of %u microseconds", drawing, room );
+        }
+        seen = late = 0;
+    }
+    if ( lowered && calm >= wait ) {
+        lowered--;
+        calm = 0;
+    }
+}
+
+/* ===== The factor in force ===== */
+
 // The setting may change at any moment. The new picture begins coarse and is fine with the next frame drawn.
 void Fine_Follow( void )
 {
-    int by = resolution + 1;
+    static int  asked;
+    int         by;
 
+    if ( asked != resolution ) {
+        asked = resolution;
+        ForgetPace();
+    }
+    by = resolution + 1 - lowered;
     if ( by == fineBy ) {
         return;
     }
@@ -52,7 +114,7 @@ void Fine_Follow( void )
         fineDots = malloc( fineStride * VRAM_H * by * sizeof( *fineDots ) );
         if ( !fineDots ) {
             Log_Always( "no memory for a finer picture" );
-            resolution = 0;
+            resolution = asked = lowered = 0;
             return;
         }
         fineBy = by;

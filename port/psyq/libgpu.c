@@ -443,17 +443,23 @@ static void DrawList( void )
 void DrawOTag( u_long *p )
 {
     static u_long   stack[16384] __attribute__(( aligned( 16 ) ));
-    unsigned        start = Clock_Microseconds();
+    unsigned        start = Clock_Microseconds(), took;
 
     Fine_Follow();
     Corner_NextFrame();
     list = p;
     Port_CallOnStack( DrawList, stack + sizeof( stack ) / sizeof( *stack ) );
+    took = Clock_Microseconds() - start;
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", p, tags, packets, commands );
     if ( drawSyncCallback ) {
         drawSyncCallback();
     }
-    Port_FrameDrawn( Clock_Microseconds() - start );
+    if ( drawCost > 1 ) {
+        while ( Clock_Microseconds() - start < took * drawCost ) {
+        }
+    }
+    Fine_Drawn( took * drawCost );
+    Port_FrameDrawn( took );
 }
 
 DRAWENV *PutDrawEnv( DRAWENV *env )

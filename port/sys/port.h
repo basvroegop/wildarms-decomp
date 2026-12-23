@@ -175,6 +175,7 @@ void Clock_Init( void );
 int  Clock_VBlanks( void );                         // vertical blanks since the start, as the game counts them
 int  Clock_HostVBlanks( void );                     // the same, going on while the game is held
 void Clock_Hold( int on );                          // the game's time stands still; Clock_WaitVBlank goes on waiting
+extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
 void Clock_Pause( void );                           // sleeps for a millisecond
@@ -322,6 +323,8 @@ extern int              fineStride;
 extern int              coarseCorners;              // a setting: corners of polygons on whole dots, as on the console
 
 void Fine_Follow( void );                           // the setting may have changed
+void Fine_Drawn( unsigned microseconds );           // so long did the drawing take
+void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
 // Places are the console's dots, the last ones included.
 void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
 void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
