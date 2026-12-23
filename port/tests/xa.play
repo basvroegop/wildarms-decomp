@@ -6,6 +6,7 @@ if alt != 0
     let tune : sndTracks+0x14:s2
     let state : sndTracks+0x1C:s2
 end
+wait 10                                         # the map starts its tune
 music 0x20000
 wait 180
 if alt == 0

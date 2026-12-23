@@ -1,22 +1,25 @@
 // wavcheck.c -- measures a file --wav wrote: level, clipping, clicks, silence and pitches
 //
 //     wavcheck FILE                    a line of totals: seconds, peak, average level, clipped samples, clicks, silence
+//     wavcheck FILE clicks             where they are
 //     wavcheck FILE levels STEP        the average level of every STEP seconds
 //     wavcheck FILE silent FROM TO     fails when anything sounds between two times (in seconds)
 //     wavcheck FILE sounds FROM TO     fails when nothing does
 //     wavcheck FILE notes STEP         for every STEP seconds how strong each of 72 notes is, from C of 65 Hz up
 //     wavcheck FILE same OTHER         fails unless both hold the same sound
 //
-// A click is a jump between two samples far larger than the samples around it move: the start of a drum moves on.
+// A click is a jump between two samples far larger than those beside it: the edge of a wave takes a few samples.
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define RATE            44100
+#define LOUDEST         32766           // a cut-off sample after the main volume, which has 32766 for 1
 #define SILENT          2               // the echo's rounding leaves this much for ever
-#define CLICK           4000            // the least jump that counts
-#define CLICK_TIMES     12              // ...and how much larger than the average around it
+#define CLICK           2000            // the least jump that counts
+#define CLICK_TIMES     3               // ...and how much larger than the three on either side of it,
+#define CLICK_MORE      10              // and than the average of the 32 on either side: a drum is all jumps
 
 static short    *samples;               // left and right in turn
 static int      count;                  // of pairs
@@ -60,21 +63,32 @@ static double Level( int from, int to )
     return to > from ? sqrt( sum / ( ( to - from ) * 2 ) ) : 0;
 }
 
-static int CountClicks( double *first )
+static int Jump( int i, int side )
+{
+    return abs( samples[i * 2 + side] - samples[i * 2 - 2 + side] );
+}
+
+static int CountClicks( double *first, int print )
 {
     int side, i, k, clicks = 0;
 
     for ( side = 0; side < 2; side++ ) {
         for ( i = 33; i + 32 < count; i++ ) {
-            int jump = abs( samples[i * 2 + side] - samples[i * 2 - 2 + side] ), around = 0;
+            int jump = Jump( i, side ), beside = 0, around = 0;
 
             if ( jump < CLICK ) {
                 continue;
             }
-            for ( k = -32; k < 32; k++ ) {
-                around += k ? abs( samples[( i + k ) * 2 + side] - samples[( i + k ) * 2 - 2 + side] ) : 0;
+            for ( k = -3; k <= 3; k++ ) {
+                beside = k && Jump( i + k, side ) > beside ? Jump( i + k, side ) : beside;
             }
-            if ( jump > CLICK_TIMES * around / 63 ) {
+            for ( k = -32; k < 32; k++ ) {
+                around += k ? Jump( i + k, side ) : 0;
+            }
+            if ( jump > CLICK_TIMES * beside && jump > CLICK_MORE * around / 63 ) {
+                if ( print ) {
+                    printf( "%.4f s %s: %d\n", (double)i / RATE, side ? "right" : "left", jump );
+                }
                 if ( !clicks++ || i < *first * RATE ) {
                     *first = (double)i / RATE;
                 }
@@ -118,15 +132,15 @@ int main( int argc, char **argv )
     double  first = 0;
 
     if ( argc < 2 ) {
-        fprintf( stderr, "usage: wavcheck FILE [levels STEP | silent FROM TO | sounds FROM TO | notes STEP | same OTHER]\n" );
+        fprintf( stderr, "usage: wavcheck FILE [clicks | levels STEP | silent FROM TO | sounds FROM TO | notes STEP | same OTHER]\n" );
         return 2;
     }
     Load( argv[1], &samples, &count );
     if ( argc == 2 ) {
-        int i, clipped = 0, silence = 0, longest = 0, clicks = CountClicks( &first );
+        int i, clipped = 0, silence = 0, longest = 0, clicks = CountClicks( &first, 0 );
 
         for ( i = 0; i < count; i++ ) {
-            clipped += abs( samples[i * 2] ) >= 32767 || abs( samples[i * 2 + 1] ) >= 32767;
+            clipped += abs( samples[i * 2] ) >= LOUDEST || abs( samples[i * 2 + 1] ) >= LOUDEST;
             silence = abs( samples[i * 2] ) <= SILENT && abs( samples[i * 2 + 1] ) <= SILENT ? silence + 1 : 0;
             longest = silence > longest ? silence : longest;
         }
@@ -136,6 +150,10 @@ int main( int argc, char **argv )
             printf( " (the first at %.3f s)", first );
         }
         printf( ", longest silence %.2f s\n", (double)longest / RATE );
+        return 0;
+    }
+    if ( argc == 3 && !strcmp( argv[2], "clicks" ) ) {
+        CountClicks( &first, 1 );
         return 0;
     }
     if ( argc == 4 && !strcmp( argv[2], "levels" ) ) {

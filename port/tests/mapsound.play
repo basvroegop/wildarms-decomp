@@ -17,6 +17,10 @@ if banks != 0
                 let record = record + 8
             end
         end
+        loop id                                 # those that go on for ever
+            let id = id - 1
+            sound 0x60000 + id
+        end
     end
 end
 wait 60
@@ -34,4 +38,5 @@ loop tunes
     wait 20
     let tune = tune + 1
 end
+wait 160                                        # time for the echo to die away
 stop
