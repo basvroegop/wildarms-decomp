@@ -174,7 +174,8 @@ def run(action, cover, twins):
     card = base.with_suffix('.mcd')
     shutil.copy(CARDS / (card_name + '.mcd'), card)
     names = dict(given, slot=slot, picture=base.with_suffix('.png') if script in ONE_PICTURE else base)
-    command = ['timeout', '100', PROGRAM, '--headless', '--fast', '--card1=%s' % card, '--card2=none', '--log=sys',
+    command = ['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
+               '--card2=none', '--log=sys',
                '--play=port/tests/battle/%s.play,' % script + ','.join('%s=%s' % item for item in names.items())]
     if twins:
         command.insert(3, '--twins=%d' % twins)

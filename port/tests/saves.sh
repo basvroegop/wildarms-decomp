@@ -20,7 +20,7 @@ for card in "$cards"/*.mcd; do
 done | xargs -P 8 -n 3 sh -c '
     out=$0; script=$1; extra=$2; card=$3; slot=$4; save=$(($5 * 100 + $4))
     cp "$card" "$out/$save.mcd"
-    timeout ${LIMIT:-50} build/port/wildarms --headless --fast --card1="$out/$save.mcd" --card2=none \
+    timeout ${LIMIT:-50} build/port/wildarms --skip-intro --headless --fast --card1="$out/$save.mcd" --card2=none \
         --play="$script,slot=$slot,save=$save$extra" $OPTIONS > "$out/$save.log" 2>&1
     end=$?
     grep -v "stub\|drawing:\|picture\|end after" "$out/$save.log" > "$out/$save.short"

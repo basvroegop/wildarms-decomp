@@ -1,0 +1,26 @@
+# cycle.play -- nobody touches anything: the logos, the film, the title until its music ends, the demonstration, the title
+#               again, and the film once more
+program opening max 900
+until runFlags:4 == 129 max 60
+say film from frame
+wait 1000
+until runFlags:4 == 0 max 1500
+say title
+shot build/port/start/cycle-title.png
+until runFlags:4 != 0 max 20000
+say the title's music is over
+program main max 600
+say demo
+wait 600
+shot build/port/start/cycle-demo.png
+program opening max 60000
+say back
+until runFlags:4 == 0 max 60
+wait 200
+shot build/port/start/cycle-title2.png
+until runFlags:4 != 0 max 20000
+until runFlags:4 == 129 max 600
+say film again
+wait 100
+shot build/port/start/cycle-film2.png
+stop

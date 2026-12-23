@@ -60,7 +60,8 @@ def play(title, script, *options, save=YOUNG, limit=100, env=None, **names):
     card = base.with_suffix('.mcd')
     shutil.copy(CARDS / (save[0] + '.mcd'), card)
     names = ''.join(',%s=%s' % item for item in dict(names, slot=save[1]).items())
-    done = subprocess.run(['timeout', str(limit), PROGRAM, '--card1=%s' % card, '--card2=none', '--log=snd,cd',
+    done = subprocess.run(['timeout', str(limit), PROGRAM, '--skip-intro', '--card1=%s' % card, '--card2=none',
+                           '--log=snd,cd',
                            '--wav=%s' % base.with_suffix('.wav'), *options, '--play=port/tests/%s.play%s' % (script, names)],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, **(env or {})))
     card.unlink()

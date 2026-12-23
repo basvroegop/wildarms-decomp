@@ -1,0 +1,22 @@
+# logos.play -- the start-up program: pictures of the logos, a reset, and START held for the way around the title
+include names.play
+wait 30
+shot build/port/start/logos-1.png
+wait 120
+shot build/port/start/logos-2.png
+wait 160
+shot build/port/start/logos-3.png
+wait 60
+shot build/port/start/logos-4.png
+wait 60
+shot build/port/start/logos-5.png
+press start+select+l1+l2+r1+r2                       # the console starts again
+wait 26
+shot build/port/start/logos-6.png                    # as dark as the first
+hold start
+program main max 900
+hold none
+until cardState == 1 and screens == 1 max 2000
+wait 60
+shot build/port/start/logos-7.png                    # the first screen of the game
+stop

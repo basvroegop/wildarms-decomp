@@ -1,0 +1,7 @@
+# begin.play -- to be included: from the title into WILDARMS.EXE
+press start                                          # all of PUSH START BUTTON at once
+if lit != 128
+    fail the prompt is not complete
+end
+press start
+program main max 300

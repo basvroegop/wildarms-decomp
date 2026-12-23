@@ -1,0 +1,24 @@
+# ending.play -- the end of the story: the script command for it, given in a save, then the last film to its end:  slot=N
+include title.play
+include begin.play
+include port/tests/load.play
+wait 60
+poke scriptBlock+0x50:4 = 0x24                       # Fld_ScrEnding, in a place for the maps' own numbers
+poke fldMap:4 = scriptBlock+0x50
+poke fldMap+8:4 = -1
+poke runFlags:4 = running + 2                        # RUNF_SCRIPT
+program opening max 100
+until step == 129 max 60
+let n = 1
+say the ending
+loop 8
+    wait 580
+    shot build/port/start/ending-$n.png
+    let n = n + 1
+end
+until step == 0 max 400
+until bright == 128 max 120
+say the title
+include begin.play
+until cardState == 1 and screens == 1 max 2000
+stop

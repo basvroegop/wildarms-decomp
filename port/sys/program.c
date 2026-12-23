@@ -22,6 +22,11 @@
 #define OPENING_PROGRAM     "\\EXE\\OPENING.EXE;1"
 #define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
 
+// Vertical blanks the console takes, more or less: to read a program with its first files, and to start with the logo of
+// its own.
+#define READ_BLANKS         120
+#define RESET_BLANKS        900
+
 // Below 16 MB (port/README.md, 3); context.S switches to it.
 static unsigned char    gameStack[GAME_STACK_SIZE] __attribute__(( aligned( 16 ) ));
 
@@ -98,6 +103,21 @@ static unsigned LoadProgram( const char *path )
     return entry;
 }
 
+// The console needs seconds to read a program, and the player lets go of the buttons that asked for it. Here the next
+// program would find them still held, and the ones that lead back to the title are the same that there start the console
+// again. So the screen stays black until they are free, or as long as the console would take.
+static void WaitForButtons( int blanks )
+{
+    static const displayArea_t dark;
+
+    for ( ; blanks > 0 && Input_Buttons( 0 ); blanks-- ) {
+        Screen_SetDisplay( &dark );
+        Clock_WaitVBlank();
+        Screen_VBlank();
+        Port_FrameDrawn( 0 );
+    }
+}
+
 static void RunProgram( void )
 {
     ( (void (*)( void ))programEntry )();
@@ -123,6 +143,7 @@ int Program_IsEntry( unsigned entry )
 
 void Program_StartLoaded( unsigned entry )
 {
+    WaitForButtons( READ_BLANKS );
     programEntry = entry;
     longjmp( nextProgram, 1 );
 }
@@ -136,6 +157,7 @@ void Program_StartFile( const char *path )
 static void Reset( void )
 {
     Log_Print( LOG_SYS, "the console is reset" );
+    WaitForButtons( RESET_BLANKS );
     Program_StartFile( BOOT_PROGRAM );
 }
 
