@@ -2,7 +2,11 @@
 # Run a command inside the toolchain container with this checkout mounted at /work.
 # The retail files (extracted/, never committed) come from the main checkout, so worktrees work too.
 cd "$(dirname "$0")/.." || exit 1
-main="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+# On Unraid /mnt/user is a layer over the disks (shfs) that many processes at once can bring down, and every share with
+# it (2026-12-23): files that lie on the cache disk are mounted from there.
+direct() { cache="/mnt/cache/${1#/mnt/user/}"; if [ "$cache" != "/mnt/cache/$1" ] && [ -e "$cache" ]; then echo "$cache"; else echo "$1"; fi; }
+main="$(direct "$(cd "$(git rev-parse --git-common-dir)/.." && pwd)")"
+here="$(direct "$PWD")"
 ext="${WILDARMS_EXTRACTED:-$main/extracted}"
 [ -d extracted ] || mkdir extracted
 # The EU release's files (the EU cross-check, make eucheck; never committed), mounted when present.
@@ -16,4 +20,4 @@ psyq="$main/include/psyq"
 [ -d include/psyq ] || mkdir -p include/psyq
 # No process may take more than 2 GB of data. Without a limit a runaway loop takes the whole machine down
 # (2026-12-23); docker cannot cap the swap here, so --memory alone would not stop one.
-exec docker run --rm -i --ulimit data="${WILDARMS_DATA_LIMIT:-2147483648}" -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$ext:/work/extracted:ro" -v "$psyq:/work/include/psyq:ro" $eumount wildarms-tools "$@"
+exec docker run --rm -i --ulimit data="${WILDARMS_DATA_LIMIT:-2147483648}" -u "$(id -u):$(id -g)" -v "$here:/work" -v "$ext:/work/extracted:ro" -v "$psyq:/work/include/psyq:ro" $eumount wildarms-tools "$@"

@@ -436,12 +436,15 @@ that starts again on the voice that still plays it cuts itself off with a small 
 `src/opening/movie_play.c` plays them, with the library's two halves: the streaming part of libcd puts the sectors of a picture
 together (`port/psyq/film.c`), libpress unpacks its bits and makes dots of them (`libpress.c`).
 
-**In step with the sound.** Pictures and sound lie side by side on the disc, 150 sectors a second, of which a picture takes ten. The
-sound's clock says how many have passed (`Stream_Sector`), and a picture is there for the game when its last sector has. So the
-film follows the sound whatever the speed of the vertical blanks, and a slow machine leaves pictures out instead of falling behind.
+**In step with the sound.** Pictures and sound lie side by side on the disc, 150 sectors a second, of which a picture takes ten:
+four vertical blanks. The sound's clock says how many sectors have passed (`Stream_Sector`), but in jumps, for a sound device takes
+its samples in lumps; pictures that follow it directly stay three blanks or five, and the film shakes (the Deck showed that,
+2026-12-23). So the film has an even count of its own (`Place` in `film.c`), steered after the average of the sound's, and a picture
+is due four blanks after the one before it. About one in 250 stays a blank shorter, to keep up with the sound. A slow
+machine leaves pictures out instead of falling behind. `deck.py desk_film` measures it with lumps of 20, 100 and 300 ms.
 With `--log=cd` every picture shown is a line with its sector and the disc's, and the end of a film gives the most and the least
-distance: 19 to 26 sectors, the game's own two pictures of preparation, and never more than 5 apart (33 ms).
-For fast forward nothing has to be done here, but the title's wait and the film should then play at normal speed.
+distance, in which those lumps show as well.
+For fast forward the title's wait and the film should play at normal speed: the film's count takes 60 blanks for a second.
 
 **What it costs.** About 1 ms a picture (2 ms in the ending) and 5 at most; 19 was the most on a processor shared with five programs
 that never rest. There are 66 for each.
