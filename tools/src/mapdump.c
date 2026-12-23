@@ -359,7 +359,10 @@ static const char *var_name(int n)
     if (n >= 55 && n <= 74) { sprintf(buf, "texts[%d]", n - 55); return buf; }
     if (n >= 76 && n <= 80) { sprintf(buf, "bestTimes[%d]", n - 76); return buf; }
     switch (n) {
+    case 49: return "arrival";
+    case 50: return "entrance";
     case 51: return "commonScript";
+    case 52: return "scene";
     case 53: return "walkOnly";
     case 54: return "battleScript";
     case 75: return "menuChar";
