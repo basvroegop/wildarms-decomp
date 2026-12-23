@@ -19,7 +19,6 @@ table. State of 2026-12-23 (lane 145: seven map functions count since the user's
 
 | Module | Function | File | Bytes | US off | EU off | The wall | Behaviour, runs | Coverage |
 |---|---|---|---|---|---|---|---|---|
-| main | `Btl_CalcDamage` | `btl_turn.c` | 1140 | 58 (58) | 34 | registers: value, kind and unit rotate (value is unset on one path; 1300 forms tried) | equal, 830 | 283/284, 48/50 |
 | main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2; exact in both when it goes through the parameter `obj` (R30; the user ruled that out) | equal, 842 | all |
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
@@ -45,7 +44,7 @@ Together the runs reach (measured over the 26 drafts of lane 144) 99.4% of retai
 puts behind a division (a zero divisor, 0x80000000 / -1) are not counted.
 
 - **Cannot happen:** a `rand()` below 0 (`Map_ActorRoute`); the last test of a switch whose other values are already
-  gone (`Btl_CalcDamage`, `Map_ActorRoute`); a test
+  gone (`Map_ActorRoute`); a test
   that repeats an earlier one (`Fld_DrawLayer`, `Map_EnterBestTime`); the copy loop
   for an unaligned destination, which is on the stack (`Sys_ExecOpening`, and opening's `main`).
 - **Can happen, and was not reached:** in opening's `main` part of the "PUSH START BUTTON" tiles, 30 instructions in
@@ -60,8 +59,6 @@ A port has to choose something here: the C does what the PlayStation did only as
   offset) `pos` is never set, and the clamps below go through it all the same. In retail the register still holds the
   window that `Menu_RunMainMenu` is updating, so `pos` is `win`, and its panel's `rect.x` and `rect.y` are clamped to
   0..223 and 8..167. A native build would follow a wild pointer: `pos` has to be set there.
-- **`Btl_CalcDamage`:** the damage has no value for a command that is none of the switch's cases (noted above the
-  draft). No such command is known.
 - **`Fld_MoveLeader`:** `hit` is not set for a diagonal direction (its test can then succeed, but does nothing), and
   `dx`/`dz` are not set when `moveTarget` gets a target during `Fld_StepLeader`.
 - **Counts larger than a local array** (all three are matched now): `Btl_EffectRevive` (more than 16 entries),

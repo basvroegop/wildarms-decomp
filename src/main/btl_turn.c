@@ -1265,7 +1265,6 @@ s32 Btl_RollCritical( btlCtx_t *ctx, btlUnit_t *unit, s32 group, s32 slot )
     return block;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 Btl_CalcDamage
@@ -1279,17 +1278,6 @@ command's element goes to hitElements; times hits (then cleared), not below 0, t
 factor of Btl_SetupElements( unit, 7 ) / 16 and at most 9999. Under UST_DOWN its HP; the command ids
 0x33 (CMD_ENEMY_SPELL, and CMD_SKILL for Cecilia) and 0xE, 0x47, 0x48 (CMD_ENEMY_SKILL) give
 hitAmount as it is (retail cross-jumps the three returns)
-
-NON_MATCHING: same opcodes as retail (2026-12-01; the two bytes it reads, element of
-armDef_t and element of enemySkillDef_t, are in game_tables.h now); left: unit, kind
-and value rotate through $s0..$s2 (retail: value $s0, kind $s1, unit $s2). A global-alloc
-priority wall: value is live from the entry (the uninitialised default path), so its priority
-is the lowest of the three. Exact only when every value reference from the multiply on is
-weighted by two loop levels (the tail inside two nested do { } while ( 0 ): a fakematch, R17).
-A third pseudo for the tail (s4) and a static inline helper for it (score 373) do not help
-Lane 142: about 1300 forms of the head, the switch's arms and the tail. Nearest: the elements' factor
-applied in two steps (value *= Btl_SetupElements( unit, 7 ); value /= 16;), US 32 but EU 37 words,
-so not taken over
 ================
 */
 s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
@@ -1316,13 +1304,13 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
     }
     switch ( kind ) {
     case CMD_ENEMY_ATTACK:
-        value = Btl_Vary( Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 ),
-                               forceLevelPcts[unit->forceLevel], -1 );
+        value = Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 );
+        value = Btl_Vary( value, forceLevelPcts[unit->forceLevel], -1 );
         unit->hitElements = actor->attackElements;
         break;
     case CMD_ATTACK:
-        value = Btl_Vary( Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 ),
-                               forceLevelPcts[actor->forceLevel], 1 );
+        value = Btl_Vary( actor->stats[STAT_ATTACK] * 2 - def, 10, 0 );
+        value = Btl_Vary( value, forceLevelPcts[actor->forceLevel], 1 );
         if ( Btl_TestBit( actor->abilities, ABIL_DOUBLE_ATTACK ) && Btl_Chance( 100, 75 ) ) {
             value *= 2;
         }
@@ -1334,13 +1322,13 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
         }
         switch ( slot ) {
         case CHAR_RUDY:
-            value = Btl_Vary( Btl_Vary( unit->hitAmount, 10, 0 ),
-                                   forceLevelPcts[actor->forceLevel], 1 );
+            value = Btl_Vary( unit->hitAmount, 10, 0 );
+            value = Btl_Vary( value, forceLevelPcts[actor->forceLevel], 1 );
             unit->hitElements = armDefs[id].element;
             break;
         case CHAR_JACK:
-            value = Btl_Vary( Btl_Vary( unit->hitAmount, 10, 0 ),
-                                   forceLevelPcts[actor->forceLevel], 1 );
+            value = Btl_Vary( unit->hitAmount, 10, 0 );
+            value = Btl_Vary( value, forceLevelPcts[actor->forceLevel], 1 );
             unit->hitElements = fastDrawDefs[id & 0xF].element;
             if ( ( id & 0xF ) == 12 ) {
                 unit->hitElements |= actor->attackElements;
@@ -1351,8 +1339,8 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
                 unit->hits = 0;
                 return unit->hitAmount;
             }
-            value = Btl_Vary( Btl_Vary( unit->hitAmount - unit->stats[STAT_RESISTANCE], 10, 0 ),
-                                   forceLevelPcts[actor->forceLevel], 1 );
+            value = Btl_Vary( unit->hitAmount - unit->stats[STAT_RESISTANCE], 10, 0 );
+            value = Btl_Vary( value, forceLevelPcts[actor->forceLevel], 1 );
             unit->hitElements = spellDefs[id].mask;
             break;
         }
@@ -1391,6 +1379,3 @@ s32 Btl_CalcDamage( btlCtx_t *ctx, btlUnit_t *unit )
     }
     return value;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/btl_turn", Btl_CalcDamage);
-#endif
