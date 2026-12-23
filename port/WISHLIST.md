@@ -10,6 +10,7 @@ Things the original does not have, for when steps 4 to 7 of `README.md` are done
 | Resolution and aspect ratio | user, 2026-12-23 | open |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
+| Fast forward, with the music at its normal speed | user, 2026-12-23 | open; step 5 (sound) has to allow for it |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | to be looked into |
 | Dual screen | user, 2026-12-23 | only once there is an Android port |
 
@@ -38,6 +39,18 @@ perhaps the keyboard. "Automatic", by the controller that is connected, can be o
 - The symbols are pictures (`buttonGlyphs`, "Controller Config."); own drawings are needed for the other sets. To be found out:
   where else the game shows or names buttons, in its texts for example.
 - To decide then, for Nintendo: only the symbols, or A and B swapped as well, so that A on the right says yes.
+
+## Fast forward
+
+A button that makes the game run faster while the music goes on at its own speed. The player picks the button and the speed (2, 3,
+4 times ...) in the settings menu.
+
+- The game counts vertical blanks, and the port makes those (`port/sys/clock.c`): faster blanks make a faster game. A frame takes
+  about 1 ms of the 16.7 on the server this is built on, so there is room; the pictures in between need not be shown.
+- For step 5: the console steps the music from the same vertical blank. The port's sound needs a clock of its own in real time, so
+  that music does not follow the game's speed. Sound effects start when the game asks and play at their normal pitch.
+- To be found out: places where the game waits for music or a film to end or keeps time with it; there it should go at normal speed.
+- To decide then: hold the button or switch with it, or a choice between the two.
 
 ## Minimap and dungeon map
 
