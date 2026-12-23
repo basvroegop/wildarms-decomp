@@ -202,9 +202,6 @@ void Map_StartFlightSky( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg000/nonmatchings/map_000_filgaia", Map_StepFlightSky);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepFlightSky
@@ -215,12 +212,6 @@ view's x turn, band 2 20 deep) into entry 5 of ordering table 4 with their draw 
 escape is 2 or 3, also band 1 (64 down and 64 deep) and the six textured quads (64 x 48, 128 deep)
 into entry 1 of ordering table 0 inside their texture windows, the texture scrolled by the layer's
 place (x / 4, y / 8) and the frame count skyTicks / 2; the frame count goes up by one
-
-Parked: byte-exact with a VECTOR that nothing uses, which the user has to decide on: the frame has
-16 unread bytes after the SVECTOR, as in all six steps of this template (cdstg001, 038, 073, 084,
-125: Map_StepTileGrid, Map_StepHorizon, Map_StepTwinGrids). The band points go through a pointer
-(the first field by register, the others by address, as retail), the texture u as one expression
-per pair
 ================
 */
 void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -231,10 +222,9 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
     POLY_G4         *band;
     POLY_FT4        *poly;
     u_long          *ot;
-    SVECTOR         v;
-    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
-    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
-    VECTOR          w;
+    // R36: v[1] and v[2] are declared, unused (decision Z, an assumption: 16 unread bytes after v[0]
+    // in all six steps of this template; the starter's RECT tw[3] leaves its tw[0] unused too)
+    SVECTOR         v[3];
     SVECTOR         *p;
     s32             x;
     s32             y;
@@ -256,52 +246,52 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
     player = mainIface->gameState->player;
     ot = &arg->ot[4][4];
     if ( player->vehicle != 0 && player->vehicleKind == 1 ) {
-        v.vz = 0;
+        v[0].vz = 0;
         p = skyBandPoints;
         band = &skyBands[buf][0];
-        v.vx = p->vx;
-        v.vy = p->vy;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vy = p->vy;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x0 );
-        v.vx = p->vx + 400;
-        v.vy = p->vy;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 400;
+        v[0].vy = p->vy;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x1 );
-        v.vx = p->vx;
-        v.vy = p->vy - view->rot.vx / 4;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vy = p->vy - view->rot.vx / 4;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x2 );
-        v.vx = p->vx + 400;
-        v.vy = p->vy - view->rot.vx / 4;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 400;
+        v[0].vy = p->vy - view->rot.vx / 4;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
         addPrim( &ot[1], &skyModes[buf][0] );
         p += 2;
         band = &skyBands[buf][2];
-        v.vy = p->vy;
-        v.vx = p->vx;
-        v.vz = p->vz;
-        gte_ldv0( &v );
+        v[0].vy = p->vy;
+        v[0].vx = p->vx;
+        v[0].vz = p->vz;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x0 );
-        v.vx = p->vx + 400;
-        v.vz = p->vz;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 400;
+        v[0].vz = p->vz;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x1 );
-        v.vx = p->vx;
-        v.vz = p->vz - 20;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vz = p->vz - 20;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x2 );
-        v.vx = p->vx + 400;
-        v.vz = p->vz - 20;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 400;
+        v[0].vz = p->vz - 20;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
@@ -312,28 +302,28 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
          && player->vehicleKind == 1 ) {
         p = &skyBandPoints[1];
         band = &skyBands[buf][1];
-        v.vx = p->vx;
-        v.vy = p->vy;
-        v.vz = p->vz;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vy = p->vy;
+        v[0].vz = p->vz;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x0 );
-        v.vx = p->vx + 400;
-        v.vy = p->vy;
-        v.vz = p->vz;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 400;
+        v[0].vy = p->vy;
+        v[0].vz = p->vz;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x1 );
-        v.vx = p->vx;
-        v.vy = p->vy + 64;
-        v.vz = p->vz - 64;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vy = p->vy + 64;
+        v[0].vz = p->vz - 64;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x2 );
-        v.vx = p->vx + 400;
-        v.vy = p->vy + 64;
-        v.vz = p->vz - 64;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 400;
+        v[0].vy = p->vy + 64;
+        v[0].vz = p->vz - 64;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &band->x3 );
         addPrim( &ot[1], band );
@@ -342,29 +332,29 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
         addPrim( &ot[1], &skyWindows[buf][1] );
         for ( k = 0; k < 6; k++ ) {
             p = &skyQuadPoints[k];
-            v.vx = p->vx;
-            v.vy = p->vy;
-            v.vz = p->vz;
+            v[0].vx = p->vx;
+            v[0].vy = p->vy;
+            v[0].vz = p->vz;
             poly = &skyQuads[buf][k];
-            gte_ldv0( &v );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x0 );
-            v.vx = p->vx + 64;
-            v.vy = p->vy;
-            v.vz = p->vz;
-            gte_ldv0( &v );
+            v[0].vx = p->vx + 64;
+            v[0].vy = p->vy;
+            v[0].vz = p->vz;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x1 );
-            v.vx = p->vx;
-            v.vy = p->vy + 48;
-            v.vz = p->vz - 128;
-            gte_ldv0( &v );
+            v[0].vx = p->vx;
+            v[0].vy = p->vy + 48;
+            v[0].vz = p->vz - 128;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x2 );
-            v.vx = p->vx + 64;
-            v.vy = p->vy + 48;
-            v.vz = p->vz - 128;
-            gte_ldv0( &v );
+            v[0].vx = p->vx + 64;
+            v[0].vy = p->vy + 48;
+            v[0].vz = p->vz - 128;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = x / 4 % 128 + k % 2 * 64;
@@ -377,7 +367,6 @@ void Map_StepFlightSky( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     skyTicks++;
 }
-#endif
 
 /*
 ================

@@ -221,21 +221,12 @@ s32 Map_Sqrt( s32 n )
     return t;
 }
 
-INCLUDE_ASM("asm/cdstg005/nonmatchings/map_005_adlehyde", Map_GetTargetRing);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_GetTargetRing
 
 For the script of a prize game: how far the script's actor (map->actor) is from the target at
 (0x250, 0x48), in rings: 0 below 4, 1 below 12, 2 below 20, 3 below 36, else 4
-
-Parked, byte-exact, but with two meanings in one local (lane 142; for the user, R30): retail loads
-the z into v0 and builds 0x48 - z in v1, which only global-alloc gives, so that value lives in a
-local used in another block too; ring is the one in v1. The actor's base is loaded first and the
-index added after (actor = actors; actor += index). A dz of its own: 2 words at best (dist summed
-in two steps, dz = z; dz = 0x48 - dz), ring = 0x48 - z in one step 3 words
 ================
 */
 s32 Map_GetTargetRing( void )
@@ -243,7 +234,8 @@ s32 Map_GetTargetRing( void )
     fldActor_t          *actor;
     s32                 dx;
     s32                 dist;
-    s32                 ring;           // first 0x48 - z, then the ring
+    s32                 ring;           // RULE-EXCEPTION: R30, decision AA: first the distance in z;
+                                        // retail keeps both in v1, a dz of its own is 2 words off
 
     actor = mainIface->actors;
     actor += mainIface->map->actor;
@@ -265,7 +257,6 @@ s32 Map_GetTargetRing( void )
     }
     return ring;
 }
-#endif
 
 /*
 ================

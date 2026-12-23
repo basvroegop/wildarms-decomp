@@ -181,9 +181,6 @@ void Map_StartTileGrid( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg001/nonmatchings/map_001_elw_world", Map_StepTileGrid);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepTileGrid
@@ -193,18 +190,13 @@ is set or the player record's escape is 2 or 3, projects the grid into ordering 
 511) inside the tile's texture window, each quad 64 x 64 with a quarter of the tile, the texture
 scrolled by workA / 16 and y / 16; then, unless the menu is on, the scroll moves on by 8 plus
 16 times the player record's x and z steps
-
-Parked: byte-exact with a VECTOR that nothing uses, which the user has to decide on: the frame has
-16 unread bytes after the SVECTOR, as in all six steps of this template (cdstg000, 038, 073, 084,
-125: Map_StepFlightSky, Map_StepHorizon, Map_StepTwinGrids)
 ================
 */
 void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
-    SVECTOR     v;
-    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
-    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
-    VECTOR      unused;
+    // R36: v[1] and v[2] are declared, unused (decision Z, an assumption: 16 unread bytes after v[0]
+    // in all six steps of this template, as in cdstg000's Map_StepFlightSky)
+    SVECTOR     v[3];
     u_long      *ot;
     POLY_FT4    *poly;
     SVECTOR     *p;
@@ -230,25 +222,25 @@ void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
         for ( i = 0; i < 6; i++ ) {
             p = &gridPoints[j * 6 + i];
             poly = &gridQuads[buf][j * 6 + i];
-            v.vz = p->vz;
-            v.vx = p->vx;
-            v.vy = p->vy;
-            gte_ldv0( &v );
+            v[0].vz = p->vz;
+            v[0].vx = p->vx;
+            v[0].vy = p->vy;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x0 );
-            v.vx = p->vx + 64;
-            v.vy = p->vy;
-            gte_ldv0( &v );
+            v[0].vx = p->vx + 64;
+            v[0].vy = p->vy;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x1 );
-            v.vx = p->vx;
-            v.vy = p->vy + 64;
-            gte_ldv0( &v );
+            v[0].vx = p->vx;
+            v[0].vy = p->vy + 64;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x2 );
-            v.vx = p->vx + 64;
-            v.vy = p->vy + 64;
-            gte_ldv0( &v );
+            v[0].vx = p->vx + 64;
+            v[0].vy = p->vy + 64;
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = ( u & 0x7F ) + i % 2 * 64;
@@ -264,7 +256,6 @@ void Map_StepTileGrid( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->y += 8 + mainIface->gameState->player->stepZ * 16;
     }
 }
-#endif
 
 // the program's effects, by number (cdstg.h)
 mapHandler_t mapHandlers[1] = {
