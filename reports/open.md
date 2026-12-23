@@ -38,10 +38,8 @@ were open).
 | cdgd00 | `Btl_RunGurdijeffCmd` | `btl_guardian_earth.c` | 852 | 47 (47) | 47 | frame: 0x18 unread bytes of no known type; ctx and obj swapped | equal, 1035 | all |
 | cdstg000 | `Map_StepFlightSky` | `map_000_filgaia.c` | 2276 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type (the user's decision) | equal, 774 | all |
 | cdstg001 | `Map_StepTileGrid` | `map_001_elw_world.c` | 916 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type (the user's decision) | equal, 764 | all |
-| cdstg003 | `Map_StepSpriteField` | `map_003_curan_abbey.c` | 664 | 137 (36) | - | registers: evaluation order of x1 puts kind in the wrong one | equal, 757 | all |
 | cdstg005 | `Map_EnterBestTime` | `map_005_adlehyde.c` | 564 | 0 | - | none: byte-exact, but only with a cast (R4) | equal, 756 | 141/141, 11/12 |
 | cdstg005 | `Map_GetTargetRing` | `map_005_adlehyde.c` | 176 | 0 | - | none: byte-exact, but `ring` first holds the distance in z (R30, the user's decision) | equal, 776 | all |
-| cdstg020 | `Map_StepSpriteField` | `map_020_curan_abbey.c` | 664 | 137 (36) | - | byte twin of cdstg003's: the same wall | equal, 758 | all |
 | cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 756 | all |
 | cdstg046 | `Map_ActorRoute` | `map_046_pleasing_garden.c` | 1988 | 462 (156) | - | registers in state 0, and an early load of mainIface | equal, 847 | 488/491, 64/67 |
 | cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
