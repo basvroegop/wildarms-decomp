@@ -160,37 +160,20 @@ void Game_ClearFlag( s32 i )
     gameFlags[i / 32] &= ~( 1 << ( i % 32 ) );
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/fld_expr", Game_TestFlag);
-#ifdef NON_MATCHING
 /*
 ================
 Game_TestFlag
 
 Flag i of gameFlags: -1 when set, else 0
-
-NON_MATCHING (exact, parked): byte-exact only with the single-use locals word and bit, which
-keep GCC from folding the test into (word >> r) & 1; its siblings Game_SetFlag and
-Game_ClearFlag match only without them. A temp that steers codegen (Section F), so open
-Sweep 2 (2026-12-02): an if with return -1 / return 0, a ?:, the plain -( ( ... ) != 0 ), and a word
-or a bit local alone all fold into the shift (850..1190 against 0); only both locals keep the and
-Reviewed 2026-12-12: still parked; EU@cdk is 1 word off with these locals (counterpart ratio 0.70)
-Lane 79: the EU counterpart is right (neighbours map 1:1, DC0/E04/E90 exact; the 0.70 is cdk's
-branch for the != 0). EU's one word: it sets up gameFlags's address before the sll; the same with
-?:, a bit = *word & mask local or gameFlags + i / 32 (an if/return: EU 19 words), so still parked
-Lane 106: word = gameFlags then word += i / 32 (US 8, EU 7), word as a value local (US 3, EU 5),
-bit declared first, u32 bit: none better than EU 1 word, so still parked
 ================
 */
 s32 Game_TestFlag( s32 i )
 {
-    s32 *word;
-    s32 bit;
+    u32 flag;
 
-    word = &gameFlags[i / 32];
-    bit = 1 << ( i % 32 );
-    return -( ( *word & bit ) != 0 );
+    flag = gameFlags[i / 32] & ( 1 << ( i % 32 ) );
+    return flag ? -1 : 0;
 }
-#endif
 
 /*
 ================
