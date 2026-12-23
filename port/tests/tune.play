@@ -1,0 +1,10 @@
+# tune.play -- one tune from its start:  slot=N,id=ID,seconds=S,memory=FILE   (0x40000 + N: the map's own). FILE gets the
+# console's memory, with the sequence in it
+include load.play
+music 0x20000
+wait 180
+music id
+wait 1
+dump $memory
+wait seconds * 60
+stop

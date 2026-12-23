@@ -1,0 +1,19 @@
+# menusound.play -- the main menu for sound.py: opens it, walks through its entries, and closes it, three times:  slot=N
+include load.play
+wait 120
+loop 3
+    press triangle
+    until running & 4
+    wait 24
+    loop 6
+        press down
+        wait 10
+        press cross
+        wait 30
+        press circle
+        wait 30
+    end
+    mash circle 12 until running !& 4 and screens == 0 max 600
+    wait 60
+end
+stop

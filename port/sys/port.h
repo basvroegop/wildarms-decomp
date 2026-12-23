@@ -69,11 +69,14 @@ int  Cover_Start( const char *argument );           // --cover=PLACES:HITS; 0 wh
 int  Cover_OnSignal( int number, void *context );   // 1 when it was one of its breakpoints
 void Cover_Write( void );
 
-/* ===== Handwritten code of the original beside the port's (twins.c) ===== */
+/* ===== Code of the original beside the port's (twins.c) ===== */
 
 int  Twins_Start( const char *argument );           // --twins=N; 0 when it cannot be done
 int  Twins_OnSignal( int number, void *context );
 void Twins_Report( void );
+int  SoundTwins_Start( void );                      // --sound-twins, the sound library (soundtwins.c)
+int  SoundTwins_OnSignal( int number, void *context );
+void SoundTwins_Report( void );
 
 /* ===== The game's functions (modules.c) ===== */
 
@@ -86,11 +89,14 @@ const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS func
 /* ===== The disc (disc.c) ===== */
 
 #define SECTOR_BYTES         2048
+#define RAW_SECTOR_BYTES     2352
 
 void Disc_Open( const char *path );
 int  Disc_FindFile( const char *name, int *sector, int *size );     // "\\DIR\\NAME.EXT;1"; 0 when it is not there
 const char *Disc_FileAt( int sector, int *first );  // the file a sector belongs to
 void Disc_ReadSector( int sector, void *data );     // its 2048 bytes, native jumps written in
+int  Disc_ReadRaw( int sector, void *raw );         // all its bytes, from any thread; 0 when it cannot be read
+void Disc_ReadAhead( int sector, int count );       // these will be needed soon
 
 /* ===== Time (clock.c) ===== */
 
@@ -156,6 +162,69 @@ void Card_ClearNew( int slot );
 int  Card_Read( int slot, int sector, int count, void *data );          // 0 when there is no card
 int  Card_Write( int slot, int sector, int count, const void *data );   // at most 64 sectors; on disk when it returns 1
 
+/* ===== The sound chip (spu.c) ===== */
+
+#define SPU_RAM_BYTES       0x80000                 // for samples and the echo
+#define SPU_VOICES          24
+
+// Its registers, by their distance from the first; the ones port/psyq/ writes.
+#define SPU_REGS            0x100                   // of 16 bits
+#define SPU_VOICE( n )      ( ( n ) * 16 )          // a voice's registers start here:
+#define SPU_LEFT            0x0                     // volumes, 0x3FFF is full
+#define SPU_RIGHT           0x2
+#define SPU_PITCH           0x4                     // 0x1000: 44100 samples a second
+#define SPU_START           0x6                     // where its sample is, in 8 bytes
+#define SPU_ADSR1           0x8                     // the envelope
+#define SPU_ADSR2           0xA
+#define SPU_ENVELOPE        0xC                     // how far it is; 0: silent
+#define SPU_MAIN_LEFT       0x180                   // 0x3FFF is full
+#define SPU_MAIN_RIGHT      0x182
+#define SPU_ECHO_LEFT       0x184                   // 0x7FFF is full
+#define SPU_ECHO_RIGHT      0x186
+#define SPU_KEY_ON          0x188                   // a bit for each voice, in two registers
+#define SPU_KEY_OFF         0x18C
+#define SPU_ECHO_VOICES     0x198                   // the voices that have echo
+#define SPU_ECHO_START      0x1A2                   // where its memory starts, in 8 bytes; it runs to the end
+#define SPU_CONTROL         0x1AA
+#define SPU_STREAM_LEFT     0x1B0                   // the disc's sound, 0x7FFF is full
+#define SPU_STREAM_RIGHT    0x1B2
+#define SPU_ECHO_SHAPE      0x1C0                   // 32 registers: times, volumes and places in its memory
+
+// SPU_CONTROL
+#define SPU_ECHO_ON         0x0080
+#define SPU_STREAM_ECHO     0x0004
+#define SPU_STREAM_ON       0x0001
+
+void Spu_Init( void );
+void Spu_Set( int reg, int value );
+int  Spu_Get( int reg );
+void Spu_Write( int addr, const void *data, int size );     // to its memory; data NULL: zeros
+// The next count samples, left and right in turn. stream: as much of the disc's sound. out NULL: nobody listens.
+void Spu_Render( short *out, const short *stream, int count );
+
+/* ===== The sound's clock and output (sound.c) ===== */
+
+#define SOUND_RATE          44100
+
+extern int  soundOff;                               // --no-sound
+
+void Sound_Init( void );
+int  Sound_OpenWav( const char *path );             // --wav; 0 when it cannot be written
+void Sound_OpenDevice( void );                      // with a window
+void Sound_Lock( void );                            // around everything with the chip, the sequencer and the stream
+void Sound_Unlock( void );
+void Sound_SetTick( void (*function)( void ) );     // called locked, 60000 / 1001 times a second of sound
+void Sound_VBlank( void );                          // on the game's thread, after its work for a vertical blank
+void Sound_Finish( void );                          // completes the file
+
+/* ===== The disc's sound (stream.c) ===== */
+
+void Stream_SetFilter( int on, int file, int channel );     // which sectors sound; off: all
+void Stream_Start( int sector, int sectorsPerSecond );      // the disc plays from there, by itself
+void Stream_Stop( void );
+int  Stream_Sector( void );                         // where the disc is, -1 when it does not play
+void Stream_Render( short *out, int count );        // called locked: the next count samples, left and right in turn; silence if none
+
 /* ===== The screen (raster.c, screen.c, window.c) ===== */
 
 #define VRAM_W              1024
@@ -189,6 +258,7 @@ extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 int  Window_Possible( void );                       // whether there is a display
 void Window_Open( void );
 int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
+void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 

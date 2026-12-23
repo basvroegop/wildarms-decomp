@@ -3,11 +3,12 @@
 // The image is the raw one a dump gives (2352 bytes a sector), because the streamed music needs the subheaders and the
 // sound sectors, which hold more than the 2048 bytes a file has.
 #include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
 #include "port.h"
 
-#define RAW_SECTOR_SIZE     2352
 #define RAW_DATA            24          // sync, header and subheader before the data (mode 2)
 #define ROOT_SECTOR         16          // the volume descriptor
 #define MAX_FILES           128
@@ -23,7 +24,7 @@ static int          fileCount;
 
 static void ReadData( int sector, void *data )
 {
-    if ( fseeko( image, (off_t)sector * RAW_SECTOR_SIZE + RAW_DATA, SEEK_SET )
+    if ( fseeko( image, (off_t)sector * RAW_SECTOR_BYTES + RAW_DATA, SEEK_SET )
          || fread( data, SECTOR_BYTES, 1, image ) != 1 ) {
         Port_Stop( "cannot read sector %d of the disc image", sector );
     }
@@ -115,4 +116,14 @@ void Disc_ReadSector( int sector, void *data )
 {
     ReadData( sector, data );
     Module_PatchSector( sector, data );
+}
+
+int Disc_ReadRaw( int sector, void *raw )
+{
+    return pread( fileno( image ), raw, RAW_SECTOR_BYTES, (off_t)sector * RAW_SECTOR_BYTES ) == RAW_SECTOR_BYTES;
+}
+
+void Disc_ReadAhead( int sector, int count )
+{
+    posix_fadvise( fileno( image ), (off_t)sector * RAW_SECTOR_BYTES, (off_t)count * RAW_SECTOR_BYTES, POSIX_FADV_WILLNEED );
 }

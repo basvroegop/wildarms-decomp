@@ -36,6 +36,7 @@ void Interrupt_Deliver( void )
         if ( vsyncCallback ) {
             vsyncCallback();
         }
+        Sound_VBlank();
     }
     running = 0;
 }

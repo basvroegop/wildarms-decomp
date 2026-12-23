@@ -24,6 +24,8 @@
 //     turn [alone] [max N] [FILE]  lets the turn run until the menu is open again or the battle is over; alone: only
 //                                  who has an order acts. FILE becomes the picture of the middle of the action
 //     fight [max N]                fights on with the buttons, or lets Auto Battle, until the battle is over
+//     music ID                     what a map's script does with a tune (Snd_PlayMusic), 0x40000 + N: the map's own
+//     sound ID [PAN]               and with a sound or a voice (Snd_Request)       mono 0|1
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
@@ -43,6 +45,7 @@
 #include <string.h>
 #include "port.h"
 #include "../game/fighter.h"
+#include "../game/sounds.h"
 
 #define MAX_LINES       20000
 #define MAX_NAMES       200
@@ -743,6 +746,26 @@ static int Step( const char *text )
             TakeValue( p, &backdrop );
         }
         Fight_Start( value, backdrop );
+        return 1;
+    }
+    if ( !strcmp( word, "music" ) ) {
+        TakeValue( p, &value );
+        Sounds_Music( value );
+        return 1;
+    }
+    if ( !strcmp( word, "sound" ) ) {
+        long pan = 0;
+
+        p = TakeValue( p, &value );
+        if ( *p ) {
+            TakeValue( p, &pan );
+        }
+        Sounds_Request( value, pan );
+        return 1;
+    }
+    if ( !strcmp( word, "mono" ) ) {
+        TakeValue( p, &value );
+        Sounds_SetMono( value );
         return 1;
     }
     if ( !strcmp( word, "menu" ) ) {

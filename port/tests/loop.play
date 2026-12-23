@@ -1,0 +1,8 @@
+# loop.play -- the disc's only track that starts again by itself (music track 0, 134 s), past its end:  slot=N
+include load.play
+wait 10                                         # the map starts its tune
+music 0x20000
+wait 180
+music 0x80000
+wait 9000
+stop

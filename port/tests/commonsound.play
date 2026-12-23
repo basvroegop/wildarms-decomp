@@ -1,0 +1,38 @@
+# commonsound.play -- the sounds and tunes that every map has: slot=N,seconds=S (of each tune)
+include load.play
+let tunes : seqCount:s2
+let id = 0
+loop 76                                         # as many as sfxIndex has at most
+    if sfxIndex+id:1 < sfxCount:s2
+        sound id id * 5 - 190                   # each from another side
+        wait 6
+    end
+    let id = id + 1
+end
+mono 1
+let id = 0
+loop 76
+    if sfxIndex+id:1 < sfxCount:s2
+        sound id id * 5 - 190
+        wait 3
+    end
+    let id = id + 1
+end
+mono 0
+loop 76                                         # those that go on for ever
+    let id = id - 1
+    if sfxIndex+id:1 < sfxCount:s2
+        sound 0x20000 + id
+    end
+end
+let tune = 0
+loop tunes
+    say tune $tune
+    music tune
+    wait seconds * 60
+    music 0x20000
+    wait 20
+    let tune = tune + 1
+end
+wait 160                                        # time for the echo to die away
+stop
