@@ -183,7 +183,7 @@ void Map_StepCentreAnim( progRec_t *rec )
 Map_StartCentreSlide
 
 Start handler: takes the first free record for handler n, with its own animation record (resource
-402, entry 2) and a timer of 3200 (workB); at 200, 200 unless scriptBlock.unk_54 is set, else at
+402, entry 2) and a timer of 3200 (workB); at 200, 200 unless scriptBlock.mapVars[1] is set, else at
 the screen's centre
 ================
 */
@@ -202,7 +202,7 @@ void Map_StartCentreSlide( s32 n )
             rec->anim->depth = 1;
             rec->anim->resId = 402;
             rec->anim->entry = 2;
-            if ( mainIface->script->unk_54 == 0 ) {
+            if ( mainIface->script->mapVars[1] == 0 ) {
                 rec->anim->pos.vx = 200;
                 rec->anim->pos.vy = 200;
             } else {
@@ -219,9 +219,9 @@ void Map_StartCentreSlide( s32 n )
 ================
 Map_StepCentreSlide
 
-Step handler of Map_StartCentreSlide's record: turns it off once id < 0; unless scriptBlock.unk_54
-is set, while its animation is right of the centre, moves it to the timer / 16 on both axes and
-counts the timer down by 4
+Step handler of Map_StartCentreSlide's record: turns it off once id < 0; unless
+scriptBlock.mapVars[1] is set, while its animation is right of the centre, moves it to the timer /
+16 on both axes and counts the timer down by 4
 ================
 */
 void Map_StepCentreSlide( progRec_t *rec )
@@ -229,7 +229,7 @@ void Map_StepCentreSlide( progRec_t *rec )
     if ( rec->id < 0 ) {
         rec->id = 0;
     }
-    if ( mainIface->script->unk_54 == 0 && rec->anim->pos.vx > 0 ) {
+    if ( mainIface->script->mapVars[1] == 0 && rec->anim->pos.vx > 0 ) {
         rec->anim->pos.vx = rec->workB / 16;
         rec->anim->pos.vy = rec->workB / 16;
         rec->workB -= 4;
@@ -317,7 +317,7 @@ Map_StepTwinGrids
 Step handler of Map_StartTwinGrids' record: unless a battle is on (a record turned off is freed),
 projects both grids (each quad 128 wide and deep, the first one stepping down by 16, the second
 up) into entry 1 of the first ordering table, inside their texture windows; the texture scrolls by
-scriptBlock.unk_50 a frame (the frame count gridTicks)
+scriptBlock.mapVars[0] a frame (the frame count gridTicks)
 ================
 */
 void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -342,7 +342,7 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    speed = mainIface->script->unk_50;
+    speed = mainIface->script->mapVars[0];
     // R36 (decision Z): x and y are not used here; the same lines as in cdstg000's
     // Map_StepFlightSky, which scrolls its texture by them. The compiler drops them, but only after
     // they have kept mainIface and layer live (retail's a2)
@@ -447,8 +447,8 @@ Map_StepSparkBurst
 
 Step handler: a record turned off (id < 0) is freed; else every other frame gives the first free
 record handler 6 at a random point 200 from the centre (in 16ths), moving in to it in 32 frames
-(64 while scriptBlock.unk_58 is set), with its own animation record (resource 403, entry 20). The
-spark gets its place in workA / y, the step inwards in workC / workD and its frames in workB
+(64 while scriptBlock.mapVars[2] is set), with its own animation record (resource 403, entry 20).
+The spark gets its place in workA / y, the step inwards in workC / workD and its frames in workB
 ================
 */
 void Map_StepSparkBurst( progRec_t *rec )
@@ -469,7 +469,7 @@ void Map_StepSparkBurst( progRec_t *rec )
                 angle = mainIface->rand() & 0xFFF;
                 spark->workA = mainIface->rsin( angle ) * 200 / 4096 * 16;
                 spark->y = mainIface->rcos( angle ) * 200 / 4096 * 16;
-                if ( mainIface->script->unk_58 == 0 ) {
+                if ( mainIface->script->mapVars[2] == 0 ) {
                     spark->workC = spark->workA / 32;
                     spark->workD = spark->y / 32;
                     spark->workB = 32;

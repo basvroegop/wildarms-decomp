@@ -765,10 +765,10 @@ typedef union {
 
 // The script variables scriptBlock, 0x200 bytes: 128 words. A script reads and writes any of them
 // by number (Fld_ExprVar), Game_RestoreSave copies them all from the save data and Fld_StartMap
-// clears them for a new game. The first 20 are the scripts' own; the rest steer main or a map
-// program, each with a fixed meaning, and are members here where main or a map program reads them:
-// member unk_N is variable N / 4. Modelled as one object: stores to it are ordered like struct
-// member stores in retail (invented names, R7)
+// clears them for a new game. The first 20 are the scripts' own, the next 29 the current map's;
+// from 49 on a variable keeps its meaning from map to map. Modelled as one object: stores to it
+// are ordered like struct member stores in retail (invented names, R7; the use of the variables
+// follows from the scripts of all 127 maps, reports/mapdata.md)
 typedef struct {
     scriptVar_t     vars[20];       // a negative operand v is variable v + 20 (Fld_ExprVar).
                                     // [0..9] are the message arguments (Menu_RunTextCode reads
@@ -778,28 +778,23 @@ typedef struct {
                                     // [13] a gameState.items entry (Menu_UseItem); [18] an actor
                                     // kind the map programs look for (cdstg016); [19] tested
                                     // by Game_GetCharLook
-    s32             unk_50;         // the map programs read +0x50 and +0x54 as words
-    s32             unk_54;         // (cdstg073, 084, 095, 125); cdstg073 tests unk_54 for 0
-    s32             unk_58;         // read by the map programs (BIN\CDSTG.BIN): cdstg040 tests
-    s32             unk_5C;         // unk_58..unk_60 for 1, one per character
-    s32             unk_60;
-    u8              unk_64[0x4];
-    s32             unk_68;         // the map programs: an index of 4-byte records (cdstg027)
-    u8              unk_6C[0xC];
-    s32             unk_78[6];      // the map programs: one word per place (cdstg027's
-                                    // Map_StepPlaceFall sets the place's to 1)
-    u8              unk_90[0xC];
-    s32             unk_9C;         // a place index (cdstg027's Map_StartGroupRisers loads it as a
-                                    // word)
-    u8              unk_A0[0x18];
-    s32             unk_B8;         // the map programs: cdstg046's Map_ActorRoute tests it for 1
-                                    // and clears it
-    s32             unk_BC;         // a place, x and z: cdstg046 saves an actor's position
-    s32             unk_C0;         // here and puts it back (Map_SaveActor62Place,
-                                    // Map_RestoreActor6EPlace)
-    u8              unk_C4[0x8];
+    s32             mapVars[10];    // variables 20 to 29: the current map's own, for its scripts
+                                    // and its program. No map reads one it does not set itself,
+                                    // and one number is a switch, a counter, a speed or an actor
+                                    // kind from map to map: the functions that read one say what
+                                    // it holds there
+    s32             mapVars30[19];  // variables 30 to 48: the same, an array of its own, because
+                                    // retail indexes it from here (cdstg027's Map_StepPlaceFall:
+                                    // mapVars[10 + idx] gives other code)
+    s32             arrival;        // how the party arrives: set by the map it leaves, just before
+                                    // the world map is loaded; the world map's first script puts
+                                    // the leader and the vehicle in place by it and clears it
+    s32             entrance;       // which of a map's two entrances the party takes (0, 1): set by
+                                    // the world map; the map's first script chooses the place for
+                                    // Fld_ScrSetEntrance by it and clears it
     s32             commonScript;   // the number of the script Fld_StartCommonScript started
-    u8              unk_D0[0x4];
+    s32             scene;          // the scene maps 74, 78 and 127 play: set by the map before,
+                                    // read and cleared by their first script
     s32             walkOnly;       // not 0: the leader wears look 4, CH_H.BIN (Sys_LoadChBin),
                                     // and the main and party menus, the tools, the dash buttons,
                                     // the random encounters and the states' steps are off
@@ -1119,7 +1114,8 @@ typedef struct {
                                     // contact tests skip a kind with 0, Fld_RunScript one below 2)
     u16                 *rectScripts; // byte offsets from base, per currentRect rectangle
                                     // (Fld_ScrCall)
-    u8                  *unk_48;
+    u8                  *unk_48;    // nothing reads it. guess: a second pointer to the sound
+                                    // bank flags (it equals soundBanks in 124 of the 127 maps)
     struct EXEC         *exec;      // an exec header: Fld_CallMapProgram and
                                     // Fld_RunMapProgram (fld_program) run it with Exec
     u16                 *scripts;   // byte offsets from base: the scripts Fld_StartMapScript
@@ -1135,7 +1131,8 @@ typedef struct {
     sndSfx_t            *sounds;    // the map's sounds, sound bank 2 (snd_driver)
     u8                  *soundBanks; // bits 0-1: the map's VABs, bit 7: its sequences
                                     // (Snd_OpenMapVabs)
-    u8                  *flightMask;
+    u8                  *flightMask; // a byte per tile of the world map's large view, 26 by 22;
+                                    // not 0: drawn in flight (Fld_DrawWorldLayer)
     encounterTables_t   encounterTables; // the random encounters of the map
     encounterSet_t      *encounterSet; // those of the leader's place (Fld_FindEncounters)
     mapRegion_t         **regions;  // the world map's two region lists, picked like

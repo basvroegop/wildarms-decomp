@@ -1632,9 +1632,10 @@ the map unit, without main and the common unit, "left" those that are still `fun
 **What is left.** Four of the 993 functions of the map units keep `func_`, because nothing shows a role: two empty
 ones (002 `func_8015E090`, 036 `func_8015C1C8`) and two without a caller that only return 0 (037 `func_8015E25C`, 119
 `func_8015BA30`). All the data the C uses has a name. Every program still has some 23 `INCLUDE_RODATA` blocks
-(the descriptor at 0x8014F040, the scripts and the tables it points at), and the words of the script block
-(`scriptBlock_t.unk_50` .. `unk_C0`) keep their placeholders until the scripts are read: each map uses them in
-its own way.
+(the descriptor at 0x8014F040, the scripts and the tables it points at); `reports/mapdata.md` describes them and
+`tools/dk make maps` lists them. Reading the scripts showed that variables 20 to 48 of the script block are the current
+map's own work variables, with another use in every map: they are the arrays `scriptBlock_t.mapVars` and `mapVars30`
+(lane 147).
 
 **Proposed lanes:**
 
@@ -1915,7 +1916,7 @@ From the merge commit (the lane was stopped before writing this section):
   `Map_StepRushBand` (four quads, not drafted); 000 `Map_StepWorldDrifters` (grey from `viewZoom` with
   `srl`: retail shifts it unsigned, main declares it `s32`; constants in saved registers).
 - **Blocked on main's headers (done in header lane 13):** 046 `Map_SaveActor62Place`, `Map_SaveActor6EPlace`,
-  `Map_RestoreActor6EPlace` read and write `scriptBlock` +0xBC / +0xC0 as words (now `unk_BC`, `unk_C0` of
+  `Map_RestoreActor6EPlace` read and write `scriptBlock` +0xBC / +0xC0 as words (now `mapVars30[17]`, `[18]` of
   `scriptBlock_t`); 041 `Map_StepSinkers` passes an animation's +0x26..+0x2D by value to
   `Map_SpawnOneShot` (`lhu` of all four, packed into a0 / a1): now the `SVECTOR` `unk_26` of
   `unkActorAnim_t`. All four are C and matched.

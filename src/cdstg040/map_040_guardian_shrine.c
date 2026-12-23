@@ -39,19 +39,19 @@ on this map
 */
 void Map_PlaceChosenParty( void )
 {
-    if ( mainIface->script->unk_58 == 1 ) {
+    if ( mainIface->script->mapVars[2] == 1 ) {
         mainIface->gameState->charMaps[0] = 0x28;
         mainIface->gameState->places[0].body.x = 0x1E0;
         mainIface->gameState->places[0].body.z = 0x55C;
         mainIface->gameState->places[0].body.dir = 0;
     }
-    if ( mainIface->script->unk_5C == 1 ) {
+    if ( mainIface->script->mapVars[3] == 1 ) {
         mainIface->gameState->charMaps[1] = 0x28;
         mainIface->gameState->places[1].body.x = 0x1C8;
         mainIface->gameState->places[1].body.z = 0x57C;
         mainIface->gameState->places[1].body.dir = 0;
     }
-    if ( mainIface->script->unk_60 == 1 ) {
+    if ( mainIface->script->mapVars[4] == 1 ) {
         mainIface->gameState->charMaps[2] = 0x28;
         mainIface->gameState->places[2].body.x = 0x1F8;
         mainIface->gameState->places[2].body.z = 0x57C;

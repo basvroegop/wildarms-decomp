@@ -316,7 +316,7 @@ void Map_StepScreenRisers( progRec_t *rec )
 Map_StartPlaceRisers
 
 Start handler: starts up to 4 free records with handler n: workE from the script variable
-scriptBlock.unk_68, the slot in workG and a delay of 1, 17, 33, 49 in workH
+scriptBlock.mapVars[6], the slot in workG and a delay of 1, 17, 33, 49 in workH
 ================
 */
 void Map_StartPlaceRisers( s32 n )
@@ -333,7 +333,7 @@ void Map_StartPlaceRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->workE = mainIface->script->unk_68;
+            rec->workE = mainIface->script->mapVars[6];
             rec->workH = count * 16 + 1;
             count++;
             rec->workD = 0;

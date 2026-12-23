@@ -13,7 +13,7 @@ what it is, and then remove its row here.
 | opening (OPENING.EXE) | 3 | 3 |
 | cdef00-12 | 47 | 43, `FXKIND_CDEF05` included |
 | cdgd00-20 | 2 | 2 |
-| cdstg000-127 | 47 | 14 |
+| cdstg000-127 | 4 | 4 |
 
 **`FXKIND_CDEF00` .. `FXKIND_CDEF12` are no placeholders.** The checker's pattern for `D_` names finds
 `D_CDEF00` in them. Its pattern is not loosened for it.
@@ -49,12 +49,11 @@ what it is, and then remove its row here.
 
 | reason | members |
 |---|---|
-| Set, never read | main `fldBorder_t.unk_2` (5), `btlObjAnim_t.unk_10` (a second pointer into the animation file), `btlLight_t.unk_13C`, `btlGroup_t.unk_77C`, `btlGroups_t.unk_2594`, `btlCtx_t.unk_A`, `padBlock_t.unk_18`, `fldMap_t.unk_48` (the map block's 15th part) |
+| Set, never read | main `fldBorder_t.unk_2` (5), `btlObjAnim_t.unk_10` (a second pointer into the animation file), `btlLight_t.unk_13C`, `btlGroup_t.unk_77C`, `btlGroups_t.unk_2594`, `btlCtx_t.unk_A`, `padBlock_t.unk_18`, `fldMap_t.unk_48` (the map block's 15th part; in 124 of the 127 maps a second pointer to the sound bank flags, `reports/mapdata.md`) |
 | Copied, never read | main `mapRect_t.unk_F` into `fldLayer_t.unk_50` |
 | Only cleared, but tested | main `fldLift_t.unk_6`: set, it would take other poses and 55 frames for a lift |
 | Drawn, but nothing fills it | main `mouseCursor_t.unk_19C`: a primitive of 0xC bytes |
 | Read for nothing | main `armDef_t.unk_8` (81, 1 or 7) |
-| A script variable: `scriptBlock.unk_N` is number N / 4 | cdstg `unk_50`, `unk_54`, `unk_58`, `unk_5C`, `unk_60`, `unk_68`, `unk_78`, `unk_9C`, `unk_BC`, `unk_C0`. The scripts of each map use them their own way, so one name would be wrong for the next map: the functions that read one say what it holds there |
 
 ## What the checker does not report
 

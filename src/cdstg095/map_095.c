@@ -89,7 +89,7 @@ of table 0), each sprite's texture at its scroll / 16 mod 256 (the even part; th
 the sprite instead), then the shaded quad over the screen, its corners mixing three colour waves
 (amplitudes 100, 70 and 45, phases shadePhase1..shadePhase3) faded in by the sine of workB, which
 grows by 8 a frame up to 0x400. Unless the menu is on, the three scrolls move down with the
-player's z step (16 per unit) plus the speed scriptBlock.unk_50, the second layer's at half, the
+player's z step (16 per unit) plus the speed scriptBlock.mapVars[0], the second layer's at half, the
 third's at a sixteenth of it
 ================
 */
@@ -158,7 +158,7 @@ void Map_StepTripleScroll( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( mainIface->runFlags & RUNF_MENU ) {
         return;
     }
-    speed = mainIface->script->unk_50;
+    speed = mainIface->script->mapVars[0];
     rec->y += speed + ( mainIface->gameState->player->stepZ << 4 );
     rec->workD += speed / 2 + ( mainIface->gameState->player->stepZ << 4 );
     rec->workG += speed / 16 + ( mainIface->gameState->player->stepZ << 4 );

@@ -371,7 +371,7 @@ void Map_StartActorCircles( s32 n )
 Map_StepActorCircles
 
 Step handler of Map_StartActorCircles's record: unless a battle or a screen is on, moves the
-actors of the kinds in scriptBlock.unk_50..unk_5C on circles of radius 24 around their places, by
+actors of the kinds in scriptBlock.mapVars[0..3] on circles of radius 24 around their places, by
 the record's three angles (workB, workE, workH; the last two actors share one)
 ================
 */
@@ -386,16 +386,16 @@ void Map_StepActorCircles( progRec_t *rec )
         rec->id = 0;
         return;
     }
-    i = Map_FindActor( mainIface->script->unk_50 );
+    i = Map_FindActor( mainIface->script->mapVars[0] );
     mainIface->actors[i].body.x = mainIface->rsin( rec->workB ) * 24 / 4096 + 400;
     mainIface->actors[i].body.z = mainIface->rcos( rec->workB ) * 24 / 4096 + 144;
-    i = Map_FindActor( mainIface->script->unk_54 );
+    i = Map_FindActor( mainIface->script->mapVars[1] );
     mainIface->actors[i].body.x = mainIface->rsin( rec->workE ) * 24 / 4096 + 560;
     mainIface->actors[i].body.z = mainIface->rcos( rec->workE ) * 24 / 4096 + 144;
-    i = Map_FindActor( mainIface->script->unk_58 );
+    i = Map_FindActor( mainIface->script->mapVars[2] );
     mainIface->actors[i].body.x = mainIface->rsin( rec->workH ) * 24 / 4096 + 480;
     mainIface->actors[i].body.z = mainIface->rcos( rec->workH ) * 24 / 4096 + 144;
-    i = Map_FindActor( mainIface->script->unk_5C );
+    i = Map_FindActor( mainIface->script->mapVars[3] );
     mainIface->actors[i].body.x = mainIface->rsin( rec->workH ) * 24 / 4096 + 481;
     mainIface->actors[i].body.z = mainIface->rcos( rec->workH ) * 24 / 4096 + 132;
     rec->workB = ( rec->workB + 24 ) & 0xFFF;

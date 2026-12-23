@@ -12,7 +12,7 @@ Map_StartPlaceFall
 
 Start handler, by n, for the first record it applies to: 1 takes a free record (placeIndex in
 workE, eight times it in workH); 2 gives a record of handler 1 whose workE is the script
-variable scriptBlock.unk_68 its animation record at the place of that index; 3 restarts the
+variable scriptBlock.mapVars[6] its animation record at the place of that index; 3 restarts the
 animation of such a record of handler 2 at the place placeScreenXs / placeScreenYs hold
 ================
 */
@@ -36,7 +36,7 @@ void Map_StartPlaceFall( s32 n )
             break;
         case 2:
             if ( rec->id != 0 && rec->id == 1
-                 && rec->workE == mainIface->script->unk_68 ) {
+                 && rec->workE == mainIface->script->mapVars[6] ) {
                 rec->id = n;
                 rec->workD = 240;
                 rec->workG = placeYs[rec->workE];
@@ -53,7 +53,7 @@ void Map_StartPlaceFall( s32 n )
             break;
         case 3:
             if ( rec->id != 0 && rec->id == 2
-                 && rec->workE == mainIface->script->unk_68 ) {
+                 && rec->workE == mainIface->script->mapVars[6] ) {
                 rec->id = n;
                 rec->anim->flags = 0x1000;
                 rec->anim->resId = 400;
@@ -75,7 +75,7 @@ Map_StepPlaceFall
 Step handler of Map_StartPlaceFall's records: ends a record with id < 0. Handler 2: after the
 delay workH, lets the animation fall by 8 a frame from 240 above its place; once it is 32 or less
 above it, keeps its place in placeScreenXs / placeScreenYs for the place index, sets the index's
-word of scriptBlock.unk_78 and requests the map's sound 4. Handler 3 places the animation there.
+word of scriptBlock.mapVars30 and requests the map's sound 4. Handler 3 places the animation there.
 The height above the place is workD, the place's y workG
 ================
 */
@@ -102,7 +102,7 @@ void Map_StepPlaceFall( progRec_t *rec )
         if ( rec->workD <= 32 ) {
             placeScreenXs[idx] = rec->anim->pos.vx;
             placeScreenYs[idx] = rec->workG - 124;
-            mainIface->script->unk_78[idx] = 1;
+            mainIface->script->mapVars30[idx] = 1;
             mainIface->requests = MAPREQ_SOUND | SND_MAP | 0x4;
         }
         break;
@@ -118,7 +118,7 @@ void Map_StepPlaceFall( progRec_t *rec )
 Map_StartPlaceRisers
 
 Start handler: starts up to 4 free records with handler n: the frame count cleared, workE from
-the script variable scriptBlock.unk_68, the slot in workG and a delay in workH (1 for the first,
+the script variable scriptBlock.mapVars[6], the slot in workG and a delay in workH (1 for the first,
 1..32 at random for the others)
 ================
 */
@@ -136,7 +136,7 @@ void Map_StartPlaceRisers( s32 n )
         }
         if ( rec->id == 0 ) {
             rec->id = n;
-            rec->workE = mainIface->script->unk_68;
+            rec->workE = mainIface->script->mapVars[6];
             rec->workD = 0;
             if ( count != 0 ) {
                 rec->workH = ( mainIface->rand() & 0x1F ) + 1;
@@ -307,9 +307,9 @@ void Map_StepScreenRisers( progRec_t *rec )
 Map_StartGroupRisers
 
 Start handler: picks a random place (x -160..159, y -120..119) for the place index of
-scriptBlock.unk_9C, and takes up to three free records for handler n there, their delays 1, 17 and
-33 (the later two up to 7 frames more), each with its slot, a random direction and its number
-among the three
+scriptBlock.mapVars30[9], and takes up to three free records for handler n there, their delays 1,
+17 and 33 (the later two up to 7 frames more), each with its slot, a random direction and its
+number among the three
 ================
 */
 void Map_StartGroupRisers( s32 n )
@@ -319,7 +319,7 @@ void Map_StartGroupRisers( s32 n )
     s32             count;
     s32             i;
 
-    place = mainIface->script->unk_9C;
+    place = mainIface->script->mapVars30[9];
     groupXs[place] = mainIface->rand() % 320 - 160;
     groupYs[place] = mainIface->rand() % 240 - 120;
     count = 0;
@@ -1050,7 +1050,7 @@ s32 Map_IsActorGrown( void )
 Map_PutActorsAtPlace
 
 Puts every actor whose definition has the kind in script variable 18 at the
-place the script variable scriptBlock.unk_68 picks (kept in placeIndex), on its layer
+place the script variable scriptBlock.mapVars[6] picks (kept in placeIndex), on its layer
 ================
 */
 void Map_PutActorsAtPlace( void )
@@ -1059,7 +1059,7 @@ void Map_PutActorsAtPlace( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
-            placeIndex = mainIface->script->unk_68;
+            placeIndex = mainIface->script->mapVars[6];
             mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + placeXs[placeIndex];
             mainIface->actors[i].body.z =
                 mainIface->layers[0]->scrollY + placeYs[placeIndex];
@@ -1082,7 +1082,7 @@ void Map_PutActorsAtPlaceUp12( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
-            place = placeIndex = mainIface->script->unk_68;
+            place = placeIndex = mainIface->script->mapVars[6];
             mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + placeXs[place];
             mainIface->actors[i].body.z =
                 mainIface->layers[0]->scrollY + placeYs[place] - 12;
@@ -1105,7 +1105,7 @@ void Map_PutActorsAtPlaceUp6( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == mainIface->script->vars[18].n ) {
-            place = placeIndex = mainIface->script->unk_68;
+            place = placeIndex = mainIface->script->mapVars[6];
             mainIface->actors[i].body.x = mainIface->layers[0]->scrollX + placeXs[place];
             mainIface->actors[i].body.z = mainIface->layers[0]->scrollY + placeYs[place] - 6;
             mainIface->actors[i].body.layer = 0;

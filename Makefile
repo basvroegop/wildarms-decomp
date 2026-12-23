@@ -245,9 +245,12 @@ check: all
 #   make equiv [F="f1 f2"] [M=<modules>] [V=1] [A="-c -M 5"]  does a draft behave like retail? Runs both in
 #                                  an R3000 interpreter from the same made-up states and compares calls,
 #                                  memory and results; without F every parked draft (tools/src/equiv.c)
+#   make maps [M=cdstg005] [A="-c"]  readable listings of the map data in CDSTG.BIN (tables, scripts, texts)
+#                                  into build/maps/, never committed; A="-c": only the checks, coverage and
+#                                  round trip (tools/src/mapdump.c, reports/mapdata.md)
 HOSTCC     := gcc
 HOSTCFLAGS := -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
-TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract why equiv
+TOOL_MAINS := fdiff rulecheck progress dmpsx twins twinport eucheck isoextract why equiv mapdump
 TOOL_LIB   := $(filter-out $(TOOL_MAINS:%=tools/src/%.c),$(wildcard tools/src/*.c))
 
 build/tools/%: tools/src/%.c $(TOOL_LIB) tools/src/common.h
@@ -317,4 +320,8 @@ build/cc/%/cc1:
 clean:
 	rm -rf build/*/ build/*.elf build/*.exe build/*.map
 
-.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs why equiv
+# make maps [M="cdstg005 cdstg006"] [A="-c"]: the map data of the 127 maps as text (tools/src/mapdump.c).
+maps: build/tools/mapdump blobs
+	build/tools/mapdump $(A) $(M)
+
+.PHONY: all blobs blobs-eu split check clean tools diff rules progress drafts twins twinport eucheck eu-objs why equiv maps

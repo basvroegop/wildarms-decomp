@@ -326,8 +326,8 @@ Map_ActorRoute
 
 Actor behaviour: the actor walks one of eight routes (routes, picked at random) leg by leg,
 swaying about its path while a leg has no step, and spawns Map_StartLastSeenAnim's record now and
-then; states 100..103 (when scriptBlock's unk_B8 is 1) stop it, play entries 18..20 and clear it
-again
+then; states 100..103 (when scriptBlock's mapVars30[16] is 1) stop it, play entries 18..20 and
+clear it again
 
 Parked (2026-12-02), 2 places off: retail loads mainIface at the top, before the state test,
 and uses it only for the first rsin (only a single-use local gives that; the permuter's best
@@ -364,7 +364,7 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
         }
         actor->body.x = routeStartX + routeOffsetX;
         actor->body.z = routeStartZ + routeOffsetZ;
-        if ( mainIface->script->unk_B8 == 1 ) {
+        if ( mainIface->script->mapVars30[16] == 1 ) {
             actor->stage = 100;
         }
     }
@@ -491,7 +491,7 @@ void Map_ActorRoute( s32 n, fldActor_t *actor )
         if ( Map_IsActorAnimDone( actor ) ) {
             actor->stage = 0;
             actor->anim.entry = -1;
-            mainIface->script->unk_B8 = 0;
+            mainIface->script->mapVars30[16] = 0;
         }
         break;
     }
@@ -628,7 +628,7 @@ int main( int argc, char **argv )
 Map_SaveActor62Place
 
 For a script: saves the place (x and z) of the first actor of kind 0x62 in the script block's
-unk_BC and unk_C0
+mapVars30[17] and mapVars30[18]
 ================
 */
 void Map_SaveActor62Place( void )
@@ -637,8 +637,8 @@ void Map_SaveActor62Place( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == 0x62 ) {
-            mainIface->script->unk_BC = mainIface->actors[i].body.x;
-            mainIface->script->unk_C0 = mainIface->actors[i].body.z;
+            mainIface->script->mapVars30[17] = mainIface->actors[i].body.x;
+            mainIface->script->mapVars30[18] = mainIface->actors[i].body.z;
             return;
         }
     }
@@ -649,7 +649,7 @@ void Map_SaveActor62Place( void )
 Map_SaveActor6EPlace
 
 For a script: saves the place (x and z) of the first actor of kind 0x6E in the script block's
-unk_BC and unk_C0
+mapVars30[17] and mapVars30[18]
 ================
 */
 void Map_SaveActor6EPlace( void )
@@ -658,8 +658,8 @@ void Map_SaveActor6EPlace( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == 0x6E ) {
-            mainIface->script->unk_BC = mainIface->actors[i].body.x;
-            mainIface->script->unk_C0 = mainIface->actors[i].body.z;
+            mainIface->script->mapVars30[17] = mainIface->actors[i].body.x;
+            mainIface->script->mapVars30[18] = mainIface->actors[i].body.z;
             return;
         }
     }
@@ -669,8 +669,8 @@ void Map_SaveActor6EPlace( void )
 ================
 Map_RestoreActor6EPlace
 
-For a script: puts the first actor of kind 0x6E back at the place the script block's unk_BC and
-unk_C0 hold (Map_SaveActor6EPlace)
+For a script: puts the first actor of kind 0x6E back at the place the script block's mapVars30[17]
+and mapVars30[18] hold (Map_SaveActor6EPlace)
 ================
 */
 void Map_RestoreActor6EPlace( void )
@@ -679,8 +679,8 @@ void Map_RestoreActor6EPlace( void )
 
     for ( i = 0; i < mainIface->actorCount; i++ ) {
         if ( mainIface->actors[i].def->kind == 0x6E ) {
-            mainIface->actors[i].body.x = mainIface->script->unk_BC;
-            mainIface->actors[i].body.z = mainIface->script->unk_C0;
+            mainIface->actors[i].body.x = mainIface->script->mapVars30[17];
+            mainIface->actors[i].body.z = mainIface->script->mapVars30[18];
             return;
         }
     }
