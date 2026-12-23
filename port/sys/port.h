@@ -45,7 +45,13 @@ void Port_Exit( int code ) __attribute__(( noreturn ));     // the normal end: p
 
 /* ===== Started by a player (package.c) ===== */
 
+#ifdef _WIN32
+#define PACKAGE_SDL     "SDL2.dll"
+#define SYSTEM_SDL      "SDL2.dll"
+#else
 #define PACKAGE_SDL     "lib/libSDL2-2.0.so.0"
+#define SYSTEM_SDL      "libSDL2-2.0.so.0"
+#endif
 
 // These write a path of at most PATH_MAX bytes.
 int  Package_Path( const char *name, char *path );      // a file beside the program; whether it is there

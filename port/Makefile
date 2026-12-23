@@ -16,7 +16,16 @@ SHELL       := /bin/bash
 .SUFFIXES:
 
 OUT     := build/port
+PROGRAM := $(OUT)/wildarms
 CC      := gcc -m32
+OBJCOPY := objcopy
+MODFLAGS :=
+LEAD    :=
+HOST_C  := $(wildcard port/sys/*.c)
+# make -C port WINDOWS=1: a program for Windows, in build/port/windows (port/README.md, "For Windows")
+ifdef WINDOWS
+include port/windows.mk
+endif
 
 MODULES := boot opening main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 'cdgd%02g' 0 20) \
            $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
@@ -48,10 +57,10 @@ NAMES    := $(OUT)/psyq.names
 
 PSYQ_O   := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))
 PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c))
-SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/sys/*.c)) \
+SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(HOST_C)) \
             $(patsubst port/%.S,$(OUT)/%.o,$(wildcard port/sys/*.S))
 
-all: $(OUT)/wildarms $(OUT)/tools/wavcheck
+all: $(PROGRAM) $(OUT)/tools/wavcheck
 
 $(MODTOOL): port/tools/modtool.c
 	@mkdir -p $(@D)
@@ -73,15 +82,15 @@ $(1)_O := $$(patsubst build/$(1)/%,$(OUT)/$(1)/%,$$(sort $$(shell grep -o 'build
 
 $(OUT)/$(1)/names: build/$(1).elf $(MODTOOL) $(NAMES)
 	@mkdir -p $$(@D)
-	@$(MODTOOL) names $(NAMES) $(1) > $$@
+	@$(MODTOOL) $(MODFLAGS) names $(NAMES) $(1) > $$@
 
 $(OUT)/$(1)/%.o: %.c $(OUT)/$(1)/names $$(HEADERS) port/Makefile
 	@mkdir -p $$(@D)
 	@echo "CC $(1) $$<"
 	@$(CC) $(GAME_CFLAGS) -S -o $$(@:.o=.gcc.s) $$<
-	@$(MODTOOL) asm $(1) $$(@:.o=.gcc.s) $$(@:.o=.s) $$(@:.o=.sizes)
+	@$(MODTOOL) $(MODFLAGS) asm $(1) $$(@:.o=.gcc.s) $$(@:.o=.s) $$(@:.o=.sizes)
 	@$(CC) -c -o $$@ $$(@:.o=.s)
-	@objcopy $(RENAME_DATA) --redefine-syms=$(OUT)/$(1)/names $$@
+	@$(OBJCOPY) $(RENAME_DATA) --redefine-syms=$(OUT)/$(1)/names $$@
 endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 GAME_O := $(foreach m,$(MODULES),$($(m)_O))
@@ -92,16 +101,16 @@ $(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(CC) $(GAME_CFLAGS) -S -o $(@:.o=.gcc.s) $<
-	@$(MODTOOL) asm main $(@:.o=.gcc.s) $(@:.o=.s) $(@:.o=.sizes)
+	@$(MODTOOL) $(MODFLAGS) asm main $(@:.o=.gcc.s) $(@:.o=.s) $(@:.o=.sizes)
 	@$(CC) -c -o $@ $(@:.o=.s)
-	@objcopy $(RENAME_DATA) --redefine-syms=$(OUT)/main/names $@
+	@$(OBJCOPY) $(RENAME_DATA) --redefine-syms=$(OUT)/main/names $@
 
 $(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(CC) $(PSYQ_CFLAGS) -c -o $@ $<
-	@sed 's/\(.*\)/\1 psx_\1/' $(NAMES) > $@.names
-	@objcopy $(RENAME_DATA) --redefine-syms=$@.names $@
+	@sed 's/\(.*\)/$(LEAD)\1 $(LEAD)psx_\1/' $(NAMES) > $@.names
+	@$(OBJCOPY) $(RENAME_DATA) --redefine-syms=$@.names $@
 
 $(OUT)/sys/%.o: port/sys/%.c $(PORT_H) port/Makefile
 	@mkdir -p $(@D)
@@ -113,7 +122,7 @@ $(OUT)/sys/%.o: port/sys/%.S port/Makefile
 	@$(CC) -c -o $@ $<
 
 $(OUT)/modules.s: $(MODTOOL) $(NAMES) $(foreach m,$(MODULES),build/$(m).elf)
-	$(MODTOOL) table $(NAMES) $(MODULES) > $@
+	$(MODTOOL) $(MODFLAGS) table $(NAMES) $(MODULES) > $@
 
 $(OUT)/modules.o: $(OUT)/modules.s
 	$(CC) -c -o $@ $<

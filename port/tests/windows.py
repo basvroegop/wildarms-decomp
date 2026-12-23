@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""windows.py -- the program for Windows does what the one for Linux does: the same scripts in both, and everything compared
+
+    port/pk port/tests/windows.py folder DIR        runs the scripts here, and fills DIR with what a Windows PC needs
+    (copy DIR to the PC, put the disc image in DIR/disc, start DIR/run.bat there, and copy DIR/out back)
+    port/pk port/tests/windows.py compare DIR       compares
+
+Both programs have to be built (port/README.md, "For Windows"). Nothing opens a window: every run is --headless --fast, without
+sound but with its sound written to a file. DIR holds the program, the names of the game's variables and memory cards: it
+is not to be passed on, and belongs below build/port/.
+
+    intro, title     the logos, the film, the title until its music ends, the demonstration, the film again; and three times
+                     from the title into a save and back, then a battle
+    field, walk, menus, save, talk, battle       a stretch of play each (settings/same.play); save compares the card as well
+    fight_...        battles with one action each: an ARM, spells, a Guardian, monsters' skills, whole Auto Battles
+Compared are, to the last bit: the console's video memory at some moments and at the end, its main memory at the end, the sound, the
+card, and the log with every call of the libraries. In memory a word may differ when it is an address in the program itself, or
+lies where the game keeps what it has never set (UNSET).
+"""
+import array
+import hashlib
+import re
+import shutil
+import struct
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+OUT = Path('build/port/windows/same')               # what the program for Linux does
+CARDS = Path('build/port/cards')
+FIRST, BEST = 'wild-arms.14496.mcd', 'SCEVMC0-SCUS94608.mcd'
+PROGRAM_FROM, PROGRAM_TO = 0x400000, 0x1400000      # where both programs lie
+# port/sys/modules.c; without a native function too, for only Windows has one for __main (windows/start.c)
+JUMP = re.compile(rb'\xB8....\xFF\xE0|\x0F\x0B\x0F\x0B\x0F\x0B\x90', re.S)
+UNSET = {0x8012CBE8 + at for at in (24, 28)}        # mainJmpBuf: context.S keeps the limits of the stack there on Windows
+UNSET |= {0x8012DBA8 + i * 64 + at for i in range(12) for at in (48, 52, 56, 60)}   # btlObjViews: Btl_DrawObjs copies a matrix
+                                                    # without a place, and only its rotation is used
+MODULES = ('boot', 'opening', 'main', 'ut0')
+FIELD, SEAL = 12, 1                                 # saves of FIRST: on a map with fights, on a seal
+
+# in one run only: the map's effects keep vectors and colours of which nobody sets the fourth part
+UNSET_IN = {'title': range(0x8016B580, 0x8016BDA0)}
+
+# While the title loads WILDARMS.EXE over its own data, it goes on with the glow of its letters and takes the times of the colours
+# from what now lies there. That is the game's own doing, but in the port jumps with addresses in the program lie there as well
+# (modules.c), so a dot of the colour table may differ from then on: no picture between frame 1260 and the map.
+#
+# name: (card, script and its names, frames to look at, more options)
+RUNS = {'intro': (FIRST, 'port/tests/start/cycle.play', (100, 700, 1500, 3500, 9000), ()),
+        'title': (FIRST, 'port/tests/start/back.play,slot=%d' % FIELD, (700, 1200, 3000), ())}
+for number, scene in enumerate(('field', 'battle', 'menus', 'walk', 'save'), 1):
+    RUNS[scene] = (FIRST, 'port/tests/settings/same.play,scene=%d,slot=%d,seed=1,every=0,name=out/%s'
+                   % (number, SEAL if scene == 'save' else FIELD, scene), (400, 700, 1500, 2600), ('--skip-intro',))
+for scene, encounter, who, kind, action, force in (('arm', 1, 0, 3, 5, 0), ('spell', 1, 2, 3, 26, 0), ('guardian', 60, 0, 5, 2, 2),
+                                                   ('high', 150, 2, 5, 28, 3), ('skill', 240, 3, 3, 40, 0)):
+    RUNS['fight_' + scene] = (BEST, 'port/tests/battle/action.play,slot=0,encounter=%d,backdrop=%d,who=%d,kind=%d,action=%d,'
+                              'group=-2,target=-2,force=%d,picture=out/fight_%s.png' % (encounter, encounter % 67, who, kind,
+                                                                                    action, force, scene),
+                              (500, 700, 800, 900, 1000, 1200), ('--skip-intro',))
+for plan in (1, 4):
+    RUNS['fight_auto_%d' % plan] = (BEST, 'port/tests/battle/auto.play,slot=0,plan=%d,encounter=330,backdrop=40,seed=3,hurt=1,'
+                                    'lasting=0,picture=out/fight_auto_%d.png' % (plan, plan), (500, 800, 1100, 1500, 2000),
+                                    ('--skip-intro',))
+
+
+def options(name):
+    card, play, frames, more = RUNS[name]
+    return [*more, '--dump=%d:out/%s-%d.ram' % (frames[-1], name, frames[-1]), '--headless', '--fast', '--log=all', '--card1=out/%s.mcd' % name, '--card2=none', '--wav=out/%s.wav' % name,
+            '--shot-vram=' + ','.join('%d:out/%s-%d.png' % (frame, name, frame) for frame in frames), '--play=' + play]
+
+
+def run_here(name):
+    shutil.copy(CARDS / RUNS[name][0], OUT / 'out' / (name + '.mcd'))
+    with open(OUT / 'out' / (name + '.log'), 'wb') as log:
+        done = subprocess.run(['timeout', '300', '../../wildarms', *options(name)], cwd=OUT, stdout=log, stderr=subprocess.STDOUT)
+    return name, done.returncode
+
+
+def names_only(module, folder):
+    """build/MODULE.elf without its code: the scripted player looks up the game's variables in it"""
+    data = Path('build/%s.elf' % module).read_bytes()
+    head = list(struct.unpack_from('<16s2H5I6H', data))
+    sections = [struct.unpack_from('<10I', data, head[6] + i * 40) for i in range(head[12])]
+    symbols = next(s for s in sections if s[1] == 2)
+    names = sections[symbols[6]]
+    at = 52 + 3 * 40
+    table = [(0,) * 10, (0, 2, 0, 0, at, symbols[5], 2, symbols[7], 4, 16), (0, 3, 0, 0, at + symbols[5], names[5], 0, 0, 1, 0)]
+    head[5:7] = 0, 52
+    head[9:14] = 0, 0, 40, 3, 0
+    (folder / ('%s.elf' % module)).write_bytes(
+        struct.pack('<16s2H5I6H', *head) + b''.join(struct.pack('<10I', *section) for section in table)
+        + data[symbols[4]:symbols[4] + symbols[5]] + data[names[4]:names[4] + names[5]])
+
+
+def fill(folder):
+    shutil.rmtree(OUT, ignore_errors=True)
+    for place in (OUT / 'out', folder / 'build/port/start', folder / 'out', folder / 'disc', folder / 'build', folder / 'port'):
+        place.mkdir(parents=True, exist_ok=True)
+    for link in ('disc', 'build', 'port'):
+        (OUT / link).symlink_to(Path(link).absolute())
+    shutil.copy('build/port/windows/wildarms.exe', folder)
+    shutil.copytree('port/tests', folder / 'port/tests', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.py', '__pycache__'))
+    for module in MODULES:
+        names_only(module, folder / 'build')
+    lines = ['@echo off', 'cd /d "%~dp0"', 'del /q out\\exits.txt 2>nul']
+    for name in RUNS:
+        shutil.copy(CARDS / RUNS[name][0], folder / 'out' / (name + '.mcd'))
+        lines += ['wildarms.exe %s > out\\%s.log 2>&1' % (' '.join('"%s"' % option for option in options(name)), name),
+                  '>> out\\exits.txt echo %s %%errorlevel%%' % name]
+    (folder / 'run.bat').write_bytes('\r\n'.join(lines + ['']).encode())
+    with ThreadPoolExecutor(8) as pool:
+        exits = dict(pool.map(run_here, RUNS))
+    print('here: ' + ', '.join('%s %s' % (name, 'ok' if not code else 'EXIT %d' % code) for name, code in exits.items()))
+    return any(exits.values())
+
+
+def clean(log):
+    """a log without what may differ: times, addresses in the program, and how the two C libraries write %p"""
+    lines = []
+    for line in log.decode('latin1').replace('\r', '').replace('(nil)', '00000000').split('\n'):
+        if ' ms a frame' in line or ' without a native version' in line or line.startswith('    0x'):
+            continue
+        lines.append(re.sub(r'\b(0x)?0*([4-9a-fA-F][0-9a-fA-F]{5}|1[0-3][0-9a-fA-F]{5})\b', 'NATIVE', re.sub(r'\b0x(?=[89a-f]\w{7}\b)', '', line)))
+    return lines
+
+
+def different_words(here, there, unset):
+    """how many words of two memories differ that are no addresses in the programs"""
+    here, there = (array.array('I', JUMP.sub(b'\xB8\0\0\0\0\xFF\xE0', data)) for data in (here, there))
+    count, native = 0, 0
+    for i, (a, b) in enumerate(zip(here, there)):
+        if a != b and 0x80000000 + i * 4 not in UNSET and 0x80000000 + i * 4 not in unset:
+            # whole, or the 24 bits of a primitive's tag
+            if all(PROGRAM_FROM <= x < PROGRAM_TO for x in (a, b)) or (a >> 24 == b >> 24 and all(
+                    PROGRAM_FROM <= x & 0xFFFFFF for x in (a, b))):
+                native += 1
+            else:
+                count += 1
+    return count, native
+
+
+def compare(folder):
+    exits = dict(line.split() for line in (folder / 'out/exits.txt').read_text().splitlines())
+    wrong = 0
+    for name in RUNS:
+        found, bad = [], []
+        if exits.get(name) != '0':
+            bad.append('exit %s' % exits.get(name))
+        for here in sorted((OUT / 'out').glob(name + '[.-]*')):
+            there = folder / 'out' / here.name
+            if not there.exists():
+                bad.append(here.name + ' is missing')
+                continue
+            a, b = here.read_bytes(), there.read_bytes()
+            if here.suffix == '.log':
+                a, b = clean(a), clean(b)
+                found.append('%d lines' % len(a))
+                if a != b:
+                    at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+                    bad.append('the log from line %d: %r, there %r' % (at + 1, a[at:at + 1], b[at:at + 1]))
+            elif here.suffix == '.ram':
+                count, native = different_words(a, b, UNSET_IN.get(name, ()))
+                found.append('memory (%d addresses)' % native)
+                if count:
+                    bad.append('%d words of memory' % count)
+            elif hashlib.sha256(a).digest() != hashlib.sha256(b).digest():
+                bad.append(here.name)
+            else:
+                found.append(here.name[len(name):].lstrip('-'))
+        wrong += bool(bad)
+        print('%-14s %s' % (name, 'DIFFERS: ' + '; '.join(bad) if bad else 'the same: ' + ', '.join(found)))
+    return wrong
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3 or sys.argv[1] not in ('folder', 'compare'):
+        sys.exit(__doc__)
+    sys.exit(bool((fill if sys.argv[1] == 'folder' else compare)(Path(sys.argv[2]))))

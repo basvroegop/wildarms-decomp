@@ -1,0 +1,44 @@
+# windows.mk -- what port/Makefile does differently for Windows: make -C port WINDOWS=1, in the image wildarms-windows
+#
+# The compiler makes COFF objects: C names begin with an underscore (modtool -w), and there are no .size and no
+# .note.GNU-stack. port/sys/ is compiled as it is: port/sys/windows/include/ has the headers of Linux that it needs and
+# Windows lacks. Only what works in another way altogether has a file of its own in port/sys/windows/ (HOST_REPLACED).
+OUT      := build/port/windows
+PROGRAM  := $(OUT)/wildarms.exe
+TARGET   := i686-w64-mingw32
+OBJCOPY  := $(TARGET)-objcopy
+MODFLAGS := -w
+LEAD     := _
+SDL      := /opt/sdl2-windows
+
+# Structs as the console and Linux have them, not as Microsoft lays them out and returns them.
+CC       := $(TARGET)-gcc -mno-ms-bitfields -mno-align-double -fpcc-struct-return
+
+HOST_REPLACED := crash files
+HOST_C   := $(filter-out $(HOST_REPLACED:%=port/sys/%.c),$(HOST_C)) $(wildcard port/sys/windows/*.c)
+
+$(OUT)/sys/%.o: SYS_CFLAGS += -Iport/sys/windows/include -I$(SDL)/include -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 \
+    -DSDL_MAIN_HANDLED
+# windows/start.c is what Windows starts
+$(OUT)/sys/main.o: SYS_CFLAGS += -Dmain=Port_Main
+$(patsubst port/%.c,$(OUT)/%.o,$(HOST_C)): $(wildcard port/sys/windows/include/*.h port/sys/windows/include/*/*.h) port/windows.mk
+
+$(OUT)/resource.o: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manifest port/windows.mk
+	@mkdir -p $(@D)
+	$(TARGET)-windres -o $@ $<
+
+# At a fixed place, as on Linux: the 24 bits of a primitive's tag have to reach the program (port/README.md, 3), so no
+# address space layout randomization. "Large address aware" gives a 32-bit program the addresses from 0x80000000.
+WINDOWS_LDFLAGS := -static -mwindows -Wl,--image-base,0x400000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -Wl,--disable-reloc-section \
+    -Wl,--no-insert-timestamp -Wl,-Map=$(OUT)/wildarms.map
+
+.DEFAULT_GOAL := all
+.SECONDEXPANSION:
+$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $(OUT)/modules.o $(OUT)/resource.o
+	@$(TARGET)-objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
+	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$3 !~ /^0*$$/ ) || ( /\(sec  0\)/ && !/ 0x0+ / ) { print file, $$0; bad = 1 } \
+	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
+	@printf '%s\n' $^ > $(OUT)/objects.txt
+	$(CC) -o $@ @$(OUT)/objects.txt $(WINDOWS_LDFLAGS) -lm -lole32 -luuid -lwinmm
+	@$(TARGET)-nm $@ | awk '$$3 == "_gameStack" { at = $$1 } \
+	    END { if ( at == "" || at > "00f80000" ) { print "the game'"'"'s stack does not lie below 16 MB:", at; exit 1 } }'

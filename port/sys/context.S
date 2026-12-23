@@ -3,28 +3,41 @@
 // The game's stack lies in the program, below 16 MB, because the 24 bits of a primitive's tag have to reach a primitive
 // that is a local variable (port/README.md, 3). The host's setjmp would not fit the SDK's jmp_buf of 12 words.
 
+//
+// Windows wants to know where a thread's stack is: what the thread block (at fs:) says of it changes with the stack.
+
+#ifdef _WIN32
+#define FUNCTION( name )        .globl _##name; _##name:
+#define END( name )
+#define STACK_TOP               %fs:4
+#define STACK_LOW               %fs:8
+#else
+#define FUNCTION( name )        .globl name; .type name, @function; name:
+#define END( name )             .size name, . - name
+#endif
+
         .text
 
 // void Port_CallOnStack( void (*function)( void ), void *top )
-        .globl  Port_CallOnStack
-        .type   Port_CallOnStack, @function
-Port_CallOnStack:
+FUNCTION( Port_CallOnStack )
         pushl   %ebp
         movl    %esp, %ebp
         movl    8(%ebp), %eax
         movl    12(%ebp), %esp
+#ifdef _WIN32
+        movl    %esp, STACK_TOP
+        movl    $___ImageBase, STACK_LOW        // the program itself, which the stack is a part of
+#endif
         pushl   $0                      // the end of the frames, for crash.c
         pushl   $0
-        call    *%eax
+        call    *%eax                   // and never comes back
         movl    %ebp, %esp
         popl    %ebp
         ret
-        .size   Port_CallOnStack, . - Port_CallOnStack
+        END( Port_CallOnStack )
 
 // int setjmp( jmp_buf env )
-        .globl  psx_setjmp
-        .type   psx_setjmp, @function
-psx_setjmp:
+FUNCTION( psx_setjmp )
         movl    4(%esp), %edx
         movl    %ebx, 0(%edx)
         movl    %esi, 4(%edx)
@@ -34,22 +47,34 @@ psx_setjmp:
         movl    %ecx, 16(%edx)
         movl    (%esp), %ecx
         movl    %ecx, 20(%edx)
+#ifdef _WIN32
+        movl    STACK_TOP, %ecx
+        movl    %ecx, 24(%edx)
+        movl    STACK_LOW, %ecx
+        movl    %ecx, 28(%edx)
+#endif
         xorl    %eax, %eax
         ret
-        .size   psx_setjmp, . - psx_setjmp
+        END( psx_setjmp )
 
 // void longjmp( jmp_buf env, int value ): the BIOS returns the value as it is, 0 too
-        .globl  psx_longjmp
-        .type   psx_longjmp, @function
-psx_longjmp:
+FUNCTION( psx_longjmp )
         movl    4(%esp), %edx
         movl    8(%esp), %eax
+#ifdef _WIN32
+        movl    24(%edx), %ecx
+        movl    %ecx, STACK_TOP
+        movl    28(%edx), %ecx
+        movl    %ecx, STACK_LOW
+#endif
         movl    0(%edx), %ebx
         movl    4(%edx), %esi
         movl    8(%edx), %edi
         movl    12(%edx), %ebp
         movl    16(%edx), %esp
         jmp     *20(%edx)
-        .size   psx_longjmp, . - psx_longjmp
+        END( psx_longjmp )
 
+#ifndef _WIN32
         .section .note.GNU-stack, "", @progbits
+#endif
