@@ -1,9 +1,11 @@
 # The open functions
 
-The functions whose C does not count as matched: 15 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 16 have complete C, and for all of them
+The functions whose C does not count as matched: 16 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 17 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-23 (lane 146 matched `Sys_InitMeter`, `Fld_EffectPGlove`, `Game_TestFlag` and `Btl_CalcDamage`; lane 145: seven map functions count since the user's decisions Z and AA; lane 144, which matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
+table. State of 2026-12-23 (lane 146 matched `Sys_InitMeter`,
+`Game_TestFlag` and `Btl_CalcDamage`; lane 145: seven map functions count since the user's decisions Z and AA; lane 144
+matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
 `Map_StepRushBand`; lane 143 matched `Map_StepWaveStrips` in six programs; lane 142 matched 28 of the 66 that were open).
 
 - **Bytes:** the size in retail.
@@ -22,6 +24,7 @@ table. State of 2026-12-23 (lane 146 matched `Sys_InitMeter`, `Fld_EffectPGlove`
 | main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2; exact in both when it goes through the parameter `obj` (R30; the user ruled that out) | equal, 842 | all |
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
+| main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a constant 1 that means nothing (a flag, or an inline helper that always returns 1; R17) | equal, 892 | all |
 | main | `Fld_MoveLeader` | `fld_player.c` | 2468 | 46 (46) | 43 | registers: pl and x swapped (priorities 0.228 and 0.237) | equal, 1428 | all |
 | main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: sel's sign extension split over the branch; exact when that is written out by hand (R17) | equal, 1500 | all |
 | main | `Sys_ExecOpening` | `sys_res.c` | 488 | 6 (6) | frame | frame only: 0x68 unread bytes of no known type | equal, 751 | 96/120, 11/14 |
