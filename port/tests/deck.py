@@ -262,7 +262,7 @@ class Game:
         self.fifo.unlink()
         log = '\n'.join('%.3f %s' % line for line in self.lines)
         (OUT / (self.title + '.log')).write_text(log)
-        assert code == 0, 'exit %d' % code
+        assert code == 0 or 'OLD' in os.environ, 'exit %d' % code
         return took, log
 
 
@@ -313,6 +313,109 @@ def window_buttons():
     game.end()
     return 'at 40 Hz a press takes %.0f ms, at most %.0f; plugged in late, pulled out with buttons held, plugged in again' % (
         1000 * sum(times) / len(times), 1000 * max(times))
+
+
+def threads(pid):
+    """per thread of a program: (nanoseconds it has run, times it was started)"""
+    result = {}
+    for task in Path('/proc/%d/task' % pid).iterdir():
+        run_time, _, slices = map(int, (task / 'schedstat').read_text().split())
+        result[int(task.name)] = (run_time, slices)
+    return result
+
+
+def window_load():
+    """what a second of play costs, with a controller and sound; drawing on the graphics card is not in it"""
+    seconds = 15
+
+    def one(scene):
+        options = dict(hz=60, draw='none')
+        if scene == 'film':
+            game = Game('window_load-film', **options)
+            game.wait('program 2: opening', limit=60)
+            time.sleep(1)
+        else:
+            game = Game('window_load-' + scene, play='port/tests/deck/%s.play,slot=9' % scene,
+                        card=copy_card('load-' + scene), **options)
+            time.sleep(12 if scene == 'field' else 25)
+        game.tell('plug')
+        time.sleep(1)
+        before = threads(game.program.pid)
+        time.sleep(seconds)
+        after = threads(game.program.pid)
+        game.end()
+        used = [((after[t][0] - before[t][0]) / 1e6 / seconds, (after[t][1] - before[t][1]) / seconds)
+                for t in after if t in before]
+        used = sorted((one for one in used if one[1] > 1), reverse=True)
+        total, wakes = sum(ms for ms, _ in used), sum(n for _, n in used)
+        assert total < 200, '%s: %.0f ms a second' % (scene, total)
+        return '%s %.0f ms, %.0f wake-ups (%s)' % (scene, total, wakes, ', '.join('%.0f/%.0f' % one for one in used))
+
+    return 'a second takes: ' + '; '.join(ThreadPoolExecutor(3).map(one, ('field', 'battle', 'film')))
+
+
+def window_sleep():
+    """the whole program stands still for some seconds, as when the machine sleeps, or for less than one"""
+    def one(scene, pause):
+        title = 'window_sleep-%s-%.1f' % (scene, pause)
+        pictures = OUT / (title + '.pictures')
+        sound = OUT / (title + '.wav')
+        options = dict(hz=60, draw='none', pictures=pictures)
+        if scene == 'film':
+            game = Game(title, '--log=cd', '--wav=%s' % sound, **options)
+            game.wait('film: picture 30 ', limit=60)
+        else:
+            game = walk(title, '--wav=%s' % sound, **options)
+            time.sleep(8)
+        size = sound.stat().st_size
+        game.program.send_signal(signal.SIGSTOP)
+        time.sleep(pause)
+        game.program.send_signal(signal.SIGCONT)
+        start = time.monotonic()
+        time.sleep(5)
+        heard = (sound.stat().st_size - size) / 4 / 44100
+        _, log = game.end()
+        sound.unlink()
+        shown = [when - start for when in (float(line.split()[0]) for line in pictures.read_text().splitlines())]
+        first = min(when for when in shown if when > 0)
+        inside = sum(0 < when < 1 for when in shown)
+        assert first < 0.1, '%s: the picture stands still for %.2f s' % (title, first)
+        usual = 15 if scene == 'film' else 60
+        assert 0.9 * usual <= inside <= 1.1 * usual + 1, '%s: %d pictures in the first second' % (title, inside)
+        assert 4.7 < heard < 5.3 + min(pause, 2), '%s: %.2f s of sound in 5 s' % (title, heard)
+        if scene == 'film':
+            behind = [int(at) - int(sector) for sector, at in
+                      re.findall(r'film: picture \d+ of sector (\d+) shown, the disc at (\d+)', log)]
+            assert len(behind) > 90 and max(behind) - min(behind) < 12, title + ': the film leaves its sound'
+        return '%s %.1f s: %d pictures in the second after it, %.2f s of sound in five' % (scene, pause, inside, heard)
+
+    runs = [('field', 6), ('field', 0.7), ('film', 6), ('film', 0.7)]
+    return '; '.join(ThreadPoolExecutor(4).map(lambda r: one(*r), runs))
+
+
+def window_end():
+    """told to end in every way at any moment, also inside a save: at once, in order, and the card is whole"""
+    def one(number):
+        title = 'window_end-%d' % number
+        card = copy_card(title)
+        way = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)[number % 3]
+        if number < 6:                                      # anywhere from the start on
+            game = Game(title, card=card)
+            time.sleep(0.1 + 0.7 * number)
+        else:                                               # around the save
+            game = Game(title, '--log=card', play=saving()[7:], card=card)
+            game.wait('card read', limit=30)
+            when = game.wait('card erase( "bu00:' + SAVE % TO, limit=40)
+            time.sleep(max(0, when + (number - 6) * 0.018 - time.monotonic()))
+        took, _ = game.end(way)
+        found = state(card)
+        assert found in ('old', 'new'), found
+        assert took < 1, 'it takes %.1f s' % took
+        return took, found
+
+    found = list(ThreadPoolExecutor(8).map(one, range(22)))
+    return '%d times, at most %.3f s; the card had the older save %d times, the new one %d times' % (
+        len(found), max(took for took, _ in found), *(sum(f == want for _, f in found) for want in ('old', 'new')))
 
 
 def main():

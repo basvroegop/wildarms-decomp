@@ -29,6 +29,7 @@ static u_long   *ring;                      // the game's memory: places for hea
 static int      ringSectors;
 static int      playing;
 static int      nextSector;                 // where the next frame is looked for
+static int      searched;                   // the disc's place when it was not there yet
 static int      frameOut;                   // the game has a frame it has not given back
 static u_long   firstFrame, lastFrame;      // the ones the game wants
 
@@ -85,6 +86,7 @@ void Film_Start( int sector )
 {
     playing = 1;
     nextSector = sector;
+    searched = -1;
     lastShown = shown = leftOut = mostLag = 0;
     leastLag = 1 << 30;
 }
@@ -162,7 +164,7 @@ u_long StGetNext( u_long **addr, u_long **header )
     int         now = playing ? Stream_Sector() : -1, found, skipped = -1;
 
     Interrupt_Deliver();
-    if ( now < 0 || frameOut ) {
+    if ( now < 0 || frameOut || now == searched ) {
         Interrupt_Wait();
         return 1;
     }
@@ -172,6 +174,7 @@ u_long StGetNext( u_long **addr, u_long **header )
     } while ( found && ( now - nextSector > ringSectors ||
                          head->frameCount < firstFrame || head->frameCount > lastFrame ) );
     if ( !found ) {
+        searched = now;
         Interrupt_Wait();
         return 1;
     }
