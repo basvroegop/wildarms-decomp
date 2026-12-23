@@ -127,9 +127,6 @@ void Map_StartTwinGrids( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg084/nonmatchings/map_084", Map_StepTwinGrids);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepTwinGrids
@@ -138,18 +135,13 @@ Step handler of Map_StartTwinGrids' record: unless a battle is on (a record turn
 projects both grids (each quad 128 wide and deep, the first one stepping down by 16, the second
 up) into entry 1 of the first ordering table, inside their texture windows; the texture scrolls by
 4 a frame (the frame count gridTicks), as cdstg073's Map_StepTwinGrids
-
-Parked: byte-exact since lane 142, but only with locals that nothing uses, which the user has to
-decide on: the layer's place x, y (lines copied from the template: cdstg000's Map_StepFlightSky
-uses them) and 16 bytes of the frame. No EU answer: its program is this one
 ================
 */
 void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
-    SVECTOR     v;
-    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
-    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
-    VECTOR      w;
+    // R36: v[1] and v[2] are declared, unused (decision Z, an assumption: 16 unread bytes after v[0]
+    // in all six steps of this template; the starter's RECT tw[3] leaves its tw[0] unused too)
+    SVECTOR     v[3];
     fldLayer_t  *layer;
     u_long      *ot;
     POLY_FT4    *poly;
@@ -166,7 +158,7 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->id = 0;
         return;
     }
-    // R36, for the user to decide: x and y are not used here; the same lines as in cdstg000's
+    // R36 (decision Z): x and y are not used here; the same lines as in cdstg000's
     // Map_StepFlightSky, which scrolls its texture by them. The compiler drops them, but only after
     // they have kept mainIface and layer live (retail's a2)
     layer = mainIface->layers[0];
@@ -184,20 +176,20 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
         for ( col = 0; col < 8; col++ ) {
             p = &gridPoints1[row * 8 + col];
             poly = &gridQuads1[buf][row * 8 + col];
-            setVector( &v, p->vx - 512, p->vy, p->vz );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 512, p->vy, p->vz );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x0 );
-            setVector( &v, p->vx - 384, p->vy, p->vz );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 384, p->vy, p->vz );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x1 );
-            setVector( &v, p->vx - 512, p->vy - 16, p->vz - 128 );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 512, p->vy - 16, p->vz - 128 );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x2 );
-            setVector( &v, p->vx - 384, p->vy - 16, p->vz - 128 );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 384, p->vy - 16, p->vz - 128 );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = row % 2 * 64;
@@ -213,20 +205,20 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
         for ( col = 0; col < 8; col++ ) {
             p = &gridPoints2[row * 8 + col];
             poly = &gridQuads2[buf][row * 8 + col];
-            setVector( &v, p->vx - 512, p->vy, p->vz );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 512, p->vy, p->vz );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x0 );
-            setVector( &v, p->vx - 384, p->vy, p->vz );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 384, p->vy, p->vz );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x1 );
-            setVector( &v, p->vx - 512, p->vy + 16, p->vz - 128 );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 512, p->vy + 16, p->vz - 128 );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x2 );
-            setVector( &v, p->vx - 384, p->vy + 16, p->vz - 128 );
-            gte_ldv0( &v );
+            setVector( &v[0], p->vx - 384, p->vy + 16, p->vz - 128 );
+            gte_ldv0( &v[0] );
             gte_rtps();
             gte_stsxy( &poly->x3 );
             poly->u0 = poly->u2 = row % 2 * 64;
@@ -239,7 +231,6 @@ void Map_StepTwinGrids( progRec_t *rec, mapOts_t *arg, s32 buf )
     addPrim( &ot[1], &gridWindows2[buf][0] );
     gridTicks++;
 }
-#endif
 
 /*
 ================

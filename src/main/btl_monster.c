@@ -422,7 +422,7 @@ INCLUDE_ASM("asm/main/nonmatchings/btl_monster", Btl_MonsterReact);
 // sp+0x18, as Btl_PartyUseItem does, btl_party)
 // Lane 142: exact in US and EU with the -1 written through the parameter obj (obj = -1;
 // D_800D2AB0 = obj;, any type): its pseudo prefers the $a2 it came in. As source that is the reuse
-// of a pointer for a number (R30), so it is a lead, for the user to decide. A local shared with the
+// of a pointer for a number (R30): the user ruled it out as source (2026-12-23). A local shared with the
 // argument of Btl_StartElementBurst (n = -1; ... n = target->attackElements;) is exact in US, but
 // EU keeps the elements in $v0 (3 words): not the source. No effect (2 words in both): a local for
 // the -1 alone, for the 0x20 too, for the callees' results; the -1 set earlier in the function or

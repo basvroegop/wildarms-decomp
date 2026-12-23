@@ -1,9 +1,9 @@
 # The open functions
 
-The functions whose C does not count as matched: 26 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 27 have complete C, and for all of them
+The functions whose C does not count as matched: 19 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 20 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-23 (lane 144, which matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
+table. State of 2026-12-23 (lane 145: seven map functions count since the user's decisions Z and AA; lane 144, which matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
 `Map_StepRushBand`; lane 143 matched `Map_StepWaveStrips` in six programs; lane 142 matched 28 of the 66 that were open).
 
 - **Bytes:** the size in retail.
@@ -20,7 +20,7 @@ table. State of 2026-12-23 (lane 144, which matched `Spell_Heal`, `Menu_MoveCurs
 | Module | Function | File | Bytes | US off | EU off | The wall | Behaviour, runs | Coverage |
 |---|---|---|---|---|---|---|---|---|
 | main | `Btl_CalcDamage` | `btl_turn.c` | 1140 | 58 (58) | 34 | registers: value, kind and unit rotate (value is unset on one path; 1300 forms tried) | equal, 830 | 283/284, 48/50 |
-| main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2; exact in both when it goes through the parameter `obj` (R30, the user's decision) | equal, 842 | all |
+| main | `Btl_MonsterReact` | `btl_monster.c` | 844 | 2 (2) | 2 | 2 words: a constant -1 in $v0, retail $a2; exact in both when it goes through the parameter `obj` (R30; the user ruled that out) | equal, 842 | all |
 | main | `Btl_UseItem` | `game_item.c` | 220 | 8 (8) | frame | frame only: 0x20 unread bytes of no known type | equal, 753 | all |
 | main | `Fld_DrawLayer` | `fld_layer.c` | 2972 | 17 (16) | 16 | registers: 16 words | equal, 1011 | 743/743, 81/82 |
 | main | `Fld_EffectPGlove` | `fld_effect.c` | 1104 | 0 | 0 | none: byte-exact, but only with a flag that means nothing (R17) | equal, 892 | all |
@@ -36,22 +36,15 @@ table. State of 2026-12-23 (lane 144, which matched `Spell_Heal`, `Menu_MoveCurs
 | cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 108 | step 1's head: retail loads the count again after the division, in a block of its own | equal, 949 | all |
 | cdef09 | `Btl_EffectFlashRing` | `btl_fx_foe2.c` | 608 | 60 (20) | 5 | registers: step 2 wants line, radius, the step and the radius pointer in $a0..$a3; a line shared with step 1 gives $a0 but merges the tails | equal, 763 | all |
 | cdgd00 | `Btl_RunGurdijeffCmd` | `btl_guardian_earth.c` | 852 | 47 (47) | 47 | frame: 0x18 unread bytes of no known type; ctx and obj swapped (one reference to ctx short: 15 where 16 turn it) | equal, 1035 | all |
-| cdstg000 | `Map_StepFlightSky` | `map_000_filgaia.c` | 2276 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type (the user's decision) | equal, 774 | all |
-| cdstg001 | `Map_StepTileGrid` | `map_001_elw_world.c` | 916 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type (the user's decision) | equal, 764 | all |
 | cdstg005 | `Map_EnterBestTime` | `map_005_adlehyde.c` | 564 | 0 | - | none: byte-exact, but only with a cast (R4) | equal, 756 | 141/141, 11/12 |
-| cdstg005 | `Map_GetTargetRing` | `map_005_adlehyde.c` | 176 | 0 | - | none: byte-exact, but `ring` first holds the distance in z (R30, the user's decision) | equal, 776 | all |
-| cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 756 | all |
 | cdstg046 | `Map_ActorRoute` | `map_046_pleasing_garden.c` | 1988 | 462 (156) | - | state 0: the index times 30 wants $v0 before the remainder (local-alloc's order); the early load of mainIface is a read whose result is dead | equal, 847 | 488/491, 64/67 |
-| cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
-| cdstg084 | `Map_StepTwinGrids` | `map_084.c` | 1524 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 | cdstg106 | `Map_StepQuadRow` | `map_106_pandemonium.c` | 1348 | 3 (3) | - | 3 words: addPrim's mask hoisted, retail rebuilds it in the loop; exact with any unused division in the loop | equal, 754 | all |
-| cdstg125 | `Map_StepTwinGrids` | `map_125_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 
 To see one: `tools/dk make equiv F=<function> M=<module> V=1`; its bytes: `tools/dk make why F=<function> M=<module>`.
 
 ## What was never run
 
-Together the runs reach 99.4% of retail's instructions and 97.8% of the branch sides. The checks that the assembler
+Together the runs reach (measured over the 26 drafts of lane 144) 99.4% of retail's instructions and 97.8% of the branch sides. The checks that the assembler
 puts behind a division (a zero divisor, 0x80000000 / -1) are not counted.
 
 - **Cannot happen:** a `rand()` below 0 (`Map_ActorRoute`); the last test of a switch whose other values are already
@@ -141,18 +134,11 @@ It is a test, not a proof. **It cannot see:**
 
 What lane 142 left, after matching 28. The notes above each draft say what was tried.
 
-**Byte-exact, and waiting for a decision** (no more tries needed):
-
-1. **Six step functions of one template** (`Map_StepFlightSky`, `Map_StepTileGrid`, `Map_StepHorizon`,
-   `Map_StepTwinGrids` in three programs). All have 16 unread bytes after their `SVECTOR v`. Left open on 2026-12-17
-   because no sister uses a local there. New since then: everything else in them is exact now, and the start handlers of
-   the same units (`Map_StartFlightSky`, `Map_StartHorizon`, matched) declare `RECT tw[3]` and never use `tw[0]`, so an
-   `SVECTOR v[3]` of which only `v[0]` is used would fit the author. In the last four also a scroll line of the layer is
-   computed and not used; in `Map_StepFlightSky` the same line is used. There is no EU key: the programs are the same.
-2. **`Map_GetTargetRing`:** `ring = 0x48; ring -= actor->body.z;`, so that `ring` holds the distance in z before it
-   holds the ring. **`Btl_MonsterReact`:** exact in US and EU when the -1 goes through the parameter `obj`.
-3. **The frames** (`Btl_UseItem`, `Sys_ExecOpening`, `Btl_RunGurdijeffCmd`): stack bytes that nothing reads, of a size
+**Exact but for a frame** (`Btl_UseItem`, `Sys_ExecOpening`, `Btl_RunGurdijeffCmd`): stack bytes that nothing reads, of a size
    that is no known type. EU has the same bytes, so the locals were there.
+
+**`Btl_MonsterReact`:** exact in US and EU when the -1 goes through the parameter `obj`, which the user ruled out as
+source (2026-12-23); another spelling that gives the -1 the register $a2 is still to be found.
 
 **Open, in the order of what a try could give:**
 

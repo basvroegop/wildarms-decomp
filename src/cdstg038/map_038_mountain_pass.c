@@ -36,7 +36,6 @@ INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_801511F8);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_801511FC);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_80151214);
 INCLUDE_RODATA("asm/cdstg038/nonmatchings/map_038_mountain_pass", D_80151218);
-// the texture windows of Map_StartHorizon (its RECT tw[3]; goes once that function is C)
 
 /*
 ================
@@ -221,9 +220,6 @@ void Map_StartHorizon( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg038/nonmatchings/map_038_mountain_pass", Map_StepHorizon);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepHorizon
@@ -233,19 +229,13 @@ Step handler of Map_StartHorizon's record: unless a battle is on, projects the t
 layer's x / 4, v with the frame count horizonTicks) and the four quads (corners horizonCorners)
 and the white band through the GTE into entry 511 of the first ordering table, with their draw
 modes and texture windows
-
-Parked: byte-exact since lane 142, but only with locals that nothing uses, which the user has to
-decide on: the layer's place y (lines copied from the template: cdstg000's Map_StepFlightSky
-uses it) and 16 bytes of the frame. No EU answer: its program is this one
-The four quads read each corner through a pointer (retail forms its address per corner)
 ================
 */
 void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
 {
-    SVECTOR         v;
-    // R36, for the user to decide: declared, unused: the frame has 16 unread bytes after v (a
-    // VECTOR's size; SVECTOR v[3] gives the same bytes), as in all six steps of this template
-    VECTOR          w;
+    // R36: v[1] and v[2] are declared, unused (decision Z, an assumption: 16 unread bytes after v[0]
+    // in all six steps of this template; the starter's RECT tw[3] leaves its tw[0] unused too)
+    SVECTOR         v[3];
     u_long          *ot;
     SVECTOR         *p;
     fldLayer_t      *layer;
@@ -268,7 +258,7 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     if ( scroll < 0 ) {
         scroll = layer->cols * 16 + scroll % ( layer->cols * 16 );
     }
-    // R36, for the user to decide: y is not used here; the same lines as in cdstg000's
+    // R36 (decision Z): y is not used here; the same lines as in cdstg000's
     // Map_StepFlightSky, which scrolls its texture by it. The compiler drops them, but only after
     // they have kept layer live (retail's a2)
     y = layer->scrollY;
@@ -279,25 +269,25 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
 
     p = horizonBandPoints;
     band = &horizonBands[buf][0];
-    v.vz = 0;
-    v.vx = p->vx;
-    v.vy = p->vy + 80;
-    gte_ldv0( &v );
+    v[0].vz = 0;
+    v[0].vx = p->vx;
+    v[0].vy = p->vy + 80;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x0 );
-    v.vx = p->vx + 320;
-    v.vy = p->vy + 80;
-    gte_ldv0( &v );
+    v[0].vx = p->vx + 320;
+    v[0].vy = p->vy + 80;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x1 );
-    v.vx = p->vx;
-    v.vy = p->vy + 104;
-    gte_ldv0( &v );
+    v[0].vx = p->vx;
+    v[0].vy = p->vy + 104;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x2 );
-    v.vx = p->vx + 320;
-    v.vy = p->vy + 104;
-    gte_ldv0( &v );
+    v[0].vx = p->vx + 320;
+    v[0].vy = p->vy + 104;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x3 );
     addPrim( &ot[511], band );
@@ -305,28 +295,28 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
 
     p++;
     band = &horizonBands[buf][1];
-    v.vx = p->vx;
-    v.vy = p->vy;
-    v.vz = p->vz;
-    gte_ldv0( &v );
+    v[0].vx = p->vx;
+    v[0].vy = p->vy;
+    v[0].vz = p->vz;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x0 );
-    v.vx = p->vx + 320;
-    v.vy = p->vy;
-    v.vz = p->vz;
-    gte_ldv0( &v );
+    v[0].vx = p->vx + 320;
+    v[0].vy = p->vy;
+    v[0].vz = p->vz;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x1 );
-    v.vx = p->vx;
-    v.vy = p->vy - 32;
-    v.vz = p->vz - 16;
-    gte_ldv0( &v );
+    v[0].vx = p->vx;
+    v[0].vy = p->vy - 32;
+    v[0].vz = p->vz - 16;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x2 );
-    v.vx = p->vx + 320;
-    v.vy = p->vy - 32;
-    v.vz = p->vz - 16;
-    gte_ldv0( &v );
+    v[0].vx = p->vx + 320;
+    v[0].vy = p->vy - 32;
+    v[0].vz = p->vz - 16;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x3 );
     addPrim( &ot[511], band );
@@ -336,28 +326,28 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( k = 0; k < 5; k++ ) {
         p = &horizonRowPoints[k];
         poly = &horizonRow[buf][k];
-        v.vx = p->vx;
-        v.vy = p->vy;
-        v.vz = p->vz;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vy = p->vy;
+        v[0].vz = p->vz;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
-        v.vx = p->vx + 64;
-        v.vy = p->vy;
-        v.vz = p->vz;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 64;
+        v[0].vy = p->vy;
+        v[0].vz = p->vz;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x1 );
-        v.vx = p->vx;
-        v.vy = p->vy - 56;
-        v.vz = p->vz - 64;
-        gte_ldv0( &v );
+        v[0].vx = p->vx;
+        v[0].vy = p->vy - 56;
+        v[0].vz = p->vz - 64;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x2 );
-        v.vx = p->vx + 64;
-        v.vy = p->vy - 56;
-        v.vz = p->vz - 64;
-        gte_ldv0( &v );
+        v[0].vx = p->vx + 64;
+        v[0].vy = p->vy - 56;
+        v[0].vz = p->vz - 64;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x3 );
         poly->u0 = poly->u2 = scroll / 4 % 128 + k % 2 * 64;
@@ -371,28 +361,28 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     for ( i = 0; i < 4; i++ ) {
         poly = &horizonQuads[buf][i];
         p = &horizonCorners[i][0];
-        v.vz = p->vz;
-        v.vx = p->vx - 160;
-        v.vy = p->vy - 112;
-        gte_ldv0( &v );
+        v[0].vz = p->vz;
+        v[0].vx = p->vx - 160;
+        v[0].vy = p->vy - 112;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x0 );
         p = &horizonCorners[i][1];
-        v.vx = p->vx - 160;
-        v.vy = p->vy - 112;
-        gte_ldv0( &v );
+        v[0].vx = p->vx - 160;
+        v[0].vy = p->vy - 112;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x1 );
         p = &horizonCorners[i][2];
-        v.vx = p->vx - 160;
-        v.vy = p->vy - 112;
-        gte_ldv0( &v );
+        v[0].vx = p->vx - 160;
+        v[0].vy = p->vy - 112;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x2 );
         p = &horizonCorners[i][3];
-        v.vx = p->vx - 160;
-        v.vy = p->vy - 112;
-        gte_ldv0( &v );
+        v[0].vx = p->vx - 160;
+        v[0].vy = p->vy - 112;
+        gte_ldv0( &v[0] );
         gte_rtps();
         gte_stsxy( &poly->x3 );
         addPrim( &ot[511], poly );
@@ -400,32 +390,31 @@ void Map_StepHorizon( progRec_t *rec, mapOts_t *arg, s32 buf )
     addPrim( &ot[511], &horizonWindows[buf][1] );
 
     band = &horizonWhiteBands[buf];
-    v.vz = 0;
-    v.vx = -160;
-    v.vy = -48;
-    gte_ldv0( &v );
+    v[0].vz = 0;
+    v[0].vx = -160;
+    v[0].vy = -48;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x0 );
-    v.vx = 160;
-    v.vy = -48;
-    gte_ldv0( &v );
+    v[0].vx = 160;
+    v[0].vy = -48;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x1 );
-    v.vx = -160;
-    v.vy = -32;
-    gte_ldv0( &v );
+    v[0].vx = -160;
+    v[0].vy = -32;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x2 );
-    v.vx = 160;
-    v.vy = -32;
-    gte_ldv0( &v );
+    v[0].vx = 160;
+    v[0].vy = -32;
+    gte_ldv0( &v[0] );
     gte_rtps();
     gte_stsxy( &band->x3 );
     addPrim( &ot[511], band );
     addPrim( &ot[511], &horizonWhiteModes[buf] );
     horizonTicks++;
 }
-#endif
 
 /*
 ================
