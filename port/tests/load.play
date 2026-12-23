@@ -1,0 +1,18 @@
+# load.play -- loads a save from the first screen: --card1=IMAGE --play=port/tests/load.play,slot=N   (N from 0)
+# or, included by another file, brings it to its map
+include names.play
+until cardState == 1 and screens == 1 max 2000       # the cards are read, the menu waits
+press cross                                          # "Load"
+until cardState == 2
+loop slot - saveSlot:s2                              # the menu starts on the first save
+    press right
+end
+if saveSlot:s2 != slot
+    fail the cursor is not on the save
+end
+let record = slot * 48
+let want = cardSaves+record+0x16:2                   # the map the save screen names
+press cross
+until cardState == 3
+press cross                                          # "Load OK?": yes
+until start == 0 and changing == 0 and running !& 0x20000000 max 3000

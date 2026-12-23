@@ -1,0 +1,9 @@
+# loadall.play -- loads a save, checks that it brings the party to its map, and takes a picture there
+include load.play
+if map != want
+    fail another map than the save's
+end
+say loaded map $map
+wait 60
+shot build/port/shots/saves/$save.png
+stop

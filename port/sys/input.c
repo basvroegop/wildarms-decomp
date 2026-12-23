@@ -1,5 +1,5 @@
 // input.c -- the controller the game reads: what the window's keyboard and controllers hold (window.c), and buttons
-// pressed by a list on the command line, for tests
+// pressed by a list on the command line or by the scripted player (play.c), for tests
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -19,29 +19,35 @@ static struct {
 } presses[MAX_PRESSES];
 static int      pressCount;
 
+unsigned Input_ButtonByName( const char *name, int length )
+{
+    int i;
+
+    for ( i = 0; i < 16; i++ ) {
+        if ( strlen( buttonNames[i] ) == length && !strncmp( buttonNames[i], name, length ) ) {
+            return 1 << i;
+        }
+    }
+    return 0;
+}
+
 int Input_ParsePresses( const char *list )
 {
     while ( *list ) {
         char    *end;
-        int     i, frame = strtol( list, &end, 10 );
-        size_t  length;
+        int     length, frame = strtol( list, &end, 10 );
 
         if ( end == list || *end != ':' || pressCount == MAX_PRESSES ) {
             return 0;
         }
         list = end + 1;
         length = strcspn( list, ",*" );
-        for ( i = 0; i < 16; i++ ) {
-            if ( strlen( buttonNames[i] ) == length && !strncmp( buttonNames[i], list, length ) ) {
-                break;
-            }
-        }
-        if ( i == 16 ) {
+        presses[pressCount].buttons = Input_ButtonByName( list, length );
+        if ( !presses[pressCount].buttons ) {
             return 0;
         }
         presses[pressCount].from = frame;
         presses[pressCount].to = frame + PRESS_FRAMES;
-        presses[pressCount].buttons = 1 << i;
         list += length;
         if ( *list == '*' ) {
             presses[pressCount].to = frame + strtol( list + 1, &end, 10 );
@@ -74,7 +80,8 @@ unsigned Input_Buttons( int port )
         return 0;
     }
     // a tap between two looks counts once
-    held = __atomic_exchange_n( &heldSince, 0, __ATOMIC_SEQ_CST ) | __atomic_load_n( &heldNow, __ATOMIC_SEQ_CST );
+    held = __atomic_exchange_n( &heldSince, 0, __ATOMIC_SEQ_CST ) | __atomic_load_n( &heldNow, __ATOMIC_SEQ_CST )
+         | Play_Buttons();
     for ( i = 0; i < pressCount; i++ ) {
         if ( frameCount >= presses[i].from && frameCount < presses[i].to ) {
             held |= presses[i].buttons;
