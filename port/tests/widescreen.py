@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""widescreen.py -- the option "Picture shape": more at the sides, and the same game; about ten minutes
+"""widescreen.py -- the option "Picture shape": more at the sides, and the same game; about twenty minutes, half of them for measuring
 
     port/pk port/tests/widescreen.py [NAME...]
 
@@ -240,6 +240,19 @@ def fights():
         return path.name, other, holes / there if there > 60 else 0
 
     looks = list(POOL.map(look, sorted((OUT / 'usual').glob('*.png'))))
+    # A few effects take values that the game has never set, so one run in ten has another picture, at 4:3 as well (high_13). Such
+    # a battle has to give the same one in some of the next runs.
+    chance = []
+    for i, (name, other, _) in enumerate(looks):
+        action = [action for action in chosen if action[0] == name.split('.')[0]]
+        for _ in range(8 if other > 0 else 0):
+            for folder, aspect in ('usual', None), ('wide', '3440x1440'):
+                battles.OUT = OUT / folder
+                battles.run(action[0], None, None, 1, aspect)
+            looks[i] = look(OUT / 'usual' / name)
+            if not looks[i][1]:
+                chance.append(name)
+                break
     for name in 'usual', 'wide':
         shutil.rmtree(OUT / name)
     wide = [found for found in looks if found[1] >= 0]
@@ -249,8 +262,8 @@ def fights():
         len(moved), len(wide), ' '.join(moved[:8]))
     many = [pair for pair in holes if pair[0] > 0.25]
     assert len(many) < len(wide) / 50, 'holes at the edges: ' + ', '.join('%s %.0f%%' % (name, 100 * part) for part, name in many[:12])
-    return '%d battles go the same; %d pictures with the usual one in the middle, dot for dot; nothing at an edge where the usual ' \
-           'picture has something: %s' % (len(chosen), len(wide), ', '.join('%s %.0f%%' % (n, 100 * p) for p, n in holes[:4]))
+    return '%d battles go the same; %d pictures with the usual one in the middle, dot for dot%s; nothing at an edge where the usual ' \
+           'picture has something: %s' % (len(chosen), len(wide), ' (%s in another run)' % ' '.join(chance) if chance else '', ', '.join('%s %.0f%%' % (n, 100 * p) for p, n in holes[:4]))
 
 
 # ===== What stays as it was =====

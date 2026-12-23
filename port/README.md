@@ -498,6 +498,16 @@ the leader walks to the edge of the picture as in the original, only further fro
   for its own.
 - In a battle seen from high above, at 21:9, the edge of the ground can show for a moment; at the start a unit that waits for its
   entrance can stand at the side already, and in a hall a wall can end within the picture.
+- **What it costs**, in milliseconds a frame on the Ryzen, usual (as in the table of "A higher resolution"; the most is two to three times that):
+
+  | | 4:3, 1 x | 16:10, 1 x | 16:9, 1 x | 21:9, 1 x | 4:3, 3 x | 16:10, 3 x | 16:9, 3 x | 21:9, 3 x | 16:9, 4 x | 21:9, 4 x |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | field | 1.1 | 2.5 | 2.6 | 2.9 | 2.0 | 3.5 | 3.7 | 4.2 | 4.0 | 4.6 |
+  | over the world | 0.8 | 1.9 | 1.9 | 2.2 | 2.9 | 4.6 | 4.7 | 5.7 | 6.2 | 7.6 |
+  | battle | 0.6 | 1.5 | 1.5 | 1.7 | 2.0 | 3.2 | 3.2 | 3.8 | 4.2 | 5.1 |
+  | a Guardian | 0.8 | 1.6 | 1.7 | 1.9 | 2.7 | 3.9 | 4.1 | 4.9 | 5.6 | 6.7 |
+
+  A Deck takes two to three times as long at 4:3; there it has not been measured with a wider picture.
 - The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
 - At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
 

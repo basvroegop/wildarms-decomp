@@ -44,7 +44,13 @@ extern unsigned sidesTook;
 extern unsigned Clock_Microseconds( void );
 extern unsigned randomSeed;                 // port/psyq/libc.c
 
-extern void *memcpy( void *to, const void *from, unsigned size );
+// memcpy is the game's own here, which goes byte by byte. The sizes are multiples of 4.
+static void Copy( void *to, const void *from, unsigned size )
+{
+    unsigned words = size / 4;
+
+    __asm__ volatile( "rep movsl" : "+D"( to ), "+S"( from ), "+c"( words ) : : "memory" );
+}
 
 /* ===== The console as it was ===== */
 
@@ -58,18 +64,18 @@ static struct {
 
 static void Keep( void )
 {
-    memcpy( kept.variables, VARIABLES, VARIABLES_SIZE );
+    Copy( kept.variables, VARIABLES, VARIABLES_SIZE );
     kept.mapIface = mapIface;
-    memcpy( kept.scratch, SCRATCH, SCRATCH_SIZE );
+    Copy( kept.scratch, SCRATCH, SCRATCH_SIZE );
     kept.gte = gte;
     kept.randomSeed = randomSeed;
 }
 
 static void PutBack( void )
 {
-    memcpy( VARIABLES, kept.variables, VARIABLES_SIZE );
+    Copy( VARIABLES, kept.variables, VARIABLES_SIZE );
     mapIface = kept.mapIface;
-    memcpy( SCRATCH, kept.scratch, SCRATCH_SIZE );
+    Copy( SCRATCH, kept.scratch, SCRATCH_SIZE );
     gte = kept.gte;
     randomSeed = kept.randomSeed;
 }
