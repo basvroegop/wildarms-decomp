@@ -1,4 +1,4 @@
-Wild Arms, native Linux port: test version (no sound, no title screen or films yet)
+Wild Arms, native Linux port: test version (no title screen or films yet)
 
 1. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into this folder.
 2. Start "wildarms": it is the program itself and starts full screen.

@@ -58,9 +58,12 @@ The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. Fo
 | `--card1=FILE`, `--card2=FILE` | the memory cards; `none` is an empty slot |
 | `--play=FILE[,NAME=VALUE...]` | a scripted player, see "Tests" |
 | `--dump=FRAME:FILE,...` | writes the 2 MB of memory, for `port/tools/compare.py` |
+| `--no-sound` | does not use the sound device; the music still runs and ends |
+| `--wav=FILE` | writes what sounds to a file, also without a device or a window; with `--fast` the same file every time |
+| `--sound-twins` | with `--fast`: runs the original's sound library beside the port's, see "Sound" |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none |
 
-Pictures and dumps are game data: write them to `build/port/shots/` (ignored by git). A test without a window:
+Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
 
     port/pk timeout 60 build/port/wildarms --headless --fast --press=60:right,80:cross,120:cross --frames=700 \
         --shot=690:build/port/shots/map.png
@@ -165,6 +168,58 @@ scene. That tests the game and the geometry functions without any drawing. `comp
 recomp, which was the reference, rounds texture places down and does not dither, so its pictures of slanted or shaded
 faces differ in the last step.
 
+## Sound
+
+| file | what it is |
+|---|---|
+| `port/sys/spu.c` | the sound chip: 512 KB of samples, 24 voices, envelopes, the echo; written to by register |
+| `port/sys/sound.c` | the clock: who asks for the next samples, the device, `--wav` |
+| `port/sys/stream.c` | the disc's sound: finds the track's sectors and unpacks them (XA) |
+| `port/psyq/libsnd.c`, `sequence.c` | the library: banks, tones, the choice of a voice, volumes; the player of sequences |
+
+**The clocks.** The music's clock is the number of samples made, not the vertical blank. A tick of the sequencer comes every
+735.735 samples (59.94 a second, as on the console), a sector of the disc every 294. The device asks for samples, 512 at a time (12
+ms), on a thread of its own; when there is none, or it stops asking, the game's thread makes as many as time has passed. So
+music goes on and ends with a slow game, without a device and with `--no-sound`. With `--fast` a vertical blank makes exactly its
+own samples. `Sound_Lock` keeps the threads apart.
+
+The game's own part, `Snd_Tick` (fades, the sound test), runs from its vertical blank as before.
+
+**For fast forward** (`WISHLIST.md`): make the blanks of `port/sys/clock.c` faster and leave `sound.c` alone; samples, ticks and sectors
+then keep their pace. What does follow the game: fades and how long a script holds a sound get shorter. The only thing
+main waits for is the *start* of a track (the script's wait -18), which takes a few frames. The title screen waits for the *end*
+of its track, and films keep time with theirs: normal speed there.
+
+**How sure it is.** `port/pk port/tests/sound.py` checks in half a minute (its top says what each run is):
+- `--sound-twins` runs the library's MIPS code in the interpreter of `port/sys/mips.c` for the same calls and ticks, and compares
+  all registers of the 24 voices after each. Over the 118 maps that scripts lead to and the common sounds (`sound.py common map`,
+  four minutes): 1.45 million calls, 2010 sounds and 352746 notes of 327 tunes, no difference.
+- Two tracks of the disc are the same as a second unpacker in the test makes of the sectors (0.9999 alike, no drift).
+- A tune's notes, read from its sequence, are found in the sound at their time and pitch.
+- The chip itself has no original to compare with: it follows public descriptions of the hardware, and only ears can judge it.
+
+**What differs from the console.**
+- The chip's table for playing between two samples is not copied: a formula makes it, within 5 of 22963 where values are
+  documented. The filter of the echo, 44100 to 22050, also comes from a formula, within 2 of 32768.
+- The disc's 37800 samples a second become 44100 through a filter of the port's own; the drive has another.
+- The disc seeks at once, so a track starts some tenths of a second earlier than from a real drive.
+- Not there, because the game does not use it; most of it says so in the log when it is asked for: noise, voices that bend each
+  other, main volumes that slide, the chip's interrupt, XA of 8 bits, and controllers that change a bank.
+
+**What looks like a fault and is the original's.** The library sets a tune's volume with the bank that was used *last*, whichever
+tune it is. Some tones have a place beyond the right side: their volume turns into a slide (maps 14, 35, 38, 45, 46, 55). A
+track of the disc ends a second late, because the driver compares two ways to count sectors. The one track that repeats (the opening's
+music) is silent for some seconds in between. Very loud moments of a battle are cut off (27 samples in 81 seconds).
+
+**What to listen for on a real device**, with a save in a town:
+1. Music in the town: no crackle, no stutter, also while the map changes or the window is dragged.
+2. The menu: a click with every move; Options: "Sound" to mono and back, music and effects off and on.
+3. Leaving a house, walking into a battle: the old music ends, the new one starts, no note hangs.
+4. A battle: blows and spells come with their pictures (late is worse than soft: say so if they lag), the fanfare after winning.
+5. The echo in a cave; a high, thin or dull sound that you remember differently (the formulas above).
+6. A long stay: ten minutes of the same music, with the repeat in it.
+7. Take the headphones out, or turn the device off and on: the game must go on, with sound or without.
+
 ## Tests
 
 `--play=FILE` lets a scripted player press the buttons. Its commands are listed at the top of `port/sys/play.c`: it waits for
@@ -182,6 +237,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `goto.play`, `tour.sh` | brings the party to a map; visits all 248 entrances in the maps' scripts (needs `tools/dk make maps`) |
 | `explore.play`, `monkey.play` | a long walk, or any buttons, from a save |
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
+| `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -204,7 +260,8 @@ With `--sheets` it puts the pictures on sheets, with `--cover` it writes which c
 lists what never did), with `--twins N` it compares the handwritten drawing functions with the original.
 
 **The handwritten functions.** `--twins=N` runs every Nth call of the six functions in `port/game/btl_blocks.c` twice: by a small
-interpreter of the console's instructions from `build/main.elf`, and by the C, from the same memory (`port/sys/twins.c`).
+interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.elf`, and by the C, from the same memory
+(`port/sys/twins.c`).
 All 0.6 million calls that were compared wrote the same words. Both use the port's geometry unit, so that one is not
 tested by it.
 
@@ -222,7 +279,7 @@ A map started with the place of another one (`charStarts` with only the map chan
 | 2 | graphics and input: the primitives, video memory, a window, the controller; pictures of frames for tests | the first menu and the first map can be seen: **done** (2026-12-23); not tried on a real screen or controller |
 | 3 | the field: map programs, scripts, menus; memory cards (from step 6) | every save loads, saving works, all maps, menus and vehicles run, a new game can be walked through: **done** (2026-12-23), except that a new game was only played by script as far as described under "Tests" |
 | 4 | the battles and their overlays | every action and every group of monsters runs from start to end: **done** (2026-12-23); compared with the original by pictures: 23 actions, 7 backdrops, the states |
-| 5 | sound: sequences, samples, streamed music | |
+| 5 | sound: sequences, samples, streamed music | effects, sequences, echo, streamed music and voices, stereo and fades sound: **done** (2026-12-23) by measurement; nobody has listened yet |
 | 6 | the start-up program, the title and the films | the whole game from the start |
 | 7 | the Deck: full screen, sharp picture, controls, a package to install | |
 
@@ -234,13 +291,14 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle.
-- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives.
+  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes.
+- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `sequence.c` plays the music.
 - `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), the scripted player (`play.c`), the
-  one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c`).
+  one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
+  for sound, `mips.c` the interpreter of both). The sound's files: see "Sound".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
-  memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards.
+  memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
 - `port/package/`: the package: its SDL2, the script that brings it into Steam, the text for the player.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

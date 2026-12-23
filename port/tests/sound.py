@@ -237,6 +237,15 @@ def track(title, alt, number, first, channel, length):
     return '%.2f s; fits %.4f with the sectors, volume %.3f for %.3f, no clicks, silent after' % (end - begin, *best[:2], volume)
 
 
+def loop(title):
+    log = play(title, 'loop', '--headless', '--fast')
+    plays = [int(frame) / BLANKS for frame in re.findall(r'\[ *(\d+)\] cd   CdRead2', log)]
+    assert len(plays) == 2 and abs(plays[1] - plays[0] - LATE_END - 20088 / SECTORS) < 0.2, 'begins at %s' % plays
+    clicks, silence = totals(title)[4:]
+    assert not clicks and wavcheck(title, 'sounds', plays[1] + 3, plays[1] + 10)[0], '%d clicks' % clicks
+    return 'begins again after %.2f s, no clicks, silent for %.1f s at most' % (plays[1] - plays[0], silence)
+
+
 # ===== devices =====
 
 def device(title, driver, *options):
@@ -270,7 +279,7 @@ def runs():
               ('menu', scene, ('menusound',), dict(save=LATE)),
               ('battle', scene, ('battle/menu',), dict(save=LATE, picture=OUT / 'battle')),
               ('notes_00000', notes, (0,), {}), ('notes_40000', notes, (0x40000,), {})]
-    result += [('track_' + kind, track, about, {}) for kind, about in TRACKS.items()]
+    result += [('track_' + kind, track, about, {}) for kind, about in TRACKS.items()] + [('track_loop', loop, (), {})]
     result += [('device_file', device, ('disk',), {}), ('device_dummy', device, ('dummy',), {}),
                ('device_none', device, ('alsa',), {}), ('device_off', device, ('dummy', '--no-sound'), {}),
                ('device_headless', device, ('dummy', '--headless'), {})]
