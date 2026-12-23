@@ -4,10 +4,12 @@ Things the original does not have, for when steps 4 to 7 of `README.md` are done
 - each is an option, and off by default: without options the port plays as the original does;
 - nothing here changes `src/` outside `#ifdef PORT`.
 
+The table is in the order of building (user, 2026-12-23): the settings menu, then resolution and aspect ratio, then the rest.
+
 | wish | asked by | state |
 |---|---|---|
 | Settings menu in the game | user, 2026-12-23 | open; the others need it, so it comes first |
-| Resolution and aspect ratio | user, 2026-12-23 | open |
+| Resolution and aspect ratio (widescreen) | user, 2026-12-23 | open; first after the settings menu |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | open; the sound allows for it since step 5 |
