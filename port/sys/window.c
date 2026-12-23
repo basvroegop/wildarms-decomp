@@ -18,8 +18,8 @@
 #include "port.h"
 
 int             windowOpen;
-int             windowFull, windowWhole;        // --fullscreen, --scale=whole; keys change them
-int             windowKeyboard;                 // --keyboard
+int             windowFull, windowWhole;        // settings (settings.c); keys change them too
+int             windowKeyboard;                 // a setting: the keyboard plays beside a controller
 
 /* ===== SDL2 ===== */
 
@@ -101,7 +101,7 @@ void Window_Show( const unsigned *dots, int w, int h )
         skipped++;
     }
     p = &waiting[( waitingFirst + waitingCount++ ) % WAITING];
-    p->blank = Clock_VBlanks();
+    p->blank = Clock_HostVBlanks();
     p->w = w;
     p->h = h;
     memcpy( p->dots, dots, w * h * sizeof( *dots ) );
@@ -248,6 +248,8 @@ static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_Y] = BUTTON_TRIANGLE,
     [SDL_CONTROLLER_BUTTON_BACK] = BUTTON_SELECT,
     [SDL_CONTROLLER_BUTTON_START] = BUTTON_START,
+    [SDL_CONTROLLER_BUTTON_LEFTSTICK] = BUTTON_L3,
+    [SDL_CONTROLLER_BUTTON_RIGHTSTICK] = BUTTON_R3,
     [SDL_CONTROLLER_BUTTON_LEFTSHOULDER] = BUTTON_L1,
     [SDL_CONTROLLER_BUTTON_RIGHTSHOULDER] = BUTTON_R1,
     [SDL_CONTROLLER_BUTTON_DPAD_UP] = BUTTON_UP,
@@ -256,7 +258,7 @@ static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = BUTTON_RIGHT,
 };
 
-static unsigned     keysHeld;
+static unsigned     keysHeld, menuKeyHeld;
 static struct {
     SDL_GameController  *handle;
     SDL_JoystickID      id;
@@ -279,8 +281,8 @@ static unsigned StickDirections( int x, int y )
 }
 
 // Every controller plays as the first one. The keyboard plays only without a controller: on its desktop a Steam Deck
-// sends keys along with its buttons (Enter with A, Escape with B), and one press would be two buttons. --keyboard
-// lets both play.
+// sends keys along with its buttons (Enter with A, Escape with B), and one press would be two buttons. A setting lets
+// both play. In the port's menu the keyboard always counts, and the key that opens it does everywhere.
 static void SendButtons( void )
 {
     static unsigned last;
@@ -293,9 +295,10 @@ static void SendButtons( void )
             held |= pads[i].buttons | pads[i].triggers | StickDirections( pads[i].stickX, pads[i].stickY );
         }
     }
-    if ( !any || windowKeyboard ) {
+    if ( !any || windowKeyboard || setMenuOpen ) {
         held |= keysHeld;
     }
+    held |= menuKeyHeld;
     if ( held != last ) {
         Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", held );
         last = held;
@@ -387,18 +390,26 @@ static void LetGo( void )
 {
     int i;
 
-    keysHeld = 0;
+    keysHeld = menuKeyHeld = 0;
     for ( i = 0; i < MAX_PADS; i++ ) {
         pads[i].buttons = pads[i].triggers = 0;
         pads[i].stickX = pads[i].stickY = 0;
     }
 }
 
-static void SetFull( int full )
+// The setting may have been changed by the menu, on the game's thread; only this one may touch the window.
+static void FollowFull( void )
 {
-    windowFull = full;
-    sdl.SetWindowFullscreen( window, full ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 );
-    sdl.ShowCursor( full ? SDL_DISABLE : SDL_ENABLE );
+    static int  now = -1;
+    int         full = windowFull;
+
+    if ( now < 0 ) {
+        now = full;                                         // Window_Open has seen to that
+    } else if ( now != full ) {
+        now = full;
+        sdl.SetWindowFullscreen( window, full ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 );
+        sdl.ShowCursor( full ? SDL_DISABLE : SDL_ENABLE );
+    }
 }
 
 static void OnKey( const SDL_KeyboardEvent *event )
@@ -411,7 +422,11 @@ static void OnKey( const SDL_KeyboardEvent *event )
     }
     if ( down && ( event->keysym.scancode == SDL_SCANCODE_F11
                    || ( event->keysym.scancode == SDL_SCANCODE_RETURN && ( event->keysym.mod & KMOD_ALT ) ) ) ) {
-        SetFull( !windowFull );
+        windowFull = !windowFull;
+        return;
+    }
+    if ( event->keysym.scancode == SDL_SCANCODE_F1 ) {
+        menuKeyHeld = down ? BUTTON_L3 | BUTTON_R3 : 0;
         return;
     }
     if ( down && event->keysym.scancode == SDL_SCANCODE_F10 ) {
@@ -616,6 +631,7 @@ void Window_Run( void )
         while ( sdl.PollEvent( &event ) ) {
             OnEvent( &event );
         }
+        FollowFull();
         KeepSound();
         if ( TakePicture( &picture ) ) {
             DrawPicture( &picture );

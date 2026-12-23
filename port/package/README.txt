@@ -10,12 +10,16 @@ A newer version: unpack it over this folder. The disc image can stay, and your s
 card is left alone, and the game says so when it starts.
 
 Controller: A = cross (yes, dash), B = circle (no), X = square (tool), Y = triangle (menu), Start = characters and
-tools; left stick or direction pad. While a controller is connected the keyboard does not play (--keyboard: both do).
+tools; left stick or direction pad. While a controller is connected the keyboard does not play (Settings can change that).
 Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2,
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
+Settings: press both sticks (L3 + R3) or F1 at any moment, or choose Settings in the game's own Options window: full
+screen, picture size, dithering, volume, the start (with or without the film), the keyboard. They are kept in
+~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not open over a film
+or while a save is read or written.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
-the title. In a terminal, "./wildarms --skip-intro" goes straight to the choice of a save.
+the title. To go straight to your saves: Settings, "Start of the game", or "./wildarms --skip-intro" in a terminal.
 
 On a Steam Deck: start it from Steam; on the desktop itself, Steam's own layout turns the buttons into keys. The game
 makes 60 pictures a second: set the screen to 60 Hz (button "...", Performance, Refresh Rate or Frame Limit). At 90 Hz

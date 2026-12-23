@@ -1,0 +1,38 @@
+# pictures.play -- the menu over a dialogue and a battle, and the effect of "Dithering" on the battle.  slot=N dither=0|1:
+# whether the menu is to change it
+include port/tests/load.play
+wait 60
+if dither == 1
+    press l3+r3
+    wait 8
+    press down
+    press down
+    press right
+    shot build/port/settings/way-field.png
+    press circle
+    wait 8
+    press up 12
+    mash cross 30 until running & 2 max 200
+    wait 50
+    press l3+r3
+    wait 8
+    shot build/port/settings/way-talk.png
+    press circle
+    wait 8
+    press circle
+    wait 60
+    press cross
+    until running !& 2 max 300
+end
+random 7
+battle 1 1
+menu
+wait 30
+shot build/port/settings/battle-$name.png
+press l3+r3
+wait 8
+press down 4
+shot build/port/settings/way-battle.png
+press circle
+wait 8
+stop

@@ -1,0 +1,38 @@
+# entry.play -- the "Settings" entry of the game's own Options window, and the original entries beside it.  slot=N
+include port/tests/load.play
+wait 60
+press triangle
+until running & 4
+wait 24
+loop 5                                              # to the ring's last entry
+    press down
+    wait 6
+end
+press cross
+wait 24
+shot build/port/settings/entry-1.png
+loop 9
+    press down
+    wait 4
+end
+shot build/port/settings/entry-2.png
+press cross
+wait 16
+shot build/port/settings/entry-3.png                # the port's menu over it
+press circle
+wait 16
+shot build/port/settings/entry-4.png                # and the window as it was
+if running !& 4
+    fail the main menu is closed
+end
+loop 9
+    press up
+    wait 4
+end
+press cross                                         # "Controller", a screen of its own
+wait 60
+shot build/port/settings/entry-5.png
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 30
+shot build/port/settings/entry-6.png                # the field
+stop

@@ -2,8 +2,8 @@
 //
 // The whole image is in memory, and what the game writes goes there first. The file changes only when the game is through
 // with something (libcard.c says when): a save over an older one is an erasing, a new file, two writes and a renaming, a
-// sixth of a second in all, and a program that ends in the middle of that leaves the older save as it was. A new
-// file is written beside the old one, brought to the disk and then put in its place, so there is never half a card.
+// sixth of a second in all, and a program that ends in the middle of that leaves the older save as it was. files.c sees
+// to it that there is never half a card.
 //
 // The file belongs to more than this program. One that somebody else has changed counts as a new card put into the slot,
 // which the game notices and reads again; what is in memory is never written over it. A file that is no card is left
@@ -50,53 +50,20 @@ int Card_Choose( int slot, const char *path )
 
 /* ===== The files ===== */
 
-static int WriteAll( int fd, const unsigned char *data, size_t size )
-{
-    while ( size ) {
-        ssize_t n = write( fd, data, size );
-
-        if ( n < 0 && errno == EINTR ) {
-            continue;
-        }
-        if ( n <= 0 ) {
-            return 0;
-        }
-        data += n;
-        size -= n;
-    }
-    return 1;
-}
-
 static int SameFile( const struct stat *a, const struct stat *b )
 {
     return a->st_ino == b->st_ino && a->st_size == b->st_size && a->st_mtim.tv_sec == b->st_mtim.tv_sec
            && a->st_mtim.tv_nsec == b->st_mtim.tv_nsec;
 }
 
-// The file a path leads to, through links, so that a link stays a link; and the folder it is in, opened.
-static int OpenFolder( const char *path, char *target )
-{
-    char    folder[PATH_MAX], *slash;
-
-    if ( !realpath( path, target ) ) {
-        strcpy( target, path );
-    }
-    strcpy( folder, target );
-    slash = strrchr( folder, '/' );
-    if ( slash ) {
-        slash[slash == folder] = 0;
-    }
-    return open( slash ? folder : ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC );
-}
-
-// Writes a card's memory to the disk beside its file and puts it in its place. With the folder locked: another copy of
-// this program does the same, and whoever comes second finds that the file has changed. 0 when nothing was written.
+// Writes a card's memory to the disk (files.c). With the folder locked, and only when the file is the one that was read:
+// whoever comes second finds that it has changed. 0 when nothing was written.
 static int SaveImage( int slot )
 {
     static const struct stat    absent;
-    char                        target[PATH_MAX], temp[PATH_MAX + 8];
+    char                        target[PATH_MAX];
     struct stat                 now = absent;
-    int                         fd, done = 0, folder = OpenFolder( cards[slot].path, target );
+    int                         done = 0, folder = File_OpenFolder( cards[slot].path, target );
 
     if ( folder >= 0 ) {
         flock( folder, LOCK_EX );               // where a file system has no locks it goes without
@@ -106,21 +73,11 @@ static int SaveImage( int slot )
     } else if ( !SameFile( &now, &cards[slot].seen ) ) {
         Log_Always( "memory card %d: another program has changed %s, so it is not written", slot + 1, target );
     } else {
-        snprintf( temp, sizeof( temp ), "%s.tmp", target );
-        fd = open( temp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600 );
-        if ( fd >= 0 ) {
-            fchmod( fd, now.st_mode ? now.st_mode & 0777 : 0644 );
-            done = WriteAll( fd, cards[slot].data, CARD_BYTES ) && !fsync( fd );
-            done = !close( fd ) && done && !rename( temp, target );
-        }
+        done = File_Replace( target, folder, cards[slot].data, CARD_BYTES );
         if ( !done ) {
             Log_Always( "memory card %d: %s: %s", slot + 1, target, strerror( errno ) );
-            unlink( temp );
         } else {
             stat( target, &cards[slot].seen );
-            if ( folder >= 0 ) {
-                fsync( folder );                // or the new name may be lost when the power fails
-            }
         }
     }
     if ( folder >= 0 ) {
@@ -232,7 +189,7 @@ void Card_Open( void )
             continue;
         }
         Package_MakeFolders( path );
-        folder = OpenFolder( path, target );
+        folder = File_OpenFolder( path, target );
         if ( folder < 0 || faccessat( folder, ".", W_OK, 0 ) ) {
             Package_Warn( "Memory card %d cannot be made: %s: %s.\n\nThe game can be played, but not saved.", slot + 1,
                           path, strerror( errno ) );
@@ -319,6 +276,12 @@ void Card_SaveSoon( int slot )
     cards[slot].writeAt = Clock_VBlanks() + SOON;
 }
 
+// Whether the game is in the middle of a save, or its end is not in the file yet.
+int Card_IsBusy( void )
+{
+    return cards[0].changed || cards[1].changed;
+}
+
 void Card_VBlank( void )
 {
     int slot;
@@ -343,7 +306,7 @@ int Card_KeepOld( int slot )
     if ( i == CARD_BYTES ) {
         return 1;                               // nothing in it, or a new one
     }
-    folder = OpenFolder( cards[slot].path, target );
+    folder = File_OpenFolder( cards[slot].path, target );
     for ( i = 1; i < 100 && fd < 0; i++ ) {
         snprintf( copy, sizeof( copy ), i == 1 ? "%s.old" : "%s.old%d", target, i );
         fd = open( copy, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644 );
@@ -351,7 +314,7 @@ int Card_KeepOld( int slot )
             break;
         }
     }
-    done = fd >= 0 && WriteAll( fd, cards[slot].filed, CARD_BYTES ) && !fsync( fd );
+    done = fd >= 0 && File_WriteAll( fd, cards[slot].filed, CARD_BYTES ) && !fsync( fd );
     Log_Always( "memory card %d: the old one, before it is formatted: %s%s%s", slot + 1, copy, done ? "" : ": ",
                 done ? "" : strerror( errno ) );
     if ( fd >= 0 ) {

@@ -1,0 +1,34 @@
+# busy.play -- asks for the menu during a film, where it does not open, and at the title, where it does
+include port/tests/names.play
+program boot
+wait 30
+press l3+r3                                         # over the logos
+wait 8
+shot build/port/settings/way-logo.png
+press circle
+program opening max 900
+wait 60
+loop 12
+    press l3+r3
+    wait 7
+end
+shot build/port/settings/way-film.png
+say the film is over
+include port/tests/start/title.play
+press l3+r3
+wait 8
+press down
+shot build/port/settings/way-title.png
+press circle
+wait 20
+shot build/port/settings/way-title-after.png
+include port/tests/start/begin.play
+until cardState == 1 and screens == 1 max 2000
+wait 30
+press l3+r3
+wait 8
+shot build/port/settings/way-saves.png
+press circle
+wait 20
+shot build/port/settings/way-saves-after.png
+stop

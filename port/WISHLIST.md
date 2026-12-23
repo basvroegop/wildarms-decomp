@@ -8,7 +8,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 
 | wish | asked by | state |
 |---|---|---|
-| Settings menu in the game | user, 2026-12-23 | open; the others need it, so it comes first |
+| Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
 | Resolution and aspect ratio (widescreen) | user, 2026-12-23 | open; first after the settings menu |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
@@ -19,12 +19,12 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 
 ## Settings menu in the game
 
-One place in the game itself for the port's settings: resolution, aspect ratio and every improvement of this list.
+Done. One place in the game itself for the port's settings, now with what the port could do already: full screen, picture size,
+dithering, volume, the start, the keyboard. What it does and how an option is added: `README.md`, "The settings menu".
 
-- The game has an options window with pages (`OPTION_*`, `src/main/menu_status.c`, `menu_optionpage.c`): a "Port" entry there
-  fits best. It should also be reachable before a save is loaded.
-- The settings belong to the machine, not to a save: a file in `~/.local/share/wildarms/`, never the memory card, so that the
-  cards stay usable in emulators. The command line's options go on working and win over the file.
+Every other wish of this list puts its options there: a variable where the work is done and an entry in the table of
+`port/sys/settings.c`. What the table cannot do yet, because nothing needed it: an option that only shows with another one's value, a
+choice of a button ("press the button you want"), and pages (the menu scrolls from eight lines on).
 
 ## Resolution and aspect ratio
 
@@ -96,4 +96,4 @@ not jarring.
 - Where: `Btl_DrawWipe` and `Btl_IsWipeRunning` (`src/main/fld_encounter.c`), which `Btl_Enter` waits for. Loading takes no
   noticeable time, so the fade alone sets the length: start with about 8 frames (0.13 seconds) and let the user judge it.
 - To decide then: whether it also replaces the whirl of the special battles (wipe mode 1).
-- Its switch goes into the settings menu above.
+- Its switch goes into the settings menu.

@@ -1,0 +1,23 @@
+# change.play -- opens the settings menu at the choice of a save and changes one option: row=N presses down N times,
+# steps=N then presses right N times; picture=TEXT for $picture.png of the menu.  Then the game goes on for a while
+include port/tests/names.play
+until cardState == 1 and screens == 1 max 2000
+press l3+r3
+wait 5
+loop row
+    press down
+end
+loop steps
+    press right
+end
+wait 4
+shot $picture.png
+press circle
+wait 5
+shot $picture-closed.png                            # when the file cannot be written the menu says so first
+press circle
+wait 20
+if cardState != 1
+    fail a button that closed the menu reached the game
+end
+stop

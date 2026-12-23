@@ -58,6 +58,50 @@ void Package_SayStop( const char *text );               // that box; returns whe
 // Something is wrong but the game can be played: a box, after which it goes on. Before the window opens.
 void Package_Warn( const char *format, ... ) __attribute__(( format( printf, 1, 2 ) ));
 
+/* ===== Files written whole or not at all (files.c) ===== */
+
+int  File_WriteAll( int fd, const void *data, unsigned size );
+int  File_OpenFolder( const char *path, char *target );     // target: the path with its links followed, PATH_MAX bytes
+int  File_Replace( const char *target, int folder, const void *data, unsigned size );   // 0: as it was, and errno why
+
+/* ===== What the player can set (settings.c), and the screen for it (setmenu.c) ===== */
+
+typedef struct {
+    const char  *word;                              // in the file
+    const char  *text;                              // in the menu, at most 17 letters
+    const char  *option;                            // on the command line
+} choice_t;
+
+// An option: either a list of choices, the last one empty, whose places are the values 0, 1, ... or a number from 0 to most.
+typedef struct {
+    const char      *name;                          // in the file
+    const char      *label;                         // in the menu, at most 17 letters
+    const char      *help[2];                       // two lines of at most 38 letters
+    int             *value;                         // the variable; what it holds at the start is the default
+    const choice_t  *choices;
+    int             most;
+    const char      *option;                        // of a number on the command line: "--volume="
+    void            (*apply)( void );               // called on the game's thread after a change; most variables need none
+} setting_t;
+
+void Settings_Init( void );                         // the variables hold the defaults now
+int  Settings_TakeOption( const char *argument );   // 1 when it was an option of the table
+int  Settings_ChooseFile( const char *path );       // --settings
+void Settings_Load( int playerFile );
+int  Settings_Count( void );
+const setting_t *Settings_Get( int i );
+int  Settings_Most( int i );                        // the highest value
+int  Settings_IsGiven( int i );                     // on the command line
+void Settings_Set( int i, int value );
+const char *Settings_Save( void );                  // writes the file if anything has changed; NULL, or what is wrong
+const char *Settings_Reset( void );                 // all defaults, also in the file
+void Settings_VBlank( void );
+
+extern volatile int setMenuOpen;                    // the menu is on the screen and the game stands still
+
+void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
+void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
+
 /* ===== Faults (crash.c) ===== */
 
 void Crash_Init( void );
@@ -128,7 +172,9 @@ void Disc_ReadAhead( int sector, int count );       // these will be needed soon
 extern int  clockFast;                              // --fast: a vertical blank passes only when the game waits for it
 
 void Clock_Init( void );
-int  Clock_VBlanks( void );                         // vertical blanks since the start
+int  Clock_VBlanks( void );                         // vertical blanks since the start, as the game counts them
+int  Clock_HostVBlanks( void );                     // the same, going on while the game is held
+void Clock_Hold( int on );                          // the game's time stands still; Clock_WaitVBlank goes on waiting
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
 void Clock_Pause( void );                           // sleeps for a millisecond
@@ -138,6 +184,8 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 
 // the controller's buttons, a set bit is held: the first byte the controller sends, then the second
 #define BUTTON_SELECT       0x0001
+#define BUTTON_L3           0x0002                  // the sticks pressed: the port's own, the game never sees them
+#define BUTTON_R3           0x0004
 #define BUTTON_START        0x0008
 #define BUTTON_UP           0x0010
 #define BUTTON_RIGHT        0x0020
@@ -155,6 +203,7 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
 unsigned Input_Buttons( int port );
+void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
@@ -190,6 +239,7 @@ int  Card_Write( int slot, int sector, int count, const void *data );   // to me
 int  Card_Save( int slot );                         // now; 0 when the disk refuses, and the card is as it was before
 void Card_SaveSoon( int slot );                     // in half a second, unless more is written to the card
 void Card_VBlank( void );                           // a vertical blank passes: does that
+int  Card_IsBusy( void );                           // something is on its way to the file
 int  Card_KeepOld( int slot );                      // before it is formatted: a copy of the file, if it holds anything
 
 /* ===== The sound chip (spu.c) ===== */
@@ -236,7 +286,10 @@ void Spu_Render( short *out, const short *stream, int count );
 
 #define SOUND_RATE          44100
 
+#define VOLUME_FULL         10
+
 extern int  soundOff;                               // --no-sound
+extern int  soundVolume;                            // 0 to VOLUME_FULL, which leaves the sound as it is
 
 void Sound_Init( void );
 int  Sound_OpenWav( const char *path );             // --wav; 0 when it cannot be written
@@ -245,6 +298,7 @@ void Sound_Lock( void );                            // around everything with th
 void Sound_Unlock( void );
 void Sound_SetTick( void (*function)( void ) );     // called locked, 60000 / 1001 times a second of sound
 void Sound_VBlank( void );                          // on the game's thread, after its work for a vertical blank
+void Sound_Blip( int hertz );                       // a short, soft tone, for the port's own menu
 void Sound_Finish( void );                          // completes the file
 
 /* ===== The disc's sound (stream.c) ===== */
@@ -252,6 +306,7 @@ void Sound_Finish( void );                          // completes the file
 void Stream_SetFilter( int on, int file, int channel );     // which sectors sound; off: all
 void Stream_Start( int sector, int sectorsPerSecond );      // the disc plays from there, by itself
 void Stream_Stop( void );
+void Stream_Hold( int on );                         // it waits where it is, silent
 int  Stream_Sector( void );                         // where the disc is, -1 when it does not play
 void Stream_Render( short *out, int count );        // called locked: the next count samples, left and right in turn; silence if none
 
@@ -276,6 +331,9 @@ typedef struct {
 
 void Screen_SetDisplay( const displayArea_t *shown );
 void Screen_VBlank( void );
+int  Screen_ShowsFilm( void );
+int  Screen_Read( unsigned *dots, int *w, int *h );     // the game's picture, 0xRRGGBB; 0 when there is none
+void Screen_ShowInstead( const unsigned *dots, int w, int h );      // the port's own picture; NULL: the game's again
 
 typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
 

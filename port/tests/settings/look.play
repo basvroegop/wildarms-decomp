@@ -1,0 +1,19 @@
+# look.play -- pictures of the menu over the field, the main menu, a dialogue and a battle, and of every row:  slot=12
+include port/tests/load.play
+wait 60
+press l3+r3
+wait 10
+shot build/port/settings/field-1.png
+let n = 2
+loop 7
+    press down
+    shot build/port/settings/field-$n.png
+    let n = n + 1
+end
+press up
+press cross
+shot build/port/settings/field-sure.png
+press circle
+wait 20
+shot build/port/settings/field-after.png
+stop

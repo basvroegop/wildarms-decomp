@@ -1,0 +1,54 @@
+# closing.play -- what is held while the menu opens and closes is not the game's: in the field, whose main menu it would
+# open or close.  slot=N
+include port/tests/load.play
+let held : padHeld:4
+let moments = 0
+wait 60
+loop 4
+    # opened by the sticks, closed by a button that stays held
+    press l3+r3
+    wait 10
+    if moments == 0
+        hold circle
+    end
+    if moments == 1
+        hold l3+r3+triangle
+    end
+    if moments == 2
+        press up                                    # to "Back"
+        wait 4
+        hold cross
+    end
+    if moments == 3
+        press l3+r3
+        hold square+triangle+cross
+        hold none
+    end
+    loop 40
+        wait 1
+        if held != 0
+            fail the game sees a button that closed the menu
+        end
+        if running & 4
+            fail the main menu has opened
+        end
+    end
+    hold none
+    wait 8
+    let moments = moments + 1
+end
+press triangle                                      # and now they count again
+wait 24
+if running !& 4
+    fail the buttons are dead
+end
+# held before: the menu does not take it for a choice
+hold down
+wait 20
+press l3+r3+down 10
+hold down 40
+wait 4
+press circle
+wait 20
+shot build/port/settings/closing.png
+stop

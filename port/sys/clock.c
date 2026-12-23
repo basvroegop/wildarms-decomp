@@ -27,6 +27,9 @@ int clockFast;
 
 static struct timespec  start;
 static int              fastVBlanks;
+static int              holding;            // Clock_Hold: the game sees the time it was then
+static int              heldVBlank, heldLine;
+static int              skippedVBlanks;     // the ones the game has not seen; whole ones, so that both clocks tick together
 
 static long long Elapsed( void )
 {
@@ -41,15 +44,32 @@ void Clock_Init( void )
     clock_gettime( CLOCK_MONOTONIC, &start );
 }
 
-int Clock_VBlanks( void )
+int Clock_HostVBlanks( void )
 {
     return clockFast ? fastVBlanks : (int)Events( Elapsed(), ROUND_BLANKS );
 }
 
+int Clock_VBlanks( void )
+{
+    return holding ? heldVBlank : Clock_HostVBlanks() - skippedVBlanks;
+}
+
 int Clock_Lines( void )
 {
-    return clockFast ? fastVBlanks * LINES_PER_FRAME
-                     : (int)Events( Elapsed(), ROUND_BLANKS * LINES_PER_FRAME );
+    return holding ? heldLine : clockFast ? fastVBlanks * LINES_PER_FRAME
+           : (int)Events( Elapsed(), ROUND_BLANKS * LINES_PER_FRAME ) - skippedVBlanks * LINES_PER_FRAME;
+}
+
+// Let go right after a vertical blank, or the game is a part of one short.
+void Clock_Hold( int on )
+{
+    if ( on ) {
+        heldLine = Clock_Lines();
+        heldVBlank = heldLine / LINES_PER_FRAME;
+    } else {
+        skippedVBlanks = Clock_HostVBlanks() - heldVBlank;
+    }
+    holding = on;
 }
 
 unsigned Clock_Microseconds( void )
@@ -67,9 +87,9 @@ void Clock_Pause( void )
 void Clock_WaitVBlank( void )
 {
     if ( clockFast ) {
-        fastVBlanks++;
+        fastVBlanks += !holding;
     } else {
-        long long       at = BlankTime( Clock_VBlanks() + 1LL ) + start.tv_nsec + 2000;
+        long long       at = BlankTime( Clock_HostVBlanks() + 1LL ) + start.tv_nsec + 2000;
         struct timespec wake = { start.tv_sec + at / NANOSECONDS, at % NANOSECONDS };
 
         while ( clock_nanosleep( CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL ) ) {

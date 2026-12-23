@@ -225,7 +225,7 @@ def card_two():
 class Game:
     """the program with a window, by the real clock; its messages with the time they came"""
 
-    def __init__(self, title, *options, play=None, env=None, card=None, **shim_options):
+    def __init__(self, title, *options, play=None, env=None, card=None, screen='--no-fullscreen', **shim_options):
         self.title, self.lines = title, []
         self.fifo = OUT / (title + '.fifo')
         if self.fifo.exists():
@@ -237,7 +237,8 @@ class Game:
         settings.update(env or {})
         if play:
             options += ('--skip-intro', '--play=' + play)
-        self.program = subprocess.Popen([PROGRAM, '--window', '--no-fullscreen', '--card2=none',
+        options += (screen,) if screen else ()
+        self.program = subprocess.Popen([PROGRAM, '--window', '--card2=none',
                                          '--card1=%s' % (card or 'none'), '--log=sys,pad', *options],
                                         env=dict(os.environ, LD_PRELOAD=str(SHIM.resolve()), **settings),
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -462,10 +463,11 @@ def window_end():
 class Desktop:
     """a virtual screen with a window manager"""
 
-    def __init__(self, number, size='1280x800'):
+    def __init__(self, number, size='1280x800', *more):
         self.env = dict(DISPLAY=':%d' % number)
         quiet = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.parts = [subprocess.Popen(['Xvfb', ':%d' % number, '-screen', '0', size + 'x24'], **quiet)]
+        self.parts = [subprocess.Popen(['Xvfb', ':%d' % number, '-screen', '0', size + 'x24', *more],
+                                       **quiet)]
         time.sleep(1)
         self.parts.append(subprocess.Popen(['openbox'], env=dict(os.environ, **self.env), **quiet))
         time.sleep(3)

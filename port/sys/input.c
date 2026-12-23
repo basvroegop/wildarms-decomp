@@ -71,8 +71,19 @@ void Input_SetHeld( unsigned buttons )
     __atomic_fetch_or( &heldSince, buttons, __ATOMIC_SEQ_CST );
 }
 
+// Both sticks pressed, or F1 (window.c), ask for the port's menu; one way of the two alone does nothing.
+#define MENU_BUTTONS    ( BUTTON_L3 | BUTTON_R3 )
+
+static unsigned ignored;                // held since Input_IgnoreHeld
+
+void Input_IgnoreHeld( void )
+{
+    ignored = ~0u;
+}
+
 unsigned Input_Buttons( int port )
 {
+    static int  asking;
     unsigned    held;
     int         i;
 
@@ -94,5 +105,10 @@ unsigned Input_Buttons( int port )
     if ( ( held & ( BUTTON_UP | BUTTON_DOWN ) ) == ( BUTTON_UP | BUTTON_DOWN ) ) {
         held &= ~( BUTTON_UP | BUTTON_DOWN );
     }
-    return held;
+    if ( ( held & MENU_BUTTONS ) == MENU_BUTTONS && !asking ) {
+        SetMenu_Ask();
+    }
+    asking = ( held & MENU_BUTTONS ) == MENU_BUTTONS;
+    ignored &= held;
+    return held & ~ignored & ~MENU_BUTTONS;
 }

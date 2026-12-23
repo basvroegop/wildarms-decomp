@@ -101,6 +101,11 @@ void Film_Stop( void )
     frameOut = 0;
 }
 
+int Film_IsPlaying( void )
+{
+    return playing;
+}
+
 void Film_DecodeFrame( void )
 {
     decodedFrame = readFrame;
