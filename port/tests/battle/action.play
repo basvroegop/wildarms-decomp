@@ -1,0 +1,29 @@
+# action.play -- one action in a battle: a group of monsters, one order, a turn in which only that unit acts, and then a
+# turn with a plain attack to see that the battle goes on. Made for port/tests/battles.py, which gives the names:
+#
+#     slot encounter backdrop who kind action group target force picture        (see "order" in port/sys/play.c)
+#
+# The second turn is left out when the action ends the battle; then the map has to come back.
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+heal lasting
+order who kind action group target force
+turn alone max 2400 $picture
+if running & 0x40000000
+    heal lasting
+    order 0 1 0
+    turn alone max 1500
+end
+if running !& 0x40000000
+    if running & 0x8000
+        say the party is beaten
+        stop
+    end
+    until running !& 0x20000000 max 900
+    wait 60
+    say the map is back
+end
+stop

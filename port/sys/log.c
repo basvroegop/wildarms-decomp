@@ -84,6 +84,7 @@ void Port_Stop( const char *format, ... )
     va_end( args );
     fprintf( stderr, "[%5d] STOP %s\n", frameCount, text );
     Crash_PrintCalls();
+    Cover_Write();
     Package_SayStop( text );
     fflush( NULL );
     _exit( 2 );                                 // not exit: the other thread may be in the graphics driver
@@ -121,6 +122,8 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Twins_Report();
+    Cover_Write();
     fflush( NULL );
     _exit( code );
 }

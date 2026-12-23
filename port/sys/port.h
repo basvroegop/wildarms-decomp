@@ -63,6 +63,18 @@ void Crash_PrintPlace( unsigned addr );             // the function at an addres
 // lowmem.c: whether the signal came from an access through NULL, and is settled
 int  LowMem_OnSignal( int number, unsigned addr, void *context );
 
+/* ===== What has run (cover.c) ===== */
+
+int  Cover_Start( const char *argument );           // --cover=PLACES:HITS; 0 when it is wrong
+int  Cover_OnSignal( int number, void *context );   // 1 when it was one of its breakpoints
+void Cover_Write( void );
+
+/* ===== Handwritten code of the original beside the port's (twins.c) ===== */
+
+int  Twins_Start( const char *argument );           // --twins=N; 0 when it cannot be done
+int  Twins_OnSignal( int number, void *context );
+void Twins_Report( void );
+
 /* ===== The game's functions (modules.c) ===== */
 
 // Writes jumps to the native functions over the MIPS functions in a sector just read.

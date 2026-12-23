@@ -1,0 +1,49 @@
+# won.play -- a victory that gives levels, items and gella; pictures $picture.01.png ..: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 3
+battle encounter backdrop
+menu
+let level = gameState+22:1
+let money = gameState+1028:4
+let i = 3
+loop 6
+    try health i 1
+    let i = i + 1
+end
+loop 6
+    if running & 0x40000000
+        if bstate == 7
+            try heal
+            order 0 1 0
+            order 1 1 0
+            order 2 1 0
+            try turn alone max 1
+            loop 300
+                if running & 0x40000000
+                    if bstate != 7
+                        if bstate < 17              # BTL_STATE_WON_NO_EXP
+                            wait 10
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+let i = 10
+loop 40                                             # the victory and the rewards, a picture before every button
+    if running & 0x40000000
+        wait 24
+        shot $picture.$i.png
+        press cross
+        let i = i + 1
+    end
+end
+until running !& 0x60000000 max 900
+wait 90
+shot $picture.99.png
+let now = gameState+22:1
+let gold = gameState+1028:4
+say level $level is now $now, gella $money is now $gold
+stop

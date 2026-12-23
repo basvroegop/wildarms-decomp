@@ -100,7 +100,8 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     const greg_t    *regs = ( (ucontext_t *)context )->uc_mcontext.gregs;
     unsigned        eip = regs[REG_EIP];
 
-    if ( LowMem_OnSignal( number, (unsigned)info->si_addr, context ) ) {
+    if ( Cover_OnSignal( number, context ) || Twins_OnSignal( number, context )
+            || LowMem_OnSignal( number, (unsigned)info->si_addr, context ) ) {
         return;
     }
     signal( SIGSEGV, SIG_DFL );
@@ -116,6 +117,7 @@ static void OnSignal( int number, siginfo_t *info, void *context )
         Crash_PrintPlace( *(unsigned *)regs[REG_ESP] );
     }
     PrintFrames( (const unsigned *)regs[REG_EBP] );
+    Cover_Write();
     if ( number != SIGTERM ) {
         Package_SayStop( "The program has stopped because of a fault in it." );
     }

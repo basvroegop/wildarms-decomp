@@ -1,0 +1,39 @@
+# revive.play -- Jack falls, the others bring him back: by an item, by the spell, by Hi-Revive; pictures $picture.1.png ..
+include port/tests/load.play
+wait 40
+random 3
+battle encounter backdrop
+menu
+heal lasting
+health 1 1
+loop 30                                             # the monster picks whom it attacks itself
+    if gameState+20+52+4:2 != 0
+        health 0 9999
+        health 1 1
+        health 2 9999
+        state 1 8 3                                 # asleep: he does not dodge
+        order 3 1 0
+        turn alone max 2000
+    end
+end
+if gameState+20+52+4:2 != 0
+    fail Jack still stands
+end
+shot $picture.1.png
+order 0 4 4 4 1                                     # Rudy: Revive Fruit
+turn alone $picture.2.png
+if gameState+20+52+4:2 == 0
+    fail the Revive Fruit did nothing
+end
+health 1 0
+state 1 9 0
+order 2 3 4 4 1                                     # Cecilia: Revive
+turn alone $picture.3.png
+health 1 0
+state 1 9 0
+health 0 0
+state 0 9 0
+order 2 3 36 4 -1                                   # Hi-Revive
+turn alone $picture.4.png
+shot $picture.5.png
+stop

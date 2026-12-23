@@ -67,6 +67,18 @@ A port has to choose something here: the C does what the PlayStation did only as
 - **Counts larger than a local array** (all three are matched now): `Btl_EffectRevive` (more than 16 entries),
   `Btl_EffectEmLaser` (more than 2 of a kind) and `Btl_RunValkyrieSpell` (more than 4 targets) would read past their
   arrays. The game's own starters make 16 and 4 entries.
+- **Found by the native port's battle tests (2026-12-23), each guarded in the C under `#ifdef PORT`:**
+  - `Btl_RunStateSpell`: `group` is not set for a single target (labelled BUG). Retail's register holds a unit's number or an
+    address there, never `GROUP_PARTY`, so the test fails.
+  - `Btl_SkillDontForgetMe` writes through a pointer it never sets; retail's register points into the monster's animation
+    frames. No monster has the skill.
+  - `Btl_EffectLuckyShot`: `rot.vz` is never set.
+  - `Btl_ItemCmdSheriffWhop` calls cdef06's empty `Btl_FxSheriffWhop`, but the item's record loads no overlay: retail jumps into
+    whatever overlay was loaded last.
+
+**A dead end in retail:** a monster with `UST_REFLECT` whose reflected spell should go back stops the battle for good:
+`Btl_TryReflect` makes its counter a `CMD_SKILL`, which `Btl_MonsterAim` does not handle. No monster can get the state (none
+has the skills "Reflect" or "Hi-Reflect").
 
 ## What `make equiv` does
 

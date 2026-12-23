@@ -7,5 +7,6 @@ let changing : mapChange:s2
 let start : startState:1
 let choice : startChoice:2
 let cardState : cardScreenState:s2
+let bstate : btlCtx@+2:2
 let screens : screenDepth:s2
 let fieldRuns : fldRunning:4

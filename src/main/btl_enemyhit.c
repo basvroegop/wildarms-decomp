@@ -722,6 +722,11 @@ s32 Btl_SkillDontForgetMe( btlUnit_t *unit, s32 id, s32 group, s32 slot )
 {
     btlUnit_t *target;          // BUG: R36, used uninitialised
 
+#ifdef PORT
+    // PORT: no wild pointer. Retail writes into the monster's own animation frames ($s0 of
+    // Btl_RunEnemySkill) and hits nobody; no monster has these skills
+    return 0;
+#endif
     target->hitAmount = Btl_Vary( unit->hp * 3, 10, 0 );
 }
 

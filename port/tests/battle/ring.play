@@ -1,0 +1,69 @@
+# ring.play -- the first ring of the battle menu: Equip, Unit (the formation), Auto Battle, Run; pictures $picture.1.png ..
+include port/tests/load.play
+wait 40
+random 5
+battle 1 1
+menu
+wait 8
+shot $picture.1.png
+hold up 6
+press up+cross              # Equip
+wait 8
+shot $picture.2.png
+press cross                 # Rudy
+wait 8
+shot $picture.3.png
+press down
+wait 4
+press cross
+wait 8
+shot $picture.4.png
+press cross
+wait 8
+mash circle 12 until battleMenuRing:s2 == 1 max 200
+wait 8
+hold down 6
+press down+cross            # Unit
+wait 8
+shot $picture.5.png
+press cross                 # Rudy changes places with
+wait 8
+press down
+wait 4
+shot $picture.6.png
+press cross                 # Jack
+wait 12
+shot $picture.7.png
+mash circle 12 until battleMenuRing:s2 == 1 max 200
+wait 8
+hold left 6
+press left+cross            # Auto Battle
+wait 8
+shot $picture.8.png
+press cross
+wait 8
+shot $picture.9.png
+press down
+wait 4
+press cross
+wait 8
+mash circle 12 until battleMenuRing:s2 == 1 max 200
+wait 8
+press cross                 # Fight: Jack and Cecilia only, for Rudy has a plan
+wait 8
+shot $picture.10.png
+mash circle 12 until battleMenuRing:s2 == 1 max 200
+wait 8
+hold right 6
+press right+cross           # Run
+wait 40
+shot $picture.11.png
+try until running !& 0x40000000 max 600
+if running & 0x40000000     # the monsters were faster
+    say did not get away
+    shot $picture.12.png
+    fight max 9000
+end
+wait 60
+shot $picture.13.png
+stop

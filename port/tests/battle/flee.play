@@ -1,0 +1,42 @@
+# flee.play -- a monster runs away and one hesitates; then the party runs, until it gets away: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 3
+battle encounter backdrop
+menu
+heal lasting
+order 3 0xFB 0                                      # restless
+turn alone $picture
+order 3 0xFC 0
+turn alone
+heal lasting
+loop 12
+    if running & 0x40000000
+        heal lasting
+        let done = 0
+        loop 30                                     # the message of a failed escape hides the menu for a while
+            if done == 0 and running & 4
+                if battleMenuRing:s2 == 1
+                    hold right 6
+                    press right+cross               # Run
+                    let done = 1
+                end
+            end
+            wait 4
+        end
+        loop 40
+            if running & 0x40000000
+                if running !& 4
+                    wait 20
+                end
+            end
+        end
+        try menu max 1500
+    end
+end
+if running & 0x40000000
+    fail did not get away
+end
+wait 120
+say the map is back
+stop

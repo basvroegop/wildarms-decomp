@@ -1,0 +1,105 @@
+# menu.play -- gives orders with the buttons, through every window of the battle menu; pictures $picture.1.png and on
+include port/tests/load.play
+wait 40
+random 3
+battle 1 1
+menu
+heal lasting
+# round 1: Attack, a Fast Draw, a spell
+press cross                 # Fight
+wait 8
+shot $picture.1.png
+press cross                 # Rudy: Attack
+wait 8
+shot $picture.2.png
+press cross                 # the first monster
+wait 8
+hold up 6
+press up+cross              # Jack: Skill
+wait 8
+shot $picture.3.png
+press cross
+wait 8
+shot $picture.4.png
+press cross                 # its target
+wait 8
+hold up 6
+press up+cross              # Cecilia: Skill
+wait 8
+shot $picture.5.png
+press down
+wait 4
+press cross
+wait 8
+shot $picture.6.png
+press cross
+wait 8
+menu
+# round 2: an item, Defend, back and a Force
+heal lasting
+press cross
+wait 8
+hold left 6
+press left+cross            # Rudy: Item
+wait 8
+shot $picture.7.png
+press cross
+wait 8
+shot $picture.8.png
+press cross                 # the same item again: use it
+wait 8
+press cross                 # on Rudy
+wait 8
+hold right 6
+press right+cross           # Jack: Defend
+wait 8
+press circle                # back to Jack
+wait 8
+hold down 6
+press down+cross            # Jack: Force
+wait 8
+shot $picture.9.png
+press down
+press down
+press down
+wait 4
+press cross                 # Double Attack: two commands
+wait 12
+shot $picture.10.png
+press cross
+wait 8
+press cross
+wait 12
+shot $picture.11.png
+hold up 6
+press up+cross
+wait 8
+press cross
+wait 8
+press cross
+wait 12
+shot $picture.12.png
+hold down 6
+press down+cross            # Cecilia: Force
+wait 8
+press down
+press down
+press down
+wait 4
+press cross                 # Dual Cast: two spells
+wait 8
+shot $picture.13.png
+press cross
+wait 8
+press right
+wait 4
+press cross
+wait 8
+shot $picture.14.png
+press cross
+wait 12
+shot $picture.15.png
+mash cross 16 until running !& 4 max 300
+menu
+shot $picture.16.png
+stop

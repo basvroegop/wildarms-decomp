@@ -24,8 +24,9 @@ $(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf i
 
 # The game's C, as the PlayStation's compiler saw it: old C, pointers that alias, shifts and sums that wrap, tentative
 # definitions, char signed. -O1 keeps the drafts' and the originals' evaluation order close to what is written.
-GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-builtin -fno-pic -fno-pie \
-    -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
+# Loops may read past an array's end, as the original does: the tables lie where they lay on the console.
+GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-aggressive-loop-optimizations \
+    -fno-builtin -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
     -fdata-sections -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
     -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
     -include port/include/game.h
@@ -77,11 +78,15 @@ endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 GAME_O := $(foreach m,$(MODULES),$($(m)_O))
 
-# functions of the game written again for the port: they see the game's headers, and must not use its globals
-$(OUT)/game/%.o: port/game/%.c $(HEADERS) port/Makefile
+# functions of the game written again for the port, and what the scripted player needs of the game: they are compiled as
+# a part of main, so they see its headers, its globals and its functions
+$(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game/*.h) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
-	@$(CC) $(GAME_CFLAGS) -c -o $@ $<
+	@$(CC) $(GAME_CFLAGS) -S -o $(@:.o=.gcc.s) $<
+	@$(MODTOOL) asm main $(@:.o=.gcc.s) $(@:.o=.s) $(@:.o=.sizes)
+	@$(CC) -c -o $@ $(@:.o=.s)
+	@objcopy --redefine-syms=$(OUT)/main/names $@
 
 $(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
 	@mkdir -p $(@D)

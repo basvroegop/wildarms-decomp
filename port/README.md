@@ -65,8 +65,7 @@ Pictures and dumps are game data: write them to `build/port/shots/` (ignored by 
     port/pk timeout 60 build/port/wildarms --headless --fast --press=60:right,80:cross,120:cross --frames=700 \
         --shot=690:build/port/shots/map.png
 
-A battle: poke `fldEncounter` once the map runs, first the backdrop (800E10FA) and the battle's number (800E10FC), then
-1 in its flags (800E10F8). Another first map: poke `charStarts` (80011A94: map, x, z, direction, 2 bytes each) at frame 5.
+A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Another first map: poke `charStarts` (80011A94: map, x, z, direction, 2 bytes each) at frame 5.
 
 | console | keyboard | controller |
 |---|---|---|
@@ -133,11 +132,19 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
   and names each place once in the log. It covers the first 2 MB; any other wild address still stops the program. Those
   found in step 1 are guarded under `#ifdef PORT`.
 - Functions that end without `return` while the caller uses the result. `Sys_ReadPads`, `Btl_Frame` and
-  `Fld_ReadTileAhead` return retail's value under `PORT`. Still open: `Btl_PickAutoCmd` (step 4).
-- Values that were never set: `Btl_EffectRevive`, `Btl_EffectEmLaser` and `Btl_RunValkyrieSpell` (step 4); see
-  `reports/open.md`. Those of `Fld_MoveLeader` do no harm: `hit` only decides something for the four straight directions,
-  which set it, and `moveTarget` gets a target only from script commands, which never run between the two places that use
+  `Fld_ReadTileAhead` return retail's value under `PORT`. In the battles no caller uses such a result: that of
+  `Btl_PickAutoCmd` goes through `Btl_AutoCmd` to `Btl_StatePartyAct`, which drops it.
+- Values that were never set. Every warning of GCC about them in main and the battle overlays was read (step 4). Three
+  places are guarded under `#ifdef PORT`: `Btl_RunStateSpell` (`group`), `Btl_SkillDontForgetMe` (a wild pointer; no monster
+  has the skill) and `Btl_EffectLuckyShot` (`rot.vz`). `Btl_EffectRevive`, `Btl_EffectEmLaser` and `Btl_RunValkyrieSpell`
+  never count further than their arrays with the numbers they are started with. Those of `Fld_MoveLeader` do no
+  harm: `hit` only decides something for the four straight directions, which set it, and `moveTarget` gets a target only from script commands, which never run between the two places that use
   `dx` and `dz`.
+- Places outside an array. A build whose arrays check themselves (`-fsanitize=bounds,shift,integer-divide-by-zero` on main and
+  the battle overlays) ran nearly all battle tests: every hit is an index -1 or one too far whose address is worked out but not
+  used, or that reads the same bytes of the disc's tables as the console does.
+- Calls into an overlay that is not there. `Btl_ItemCmdSheriffWhop` calls a function of cdef06, which the item does not load;
+  the console is lost there unless another item was used just before. Under `PORT` it calls nothing (that function is empty).
 - Division by zero stops the program.
 - GCC for x86 evaluates arguments from right to left. All calls in the source with two arguments that call or change
   something were listed (50, step 3): the only two where both change something are `Btl_SwapShorts( &ids[rand() % n],
@@ -175,11 +182,31 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `goto.play`, `tour.sh` | brings the party to a map; visits all 248 entrances in the maps' scripts (needs `tools/dk make maps`) |
 | `explore.play`, `monkey.play` | a long walk, or any buttons, from a save |
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
+| `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
     port/pk port/tests/saves.sh port/tests/loadall.play                          # the folder is build/port/cards
     port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
     port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
+
+**Battles.** `port/pk port/tests/battles.py` runs 1108 battles, eight at a time, in about ten minutes; `battles.py spell_2 guardian` only
+those whose names begin so. Each is a script of `port/tests/battle/` with other numbers:
+
+| names | what runs |
+|---|---|
+| `attack`, `defend`, `arm`, `draw`, `learn`, `spell`, `item`, `mystic`, `force`, `guardian`, `high`, `skill` (499) | one action each, a picture of its middle, then a plain attack to see that the battle goes on |
+| `scene` (15) | the menu by its buttons through all its windows, formation, running away, Protector, counters, critical hits, Reflect, the eight elements, death and revival, what answers a blow, level up, defeat, the last blow by each kind of command |
+| `state` (32) | three turns with every state of a unit on one of the party and a monster |
+| `auto` (120) | the five Auto Battle plans against six groups, healthy, hurt, poor and both |
+| `event` (22), `encounter` (420) | the battles that end in the map's script; every group of monsters there is: some turns and an end |
+
+With `--sheets` it puts the pictures on sheets, with `--cover` it writes which code ran (`port/tools/cover.py report PROGRAM HITS... -l`
+lists what never did), with `--twins N` it compares the handwritten drawing functions with the original.
+
+**The handwritten functions.** `--twins=N` runs every Nth call of the six functions in `port/game/btl_blocks.c` twice: by a small
+interpreter of the console's instructions from `build/main.elf`, and by the C, from the same memory (`port/sys/twins.c`).
+All 0.6 million calls that were compared wrote the same words. Both use the port's geometry unit, so that one is not
+tested by it.
 
 **A new game** starts with each of the three characters. `rudy.play` gets through the village, over the world map and two halls into
 Berry Cave, where it pulls a lever and lights a bomb. Beyond that the player loses a battle (at level 1, alone, and it only presses
@@ -194,7 +221,7 @@ A map started with the place of another one (`charStarts` with only the map chan
 | 1 | everything compiles and links; the program starts without a window | main's start-up and frame loop run, with a log of what is called: **done** (2026-12-23) |
 | 2 | graphics and input: the primitives, video memory, a window, the controller; pictures of frames for tests | the first menu and the first map can be seen: **done** (2026-12-23); not tried on a real screen or controller |
 | 3 | the field: map programs, scripts, menus; memory cards (from step 6) | every save loads, saving works, all maps, menus and vehicles run, a new game can be walked through: **done** (2026-12-23), except that a new game was only played by script as far as described under "Tests" |
-| 4 | the battles and their overlays | battles run from start to end |
+| 4 | the battles and their overlays | every action and every group of monsters runs from start to end: **done** (2026-12-23); compared with the original by pictures: 23 actions, 7 backdrops, the states |
 | 5 | sound: sequences, samples, streamed music | |
 | 6 | the start-up program, the title and the films | the whole game from the start |
 | 7 | the Deck: full screen, sharp picture, controls, a package to install | |
@@ -206,11 +233,12 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
-- `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions).
+- `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
+  which gives the scripted player's orders in a battle.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives.
 - `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), the scripted player (`play.c`) and the
-  one that explores (`explore.c`).
+  files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), the scripted player (`play.c`), the
+  one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c`).
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards.

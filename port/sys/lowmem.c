@@ -72,6 +72,16 @@ int LowMem_OnSignal( int number, unsigned addr, void *context )
         moved = -1;
         return 1;
     }
+    // "mov eax, address" and "mov address, eax", for a pointer the compiler knew to be NULL
+    if ( number == SIGSEGV && moved < 0 && addr < RAM_SIZE && !( regs[REG_ERR] & 0x10 )
+         && ( *(unsigned char *)regs[REG_EIP] & 0xFD ) == 0xA1 ) {
+        Report( regs[REG_EIP], addr, regs[REG_ERR] & 2 );
+        if ( *(unsigned char *)regs[REG_EIP] == 0xA1 ) {
+            regs[REG_EAX] = *(int *)( RAM_BASE + addr );
+        }
+        regs[REG_EIP] += 5;
+        return 1;
+    }
     if ( number == SIGSEGV && moved < 0 && addr < RAM_SIZE && !( regs[REG_ERR] & 0x10 ) ) {     // 0x10: a jump there
         moved = BaseRegister( (const unsigned char *)regs[REG_EIP] );
         if ( moved >= 0 ) {
