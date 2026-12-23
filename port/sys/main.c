@@ -245,6 +245,7 @@ int main( int argc, char **argv )
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );
     Module_Init();
+    Card_Open();
     Sound_Init();
     if ( wantWindow ) {
         pthread_t game;

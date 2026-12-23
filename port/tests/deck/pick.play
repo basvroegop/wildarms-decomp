@@ -1,0 +1,14 @@
+# pick.play -- from the save screen's menu to the question whether to save to slot `to`, with the answer Yes ready
+until cardState == 1 max 2000
+wait 5
+press cross
+until cardState == 2
+loop saveSlot:s2
+    press left
+end
+loop to
+    press right
+end
+press cross
+until cardState == 3
+press left                                           # the cursor starts on No

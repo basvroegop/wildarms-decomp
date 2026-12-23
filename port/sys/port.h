@@ -54,6 +54,8 @@ int  Package_IsPackaged( void );
 const char *Package_FindDisc( void );                   // the disc image when --disc= does not name one
 void Package_Start( void );                             // the log to a file, and a box when the program stops
 void Package_SayStop( const char *text );               // that box; returns when there is none
+// Something is wrong but the game can be played: a box, after which it goes on. Before the window opens.
+void Package_Warn( const char *format, ... ) __attribute__(( format( printf, 1, 2 ) ));
 
 /* ===== Faults (crash.c) ===== */
 
@@ -177,11 +179,16 @@ typedef enum {
 } cardState_t;
 
 int  Card_Choose( int slot, const char *path );     // --card1, --card2: an image, or "none"
-void Card_Init( void (*format)( int slot ) );       // finds the default images; makes those that are not there
+void Card_Open( void );                             // finds the images, warns of what is wrong with them
+void Card_Init( void (*format)( int slot ) );       // a program starts the cards: makes the images that are not there
 cardState_t Card_State( int slot );                 // reads the image again when its file has changed
 void Card_ClearNew( int slot );
 int  Card_Read( int slot, int sector, int count, void *data );          // 0 when there is no card
-int  Card_Write( int slot, int sector, int count, const void *data );   // at most 64 sectors; on disk when it returns 1
+int  Card_Write( int slot, int sector, int count, const void *data );   // to memory; the file follows with:
+int  Card_Save( int slot );                         // now; 0 when the disk refuses, and the card is as it was before
+void Card_SaveSoon( int slot );                     // in half a second, unless more is written to the card
+void Card_VBlank( void );                           // a vertical blank passes: does that
+int  Card_KeepOld( int slot );                      // before it is formatted: a copy of the file, if it holds anything
 
 /* ===== The sound chip (spu.c) ===== */
 

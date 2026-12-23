@@ -1,0 +1,5 @@
+# screen.play -- loads save `slot`, which stands on a seal, and opens the save screen there
+include port/tests/load.play
+wait 60
+mash cross 30 until running & 0x20000000 max 900
+until screens == 1

@@ -1,0 +1,5 @@
+# The build image with a desktop to try the window on: a virtual screen's window manager, keys, a sound server.
+#     docker build -t wildarms-test -f port/docker/Dockerfile.test port/docker
+FROM wildarms-port
+RUN apt-get update && apt-get install -y --no-install-recommends openbox xdotool x11-utils wmctrl pulseaudio pulseaudio-utils \
+    libpulse0:i386 && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,18 @@
+# wrong.play -- the first screen with something in the slot that is no card:  title=TEXT,format=0|1
+include port/tests/names.play
+if format == 0
+    until cardState == 1 and screens == 1 max 2000   # the slot counts as empty
+    shot build/port/deck/$title.png
+    monkey 600
+else
+    # CARDMODE_FORMAT, include/ut0/ut0.h
+    until cardMode:s2 == 1 max 2000
+    wait 20
+    shot build/port/deck/$title.png
+    if format == 1
+        press left                                   # the cursor starts on No
+    end
+    press cross
+    until cardState == 1 and screens == 1 max 2000
+end
+stop

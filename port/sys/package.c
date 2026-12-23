@@ -6,10 +6,12 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "port.h"
 
@@ -140,16 +142,42 @@ void Package_Start( void )
     setvbuf( stderr, NULL, _IOLBF, 0 );
 }
 
+static void SayMessage( char *message )
+{
+    char *const args[] = { "wildarms", "--message", message, NULL };
+
+    fflush( NULL );
+    execv( "/proc/self/exe", args );
+}
+
+void Package_Warn( const char *format, ... )
+{
+    char    text[PATH_MAX + 512];
+    va_list args;
+    pid_t   child;
+
+    va_start( args, format );
+    vsnprintf( text, sizeof( text ), format, args );
+    va_end( args );
+    Log_Always( "%s", text );
+    if ( boxes && ( child = fork() ) >= 0 ) {
+        if ( !child ) {
+            SayMessage( text );
+            _exit( 1 );
+        }
+        while ( waitpid( child, NULL, 0 ) < 0 && errno == EINTR ) {
+        }
+    }
+}
+
 // The box comes from a new run of the program, which takes this one's place: whatever state this one is in, its
 // window is gone and the new one starts clean. Also called when the program has faulted.
 void Package_SayStop( const char *text )
 {
-    static char message[1024];
-    char *const args[] = { "wildarms", "--message", message, NULL };
+    static char message[PATH_MAX + 1024];
 
     if ( boxes ) {
         snprintf( message, sizeof( message ), "%s%s%s", text, logPath[0] ? "\n\nThe log: " : "", logPath );
-        fflush( NULL );
-        execv( "/proc/self/exe", args );
+        SayMessage( message );
     }
 }
