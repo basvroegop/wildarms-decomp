@@ -138,6 +138,47 @@ through Steam; those of step 6 and 7 not yet.
    act when it closes. Change the volume and "Start of the game", close the game, start it again. "Window" does nothing useful in
    gaming mode.
 
+## For Windows
+
+The same program for 32-bit Windows (10 or later, on any 64-bit one), built on Linux with mingw. It takes the same finished matching build:
+
+    docker build -t wildarms-windows -f port/docker/Dockerfile.windows port/docker
+    WILDARMS_IMAGE=wildarms-windows port/pk make -C port WINDOWS=1 -j8            # build/port/windows/wildarms.exe
+    WILDARMS_IMAGE=wildarms-windows port/pk port/package/make-windows.sh          # build/port/wildarms-windows.zip
+
+The zip holds the program, SDL2 and a text for the player: unpack it, put the disc image beside `wildarms.exe`, start that. The
+options are the same. For your own use only, like the other package.
+
+**Saves, `settings.txt` and the log** are in `Saved Games\Wild Arms` in the player's own folder (`%USERPROFILE%`). That is the place
+Windows has for them. The player can find it, unlike `AppData`; OneDrive does not copy it in the middle of a save, as it may do with
+`Documents`; and the program's own folder may be one that cannot be written. `$WILDARMS_DATA` names another folder. The cards are the same files as
+on Linux.
+
+**What is different** is in `port/windows.mk` and `port/sys/windows/`. The files of `port/sys/` are compiled as they are, against small headers
+(`port/sys/windows/include/`) for what Windows lacks; only `crash.c` and `files.c` have another version there.
+
+| Linux | Windows |
+|---|---|
+| `mmap` at 0x80000000, 0x1F800000 and 0xBFC00000 | `VirtualAlloc` there, in a program marked "large address aware": a test program got all three in 2000 starts out of 2000 on Windows 11 |
+| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `windows.mk` checks that the game's stack is below 16 MB |
+| the game's own stack (`context.S`) | the same, and the thread block (`fs:`) is told where it is, or Windows ends the program at the first fault |
+| `SIGSEGV`, `SIGTRAP`: accesses through NULL, breakpoints of tests, the report of a crash | a vectored exception handler, which gives the same functions the same registers |
+| pthreads, `clock_nanosleep`, a clock that stops in sleep | Windows' own locks, a high resolution timer, the unbiased interrupt time |
+| a file put in place by `rename`, `fsync` of the folder, a lock on the folder | `MoveFileEx` with write-through, tried again while a virus scanner holds the file; a file `lock` beside the cards |
+| names that begin with a letter, ELF sections | names with an underscore, COFF sections (`modtool -w`); a call of an overlay at its fixed address goes through a register, for the linker cannot reach it |
+| structs | the console's layout, not Microsoft's (`-mno-ms-bitfields`), and small ones returned in memory |
+| `libSDL2-2.0.so.0` in `lib/` | `SDL2.dll` beside the program, drawing with Direct3D 11 (`SDL_RENDER_DRIVER` for another) |
+| the box that says why it stopped: a new run of the program | the same, with Windows' own box |
+
+**One limit.** Windows gives no memory below 64 KB, so a use of a NULL pointer is caught as on Linux. Between that and the program other
+things of Windows may lie; a pointer of the game that is wrong in just that way would hit those. None is known.
+
+**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts, from the logos and the film
+through maps, menus and a save to battles, give the same video memory, main memory, sound, card and log as on Linux, to the last
+bit. With SDL's screen and sound that show nothing: 60 pictures a second, all evenly; saves, settings and folders with letters of
+any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
+real sound and a controller on Windows.
+
 ## The settings menu
 
 F1, both sticks pressed (L3 + R3), or "Settings" at the end of the game's own Options window. The first two work at any
@@ -409,6 +450,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
+| `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -465,7 +507,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 ## Layout
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it. `Dockerfile.test` adds a
-  desktop for `deck.py`.
+  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
@@ -477,8 +519,9 @@ Ideas for after that, all optional: `WISHLIST.md`.
   settings (`settings.c`) and their menu (`setmenu.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
+- `port/sys/windows/`: what Windows does differently; see "For Windows".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
-- `port/package/`: the package: its SDL2, the script that brings it into Steam, the text for the player.
+- `port/package/`: the packages for Linux and Windows: SDL2, the script that brings it into Steam, the texts for the player.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

@@ -12,6 +12,9 @@
 //   modtool table <psyq names> <module>...        the table of functions per module (assembly), from which the
 //                                                 disc layer (port/sys/modules.c) patches a jump to the native
 //                                                 function over each MIPS function it reads
+//
+// With -w before all that: for the Windows compiler, whose C names begin with an underscore and whose sections have
+// other names.
 #include <ctype.h>
 #include <elf.h>
 #include <stdarg.h>
@@ -35,6 +38,9 @@ typedef struct {
     unsigned    entry;      // __SN_ENTRY_POINT, or 0
     const char  *elf;
 } module_t;
+
+static int          windows;                        // -w
+static const char   *lead = "";                     // what the compiler puts before every C name
 
 static void Die( const char *fmt, ... )
 {
@@ -207,13 +213,13 @@ static void WriteNames( module_t *m )
     int i;
 
     for ( i = 0; i < psyqCount; i++ ) {
-        printf( "%s psx_%s\n", psyqNames[i], psyqNames[i] );
+        printf( "%s%s %spsx_%s\n", lead, psyqNames[i], lead, psyqNames[i] );
     }
     for ( i = 0; i < m->count; i++ ) {
         symbol_t *s = &m->syms[i];
 
         if ( s->isOwn && s->isFunc && !IsPsyq( s->name ) && strcmp( NativeName( m, s ), s->name ) ) {
-            printf( "%s %s\n", s->name, NativeName( m, s ) );
+            printf( "%s%s %s%s\n", lead, s->name, lead, NativeName( m, s ) );
         }
     }
 }
@@ -223,22 +229,31 @@ static int IsNameChar( int c )
     return isalnum( c ) || c == '_' || c == '.';
 }
 
+// the symbol that a name in the assembly stands for
+static symbol_t *FindInAsm( module_t *m, const char *name )
+{
+    size_t n = strlen( lead );
+
+    return strncmp( name, lead, n ) ? NULL : Find( m, name + n );
+}
+
 // the data symbol a line defines or describes: "name:", or the operand of one of these directives
 static symbol_t *DefinedData( module_t *m, const char *line, char *name )
 {
-    static const char *directives[] = { ".globl", ".type", ".size", ".comm", ".local", ".weak" };
+    static const char *directives[] = { ".globl", ".type", ".size", ".comm", ".local", ".weak", ".lcomm" };
+    enum { DIRECTIVES = sizeof( directives ) / sizeof( directives[0] ) };
     const char  *p = line;
     symbol_t    *s;
     int         i, n;
 
     if ( *p == '\t' ) {
-        for ( i = 0; i < 6; i++ ) {
+        for ( i = 0; i < DIRECTIVES; i++ ) {
             n = strlen( directives[i] );
             if ( !strncmp( p + 1, directives[i], n ) && isspace( p[n + 1] ) ) {
                 break;
             }
         }
-        if ( i == 6 ) {
+        if ( i == DIRECTIVES ) {
             return NULL;
         }
         p += n + 2;
@@ -250,7 +265,7 @@ static symbol_t *DefinedData( module_t *m, const char *line, char *name )
     if ( line == p && p[n] != ':' ) {
         return NULL;
     }
-    s = Find( m, name );
+    s = FindInAsm( m, name );
     return s && !s->isFunc ? s : NULL;
 }
 
@@ -288,6 +303,12 @@ static void RewriteAsm( module_t *m, const char *in, const char *out, const char
             }
             continue;
         }
+        if ( windows && !strncmp( line, "\tcall\t", 6 ) && ( s = FindInAsm( m, line + 6 ) ) && !s->isFunc ) {
+            // a function at its place in memory: the linker for Windows finds it too far away for a call from here
+            s->used = 1;
+            fprintf( f, "\tmovl\t$%s, %%eax\n\tcall\t*%%eax\n", line + 6 );
+            continue;
+        }
         fprintf( f, "%s\n", line );
         if ( strstr( line, "\t.string\t" ) || strstr( line, "\t.ascii\t" ) ) {
             continue;
@@ -307,7 +328,7 @@ static void RewriteAsm( module_t *m, const char *in, const char *out, const char
                 }
                 name[n] = 0;
                 p += n;
-                if ( !isdigit( name[0] ) && ( s = Find( m, name ) ) && !s->isFunc ) {
+                if ( !isdigit( name[0] ) && ( s = FindInAsm( m, name ) ) && !s->isFunc ) {
                     s->used = 1;
                 }
             } else {
@@ -317,7 +338,7 @@ static void RewriteAsm( module_t *m, const char *in, const char *out, const char
     }
     for ( i = 0; i < m->count; i++ ) {
         if ( m->syms[i].used ) {
-            fprintf( f, "%s = 0x%x\n", m->syms[i].name, m->syms[i].addr );
+            fprintf( f, "%s%s = 0x%x\n", lead, m->syms[i].name, m->syms[i].addr );
         }
     }
     fclose( f );
@@ -381,11 +402,13 @@ static void ClearedPart( const module_t *m, unsigned *from, unsigned *to )
 
 static void WriteTable( module_t *main, int count, char **names )
 {
+    const char  *table = windows ? ".section .rdata,\"dr\"" : ".section .rodata";
+    const char  *texts = windows ? ".section .rdata$texts,\"dr\"" : ".section .rodata.str";
     int         i, j;
     unsigned    entry[count], clearFrom[count], clearTo[count];
 
     printf( "# made by port/tools/modtool.c: the functions of every module and their native versions\n" );
-    printf( "\t.section .rodata\n" );
+    printf( "\t%s\n", table );
     for ( i = 0; i < count; i++ ) {
         module_t m;
 
@@ -414,29 +437,35 @@ static void WriteTable( module_t *main, int count, char **names )
             n.name = native;
             char buf[256];
             snprintf( buf, sizeof( buf ), "%s", NativeName( &m, &n ) );
-            printf( "\t.weak %s\n\t.long 0x%x, %s, 1f\n\t.pushsection .rodata.str\n1:\t.string \"%s\"\n"
-                    "\t.popsection\n", buf, s->addr, buf, s->name );
+            printf( "\t.weak %s%s\n\t.long 0x%x, %s%s, 1f\n\t%s\n1:\t.string \"%s\"\n\t%s\n", lead, buf, s->addr, lead, buf,
+                    texts, s->name, table );
         }
         printf( "\t.long 0, 0, 0\n" );
         free( m.syms );
     }
-    printf( "\t.globl portModules\nportModules:\n" );
+    printf( "\t.globl %sportModules\n%sportModules:\n", lead, lead );
     for ( i = 0; i < count; i++ ) {
         const char  *file;
         unsigned    offset, base;
 
         DiscPlace( names[i], &file, &offset, &base );
-        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions, 0x%x, 0x%x, 0x%x\n\t.pushsection .rodata.str\n"
-                "1:\t.string \"%s\"\n2:\t.string \"%s;1\"\n\t.popsection\n", offset, base, names[i], entry[i],
-                clearFrom[i], clearTo[i], names[i], file );
+        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions, 0x%x, 0x%x, 0x%x\n\t%s\n"
+                "1:\t.string \"%s\"\n2:\t.string \"%s;1\"\n\t%s\n", offset, base, names[i], entry[i],
+                clearFrom[i], clearTo[i], texts, names[i], file, table );
     }
-    printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0\n\t.section .note.GNU-stack,\"\",@progbits\n" );
+    printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0\n%s", windows ? "" : "\t.section .note.GNU-stack,\"\",@progbits\n" );
 }
 
 int main( int argc, char **argv )
 {
     module_t m, mainModule;
 
+    if ( argc > 1 && !strcmp( argv[1], "-w" ) ) {
+        windows = 1;
+        lead = "_";
+        argc--;
+        argv++;
+    }
     if ( argc >= 4 && !strcmp( argv[1], "names" ) ) {
         LoadPsyqNames( argv[2] );
         LoadModule( &m, argv[3] );
@@ -453,7 +482,7 @@ int main( int argc, char **argv )
         LoadModule( &mainModule, "main" );
         WriteTable( &mainModule, argc - 3, argv + 3 );
     } else {
-        Die( "usage: names|asm|table ..." );
+        Die( "usage: [-w] names|asm|table ..." );
     }
     return 0;
 }
