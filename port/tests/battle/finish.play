@@ -1,0 +1,37 @@
+# finish.play -- each kind of command ends a battle: slot encounter backdrop who kind action force event
+#
+# event 1: an event battle, which the map's script ends
+include port/tests/load.play
+wait 40
+random 4
+battle encounter backdrop
+menu
+heal lasting
+let i = 3
+loop 6
+    try health i 1
+    let i = i + 1
+end
+if event == 1
+    poke btlCtx@+56:4 = 0x19                        # BTLF_FIRST, NO_RUN, EVENT, as Btl_Reset sets them then
+end
+loop 6
+    if running & 0x40000000
+        if bstate == 7
+            try order who kind action -2 0 force
+            if event == 1
+                try turn alone max 900              # it waits for the script
+                poke scriptBlock+216:4 = 0          # battleScript: the script has done its part
+            else
+                turn alone max 3000 $picture
+            end
+        end
+    end
+end
+if running & 0x40000000
+    fight max 3000
+end
+until running !& 0x20000000 max 900
+wait 60
+say the map is back
+stop

@@ -12,6 +12,11 @@ void Fight_Frame( int log );
 int  Fight_IsMessageUp( void );
 int  Fight_IsTurnOver( void );
 int  Fight_Shown( void );
+int  Fight_SetHp( int who, int hp );
+int  Fight_SetState( int who, int state, int timer, int value );
+int  Fight_WantsCross( void );
+int  Fight_Outcome( void );
+int  Fight_Rounds( void );
 void Fight_Report( const char *title );
 
 #endif

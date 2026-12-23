@@ -100,7 +100,8 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     const greg_t    *regs = ( (ucontext_t *)context )->uc_mcontext.gregs;
     unsigned        eip = regs[REG_EIP];
 
-    if ( Cover_OnSignal( number, context ) || LowMem_OnSignal( number, (unsigned)info->si_addr, context ) ) {
+    if ( Cover_OnSignal( number, context ) || Twins_OnSignal( number, context )
+            || LowMem_OnSignal( number, (unsigned)info->si_addr, context ) ) {
         return;
     }
     signal( SIGSEGV, SIG_DFL );

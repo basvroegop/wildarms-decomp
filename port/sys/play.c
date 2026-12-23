@@ -18,9 +18,12 @@
 //     order WHO KIND ACTION [GROUP SLOT [FORCE [SECOND]]]      with the battle menu open: what a unit does this turn. WHO
 //                                  is a character, or 3 and up a monster; KIND and ACTION are a btlCmd_t's; GROUP -2 is
 //                                  whom the action is meant for; FORCE 1..4 a Force command
-//     heal [lasting]               everybody healthy, full of MP and Force; lasting: no blow kills a monster
+//     heal [lasting]               everybody healthy, full of MP, all Forces; lasting: no blow kills a monster,
+//                                  and none runs away
+//     health WHO HP                state WHO BIT [TIMER [VALUE]]     a state is one of UST_* (include/main/btl_local.h)
 //     turn [alone] [max N] [FILE]  lets the turn run until the menu is open again or the battle is over; alone: only
 //                                  who has an order acts. FILE becomes the picture of the middle of the action
+//     fight [max N]                fights on with the buttons, or lets Auto Battle, until the battle is over
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
@@ -763,8 +766,43 @@ static int Step( const char *text )
         return 1;
     }
     if ( !strcmp( word, "heal" ) ) {
-        Fight_Refresh( *p != 0 );
+        if ( Fight_IsOn() ) {
+            Fight_Refresh( *p != 0 );
+        } else if ( !trying ) {
+            Fail( "there is no battle" );
+        }
         return 1;
+    }
+    if ( !strcmp( word, "health" ) || !strcmp( word, "state" ) ) {
+        long    v[4] = { 0, 0, 3, 0 };
+        int     i;
+
+        for ( i = 0; *p && i < 4; i++ ) {
+            p = TakeValue( p, &v[i] );
+        }
+        if ( !Fight_IsOn() || !( *word == 'h' ? Fight_SetHp( v[0], v[1] ) : Fight_SetState( v[0], v[1], v[2], v[3] ) ) ) {
+            if ( !trying ) {
+                Fail( "there is no such unit" );
+            }
+        }
+        return 1;
+    }
+    if ( !strcmp( word, "fight" ) ) {
+        static int rounds;
+
+        if ( frames == 0 ) {
+            rounds = 0;
+        }
+        if ( Fight_Outcome() || GiveUp( frames, TakeMax( p ) ) ) {
+            static const char *const outcomes[3] = { "goes on", "is over", "is lost" };
+
+            playButtons = 0;
+            Log_Always( "battle: %s after %d rounds, %d frames", outcomes[Fight_Outcome()], rounds, frames );
+            return 1;
+        }
+        rounds = Fight_Rounds();
+        playButtons = Fight_WantsCross() && frames % 12 < 4 ? BUTTON_CROSS : 0;
+        return 0;
     }
     if ( !strcmp( word, "turn" ) ) {
         int alone = !strncmp( p, "alone", 5 );

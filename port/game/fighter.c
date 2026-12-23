@@ -12,6 +12,8 @@
 extern void Log_Always( const char *format, ... );
 extern int  sprintf( char *buffer, const char *format, ... );
 
+#define ATTACK_PLACE    7               // in a monster's eight skills: the plain attack
+#define NO_ANIM         99              // its animation, when a place is not used
 #define PLENTY          30000           // HP that no blow ends
 
 static struct {
@@ -23,6 +25,7 @@ static int      alone;
 static int      running;                // a turn has been told to begin
 static int      begun;                  // and the battle has left the menu's state
 static int      battleEnded;
+static int      beaten;                 // the last battle was lost: afterwards the game starts anew and forgets it
 static int      shown;                  // frames in which the action could be seen
 static int      kinds[40], kindCount;   // the effects of this turn
 static int      lastState = -1, lastWho = -1, lastHandler;
@@ -92,7 +95,8 @@ static void PickTarget( int targets, int who, int *group, int *slot )
 
 /* ===== Orders ===== */
 
-// Everybody healthy, with what every command takes. The monsters last when lasting is set.
+// Everybody healthy, with what every command takes and all the Forces learned. The monsters last, and
+// do not run away, when lasting is set.
 void Fight_Refresh( int lasting )
 {
     btlCtx_t    *ctx = btlCtx;
@@ -107,6 +111,7 @@ void Fight_Refresh( int lasting )
         Btl_SaveMp( unit );
         unit->gauge = 100;
         unit->forceLevel = 4;
+        gameState.forces[unit->slot].known = 0xF;
     }
     for ( i = 0; i < ctx->groups.count; i++ ) {
         btlGroup_t *group = &ctx->groups.group[ctx->groups.ids[i]];
@@ -116,10 +121,40 @@ void Fight_Refresh( int lasting )
 
             if ( lasting ) {
                 unit->maxHp = unit->hp = PLENTY;
+                unit->def->runRates[0] = unit->def->runRates[1] = 0;
             }
             unit->mp = unit->maxMp = 999;
         }
     }
+}
+
+// Sets a unit's HP, at most what it can have.
+int Fight_SetHp( int who, int hp )
+{
+    btlUnit_t *unit = FindUnit( who );
+
+    if ( !unit ) {
+        return 0;
+    }
+    unit->hp = hp < unit->maxHp ? hp : unit->maxHp;
+    if ( unit->chr ) {
+        Btl_SaveHp( unit );
+    }
+    return 1;
+}
+
+// Gives a state (UST_*), as the spells do.
+int Fight_SetState( int who, int state, int timer, int value )
+{
+    btlUnit_t *unit = FindUnit( who );
+
+    if ( !unit ) {
+        return 0;
+    }
+    Btl_SetBit( unit, unit->stateBits, state );
+    unit->stateTimers[state] = timer;
+    unit->stateValues[state] = value;
+    return 1;
 }
 
 // The skill goes into the monster's own slot for it, or into slot 0, as the only choice.
@@ -139,7 +174,11 @@ static int OrderMonster( btlUnit_t *unit, int kind, int action )
         return 1;
     }
     if ( kind == CMD_ATTACK ) {
-        action = 0xFF;
+        def->skillRates[ATTACK_PLACE] = 100;
+        for ( i = 0; i < ATTACK_PLACE; i++ ) {
+            def->skillRates[i] = 0;
+        }
+        return 1;
     }
     for ( i = 0; i < 8; i++ ) {
         if ( def->skills[i] == action && slot < 0 ) {
@@ -149,6 +188,9 @@ static int OrderMonster( btlUnit_t *unit, int kind, int action )
     }
     if ( slot < 0 ) {
         slot = 0;
+    }
+    if ( def->anims[slot] == NO_ANIM ) {    // it does not use this place: the movement of its plain attack
+        def->anims[slot] = def->anims[ATTACK_PLACE];
     }
     def->skills[slot] = action;
     def->skillRates[slot] = 100;
@@ -281,6 +323,7 @@ void Fight_Frame( int log )
         battleEnded = running;
         return;
     }
+    beaten = ( runFlags & RUNF_DEFEATED ) != 0;
     if ( btlLoadState != -1 || !running ) {
         return;
     }
@@ -334,6 +377,28 @@ int Fight_IsTurnOver( void )
 int Fight_Shown( void )
 {
     return shown;
+}
+
+// The button a player who only wants to fight on presses now: cross on "Fight", on "Attack" and the first monster, and
+// on the messages after the battle. In a battle that goes by itself any button would stop that.
+int Fight_WantsCross( void )
+{
+    if ( !Fight_IsOn() || btlLoadState != -1 ) {
+        return 0;
+    }
+    return ( runFlags & RUNF_MENU ) != 0
+           || ( btlCtx->state >= BTL_STATE_WON_NO_EXP && btlCtx->state <= BTL_STATE_EVENT_END );
+}
+
+// How the battle stands: 0 it goes on, 1 it is over, 2 the party is beaten.
+int Fight_Outcome( void )
+{
+    return Fight_IsOn() ? 0 : beaten ? 2 : 1;
+}
+
+int Fight_Rounds( void )
+{
+    return btlCtx->rounds;
 }
 
 // One line on the turn: the effects that ran, who stands, with how much.

@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """battles.py -- runs every action of a battle once, eight at a time: all ARMs, Fast Draws, spells, Forces, items, Guardians
-and the monsters' skills, each in a battle of its own with a picture of its middle.
+and the monsters' skills, each in a battle of its own with a picture of its middle; then what else can happen in one.
 
-    port/pk port/tests/battles.py [--cover] [--sheets] [NAME...]
+    port/pk port/tests/battles.py [--cover] [--sheets] [--twins N] [NAME...]
 
-NAME picks actions by the start of their names (arm, draw, spell, mystic, force, item, guardian, high, skill, or
-skill_017). Each run plays battle.play from the first save of build/port/cards/SCEVMC0-SCUS94608.mcd, a party of level 99.
+NAME picks runs by the start of their names. One action each (port/tests/battle/action.play): attack, defend, arm, draw,
+learn, spell, item, mystic, force, guardian, high, skill, or skill_017. The other scripts of port/tests/battle/: state (every
+state of a unit), auto (every Auto Battle plan), encounter (all 420 groups of monsters: some turns and an end), event
+(the battles the maps' scripts end) and scene (the menu by its buttons, running away, counters, reflected spells, revival,
+level up, defeat ...).
+
+Each run loads a save from build/port/cards/, mostly the first of SCEVMC0-SCUS94608.mcd, a party of level 99.
 What it writes goes to build/port/battles/ (never into git): NAME.log, NAME.png, with --sheets sheet_*.png with 40
-pictures each in the order of the list, with --cover NAME.hits for port/tools/cover.py.
+pictures each in the order of the list, with --cover NAME.hits for port/tools/cover.py. --twins N compares every Nth call of a handwritten
+drawing function with the original's (port/sys/twins.c).
 """
 import argparse
 import os
@@ -21,13 +27,20 @@ from pathlib import Path
 
 OUT = Path('build/port/battles')
 PROGRAM = 'build/port/wildarms'
-CARD = Path('build/port/cards/SCEVMC0-SCUS94608.mcd')
+CARDS = Path('build/port/cards')
+BEST = ('SCEVMC0-SCUS94608', 0)                     # (card, save): a party of level 99
+YOUNG = ('wild-arms.14496', 12)                     # one of level 10, 9 and 9
+HALFWAY = ('wild-arms.14502', 12)                   # one of level 22
 LOAD_ADDRESS = 0x80011420
 ENCOUNTERS, ENCOUNTER_BYTES = 420, 0x47800          # in CDEN.BIN
 RUDY, JACK, CECILIA, FIRST_MONSTER = 0, 1, 2, 3
 ATTACK, DEFEND, SKILL, ITEM, GUARDIAN = 1, 2, 3, 4, 5
 RUNES = 21
 FALLBACK = 5                                        # a group of one large monster, for skills no monster has
+STATES = [*range(10), 11, 12, 14, *range(16, 19), *range(20, 27), *range(28, 33), *range(40, 44)]    # UST_*
+AUTO_ENCOUNTERS = (1, 60, 150, 240, 330, 390)
+EVENTS = (0x37, 0x43, 0xD1, 0xD5, 0xD6, 0xD7, 0xDE, *range(0xE7, 0xEF), 0xF2, *range(0xF6, 0xFC))    # eventEncounters
+ONE_PICTURE = ('action', 'auto', 'encounter', 'flee', 'protect', 'reflect', 'finish')
 ALWAYS_NULL = {'Btl_UpdateGauge'}                   # reads unit->cmd before the first turn has set it, in every battle
 
 exe = Path('extracted/WILDARMS.EXE').read_bytes()[0x800:]
@@ -68,6 +81,52 @@ def monsters_with_skills():
 
 
 def actions():
+    """(name, label, script, names for the script, save) of every single action"""
+    result = []
+    for title, label, encounter, who, kind, number, group, target, force in single_actions():
+        result.append((title, label, 'action', dict(encounter=encounter, backdrop=encounter % 67, who=who, kind=kind,
+                                                    action=number, group=group, target=target, force=force), BEST))
+    return result
+
+
+def scenes():
+    """the same for everything else"""
+    result = []
+
+    def add(title, label, script, save=BEST, **names):
+        names.setdefault('encounter', FALLBACK)
+        names.setdefault('backdrop', names['encounter'] % 67)
+        result.append((title, label, script, names, save))
+
+    add('scene_menu', 'all windows', 'menu')
+    add('scene_ring', 'Equip, Unit, Auto, Run', 'ring')
+    add('scene_flee', 'running away', 'flee', encounter=1)
+    add('scene_protect', 'Protector, counters', 'protect')
+    add('scene_reflect', 'Reflect, Awaken, Prison', 'reflect', skill=26, sleep=164)
+    add('scene_element', 'the eight elements', 'element')
+    add('scene_revive', 'death and revival', 'revive')
+    add('scene_level', 'level up, items', 'won', save=YOUNG, encounter=150)
+    add('scene_lost', 'the party is beaten', 'lost', save=YOUNG, encounter=390)
+    for title, who, kind, number, force, event in (
+            ('arm', RUDY, SKILL, 0, 0, 0), ('draw', JACK, SKILL, 0, 0, 0), ('spell', CECILIA, SKILL, 26, 0, 0),
+            ('guardian', RUDY, GUARDIAN, 2, 2, 0), ('attack', RUDY, ATTACK, 0, 0, 0)):
+        add('scene_finish_' + title, 'the last blow', 'finish', who=who, kind=kind, action=number, force=force, event=0)
+    for encounter in EVENTS:
+        add('event_%03d' % encounter, 'an event battle', 'finish', encounter=encounter, who=RUDY, kind=ATTACK, action=0,
+            force=0, event=1)
+    for bit in STATES:
+        add('state_%02d' % bit, 'a unit state', 'state', bit=bit)
+    for plan in range(1, 6):
+        for encounter in AUTO_ENCOUNTERS:
+            for hurt in range(4):
+                add('auto_%d_%03d_%d' % (plan, encounter, hurt), 'Auto Battle', 'auto', plan=plan, encounter=encounter,
+                    save=(BEST, HALFWAY)[hurt & 1], seed=encounter + hurt, hurt=hurt, lasting=0)
+    for encounter in range(ENCOUNTERS):
+        add('encounter_%03d' % encounter, 'group of monsters', 'encounter', encounter=encounter)
+    return result
+
+
+def single_actions():
     """(name, label, encounter, who, kind, action, group, target, force); group -2: whom the action is meant for"""
     group = 1                                       # two monsters
     result = [('attack_%d' % who, 'Attack', group, who, ATTACK, 0, -2, -2, 0) for who in range(3)]
@@ -106,17 +165,18 @@ def actions():
     return result
 
 
-def run(action, cover):
-    title, label, encounter, who, kind, number, group, target, force = action
+def run(action, cover, twins):
+    title, label, script, given, (card_name, slot) = action
     base = OUT / title
-    for ending in ('.png', '.log', '.hits'):
-        base.with_suffix(ending).unlink(missing_ok=True)
+    for old in OUT.glob(title + '.*'):
+        old.unlink()
     card = base.with_suffix('.mcd')
-    shutil.copy(CARD, card)
-    names = dict(slot=0, encounter=encounter, backdrop=encounter % 67, who=who, kind=kind, action=number, group=group,
-                 target=target, force=force, picture=base.with_suffix('.png'))
+    shutil.copy(CARDS / (card_name + '.mcd'), card)
+    names = dict(given, slot=slot, picture=base.with_suffix('.png') if script in ONE_PICTURE else base)
     command = ['timeout', '60', PROGRAM, '--headless', '--fast', '--card1=%s' % card, '--card2=none', '--log=sys',
-               '--play=port/tests/battle.play,' + ','.join('%s=%s' % item for item in names.items())]
+               '--play=port/tests/battle/%s.play,' % script + ','.join('%s=%s' % item for item in names.items())]
+    if twins:
+        command.insert(3, '--twins=%d' % twins)
     if cover:
         command.insert(3, '--cover=%s:%s' % (OUT / 'places', base.with_suffix('.hits')))
     done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -124,9 +184,12 @@ def run(action, cover):
     log = done.stdout.decode('latin1')
     base.with_suffix('.log').write_text(log)
     turns = re.findall(r'battle: (?:\S+\.png|alone): (.*)', log)
-    stop = re.search(r'STOP.*|play: battle\.play:\d+: .*', log)
+    stop = re.findall(r'STOP.*|play: \w+\.play:\d+: .*', log)
+    said = re.findall(r'port play: (.*)', log)
     if done.returncode:
-        verdict = 'FAILS (exit %d) %s' % (done.returncode, stop.group(0) if stop else '')
+        verdict = 'FAILS (exit %d) %s' % (done.returncode, stop[-1] if stop else '')
+    elif script != 'action':
+        verdict = 'ok: %d turns' % len(turns) + ''.join('; ' + text for text in said if ' try ' not in text)
     elif not turns:
         verdict = 'FAILS: no turn'
     else:
@@ -140,8 +203,7 @@ def run(action, cover):
 def sheets(chosen):
     for old in OUT.glob('sheet_*.png'):
         old.unlink()
-    pictures = [OUT / (action[0] + '.png') for action in chosen]
-    pictures = [str(path) for path in pictures if path.exists()]
+    pictures = [str(path) for action in chosen for path in sorted(OUT.glob(action[0] + '.*png'))]
     for i in range(0, len(pictures), 40):
         path = OUT / ('sheet_%02d.png' % (i // 40))
         subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(path), '5'] + pictures[i:i + 40], check=True)
@@ -152,14 +214,25 @@ def main():
     parser.add_argument('names', nargs='*')
     parser.add_argument('--cover', action='store_true')
     parser.add_argument('--sheets', action='store_true')
+    parser.add_argument('--twins', type=int, metavar='N')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    chosen = [a for a in actions() if not args.names or any(a[0].startswith(n) for n in args.names)]
+    chosen = [a for a in actions() + scenes() if not args.names or any(a[0].startswith(n) for n in args.names)]
     if args.cover:
         subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
     with ThreadPoolExecutor(8) as pool:
-        lines = list(pool.map(lambda action: run(action, args.cover), chosen))
-    print('\n'.join(lines))
+        lines = []
+        for line in pool.map(lambda action: run(action, args.cover, args.twins), chosen):
+            print(line, flush=True)
+            lines.append(line)
+    if args.twins:
+        total = {}
+        for action in chosen:
+            for twin, *numbers in re.findall(r'twins: (\w+) +(\d+) calls, +(\d+) compared, +(\d+) words written, (\d+) differ',
+                                             (OUT / (action[0] + '.log')).read_text()):
+                total[twin] = [a + int(b) for a, b in zip(total.get(twin, [0] * 4), numbers)]
+        for twin, numbers in total.items():
+            print('%-20s %8d calls, %6d compared, %8d words written, %d differ' % (twin, *numbers))
     kinds = {}
     for action, text in zip(chosen, lines):
         count = kinds.setdefault(action[0].split('_')[0], [0, 0])

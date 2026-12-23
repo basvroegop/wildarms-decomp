@@ -1,0 +1,40 @@
+# state.play -- three turns in which Jack and a monster are in a state (UST_*, include/main/btl_local.h) that runs out,
+# while everybody attacks and Cecilia casts: slot encounter backdrop bit
+include port/tests/load.play
+wait 40
+random bit
+battle encounter backdrop
+menu
+heal lasting
+let timer = 2
+if bit == 40                                        # Dummy Doll: the value is the HP it had
+    state 1 bit timer 5800
+    state 3 bit timer 30000
+else
+    state 1 bit timer 20
+    if bit != 23                                    # a monster under Reflect would stop the battle for good
+        state 3 bit timer 20
+    end
+end
+let turns = 0
+loop 3
+    if running & 0x40000000
+        if turns == 0
+            order 0 1 0
+            order 1 3 6
+            order 2 3 24
+        end
+        if turns == 1
+            order 0 3 1
+            order 1 1 0
+            order 2 3 7
+        end
+        if turns == 2
+            order 1 3 2
+            order 2 3 22
+        end
+        turn max 3000 $picture.$turns.png
+        let turns = turns + 1
+    end
+end
+stop

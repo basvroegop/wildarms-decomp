@@ -1,0 +1,30 @@
+# reflect.play -- the monster's spell that comes back (a monster under Reflect would stop the battle for good, see
+# reports/open.md; none ever is), a party that Awaken wakes up, a monster locked in Prison and hit
+include port/tests/load.play
+wait 40
+random 4
+battle encounter backdrop
+menu
+heal lasting
+loop 2                                              # the monster's spell comes back from Jack
+    state 0 23 9
+    state 1 23 9
+    state 2 23 9
+    order 3 3 skill
+    turn alone max 2000 $picture
+    heal lasting
+end
+order 2 3 6                                         # Awaken, before anybody sleeps
+turn alone
+loop 3
+    order 3 3 sleep                                 # a skill that puts all to sleep
+    turn alone max 2000
+    heal lasting
+end
+state 1 8 5
+order 2 3 6
+turn alone max 2000
+state 3 25 9                                        # Prison: the next blow shatters it
+order 1 1 0
+turn alone max 2000
+stop

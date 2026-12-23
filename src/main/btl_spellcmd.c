@@ -244,6 +244,11 @@ s32 Btl_RunStateSpell( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj,
     s32                 slot;
     s32                 n;
 
+#ifdef PORT
+    // PORT: for a single target group is never set (the BUG below). Retail has the index of the unit
+    // that acts in the register ($s5 of Btl_ForEachUnit), or an address: never GROUP_PARTY
+    group = 0;
+#endif
     ret = 0;
     switch ( unit->step ) {
     case 0:

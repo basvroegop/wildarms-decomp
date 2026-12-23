@@ -1,0 +1,42 @@
+# encounter.play -- a group of monsters fights the way it does for two turns, then the party ends it: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random encounter
+battle encounter backdrop
+try menu max 2500                                   # an ambush the party's counters can win at once
+try heal lasting
+loop 2
+    if running & 0x40000000
+        order 0 1 0
+        order 1 1 0
+        order 2 2 0
+        turn max 4000 $picture
+        try heal lasting
+    end
+end
+loop 8
+    if running & 0x40000000
+        let i = 3
+        loop 6
+            try health i 1
+            let i = i + 1
+        end
+        order 0 1 0
+        order 1 1 0
+        order 2 1 0
+        turn max 4000
+        try heal
+    end
+end
+if running & 0x40000000
+    fight max 6000
+end
+wait 60
+if screens == 1                                     # the game's first screen
+    say the party is beaten
+    stop
+end
+until running !& 0x20000000 max 900
+wait 60
+say the map is back
+stop

@@ -1,0 +1,25 @@
+# lost.play -- the whole party falls; the game goes back to its first screen; pictures $picture.1.png ..: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 3
+battle encounter backdrop
+menu
+let i = 0
+loop 3
+    health i 1
+    let i = i + 1
+end
+try fight max 6000
+wait 60
+shot $picture.1.png
+if screens == 0
+    fail nobody fell, or this is not the first screen
+end
+wait 120
+shot $picture.2.png
+wait 300
+shot $picture.3.png
+wait 900
+shot $picture.4.png
+show running map screens start
+stop

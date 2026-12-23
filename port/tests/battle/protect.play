@@ -1,0 +1,36 @@
+# protect.play -- the party's answers to plain attacks: Rudy's Protector, Dummy Doll, counters, a critical hit's burst;
+# and the monsters' counters: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 4
+battle encounter backdrop
+menu
+heal lasting
+let jack = 7808 + 472
+let cecilia = jack + 472
+loop 6
+    heal lasting
+    order 0 2 0 -2 0 3                              # Protector: he takes Jack's and Cecilia's hits
+    order 3 1 0
+    turn alone max 2000 $picture
+end
+loop 6                                              # everybody counters
+    heal lasting
+    let i = 0
+    loop 3
+        state i 28 9 100
+        let i = i + 1
+    end
+    state 3 28 9 100
+    poke btlCtx@+136@+135:1 = 3                     # its btlMonster_t.traits: it dodges and counters
+    order 1 1 0
+    order 3 1 0
+    turn alone max 2000
+end
+state 1 40 9 5800
+loop 6
+    heal lasting
+    order 3 1 0
+    turn alone max 2000
+end
+stop

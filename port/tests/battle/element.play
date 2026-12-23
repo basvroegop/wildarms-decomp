@@ -1,0 +1,24 @@
+# element.play -- Jack hits and uses Phazer Zapp with each of the eight elements: slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 4
+battle encounter backdrop
+menu
+let item = gameState+108:1                          # Jack's weapon: its itemDefs entry (36 bytes) has the elements at +3
+let place = item + item + item + item
+let place = place + place + place + place + place + place + place + place + place + 3
+let bits = 1
+let i = 0
+loop 9
+    heal lasting
+    poke itemDefs+place:1 = bits
+    order 1 3 12
+    turn alone max 2500 $picture.$i.png
+    heal lasting
+    poke itemDefs+place:1 = bits
+    order 1 1 0
+    turn alone max 2500
+    let i = i + 1
+    let bits = bits + bits
+end
+stop

@@ -290,6 +290,7 @@ static void Usage( void )
         "                   triangle l1 l2 r1 r2 start select)\n"
         "  --cover=PLACES:HITS\n"
         "                   write which code of the game has run (port/tools/cover.py)\n"
+        "  --twins=N        do every Nth call of each handwritten function also as the original does, and compare\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
 }
@@ -329,6 +330,7 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--shot-vram=", 12 ) && Screen_ParseShots( a + 12, SHOT_VRAM ) )
                     && !( !strncmp( a, "--dump=", 7 ) && Screen_ParseShots( a + 7, SHOT_RAM ) )
                     && !( !strncmp( a, "--cover=", 8 ) && Cover_Start( a + 8 ) )
+                    && !( !strncmp( a, "--twins=", 8 ) && Twins_Start( a + 8 ) )
                     && !( !strncmp( a, "--play=", 7 ) && Play_Load( a + 7 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();

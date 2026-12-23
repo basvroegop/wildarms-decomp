@@ -119,6 +119,7 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Twins_Report();
     Cover_Write();
     fflush( NULL );
     _exit( code );

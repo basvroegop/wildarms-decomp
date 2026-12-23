@@ -1,0 +1,35 @@
+# auto.play -- a battle that goes by itself: slot encounter backdrop plan seed        (made for port/tests/battles.py)
+#
+# plan 1..5 is the Auto Battle plan of all three (gameChar_t.autoBattle). The party begins weak and with a state each,
+# for the plans differ in whom they heal and when.
+include port/tests/load.play
+wait 40
+random seed
+let i = 0
+loop 3
+    let j = i * 52
+    poke gameState+66+j:1 = plan
+    let i = i + 1
+end
+battle encounter backdrop
+menu
+if hurt > 0
+    health 0 40
+    health 1 700
+    health 2 90
+end
+if hurt == 2
+    state 0 0 3
+    state 1 8 3
+    state 2 2 3
+end
+if hurt == 3
+    state 1 9 0
+    health 1 0
+end
+if lasting == 1
+    heal lasting
+end
+try fight max 9000
+shot $picture
+stop

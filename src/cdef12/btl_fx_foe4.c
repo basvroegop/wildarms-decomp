@@ -571,6 +571,10 @@ void Btl_EffectLuckyShot( btlCtx_t *ctx, btlEffect_t *rec )
     s32 live;
     s32 angle;
 
+#ifdef PORT
+    // PORT: never set (the BUG below): the after-images do not roll, as entry 0 does not
+    rot.vz = 0;
+#endif
     switch ( rec->step ) {
     case 1:
         Snd_Play( 0x1B );
