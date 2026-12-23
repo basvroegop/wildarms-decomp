@@ -30,6 +30,6 @@ end
 if lasting == 1
     heal lasting
 end
-try fight max 9000
+try fight max 24000                                 # against a boss it can take 18 rounds
 shot $picture
 stop
