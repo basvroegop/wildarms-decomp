@@ -29,7 +29,7 @@
 #include <string.h>
 #include "port.h"
 
-#define MAX_LINES       4000
+#define MAX_LINES       20000
 #define MAX_NAMES       200
 #define MAX_DEPTH       16
 #define DEFAULT_MAX     3600

@@ -143,7 +143,8 @@ unsigned Explore_Buttons( void )
         if ( waited > 1800 && !( flags & RUN_BATTLE ) ) {
             return waited / 12 % 3 ? 1 << ( 4 + waited / 12 * 7 % 12 ) : BUTTON_CROSS;
         }
-        if ( ( flags & RUN_MENU ) && !( flags & ( RUN_BATTLE | RUN_TEXT ) ) ) {
+        // (a menu's help is a text as well)
+        if ( ( flags & RUN_MENU ) && !( flags & RUN_BATTLE ) ) {
             return CANCEL;
         }
         // a press at the end of a script would start it again
