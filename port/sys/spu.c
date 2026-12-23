@@ -4,8 +4,8 @@
 // makes the sound, 44100 samples a second for left and right. Everything is a whole number and cut off where the chip
 // cuts it off, so the same registers give the same sound every time.
 //
-// Left out, because the game does not use it: noise, one voice bending another, volumes that slide by themselves, and
-// the interrupt at an address. Nothing here locks: sound.c does.
+// Left out, because the game does not use it: noise, one voice bending another, main volumes that slide by themselves,
+// and the interrupt at an address. Nothing here locks: sound.c does.
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,19 +27,24 @@
 typedef enum { PHASE_OFF, PHASE_ATTACK, PHASE_DECAY, PHASE_SUSTAIN, PHASE_RELEASE } phase_t;
 
 typedef struct {
+    int         level;
+    int         wait;                       // its counter; the level changes when bit 15 comes up
+} slide_t;
+
+typedef struct {
     int         at, repeat;                 // the block being played and where a loop goes back to, in halfwords
     int         flags;                      // of the block being played
     int         place;                      // in the block, 1/4096 samples
     // the block's samples; before them the last three of the one before, for the interpolation
     short       samples[3 + BLOCK_SAMPLES];
     phase_t     phase;
-    int         level;                      // the envelope, 0..LEVEL_MOST
-    int         wait;                       // its counter; the level changes when bit 15 comes up
+    slide_t     envelope;                   // 0..LEVEL_MOST
 } voice_t;
 
 static short            *ram;
 static unsigned short   regs[SPU_REGS];
 static voice_t          voices[SPU_VOICES];
+static slide_t          volumes[SPU_VOICES][2];     // as they are now; they stay when a voice begins again
 
 static int Clamp( int value )
 {
@@ -56,10 +61,13 @@ static int Signed( int reg )
     return (short)regs[reg / 2];
 }
 
-// Voice and main volumes: bit 15 clear, then 15 bits with sign at half the scale.
+// Voice and main volumes: bit 15 clear, then 15 bits with sign at half the scale. A voice's with bit 15 set is a sweep:
+// from where it is the volume slides up or down by itself.
+#define VOLUME_SWEEP        0x8000
+
 static int Volume( int reg )
 {
-    return (short)( regs[reg / 2] << 1 );
+    return (short)( Reg( reg ) << 1 );
 }
 
 /* ===== Interpolation ===== */
@@ -121,7 +129,7 @@ static void NextBlock( voice_t *v )
         v->at = v->repeat;
         if ( !( v->flags & BLOCK_REPEATS ) ) {
             v->phase = PHASE_OFF;
-            v->level = 0;
+            v->envelope.level = 0;
         }
     } else {
         v->at = ( v->at + BLOCK_HALVES ) % RAM_HALVES;
@@ -145,13 +153,13 @@ static void KeyOff( int number )
 {
     if ( voices[number].phase != PHASE_OFF ) {
         voices[number].phase = PHASE_RELEASE;
-        voices[number].wait = 0;
+        voices[number].envelope.wait = 0;
     }
 }
 
 // One sample's worth of rise or fall. shift says how slow it goes, step how much it is; exponential: a rise slows down
 // near the top, a fall slows down with the level.
-static void Slide( voice_t *v, int down, int exponential, int shift, int step )
+static void Slide( slide_t *s, int down, int exponential, int shift, int step )
 {
     int amount = down ? -8 + step : 7 - step;
     int add = 0x8000;
@@ -161,7 +169,7 @@ static void Slide( voice_t *v, int down, int exponential, int shift, int step )
     } else {
         add >>= shift - 11;
     }
-    if ( exponential && !down && v->level > 0x6000 ) {
+    if ( exponential && !down && s->level > 0x6000 ) {
         if ( shift < 10 ) {
             amount >>= 2;
         } else if ( shift > 10 ) {
@@ -171,42 +179,53 @@ static void Slide( voice_t *v, int down, int exponential, int shift, int step )
             add >>= 1;
         }
     } else if ( exponential && down ) {
-        amount = amount * v->level >> 15;
+        amount = amount * s->level >> 15;
     }
     if ( add == 0 && !( shift == 31 && step == 3 ) ) {
         add = 1;                            // only the very slowest never moves
     }
-    v->wait += add;
-    if ( v->wait & 0x8000 ) {
-        v->wait = 0;
-        v->level += amount;
-        v->level = v->level < 0 ? 0 : v->level > LEVEL_MOST ? LEVEL_MOST : v->level;
+    s->wait += add;
+    if ( s->wait & 0x8000 ) {
+        s->wait = 0;
+        s->level += amount;
+        s->level = down && s->level < 0 ? 0 : s->level > LEVEL_MOST ? LEVEL_MOST : s->level;
     }
+}
+
+// A sweep of a voice's volume. The game has them by accident: a few tones of its banks have a pan above 127, from which
+// the library works out a negative volume (port/psyq/libsnd.c).
+static void Sweep( slide_t *s, int how )
+{
+    int sign = how >> 12 & 1 ? -1 : 1;
+
+    s->level *= sign;                       // a negative phase: the rise goes to the other side of 0
+    Slide( s, how >> 13 & 1, how >> 14 & 1, how >> 2 & 0x1F, how & 3 );
+    s->level *= sign;
 }
 
 static void StepEnvelope( voice_t *v, int adsr1, int adsr2 )
 {
     switch ( v->phase ) {
     case PHASE_ATTACK:
-        Slide( v, 0, adsr1 >> 15, adsr1 >> 10 & 0x1F, adsr1 >> 8 & 3 );
-        if ( v->level == LEVEL_MOST ) {
+        Slide( &v->envelope, 0, adsr1 >> 15, adsr1 >> 10 & 0x1F, adsr1 >> 8 & 3 );
+        if ( v->envelope.level == LEVEL_MOST ) {
             v->phase = PHASE_DECAY;
-            v->wait = 0;
+            v->envelope.wait = 0;
         }
         break;
     case PHASE_DECAY:
-        Slide( v, 1, 1, adsr1 >> 4 & 0xF, 0 );
-        if ( v->level <= ( ( adsr1 & 0xF ) + 1 ) * 0x800 ) {
+        Slide( &v->envelope, 1, 1, adsr1 >> 4 & 0xF, 0 );
+        if ( v->envelope.level <= ( ( adsr1 & 0xF ) + 1 ) * 0x800 ) {
             v->phase = PHASE_SUSTAIN;
-            v->wait = 0;
+            v->envelope.wait = 0;
         }
         break;
     case PHASE_SUSTAIN:
-        Slide( v, adsr2 >> 14 & 1, adsr2 >> 15, adsr2 >> 8 & 0x1F, adsr2 >> 6 & 3 );
+        Slide( &v->envelope, adsr2 >> 14 & 1, adsr2 >> 15, adsr2 >> 8 & 0x1F, adsr2 >> 6 & 3 );
         break;
     case PHASE_RELEASE:
-        Slide( v, 1, adsr2 >> 5 & 1, adsr2 & 0x1F, 0 );
-        if ( v->level == 0 ) {
+        Slide( &v->envelope, 1, adsr2 >> 5 & 1, adsr2 & 0x1F, 0 );
+        if ( v->envelope.level == 0 ) {
             v->phase = PHASE_OFF;
         }
         break;
@@ -390,7 +409,7 @@ void Spu_Set( int reg, int value )
 int Spu_Get( int reg )
 {
     if ( reg < SPU_VOICE( SPU_VOICES ) && reg % SPU_VOICE( 1 ) == SPU_ENVELOPE ) {
-        return voices[reg / SPU_VOICE( 1 )].level;
+        return voices[reg / SPU_VOICE( 1 )].envelope.level;
     }
     return regs[reg / 2];
 }
@@ -418,7 +437,7 @@ static int RenderVoice( voice_t *v, int number, int listened )
         const short *s = &v->samples[v->place / PITCH_ONE];
         const short *w = weights[v->place % PITCH_ONE / ( PITCH_ONE / STEPS )];
 
-        out = ( ( s[0] * w[0] >> 15 ) + ( s[1] * w[1] >> 15 ) + ( s[2] * w[2] >> 15 ) + ( s[3] * w[3] >> 15 ) ) * v->level >> 15;
+        out = ( ( s[0] * w[0] >> 15 ) + ( s[1] * w[1] >> 15 ) + ( s[2] * w[2] >> 15 ) + ( s[3] * w[3] >> 15 ) ) * v->envelope.level >> 15;
     }
     StepEnvelope( v, Reg( SPU_VOICE( number ) + SPU_ADSR1 ), Reg( SPU_VOICE( number ) + SPU_ADSR2 ) );
     v->place += pitch < PITCH_MOST ? pitch : PITCH_MOST;
@@ -433,11 +452,15 @@ void Spu_Render( short *out, const short *stream, int count )
 {
     unsigned    echoes = Reg( SPU_ECHO_VOICES ) | Reg( SPU_ECHO_VOICES + 2 ) << 16;
     int         control = Reg( SPU_CONTROL );
-    int         volume[SPU_VOICES][2], number, side;
+    int         number, side;
 
     for ( number = 0; number < SPU_VOICES; number++ ) {
-        volume[number][0] = Volume( SPU_VOICE( number ) + SPU_LEFT );
-        volume[number][1] = Volume( SPU_VOICE( number ) + SPU_RIGHT );
+        for ( side = 0; side < 2; side++ ) {
+            if ( !( Reg( SPU_VOICE( number ) + side * 2 ) & VOLUME_SWEEP ) ) {
+                volumes[number][side].level = Volume( SPU_VOICE( number ) + side * 2 );
+                volumes[number][side].wait = 0;
+            }
+        }
     }
     for ( ; count > 0; count--, stream += 2 ) {
         int dry[2] = { 0, 0 }, wet[2] = { 0, 0 };
@@ -447,8 +470,12 @@ void Spu_Render( short *out, const short *stream, int count )
                 int sample = RenderVoice( &voices[number], number, out != NULL );
 
                 for ( side = 0; side < 2; side++ ) {
-                    int part = sample * volume[number][side] >> 15;
+                    int part = sample * volumes[number][side].level >> 15;
+                    int how = Reg( SPU_VOICE( number ) + side * 2 );
 
+                    if ( how & VOLUME_SWEEP ) {
+                        Sweep( &volumes[number][side], how );
+                    }
                     dry[side] += part;
                     wet[side] += echoes >> number & 1 ? part : 0;
                 }

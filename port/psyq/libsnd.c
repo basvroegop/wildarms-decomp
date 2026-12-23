@@ -527,16 +527,23 @@ static void KeyOff( int number )
 // Turns a volume down on the side a pan points away from.
 static void Pan( u_long side[2], u_long pan )
 {
-    if ( pan < PAN_MIDDLE ) {
-        side[1] = side[1] * pan / 63;
-    } else {
-        side[0] = side[0] * ( VOLUME_MOST - pan ) / 63;
-    }
+    int i = pan < PAN_MIDDLE;
+
+    side[i] = side[i] * ( i ? pan : VOLUME_MOST - pan ) / 63;
+}
+
+// The same in signed 16-bit numbers, as the library has it for whole sequences. It makes a difference only for a pan above
+// 127. The game's banks do have one: a negative volume, and that is no volume at all for the chip but a sweep.
+static void PanNarrow( u_long side[2], int pan )
+{
+    int i = pan < PAN_MIDDLE;
+
+    side[i] = (u_short)( (u_short)side[i] * ( i ? pan : VOLUME_MOST - pan ) / 63 );
 }
 
 // volume and pan are the note's; the bank (the one that was used last), the program, the tone and the sequence have
 // theirs too.
-static void SetVolume( int number, u_long volume, int pan )
+static void SetVolume( int number, u_long volume, int pan, int narrow )
 {
     voice_t         *v = &voices[number];
     const ProgAtr   *program = &used.programs[v->program];
@@ -557,8 +564,13 @@ static void SetVolume( int number, u_long volume, int pan )
         side[1] = side[1] * mix->right / VOLUME_MOST;
     }
     Pan( side, tone->pan );
-    Pan( side, program->mpan );
-    Pan( side, pan );
+    if ( narrow ) {
+        PanNarrow( side, program->mpan );
+        PanNarrow( side, pan );
+    } else {
+        Pan( side, program->mpan );
+        Pan( side, pan );
+    }
     if ( mono ) {
         side[0] = side[1] = side[0] < side[1] ? side[1] : side[0];
     }
@@ -574,7 +586,7 @@ static void SetVolume( int number, u_long volume, int pan )
 static int Pitch( int semitones, int sixteenths )
 {
     int octave = semitones / 12 - 5, place = semitones % 12 * 16 + sixteenths;
-    int pitch = pitches[place < 0 ? 0 : place];
+    int pitch = place < 0 ? 0 : pitches[place];     // a few notes are too low for the library: it reads before its table
 
     return ( octave > 0 ? pitch << octave : pitch >> -octave ) & 0xFFFF;
 }
@@ -692,7 +704,7 @@ void Voice_KeyOnNote( int sequence, int bank, int program, int note, int velocit
                 voices[number].velocity = velocity;
                 voices[number].pan = pan;
                 next[number].pitch = NotePitch( tone, note );
-                SetVolume( number, NoteVolume( &voices[number] ), pan );
+                SetVolume( number, NoteVolume( &voices[number] ), pan, 0 );
             }
         }
     }
@@ -731,7 +743,7 @@ void Voice_SetProgramVolume( int sequence, int bank, int program, int volume, in
         const voice_t *v = &voices[i];
 
         if ( v->sequence == sequence && v->program == program && v->bank == bank ) {
-            SetVolume( i, v->velocity * ( volume ? volume : 1 ) / VOLUME_MOST, pan ? pan : 1 );
+            SetVolume( i, v->velocity * ( volume ? volume : 1 ) / VOLUME_MOST, pan ? pan : 1, 0 );
         }
     }
 }
@@ -742,7 +754,7 @@ void Voice_SetSequenceVolume( int sequence )
 
     for ( i = 0; i < SPU_VOICES; i++ ) {
         if ( voices[i].sequence == sequence ) {
-            SetVolume( i, NoteVolume( &voices[i] ), voices[i].pan );
+            SetVolume( i, NoteVolume( &voices[i] ), voices[i].pan, 1 );
         }
     }
 }
@@ -800,7 +812,7 @@ short SsUtKeyOn( short id, short program, short tone, short note, short fine, sh
         number = StartVoice( NO_SEQUENCE, id, program, tone, note );
         if ( number >= 0 ) {
             next[number].pitch = FinePitch( attributes, note, fine );
-            SetVolume( number, left > right ? left : right, pan );
+            SetVolume( number, left > right ? left : right, pan, 0 );
         }
     }
     Sound_Unlock();

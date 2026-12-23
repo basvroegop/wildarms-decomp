@@ -1,0 +1,22 @@
+# xa.play -- a track of the disc from its start to its end:  slot=N,track=N,alt=0|1 (1: the table of voices),most=FRAMES
+include load.play
+let tune : sndTracks:s2
+let state : sndTracks+8:s2
+if alt != 0
+    let tune : sndTracks+0x14:s2
+    let state : sndTracks+0x1C:s2
+end
+music 0x20000
+wait 180
+if alt == 0
+    music 0x80000 + track
+end
+if alt != 0
+    sound 0x80000 + track
+end
+until state >= 6 max 60
+say track $track begins
+until tune < 0 max most
+say track $track ends
+wait 120
+stop
