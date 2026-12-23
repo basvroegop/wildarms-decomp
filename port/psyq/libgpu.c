@@ -1,0 +1,428 @@
+// libgpu.c -- libgpu: video memory, the drawing environment, primitives and ordering tables
+//
+// Video memory is a 1024 x 512 image of 16-bit dots. Copies to, from and within it are done at once. DrawOTag walks the
+// list, checks every packet and keeps the drawing state (area, offset, texture page and window); the drawing itself is
+// step 2 and starts in DrawPacket.
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "port.h"
+#include "interrupt.h"
+
+#define VRAM_W          1024
+#define VRAM_H          512
+#define TAG_END         0xFFFFFF
+
+u_short vram[VRAM_H][VRAM_W];
+
+// what the drawing commands work with
+static struct {
+    int     clipX0, clipY0, clipX1, clipY1;     // the dots inside, the last ones included
+    int     ofsX, ofsY;
+    u_long  mode;                               // texture page, dithering (command E1)
+    u_long  window;                             // texture window (command E2)
+    u_long  mask;                               // command E6
+} draw;
+
+static DISPENV  display;
+static int      displayOn;
+static void     (*drawSyncCallback)( void );
+
+/* ===== Start and state ===== */
+
+int ResetGraph( int mode )
+{
+    Log_Print( LOG_GPU, "ResetGraph( %d )", mode );
+    if ( ( mode & 7 ) == 0 || ( mode & 7 ) == 5 ) {
+        displayOn = 0;
+        drawSyncCallback = 0;
+    }
+    return 0;
+}
+
+int DrawSync( int mode )
+{
+    Interrupt_Deliver();
+    return 0;                                   // everything is drawn when DrawOTag returns
+}
+
+u_long DrawSyncCallback( void (*func)() )
+{
+    u_long before = (u_long)drawSyncCallback;
+
+    Log_Print( LOG_GPU, "DrawSyncCallback( %p )", func );
+    drawSyncCallback = func;
+    return before;
+}
+
+void SetDispMask( int mask )
+{
+    if ( mask != displayOn ) {
+        Log_Print( LOG_GPU, "SetDispMask( %d )", mask );
+    }
+    displayOn = mask;
+}
+
+DRAWENV *SetDefDrawEnv( DRAWENV *env, int x, int y, int w, int h )
+{
+    setRECT( &env->clip, x, y, w, h );
+    env->ofs[0] = x;
+    env->ofs[1] = y;
+    setRECT( &env->tw, 0, 0, 0, 0 );
+    env->tpage = getTPage( 0, 0, 640, 0 );
+    env->dtd = 1;
+    env->dfe = h <= 256;                        // not interlaced: drawing may touch what is shown
+    env->isbg = 0;
+    env->r0 = env->g0 = env->b0 = 0;
+    return env;
+}
+
+DISPENV *SetDefDispEnv( DISPENV *env, int x, int y, int w, int h )
+{
+    setRECT( &env->disp, x, y, w, h );
+    setRECT( &env->screen, 0, 0, 0, 0 );
+    env->isinter = env->isrgb24 = 0;
+    env->pad0 = env->pad1 = 0;
+    return env;
+}
+
+/* ===== Video memory ===== */
+
+static int CheckRect( const char *function, const RECT *r )
+{
+    if ( r->w <= 0 || r->h <= 0 || r->x < 0 || r->y < 0 || r->x + r->w > VRAM_W || r->y + r->h > VRAM_H ) {
+        Log_Print( LOG_GPU, "%s: area %d, %d, %d x %d is not inside video memory", function, r->x, r->y, r->w, r->h );
+        return r->w > 0 && r->h > 0;            // the coordinates wrap
+    }
+    return 1;
+}
+
+#define DOT( x, y )     vram[( y ) & ( VRAM_H - 1 )][( x ) & ( VRAM_W - 1 )]
+
+static void Fill( const RECT *r, int red, int green, int blue )
+{
+    u_short colour = red >> 3 | green >> 3 << 5 | blue >> 3 << 10;
+    int     x, y;
+
+    for ( y = 0; y < r->h; y++ ) {
+        for ( x = 0; x < r->w; x++ ) {
+            DOT( r->x + x, r->y + y ) = colour;
+        }
+    }
+}
+
+int ClearImage( RECT *rect, u_char r, u_char g, u_char b )
+{
+    Log_Print( LOG_GPU, "ClearImage( %d, %d, %d x %d, %02X%02X%02X )", rect->x, rect->y, rect->w, rect->h, r, g, b );
+    if ( CheckRect( "ClearImage", rect ) ) {
+        Fill( rect, r, g, b );
+    }
+    return 0;
+}
+
+int LoadImage( RECT *rect, u_long *p )
+{
+    const u_short   *from = (const u_short *)p;
+    int             x, y;
+
+    Log_Print( LOG_GPU, "LoadImage( %d, %d, %d x %d, %p )", rect->x, rect->y, rect->w, rect->h, p );
+    if ( CheckRect( "LoadImage", rect ) ) {
+        for ( y = 0; y < rect->h; y++ ) {
+            for ( x = 0; x < rect->w; x++ ) {
+                DOT( rect->x + x, rect->y + y ) = *from++;
+            }
+        }
+    }
+    return 0;
+}
+
+int StoreImage( RECT *rect, u_long *p )
+{
+    u_short *to = (u_short *)p;
+    int     x, y;
+
+    Log_Print( LOG_GPU, "StoreImage( %d, %d, %d x %d, %p )", rect->x, rect->y, rect->w, rect->h, p );
+    if ( CheckRect( "StoreImage", rect ) ) {
+        for ( y = 0; y < rect->h; y++ ) {
+            for ( x = 0; x < rect->w; x++ ) {
+                *to++ = DOT( rect->x + x, rect->y + y );
+            }
+        }
+    }
+    return 0;
+}
+
+int MoveImage( RECT *rect, int x, int y )
+{
+    static u_short  line[VRAM_W];
+    int             i, j;
+
+    Log_Print( LOG_GPU, "MoveImage( %d, %d, %d x %d, %d, %d )", rect->x, rect->y, rect->w, rect->h, x, y );
+    if ( CheckRect( "MoveImage", rect ) ) {
+        for ( j = 0; j < rect->h; j++ ) {
+            for ( i = 0; i < rect->w && i < VRAM_W; i++ ) {
+                line[i] = DOT( rect->x + i, rect->y + j );
+            }
+            for ( i = 0; i < rect->w && i < VRAM_W; i++ ) {
+                DOT( x + i, y + j ) = line[i];
+            }
+        }
+    }
+    return 0;
+}
+
+/* ===== Making primitives ===== */
+
+u_short GetTPage( int tp, int abr, int x, int y )
+{
+    return getTPage( tp, abr, x, y );
+}
+
+u_short GetClut( int x, int y )
+{
+    return getClut( x, y );
+}
+
+void SetPolyF3( POLY_F3 *p )            { setPolyF3( p ); }
+void SetPolyF4( POLY_F4 *p )            { setPolyF4( p ); }
+void SetPolyFT3( POLY_FT3 *p )          { setPolyFT3( p ); }
+void SetPolyFT4( POLY_FT4 *p )          { setPolyFT4( p ); }
+void SetPolyG4( POLY_G4 *p )            { setPolyG4( p ); }
+void SetLineF3( LINE_F3 *p )            { setLineF3( p ); }
+void SetLineG2( LINE_G2 *p )            { setLineG2( p ); }
+void SetSprt( SPRT *p )                 { setSprt( p ); }
+void SetTile( TILE *p )                 { setTile( p ); }
+
+void SetSemiTrans( void *p, int abe )
+{
+    setSemiTrans( p, abe );
+}
+
+void SetShadeTex( void *p, int tge )
+{
+    setShadeTex( p, tge );
+}
+
+static u_long ModeWord( int dfe, int dtd, int tpage )
+{
+    return 0xE1000000 | ( dtd ? 0x200 : 0 ) | ( dfe ? 0x400 : 0 ) | ( tpage & 0x9FF );
+}
+
+// the texture window in steps of 8 dots: which bits of u and v are replaced, and by what
+static u_long WindowWord( const RECT *tw )
+{
+    if ( !tw ) {
+        return 0;
+    }
+    return 0xE2000000 | ( tw->y & 0xFF ) >> 3 << 15 | ( tw->x & 0xFF ) >> 3 << 10
+           | ( -tw->h & 0xFF ) >> 3 << 5 | ( -tw->w & 0xFF ) >> 3;
+}
+
+static u_long AreaWord( u_long command, int x, int y )
+{
+    x = x < 0 ? 0 : x >= VRAM_W ? VRAM_W - 1 : x;
+    y = y < 0 ? 0 : y >= VRAM_H ? VRAM_H - 1 : y;
+    return command | y << 10 | x;
+}
+
+void SetDrawMode( DR_MODE *p, int dfe, int dtd, int tpage, RECT *tw )
+{
+    setlen( p, 2 );
+    p->code[0] = ModeWord( dfe, dtd, tpage );
+    p->code[1] = WindowWord( tw );
+}
+
+void SetTexWindow( DR_TWIN *p, RECT *tw )
+{
+    setlen( p, 2 );
+    p->code[0] = WindowWord( tw );
+    p->code[1] = 0;
+}
+
+void SetDrawArea( DR_AREA *p, RECT *r )
+{
+    setlen( p, 2 );
+    p->code[0] = AreaWord( 0xE3000000, r->x, r->y );
+    p->code[1] = AreaWord( 0xE4000000, (short)( r->x + r->w - 1 ), (short)( r->y + r->h - 1 ) );
+}
+
+/* ===== Ordering tables ===== */
+
+void AddPrim( void *ot, void *p )
+{
+    addPrim( ot, p );
+}
+
+void AddPrims( void *ot, void *p0, void *p1 )
+{
+    addPrims( ot, p0, p1 );
+}
+
+// from the last entry to the first
+u_long *ClearOTagR( u_long *ot, int n )
+{
+    int i;
+
+    ot[0] = TAG_END;
+    for ( i = 1; i < n; i++ ) {
+        ot[i] = (u_long)&ot[i - 1] & 0xFFFFFF;
+    }
+    return ot;
+}
+
+/* ===== Drawing ===== */
+
+static int packets, commands, badPackets;
+
+static void SetState( u_long word )
+{
+    switch ( word >> 24 ) {
+    case 0xE1:
+        draw.mode = word;
+        break;
+    case 0xE2:
+        draw.window = word;
+        break;
+    case 0xE3:
+        draw.clipX0 = word & 0x3FF;
+        draw.clipY0 = word >> 10 & 0x3FF;
+        break;
+    case 0xE4:
+        draw.clipX1 = word & 0x3FF;
+        draw.clipY1 = word >> 10 & 0x3FF;
+        break;
+    case 0xE5:
+        draw.ofsX = (int)( word << 21 ) >> 21;
+        draw.ofsY = (int)( word << 10 ) >> 21;
+        break;
+    case 0xE6:
+        draw.mask = word;
+        break;
+    }
+}
+
+// The number of words of a drawing command, 0 when it is none.
+static int CommandLength( const u_long *word, int left )
+{
+    int code = *word >> 24;
+    int gouraud = code >> 4 & 1, textured = code >> 2 & 1;
+
+    if ( code <= 0x01 || code == 0x1F ) {
+        return 1;                               // nothing, or the texture cache
+    }
+    if ( code == 0x02 ) {
+        return 3;                               // fill
+    }
+    if ( code >= 0x20 && code < 0x40 ) {
+        int corners = code & 8 ? 4 : 3;
+
+        return 1 + corners * ( 1 + textured ) + gouraud * ( corners - 1 );
+    }
+    if ( code >= 0x40 && code < 0x60 ) {
+        int at;
+
+        if ( !( code & 8 ) ) {
+            return 3 + gouraud;
+        }
+        for ( at = 1; at < left; at += 1 + gouraud ) {
+            if ( ( word[at] & 0xF000F000 ) == 0x50005000 ) {
+                return at + 1;                  // a line through many points ends with 0x55555555
+            }
+        }
+        return 0;
+    }
+    if ( code >= 0x60 && code < 0x80 ) {
+        return 2 + textured + ( ( code >> 3 & 3 ) == 0 );
+    }
+    if ( code == 0x80 ) {
+        return 4;                               // a copy within video memory
+    }
+    return code >= 0xE1 && code <= 0xE6 ? 1 : 0;
+}
+
+static void DrawPacket( const u_long *tag )
+{
+    const u_long    *word = tag + 1;
+    int             left = *tag >> 24;
+
+    packets += left != 0;
+    while ( left > 0 ) {
+        int length = CommandLength( word, left );
+
+        if ( length == 0 || length > left ) {
+            if ( badPackets++ < 20 ) {
+                Log_Always( "DrawOTag: %p: 0x%08lX with %d words left is no drawing command", tag, *word, left );
+            }
+            return;
+        }
+        Log_Print( LOG_PRIM, "%p: 0x%08lX, %d words", tag, *word, length );
+        if ( *word >> 24 == 0x02 ) {
+            RECT r;
+
+            setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15,
+                     word[2] >> 16 & 0x1FF );
+            Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
+        }
+        SetState( *word );                      // the primitives themselves: step 2
+        commands += *word >> 24 >= 0x20 && *word >> 24 < 0x80;
+        word += length;
+        left -= length;
+    }
+}
+
+// The address a tag stands for: the program lies between 2 and 16 MB, the console's memory is known by its low bits.
+static const u_long *TagAddress( u_long tag )
+{
+    tag &= 0xFFFFFF;
+    return (const u_long *)( tag < RAM_SIZE ? tag | RAM_BASE : tag );
+}
+
+void DrawOTag( u_long *p )
+{
+    const u_long    *tag = p;
+    int             tags = 0;
+
+    packets = commands = 0;
+    for ( ;; ) {
+        DrawPacket( tag );
+        if ( ( *tag & 0xFFFFFF ) == TAG_END ) {
+            break;
+        }
+        if ( ++tags > 100000 ) {
+            Port_Stop( "DrawOTag( %p ): the list has no end", p );
+        }
+        tag = TagAddress( *tag );
+        if ( (u_long)tag & 3 ) {
+            Port_Stop( "DrawOTag( %p ): tag %p after %d entries", p, tag, tags );
+        }
+    }
+    Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", p, tags, packets, commands );
+    if ( drawSyncCallback ) {
+        drawSyncCallback();
+    }
+    Port_FrameDrawn();
+}
+
+DRAWENV *PutDrawEnv( DRAWENV *env )
+{
+    SetState( AreaWord( 0xE3000000, env->clip.x, env->clip.y ) );
+    SetState( AreaWord( 0xE4000000, env->clip.x + env->clip.w - 1, env->clip.y + env->clip.h - 1 ) );
+    draw.ofsX = env->ofs[0];
+    draw.ofsY = env->ofs[1];
+    draw.mode = ModeWord( env->dfe, env->dtd, env->tpage );
+    draw.window = WindowWord( &env->tw );
+    draw.mask = 0xE6000000;
+    if ( env->isbg ) {
+        Fill( &env->clip, env->r0, env->g0, env->b0 );
+    }
+    Log_Print( LOG_GPU, "PutDrawEnv( %d, %d, %d x %d, offset %d, %d, clear %d )", env->clip.x, env->clip.y,
+               env->clip.w, env->clip.h, env->ofs[0], env->ofs[1], env->isbg );
+    return env;
+}
+
+DISPENV *PutDispEnv( DISPENV *env )
+{
+    display = *env;
+    Log_Print( LOG_GPU, "PutDispEnv( %d, %d, %d x %d )", env->disp.x, env->disp.y, env->disp.w, env->disp.h );
+    return env;
+}

@@ -638,6 +638,11 @@ void Menu_DrawTextBoxes( u_long *ot, s32 buf )
         }
         panel = &box->panel;
         if ( box->panel.state >= PANEL_OPEN && box->panel.state <= PANEL_FADE_OUT ) {
+#ifdef PORT
+            // PORT: a box without a line yet leaves line unset for the width below; the console reads
+            // whatever is there
+            line = box->lines;
+#endif
             for ( n = 0, y = 0; ; y += 16, n++ ) {
                 lines = box->lastLine + 1;
                 if ( lines > box->lineCount ) {
@@ -1049,6 +1054,14 @@ s32 Menu_ReadChar( u8 *str, s32 *len, u16 *code )
 
     printable = 0;
     *len = 1;
+#ifdef PORT
+    // PORT: a box is open for some frames before its text is set (Menu_SetupTextBox starts it with
+    // NULL); the console reads its own low memory there. Taken as the end of a text
+    if ( (u32)str < 0x10000 ) {
+        *code = 0;
+        return 0;
+    }
+#endif
     c = *str++;
     *code = c;
     if ( ( c >= 0x81 && c < 0xA0 ) || ( c >= 0xE0 && c < 0xFD ) ) {

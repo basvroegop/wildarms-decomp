@@ -1,0 +1,118 @@
+// libetc.c -- libetc: callbacks, the vertical blank and its controller functions
+#include <sys/types.h>
+#include <libetc.h>
+#include "port.h"
+#include "interrupt.h"
+
+static void (*vsyncCallback)( void );
+static int  delivered;                      // vertical blanks the game has had
+static int  lastVSync;                      // the vertical blank and the line VSync last returned at
+static int  lastLine;
+static int  blocked, running;
+
+int Interrupt_Block( int on )
+{
+    int before = blocked;
+
+    blocked = on;
+    return before;
+}
+
+void Interrupt_Deliver( void )
+{
+    int now = Clock_VBlanks();
+
+    if ( blocked || running ) {
+        return;                             // delivered as soon as they may
+    }
+    running = 1;
+    if ( now - delivered > 60 ) {
+        Log_Print( LOG_SYS, "%d vertical blanks behind, skipped", now - delivered );
+        delivered = now - 1;
+    }
+    while ( delivered < now ) {
+        delivered++;
+        Pad_Refresh();
+        if ( vsyncCallback ) {
+            vsyncCallback();
+        }
+    }
+    running = 0;
+}
+
+int ResetCallback( void )
+{
+    Log_Print( LOG_SYS, "ResetCallback()" );
+    vsyncCallback = 0;
+    return 0;
+}
+
+int StopCallback( void )
+{
+    Log_Print( LOG_SYS, "StopCallback()" );
+    vsyncCallback = 0;
+    return 0;
+}
+
+int VSyncCallback( void (*f)() )
+{
+    int before = (int)vsyncCallback;
+
+    Log_Print( LOG_SYS, "VSyncCallback( %p )", f );
+    vsyncCallback = f;
+    return before;
+}
+
+static void WaitVBlank( void )
+{
+    Clock_WaitVBlank();
+    Interrupt_Deliver();
+}
+
+int VSync( int mode )
+{
+    int lines;
+
+    Interrupt_Deliver();
+    if ( mode < 0 ) {
+        return Clock_VBlanks();
+    }
+    lines = Clock_Lines() - lastLine;
+    if ( mode == 1 ) {
+        return lines;
+    }
+    // at least one vertical blank, and at least mode of them since the last call
+    do {
+        WaitVBlank();
+    } while ( Clock_VBlanks() < lastVSync + mode );
+    lastVSync = Clock_VBlanks();
+    lastLine = Clock_Lines();
+    return lines;
+}
+
+/* ===== The controllers, for a game without the BIOS's (boot, opening, the attract mode) ===== */
+
+void PadInit( int mode )
+{
+    Log_Print( LOG_PAD, "PadInit( %d )", mode );
+}
+
+void PadStop( void )
+{
+    Log_Print( LOG_PAD, "PadStop()" );
+}
+
+// both controllers in one word, the first in the low half, a held button is a 1 bit
+u_long PadRead( int id )
+{
+    u_long  held = 0;
+    int     port;
+
+    Interrupt_Deliver();
+    for ( port = 0; port < 2; port++ ) {
+        unsigned buttons = Input_Buttons( port );
+
+        held |= ( ( buttons & 0xFF ) << 8 | buttons >> 8 ) << port * 16;
+    }
+    return held;
+}

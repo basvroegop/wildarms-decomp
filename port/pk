@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run a command in the port's build container, this checkout mounted at /work. The files of the disc and the SDK's
+# headers come from the main checkout (read-only, never committed). No process gets more than 2 GB of data, so a
+# runaway loop cannot take the machine down; put a `timeout` before anything that may not end.
+cd "$(dirname "$0")/.." || exit 1
+main="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+[ -d extracted ] || mkdir extracted
+[ -d include/psyq ] || mkdir -p include/psyq
+[ -d disc ] || mkdir disc
+exec docker run --rm -i --init --cpus="${WILDARMS_CPUS:-8}" --pids-limit=512 --ulimit data="${WILDARMS_DATA_LIMIT:-2147483648}" \
+    -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -v "$main/extracted:/work/extracted:ro" \
+    -v "$main/include/psyq:/work/include/psyq:ro" -v "$main/disc:/work/disc:ro" wildarms-port "$@"

@@ -1,0 +1,118 @@
+# The native port: Linux first, for the Steam Deck
+
+The game's own C (`src/`) compiled for x86 Linux, with native versions of the 177 PsyQ library functions it calls. No
+MIPS code is run or translated. The matching decompilation stays what it is: **the port never changes a byte of it**.
+
+You bring your own disc (BIN/CUE) and the PsyQ headers, as for the decompilation. Nothing of the game, the SDK or
+the console goes into this repository or into a published build: a built program holds the game's code and its texts,
+so everybody builds their own.
+
+## Decisions
+
+1. **A 32-bit program (i386) first.** Pointers, `long` and every struct then have the PlayStation's size, so the files of
+   the disc, which hold pointers, load unchanged. A trial compile of all 261 source files with GCC 12 `-m32` gave 240
+   without an error; the others need only the GTE macros and `stdarg.h`. A 64-bit build would need every type that comes from the disc
+   split in a file and a memory form; that is a later step, when the game runs and can be compared.
+2. **The PlayStation's memory map is kept where the game uses it.** 2 MB at 0x80000000 and the scratchpad at 0x1F800000
+   are mapped at those addresses (`MAP_FIXED_NOREPLACE`): the game loads its files at fixed places (0x8014F000,
+   0x80164000, 0x8017C000, 0x801A3000, 0x801B0000).
+3. **Primitive tags keep 24 bits of an address.** The program is linked below 16 MB and above 2 MB, and the game runs
+   on a stack inside that range; below 2 MB a tag means 0x80000000 and up. So `addPrim` and `DrawOTag` work unchanged.
+4. **The API is replaced, not the hardware.** `port/psyq/` implements the library functions (libgpu, libgte, libcd,
+   libsnd, ...) natively. No register, DMA or CPU model. The GTE functions are plain integer functions with the
+   chip's rounding and limits, because game logic reads their results. Video memory stays a 1024 x 512 image: the
+   game copies to, from and within it.
+5. **The game's data stays at its PlayStation addresses and comes from the disc** (changed in step 1; the plan was to
+   convert the assembly data and link it in). Every global of the game is an absolute address, taken from the matching
+   build. Only the functions are native.
+6. **Overlays are linked in under their own names** (`cdef05_...`), and the disc layer writes a jump to the native
+   function over the entry of each MIPS function it reads. See "How the data and the overlays work".
+7. **Changes to the game's source** are the last resort: only under `#ifdef PORT`, with a `// PORT:` reason, for what
+   the PlayStation got away with (a value never set, a wait on a variable an interrupt changes). `make check` must stay
+   165 times OK.
+8. **Same behaviour first.** 320x240, the original speed and the game's own logic, compared with the original. What
+   the Deck adds (higher resolution, 16:10, quick saves) comes after that and can be switched off.
+
+## Build and run
+
+The port needs a finished matching build: its symbol tables (`build/<module>.elf`) say where the data lives.
+
+    tools/dk make split && tools/dk make -j8
+    port/pk make -C port -j8
+    port/pk timeout 60 build/port/wildarms --fast --log=all --frames=300
+
+The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. For tests:
+
+| option | what it does |
+|---|---|
+| `--log=all` or `sys,cd,gpu,snd,pad,card,prim` | shows library calls; `prim` (every primitive) is not in `all` |
+| `--fast` | time passes only in `VSync`: every run is the same, as fast as it can be |
+| `--frames=N` | stops after N frames and lists the stubs that were called |
+| `--press=60:right,80:cross` | presses buttons at a frame. A new game: `60:right,80:cross,120:cross` |
+| `--watch=ADDR[:SIZE],...` | shows values in memory when they change |
+| `--poke=FRAME:ADDR:SIZE=VALUE,...` | writes memory: another map, a battle |
+
+A crash names the function and its callers. A function that has no native version stops the program with its name.
+
+## How the data and the overlays work
+
+**Data.** 2 MB at 0x80000000 is the console's RAM. The program loader reads `WILDARMS.EXE` into it, as the BIOS did, so
+all tables, texts and variables are where retail has them. `port/tools/modtool.c` reads the symbol table of each
+matching `build/<module>.elf` and makes every global in the compiled C an absolute address. So nothing is converted,
+commons shared with the libraries need no care, pointers inside the data are right, and loading an overlay again
+resets its data. String literals and the few `static`s that have no symbol are native.
+
+**Functions.** The same tool lists for each function its file on the disc, its offset, its size and its native version
+(`main_...`, `cdef05_...`, `cdstg016_...`). When `port/sys/disc.c` hands over a sector, `port/sys/modules.c` writes 7 bytes
+over the entry of each MIPS function in it: `mov eax, native; jmp eax`. The jump holds no relative address, so it still
+works after the game copies the code to another place. That one trick covers every call through a PlayStation address:
+`func_8017xxxx` in a battle overlay, `Exec` of a map program, the tables of functions in the data, the interface
+between main and a map program, and the scripts' opcode 24. The entry of a program's start-up code jumps to its `main`.
+A function without a native version gets an illegal instruction; the crash handler names it.
+
+**Library functions** are called `psx_<name>` in the program, so that `open`, `read` or `rename` of the BIOS cannot be
+mistaken for the host's.
+
+What follows from this:
+- A data table changed in `src/` under `#ifdef PORT` does nothing: the disc's bytes count. Change it at run time.
+- A native `&function` and the same function's address in the data are different numbers. Nothing in the source compares
+  them today (searched with a pattern, not proven).
+- When the start-up program and the opening are added (step 6), a change of program must reset the native `static`s.
+
+**Callbacks and time.** The console's interrupts come from inside library calls, on the game's thread. A CD read hands
+over all its sectors at once, inside `CdControlF`. That settles the loops that wait on a variable without calling the
+library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys_res.c` (`Fld_Resume`) and `sys_main.c`
+(`Fld_StepMapChange`). No loop on the frame counter without `VSync` was found, but not every loop was read.
+
+**What the console tolerates and a PC does not:**
+- Reads and writes through NULL. Those that were found are guarded under `#ifdef PORT`.
+- Functions that end without `return` while the caller uses the result. `Sys_ReadPads`, `Btl_Frame` and
+  `Fld_ReadTileAhead` return retail's value under `PORT`. Still open: `Btl_PickAutoCmd` (step 4).
+- Values that were never set: `Fld_MoveLeader` (step 3), `Btl_EffectRevive`, `Btl_EffectEmLaser` and
+  `Btl_RunValkyrieSpell` (step 4); see `reports/open.md`.
+- Division by zero stops the program.
+- GCC for x86 evaluates arguments from right to left. A call with two arguments that both change something (`rand()`)
+  can give another order than retail.
+
+## Steps
+
+| | step | done when |
+|---|---|---|
+| 1 | everything compiles and links; the program starts without a window | main's start-up and frame loop run, with a log of what is called: **done** (2026-12-23) |
+| 2 | graphics and input: the primitives, video memory, a window, the controller; pictures of frames for tests | the first menu and the first map can be seen |
+| 3 | the field: map programs, scripts, menus | a new game can be walked through |
+| 4 | the battles and their overlays | battles run from start to end |
+| 5 | sound: sequences, samples, streamed music | |
+| 6 | saves, the start-up program, the title and the films | the whole game from the start |
+| 7 | the Deck: full screen, sharp picture, controls, a package to install | |
+
+## Layout
+
+- `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it.
+- `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
+  before every file of the game.
+- `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions).
+- `port/psyq/`: the library functions, a file per library.
+- `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report.
+- `port/tools/`: `modtool`, which makes the names, the addresses and the function table.
+- `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

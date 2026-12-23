@@ -1171,6 +1171,10 @@ s32 Btl_Frame( u32 pad )
     if ( btlLoadState != -1 ) {
         Btl_Enter();
         // R36: no value, as retail: $v0 is what Btl_Enter left
+#ifdef PORT
+        // PORT: main goes on with the value as the pad: no buttons while the battle loads
+        return 0;
+#endif
         return;
     }
     ctx->pressed = ~ctx->buttons & pad;

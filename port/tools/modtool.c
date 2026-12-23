@@ -1,0 +1,417 @@
+// modtool.c -- connects natively compiled game code to the memory image of the PlayStation program
+//
+// The game's data keeps its PlayStation addresses: at run time the files of the disc are loaded where the
+// console loads them, and every global of the game is the absolute address the matching build gives it (the
+// symbol table of build/<module>.elf). Only the functions are native. This tool makes the three things that
+// needs, for one module (WILDARMS.EXE, an overlay, a map program, ...):
+//
+//   modtool names <psyq names> <module>           a --redefine-syms list for objcopy: an overlay's functions get
+//                                                 the module's name in front, library functions "psx_"
+//   modtool asm <module> <in.s> <out.s> [report]  rewrites GCC's assembly: definitions of globals go away and
+//                                                 each global becomes "name = 0x800xxxxx"
+//   modtool table <psyq names> <module>...        the table of functions per module (assembly), from which the
+//                                                 disc layer (port/sys/modules.c) patches a jump to the native
+//                                                 function over each MIPS function it reads
+#include <ctype.h>
+#include <elf.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    const char *name;
+    unsigned    addr;
+    unsigned    size;
+    int         isFunc;     // a function defined by this module or, for an overlay, by main
+    int         isOwn;      // defined in this module (not an absolute symbol)
+    int         used;
+} symbol_t;
+
+typedef struct {
+    char        name[16];
+    symbol_t    *syms;
+    int         count;
+    unsigned    entry;      // __SN_ENTRY_POINT, or 0
+} module_t;
+
+static void Die( const char *fmt, ... )
+{
+    va_list ap;
+
+    va_start( ap, fmt );
+    fprintf( stderr, "modtool: " );
+    vfprintf( stderr, fmt, ap );
+    fprintf( stderr, "\n" );
+    va_end( ap );
+    exit( 1 );
+}
+
+static char *ReadFile( const char *path, size_t *size )
+{
+    FILE    *f = fopen( path, "rb" );
+    char    *data;
+    long    n;
+
+    if ( !f ) {
+        Die( "cannot open %s", path );
+    }
+    fseek( f, 0, SEEK_END );
+    n = ftell( f );
+    rewind( f );
+    data = malloc( n + 1 );
+    if ( fread( data, 1, n, f ) != (size_t)n ) {
+        Die( "cannot read %s", path );
+    }
+    data[n] = 0;
+    fclose( f );
+    if ( size ) {
+        *size = n;
+    }
+    return data;
+}
+
+static int CompareNames( const void *a, const void *b )
+{
+    return strcmp( ( (const symbol_t *)a )->name, ( (const symbol_t *)b )->name );
+}
+
+static int CompareAddrs( const void *a, const void *b )
+{
+    const symbol_t *x = a, *y = b;
+
+    return x->addr < y->addr ? -1 : x->addr > y->addr ? 1 : strcmp( x->name, y->name );
+}
+
+static symbol_t *Find( module_t *m, const char *name )
+{
+    symbol_t key = { .name = name };
+
+    return bsearch( &key, m->syms, m->count, sizeof( symbol_t ), CompareNames );
+}
+
+// the global symbols of build/<name>.elf
+static void LoadModule( module_t *m, const char *name )
+{
+    char        path[64];
+    char        *elf;
+    Elf32_Ehdr  *eh;
+    Elf32_Shdr  *sh;
+    int         i, j;
+
+    snprintf( m->name, sizeof( m->name ), "%s", name );
+    snprintf( path, sizeof( path ), "build/%s.elf", name );
+    elf = ReadFile( path, NULL );
+    eh = (Elf32_Ehdr *)elf;
+    sh = (Elf32_Shdr *)( elf + eh->e_shoff );
+    for ( i = 0; i < eh->e_shnum && sh[i].sh_type != SHT_SYMTAB; i++ ) {
+    }
+    if ( i == eh->e_shnum ) {
+        Die( "%s has no symbols", path );
+    }
+    Elf32_Sym   *sym = (Elf32_Sym *)( elf + sh[i].sh_offset );
+    char        *str = elf + sh[sh[i].sh_link].sh_offset;
+    int         n = sh[i].sh_size / sizeof( Elf32_Sym );
+
+    m->syms = calloc( n, sizeof( symbol_t ) );
+    m->count = 0;
+    m->entry = 0;
+    for ( j = 0; j < n; j++ ) {
+        symbol_t *s = &m->syms[m->count];
+
+        if ( ELF32_ST_BIND( sym[j].st_info ) == STB_LOCAL || sym[j].st_shndx == SHN_UNDEF ) {
+            continue;
+        }
+        s->name = str + sym[j].st_name;
+        s->addr = sym[j].st_value;
+        s->size = sym[j].st_size;
+        s->isOwn = sym[j].st_shndx != SHN_ABS;
+        s->isFunc = s->isOwn && ELF32_ST_TYPE( sym[j].st_info ) == STT_FUNC;
+        if ( !strcmp( s->name, "__SN_ENTRY_POINT" ) ) {
+            m->entry = s->addr;
+        }
+        m->count++;
+    }
+    qsort( m->syms, m->count, sizeof( symbol_t ), CompareNames );
+}
+
+// a program of its own, not an overlay of WILDARMS.EXE
+static int IsProgram( const char *name )
+{
+    return !strcmp( name, "main" ) || !strcmp( name, "boot" ) || !strcmp( name, "opening" );
+}
+
+// An overlay's file names main's functions as absolute symbols: mark those that are functions of main, so that
+// they are linked natively. Functions of other overlays stay absolute: they are called in memory.
+static void MarkMainFunctions( module_t *m, module_t *main )
+{
+    int i;
+
+    for ( i = 0; i < m->count; i++ ) {
+        symbol_t *s = &m->syms[i];
+
+        if ( !s->isOwn ) {
+            symbol_t *t = Find( main, s->name );
+
+            s->isFunc = t && t->isFunc && t->addr == s->addr;
+        }
+    }
+}
+
+static char **psyqNames;
+static int  psyqCount;
+
+static int CompareStrings( const void *a, const void *b )
+{
+    return strcmp( *(char *const *)a, *(char *const *)b );
+}
+
+static void LoadPsyqNames( const char *path )
+{
+    char *p = ReadFile( path, NULL );
+
+    psyqNames = malloc( sizeof( char * ) * 4096 );
+    for ( p = strtok( p, " \n" ); p; p = strtok( NULL, " \n" ) ) {
+        if ( psyqCount == 4096 ) {
+            Die( "too many library names" );
+        }
+        psyqNames[psyqCount++] = p;
+    }
+    qsort( psyqNames, psyqCount, sizeof( char * ), CompareStrings );
+}
+
+static int IsPsyq( const char *name )
+{
+    return bsearch( &name, psyqNames, psyqCount, sizeof( char * ), CompareStrings ) != NULL;
+}
+
+// the native symbol of function name of module m
+static const char *NativeName( module_t *m, symbol_t *s )
+{
+    static char buf[256];
+
+    if ( IsPsyq( s->name ) ) {
+        snprintf( buf, sizeof( buf ), "psx_%s", s->name );
+    } else if ( !strcmp( m->name, "main" ) && strcmp( s->name, "main" ) ) {
+        return s->name;
+    } else {
+        snprintf( buf, sizeof( buf ), "%s_%s", m->name, s->name );
+    }
+    return buf;
+}
+
+static void WriteNames( module_t *m )
+{
+    int i;
+
+    for ( i = 0; i < psyqCount; i++ ) {
+        printf( "%s psx_%s\n", psyqNames[i], psyqNames[i] );
+    }
+    for ( i = 0; i < m->count; i++ ) {
+        symbol_t *s = &m->syms[i];
+
+        if ( s->isOwn && s->isFunc && !IsPsyq( s->name ) && strcmp( NativeName( m, s ), s->name ) ) {
+            printf( "%s %s\n", s->name, NativeName( m, s ) );
+        }
+    }
+}
+
+static int IsNameChar( int c )
+{
+    return isalnum( c ) || c == '_' || c == '.';
+}
+
+// the data symbol a line defines or describes: "name:", or the operand of one of these directives
+static symbol_t *DefinedData( module_t *m, const char *line, char *name )
+{
+    static const char *directives[] = { ".globl", ".type", ".size", ".comm", ".local", ".weak" };
+    const char  *p = line;
+    symbol_t    *s;
+    int         i, n;
+
+    if ( *p == '\t' ) {
+        for ( i = 0; i < 6; i++ ) {
+            n = strlen( directives[i] );
+            if ( !strncmp( p + 1, directives[i], n ) && isspace( p[n + 1] ) ) {
+                break;
+            }
+        }
+        if ( i == 6 ) {
+            return NULL;
+        }
+        p += n + 2;
+    }
+    for ( n = 0; IsNameChar( p[n] ) && n < 255; n++ ) {
+        name[n] = p[n];
+    }
+    name[n] = 0;
+    if ( line == p && p[n] != ':' ) {
+        return NULL;
+    }
+    s = Find( m, name );
+    return s && !s->isFunc ? s : NULL;
+}
+
+static void RewriteAsm( module_t *m, const char *in, const char *out, const char *report )
+{
+    char    *text = ReadFile( in, NULL );
+    char    *line, *next;
+    char    name[256];
+    FILE    *f = fopen( out, "w" );
+    int     i;
+
+    if ( !f ) {
+        Die( "cannot write %s", out );
+    }
+    for ( line = text; *line; line = next ) {
+        symbol_t *s;
+
+        next = strchr( line, '\n' );
+        if ( next ) {
+            *next++ = 0;
+        } else {
+            next = line + strlen( line );
+        }
+        s = DefinedData( m, line, name );
+        if ( s ) {
+            // a size that differs from the matching build's is a type the two compilers lay out differently
+            char *size = strstr( line, "\t.size\t" ) || strstr( line, "\t.comm\t" ) ? strchr( line, ',' ) : NULL;
+
+            if ( size && report && s->size && s->size != strtoul( size + 1, NULL, 0 ) ) {
+                FILE *r = fopen( report, "a" );
+
+                fprintf( r, "%s %s: %lu here, %u in the matching build\n", m->name, name,
+                         strtoul( size + 1, NULL, 0 ), s->size );
+                fclose( r );
+            }
+            continue;
+        }
+        fprintf( f, "%s\n", line );
+        if ( strstr( line, "\t.string\t" ) || strstr( line, "\t.ascii\t" ) ) {
+            continue;
+        }
+        for ( char *p = line; *p && *p != '#'; ) {
+            int n = 0;
+
+            if ( *p == '%' ) {
+                p++;
+                while ( isalnum( *p ) ) {
+                    p++;
+                }
+            } else if ( IsNameChar( *p ) ) {
+                while ( IsNameChar( p[n] ) && n < 255 ) {
+                    name[n] = p[n];
+                    n++;
+                }
+                name[n] = 0;
+                p += n;
+                if ( !isdigit( name[0] ) && ( s = Find( m, name ) ) && !s->isFunc ) {
+                    s->used = 1;
+                }
+            } else {
+                p++;
+            }
+        }
+    }
+    for ( i = 0; i < m->count; i++ ) {
+        if ( m->syms[i].used ) {
+            fprintf( f, "%s = 0x%x\n", m->syms[i].name, m->syms[i].addr );
+        }
+    }
+    fclose( f );
+}
+
+// where a module lives on the disc: file, offset of its first byte in memory in that file, load address
+static void DiscPlace( const char *name, const char **file, unsigned *offset, unsigned *base )
+{
+    int n = atoi( name + strcspn( name, "0123456789" ) );
+
+    if ( !strcmp( name, "main" ) ) {
+        *file = "\\\\EXE\\\\WILDARMS.EXE", *offset = 0x800, *base = 0x80011420;
+    } else if ( !strcmp( name, "boot" ) ) {
+        *file = "\\\\EXE\\\\SCUS_946.08", *offset = 0x800, *base = 0x80011420;
+    } else if ( !strcmp( name, "opening" ) ) {
+        *file = "\\\\EXE\\\\OPENING.EXE", *offset = 0x800, *base = 0x80140000;
+    } else if ( !strcmp( name, "ut0" ) ) {
+        *file = "\\\\SYS\\\\UT0.OVR", *offset = 0, *base = 0x801B0000;
+    } else if ( !strncmp( name, "cdef", 4 ) ) {
+        *file = "\\\\BIN\\\\CDEF.BIN", *offset = n * 0x7000, *base = 0x8017C000;
+    } else if ( !strncmp( name, "cdgd", 4 ) ) {
+        *file = "\\\\BIN\\\\CDGD.BIN", *offset = n * 0x2D000, *base = 0x8017C000;
+    } else if ( !strncmp( name, "cdstg", 5 ) ) {
+        *file = "\\\\BIN\\\\CDSTG.BIN", *offset = n * 0x91000, *base = 0x8014F000;
+    } else {
+        Die( "unknown module %s", name );
+    }
+}
+
+static void WriteTable( module_t *main, int count, char **names )
+{
+    int i, j;
+
+    printf( "# made by port/tools/modtool.c: the functions of every module and their native versions\n" );
+    printf( "\t.section .rodata\n" );
+    for ( i = 0; i < count; i++ ) {
+        module_t m;
+
+        LoadModule( &m, names[i] );
+        MarkMainFunctions( &m, main );
+        qsort( m.syms, m.count, sizeof( symbol_t ), CompareAddrs );
+        printf( "%s_functions:\n", names[i] );
+        for ( j = 0; j < m.count; j++ ) {
+            symbol_t *s = &m.syms[j];
+
+            if ( !s->isOwn || !s->isFunc ) {
+                continue;
+            }
+            if ( s->size && s->size < 8 ) {
+                Die( "%s %s: too small for a jump", names[i], s->name );
+            }
+            // a program's entry (crt0) becomes its main
+            const char *native = s->addr == m.entry ? "main" : s->name;
+            symbol_t n = *s;
+            n.name = native;
+            char buf[256];
+            snprintf( buf, sizeof( buf ), "%s", NativeName( &m, &n ) );
+            printf( "\t.weak %s\n\t.long 0x%x, %s, 1f\n\t.pushsection .rodata.str\n1:\t.string \"%s\"\n"
+                    "\t.popsection\n", buf, s->addr, buf, s->name );
+        }
+        printf( "\t.long 0, 0, 0\n" );
+        free( m.syms );
+    }
+    printf( "\t.globl portModules\nportModules:\n" );
+    for ( i = 0; i < count; i++ ) {
+        const char  *file;
+        unsigned    offset, base;
+
+        DiscPlace( names[i], &file, &offset, &base );
+        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions\n\t.pushsection .rodata.str\n1:\t.string \"%s\"\n"
+                "2:\t.string \"%s;1\"\n\t.popsection\n", offset, base, names[i], names[i], file );
+    }
+    printf( "\t.long 0, 0, 0, 0, 0\n\t.section .note.GNU-stack,\"\",@progbits\n" );
+}
+
+int main( int argc, char **argv )
+{
+    module_t m, mainModule;
+
+    if ( argc >= 4 && !strcmp( argv[1], "names" ) ) {
+        LoadPsyqNames( argv[2] );
+        LoadModule( &m, argv[3] );
+        WriteNames( &m );
+    } else if ( argc >= 5 && !strcmp( argv[1], "asm" ) ) {
+        LoadModule( &m, argv[2] );
+        if ( !IsProgram( argv[2] ) ) {
+            LoadModule( &mainModule, "main" );
+            MarkMainFunctions( &m, &mainModule );
+        }
+        RewriteAsm( &m, argv[3], argv[4], argc > 5 ? argv[5] : NULL );
+    } else if ( argc >= 4 && !strcmp( argv[1], "table" ) ) {
+        LoadPsyqNames( argv[2] );
+        LoadModule( &mainModule, "main" );
+        WriteTable( &mainModule, argc - 3, argv + 3 );
+    } else {
+        Die( "usage: names|asm|table ..." );
+    }
+    return 0;
+}

@@ -1536,3 +1536,13 @@ Open:
 13. ~~Niet-additieve typewijzigingen~~: klaar (`unk_110[2]`, party als struct van 12 bytes, `unk_408`).
 14. ~~Sibling binaries~~: EU en JP verzameld (2026-12-02), geen symbolen; EU is een cdk-build (Cygnus 2.7.2-970404) van dezelfde
     bron (§2, bewijsbronnen 3); `make eucheck` is de kruiscontrole. Open: demoschijven.
+
+## 7. De port (sinds 2026-12-23)
+
+De gebruiker wil een native port, eerst Linux (Steam Deck). Alles staat in `port/`; ontwerp, besluiten en stappen in
+`port/README.md`. Voor port-lanes geldt:
+- `src/` en `include/` blijven de matching decompilatie: de byte gate blijft 165 keer OK. Een wijziging voor de port mag
+  daar alleen onder `#ifdef PORT` met een `// PORT:`-reden, en alleen als het in `port/` niet kan.
+- De code in `port/` is gewone moderne C (geen R-regels, wel leesbaar, met een korte uitleg per bestand).
+- Alles draait via `port/pk` (met geheugenlimiet) en met een `timeout`; nooit een programma buiten de container starten.
+- Geen speldata, schermbeelden, SDK-tekst of BIOS in de repo. Code uit de recomp (`wildarms-recomp`) of een emulator niet overnemen.
