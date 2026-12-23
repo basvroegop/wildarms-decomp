@@ -55,8 +55,10 @@ the opening film, the title. Options, most of them for tests:
 | `--watch=ADDR[:SIZE],...` | shows values in memory when they change |
 | `--poke=FRAME:ADDR:SIZE=VALUE,...` | writes memory: another map, a battle |
 | `--headless`, `--window` | without or with a window; a window is the default when there is a display |
-| `--fullscreen`, `--scale=whole` | starts on the full screen (a package does by itself; `--no-fullscreen`); enlarges by whole numbers only |
-| `--keyboard` | the keyboard plays as well while a controller is connected |
+| `--fullscreen`, `--scale=whole` | starts on the full screen (a package does by itself; `--no-fullscreen`); enlarges by whole numbers only (`--scale=fit`) |
+| `--keyboard` | the keyboard plays as well while a controller is connected (`--no-keyboard`) |
+| `--volume=N` | the loudness of everything, 0 to 10 |
+| `--settings=FILE` | where the settings menu keeps what the player has set; `none`: nowhere. Without a window there is no file unless this names one |
 | `--shot=FRAME:FILE.png,...` | writes what the screen shows; `--shot-vram=` writes the whole video memory |
 | `--card1=FILE`, `--card2=FILE` | the memory cards; `none` is an empty slot |
 | `--play=FILE[,NAME=VALUE...]` | a scripted player, see "Tests" |
@@ -65,7 +67,7 @@ the opening film, the title. Options, most of them for tests:
 | `--wav=FILE` | writes what sounds to a file, also without a device or a window; with `--fast` the same file every time |
 | `--sound-twins` | with `--fast` and `--skip-intro`: runs the original's sound library beside the port's, see "Sound" |
 | `--film-twins=FILE` | unpacks a film of the disc also with the original's code, compares, and ends; see "Films" |
-| `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none |
+| `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
 
@@ -83,8 +85,9 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | cross, circle, square, triangle | Z or Enter, X or Escape, A, S | A, B, X, Y |
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
+| the port's settings | F1 | both sticks pressed (L3 + R3) |
 
-F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers. Every controller plays as the first one.
+F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
 with A and Escape along with B, and a player got the menu of Start with every A.
 
@@ -131,6 +134,57 @@ through Steam; those of step 6 and 7 not yet.
 6. **A second controller,** and the Deck in a dock with a television of 1080p or 4K.
 7. **Closing from Steam's menu** right after a save, then starting again: the save is there.
 8. **The battery and the heat** in half an hour of play, beside another small game.
+9. **The settings menu:** press both sticks in a town, in a battle, on the title; and Menu, Options, Settings. The hero must not move or
+   act when it closes. Change the volume and "Start of the game", close the game, start it again. "Window" does nothing useful in
+   gaming mode.
+
+## The settings menu
+
+F1, both sticks pressed (L3 + R3), or "Settings" at the end of the game's own Options window. The first two work at any
+moment, also over the logos, the title and the choice of a save. Up and down choose a line, left and right change it, cross goes to the next choice,
+circle, F1 or both sticks close. An option works at once, except the start of the game.
+
+| line | in `settings.txt` | default |
+|---|---|---|
+| Screen | `screen = window` or `full` | window; full in a package |
+| Picture size | `size = fill` or `whole` | fill |
+| Dithering | `dithering = on` or `off` | on |
+| Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
+| Start of the game | `start = intro` or `saves` | intro |
+| Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
+| All defaults | | press it twice |
+
+**The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
+defaults. Only lines of options that changed are written; comments and what this version does not know stay. A wrong
+value or an unknown line gives a line in the log and nothing else. It is written as the cards are: beside it, to the disk, then
+the name. A file that is damaged (no text, or too long) counts for nothing and is kept as `settings.txt.old` when a new one is written.
+
+**A new option** takes two things: a variable with its default, wherever the option does its work, and an entry in the table
+`settings[]` of `port/sys/settings.c`:
+
+    { .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
+      .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
+
+- `.choices` is a list in the order of the variable's values 0, 1, ...: the word in the file, the text on the screen (17 letters
+  at most), the command line's option. Or a number: `.most = 10, .option = "--volume="`.
+- `.label` has room for 17 letters, each line of `.help` for 38.
+- `.apply` is called after a change, for what does not look at its variable all the time. It runs on the game's thread, in the menu.
+- When it only works from the next start, the help line has to say so ("Start of the game").
+
+The screen, the file, the command line and "All defaults" follow. With more than eight lines the menu scrolls. Then add the option to the
+text of `--help` (`port/sys/main.c`) and to `DEFAULTS` and `OTHER` in `port/tests/settings.py`, which then tests its line in the file.
+
+**How it stops the game** (`port/sys/setmenu.c`). The menu runs inside `VSync`, where the game waits anyway: it shows
+pictures of its own and leaves the 2 MB of memory and the video memory alone. The clock, the disc's sound and the frame count stand
+still; the sequences and effects play on. The buttons held when it closes count for the game only after they were let go. It does not
+open over a film, while a card is read or written, or when the game does not reach `VSync` within half a second. So a run with the menu opening
+at any moment ends with the same memory as one without; only the three lists of which voice sounds for which effect can differ, because the music went on.
+
+**What it is drawn with.** Letters, frame and cursor come from the game's own pictures on the disc, and the frame from the
+video memory once the game has it there: a window that the player has drawn in the game's editor is the menu's as well.
+
+**In the game's source** only `src/main/menu_status.c` changed: two calls under `#ifdef PORT`, for the entry in the Options
+window (`port/game/option.c`).
 
 ## How the data and the overlays work
 
@@ -350,6 +404,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
+| `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
@@ -357,6 +412,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
     port/pk port/tests/saves.sh port/tests/loadall.play                          # the folder is build/port/cards
     port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
     port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
+
+The command `settings EVERY [SEED]` opens the settings menu at random moments of any script; the run must end the same as without it.
 
 **Battles.** `port/pk port/tests/battles.py` runs 1108 battles, eight at a time, in about ten minutes; `battles.py spell_2 guardian` only
 those whose names begin so. Each is a script of `port/tests/battle/` with other numbers:
@@ -409,11 +466,12 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes.
+  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), the scripted player (`play.c`), the
+  files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/tests/`: what the players do, and the scripts that run them.

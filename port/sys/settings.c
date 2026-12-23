@@ -1,7 +1,7 @@
 // settings.c -- what a player can set: the table of options, the file they are kept in, and their place on the command line
 //
 // THE TABLE BELOW IS ALL THERE IS TO AN OPTION. A new one is a variable with its default, wherever the option does its work,
-// and an entry here. The screen (menu.c), the file, the command line and "All defaults" follow the table.
+// and an entry here. The screen (setmenu.c), the file, the command line and "All defaults" follow the table.
 //
 // The command line wins over the file, and the file over the defaults, which are what the variables hold when the program
 // starts. The file is settings.txt beside the memory cards, a line for each option that differs or has been changed:
@@ -51,7 +51,7 @@ static const setting_t settings[] = {
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
     { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
-    { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts, .nextStart = 1,
+    { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },

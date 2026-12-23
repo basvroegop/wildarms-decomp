@@ -82,7 +82,6 @@ typedef struct {
     int             most;
     const char      *option;                        // of a number on the command line: "--volume="
     void            (*apply)( void );               // called on the game's thread after a change; most variables need none
-    int             nextStart;                      // has its effect only when the program starts again: the help says so
 } setting_t;
 
 void Settings_Init( void );                         // the variables hold the defaults now
