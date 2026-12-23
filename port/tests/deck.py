@@ -1,16 +1,33 @@
 #!/usr/bin/env python3
-"""deck.py -- the program on a player's machine: his cards, and later the window; eight runs at a time
+"""deck.py -- the program on a player's machine: his cards, the window, the desktop; eight runs at a time
 
     port/pk port/tests/deck.py [NAME...]
 
-NAME picks checks by the start of their names; without one, all of them.
+NAME picks checks by the start of their names; without one, all of them (about two minutes).
 
-    card_moment   a save over an older one, ended at every frame of it: the older save or the new one, nothing else
-    card_battery  the same, ended before every single call that changes the file on the disk
-    card_disk     a disk that is full, that fails, or that does not let the file be put in place: the card stays
-    card_wrong    files that are no card, too: not touched; a damaged card is kept when the game formats it
-    card_two      two copies of the program with the same card, one after the other and at the same time
-What it writes goes to build/port/deck/ (never into git).
+    card_moment     a save over an older one, ended at every frame of it: the older save or the new one, nothing else
+    card_battery    the same, ended before every single call that changes the file on the disk
+    card_disk       a disk that is full, that fails, or that does not let the file be put in place: the card stays
+    card_wrong      files that are no card, too: not touched; a damaged card is kept when the game formats it
+    card_two        two copies of the program with the same card, one after the other and at the same time
+    window_pace     35 seconds in the field on screens of 40 to 90 Hz: pictures at an uneven pace, pictures left out
+    window_buttons  how long a press takes at 40 Hz; a controller that comes late, goes with buttons held, comes back
+    window_load     processor time and wake-ups per second in the field, a battle and a film
+    window_sleep    stopped for some seconds, as the Deck stops a game: it goes on where it was, with its sound
+    window_end      told to end at any moment, also inside a save: at once, and the card is whole
+
+These need a desktop, which the image of port/docker/Dockerfile.test has. Without it they are left out:
+
+    docker build -t wildarms-test -f port/docker/Dockerfile.test port/docker
+    WILDARMS_IMAGE=wildarms-test port/pk port/tests/deck.py desk_
+
+    desk_focus      another window takes the keyboard while a button is held; the window's cross
+    desk_sound      the sound server comes late, changes its device, stops and comes back
+    desk_package    the package (port/package/make.sh first): wrong discs, a wrong card, a disc that goes away, a new
+                    package over an old one, the entry in the menu
+
+The window's checks run without a real screen: deck_shim.c plays one of any rate, and the controller. PROGRAM=FILE tries
+another program. What the checks write goes to build/port/deck/ (never into git).
 """
 import os
 import re
@@ -272,7 +289,7 @@ class Game:
         os.close(self.control)
         self.fifo.unlink()
         log = self.save()
-        assert code == 0 or 'OLD' in os.environ, 'exit %d' % code
+        assert code == 0, 'exit %d' % code
         return took, log
 
 
@@ -714,6 +731,10 @@ def main():
 
     failed = 0
     chosen = [one for one in checks if not names or any(one[0].startswith(name) for name in names)]
+    if not all(map(shutil.which, ('Xvfb', 'openbox', 'xdotool', 'pulseaudio'))):
+        for title, _ in [one for one in chosen if one[0].startswith('desk_')]:
+            print('%-16snot tried: needs the image of port/docker/Dockerfile.test' % title)
+        chosen = [one for one in chosen if not one[0].startswith('desk_')]
     for title, good, text in ThreadPoolExecutor(3).map(attempt, chosen):
         print('%-16s%s %s' % (title, 'ok:' if good else 'FAILS:', text), flush=True)
         failed += not good

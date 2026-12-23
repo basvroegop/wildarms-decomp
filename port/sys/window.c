@@ -31,7 +31,7 @@ int             windowKeyboard;                 // --keyboard
     F( RenderCopy ) F( RenderPresent ) F( PollEvent ) F( GameControllerOpen ) F( QuitSubSystem )                    \
     F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
     F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
-    F( GetCurrentAudioDriver )
+    F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -534,8 +534,13 @@ void Window_Init( void )
     sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
     sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
     if ( sdl.Init( SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER ) < 0 ) {
+        wrong = sdl.GetError();
+    } else if ( !getenv( "SDL_VIDEODRIVER" ) && !strcmp( sdl.GetCurrentVideoDriver(), "offscreen" ) ) {
+        wrong = "no screen was found";      // SDL's last resort: the game would run with nothing to see
+    }
+    if ( wrong ) {
         Port_Stop( "No window can be opened: %s.\n\nWithout a screen, or without the system's 32-bit libraries for X11, "
-                   "which Steam needs as well, the game cannot run.", sdl.GetError() );
+                   "which Steam needs as well, the game cannot run.", wrong );
     }
 }
 
