@@ -197,12 +197,40 @@ INLINE void Gather( const paint_t *p, int count, unsigned u, unsigned v, int ste
     }
 }
 
+// The usual case, without a texture window: u and v are moved up until they run round by themselves after 256.
+#define ROUND           ( 32 - 8 - FRACTION )
+
+INLINE void GatherWhole( const paint_t *p, int count, unsigned u, unsigned v, int stepU, int stepV, int bits )
+{
+    const unsigned char     *page = (const unsigned char *)&vram[p->pageY][p->pageX], *at;
+    const unsigned short    *clut = p->clut;
+    unsigned short          *to = texels, *end = to + count;
+
+    u <<= ROUND;
+    v <<= ROUND;
+    stepU = (unsigned)stepU << ROUND;
+    stepV = (unsigned)stepV << ROUND;
+    for ( ; to < end; to++, u += stepU, v += stepV ) {
+        at = &page[( v >> 24 ) * sizeof( vram[0] )];
+        if ( bits == 4 ) {
+            *to = clut[at[u >> 25] >> ( u >> 24 & 1 ) * 4 & 0xF];
+        } else {
+            *to = clut[at[u >> 24]];
+        }
+    }
+}
+
 static void GatherTexels( const paint_t *p, int count, const int *value, const int *step, int fromFine )
 {
     unsigned    u = value[TEX_U], v = value[TEX_V];
     int         stepU = step[TEX_U], stepV = step[TEX_V];
+    int         whole = p->andU == 0xFF && p->andV == 0xFF && !p->orU && !p->orV;
 
-    if ( fromFine ) {
+    if ( whole && p->texture == TEX_4BIT ) {
+        GatherWhole( p, count, u, v, stepU, stepV, 4 );
+    } else if ( whole && p->texture == TEX_8BIT && p->pageX <= VRAM_W - 128 ) {
+        GatherWhole( p, count, u, v, stepU, stepV, 8 );
+    } else if ( fromFine ) {
         Gather( p, count, u, v, stepU, stepV, FROM_FINE );
     } else if ( p->texture == TEX_4BIT ) {
         Gather( p, count, u, v, stepU, stepV, FROM_4BIT );
