@@ -17,6 +17,7 @@
 #include "port.h"
 
 #define CHUNK               256             // samples made at a time, at most
+#define LONGEST_GAP         2000000         // time without sound that is made up for; more was a program held still
 #define DEVICE_PATIENCE     1000000         // microseconds without a question before the device counts as gone
 
 int                     soundOff;           // --no-sound
@@ -133,7 +134,6 @@ static void Fill( short *out, int count )
 void Sound_Init( void )
 {
     Spu_Init();
-    madeAt = Clock_Microseconds();
 }
 
 void Sound_OpenDevice( void )
@@ -158,7 +158,12 @@ void Sound_VBlank( void )
         madeAt = askedAt;
     }
     if ( !clockFast && !deviceOn ) {
-        int count = (long long)( now - madeAt ) * SOUND_RATE / 1000000;
+        int count;
+
+        if ( now - madeAt > LONGEST_GAP ) {             // or the first time
+            madeAt = now;
+        }
+        count = (long long)( now - madeAt ) * SOUND_RATE / 1000000;
 
         madeAt += (long long)count * 1000000 / SOUND_RATE;
         Make( NULL, count );

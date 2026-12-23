@@ -21,6 +21,7 @@ OUT = Path('build/port/sound')
 PROGRAM = 'build/port/wildarms'
 CARDS = Path('build/port/cards')
 SAVE = ('wild-arms.14496', 0)
+LATE = ('SCEVMC0-SCUS94608', 0)                     # the story is over: the maps' scripts leave a visitor alone
 SOME_MAPS = (1, 40)
 
 
@@ -68,7 +69,7 @@ def runs():
     for number, (x, z, direction) in entrances().items():
         title = 'map_%03d' % number
         result.append((title, lambda title=title, number=number, x=x, z=z, direction=direction:
-                       twins(title, 'mapsound', toMap=number, toX=x, toZ=z, toDir=direction, seconds=60)))
+                       twins(title, 'mapsound', toMap=number, toX=x, toZ=z, toDir=direction, seconds=60, save=LATE)))
     return result
 
 

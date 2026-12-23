@@ -4,7 +4,7 @@
 //     wavcheck FILE levels STEP        the average level of every STEP seconds
 //     wavcheck FILE silent FROM TO     fails when anything sounds between two times (in seconds)
 //     wavcheck FILE sounds FROM TO     fails when nothing does
-//     wavcheck FILE pitch FROM TO HZ   fails unless HZ is the strongest tone there within a sixth of a semitone
+//     wavcheck FILE notes STEP         for every STEP seconds how strong each of 72 notes is, from C of 65 Hz up
 //     wavcheck FILE same OTHER         fails unless both hold the same sound
 //
 // A click is a jump between two samples far larger than the samples around it move: the start of a drum moves on.
@@ -100,19 +100,16 @@ static double Strength( int from, int to, double hz )
     return sqrt( re * re + im * im ) / ( to - from );
 }
 
-static double StrongestTone( int from, int to )
+static void PrintNotes( int step )
 {
-    double  best = 0, at = 0, hz;
+    int from, note;
 
-    for ( hz = 40; hz < 8000; hz *= pow( 2, 1 / 72.0 ) ) {
-        double strength = Strength( from, to, hz );
-
-        if ( strength > best ) {
-            best = strength;
-            at = hz;
+    for ( from = 0; from + step <= count; from += step ) {
+        for ( note = 36; note < 36 + 72; note++ ) {
+            printf( "%.0f ", Strength( from, from + step, 440 * pow( 2, ( note - 69 ) / 12.0 ) ) );
         }
+        printf( "\n" );
     }
-    return at;
 }
 
 int main( int argc, char **argv )
@@ -121,7 +118,7 @@ int main( int argc, char **argv )
     double  first = 0;
 
     if ( argc < 2 ) {
-        fprintf( stderr, "usage: wavcheck FILE [levels STEP | silent FROM TO | sounds FROM TO | pitch FROM TO HZ | same OTHER]\n" );
+        fprintf( stderr, "usage: wavcheck FILE [levels STEP | silent FROM TO | sounds FROM TO | notes STEP | same OTHER]\n" );
         return 2;
     }
     Load( argv[1], &samples, &count );
@@ -150,6 +147,10 @@ int main( int argc, char **argv )
         }
         return 0;
     }
+    if ( argc == 4 && !strcmp( argv[2], "notes" ) ) {
+        PrintNotes( atof( argv[3] ) * RATE );
+        return 0;
+    }
     if ( argc == 4 && !strcmp( argv[2], "same" ) ) {
         short   *mine = samples;
         int     pairs = count, i;
@@ -175,12 +176,6 @@ int main( int argc, char **argv )
 
         printf( "%s to %s s: peak %d\n", argv[3], argv[4], peak );
         return ( peak <= SILENT ) != ( argv[2][1] == 'i' );
-    }
-    if ( argc == 6 && !strcmp( argv[2], "pitch" ) ) {
-        double hz = StrongestTone( from, to ), off = 12 * log2( hz / atof( argv[5] ) );
-
-        printf( "%s to %s s: %.1f Hz, %+.2f semitones from %s\n", argv[3], argv[4], hz, off, argv[5] );
-        return fabs( off ) > 1 / 6.0 + 0.01;
     }
     return 2;
 }
