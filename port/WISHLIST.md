@@ -11,6 +11,7 @@ Things the original does not have, for when steps 4 to 7 of `README.md` are done
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | open; the sound allows for it since step 5 |
+| Fix for the "255 item trick", on or off | user, 2026-12-23 | open; the cause is known |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | to be looked into |
 | Dual screen | user, 2026-12-23 | only once there is an Android port |
 
@@ -52,6 +53,22 @@ A button that makes the game run faster while the music goes on at its own speed
 - Where the game keeps time with sound it should go at normal speed: the title screen (waits for the end of its track) and the
   films. In the rest of the game nothing waits for music or a voice to end; a script only waits until a track has started.
 - To decide then: hold the button or switch with it, or a choice between the two.
+
+## The "255 item trick"
+
+A well-known fault of the original that turns one item into 255. A setting chooses between the original's behaviour and the fix.
+
+- How players do it: have one of the item. In a battle Rudy and Jack are told to use a Heal Berry each; then Cecilia swaps the berry
+  with the item in the list and defends. After the turn there are 255 of the item.
+- The cause, read in the source: a command remembers the item (`cmd->action`) and its *place in the list* (`cmd->entry`). The swap
+  (`src/main/btl_memberwin.c`) changes the list but not the commands that were given before. `Btl_UseItem` (`src/main/game_item.c`)
+  then does what a berry does, but `Game_UseUpItem` takes one away from whatever is at the old place now: 1 - 1 = 0 for Rudy,
+  0 - 1 = 255 for Jack, because a count is one byte without a sign and nothing looks whether any are left.
+- The fix: `Btl_UseItem` looks up where the item is now (`Game_FindItemSlot`) before it is used, and never takes from a count of 0.
+  Under `#ifdef PORT` or in `port/`.
+- To be tested then: the trick with the setting on and off (`order` of the scripted player), one berry left with two who want to use
+  it (what the second one does), and the mystic use of items (Force "Mystic"), which goes by the list as well.
+- Decided (user, 2026-12-23): off at first, so the trick works until the player turns the fix on.
 
 ## Minimap and dungeon map
 
