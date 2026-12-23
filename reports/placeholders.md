@@ -13,7 +13,7 @@ what it is, and then remove its row here.
 | opening (OPENING.EXE) | 3 | 3 |
 | cdef00-12 | 47 | 43, `FXKIND_CDEF05` included |
 | cdgd00-20 | 2 | 2 |
-| cdstg000-127 | 47 | 14 |
+| cdstg000-127 | 4 | 4 |
 
 **`FXKIND_CDEF00` .. `FXKIND_CDEF12` are no placeholders.** The checker's pattern for `D_` names finds
 `D_CDEF00` in them. Its pattern is not loosened for it.

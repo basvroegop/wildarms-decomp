@@ -513,7 +513,7 @@ modules en alle workers:
   `Menu_SetAutoBattleListLen` (zet alleen 6). Zonder duidelijke rol, caller of inhoud: `func_80047C88`, `func_8004D5E0`,
   `func_8005523C`, `func_800885C0`, `func_8008A668`, `func_8008DD28`, `func_8008E1CC`, `func_8009D950`/`D958`, `Btl_GetFastDrawHitChance` (was `func_8009E090`),
   `func_8009E154`/`E15C`, `func_8009EED4`, `func_800A2C54`, `func_800A32A4`, `func_800A34B0`, `func_800A5AC4` (spreuk 80
-  zonder naam), `Menu_PrintDebug` (was `func_800A72C0`); `scriptBlock.unk_50`..`unk_C0` en `unk_D4`. Zo'n 220 `D_`-globals van main wachten nog,
+  zonder naam), `Menu_PrintDebug` (was `func_800A72C0`); `scriptBlock.unk_50`..`unk_C0` en `unk_D4` (benoemd in lane 147). Zo'n 220 `D_`-globals van main wachten nog,
   de meeste in 13CAC, 8CCB8, 55710, 1EEF4, 7762C en 5BA18.
 - **Naamronde 127 (lane 127, 2026-12-22): de laatste globals en members van main.** De `unk_XX`-members van de
   gevechts- en veldtypen en de `D_`-globals die main's C nog gebruikte. Tabellen (bewijs: de eigen spelteksten, sterk): de
@@ -616,8 +616,13 @@ modules en alle workers:
   - **Bewijs:** teksten van de scripts voor de Ultimate Chicken, "Lucky Mole Catching", "Best 5 Runners!!" en de
     Force-commando's; de overige effecten alleen op gedrag.
   - Houden `func_`: 002 `func_8015E090` en 036 `func_8015C1C8` (leeg), 037 `func_8015E25C` en 119 `func_8015BA30` (geven 0,
-    geen caller). Open: de datablokken van de maps en `scriptBlock_t.unk_50`..`unk_C0` (vragen de scripts), en de
+    geen caller). De datablokken van de maps en `scriptBlock_t.unk_50`..`unk_C0`: zie lane 147. Open: de
     bestandsnamen van de units.
+- **De scripts gelezen (lane 147, 2026-12-23):** `make maps` (`reports/mapdata.md`) laat zien wat de scriptvariabelen van
+  `scriptBlock_t` zijn. 20..48 zijn het werkgeheugen van de map zelf, per map iets anders: `mapVars` en `mapVars30` (twee
+  arrays, omdat retail de tweede vanaf variabele 30 indexeert). 49, 50 en 52 houden hun betekenis van map tot map: `arrival`,
+  `entrance`, `scene` (verzonnen namen, alleen uit de scripts: main leest ze niet). `fldMap_t.unk_48` houdt zijn placeholder.
+  Open: variabelen 81..96 en 110..114.
 - **Naamronde 133 (lane 133, 2026-12-22): ut0, opening, boot; de laatste naamronde.**
   - **ut0:** de toestanden van het kaartscherm en de editors (`cardMode`, `cardScreenState`, `editorTool`, `windowParts`, ...),
     `editorPrims_t`/`editorIcon_t`/`editorSprite_t`, de members van `saveData_t` en `CARDSTATE_*`, `CARDMODE_*`, `CARDMENU_*`,
@@ -736,6 +741,7 @@ Wie wat bezit, staat in `include/main/README.md`. Regels voor lanes:
 | template finder | `tools/dk make twins A="-t -m main"` (`-a`: ook sjablonen met alleen asm-leden; `-r 0.8`: drempel voor bijna-paren; `-q`: alleen paarregels): per asm-functie de C-functie (gematcht onder de rules) met hetzelfde sjabloon (opcodes en registers; immediates, stackoffsets en relocaties gemaskeerd), of een bijna-paar (opcodes alleen, banded LCS, score ≥ 0.90), met per paar welke immediates, callees en data verschillen. Bytetweelingen laat hij aan `twinport`. ±25 s over alle modules |
 | EU-kruiscontrole | `tools/dk make eucheck` (`M=`, `F=`, `V=1`, `A=-a`): compileert onze C en de drafts met EU's compiler (cdk) en vergelijkt met EU's code; lijsten (a) gematcht maar niet EU, (b) stackgaten source/artefact/mixed, (c) drafts exact tegen EU. Uitleg en cijfers: `reports/eucheck.md` |
 | wanddiagnose | `tools/dk make why F=<func>` (`M=` bij een naam in meer units, `V=1`: volledige listings): één rapport voor een draft, gecompileerd zoals `make drafts` (zonder de `INCLUDE_ASM`). (1) Woorden af tegen US (positioneel zoals `make diff`, LCS zoals `eucheck`) en de eerste afwijkende instructie naast retail; (2) dezelfde rest tegen EU onder cdk, met het oordeel: rest in US én EU = bronspelling, alleen in US = codegen van 2.7.2, of geen helder EU-signaal (EU roept anders aan of wijkt veel verder af: EU's bron veranderde); (3) registers: per variabele (sdb uit een `-g`-compile, gekoppeld aan haar reg/v-pseudo) ons register of stackslot, het register dat retail daar gebruikt, global-alloc's uses/live/calls/prioriteit en volgorde (`-dg`/`-dl`), plus wie de afwijkende registers krijgt (globale variabelen of temporaries/local-alloc); (4) per lus uit `-dL` de bivs en elke giv-beslissing ("not worth while, X vs Y", reduced, combined); (5) frames ours/US/EU/ours@cdk met eucheck's klasse. ±2 s (eerste keer ±10 s: compileert de unit). Een diagnose, geen bewijs (R17) |
+| mapdata | `tools/dk make maps` (`M=cdstg005`: één map; `A=-c`: alleen dekking en round trip, schrijft niets): leesbare listings van de tabellen, scripts en teksten van de 127 maps uit je eigen `CDSTG.BIN`, in `build/maps/` (±2 s). De listings zijn spelinhoud: nooit committen en er niets uit overnemen in reports, commentaar of commits. Elke listing geeft bij opnieuw assembleren dezelfde bytes. Het formaat, de dekking en wat onbekend is: `reports/mapdata.md` |
 | gedragstest | `tools/dk make equiv F=<func>` (`M=<module>`; zonder `F`: alle drafts, ±40 s; `V=1`: dekking en de sprongen die nooit genomen zijn; `A="-c"`: ook gematchte functies, `-M n`: mutanten): voert retails code en onze gecompileerde C uit vanuit dezelfde verzonnen toestanden en vergelijkt aanroepen, geheugen, GTE en returnwaarde. `equal` telt alleen samen met de dekking en is een test, geen bewijs. Bewerk je een draft, dan moet hij `equal` blijven, ook als de bytes dichterbij komen. Het zegt niets over een match (Wet 1 en 2 blijven gelden). Stand per open functie en wat de tool niet ziet: `reports/open.md` |
 | twin porter | `tools/dk make twinport A="SRC:FUNC [DST:FUNC]..."` (of `-a -m 'cdstg*'`): zet een gematchte functie over naar haar tweelingen, met hernoemde symbolen; houdt alleen exacte resultaten die de gate en de rules halen (`-n` dry run) |
 | permuter-wachtlus | wacht op je eigen runs met de PID's die je bij de start bewaart (`wait $pid` of `kill -0 $pid`), niet met `pgrep -f permuter`: dat patroon telt de eigen opdrachtregel van de lus mee en eindigt nooit |

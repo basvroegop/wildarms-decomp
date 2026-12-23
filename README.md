@@ -36,6 +36,9 @@ tools/dk make -j8 check                    # build and compare every module with
 Other commands (`make diff`, `make rules`, `make progress`, `make eucheck`, the permuter and m2c) are listed in
 `AGENTS.md`, under "Commando's".
 
+`tools/dk make maps` lists the maps of your disc (tables, scripts and texts) in `build/maps/`; the format is in
+`reports/mapdata.md`.
+
 ## Not in this repository
 
 The following are copyrighted, and `.gitignore` keeps them out:
