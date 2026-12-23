@@ -146,8 +146,8 @@ source (2026-12-23); another spelling that gives the -1 the register $a2 is stil
 2. **`Map_StepQuadRow`** (3 words): one more insn that the loop pass counts and that leaves no code. Lane 144: the
    mask stays in the loop once the movables before it have 20 to 26 insns of life more; exact with the second half of
    `addPrim` written by hand or with `shape = rowCorners` inside the loop, neither of which counts.
-3. **`Fld_DrawLayer`** (`x` has 21 or 22 references in the source, 17 in the draft), **`Fld_MoveLeader`**,
-   **`Btl_CalcDamage`:** a few variables swapped by the compiler's priorities, the same in US and EU,
+3. **`Fld_DrawLayer`** (`x` has 21 or 22 references in the source, 17 in the draft), **`Fld_MoveLeader`:**
+   a few variables swapped by the compiler's priorities, the same in US and EU,
    so the source counts a variable more or less often than the draft does.
 4. **`Btl_StepCosmicNova`, `Map_ActorRoute`, opening's `main`:** the wall is known, or the draft is still a first one.
    Lane 144 measured the first two in the scheduler and in local-alloc (the notes above the drafts); `Map_ActorRoute`
