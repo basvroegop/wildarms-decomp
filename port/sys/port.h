@@ -156,6 +156,46 @@ void Card_ClearNew( int slot );
 int  Card_Read( int slot, int sector, int count, void *data );          // 0 when there is no card
 int  Card_Write( int slot, int sector, int count, const void *data );   // at most 64 sectors; on disk when it returns 1
 
+/* ===== The sound chip (spu.c) ===== */
+
+#define SPU_RAM_BYTES       0x80000                 // for samples and the echo
+#define SPU_VOICES          24
+
+// Its registers, by their distance from the first; the ones port/psyq/ writes.
+#define SPU_REGS            0x100                   // of 16 bits
+#define SPU_VOICE( n )      ( ( n ) * 16 )          // a voice's registers start here:
+#define SPU_LEFT            0x0                     // volumes, 0x3FFF is full
+#define SPU_RIGHT           0x2
+#define SPU_PITCH           0x4                     // 0x1000: 44100 samples a second
+#define SPU_START           0x6                     // where its sample is, in 8 bytes
+#define SPU_ADSR1           0x8                     // the envelope
+#define SPU_ADSR2           0xA
+#define SPU_ENVELOPE        0xC                     // how far it is; 0: silent
+#define SPU_MAIN_LEFT       0x180                   // 0x3FFF is full
+#define SPU_MAIN_RIGHT      0x182
+#define SPU_ECHO_LEFT       0x184                   // 0x7FFF is full
+#define SPU_ECHO_RIGHT      0x186
+#define SPU_KEY_ON          0x188                   // a bit for each voice, in two registers
+#define SPU_KEY_OFF         0x18C
+#define SPU_ECHO_VOICES     0x198                   // the voices that have echo
+#define SPU_ECHO_START      0x1A2                   // where its memory starts, in 8 bytes; it runs to the end
+#define SPU_CONTROL         0x1AA
+#define SPU_STREAM_LEFT     0x1B0                   // the disc's sound, 0x7FFF is full
+#define SPU_STREAM_RIGHT    0x1B2
+#define SPU_ECHO_SHAPE      0x1C0                   // 32 registers: times, volumes and places in its memory
+
+// SPU_CONTROL
+#define SPU_ECHO_ON         0x0080
+#define SPU_STREAM_ECHO     0x0004
+#define SPU_STREAM_ON       0x0001
+
+void Spu_Init( void );
+void Spu_Set( int reg, int value );
+int  Spu_Get( int reg );
+void Spu_Write( int addr, const void *data, int size );     // to its memory; data NULL: zeros
+// The next count samples, left and right in turn. stream: as much of the disc's sound. out NULL: nobody listens.
+void Spu_Render( short *out, const short *stream, int count );
+
 /* ===== The screen (raster.c, screen.c, window.c) ===== */
 
 #define VRAM_W              1024
