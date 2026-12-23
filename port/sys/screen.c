@@ -8,6 +8,8 @@ unsigned short          vram[VRAM_H][VRAM_W];   // what is in it stays when anot
 int                     noDither;
 
 static displayArea_t    area;
+#define REPEAT              15                  // vertical blanks after which an unchanged picture is sent again
+
 static int              shownSinceVBlank;       // whether the window has this vertical blank's picture
 
 /* ===== Pictures ===== */
@@ -40,16 +42,28 @@ static void ReadRow( const displayArea_t *from, int row, unsigned *to )
     }
 }
 
-static void ShowInWindow( void )
+// Hands the shown buffer to the window. A repetition, at a vertical blank for which the game has no new picture, is left out
+// when nothing has changed in it: in the battles, which have 30 pictures a second, it would come together with the next
+// picture and make that one wait. Now and then it is sent all the same, for a window that has been covered.
+static void ShowInWindow( int repetition )
 {
-    static unsigned dots[PICTURE_MAX_W * PICTURE_MAX_H];
+    static unsigned dots[2][PICTURE_MAX_W * PICTURE_MAX_H];
+    static int      last, lastW, lastH, lastBlank;
+    unsigned        *now = dots[!last];
     int             row;
 
     for ( row = 0; row < area.h; row++ ) {
-        ReadRow( &area, row, &dots[row * area.w] );
+        ReadRow( &area, row, &now[row * area.w] );
     }
-    Window_Show( dots, area.w, area.h );
-    shownSinceVBlank = 1;
+    if ( repetition && Clock_VBlanks() - lastBlank < REPEAT && area.w == lastW && area.h == lastH
+         && !memcmp( now, dots[last], area.w * area.h * sizeof( *now ) ) ) {
+        return;
+    }
+    Window_Show( now, area.w, area.h );
+    last = !last;
+    lastW = area.w;
+    lastH = area.h;
+    lastBlank = Clock_VBlanks();
 }
 
 void Screen_SetDisplay( const displayArea_t *shown )
@@ -59,7 +73,8 @@ void Screen_SetDisplay( const displayArea_t *shown )
     area.h = area.h < 0 ? 0 : area.h > PICTURE_MAX_H ? PICTURE_MAX_H : area.h;
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
-        ShowInWindow();
+        ShowInWindow( 0 );
+        shownSinceVBlank = 1;
     }
 }
 
@@ -67,7 +82,7 @@ void Screen_SetDisplay( const displayArea_t *shown )
 void Screen_VBlank( void )
 {
     if ( windowOpen && !shownSinceVBlank ) {
-        ShowInWindow();
+        ShowInWindow( 1 );
     }
     shownSinceVBlank = 0;
 }

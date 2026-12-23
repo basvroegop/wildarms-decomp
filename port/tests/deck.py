@@ -311,7 +311,19 @@ def window_pace():
             assert uneven < 12 and skipped < 4, '%s Hz: %d of %d uneven, %d skipped' % (hz, uneven, shown, skipped)
         return '%s Hz: %d uneven and %d skipped of %d' % (hz, uneven, skipped, shown)
 
-    return '; '.join(ThreadPoolExecutor(5).map(one, (59.9, 60, 60.1, 40, 90)))
+    def battle(hz):                                         # 30 pictures a second, each of them once
+        title = 'window_pace-battle-%s' % hz
+        game = Game(title, play='port/tests/deck/battle.play,slot=9', card=copy_card(title), hz=hz, draw='none')
+        time.sleep(35)
+        shown, uneven, skipped = pace(game.end()[1])
+        text = 'battle at %s Hz: %d uneven and %d skipped of %d' % (hz, uneven, skipped, shown)
+        # (the seconds before the battle have 60 pictures each)
+        assert shown < 1500 and skipped < (12 if hz == 60 else 150) and (hz != 60 or uneven < 25), text
+        return text
+
+    with ThreadPoolExecutor(7) as pool:
+        fields = pool.map(one, (59.9, 60, 60.1, 40, 90))
+        return '; '.join([*pool.map(battle, (60, 40)), *fields])
 
 
 def window_buttons():

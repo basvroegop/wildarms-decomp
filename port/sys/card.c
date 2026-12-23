@@ -356,6 +356,9 @@ int Card_KeepOld( int slot )
                 done ? "" : strerror( errno ) );
     if ( fd >= 0 ) {
         close( fd );
+        if ( !done ) {
+            unlink( copy );                     // half a card
+        }
     }
     if ( folder >= 0 ) {
         fsync( folder );
