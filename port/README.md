@@ -338,7 +338,7 @@ of its screen and skips the oldest when it falls behind. So the game's speed doe
 loaded when a window opens; without one it is not needed. Before each picture the window takes all buttons that wait: at a
 screen slower than the game they would queue up otherwise. When it loses the keyboard it lets go of all buttons.
 
-The picture is 4:3, enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
+The picture is 4:3 (or wider, see "A wider picture"), enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
 It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second, in a battle half as many.
 Measured with a simulated screen, 35 seconds in the field:
 
@@ -452,7 +452,7 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
 sides: 384 dots across for 16:10, 426 for 16:9, at most 576 (21:9) with "as the screen". Nothing is stretched, and the height
 stays what it is. It works at every resolution.
 
-**What the game draws beyond its 320 dots**, looked at in pictures and in `src/main` before anything was built:
+**What the game draws beyond its 320 dots**, from pictures and from `src/main`:
 
 | part | what the game does | what lies there | what the port does |
 |---|---|---|---|
@@ -497,7 +497,7 @@ the leader walks to the edge of the picture as in the original, only further fro
 - At 21:9 a cloud over the world can appear or go within the picture, far at the side: the game lets them go round at a width made
   for its own.
 - In a battle seen from high above, at 21:9, the edge of the ground can show for a moment; at the start a unit that waits for its
-  entrance can stand at the side already.
+  entrance can stand at the side already, and in a hall a wall can end within the picture.
 - The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
 - At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
 
@@ -604,7 +604,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
-| `speed.sh` | milliseconds a frame at each resolution, here or on another machine (`speed.sh pack`) |
+| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps and in 155 battles; the console's picture lies in the wide one dot for dot; holes at the edges, the window's shape, what it costs, a sheet to look at; its scripts are in `widescreen/` |
+| `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
@@ -630,7 +631,7 @@ those whose names begin so. Each is a script of `port/tests/battle/` with other 
 | `event` (22), `encounter` (420) | the battles that end in the map's script; every group of monsters there is: some turns and an end |
 
 With `--sheets` it puts the pictures on sheets, with `--cover` it writes which code ran (`port/tools/cover.py report PROGRAM HITS... -l`
-lists what never did), with `--resolution N` it draws finer (allow twice the time at 4), with `--twins N` it compares the handwritten drawing functions with the original.
+lists what never did), with `--resolution N` it draws finer (allow twice the time at 4), with `--aspect 16:9` wider, with `--twins N` it compares the handwritten drawing functions with the original.
 
 **The handwritten functions.** `--twins=N` runs every Nth call of the six functions in `port/game/btl_blocks.c` twice: by a small
 interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.elf`, and by the C, from the same memory
@@ -669,12 +670,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window.
+  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
+  `sides.c`, what lies beside the field in a wider picture.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
-  their corners (`dots.h`: what the three share), `sequence.c` plays the music,
+  their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the finer picture (`fine.c`), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
+  files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
