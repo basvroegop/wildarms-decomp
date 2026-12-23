@@ -1,0 +1,6 @@
+# monkey.play -- loads a save and walks, talks and fights at random:  slot=N,seed=S,frames=F
+include load.play
+monkey frames seed + slot
+show map leaderX leaderZ running
+shot build/port/shots/monkey/$save.png
+stop

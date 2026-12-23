@@ -9,6 +9,7 @@
 //     mash BUTTONS N until COND [max N]     a press every N frames until it is true
 //     walk X Z [max N]             steers the leader to a place in a straight line, 8 dots near
 //     monkey N [SEED]              N frames of any direction and button, the same for the same SEED
+//     explore N [SEED]             N frames of walking everywhere, speaking to all in the way (explore.c)
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
@@ -102,7 +103,7 @@ static char *LoadFile( const char *path )
     return data;
 }
 
-static unsigned FindSymbol( const char *name )
+unsigned Play_Symbol( const char *name )
 {
     static const char *const    paths[2] = { "build/main.elf", "build/ut0.elf" };
     static char                 *elf[2];
@@ -198,7 +199,7 @@ static const char *TakePlace( const char *p, unsigned *addr, int *size, int *isS
     char word[64];
 
     p = TakeWord( p, word, sizeof( word ) );
-    *addr = isdigit( (unsigned char)word[0] ) ? strtoul( word, NULL, 0 ) : FindSymbol( word );
+    *addr = isdigit( (unsigned char)word[0] ) ? strtoul( word, NULL, 0 ) : Play_Symbol( word );
     if ( !*addr ) {
         Fail( "no such name: %s", word );
     }
@@ -528,7 +529,7 @@ static int WalkTo( long x, long z )
     int             dx, dz;
 
     if ( !leader ) {
-        leader = FindSymbol( "gameState" );
+        leader = Play_Symbol( "gameState" );
     }
     dx = x - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_X, 4, 1 );
     dz = z - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_Z, 4, 1 );
@@ -611,6 +612,24 @@ static int Step( const char *text )
             return 1;
         }
         Monkey();
+        return 0;
+    }
+    if ( !strcmp( word, "explore" ) ) {
+        long seed = 1;
+
+        p = TakeValue( p, &value );
+        if ( *p ) {
+            TakeValue( p, &seed );
+        }
+        if ( frames == 0 ) {
+            Explore_Start( seed );
+        }
+        if ( frames >= value ) {
+            Explore_Report();
+            playButtons = 0;
+            return 1;
+        }
+        playButtons = Explore_Buttons();
         return 0;
     }
     if ( !strcmp( word, "let" ) ) {

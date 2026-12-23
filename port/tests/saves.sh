@@ -4,6 +4,7 @@
 #     port/pk port/tests/saves.sh SCRIPT [FOLDER [OUTPUT [NAME=VALUE,...]]]
 #
 # The script gets slot=N and save=IMAGE_NUMBER * 100 + N. Every run has its own copy of the image. Messages and pictures
+# $OPTIONS adds options, $LIMIT is the seconds a run may take. Messages and pictures
 # go to OUTPUT (build/port/shots/saves): save data and pictures are the user's and never go into git.
 script=$1
 cards=${2:-build/port/cards}
@@ -20,7 +21,7 @@ done | xargs -P 8 -n 3 sh -c '
     out=$0; script=$1; extra=$2; card=$3; slot=$4; save=$(($5 * 100 + $4))
     cp "$card" "$out/$save.mcd"
     timeout ${LIMIT:-50} build/port/wildarms --headless --fast --card1="$out/$save.mcd" --card2=none \
-        --play="$script,slot=$slot,save=$save$extra" > "$out/$save.log" 2>&1
+        --play="$script,slot=$slot,save=$save$extra" $OPTIONS > "$out/$save.log" 2>&1
     end=$?
     grep -v "stub\|drawing:\|picture\|end after" "$out/$save.log" > "$out/$save.short"
     echo "$save $(basename "$card") slot $slot: exit $end, $(sed -n "s/.*end after \([0-9]* frames\).*/\1/p" "$out/$save.log")" \

@@ -1,0 +1,6 @@
+# explore.play -- loads a save and walks everywhere from there:  slot=N,seed=S,frames=F
+include load.play
+explore frames seed + slot
+show map leaderX leaderZ running
+shot build/port/shots/explore/$save.png
+stop

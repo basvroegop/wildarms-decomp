@@ -105,6 +105,10 @@ unsigned Input_ButtonByName( const char *name, int length );    // 0 when there 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
 void Play_Frame( void );
 unsigned Play_Buttons( void );
+unsigned Play_Symbol( const char *name );           // the address of a symbol of the matching build, or 0
+void Explore_Start( unsigned seed );                // explore.c, a player that finds its way
+unsigned Explore_Buttons( void );
+void Explore_Report( void );
 extern unsigned randomSeed;                         // of the game's rand (libc.c)
 
 /* ===== Memory cards (card.c); the files on them are port/psyq/libcard.c's ===== */

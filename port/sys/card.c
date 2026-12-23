@@ -81,8 +81,8 @@ static int SaveImage( int slot )
     if ( !realpath( cards[slot].path, target ) ) {
         strcpy( target, cards[slot].path );
     }
-    snprintf( temp, sizeof( temp ), "%s.XXXXXX", target );
-    fd = mkostemp( temp, O_CLOEXEC );
+    snprintf( temp, sizeof( temp ), "%s.tmp", target );
+    fd = open( temp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600 );
     if ( fd < 0 ) {
         Log_Always( "memory card %d: %s: %s", slot + 1, temp, strerror( errno ) );
         return 0;
