@@ -246,6 +246,17 @@ class Game:
             time.sleep(0.002)
         raise AssertionError('no message "%s"' % text)
 
+    def save(self):
+        log = '\n'.join('%.3f %s' % line for line in self.lines)
+        (OUT / (self.title + '.log')).write_text(log)
+        return log
+
+    def stop(self):
+        """after a failure as well"""
+        if self.program.poll() is None:
+            self.program.kill()
+            self.save()
+
     def end(self, number=signal.SIGTERM, limit=5):
         """tells it to end; gives (how long that took, the log)"""
         start = time.monotonic()
@@ -260,8 +271,7 @@ class Game:
         time.sleep(0.05)
         os.close(self.control)
         self.fifo.unlink()
-        log = '\n'.join('%.3f %s' % line for line in self.lines)
-        (OUT / (self.title + '.log')).write_text(log)
+        log = self.save()
         assert code == 0 or 'OLD' in os.environ, 'exit %d' % code
         return took, log
 
@@ -418,8 +428,132 @@ def window_end():
         len(found), max(took for took, _ in found), *(sum(f == want for _, f in found) for want in ('old', 'new')))
 
 
+# ===== On a desktop: a window manager, a sound server (the image of port/docker/Dockerfile.test) =====
+
+class Desktop:
+    """a virtual screen with a window manager"""
+
+    def __init__(self, number, size='1280x800'):
+        self.env = dict(DISPLAY=':%d' % number)
+        quiet = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.parts = [subprocess.Popen(['Xvfb', ':%d' % number, '-screen', '0', size + 'x24'], **quiet)]
+        time.sleep(1)
+        self.parts.append(subprocess.Popen(['openbox'], env=dict(os.environ, **self.env), **quiet))
+        time.sleep(3)
+
+    def do(self, *command):
+        return subprocess.run(command, env=dict(os.environ, **self.env), stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL).stdout.decode()
+
+    def close(self):
+        for part in reversed(self.parts):
+            part.terminate()
+            part.wait()
+
+
+def desk_focus():
+    desk = Desktop(31)
+    game = Game('desk_focus', '--skip-intro', hz=60, env=dict(desk.env, SDL_VIDEODRIVER='x11',
+                                                              SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS='0'))
+    try:
+        game.wait('window:')
+        time.sleep(2)
+
+        def other():                                        # another window comes up and takes the keyboard
+            window = subprocess.Popen(['xev', '-event', 'keyboard'], env=dict(os.environ, **desk.env),
+                                      stdout=subprocess.DEVNULL)
+            return window
+
+        start = time.monotonic()
+        desk.do('xdotool', 'keydown', 'z')
+        game.wait('keyboard: buttons 4000', start)
+        start = time.monotonic()
+        window = other()
+        game.wait('buttons 0000', start)
+        desk.do('xdotool', 'keyup', 'z')
+        window.terminate()
+        time.sleep(1)
+        game.wait('controller: ', game.tell('plug'))
+        game.wait('buttons 4020', (game.tell('button 0 1'), game.tell('axis 0 30000'))[0])
+        start = time.monotonic()
+        window = other()
+        game.wait('buttons 0000', start)
+        start = game.tell('button 1 1')                     # meant for the other window
+        time.sleep(0.5)
+        assert not any(when > start and 'buttons 2' in line for when, line in game.lines), 'plays without the focus'
+        for line in 'button 1 0', 'button 0 0', 'axis 0 0':
+            game.tell(line)
+        window.terminate()
+        time.sleep(1)
+        assert [line for _, line in game.lines if ' buttons ' in line][-1].endswith('0000'), 'a button stays pressed'
+        game.wait('buttons 4000', game.tell('button 0 1'))
+        # the window's own cross
+        desk.do('wmctrl', '-c', 'Wild Arms')
+        _, log = game.end(0)
+        assert 'the window is closed' in log, 'not closed by its cross'
+    finally:
+        game.stop()
+        desk.close()
+    return 'key, button and stick end with the focus, and work again after it; the cross of the window ends the game'
+
+
+def desk_sound():
+    home = Path('/tmp/deck_sound')
+    home.mkdir(exist_ok=True)
+    env = dict(os.environ, XDG_RUNTIME_DIR=str(home), PULSE_RUNTIME_PATH=str(home), HOME=str(home))
+
+    def server():
+        started = subprocess.Popen(['pulseaudio', '-n', '--daemonize=no', '--exit-idle-time=-1', '--use-pid-file=no',
+                                    '-L', 'module-native-protocol-unix', '-L', 'module-null-sink sink_name=one',
+                                    '-L', 'module-rescue-streams'],
+                                   env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1.5)
+        return started
+
+    def loudest(sink):
+        heard = subprocess.run(['timeout', '1.5', 'parec', '-d', sink + '.monitor', '--format=s16le'], env=env,
+                               stdout=subprocess.PIPE).stdout
+        return max(abs(int.from_bytes(heard[i:i + 2], 'little', signed=True)) for i in range(0, len(heard) - 1, 26))
+
+    # without a server at first
+    settings = {name: env[name] for name in ('XDG_RUNTIME_DIR', 'PULSE_RUNTIME_PATH', 'HOME')}
+    game = walk('desk_sound', hz=60, draw='none', env=dict(settings, SDL_AUDIODRIVER='pulseaudio'))
+    first = None
+    try:
+        game.wait('no sound')
+        time.sleep(8)
+        start = time.monotonic()
+        first = server()
+        came = game.wait('sound: pulseaudio', start) - start
+        assert loudest('one') > 200, 'silence'
+        # the device goes and another takes its place, as with headphones
+        subprocess.run(['pactl', 'load-module', 'module-null-sink', 'sink_name=two'], env=env, stdout=subprocess.DEVNULL)
+        modules = subprocess.run(['pactl', 'list', 'short', 'modules'], env=env, stdout=subprocess.PIPE).stdout.decode()
+        number = next(line.split()[0] for line in modules.splitlines() if 'sink_name=one' in line)
+        subprocess.run(['pactl', 'unload-module', number], env=env)
+        time.sleep(1)
+        assert loudest('two') > 200, 'silence on the second device'
+        # the whole sound system goes, and comes back
+        start = time.monotonic()
+        first.kill()
+        first.wait()
+        game.wait('the sound device is gone', start)
+        time.sleep(4)
+        start = time.monotonic()
+        first = server()
+        back = game.wait('sound: pulseaudio', start) - start
+        assert loudest('one') > 200, 'silence after the server came back'
+        shown, uneven, _ = pace(game.end()[1])
+    finally:
+        game.stop()
+        if first:
+            first.kill()
+    return ('found %.0f s after the sound system came up; goes along to another device; %.0f s after a restart; '
+            '%d of %d pictures uneven meanwhile' % (came, back, uneven, shown))
+
+
 def main():
-    checks = [(name, value) for name, value in globals().items() if name.startswith(('card_', 'window_'))]
+    checks = [(name, value) for name, value in globals().items() if name.startswith(('card_', 'window_', 'desk_'))]
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', SHIM, 'port/tests/deck_shim.c', '-ldl'],

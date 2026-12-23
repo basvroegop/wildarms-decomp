@@ -165,11 +165,11 @@ void Window_LogPictures( void )
 static SDL_Window       *window;
 static SDL_Renderer     *renderer;
 static SDL_Texture      *source, *enlarged;     // the picture, and the picture a whole number of times as large
-static int              sourceW, sourceH, enlargedX, enlargedY;
+static int              sourceW, sourceH, enlargedBy;
 
-static void MakeTextures( int w, int h, int byX, int byY )
+static void MakeTextures( int w, int h, int by )
 {
-    if ( w == sourceW && h == sourceH && byX == enlargedX && byY == enlargedY ) {
+    if ( w == sourceW && h == sourceH && by == enlargedBy ) {
         return;
     }
     if ( source ) {
@@ -177,7 +177,7 @@ static void MakeTextures( int w, int h, int byX, int byY )
         sdl.DestroyTexture( enlarged );
     }
     source = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h );
-    enlarged = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_TARGET, w * byX, h * byY );
+    enlarged = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_TARGET, w * by, h * by );
     if ( !source || !enlarged ) {
         Port_Stop( "no texture for the window: %s", sdl.GetError() );
     }
@@ -185,13 +185,12 @@ static void MakeTextures( int w, int h, int byX, int byY )
     sdl.SetTextureScaleMode( enlarged, SDL_ScaleModeLinear );
     sourceW = w;
     sourceH = h;
-    enlargedX = byX;
-    enlargedY = byY;
+    enlargedBy = by;
 }
 
 // The television's picture is 4:3 and 240 lines high, or 480; fewer lines leave a black bar above and below. The dots
-// are first enlarged a whole number of times, to the screen's size or just beyond it, and then smoothly brought to size:
-// sharp, and all equally large.
+// are first enlarged a whole number of times and then smoothly brought to size: sharp, and all equally large. (That
+// comes near to dots that cover exactly their share of the screen, whichever whole number it is.)
 static void DrawPicture( const picture_t *p )
 {
     int         outW, outH, w, h, lines = p->h > 256 ? 480 : 240;
@@ -211,7 +210,7 @@ static void DrawPicture( const picture_t *p )
     to.x = ( outW - to.w ) / 2;
     to.y = ( outH - to.h ) / 2;
 
-    MakeTextures( p->w, p->h, ( w + p->w - 1 ) / p->w, ( h + lines - 1 ) / lines );
+    MakeTextures( p->w, p->h, ( h + lines - 1 ) / lines );
     sdl.UpdateTexture( source, NULL, p->dots, p->w * sizeof( *p->dots ) );
     sdl.SetRenderTarget( renderer, enlarged );
     sdl.RenderCopy( renderer, source, NULL, NULL );
