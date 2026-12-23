@@ -76,10 +76,59 @@ static void CheckWatches( void )
     }
 }
 
+// --poke: values written into the console's memory at a frame, to bring the game where a test wants it
+#define MAX_POKES           32
+
+static struct {
+    unsigned    addr, value;
+    int         size, frame;
+} pokes[MAX_POKES];
+static int              pokeCount;
+
+static int ParsePokes( const char *list )
+{
+    while ( *list ) {
+        char    *end;
+
+        if ( pokeCount == MAX_POKES ) {
+            return 0;
+        }
+        pokes[pokeCount].frame = strtol( list, &end, 10 );
+        if ( end == list || *end != ':' ) {
+            return 0;
+        }
+        pokes[pokeCount].addr = strtoul( end + 1, &end, 16 );
+        if ( *end != ':' ) {
+            return 0;
+        }
+        pokes[pokeCount].size = strtol( end + 1, &end, 10 );
+        if ( *end != '=' || !Mem_IsRam( (void *)pokes[pokeCount].addr, 4 ) || pokes[pokeCount].size < 1
+             || pokes[pokeCount].size > 4 ) {
+            return 0;
+        }
+        pokes[pokeCount++].value = strtoul( end + 1, &end, 0 );
+        list = end + ( *end == ',' );
+    }
+    return 1;
+}
+
+static void DoPokes( void )
+{
+    int i;
+
+    for ( i = 0; i < pokeCount; i++ ) {
+        if ( pokes[i].frame == frameCount ) {
+            memcpy( (void *)pokes[i].addr, &pokes[i].value, pokes[i].size );
+            Log_Always( "poke 0x%08X: 0x%X", pokes[i].addr, pokes[i].value );
+        }
+    }
+}
+
 void Port_FrameDrawn( void )
 {
     frameCount++;
     CheckWatches();
+    DoPokes();
     if ( frameLimit && frameCount >= frameLimit ) {
         Port_Exit( 0 );
     }
@@ -189,6 +238,7 @@ static void Usage( void )
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
+        "  --poke=LIST      write values into memory: FRAME:ADDR:SIZE=VALUE,...\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
         "                   triangle l1 l2 r1 r2 start select)\n" );
     exit( 1 );
@@ -213,6 +263,7 @@ int main( int argc, char **argv )
             frameLimit = atoi( a + 9 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
                     && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
+                    && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();
         }

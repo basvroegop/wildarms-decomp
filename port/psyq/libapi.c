@@ -174,10 +174,13 @@ long ResetRCnt( unsigned long spec )
 // A map program: its entry is a jump to its native main (port/sys/modules.c).
 long Exec( struct EXEC *exec, long argc, char **argv )
 {
+    static unsigned long last;
+
     if ( !Module_IsNative( exec->pc0 ) ) {
         Port_Stop( "Exec: no native program at 0x%08lX (0x%lX bytes at 0x%08lX)", exec->pc0, exec->t_size, exec->t_addr );
     }
-    if ( argc != 0 ) {                      // 0: drawing, every frame
+    if ( argc != 0 || exec->pc0 != last ) { // argc 0 is every frame's drawing
+        last = exec->pc0;
         Log_Print( LOG_SYS, "Exec( 0x%08lX, %ld, %p )", exec->pc0, argc, argv );
     }
     ( (void (*)( long, char ** ))exec->pc0 )( argc, argv );

@@ -574,6 +574,13 @@ void Map_ResetPasser( progRec_t *rec )
     rec->workC = mainIface->rand() % 32 - 16;
     rec->workD = mainIface->rand() % 36 + 16;
     rec->workF = mainIface->rand() % 300;
+#ifdef PORT
+    // PORT: Map_StartPassers calls this before it sets anim; the console lets the stores go to
+    // low memory
+    if ( rec->anim == NULL ) {
+        return;
+    }
+#endif
     rec->anim->pos.vx = 208;
     rec->anim->pos.vy = 120;
 }

@@ -157,6 +157,12 @@ void Snd_SetupSfxTables( s32 flags, s32 mask )
             Snd_SetupSfx( vabIds[0], sfx, mask, flags & 4 );
         }
     }
+#ifdef PORT
+    // PORT: a map without sounds has no soundBanks; the console reads address 0
+    if ( fldMap.soundBanks == NULL ) {
+        return;
+    }
+#endif
     if ( ( flags & 2 ) && ( *fldMap.soundBanks & 1 ) ) {
         for ( sfx = fldMap.sounds; sfx->tones != 0xFF; sfx++ ) {
             Snd_SetupSfx( vabIds[2], sfx, mask, flags & 4 );
