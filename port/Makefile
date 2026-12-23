@@ -31,9 +31,10 @@ GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-
     -include port/include/game.h
 # The port's own code. port/psyq/ sees the SDK's headers, port/sys/ the host's.
 PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers
-PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-builtin -fno-pic -fno-pie -fno-omit-frame-pointer \
+PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-builtin -fno-tree-loop-distribute-patterns -fno-pic -fno-pie \
+    -fno-omit-frame-pointer \
     -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
-SYS_CFLAGS  := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer -Iport/include
+SYS_CFLAGS  := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer
 
 HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h)
 PORT_H   := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h)
@@ -41,6 +42,7 @@ MODTOOL  := $(OUT)/tools/modtool
 NAMES    := $(OUT)/psyq.names
 
 PSYQ_O   := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))
+PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c))
 SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/sys/*.c)) \
             $(patsubst port/%.S,$(OUT)/%.o,$(wildcard port/sys/*.S))
 
@@ -75,6 +77,12 @@ endef
 $(foreach m,$(MODULES),$(eval $(call MODULE_RULES,$(m))))
 GAME_O := $(foreach m,$(MODULES),$($(m)_O))
 
+# functions of the game written again for the port: they see the game's headers, and must not use its globals
+$(OUT)/game/%.o: port/game/%.c $(HEADERS) port/Makefile
+	@mkdir -p $(@D)
+	@echo "CC $<"
+	@$(CC) $(GAME_CFLAGS) -c -o $@ $<
+
 $(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
@@ -99,8 +107,8 @@ $(OUT)/modules.o: $(OUT)/modules.s
 
 # Library functions the game calls and port/psyq/ does not have yet: each becomes a function that stops the program
 # with its name. build/port/missing.txt lists them.
-$(OUT)/missing.s: $(GAME_O) $(PSYQ_O) $(SYS_O)
-	@nm $(GAME_O) $(PSYQ_O) $(SYS_O) | awk 'NF == 2 && $$1 == "U" && $$2 ~ /^psx_/ { want[$$2] = 1 } \
+$(OUT)/missing.s: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O)
+	@nm $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) | awk 'NF == 2 && $$1 == "U" && $$2 ~ /^psx_/ { want[$$2] = 1 } \
 	    NF == 3 && $$2 ~ /[TDBRC]/ { have[$$3] = 1 } \
 	    END { for ( s in want ) if ( !( s in have ) ) print substr( s, 5 ) }' | sort > $(OUT)/missing.txt
 	@awk '{ printf "\t.globl psx_%s\npsx_%s:\n\tpushl $$1f\n\tcall Port_MissingFunction\n\t.pushsection .rodata\n1:\t.string \"%s\"\n\t.popsection\n", $$1, $$1, $$1 } \
@@ -113,9 +121,9 @@ $(OUT)/missing.o: $(OUT)/missing.s
 # Everything between 2 MB and 16 MB, so that a primitive's 24-bit tag can hold its address (port/README.md, 3).
 LDFLAGS := -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack
 
-$(OUT)/wildarms: $(GAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o
+$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o
 	@printf '%s\n' $^ > $(OUT)/objects.txt
-	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt
+	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
 
 clean:

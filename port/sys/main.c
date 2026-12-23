@@ -1,0 +1,185 @@
+// main.c -- the start: options, the console's memory, and what the start-up program leaves for the game
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <setjmp.h>
+#include "port.h"
+
+#define GAME_STACK_SIZE     0x80000
+
+// boot's data in its program file (SCUS_946.08), at the addresses the matching build gives them
+#define BOOT_PROGRAM        "\\EXE\\SCUS_946.08;1"
+#define BOOT_DIRS           0x80011430u     // char *bootDirs[]
+#define BOOT_EXTS           0x80011478u     // char *bootExts[]
+#define BOOT_FILES          0x800114B0u     // bootFile_t bootFiles[]
+// what boot fills in for the next program, below every program's own memory
+#define BOOT_SETTINGS       0x80011018u     // bootSettings_t
+#define FILE_LOCS           0x80011020u     // the disc position of every file id
+
+#define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
+
+// Below 16 MB (port/README.md, 3); context.S switches to it.
+static unsigned char    gameStack[GAME_STACK_SIZE] __attribute__(( aligned( 16 ) ));
+
+int                     frameCount;
+static int              frameLimit;
+
+static jmp_buf          nextProgram;
+static char             programPath[128];
+static void             (*programEntry)( void );
+
+void Port_FrameDrawn( void )
+{
+    frameCount++;
+    if ( frameLimit && frameCount >= frameLimit ) {
+        Port_Exit( 0 );
+    }
+}
+
+/* ===== Programs ===== */
+
+// Loads a program file the way the BIOS does and returns its entry.
+static unsigned LoadProgram( const char *path )
+{
+    unsigned char   header[SECTOR_BYTES];
+    unsigned        entry, addr, size, clearAddr, clearSize;
+    int             sector, fileSize;
+
+    if ( !Disc_FindFile( path, &sector, &fileSize ) ) {
+        Port_Stop( "there is no program %s on the disc", path );
+    }
+    Disc_ReadSector( sector, header );
+    if ( memcmp( header, "PS-X EXE", 8 ) ) {
+        Port_Stop( "%s is no program", path );
+    }
+    entry = *(unsigned *)&header[0x10];
+    addr = *(unsigned *)&header[0x18];
+    size = *(unsigned *)&header[0x1C];
+    clearAddr = *(unsigned *)&header[0x28];
+    clearSize = *(unsigned *)&header[0x2C];
+    if ( !Mem_IsRam( (void *)addr, size ) || ( clearSize && !Mem_IsRam( (void *)clearAddr, clearSize ) ) ) {
+        Port_Stop( "%s does not fit in memory: 0x%X bytes at 0x%08X", path, size, addr );
+    }
+    Log_Print( LOG_SYS, "%s: 0x%X bytes at 0x%08X, entry 0x%08X", path, size, addr, entry );
+    for ( ; size >= SECTOR_BYTES; size -= SECTOR_BYTES, addr += SECTOR_BYTES ) {
+        Disc_ReadSector( ++sector, (void *)addr );
+    }
+    if ( clearSize ) {
+        memset( (void *)clearAddr, 0, clearSize );
+    }
+    return entry;
+}
+
+static void RunProgram( void )
+{
+    programEntry();
+    Port_Stop( "the program %s returned", programPath );
+}
+
+void Port_StartProgram( const char *path )
+{
+    snprintf( programPath, sizeof( programPath ), "%s", path );
+    longjmp( nextProgram, 1 );
+}
+
+/* ===== The start-up program's work ===== */
+
+static int Bcd( int n )
+{
+    return n / 10 << 4 | n % 10;
+}
+
+// SCUS_946.08 shows the logos and meanwhile finds every file of its list on the disc; the port does only the second
+// part (step 6 brings the logos). The list, with the names, is read from the program itself.
+static void DoBootWork( void )
+{
+    static const unsigned char  settings[8] = {
+        0xD8,                           // sysFlags: SYSF_FILES, SYSF_CD, SYSF_CARD_SCREEN and 0x8
+        2,                              // map
+        3,                              // sndFlags: effects and music
+        0, 1, 0, 0, 0                   // attract, cdAudio, debug, ending, demo
+    };
+    const struct { signed char dir, ext; unsigned short onDemo; const char *name; } *file;
+    char *const     *dirs = (char *const *)BOOT_DIRS;
+    char *const     *exts = (char *const *)BOOT_EXTS;
+    unsigned char   *loc = (unsigned char *)FILE_LOCS;
+    int             count = 0, missing = 0;
+
+    LoadProgram( BOOT_PROGRAM );
+    for ( file = (const void *)BOOT_FILES; file->dir >= 0; file++, loc += 4 ) {
+        char    path[128];
+        int     sector, size;
+
+        memset( loc, 0, 4 );
+        if ( file->dir == 0 ) {
+            continue;
+        }
+        snprintf( path, sizeof( path ), "%s%s%s;1", dirs[file->dir], file->name, exts[file->ext] );
+        if ( Disc_FindFile( path, &sector, &size ) ) {
+            loc[0] = Bcd( ( sector + 150 ) / 4500 );
+            loc[1] = Bcd( ( sector + 150 ) / 75 % 60 );
+            loc[2] = Bcd( ( sector + 150 ) % 75 );
+            count++;
+        } else {
+            Log_Print( LOG_SYS, "boot: %s is not on the disc", path );
+            missing++;
+        }
+    }
+    memset( loc, 0xFF, 4 );
+    memcpy( (void *)BOOT_SETTINGS, settings, sizeof( settings ) );
+    Log_Print( LOG_SYS, "boot: %d files found, %d missing", count, missing );
+}
+
+/* ===== The command line ===== */
+
+static void Usage( void )
+{
+    fprintf( stderr, "usage: wildarms [options]\n"
+        "  --disc=PATH      the disc image, the .bin of a BIN/CUE dump (default: disc/Wild Arms (USA).bin)\n"
+        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
+        "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
+        "  --frames=N       stop after N frames\n"
+        "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
+        "                   triangle l1 l2 r1 r2 start select)\n" );
+    exit( 1 );
+}
+
+int main( int argc, char **argv )
+{
+    const char  *disc = getenv( "WILDARMS_DISC" );
+    int         i;
+
+    if ( !disc ) {
+        disc = "disc/Wild Arms (USA).bin";
+    }
+    for ( i = 1; i < argc; i++ ) {
+        const char *a = argv[i];
+
+        if ( !strncmp( a, "--disc=", 7 ) ) {
+            disc = a + 7;
+        } else if ( !strcmp( a, "--fast" ) ) {
+            clockFast = 1;
+        } else if ( !strncmp( a, "--frames=", 9 ) ) {
+            frameLimit = atoi( a + 9 );
+        } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
+                    && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
+            Usage();
+        }
+    }
+
+    Crash_Init();
+    Mem_Map();
+    Disc_Open( disc );
+    Module_Init();
+    Clock_Init();
+    DoBootWork();
+    strcpy( programPath, GAME_PROGRAM );
+    setjmp( nextProgram );              // Port_StartProgram comes back here
+
+    programEntry = (void (*)( void ))LoadProgram( programPath );
+    if ( !Module_IsNative( (unsigned)programEntry ) ) {
+        Port_Stop( "%s is not in the port yet", programPath );
+    }
+    Port_CallOnStack( RunProgram, gameStack + sizeof( gameStack ) );
+    return 0;
+}
