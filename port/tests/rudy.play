@@ -1,0 +1,72 @@
+# rudy.play -- a new game with Rudy, from the first words on
+include names.play
+let mayorSpoken : gameFlags+1:1
+until cardState == 1 and screens == 1 max 2000
+press right                                 # "New Game"
+wait 8
+press cross
+until cardState == 5
+wait 20
+press cross                                 # Rudy
+until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+# (the kinds are those of the maps' scripts, tools/dk make maps)
+say the mayor's house
+let step = 0
+let kind = 41
+include rudy_step.play
+let kind = 43                               # up the stairs
+include rudy_step.play
+hold up 60                                  # off the stairs, by hand
+hold right 32
+hold down 40
+hold right 8
+press cross
+wait 30
+mash cross 12 until mayorSpoken & 0x80 max 6000
+mash circle 12 until running !& 3 max 3000  # (cross would ask him again)
+wait 30
+show leaderX leaderZ running gameFlags+1:1
+shot build/port/shots/newgame/r3.png
+hold up 40                                  # back down the stairs
+hold left 60
+hold down 70
+wait 30
+show leaderX leaderZ running gameFlags+1:1 gameFlags+2:1
+shot build/port/shots/newgame/r4.png
+mash cross 12 until running !& 3 max 9000
+wait 60
+show leaderX leaderZ running gameFlags+1:1 gameFlags+2:1
+shot build/port/shots/newgame/r5.png
+hold down 140                               # down, and out of the house
+wait 30
+let kind = 42
+include rudy_step.play
+let kind = 22                               # the end of the village
+include rudy_step.play
+wait 200
+say the cave on the world map
+go 1712 768 max 9000
+hold up 12                                  # facing it
+press cross
+until map == 35 max 300
+wait 120
+show map leaderX leaderZ running
+shot build/port/shots/newgame/r8.png
+say the cave: two halls on, a lever moves a statue out of the way
+let kind = 2
+include rudy_cave.play
+wait 120
+let kind = 4
+include rudy_cave.play
+wait 120
+let kind = 69
+include rudy_cave.play
+wait 120
+hold down 30
+press square                                # a bomb, the mayor's gift
+wait 20
+shot build/port/shots/newgame/bomb1.png
+wait 80
+shot build/port/shots/newgame/bomb2.png
+# (further on he loses a battle sooner or later: at level 1, alone, and all he does is press cross)
+stop

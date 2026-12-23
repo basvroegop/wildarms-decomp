@@ -54,6 +54,8 @@ The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. Fo
 | `--headless`, `--window` | without or with a window; a window is the default when there is a display |
 | `--fullscreen`, `--scale=whole` | starts on the full screen; enlarges by whole numbers only |
 | `--shot=FRAME:FILE.png,...` | writes what the screen shows; `--shot-vram=` writes the whole video memory |
+| `--card1=FILE`, `--card2=FILE` | the memory cards; `none` is an empty slot |
+| `--play=FILE[,NAME=VALUE...]` | a scripted player, see "Tests" |
 | `--dump=FRAME:FILE,...` | writes the 2 MB of memory, for `port/tools/compare.py` |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none |
 
@@ -73,6 +75,12 @@ A battle: poke `fldEncounter` once the map runs, first the backdrop (800E10FA) a
 | start, select | Enter, Backspace | Start, Back |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers. Every controller plays as the first one.
+
+**Memory cards** are raw images of 128 KB (`.mcd`), the format of most emulators and card readers. The defaults are
+`card1.mcd` and `card2.mcd` in `$XDG_DATA_HOME/wildarms` or `~/.local/share/wildarms`; a card that is not there is made,
+formatted. A change is written to `<image>.tmp` first, which then takes the image's name, so a crash leaves the old or the new
+card, never half of one. An image that another program has changed counts as a card that was swapped. The console does not
+look at the checksum of sector 0 and some converters write a wrong one: such a card is accepted, and mended at the next write.
 
 A crash names the function and its callers. A function that has no native version stops the program with its name.
 
@@ -112,11 +120,14 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
   found in step 1 are guarded under `#ifdef PORT`.
 - Functions that end without `return` while the caller uses the result. `Sys_ReadPads`, `Btl_Frame` and
   `Fld_ReadTileAhead` return retail's value under `PORT`. Still open: `Btl_PickAutoCmd` (step 4).
-- Values that were never set: `Fld_MoveLeader` (step 3), `Btl_EffectRevive`, `Btl_EffectEmLaser` and
-  `Btl_RunValkyrieSpell` (step 4); see `reports/open.md`.
+- Values that were never set: `Btl_EffectRevive`, `Btl_EffectEmLaser` and `Btl_RunValkyrieSpell` (step 4); see
+  `reports/open.md`. Those of `Fld_MoveLeader` do no harm: `hit` only decides something for the four straight directions,
+  which set it, and `moveTarget` gets a target only from script commands, which never run between the two places that use
+  `dx` and `dz`.
 - Division by zero stops the program.
-- GCC for x86 evaluates arguments from right to left. A call with two arguments that both change something (`rand()`)
-  can give another order than retail.
+- GCC for x86 evaluates arguments from right to left. All calls in the source with two arguments that call or change
+  something were listed (50, step 3): the only two where both change something are `Btl_SwapShorts( &ids[rand() % n],
+  &ids[rand() % n] )` in `btl_ai.c`, and a swap is the same both ways. `-Wsequence-point` finds nothing.
 
 ## How the picture gets on the screen
 
@@ -133,15 +144,45 @@ scene. That tests the game and the geometry functions without any drawing. `comp
 recomp, which was the reference, rounds texture places down and does not dither, so its pictures of slanted or shaded
 faces differ in the last step.
 
+## Tests
+
+`--play=FILE` lets a scripted player press the buttons. Its commands are listed at the top of `port/sys/play.c`: it waits for
+values in the game's memory by name (`until mapChange:s2 == 0`), walks to a place, makes pictures, and ends the
+program with exit code 4 when something does not happen. Two commands play by themselves: `monkey N` presses anything,
+`explore N` walks to the places it has been least, speaks to everybody, answers, fights. `go X Z` and `talk KIND` find a way to a place or an actor. With `--fast` a run is the same every
+time. The tests need memory cards with saves; `saves.sh` runs a play from every save in a folder, on copies.
+
+| in `port/tests/` | what it does |
+|---|---|
+| `load.play`, `loadall.play` | loads a save (`slot=N`); checks that its map comes up |
+| `save.play` | loads a save, saves it to another slot at the seal it stands on; then `port/tools/cards.py check` |
+| `menus.play`, `options.play`, `editors.play` | every window of the main menu, every page of the options, the icon and window editor |
+| `vehicle.play` | boards one of the three vehicles on the world map and rides |
+| `goto.play`, `tour.sh` | brings the party to a map; visits all 248 entrances in the maps' scripts (needs `tools/dk make maps`) |
+| `explore.play`, `monkey.play` | a long walk, or any buttons, from a save |
+| `newgame.play` | a new game with one of the three characters, then the exploring player |
+| `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
+
+    port/pk port/tests/saves.sh port/tests/loadall.play                          # the folder is build/port/cards
+    port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
+    port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
+
+**A new game** starts with each of the three characters. `rudy.play` gets through the village, over the world map and two halls into
+Berry Cave, where it pulls a lever and lights a bomb. Beyond that the player loses a battle (at level 1, alone, and it only presses
+cross); the game then goes back to the load screen, as it should. The bosses and the rest of the story have not been played.
+
+**Not a fault of the port:** map 68 stops in `Sys_LzExpand` when it is started by hand. No script leads to it, and its own script
+asks for a second sequence while the map has one: the offset is -1, an address the console would stop at as well.
+A map started with the place of another one (`charStarts` with only the map changed) can show nothing but black.
 
 | | step | done when |
 |---|---|---|
 | 1 | everything compiles and links; the program starts without a window | main's start-up and frame loop run, with a log of what is called: **done** (2026-12-23) |
 | 2 | graphics and input: the primitives, video memory, a window, the controller; pictures of frames for tests | the first menu and the first map can be seen: **done** (2026-12-23); not tried on a real screen or controller |
-| 3 | the field: map programs, scripts, menus | a new game can be walked through |
+| 3 | the field: map programs, scripts, menus; memory cards (from step 6) | every save loads, saving works, all maps, menus and vehicles run, a new game can be walked through: **done** (2026-12-23), except that a new game was only played by script as far as described under "Tests" |
 | 4 | the battles and their overlays | battles run from start to end |
 | 5 | sound: sequences, samples, streamed music | |
-| 6 | saves, the start-up program, the title and the films | the whole game from the start |
+| 6 | the start-up program, the title and the films | the whole game from the start |
 | 7 | the Deck: full screen, sharp picture, controls, a package to install | |
 
 ## Layout
@@ -152,7 +193,9 @@ faces differ in the last step.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions).
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives.
 - `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the window (`window.c`).
+  files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), the scripted player (`play.c`) and the
+  one that explores (`explore.c`).
+- `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
-  memory dumps.
+  memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

@@ -10,6 +10,9 @@
 //     walk X Z [max N]             steers the leader to a place in a straight line, 8 dots near
 //     monkey N [SEED]              N frames of any direction and button, the same for the same SEED
 //     explore N [SEED]             N frames of walking everywhere, speaking to all in the way (explore.c)
+//     go X Z [max N]               finds its way to a place on this map, or off the map; ends after a talk there as well
+//     talk KIND [max N]            finds its way to the actor of a kind (the number in the map's scripts): a person, a door
+//     go X Z inside, talk KIND inside [max N]  the same, but keeps away from the other doors
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
@@ -612,6 +615,28 @@ static int Step( const char *text )
             return 1;
         }
         Monkey();
+        return 0;
+    }
+    if ( !strcmp( word, "go" ) || !strcmp( word, "talk" ) ) {
+        long    z = 0;
+        int     inside;
+
+        p = TakeValue( p, &value );
+        if ( *word == 'g' ) {
+            p = TakeValue( p, &z );
+        }
+        inside = !strncmp( p, "inside", 6 );
+        if ( inside ) {
+            p = Word( p, other, sizeof( other ) );
+        }
+        if ( frames == 0 ) {
+            Explore_StartGoal( value, z, *word == 't' ? value : -1, inside );
+        }
+        if ( Explore_Arrived() || GiveUp( frames, TakeMax( p ) ) ) {
+            playButtons = 0;
+            return 1;
+        }
+        playButtons = Explore_Buttons();
         return 0;
     }
     if ( !strcmp( word, "explore" ) ) {

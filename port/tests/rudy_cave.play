@@ -1,0 +1,6 @@
+# rudy_cave.play -- included by rudy.play: to the actor of the kind `kind` without going through a door before it, and a picture
+talk kind inside max 40000
+wait 30
+let step = step + 1
+shot build/port/shots/newgame/r$step.png
+show kind map leaderX leaderZ running gameFlags:4 gameFlags+4:4 gameFlags+8:4

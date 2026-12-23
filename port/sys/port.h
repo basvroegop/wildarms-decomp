@@ -107,6 +107,8 @@ void Play_Frame( void );
 unsigned Play_Buttons( void );
 unsigned Play_Symbol( const char *name );           // the address of a symbol of the matching build, or 0
 void Explore_Start( unsigned seed );                // explore.c, a player that finds its way
+void Explore_StartGoal( int x, int z, int kind, int inside );   // to a place, or to the actor of a kind >= 0; inside: through no other door
+int Explore_Arrived( void );
 unsigned Explore_Buttons( void );
 void Explore_Report( void );
 extern unsigned randomSeed;                         // of the game's rand (libc.c)
