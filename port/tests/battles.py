@@ -65,7 +65,8 @@ def name(table, i):
 
 
 def monsters_with_skills():
-    """for every skill of the monsters: (encounter, the monster's place in it) of the first that has it"""
+    """for every skill of the monsters: (encounter, the monster's place in it) of the first that has it. A 0
+    is also what stands in places that are not used, whose animation need not exist: skill 0 has to have a chance."""
     found = {}
     with open('extracted/CDEN.BIN', 'rb') as file:
         for encounter in range(ENCOUNTERS):
@@ -75,7 +76,7 @@ def monsters_with_skills():
             for group in range(struct.unpack_from('<h', data, 6)[0]):
                 record = data[0x2C + group * 0xCC:]
                 for k in range(8):
-                    if record[108 + k] != 0xFF and (record[116 + k] or record[128]):
+                    if record[108 + k] != 0xFF and (record[116 + k] or record[128] and record[108 + k]):
                         found.setdefault(record[108 + k], (encounter, place))
                 place += record[0]
     return found

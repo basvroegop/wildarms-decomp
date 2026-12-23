@@ -6,7 +6,7 @@
 #     ./speed.sh "/path/to/Wild Arms (USA).bin"         there, in the unpacked folder: about two minutes
 #
 # Every scene runs as fast as it can, one after another, twice; the better one counts. REAL=1 runs them once at the game's own
-# pace, about eight minutes: a processor that saves power is slower then, and that is what a player has.
+# pace, each for 2400 frames at most, about eleven minutes: a processor that saves power is slower then, and that is what a player has.
 # SCENES="field guardian" picks some of field, menus, flight, battle, guardian. Nothing else should run beside it.
 # The pack holds the program, the names of the matching build, and saves: for your own machines only.
 if [ "$1" = pack ]; then
@@ -34,8 +34,10 @@ one() {     # SCENE FACTOR DISC: "usual most"
     *)        echo "no scene $1" >&2; exit 2;;
     esac
     cp "$cards/$card" "$work/card.mcd"
-    timeout 200 build/port/wildarms --headless --skip-intro $([ "$REAL" ] || echo --fast) --card1="$work/card.mcd" --card2=none \
-        ${3:+--disc="$3"} --resolution="$2" --play="$play" > "$work/log" 2>&1 || { tail -5 "$work/log" >&2; exit 1; }
+    timeout 200 build/port/wildarms --headless --skip-intro $([ "$REAL" ] && echo --frames=2400 || echo --fast) --card1="$work/card.mcd" --card2=none \
+        ${3:+--disc="$3"} --resolution="$2" --play="$play" > "$work/log" 2>&1
+    end=$?
+    [ $end = 0 ] || { tail -5 "$work/log" >&2; [ $end = 124 ] && echo "$1 at $2 x: not ready after 200 seconds" >&2; exit 1; }
     sed -n 's/.*drawing: \([0-9.]*\) ms a frame, \([0-9.]*\) ms at most.*/\1 \2/p' "$work/log"
 }
 echo "$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)${REAL:+, at the pace of the game}"
