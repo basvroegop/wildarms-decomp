@@ -293,7 +293,7 @@ def fights():
 
 # ===== Time =====
 
-def slow():
+def slow(*shape):
     """by the real clock; --slow=N makes drawing take N times as long"""
     def one(number, *options):
         play, card, *_ = SCENES['guardian']
@@ -312,7 +312,7 @@ def slow():
         blanks = int(re.search(r'(\d+) vertical blanks', log).group(1))
         return blanks, re.findall(r'resolution: (\d) x', log)
 
-    (usual, _), (blanks, steps) = one(1), one(2, '--resolution=4', '--slow=8')
+    (usual, _), (blanks, steps) = one(1), one(2, '--resolution=4', '--slow=8', *shape)
     assert steps[0] == '4' and steps[1:2] == ['3'], 'the resolution does not go down: %s' % steps
     assert blanks < usual * 1.08, '%d vertical blanks, not %d' % (blanks, usual)
     return 'drawing eight times as slow: %s x; %d vertical blanks for %d' % (' x, '.join(steps), blanks, usual)

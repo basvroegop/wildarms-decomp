@@ -31,7 +31,7 @@ $(OUT)/resource.o: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manife
 # address space layout randomization. "Large address aware" gives a 32-bit program the addresses from 0x80000000.
 WINDOWS_LDFLAGS := -static -mwindows -Wl,--image-base,0x400000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -Wl,--disable-reloc-section \
     -Wl,--no-insert-timestamp -Wl,-Map=$(OUT)/wildarms.map \
-    $(WRAPPED:%=-Wl,--wrap=$(LEAD)%)
+    $(WRAPPED:%=-Wl,--wrap=%)
 
 .DEFAULT_GOAL := all
 .SECONDEXPANSION:
