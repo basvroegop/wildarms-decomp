@@ -12,6 +12,15 @@ loop 3
     let i = i + 1
 end
 battle encounter backdrop
+try menu max 1500
+loop 4                                              # an ambush, and the monsters ran away before the first menu: again
+    if running !& 0x60000000
+        until changing == 0
+        wait 60
+        battle encounter backdrop
+        try menu max 1500
+    end
+end
 menu
 if hurt > 0
     health 0 40

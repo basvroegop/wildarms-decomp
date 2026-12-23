@@ -14,6 +14,7 @@ end
 loop 6
     if running & 0x40000000
         if bstate == 7
+            menu
             try heal
             order 0 1 0
             order 1 1 0
