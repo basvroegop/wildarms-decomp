@@ -1,9 +1,9 @@
 # The open functions
 
-The functions whose C does not count as matched: 19 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
-NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 20 have complete C, and for all of them
+The functions whose C does not count as matched: 15 stand in the source as `INCLUDE_ASM` with their C under `#ifdef
+NON_MATCHING`, and boot's `main` is C that fails a rule (`MATCH-PENDING`). **All 16 have complete C, and for all of them
 `make equiv` finds no difference with retail's code.** What that is worth, and what it cannot show, stands below the
-table. State of 2026-12-23 (lane 145: seven map functions count since the user's decisions Z and AA; lane 144, which matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
+table. State of 2026-12-23 (lane 146 matched `Sys_InitMeter`, `Fld_EffectPGlove`, `Game_TestFlag` and `Btl_CalcDamage`; lane 145: seven map functions count since the user's decisions Z and AA; lane 144, which matched `Spell_Heal`, `Menu_MoveCursor`, `Map_StepSpriteField` in two programs and
 `Map_StepRushBand`; lane 143 matched `Map_StepWaveStrips` in six programs; lane 142 matched 28 of the 66 that were open).
 
 - **Bytes:** the size in retail.
@@ -26,7 +26,7 @@ table. State of 2026-12-23 (lane 145: seven map functions count since the user's
 | main | `Menu_OptionPageUpdate` | `menu_optionpage.c` | 2300 | 7 (5) | 193 | the first test: sel's sign extension split over the branch; exact when that is written out by hand (R17) | equal, 1500 | all |
 | main | `Sys_ExecOpening` | `sys_res.c` | 488 | 6 (6) | frame | frame only: 0x68 unread bytes of no known type | equal, 751 | 96/120, 11/14 |
 | boot | `main` | `boot_main.c` | 3016 | 0 | 391 | none: byte-exact, but it needs the unread locals `rect` and `tile` (R17) | equal, 1500 | 745/752, 61/66 |
-| opening | `main` | `title_main.c` | 6156 | 1451 (449) | 324 | registers, all through the function; a first draft | equal, 1444 | 1507/1537, 212/224 |
+| opening | `main` | `title_main.c` | 6156 | 1475 (384; 26 with branch targets masked) | 75 | registers in two places: the first block (semi's store and bootSettings) and the tile search (k and the address of promptTiles swapped, 0.4583 against 0.4507); needs runFlags unsigned (R2) and three unread locals (R17) | equal, 1500 | 1507/1537, 212/224 |
 | cdef03 | `Btl_StepCosmicNova` | `btl_fx_fastdraw2.c` | 812 | 159 (74) | 45 | schedule: `live = 1` sinks past a call, which moves the registers; retail's order comes out only when the three statements are a loop's body (a probe) | equal, 774 | all |
 | cdef08 | `Btl_EffectDispell` | `btl_fx_dispell.c` | 800 | 58 (57) | 22 | registers: the loop register of `&entry->move` and live belong before entry and i; US frame 8 bytes too large | equal, 760 | all |
 | cdef09 | `Btl_EffectFlame` | `btl_fx_foe2.c` | 2140 | 478 (144) | 108 | step 1's head: retail loads the count again after the division, in a block of its own | equal, 949 | all |
