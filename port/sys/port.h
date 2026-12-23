@@ -26,6 +26,7 @@ typedef enum {
     LOG_SND,
     LOG_PAD,
     LOG_CARD,
+    LOG_WIN,                // every picture shown in the window, and when
     LOG_PRIM,               // every primitive drawn: a lot
     LOG_COUNT
 } logKind_t;
@@ -61,6 +62,7 @@ void Package_Warn( const char *format, ... ) __attribute__(( format( printf, 1, 
 
 void Crash_Init( void );
 void Crash_InitThread( void );                      // the game's own thread needs its own stack for faults
+void Crash_EndOnSignal( void );                     // before other threads: SIGTERM and its like end the program in order
 void Crash_PrintCalls( void );                      // who called whom, up to here
 void Crash_PrintPlace( unsigned addr );             // the function at an address, by name
 // lowmem.c: whether the signal came from an access through NULL, and is settled
@@ -288,6 +290,7 @@ void Window_Open( void );
 int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
+void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
 /* ===== Frames (main.c), and the game's stack (context.S) ===== */

@@ -7,8 +7,21 @@
 #include "port.h"
 
 #define NANOSECONDS     1000000000LL
-// 60000 / 1001 vertical blanks a second
-#define VBLANK_NS( n )  ( ( n ) * NANOSECONDS * 1001 / 60000 )
+
+// 60000 / 1001 vertical blanks a second, so 60000 in 1001 seconds. Counted from those, or the products would not fit
+// after two days.
+#define ROUND_NS        ( 1001 * NANOSECONDS )
+#define ROUND_BLANKS    60000
+
+static long long Events( long long ns, int inRound )        // how many of inRound a round have passed after ns
+{
+    return ns / ROUND_NS * inRound + ns % ROUND_NS / 1000 * inRound / ( ROUND_NS / 1000 );
+}
+
+static long long BlankTime( long long blank )
+{
+    return blank / ROUND_BLANKS * ROUND_NS + blank % ROUND_BLANKS * ROUND_NS / ROUND_BLANKS;
+}
 
 int clockFast;
 
@@ -30,13 +43,13 @@ void Clock_Init( void )
 
 int Clock_VBlanks( void )
 {
-    return clockFast ? fastVBlanks : (int)( Elapsed() * 60000 / 1001 / NANOSECONDS );
+    return clockFast ? fastVBlanks : (int)Events( Elapsed(), ROUND_BLANKS );
 }
 
 int Clock_Lines( void )
 {
     return clockFast ? fastVBlanks * LINES_PER_FRAME
-                     : (int)( Elapsed() / 1000 * LINES_PER_FRAME * 60 / 1001 / 1000 );
+                     : (int)Events( Elapsed(), ROUND_BLANKS * LINES_PER_FRAME );
 }
 
 unsigned Clock_Microseconds( void )
@@ -56,7 +69,7 @@ void Clock_WaitVBlank( void )
     if ( clockFast ) {
         fastVBlanks++;
     } else {
-        long long       at = VBLANK_NS( (long long)Clock_VBlanks() + 1 ) + start.tv_nsec + 1000;
+        long long       at = BlankTime( Clock_VBlanks() + 1LL ) + start.tv_nsec + 2000;
         struct timespec wake = { start.tv_sec + at / NANOSECONDS, at % NANOSECONDS };
 
         while ( clock_nanosleep( CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL ) ) {

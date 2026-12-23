@@ -13,10 +13,13 @@ NAME picks checks by the start of their names; without one, all of them.
 What it writes goes to build/port/deck/ (never into git).
 """
 import os
+import re
 import shutil
 import signal
 import subprocess
 import sys
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -200,8 +203,120 @@ def card_two():
         4 * len(good), sum(good))
 
 
+# ===== The window =====
+
+class Game:
+    """the program with a window, by the real clock; its messages with the time they came"""
+
+    def __init__(self, title, *options, play=None, env=None, card=None, **shim_options):
+        self.title, self.lines = title, []
+        self.fifo = OUT / (title + '.fifo')
+        if self.fifo.exists():
+            self.fifo.unlink()
+        os.mkfifo(self.fifo)
+        settings = dict(DISPLAY=':9', SDL_VIDEODRIVER='dummy', SDL_RENDER_DRIVER='software', SDL_AUDIODRIVER='dummy',
+                        SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS='1', SHIM_CONTROL=str(self.fifo))
+        settings.update({'SHIM_' + name.upper(): str(value) for name, value in shim_options.items()})
+        settings.update(env or {})
+        if play:
+            options += ('--skip-intro', '--play=' + play)
+        self.program = subprocess.Popen([PROGRAM, '--window', '--no-fullscreen', '--card2=none',
+                                         '--card1=%s' % (card or 'none'), '--log=sys,pad', *options],
+                                        env=dict(os.environ, LD_PRELOAD=str(SHIM.resolve()), **settings),
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        threading.Thread(target=self.read, daemon=True).start()
+        self.control = os.open(self.fifo, os.O_RDWR)        # both ways: does not wait for the program
+
+    def read(self):
+        for line in self.program.stdout:
+            self.lines.append((time.monotonic(), line.decode('latin1').rstrip()))
+
+    def tell(self, line):
+        os.write(self.control, (line + '\n').encode())
+        return time.monotonic()
+
+    def wait(self, text, after=0.0, limit=20):
+        """the time of the first message with that text since then"""
+        end = time.monotonic() + limit
+        while time.monotonic() < end:
+            for when, line in list(self.lines):
+                if when >= after and text in line:
+                    return when
+            assert self.program.poll() is None, 'the program ended: ' + self.lines[-1][1]
+            time.sleep(0.002)
+        raise AssertionError('no message "%s"' % text)
+
+    def end(self, number=signal.SIGTERM, limit=5):
+        """tells it to end; gives (how long that took, the log)"""
+        start = time.monotonic()
+        if number:
+            self.program.send_signal(number)
+        try:
+            code = self.program.wait(limit)
+        except subprocess.TimeoutExpired:
+            self.program.kill()
+            raise AssertionError('it does not end')
+        took = time.monotonic() - start
+        time.sleep(0.05)
+        os.close(self.control)
+        self.fifo.unlink()
+        log = '\n'.join('%.3f %s' % line for line in self.lines)
+        (OUT / (self.title + '.log')).write_text(log)
+        assert code == 0, 'exit %d' % code
+        return took, log
+
+
+def walk(title, *options, **more):
+    return Game(title, *options, play='port/tests/deck/field.play,slot=2', card=copy_card(title), **more)
+
+
+def pace(log):
+    return tuple(map(int, re.search(r'pictures: (\d+) shown, (\d+) of them at an uneven pace; (\d+) skipped', log).groups()))
+
+
+def window_pace():
+    def one(hz):
+        game = walk('window_pace-%s' % hz, hz=hz, draw='none')
+        time.sleep(35)
+        shown, uneven, skipped = pace(game.end()[1])
+        assert shown > min(hz, 59) * 33, '%s Hz: only %d pictures' % (hz, shown)
+        if hz in (59.9, 60, 60.1):
+            assert uneven < 12 and skipped < 4, '%s Hz: %d of %d uneven, %d skipped' % (hz, uneven, shown, skipped)
+        return '%s Hz: %d uneven and %d skipped of %d' % (hz, uneven, skipped, shown)
+
+    return '; '.join(ThreadPoolExecutor(5).map(one, (59.9, 60, 60.1, 40, 90)))
+
+
+def window_buttons():
+    # a screen slower than the game must not keep the buttons waiting
+    game = walk('window_buttons', hz=40, draw='none')
+    times = []
+    time.sleep(1)
+    game.wait('controller: ', game.tell('plug'))
+    time.sleep(15)
+    for _ in range(20):
+        start = game.tell('button 0 1')
+        times.append(game.wait('buttons 4000', start) - start)
+        game.wait('buttons 0000', game.tell('button 0 0'))
+        time.sleep(0.037)
+    assert max(times) < 0.05, 'a button takes %.0f ms' % (1000 * max(times))
+    # taken away with a button and the stick held
+    game.wait('buttons 4000', game.tell('button 0 1'))
+    game.wait('buttons 4020', game.tell('axis 0 30000'))
+    start = game.tell('unplug')
+    game.wait('a controller is gone', start)
+    game.wait('buttons 0000', start)
+    start = game.tell('plug')
+    game.wait('controller: ', start)
+    game.wait('buttons 0040', game.tell('axis 1 30000'))
+    game.wait('buttons 0000', game.tell('axis 1 0'))
+    game.end()
+    return 'at 40 Hz a press takes %.0f ms, at most %.0f; plugged in late, pulled out with buttons held, plugged in again' % (
+        1000 * sum(times) / len(times), 1000 * max(times))
+
+
 def main():
-    checks = [(name, value) for name, value in globals().items() if name.startswith(('card_',))]
+    checks = [(name, value) for name, value in globals().items() if name.startswith(('card_', 'window_'))]
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', SHIM, 'port/tests/deck_shim.c', '-ldl'],

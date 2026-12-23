@@ -146,9 +146,10 @@ void Sound_OpenDevice( void )
 // On the game's thread, after its work for a vertical blank.
 void Sound_VBlank( void )
 {
-    unsigned now = Clock_Microseconds();
+    unsigned now;
 
     Sound_Lock();
+    now = Clock_Microseconds();                         // not before the lock: the device may ask in between
     if ( clockFast ) {
         blanks++;
         Make( NULL, SampleOf( blanks ) - made );

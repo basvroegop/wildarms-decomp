@@ -1,0 +1,3 @@
+# field.play -- a save, and then a walk without an end:  slot=N
+include port/tests/load.play
+explore 100000 3

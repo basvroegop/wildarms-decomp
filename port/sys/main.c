@@ -160,7 +160,7 @@ static void Usage( void )
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
         "  --no-dither      leave the console's dot pattern in smooth colours out\n"
-        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,prim or all (all but prim)\n"
+        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
@@ -241,6 +241,9 @@ int main( int argc, char **argv )
     Crash_Init();
     if ( packaged && wantWindow ) {
         Package_Start();
+    }
+    if ( wantWindow ) {
+        Crash_EndOnSignal();
     }
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );

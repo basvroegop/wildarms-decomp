@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -145,8 +146,11 @@ void Package_Start( void )
 static void SayMessage( char *message )
 {
     char *const args[] = { "wildarms", "--message", message, NULL };
+    sigset_t    none;
 
-    fflush( NULL );
+    sigemptyset( &none );
+    sigprocmask( SIG_SETMASK, &none, NULL );
+    fflush( stderr );
     execv( "/proc/self/exe", args );
 }
 
