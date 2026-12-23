@@ -4,7 +4,7 @@ wait 300
 if change == 1
     press l3+r3
     wait 8
-    loop 3
+    loop 5
         press down
     end
     loop 5

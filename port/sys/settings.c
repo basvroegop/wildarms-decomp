@@ -32,6 +32,13 @@ static const choice_t screens[] = {
 static const choice_t sizes[] = {
     { "fill", "Fill the screen", "--scale=fit" }, { "whole", "Whole numbers", "--scale=whole" }, {}
 };
+static const choice_t resolutions[] = {
+    { "1", "As the original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
+    { "4", "4 x", "--resolution=4" }, {}
+};
+static const choice_t corners[] = {
+    { "on", "On", "--smooth" }, { "off", "Off", "--no-smooth" }, {}
+};
 static const choice_t ditherings[] = {
     { "on", "On", "--dither" }, { "off", "Off", "--no-dither" }, {}
 };
@@ -47,6 +54,10 @@ static const setting_t settings[] = {
       .help = { "The full screen or a window.", "F11 does the same." } },
     { .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
+    { .name = "resolution", .label = "Resolution", .value = &resolution, .choices = resolutions,
+      .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
+    { .name = "smooth", .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
+      .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
     { .name = "dithering", .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
     { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",

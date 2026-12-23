@@ -115,14 +115,20 @@ void Port_LogTimes( void )
     }
 }
 
-void Port_FrameDrawn( unsigned microseconds )
+int drawCost = 1;
+
+void Port_DrawingTook( unsigned microseconds )
 {
-    frameCount++;
     drawTotal += microseconds;
     if ( microseconds > drawMost ) {
         drawMost = microseconds;
-        drawMostAt = frameCount;
+        drawMostAt = frameCount + 1;
     }
+}
+
+void Port_FrameDrawn( void )
+{
+    frameCount++;
     Screen_TakeShots();
     CheckWatches();
     DoPokes();
@@ -160,6 +166,8 @@ static void Usage( void )
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
         "  --dither, --no-dither           the console's dot pattern in smooth colours\n"
+        "  --resolution=N                  1 (the console's) to 4: so many times the dots across and down\n"
+        "  --smooth, --no-smooth           with a higher one, corners of models between whole dots\n"
         "  --volume=N                      0 to 10 (the default)\n"
         "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
         "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
@@ -168,6 +176,7 @@ static void Usage( void )
         "  --wav=FILE       write the sound to a file, also without a window\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
+        "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
         "  --poke=LIST      write values into memory: FRAME:ADDR:SIZE=VALUE,...\n"
@@ -220,6 +229,8 @@ int main( int argc, char **argv )
             soundTwins = 1;
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
+        } else if ( !strncmp( a, "--slow=", 7 ) && atoi( a + 7 ) > 0 ) {
+            drawCost = atoi( a + 7 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
                     && !( !strncmp( a, "--settings=", 11 ) && Settings_ChooseFile( a + 11 ) )
                     && !( !strncmp( a, "--wav=", 6 ) && Sound_OpenWav( a + 6 ) )

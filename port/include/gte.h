@@ -14,6 +14,7 @@ typedef struct {
     int             mac0;
     int             mac[3];         // the 32-bit results
     short           sxy[3][2];      // the last three screen places
+    unsigned short  fraction[3][2]; // and what the unit rounds off of them, in 65536ths of a dot: the game never sees it
     int             sz[4];          // the last four depths
     unsigned char   rgb[3][4];      // the last three colours
     int             otz;
@@ -37,6 +38,7 @@ extern gteState_t gte;
 enum { GTE_ROT, GTE_LIGHT, GTE_COLOR };
 enum { GTE_TR, GTE_BK, GTE_FC, GTE_NONE };
 
+void Gte_StorePlace( void *to, int i );             // screen place i, a word
 void Gte_LoadVector( int i, const void *sv );
 void Gte_LoadMatrix( short dst[3][3], const void *m );
 void Gte_LoadTrans( int dst[3], const void *m );

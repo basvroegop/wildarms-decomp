@@ -23,14 +23,24 @@ FUNCTION( Port_CallOnStack )
         pushl   %ebp
         movl    %esp, %ebp
         movl    8(%ebp), %eax
-        movl    12(%ebp), %esp
 #ifdef _WIN32
+        pushl   STACK_TOP               // onto the old stack, for the way back
+        pushl   STACK_LOW
+        movl    12(%ebp), %esp
         movl    %esp, STACK_TOP
         movl    $___ImageBase, STACK_LOW        // the program itself, which the stack is a part of
+#else
+        movl    12(%ebp), %esp
 #endif
         pushl   $0                      // the end of the frames, for crash.c
         pushl   $0
-        call    *%eax                   // and never comes back
+        call    *%eax                   // the game's own never comes back, Port_Apart's does
+#ifdef _WIN32
+        movl    -4(%ebp), %ecx
+        movl    %ecx, STACK_TOP
+        movl    -8(%ebp), %ecx
+        movl    %ecx, STACK_LOW
+#endif
         movl    %ebp, %esp
         popl    %ebp
         ret

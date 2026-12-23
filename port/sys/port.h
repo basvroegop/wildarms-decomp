@@ -181,6 +181,7 @@ void Clock_Init( void );
 int  Clock_VBlanks( void );                         // vertical blanks since the start, as the game counts them
 int  Clock_HostVBlanks( void );                     // the same, going on while the game is held
 void Clock_Hold( int on );                          // the game's time stands still; Clock_WaitVBlank goes on waiting
+extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
 void Clock_Pause( void );                           // sleeps for a millisecond
@@ -316,12 +317,34 @@ void Stream_Hold( int on );                         // it waits where it is, sil
 int  Stream_Sector( void );                         // where the disc is, -1 when it does not play
 void Stream_Render( short *out, int count );        // called locked: the next count samples, left and right in turn; silence if none
 
+/* ===== The finer picture (fine.c), and drawing in it (port/psyq/finer.c) ===== */
+
+#define FINE_MOST           4
+
+extern int              resolution;                 // the setting: 0 to FINE_MOST - 1, one less than the factor
+extern int              fineBy;                     // the factor in force; 1: there is no finer picture
+extern unsigned short   *fineDots;                  // VRAM_H * fineBy rows, fineStride dots apart
+extern int              fineStride;
+
+extern int              coarseCorners;              // a setting: corners of polygons on whole dots, as on the console
+
+void Fine_Follow( void );                           // the setting may have changed
+void Fine_Drawn( unsigned microseconds );           // so long did the drawing take
+void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
+// Places are the console's dots, the last ones included.
+void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
+void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
+int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything there is finer than the console's dots
+int  Fine_Move( int x, int y, int w, int h, int toX, int toY );
+void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
+
 /* ===== The screen (raster.c, screen.c, window.c) ===== */
 
 #define VRAM_W              1024
 #define VRAM_H              512
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
+#define PICTURE_DOTS        ( 320 * FINE_MOST * 256 * FINE_MOST )       // more than the two above
 
 extern unsigned short   vram[VRAM_H][VRAM_W];       // video memory (screen.c)
 
@@ -338,8 +361,9 @@ typedef struct {
 void Screen_SetDisplay( const displayArea_t *shown );
 void Screen_VBlank( void );
 int  Screen_ShowsFilm( void );
-int  Screen_Read( unsigned *dots, int *w, int *h );     // the game's picture, 0xRRGGBB; 0 when there is none
-void Screen_ShowInstead( const unsigned *dots, int w, int h );      // the port's own picture; NULL: the game's again
+// A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
+int  Screen_Read( unsigned *dots, int *w, int *h, int *by );        // the game's; 0 when there is none
+void Screen_ShowInstead( const unsigned *dots, int w, int h, int by );      // the port's own; NULL: the game's again
 
 typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
 
@@ -354,7 +378,8 @@ void Window_Init( void );                           // finds SDL2 and the screen
 void Window_Open( void );
 int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
-void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
+unsigned *Window_Buffer( void );                    // where the game's thread puts the next picture, then:
+void Window_Show( int w, int h, int by );
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
@@ -362,8 +387,15 @@ void Window_Run( void ) __attribute__(( noreturn ));        // on the program's 
 
 extern int  frameCount;                             // frames drawn (DrawOTag)
 
-void Port_FrameDrawn( unsigned microseconds );      // counts a frame and its drawing; ends the run after --frames
+void Port_DrawingTook( unsigned microseconds );     // for the frame that comes to its end
+void Port_FrameDrawn( void );                       // counts a frame; ends the run after --frames
 void Port_LogTimes( void );
 void Port_CallOnStack( void (*function)( void ), void *top );
+
+// Runs a function of the port on a stack of its own (program.c). The game reads some variables it has never set, for
+// example how often the sprites of some spells play (the effects that set an entry's flags to 4 and not its arg). They hold what
+// earlier calls left on the stack, on the console mostly other functions of the game. What differs from run to run must
+// not be left there: times, the host's addresses (writing a file leaves some), and whatever drawing does.
+void Port_Apart( void (*function)( void ) );
 
 #endif

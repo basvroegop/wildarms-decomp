@@ -32,6 +32,8 @@ so everybody builds their own.
    165 times OK.
 8. **Same behaviour first.** 320x240, the original speed and the game's own logic, compared with the original. What
    the Deck adds (higher resolution, 16:10, quick saves) comes after that and can be switched off.
+9. **A higher resolution is a second picture beside the console's, drawn by the processor** ("A higher resolution"). The game
+   and the tests go on with the first one, so nothing the game does can depend on it.
 
 ## Build and run
 
@@ -67,6 +69,9 @@ the opening film, the title. Options, most of them for tests:
 | `--wav=FILE` | writes what sounds to a file, also without a device or a window; with `--fast` the same file every time |
 | `--sound-twins` | with `--fast` and `--skip-intro`: runs the original's sound library beside the port's, see "Sound" |
 | `--film-twins=FILE` | unpacks a film of the disc also with the original's code, compares, and ends; see "Films" |
+| `--resolution=N` | 1 (the console's, the default) to 4: so many times the dots across and down, see "A higher resolution" |
+| `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
+| `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -189,6 +194,8 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 |---|---|---|
 | Screen | `screen = window` or `full` | window; full in a package |
 | Picture size | `size = fill` or `whole` | fill |
+| Resolution | `resolution = 1` to `4` | 1: as the original |
+| Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | Dithering | `dithering = on` or `off` | on |
 | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | Start of the game | `start = intro` or `saves` | intro |
@@ -346,6 +353,102 @@ scene. That tests the game and the geometry functions without any drawing. `comp
 recomp, which was the reference, rounds texture places down and does not dither, so its pictures of slanted or shaded
 faces differ in the last step.
 
+## A higher resolution
+
+The option "Resolution" draws polygons with 2, 3 or 4 times as many dots across and down. Without it nothing changes, to the dot.
+
+**The way.** `raster.c` goes on drawing everything into the console's video memory. With the option on it draws the same primitive a
+second time, into a finer picture beside it, and the window shows that one. The reasons, against drawing with the graphics card:
+
+- The game reads its video memory back (the wipe into a battle, the backgrounds of menus) and the port's tests compare it. That memory
+  is now the same at every resolution, because it is made the same way. A graphics card would have to be asked for it, or draw as well.
+- The console's rules (the four ways to blend, mask bits, dithering, colour tables that change between two primitives, copies within
+  the picture it is drawing) are a few lines here, and a list of special cases on a card.
+- Every test runs without a graphics card, and the picture does not depend on which one a machine has.
+- It turned out to be quick enough, also for a Steam Deck ("What it costs", below).
+
+**What gets sharper:** in battles the models, the ground, shadows, rings, rays, and sprites that turn or are enlarged; the view of the
+world from the air; and slanted lines. Textures that lie slanted or far away show more of their dots. **What does not:** pictures made
+of dots. Maps, the world map on foot, people, letters, windows, icons and the title are drawn dot for dot and stay blocks of 2 x 2 to
+4 x 4 on exactly the same places; no filter goes over them. Films and the screens of 640 x 480 are shown as they are: they already
+have the dots.
+
+**How it works**
+
+- `port/sys/fine.c` holds the finer picture, in tiles of 16 x 16 dots. A tile that was only loaded (a texture, a film) is not kept twice: it stands
+  for the console's dots. It becomes fine when something is drawn there.
+- Tiles, sprites, letters and one-coloured rectangles are drawn once, by the console's rules, and each of their dots becomes a block. So they fit
+  together as on the console: no seams, no doubled lines, at any factor.
+- `port/psyq/finer.c` draws the rest. A dot belongs to a polygon when its middle lies inside, and takes the texel its middle lies on. (The
+  console looks at a corner of the dot and rounds; with more dots that would show a line of texels from beside the texture around
+  everything.) Polygons that share corners share the edge without a gap and without a dot drawn twice.
+- Copies within the picture stay sharp: `MoveImage`, and polygons whose texture is a picture that was drawn (the wipe into a battle) take the
+  finer dots. What the game itself calculates or loads comes in the console's dots.
+- **Smooth movement.** The console puts corners on whole dots, so models tremble when they move slowly. The geometry unit knows the fraction;
+  `port/psyq/corners.c` keeps it beside the game's memory, by the address where the corner was stored, and it is used if exactly that corner
+  still stands there when it is drawn. The game never sees it. Flat pictures ignore it, or their dots would no longer lie on whole
+  blocks. It is an option of its own because it changes how things move, not only how sharp they are.
+
+**Changing it** takes effect with the next picture, at any moment, also over a battle. The finer picture takes 4, 9 or 16 MB of
+memory, the fractions of the corners 8 MB.
+
+**A machine that is too slow.** The game never slows down for it: when five of sixteen pictures are late and drawing is the larger part of the
+time, the resolution goes one step down until there is room again for at least ten seconds (twice as long each time that fails). The log says
+`drawing takes too long` and `resolution: 3 x`; the setting stays as it was.
+
+**What it costs.** Milliseconds a frame, the game and the drawing together: usual / the slowest one. A frame of the field has 16.7, one of
+a battle 33.3, because battles run at 30 frames a second.
+
+| | | 1 x | 2 x | 3 x | 4 x |
+|---|---|---|---|---|---|
+| Steam Deck (OLED) | field | 2.1 / 3.7 | 3.7 / 7.7 | 4.9 / 9.2 | 6.2 / 11.4 |
+| | menus | 2.0 / 3.4 | 3.6 / 6.5 | 4.7 / 8.2 | 5.8 / 10.6 |
+| | over the world | 1.6 / 3.6 | 3.9 / 8.5 | 6.0 / 12.8 | 8.5 / 18.5 |
+| | battle | 1.3 / 2.4 | 3.0 / 5.9 | 4.6 / 10.5 | 6.5 / 15.8 |
+| | a Guardian | 1.5 / 3.4 | 3.9 / 8.8 | 6.2 / 17.4 | 8.9 / 26.4 |
+| Ryzen 7 7800X3D | field | 1.1 / 2.3 | 1.7 / 3.2 | 2.0 / 3.9 | 2.3 / 4.7 |
+| | menus | 1.1 / 2.0 | 1.6 / 3.6 | 2.0 / 4.1 | 2.3 / 6.4 |
+| | over the world | 0.8 / 2.5 | 2.0 / 5.8 | 2.9 / 5.6 | 4.0 / 7.1 |
+| | battle | 0.6 / 1.2 | 1.4 / 2.7 | 2.0 / 4.6 | 2.8 / 7.6 |
+| | a Guardian | 0.8 / 1.8 | 1.8 / 4.3 | 2.7 / 6.8 | 3.9 / 9.6 |
+
+That is as fast as it goes. At the game's own pace a processor saves power and takes longer. On the same Deck, full screen (3440 x 1440)
+with the sound on: a battle at 3 x 7.8 / 17.0, a Guardian at 4 x 9.8 / 28.5, over the world at 4 x 8.3 / 18.1. No picture was left out in
+any of these, at most 12 in a thousand came at an uneven pace (5 at 1 x), and the resolution never went down by
+itself. **So a Deck can play at 4 x, and at 3 x it has room to spare.** On its own screen (800 lines) 4 x hardly shows more than 3 x and
+costs 1.2 to 1.4 times as much, so 3 x is the one to begin with there. How long the battery lasts has not been measured. In processor time a
+second, on the Ryzen: the field 65, 105, 153 and 219 ms, a battle 68, 123, 170 and 237 ms at 1 x to 4 x.
+
+`port/tests/speed.sh` measures this, on any machine; its top says how to take it along.
+
+**On the screen** the finer picture goes the same way as the console's: enlarged by a whole number, then smoothly to size.
+At 1280 x 800 the picture is 1067 x 800: letters and maps look the same at every factor, 3 x is enlarged a little and 4 x made a little
+smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot for dot.
+
+**What to know**
+
+- Slanted edges lie up to half a dot of the console's further left and up than at 1 x. The console asks for the corner of a dot, so there they lie half a
+  dot too far right and down on the average; upright edges and corners are in the same places.
+- A very thin part of a model can leave a few loose dots: the game itself leaves out polygons that look flat when their corners are put
+  on whole dots, at every resolution.
+- Shadows that are seen from low above the ground keep their corners on whole dots, or slits would show between their parts. Their
+  edges therefore go by whole dots of the console, also with smooth movement.
+- **The game reads variables it has never set.** Some effects of battles say "play so often" without saying how often
+  (`src/main/`'s `btlSpawn_t`, the flag 4 without its `arg`), and take what earlier calls left on the stack. On the console that is always the same; here it
+  also depended on what the port's own functions left there, so a finer picture, or a picture written by a test, could change how long
+  sparks fly. What the port does by itself (drawing, the vertical blank with its times and files, writing pictures) now has a stack of its own
+  (`Port_Apart` in `port/sys/program.c`), and all 1108 battles of `battles.py` go the same at 1 x and at 4 x, frame for frame. Against the port
+  before this, 11 of 1195 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing:
+  the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
+  in both, one of them is left. The new program gives the same 1195 pictures each time.
+
+**For a wider picture (16:9, 16:10)** this gives: a picture whose size is not the console's (`Screen`'s hand-over to the window has a width, a height
+and a factor); `Fine_Need`, `Fine_Coarse` and the tiles work for any place, but the finer picture is as wide as video memory, and the areas
+of the two pictures lie side by side in it, so dots beyond the left and right edge need room of their own: an area per picture instead of
+one memory. `finer.c` clips to the draw area only at the end, so it can draw into a wider one; what the game leaves out before that
+(tiles beyond 320 dots, polygons beyond the edge) is the work to be done there. The console's memory can stay as it is
+beside it, and the check `same_...` of `resolution.py` shows that the game does not notice.
+
 ## Sound
 
 | file | what it is |
@@ -448,6 +551,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `newgame.play` | a new game with one of the three characters, then the exploring player |
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
+| `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
+| `speed.sh` | milliseconds a frame at each resolution, here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
@@ -458,7 +563,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
     port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
     port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
 
-The command `settings EVERY [SEED]` opens the settings menu at random moments of any script; the run must end the same as without it.
+The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution each time; the run
+must end the same as without it.
 
 **Battles.** `port/pk port/tests/battles.py` runs 1108 battles, eight at a time, in about ten minutes; `battles.py spell_2 guardian` only
 those whose names begin so. Each is a script of `port/tests/battle/` with other numbers:
@@ -472,7 +578,7 @@ those whose names begin so. Each is a script of `port/tests/battle/` with other 
 | `event` (22), `encounter` (420) | the battles that end in the map's script; every group of monsters there is: some turns and an end |
 
 With `--sheets` it puts the pictures on sheets, with `--cover` it writes which code ran (`port/tools/cover.py report PROGRAM HITS... -l`
-lists what never did), with `--twins N` it compares the handwritten drawing functions with the original.
+lists what never did), with `--resolution N` it draws finer (allow twice the time at 4), with `--twins N` it compares the handwritten drawing functions with the original.
 
 **The handwritten functions.** `--twins=N` runs every Nth call of the six functions in `port/game/btl_blocks.c` twice: by a small
 interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.elf`, and by the C, from the same memory
@@ -512,10 +618,11 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window.
-- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `sequence.c` plays the music,
+- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
+  their corners (`dots.h`: what the three share), `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
+  files (`screen.c`), the finer picture (`fine.c`), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".

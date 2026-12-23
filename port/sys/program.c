@@ -114,7 +114,7 @@ static void WaitForButtons( int blanks )
         Screen_SetDisplay( &dark );
         Clock_WaitVBlank();
         Screen_VBlank();
-        Port_FrameDrawn( 0 );
+        Port_FrameDrawn();
     }
 }
 
@@ -246,4 +246,18 @@ void Program_RunAll( void )
     RenewVariables();
     ClearVariables( from, to );
     Port_CallOnStack( RunProgram, gameStack + sizeof( gameStack ) );
+}
+
+void Port_Apart( void (*function)( void ) )
+{
+    static unsigned stack[16384] __attribute__(( aligned( 16 ) ));
+    static int      busy;
+
+    if ( busy ) {
+        function();
+        return;
+    }
+    busy = 1;
+    Port_CallOnStack( function, stack + sizeof( stack ) / sizeof( *stack ) );
+    busy = 0;
 }

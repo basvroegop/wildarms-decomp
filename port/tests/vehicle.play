@@ -1,5 +1,5 @@
-# vehicle.play -- goes to one of the three vehicles on the world map, boards it and rides:  slot=N,save=NAME,kind=0..2
-# Pictures: build/port/shots/vehicle/SAVE-KIND-STEP.png
+# vehicle.play -- goes to one of the three vehicles on the world map, boards it and rides:  slot=N,save=NAME,kind=0..2,folder=FOLDER
+# Pictures: FOLDER/SAVE-KIND-STEP.png; the folder must be there
 include load.play
 let player : gameState+0x410:4
 let riding : gameState+0x410@+18:s2
@@ -31,7 +31,7 @@ loop 4
         end
         include goto.play
         wait 60
-        shot build/port/shots/vehicle/$save-$kind-side$side.png
+        shot $folder/$save-$kind-side$side.png
         loop 3
             if riding == 0 and running !& 3
                 try walk vehicleX vehicleZ max 40
@@ -47,14 +47,14 @@ if riding == 0
 end
 until running !& 3 max 600
 wait 30
-shot build/port/shots/vehicle/$save-$kind-a.png
+shot $folder/$save-$kind-a.png
 hold square 30
 wait 60
-shot build/port/shots/vehicle/$save-$kind-b.png
+shot $folder/$save-$kind-b.png
 hold right 120
 hold up 120
-shot build/port/shots/vehicle/$save-$kind-c.png
+shot $folder/$save-$kind-c.png
 monkey 1500
-shot build/port/shots/vehicle/$save-$kind-d.png
+shot $folder/$save-$kind-d.png
 show map leaderX leaderZ running riding flightLevel:2
 stop

@@ -70,13 +70,14 @@ static const char *LoadSdl( void )
 
 typedef struct {
     int         blank;                  // the vertical blank it belongs to
-    int         w, h;
-    unsigned    dots[PICTURE_MAX_W * PICTURE_MAX_H];
+    int         w, h, by;               // by dots for each of the console's, across and down
+    unsigned    *dots;                  // each picture has room of its own; the pictures change hands, not the dots
 } picture_t;
 
 static pthread_mutex_t  lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t   arrived;
 static picture_t        waiting[WAITING];       // the oldest first
+static picture_t        next;                   // the one the game is making
 static int              waitingFirst, waitingCount;
 static int              shown, skipped, uneven;     // pictures; see CountPicture
 
@@ -89,27 +90,46 @@ static void OpenQueue( void )
     pthread_cond_init( &arrived, &clock );
 }
 
-// On the game's thread.
-void Window_Show( const unsigned *dots, int w, int h )
+static void SwapPictures( picture_t *a, picture_t *b )
 {
-    picture_t *p;
+    picture_t t = *a;
 
+    *a = *b;
+    *b = t;
+}
+
+static void MakeRoom( picture_t *p )
+{
+    if ( !p->dots && !( p->dots = malloc( PICTURE_DOTS * sizeof( *p->dots ) ) ) ) {
+        Port_Stop( "no memory for a picture" );
+    }
+}
+
+// Both on the game's thread.
+unsigned *Window_Buffer( void )
+{
+    MakeRoom( &next );
+    return next.dots;
+}
+
+void Window_Show( int w, int h, int by )
+{
+    next.blank = Clock_HostVBlanks();
+    next.w = w;
+    next.h = h;
+    next.by = by;
     pthread_mutex_lock( &lock );
     if ( waitingCount == WAITING ) {
         waitingFirst = ( waitingFirst + 1 ) % WAITING;
         waitingCount--;
         skipped++;
     }
-    p = &waiting[( waitingFirst + waitingCount++ ) % WAITING];
-    p->blank = Clock_HostVBlanks();
-    p->w = w;
-    p->h = h;
-    memcpy( p->dots, dots, w * h * sizeof( *dots ) );
+    SwapPictures( &waiting[( waitingFirst + waitingCount++ ) % WAITING], &next );
     pthread_cond_signal( &arrived );
     pthread_mutex_unlock( &lock );
 }
 
-// Waits a short while for a picture; 0 when none came.
+// Waits a short while for a picture; 0 when none came. The one before it goes back.
 static int TakePicture( picture_t *to )
 {
     struct timespec until;
@@ -125,12 +145,7 @@ static int TakePicture( picture_t *to )
     }
     taken = waitingCount > 0;
     if ( taken ) {
-        const picture_t *p = &waiting[waitingFirst];
-
-        to->blank = p->blank;
-        to->w = p->w;
-        to->h = p->h;
-        memcpy( to->dots, p->dots, p->w * p->h * sizeof( *p->dots ) );
+        SwapPictures( to, &waiting[waitingFirst] );
         waitingFirst = ( waitingFirst + 1 ) % WAITING;
         waitingCount--;
     }
@@ -169,6 +184,7 @@ static SDL_Renderer     *renderer;
 static SDL_Texture      *source, *enlarged;     // the picture, and the picture a whole number of times as large
 static int              sourceW, sourceH, enlargedBy;
 
+// by 1: the picture goes straight to the screen, and there is no enlarged one.
 static void MakeTextures( int w, int h, int by )
 {
     if ( w == sourceW && h == sourceH && by == enlargedBy ) {
@@ -176,26 +192,34 @@ static void MakeTextures( int w, int h, int by )
     }
     if ( source ) {
         sdl.DestroyTexture( source );
+    }
+    if ( enlarged ) {
         sdl.DestroyTexture( enlarged );
+        enlarged = NULL;
     }
     source = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h );
-    enlarged = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_TARGET, w * by, h * by );
-    if ( !source || !enlarged ) {
+    if ( by > 1 ) {
+        enlarged = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_TARGET, w * by, h * by );
+    }
+    if ( !source || ( by > 1 && !enlarged ) ) {
         Port_Stop( "no texture for the window: %s", sdl.GetError() );
     }
-    sdl.SetTextureScaleMode( source, SDL_ScaleModeNearest );
-    sdl.SetTextureScaleMode( enlarged, SDL_ScaleModeLinear );
+    sdl.SetTextureScaleMode( source, by > 1 ? SDL_ScaleModeNearest : SDL_ScaleModeLinear );
+    if ( enlarged ) {
+        sdl.SetTextureScaleMode( enlarged, SDL_ScaleModeLinear );
+    }
     sourceW = w;
     sourceH = h;
     enlargedBy = by;
 }
 
 // The television's picture is 4:3 and 240 lines high, or 480; fewer lines leave a black bar above and below. The dots
-// are first enlarged a whole number of times and then smoothly brought to size: sharp, and all equally large. (That
-// comes near to dots that cover exactly their share of the screen, whichever whole number it is.)
+// are first enlarged a whole number of times, to at least the size on the screen and less than twice that, and then
+// smoothly brought to size: sharp, and all equally large. (That comes near to dots that cover exactly their share of the
+// screen, whichever whole number it is.) A picture with more dots needs less enlarging, or none.
 static void DrawPicture( const picture_t *p )
 {
-    int         outW, outH, w, h, lines = p->h > 256 ? 480 : 240;
+    int         outW, outH, w, h, by, lines = p->h > 256 ? 480 : 240;
     SDL_Rect    to;
 
     sdl.GetRendererOutputSize( renderer, &outW, &outH );
@@ -212,14 +236,17 @@ static void DrawPicture( const picture_t *p )
     to.x = ( outW - to.w ) / 2;
     to.y = ( outH - to.h ) / 2;
 
-    MakeTextures( p->w, p->h, ( h + lines - 1 ) / lines );
-    sdl.UpdateTexture( source, NULL, p->dots, p->w * sizeof( *p->dots ) );
-    sdl.SetRenderTarget( renderer, enlarged );
-    sdl.RenderCopy( renderer, source, NULL, NULL );
-    sdl.SetRenderTarget( renderer, NULL );
+    by = ( h + lines * p->by - 1 ) / ( lines * p->by );
+    MakeTextures( p->w * p->by, p->h * p->by, by );
+    sdl.UpdateTexture( source, NULL, p->dots, p->w * p->by * sizeof( *p->dots ) );
+    if ( by > 1 ) {
+        sdl.SetRenderTarget( renderer, enlarged );
+        sdl.RenderCopy( renderer, source, NULL, NULL );
+        sdl.SetRenderTarget( renderer, NULL );
+    }
     sdl.SetRenderDrawColor( renderer, 0, 0, 0, 255 );
     sdl.RenderClear( renderer );
-    sdl.RenderCopy( renderer, enlarged, NULL, &to );
+    sdl.RenderCopy( renderer, by > 1 ? enlarged : source, NULL, &to );
     sdl.RenderPresent( renderer );              // waits for the screen, against tearing
 }
 

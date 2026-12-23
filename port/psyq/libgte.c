@@ -427,7 +427,7 @@ long RotTransPers( SVECTOR *v0, long *sxy, long *p, long *flag )
 {
     Gte_LoadVector( 0, v0 );
     Gte_Rtps( 0, 1 );
-    *sxy = *(long *)gte.sxy[2];
+    Gte_StorePlace( sxy, 2 );
     *p = gte.ir0;
     *flag = gte.flag;
     return gte.sz[3] >> 2;
@@ -442,13 +442,13 @@ long RotTransPers4( SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, long *sx
     Gte_LoadVector( 1, v1 );
     Gte_LoadVector( 2, v2 );
     Gte_Rtpt();
-    *sxy0 = *(long *)gte.sxy[0];
-    *sxy1 = *(long *)gte.sxy[1];
-    *sxy2 = *(long *)gte.sxy[2];
+    Gte_StorePlace( sxy0, 0 );
+    Gte_StorePlace( sxy1, 1 );
+    Gte_StorePlace( sxy2, 2 );
     flagOfThree = gte.flag;
     Gte_LoadVector( 0, v3 );
     Gte_Rtps( 0, 1 );
-    *sxy3 = *(long *)gte.sxy[2];
+    Gte_StorePlace( sxy3, 2 );
     *p = gte.ir0;
     *flag = flagOfThree | gte.flag;
     return gte.sz[3] >> 2;

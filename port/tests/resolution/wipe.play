@@ -1,0 +1,12 @@
+# wipe.play -- the way into a battle: the screen that breaks up, and the first second of the battle.  slot=N name=TEXT
+include port/tests/load.play
+wait 60
+random 7
+battle 1 1
+until running & 0x04000000 max 100
+say the wipe begins
+until running !& 0x04000000 max 200
+say the wipe is over
+wait 60
+dump $name.ram
+stop

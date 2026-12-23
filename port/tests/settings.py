@@ -48,10 +48,10 @@ OUT = Path('build/port/settings')
 PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
-DEFAULTS = dict(screen=0, size=0, dithering=0, volume=10, start=0, keyboard=0)
+DEFAULTS = dict(screen=0, size=0, resolution=0, smooth=0, dithering=0, volume=10, start=0, keyboard=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
-OTHER = dict(screen=('full', 1), size=('whole', 1), dithering=('off', 1), volume=('3', 3), start=('saves', 1),
-             keyboard=('beside', 1))                # a word of the file and its value
+OTHER = dict(screen=('full', 1), size=('whole', 1), resolution=('2', 1), smooth=('off', 1), dithering=('off', 1),
+             volume=('3', 3), start=('saves', 1), keyboard=('beside', 1))       # a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
 
@@ -159,7 +159,7 @@ def file_write():
             assert now[:3] == before[:3] and re.match(r'volume = 7 +# 0 to 10$', now[3]) and now[4:] == before[4:5], now
         else:
             word = 'intro' if name == 'start' else OTHER[name][0]       # it was at "saves", by the command line
-            assert now[:-1] == before and re.match(r'%s = %s +# \w+, \w+$' % (name, word), now[-1]), now
+            assert now[:-1] == before and re.match(r'%s = %s +# \w+(, \w+)+$' % (name, word), now[-1]), now
         found = in_effect(run('file_write-again', settings=path, save_log=False))
         assert found == dict(DEFAULTS, start=1, volume=7 if name == 'volume' else 6,
                              **({name: 1} if name not in ('volume', 'start') else {})), found
@@ -224,16 +224,16 @@ def file_order():
     path = OUT / 'order.txt'
     path.write_text(''.join('%s = %s\n' % (name, word) for name, (word, _) in OTHER.items()))
     text = path.read_text()
-    options = dict(screen='--no-fullscreen', size='--scale=fit', dithering='--dither', volume='--volume=9',
-                   keyboard='--no-keyboard')
+    options = dict(screen='--no-fullscreen', size='--scale=fit', resolution='--resolution=1', smooth='--smooth',
+                   dithering='--dither', volume='--volume=9', keyboard='--no-keyboard')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found
     # changed in the menu it is written, and the command line's other options are not
     log = run('file_order-change', *options.values(), settings=path,
-              play='change.play,row=3,steps=1,picture=build/port/settings/file_order')
+              play='change.play,row=%d,steps=1,picture=build/port/settings/file_order' % ROWS.index('volume'))
     assert 'volume is 10 now' in log, 'not changed'
     assert re.sub(' +#.*', '', path.read_text()) == text.replace('volume = 3', 'volume = 10'), path.read_text()
-    for wrong in '--volume=11', '--volume=', '--scale=2', '--settings=':
+    for wrong in '--volume=11', '--volume=', '--scale=2', '--resolution=5', '--settings=':
         code = subprocess.run([PROGRAM, '--headless', wrong], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
         assert code == 1, wrong + ' is taken'
     return 'the command line, then the file, then the defaults; only what the menu changes is written'
@@ -485,9 +485,8 @@ def desk_keys():
         # with a controller the keyboard is silent, but not in the menu
         game.wait('controller: ', game.tell('plug'))
         key('F1', 'the menu opens')
-        for name in 'Down', 'Down', 'Right':
+        for name in ['Down'] * ROWS.index('dithering') + ['Right', 'Down']:
             key(name)
-        key('Down')
         for name in 'Left', 'Left':
             key(name)
         key('F1', 'the game goes on')
@@ -509,7 +508,7 @@ def desk_keys():
         game = deck.Game('desk_keys-again', '--skip-intro', screen=None, hz=60, env=env)
         game.wait('window:')
         _, log = game.end()
-        assert in_effect(log) == dict(screen=0, size=1, dithering=1, volume=8, start=1, keyboard=1), in_effect(log)
+        assert in_effect(log) == dict(DEFAULTS, size=1, dithering=1, volume=8, start=1, keyboard=1), in_effect(log)
     finally:
         game.stop()
         desk.close()
