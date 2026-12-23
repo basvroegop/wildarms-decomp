@@ -424,7 +424,7 @@ static void Draw( int frame )
 {
     static const char *const    defaultsHelp[2] = { "Everything as it was when the port was", "new, also in the file." };
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
-    static const char *const    backHelp[2] = { "On with the game. What you have changed", "is kept." };
+    static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
     const char *const           *help = row == BACK_ROW ? backHelp : row == DEFAULTS_ROW ? defaultsHelp : Settings_Get( row )->help;
     int                         i;
 

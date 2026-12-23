@@ -10,9 +10,10 @@ NAME picks checks by the start of their names; without one, all of them.
     file_place      no file, a folder that cannot be written, a link, no file at all without a window, one that is damaged
     file_order      the command line wins over the file, the file over the defaults
     same_...        the same play with the menu opening every second or so and without it: the same memory at the end,
-                    in the field, on the way through doors, in the menus, a battle, a save, from the title on
+                    in the field, a dialogue, on the way through doors, in the menus, a battle, a save, from the title on
     closing         the button that closes the menu, or was held when it opened, does not reach the game
     entry           the way in from the game's own Options window
+    frame           the menu has the windows that the player has drawn in the game's own editor
     busy            no menu over a film; over the logos, the title and the choice of a save there is one
     dithering, volume, start    what these options do
     clock           by the real clock, with a window: the game loses no time, and its pictures come evenly again
@@ -45,6 +46,7 @@ from deck import CARD, PROGRAM, shim                # noqa: E402
 
 OUT = Path('build/port/settings')
 PLAYS = 'port/tests/settings/'
+OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, dithering=0, volume=10, start=0, keyboard=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
@@ -59,7 +61,7 @@ def run(title, *options, play=None, card=None, settings=None, env=None, save_log
     command = ['timeout', str(limit), PROGRAM, '--headless', '--fast', '--log=sys', '--card2=none']
     if card:
         copy = OUT / (title + '.mcd')
-        shutil.copy(CARD, copy)
+        shutil.copy(CARD if card is True else card, copy)
         command.append('--card1=%s' % copy)
     else:
         command.append('--card1=none')
@@ -244,7 +246,7 @@ def file_order():
 VOICES = ((0x80104A70, 0x18), (0x80104F10, 0x60), (0x800F7EB8, 0x30))       # voiceSlots, voiceSfx, voiceFrames
 
 
-SCENES = ('', 'field', 'battle', 'menus', 'walk', 'save', 'title')           # the numbers in same.play
+SCENES = ('', 'field', 'battle', 'menus', 'walk', 'save', 'title', 'talk')   # the numbers in same.play
 
 
 def same(scene, slot, every=40, seeds=(1, 2, 3), intro=False):
@@ -281,6 +283,10 @@ def same_walk():
     return same('walk', SLOT)
 
 
+def same_talk():
+    return same('talk', SLOT, every=8)
+
+
 def same_menus():
     return same('menus', SLOT)
 
@@ -313,6 +319,16 @@ def entry():
     changed = [y for y, rows in enumerate(zip(before, after)) if rows[0] != rows[1]]
     assert not changed or max(changed) - min(changed) < 13, 'the Options window has changed'        # the cursor moves
     return '"Settings" behind the original entries opens it, and it closes to the same window'
+
+
+def frame():
+    """the menu's windows are the ones of the game, also when the player has drawn them"""
+    def one(name, card, slot):
+        run('frame-' + name, play='frame.play,slot=%d,name=%s' % (slot, name), card=card)
+        return [row[24:296] for row in compare.read_png(str(OUT / ('frame-%s.png' % name)))[4:12]]
+
+    assert one('usual', True, SLOT) != one('own', *OWN), 'the same frame'
+    return 'the windows a player has drawn are the menu\'s as well'
 
 
 def busy():
@@ -539,8 +555,8 @@ def desk_window():
     return 'full screen and back; the picture at 3 1/3 times its size, and at 3 times with whole numbers'
 
 
-CHECKS = (file_read, file_write, file_place, file_order, same_field, same_walk, same_menus, same_battle, same_save,
-          same_title, closing, entry, busy, dithering, volume, start)
+CHECKS = (file_read, file_write, file_place, file_order, same_field, same_talk, same_walk, same_menus, same_battle,
+          same_save, same_title, closing, entry, frame, busy, dithering, volume, start)
 ALONE = (clock, desk_keys, desk_window)             # these measure time
 
 
@@ -575,7 +591,7 @@ def main():
     return failed != 0
 
 
-SHEET = ['entry-1.png', 'entry-2.png', 'entry-3.png', 'way-field.png', 'way-battle.png', 'volume.png',
+SHEET = ['entry-1.png', 'entry-2.png', 'entry-3.png', 'way-field.png', 'way-talk.png', 'way-battle.png', 'frame-own.png',
          *('file_write-%s.png' % name for name in ROWS), 'defaults-sure.png', 'defaults-done.png',
          'file_place-readonly-closed.png', 'way-logo.png', 'way-title.png', 'way-saves.png']
 

@@ -11,6 +11,18 @@ if dither == 1
     shot build/port/settings/way-field.png
     press circle
     wait 8
+    press up 12
+    mash cross 30 until running & 2 max 200
+    wait 50
+    press l3+r3
+    wait 8
+    shot build/port/settings/way-talk.png
+    press circle
+    wait 8
+    press circle
+    wait 60
+    press cross
+    until running !& 2 max 300
 end
 random 7
 battle 1 1

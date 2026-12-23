@@ -1,0 +1,7 @@
+# frame.play -- the menu over the first map of a save, whose player may have made a window of their own.  slot=N name=TEXT
+include port/tests/load.play
+wait 60
+press l3+r3
+wait 5
+shot build/port/settings/frame-$name.png
+stop
