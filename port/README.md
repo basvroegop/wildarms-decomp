@@ -84,6 +84,14 @@ look at the checksum of sector 0 and some converters write a wrong one: such a c
 
 A crash names the function and its callers. A function that has no native version stops the program with its name.
 
+## A package to try it on another machine
+
+    port/pk make -C port -j8 && docker build -t wildarms-package port/package && port/package/make.sh
+
+gives `build/port/wildarms-linux.tar.gz`: the program, its own 32-bit SDL2 (it looks for the system's screen, sound and controller
+libraries when it runs) and `wildarms.sh`, which finds the disc image and starts full screen. It needs glibc 2.34 or later and the system's
+32-bit X11 and OpenGL libraries, which Steam needs as well. Tried on a clean Debian 13 under a virtual screen, not yet on a Steam Deck. For your own use only.
+
 ## How the data and the overlays work
 
 **Data.** 2 MB at 0x80000000 is the console's RAM. The program loader reads `WILDARMS.EXE` into it, as the BIOS did, so
@@ -198,4 +206,5 @@ A map started with the place of another one (`charStarts` with only the map chan
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards.
+- `port/package/`: the package: its SDL2, the start script, the text for the player.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.
