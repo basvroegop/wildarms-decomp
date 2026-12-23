@@ -15,29 +15,12 @@ s16 meterPeaks[2];
 
 /* ===== The debug meter and keys ===== */
 
-INCLUDE_ASM("asm/main/nonmatchings/sys_meter", Sys_InitMeter);
-#ifdef NON_MATCHING
 /*
 ================
 Sys_InitMeter
 
 Sets up the bars of the debug meter (two buffers of meterPrims) from meterBars, and starts
 root counter 1.
-
-NON_MATCHING, MATCH-PENDING by review (lane 98): this spelling is byte-exact in US, and in EU under
-cdk but for SetRCnt's target (EU's later libapi.h gives addiu -1 for ori 0xFFFF: the SDK, not this
-source). It needs the colour and the bottom row read through address arithmetic, which a reader
-would not type; the real spelling is open.
-- The colour: retail keeps &meterBars[0].color in $fp (EU rematerialises it per use) and reads r0
-  through its own giv, g0 and b0 as $fp + j * 10 + 2 / 4. Only an address taken as a value gives
-  that (an ARRAY_REF folds the symbol into each load: 71 words off).
-- The bottom row: with the colour alone, loop's force_movables hoists b0's X + 4 (the last user of
-  X = sym + 4), so b0 gets its own giv and X no register (44 words off). Another X-relative use
-  after b0 closes it: last through its address (*&...last, or ( &...first )[1], or a pointer to
-  it as the permuter found). The same form for first alone gives US but not EU (56 words off).
-- Not it: a row pointer, src++, setRGB0, setXY4, ( meterBars + j )->, a table pointer, an rgb
-  pointer (also *rgb++), any mix of index and address forms without the bottom row.
-Lead: the record's declared type (rows and colour as arrays reached through a pointer?)
 ================
 */
 void Sys_InitMeter( void )
@@ -48,27 +31,21 @@ void Sys_InitMeter( void )
 
     for ( i = 0; i < 2; i++ ) {
         bar = meterPrims[i];
-        for ( j = 0; j < 8; j++, bar++ ) {
+        for ( j = 0; j < METER_BARS; j++, bar++ ) {
             SetPolyF4( bar );
             SetSemiTrans( bar, 0 );
             SetShadeTex( bar, 1 );
-            bar->r0 = *meterBars[j].color;
-            bar->g0 = *( meterBars[j].color + 1 );
-            bar->b0 = *( meterBars[j].color + 2 );
-            bar->x0 = 24;
-            bar->y0 = meterBars[j].first;
-            bar->x1 = 24;
-            bar->y1 = meterBars[j].first;
-            bar->x2 = 24;
-            bar->y2 = *&meterBars[j].last;
-            bar->x3 = 24;
-            bar->y3 = *&meterBars[j].last;
+            setRGB0( bar, meterBars[j * BAR_SIZE + BAR_R], meterBars[j * BAR_SIZE + BAR_G],
+                     meterBars[j * BAR_SIZE + BAR_B] );
+            setXY4( bar, 24, meterBars[j * BAR_SIZE + BAR_FIRST],
+                    24, meterBars[j * BAR_SIZE + BAR_FIRST],
+                    24, meterBars[j * BAR_SIZE + BAR_LAST],
+                    24, meterBars[j * BAR_SIZE + BAR_LAST] );
         }
     }
     SetRCnt( RCntCNT1, 0xFFFF, RCntMdNOINTR );
     StartRCnt( RCntCNT1 );
 }
-#endif
 
 /*
 ================
@@ -145,16 +122,17 @@ void Sys_DrawMeter( u_long *ot, s32 buf )
 // .sdata (after Sys_DrawMeter, whose literal "%d" comes first) and .data
 s32 viewTurnSteps = 0;
 
-// the eight time bars of the debug meter (Sys_InitMeter sets them up, Sys_DrawMeter draws them)
-meterBar_t meterBars[8] = {
-    { 0xE0, 0xE1, 0x00, 0xFF, 0x00 },
-    { 0xDF, 0xE3, 0x00, 0xFF, 0x00 },
-    { 0xE1, 0xE2, 0xFF, 0x00, 0x00 },
-    { 0xDF, 0xE3, 0xFF, 0x00, 0x00 },
-    { 0xE1, 0xE2, 0xC0, 0xC0, 0xC0 },
-    { 0xDF, 0xE3, 0xC0, 0xC0, 0xC0 },
-    { 0xE0, 0xE2, 0x00, 0x00, 0xFF },
-    { 0x00, 0x00, 0x00, 0x00, 0xFF },
+// the eight time bars of the debug meter (Sys_InitMeter sets them up, Sys_DrawMeter draws them):
+// per bar its first and last row and its colour
+s16 meterBars[METER_BARS * BAR_SIZE] = {
+    0xE0, 0xE1, 0x00, 0xFF, 0x00,
+    0xDF, 0xE3, 0x00, 0xFF, 0x00,
+    0xE1, 0xE2, 0xFF, 0x00, 0x00,
+    0xDF, 0xE3, 0xFF, 0x00, 0x00,
+    0xE1, 0xE2, 0xC0, 0xC0, 0xC0,
+    0xDF, 0xE3, 0xC0, 0xC0, 0xC0,
+    0xE0, 0xE2, 0x00, 0x00, 0xFF,
+    0x00, 0x00, 0x00, 0x00, 0xFF,
 };
 
 /*

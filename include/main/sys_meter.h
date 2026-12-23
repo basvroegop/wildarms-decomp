@@ -5,15 +5,18 @@
 
 #include "common.h"
 
-// one of the eight time bars of the debug meter (invented names, R7)
-typedef struct {
-    s16 first;                  /* first row */
-    s16 last;                   /* last row */
-    s16 color[3];
-} meterBar_t;
+// the debug meter's table meterBars: BAR_SIZE numbers for each of its METER_BARS time bars
+// (invented names, R7)
+#define METER_BARS  8
+#define BAR_FIRST   0           /* first row */
+#define BAR_LAST    1           /* last row */
+#define BAR_R       2           /* the colour */
+#define BAR_G       3
+#define BAR_B       4
+#define BAR_SIZE    5
 
 // .data
-extern meterBar_t       meterBars[8];       // the debug meter's bars (Sys_InitMeter)
+extern s16      meterBars[METER_BARS * BAR_SIZE];   // the debug meter's bars (Sys_InitMeter)
 
 // .sdata
 extern s32      viewTurnSteps;      // the debug view's turn, frames left (Sys_DebugKeys)
