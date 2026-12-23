@@ -266,6 +266,13 @@ INCLUDE_ASM("asm/main/nonmatchings/menu_optionpage", Menu_OptionPageUpdate);
 // Lane 142: byte-exact with the extension written out by hand, one half on each side of the test:
 // v = ( u16 )sel << 16; ... || v >> 16 < 2. So retail had an int with the entry in its upper half;
 // where that comes from is unknown (no other use of it is left), so it is a lead, not a match (R17)
+// Lane 146: no pass of 2.7.2 moves half an extension over a branch (cse shares the sll only together
+// with the sra, which then becomes one lh; combine and sched stay inside a block; reorg only fills
+// the slot), so the source computed the shifted value in the first block. Tried, none exact: an int
+// copy of sel in the first block (i, n, color, step: one lh; bit, old: worse), the member itself in
+// the test, a second s16 local, n = cursor then sel = n, a register-held bit-field pair or union with
+// the entry in its upper half (6 lines off: an or with the other half), win->cursor[0] << 16 without
+// sel (2 lines), ( sel << 16 ) < ( 2 << 16 ). No structural lead left
 /*
 ================
 Menu_OptionPageUpdate
