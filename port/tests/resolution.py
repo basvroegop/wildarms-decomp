@@ -299,7 +299,7 @@ def slow():
         shutil.copy(card, copy)
         done = subprocess.run(['timeout', '100', PROGRAM, '--headless', '--skip-intro', '--log=sys', '--card2=none',
                                '--card1=%s' % copy, '--play=' + play.replace('$', str(base)), *options],
-                              stdout=subprocess.PIPE)
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         log = done.stdout.decode('latin1')
         base.with_suffix('.log').write_text(log)
         copy.unlink()
