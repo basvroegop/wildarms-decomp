@@ -43,7 +43,6 @@ were open).
 | cdstg038 | `Map_StepHorizon` | `map_038_mountain_pass.c` | 2376 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 756 | all |
 | cdstg046 | `Map_ActorRoute` | `map_046_pleasing_garden.c` | 1988 | 462 (156) | - | registers in state 0, and an early load of mainIface | equal, 847 | 488/491, 64/67 |
 | cdstg073 | `Map_StepTwinGrids` | `map_073_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
-| cdstg076 | `Map_StepRushBand` | `map_076.c` | 428 | 59 (50) | - | registers: retail loads the layers' pointer after the address of the effect's record (1350 forms tried) | equal, 754 | all |
 | cdstg084 | `Map_StepTwinGrids` | `map_084.c` | 1524 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |
 | cdstg106 | `Map_StepQuadRow` | `map_106_pandemonium.c` | 1348 | 3 (3) | - | 3 words: addPrim's mask hoisted, retail rebuilds it in the loop; exact with any unused division in the loop | equal, 754 | all |
 | cdstg125 | `Map_StepTwinGrids` | `map_125_malduke.c` | 1568 | 0 | - | none: byte-exact, but with 16 unread bytes of no proven type, and a scroll line computed for nothing (the user's decision) | equal, 754 | all |

@@ -424,9 +424,6 @@ void Map_StartRushBand( s32 n )
     }
 }
 
-INCLUDE_ASM("asm/cdstg076/nonmatchings/map_076", Map_StepRushBand);
-
-#ifdef NON_MATCHING
 /*
 ================
 Map_StepRushBand
@@ -436,14 +433,9 @@ the scroll workA and script variable 0 below the screen offset, with layer recor
 the init (rushBandY), to entry 1 of ordering table 2; the scroll goes 32 to the left per frame
 and wraps at -512
 
-Parked, 50 words (LCS) off, the same length as retail (2026-12-17): addPrim through the loop
-pointer poly (one giv, as retail's t0; addPrim on &rushBands[buf][j] reloaded effectWork and gave
-two givs, 93 off). Left are registers, all one off from retail's: the layer's scrollY (loaded
-early, used after the x stores) takes t0 where retail has a1, because local-alloc gives block 2's
-effectWork a1 and mainIface a0 (retail a0 and a3). The place of poly's assignment (before the
-stores, before dx, in the for) and stores through poly[k] (worse) were compiled
-Lane 142: about 1350 forms, none nearer. Retail loads the layers' pointer only after it has used the
-address of the effect's record, and has scrollY in $a1, the record in $a0, mainIface in $a3
+The two plain quads go through setXYWH with the place cast to the member's type, as in cdstg003's
+Map_StepSpriteField: the cast makes the place a value of its own that the mirrored quads' sums do
+not share, which gives retail's order of the loads and its registers
 ================
 */
 void Map_StepRushBand( progRec_t *rec, mapOts_t *arg, s32 buf )
@@ -453,8 +445,6 @@ void Map_StepRushBand( progRec_t *rec, mapOts_t *arg, s32 buf )
     s32         y;
     s32         dy;
     s32         dx;
-    s32         left;
-    s32         top;
     s32         j;
     POLY_FT4    *poly;
 
@@ -468,14 +458,13 @@ void Map_StepRushBand( progRec_t *rec, mapOts_t *arg, s32 buf )
     }
     dx = rec->workA;
     y += rushBandY - mainIface->layers[0]->scrollY;
-    top = dy + 36 + y;
-    left = dx + x;
-    setXYWH( &effectWork->rushBands[buf][0], left, top, 256, 140 );
-    setXY4( &effectWork->rushBands[buf][1], dx + 512 + x, top, dx + 256 + x, top,
+    setXYWH( &effectWork->rushBands[buf][0], ( s16 )( dx + x ), ( s16 )( dy + 36 + y ),
+              256, 140 );
+    setXY4( &effectWork->rushBands[buf][1], dx + 512 + x, dy + 36 + y, dx + 256 + x, dy + 36 + y,
             dx + 512 + x, dy + 176 + y, dx + 256 + x, dy + 176 + y );
-    left = dx + 512 + x;
-    setXYWH( &effectWork->rushBands[buf][2], left, top, 256, 140 );
-    setXY4( &effectWork->rushBands[buf][3], dx + 1024 + x, top, dx + 768 + x, top,
+    setXYWH( &effectWork->rushBands[buf][2], ( s16 )( dx + 512 + x ), ( s16 )( dy + 36 + y ),
+              256, 140 );
+    setXY4( &effectWork->rushBands[buf][3], dx + 1024 + x, dy + 36 + y, dx + 768 + x, dy + 36 + y,
             dx + 1024 + x, dy + 176 + y, dx + 768 + x, dy + 176 + y );
     poly = effectWork->rushBands[buf];
     for ( j = 0; j < 4; j++, poly++ ) {
@@ -486,7 +475,6 @@ void Map_StepRushBand( progRec_t *rec, mapOts_t *arg, s32 buf )
         rec->workA += 512;
     }
 }
-#endif
 
 /*
 ================
