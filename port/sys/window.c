@@ -384,7 +384,7 @@ static void OpenSoundDevice( void )
         Log_Always( "no sound device: %s", sdl.GetError() );
         return;
     }
-    Log_Print( LOG_SND, "sound: %s", sdl.GetCurrentAudioDriver() );
+    Log_Always( "sound: %s", sdl.GetCurrentAudioDriver() );
     sdl.PauseAudioDevice( soundDevice, 0 );
 }
 
