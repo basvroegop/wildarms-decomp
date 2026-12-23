@@ -36,6 +36,10 @@ that frame the only difference is ctx and obj swapped between s0 and s1. The tai
 template's row variable k (cdgd10/cdgd20 read it from obj->anim.loaded; here it is 0); a constant
 [0] index lets cse keep the table's address in a register. The &pos call is proven (see
 Btl_EffectBarrage in cdgd20)
+Lane 144: the swap is one reference. obj has 21 references over 162 insns (priority 5185), ctx 15
+over 105 (4285); with a 16th reference ctx would rank first (6095) and take $s0 as in retail. No
+form found that adds a reference to ctx without adding code: the animation step written out again
+under case 2 (instead of falling into cases 3 and 4) does not merge back (20 words more)
 ================
 */
 s32 Btl_RunGurdijeffCmd( btlCtx_t *ctx, btlUnit_t *unit, btlObj_t *obj )
