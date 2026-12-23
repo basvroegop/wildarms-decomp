@@ -68,7 +68,7 @@ A well-known fault of the original that turns one item into 255. A setting choos
   Under `#ifdef PORT` or in `port/`.
 - To be tested then: the trick with the setting on and off (`order` of the scripted player), one berry left with two who want to use
   it (what the second one does), and the mystic use of items (Force "Mystic"), which goes by the list as well.
-- To decide then: what is on at first. By the rule above that is the original, with the trick.
+- Decided (user, 2026-12-23): off at first, so the trick works until the player turns the fix on.
 
 ## Minimap and dungeon map
 
