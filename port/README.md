@@ -395,10 +395,11 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
 - **The game reads variables it has never set.** Some effects of battles say "play so often" without saying how often
   (`src/main/`'s `btlSpawn_t`, the flag 4 without its `arg`), and take what earlier calls left on the stack. On the console that is always the same; here it
   also depended on what the port's own functions left there, so a finer picture, or a picture written by a test, could change how long
-  sparks fly. Drawing and writing pictures now have a stack of their own, so the factor makes no difference. Against the port before
-  this, 12 of 656 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing: the old
-  program differs from itself in 2 of them, in others when it is only put at another address, and with the unused stack filled
-  with zeros in both, one is left. The new program gives the same 656 pictures every time.
+  sparks fly. What the port does by itself (drawing, the vertical blank with its times and files, writing pictures) now has a stack of its own
+  (`Port_Apart` in `port/sys/program.c`), and all 1108 battles of `battles.py` go the same at 1 x and at 4 x, frame for frame. Against the port
+  before this, 11 of 1195 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing:
+  the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
+  in both, one of them is left. The new program gives the same 1195 pictures each time.
 
 **For a wider picture (16:9, 16:10)** this gives: a picture whose size is not the console's (`Screen`'s hand-over to the window has a width, a height
 and a factor); `Fine_Need`, `Fine_Coarse` and the tiles work for any place, but the finer picture is as wide as video memory, and the areas
