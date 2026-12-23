@@ -23,6 +23,8 @@ These need a desktop, which the image of port/docker/Dockerfile.test has. Withou
 
     desk_focus      another window takes the keyboard while a button is held; the window's cross
     desk_sound      the sound server comes late, changes its device, stops and comes back
+    desk_film       the opening film with a sound server that takes its samples in small and in very large lumps, as a
+                    Deck's does: every picture stays four blanks, but for a few
     desk_package    the package (port/package/make.sh first): wrong discs, a wrong card, a disc that goes away, a new
                     package over an old one, the entry in the menu
 
@@ -526,6 +528,39 @@ def desk_focus():
         game.stop()
         desk.close()
     return 'key, button and stick end with the focus, and work again after it; the cross of the window ends the game'
+
+
+def desk_film():
+    home = Path('/tmp/deck_film')
+    home.mkdir(exist_ok=True)
+    env = dict(XDG_RUNTIME_DIR=str(home), PULSE_RUNTIME_PATH=str(home), HOME=str(home), SDL_AUDIODRIVER='pulseaudio')
+    server = subprocess.Popen(['pulseaudio', '-n', '--daemonize=no', '--exit-idle-time=-1', '--use-pid-file=no',
+                               '-L', 'module-native-protocol-unix', '-L', 'module-null-sink sink_name=one'],
+                              env=dict(os.environ, **env), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1.5)
+
+    def film(lumps):
+        game = Game('desk_film-%d' % lumps, '--play=port/tests/start/clock.play,pictures=600', '--log=cd,win', hz=60,
+                    draw='none', env=dict(env, PULSE_LATENCY_MSEC=str(lumps)))
+        try:
+            game.program.wait(75)
+            time.sleep(0.2)
+            log = game.save()
+        finally:
+            game.stop()
+        # the blank of the first picture in the window after each new one of the film
+        blanks = [int(blank) for blank in re.findall(r'film: picture \d+ of(?:(?!film: picture).)*?blank (\d+) shown', log, re.S)]
+        stays = [after - before for before, after in zip(blanks, blanks[1:])]
+        other = sum(stay != 4 for stay in stays)
+        assert 'sound: pulseaudio' in log and len(stays) > 550, '%d pictures' % len(stays)
+        assert other <= len(stays) // 50, '%d ms: %d of %d pictures do not stay four blanks' % (lumps, other, len(stays))
+        return '%d ms: %d of %d' % (lumps, other, len(stays))
+
+    try:
+        return 'pictures that do not stay four blanks, with lumps of ' + ', '.join(POOL.map(film, (20, 100, 300)))
+    finally:
+        server.kill()
+        server.wait()
 
 
 def desk_sound():
