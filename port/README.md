@@ -51,6 +51,28 @@ The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. Fo
 | `--press=60:right,80:cross` | presses buttons at a frame. A new game: `60:right,80:cross,120:cross` |
 | `--watch=ADDR[:SIZE],...` | shows values in memory when they change |
 | `--poke=FRAME:ADDR:SIZE=VALUE,...` | writes memory: another map, a battle |
+| `--headless`, `--window` | without or with a window; a window is the default when there is a display |
+| `--fullscreen`, `--scale=whole` | starts on the full screen; enlarges by whole numbers only |
+| `--shot=FRAME:FILE.png,...` | writes what the screen shows; `--shot-vram=` writes the whole video memory |
+| `--dump=FRAME:FILE,...` | writes the 2 MB of memory, for `port/tools/compare.py` |
+| `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none |
+
+Pictures and dumps are game data: write them to `build/port/shots/` (ignored by git). A test without a window:
+
+    port/pk timeout 60 build/port/wildarms --headless --fast --press=60:right,80:cross,120:cross --frames=700 \
+        --shot=690:build/port/shots/map.png
+
+A battle: poke `fldEncounter` once the map runs, first the backdrop (800E10FA) and the battle's number (800E10FC), then
+1 in its flags (800E10F8). Another first map: poke `charStarts` (80011A94: map, x, z, direction, 2 bytes each) at frame 5.
+
+| console | keyboard | controller |
+|---|---|---|
+| direction pad | arrows | direction pad, left stick |
+| cross, circle, square, triangle | Z, X, A, S | A, B, X, Y |
+| L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
+| start, select | Enter, Backspace | Start, Back |
+
+F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers. Every controller plays as the first one.
 
 A crash names the function and its callers. A function that has no native version stops the program with its name.
 
@@ -85,7 +107,9 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
 (`Fld_StepMapChange`). No loop on the frame counter without `VSync` was found, but not every loop was read.
 
 **What the console tolerates and a PC does not:**
-- Reads and writes through NULL. Those that were found are guarded under `#ifdef PORT`.
+- Reads and writes through NULL. `port/sys/lowmem.c` gives them the console's memory, which also begins at address 0,
+  and names each place once in the log. It covers the first 2 MB; any other wild address still stops the program. Those
+  found in step 1 are guarded under `#ifdef PORT`.
 - Functions that end without `return` while the caller uses the result. `Sys_ReadPads`, `Btl_Frame` and
   `Fld_ReadTileAhead` return retail's value under `PORT`. Still open: `Btl_PickAutoCmd` (step 4).
 - Values that were never set: `Fld_MoveLeader` (step 3), `Btl_EffectRevive`, `Btl_EffectEmLaser` and
@@ -94,12 +118,26 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
 - GCC for x86 evaluates arguments from right to left. A call with two arguments that both change something (`rand()`)
   can give another order than retail.
 
-## Steps
+## How the picture gets on the screen
+
+**Drawing.** `DrawOTag` walks the game's list and draws every primitive at once into the 1024 x 512 video memory
+(`port/psyq/raster.c`, the rules are at its top). A command it does not know is named in a message.
+
+**The window** (`port/sys/window.c`) has the first thread and the game a second one. At each `PutDispEnv` the game hands
+over a picture and goes on, by its own clock of 59.94 frames a second; the window shows the pictures in order at the pace
+of its screen and skips the oldest when it falls behind. So the game's speed does not depend on the screen's. SDL2 is
+loaded when a window opens; without one it is not needed.
+
+**Comparing with the original.** `port/tools/compare.py lists` compares the primitives in two memory dumps of the same
+scene. That tests the game and the geometry functions without any drawing. `compare.py pictures` counts dots. The
+recomp, which was the reference, rounds texture places down and does not dither, so its pictures of slanted or shaded
+faces differ in the last step.
+
 
 | | step | done when |
 |---|---|---|
 | 1 | everything compiles and links; the program starts without a window | main's start-up and frame loop run, with a log of what is called: **done** (2026-12-23) |
-| 2 | graphics and input: the primitives, video memory, a window, the controller; pictures of frames for tests | the first menu and the first map can be seen |
+| 2 | graphics and input: the primitives, video memory, a window, the controller; pictures of frames for tests | the first menu and the first map can be seen: **done** (2026-12-23); not tried on a real screen or controller |
 | 3 | the field: map programs, scripts, menus | a new game can be walked through |
 | 4 | the battles and their overlays | battles run from start to end |
 | 5 | sound: sequences, samples, streamed music | |
@@ -112,7 +150,9 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions).
-- `port/psyq/`: the library functions, a file per library.
-- `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report.
-- `port/tools/`: `modtool`, which makes the names, the addresses and the function table.
+- `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives.
+- `port/sys/`: memory map, start, disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
+  files (`screen.c`), the window (`window.c`).
+- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
+  memory dumps.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

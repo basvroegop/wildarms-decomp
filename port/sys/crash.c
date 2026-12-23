@@ -42,12 +42,15 @@ static void LoadSymbols( void )
     }
 }
 
-static void PrintPlace( unsigned addr )
+void Crash_PrintPlace( unsigned addr )
 {
     const Elf32_Sym *best = NULL;
     const char      *name = Module_FunctionAt( addr );
     int             i;
 
+    if ( !symbols ) {
+        LoadSymbols();
+    }
     if ( name ) {
         fprintf( stderr, "    0x%08X  %s (the MIPS function, no native version)\n", addr, name );
         return;
@@ -78,7 +81,7 @@ static void PrintFrames( const unsigned *frame )
         if ( (unsigned)frame < 0x400000 || ( (unsigned)frame & 3 ) || frame[1] < 0x400000 ) {
             break;
         }
-        PrintPlace( frame[1] );
+        Crash_PrintPlace( frame[1] );
         next = (const unsigned *)frame[0];
         if ( next <= frame || (unsigned)next - (unsigned)frame > 0x100000 ) {
             break;
@@ -89,9 +92,6 @@ static void PrintFrames( const unsigned *frame )
 
 void Crash_PrintCalls( void )
 {
-    if ( !symbols ) {
-        LoadSymbols();
-    }
     PrintFrames( __builtin_frame_address( 0 ) );
 }
 
@@ -100,32 +100,39 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     const greg_t    *regs = ( (ucontext_t *)context )->uc_mcontext.gregs;
     unsigned        eip = regs[REG_EIP];
 
+    if ( LowMem_OnSignal( number, (unsigned)info->si_addr, context ) ) {
+        return;
+    }
     signal( SIGSEGV, SIG_DFL );
     signal( SIGBUS, SIG_DFL );
-    LoadSymbols();
     fprintf( stderr, "[%5d] STOP %s", frameCount, strsignal( number ) );
     if ( number == SIGSEGV || number == SIGBUS ) {
         fprintf( stderr, " at address 0x%08X", (unsigned)info->si_addr );
     }
     fprintf( stderr, ", in\n" );
-    PrintPlace( eip );
+    Crash_PrintPlace( eip );
     // a jump to an address that is no code: the caller's address is on top of the stack
     if ( eip < 0x400000 || eip > 0x1000000 ) {
-        PrintPlace( *(unsigned *)regs[REG_ESP] );
+        Crash_PrintPlace( *(unsigned *)regs[REG_ESP] );
     }
     PrintFrames( (const unsigned *)regs[REG_EBP] );
     _exit( 3 );
 }
 
-void Crash_Init( void )
+void Crash_InitThread( void )
 {
     static char     stack[65536];
     stack_t         alternate = { .ss_sp = stack, .ss_size = sizeof( stack ) };
+
+    sigaltstack( &alternate, NULL );
+}
+
+void Crash_Init( void )
+{
     struct sigaction action = { .sa_sigaction = OnSignal, .sa_flags = SA_SIGINFO | SA_ONSTACK };
     static const int numbers[] = { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGTRAP, SIGTERM };
     unsigned        i;
 
-    sigaltstack( &alternate, NULL );
     for ( i = 0; i < sizeof( numbers ) / sizeof( numbers[0] ); i++ ) {
         sigaction( numbers[i], &action, NULL );
     }

@@ -1,31 +1,25 @@
 // libgpu.c -- libgpu: video memory, the drawing environment, primitives and ordering tables
 //
 // Video memory is a 1024 x 512 image of 16-bit dots. Copies to, from and within it are done at once. DrawOTag walks the
-// list, checks every packet and keeps the drawing state (area, offset, texture page and window); the drawing itself is
-// step 2 and starts in DrawPacket.
+// list, checks every packet, keeps the drawing state (area, offset, texture page and window) and hands the primitives to
+// raster.c. What the display shows goes to port/sys/screen.c.
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include "port.h"
 #include "interrupt.h"
+#include "raster.h"
 
-#define VRAM_W          1024
-#define VRAM_H          512
 #define TAG_END         0xFFFFFF
 
 u_short vram[VRAM_H][VRAM_W];
 
-// what the drawing commands work with
-static struct {
-    int     clipX0, clipY0, clipX1, clipY1;     // the dots inside, the last ones included
-    int     ofsX, ofsY;
-    u_long  mode;                               // texture page, dithering (command E1)
-    u_long  window;                             // texture window (command E2)
-    u_long  mask;                               // command E6
-} draw;
+drawState_t     draw;
 
 static DISPENV  display;
 static int      displayOn;
+
+static void ShowDisplay( void );
 static void     (*drawSyncCallback)( void );
 
 /* ===== Start and state ===== */
@@ -36,6 +30,7 @@ int ResetGraph( int mode )
     if ( ( mode & 7 ) == 0 || ( mode & 7 ) == 5 ) {
         displayOn = 0;
         drawSyncCallback = 0;
+        ShowDisplay();
     }
     return 0;
 }
@@ -59,8 +54,9 @@ void SetDispMask( int mask )
 {
     if ( mask != displayOn ) {
         Log_Print( LOG_GPU, "SetDispMask( %d )", mask );
+        displayOn = mask;
+        ShowDisplay();
     }
-    displayOn = mask;
 }
 
 DRAWENV *SetDefDrawEnv( DRAWENV *env, int x, int y, int w, int h )
@@ -285,11 +281,12 @@ static void SetState( u_long word )
         break;
     case 0xE3:
         draw.clipX0 = word & 0x3FF;
-        draw.clipY0 = word >> 10 & 0x3FF;
+        draw.clipY0 = word >> 10 & 0x3FF;       // below video memory: nothing is drawn
         break;
     case 0xE4:
         draw.clipX1 = word & 0x3FF;
         draw.clipY1 = word >> 10 & 0x3FF;
+        draw.clipY1 = draw.clipY1 < VRAM_H ? draw.clipY1 : VRAM_H - 1;
         break;
     case 0xE5:
         draw.ofsX = (int)( word << 21 ) >> 21;
@@ -340,6 +337,29 @@ static int CommandLength( const u_long *word, int left )
     return code >= 0xE1 && code <= 0xE6 ? 1 : 0;
 }
 
+static void DrawCommand( const u_long *word, int length )
+{
+    int     code = *word >> 24;
+    RECT    r;
+
+    if ( code == 0x02 ) {
+        setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15, word[2] >> 16 & 0x1FF );
+        Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
+    } else if ( code >= 0x20 && code < 0x40 ) {
+        Raster_Polygon( word );
+    } else if ( code >= 0x40 && code < 0x60 ) {
+        Raster_Line( word, length );
+    } else if ( code >= 0x60 && code < 0x80 ) {
+        Raster_Rectangle( word );
+    } else if ( code == 0x80 ) {
+        setRECT( &r, word[1] & 0x3FF, word[1] >> 16 & 0x1FF, ( ( word[3] - 1 ) & 0x3FF ) + 1,
+                 ( ( ( word[3] >> 16 ) - 1 ) & 0x1FF ) + 1 );
+        MoveImage( &r, word[2] & 0x3FF, word[2] >> 16 & 0x1FF );
+    } else {
+        SetState( *word );
+    }
+}
+
 static void DrawPacket( const u_long *tag )
 {
     const u_long    *word = tag + 1;
@@ -356,14 +376,7 @@ static void DrawPacket( const u_long *tag )
             return;
         }
         Log_Print( LOG_PRIM, "%p: 0x%08lX, %d words", tag, *word, length );
-        if ( *word >> 24 == 0x02 ) {
-            RECT r;
-
-            setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15,
-                     word[2] >> 16 & 0x1FF );
-            Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
-        }
-        SetState( *word );                      // the primitives themselves: step 2
+        DrawCommand( word, length );
         commands += *word >> 24 >= 0x20 && *word >> 24 < 0x80;
         word += length;
         left -= length;
@@ -381,6 +394,7 @@ void DrawOTag( u_long *p )
 {
     const u_long    *tag = p;
     int             tags = 0;
+    unsigned        start = Clock_Microseconds();
 
     packets = commands = 0;
     for ( ;; ) {
@@ -400,7 +414,7 @@ void DrawOTag( u_long *p )
     if ( drawSyncCallback ) {
         drawSyncCallback();
     }
-    Port_FrameDrawn();
+    Port_FrameDrawn( Clock_Microseconds() - start );
 }
 
 DRAWENV *PutDrawEnv( DRAWENV *env )
@@ -420,9 +434,28 @@ DRAWENV *PutDrawEnv( DRAWENV *env )
     return env;
 }
 
+// The number of lines on the screen comes from screen.h, 0 for all 240 (or 480); disp.h may be larger.
+static void ShowDisplay( void )
+{
+    displayArea_t   area;
+    int             lines = display.screen.h ? display.screen.h : 240;
+
+    if ( display.isinter && display.disp.h > 256 ) {
+        lines *= 2;
+    }
+    area.x = display.disp.x;
+    area.y = display.disp.y;
+    area.w = display.disp.w;
+    area.h = display.disp.h < lines ? display.disp.h : lines;
+    area.rgb24 = display.isrgb24;
+    area.on = displayOn;
+    Screen_SetDisplay( &area );
+}
+
 DISPENV *PutDispEnv( DISPENV *env )
 {
     display = *env;
+    ShowDisplay();
     Log_Print( LOG_GPU, "PutDispEnv( %d, %d, %d x %d )", env->disp.x, env->disp.y, env->disp.w, env->disp.h );
     return env;
 }

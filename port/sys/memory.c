@@ -23,6 +23,10 @@ void Mem_Map( void )
     // executable: the jumps to the native functions are in the loaded files (modules.c)
     MapAt( RAM_BASE, RAM_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC );
     MapAt( SCRATCH_BASE, 0x1000, PROT_READ | PROT_WRITE );
+    // what a read through NULL finds (lowmem.c): the BIOS's way to its interrupt handler at 0xC80
+    ( (unsigned *)RAM_BASE )[0] = 1;
+    ( (unsigned *)RAM_BASE )[1] = 0x275A0000 | 0xC80;           // addiu $k0, $k0, 0xC80
+    ( (unsigned *)RAM_BASE )[2] = 0x03400008;                   // jr $k0
 }
 
 int Mem_IsRam( const void *p, unsigned size )

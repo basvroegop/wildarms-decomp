@@ -44,7 +44,11 @@ void Port_Exit( int code ) __attribute__(( noreturn ));     // the normal end: p
 /* ===== Faults (crash.c) ===== */
 
 void Crash_Init( void );
+void Crash_InitThread( void );                      // the game's own thread needs its own stack for faults
 void Crash_PrintCalls( void );                      // who called whom, up to here
+void Crash_PrintPlace( unsigned addr );             // the function at an address, by name
+// lowmem.c: whether the signal came from an access through NULL, and is settled
+int  LowMem_OnSignal( int number, unsigned addr, void *context );
 
 /* ===== The game's functions (modules.c) ===== */
 
@@ -73,18 +77,70 @@ void Clock_Init( void );
 int  Clock_VBlanks( void );                         // vertical blanks since the start
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+unsigned Clock_Microseconds( void );                // the host's time, to measure with
 
 /* ===== Input (input.c) ===== */
 
-// the controller's buttons, a set bit is held (PAD_ in input.c)
+// the controller's buttons, a set bit is held: the first byte the controller sends, then the second
+#define BUTTON_SELECT       0x0001
+#define BUTTON_START        0x0008
+#define BUTTON_UP           0x0010
+#define BUTTON_RIGHT        0x0020
+#define BUTTON_DOWN         0x0040
+#define BUTTON_LEFT         0x0080
+#define BUTTON_L2           0x0100
+#define BUTTON_R2           0x0200
+#define BUTTON_L1           0x0400
+#define BUTTON_R1           0x0800
+#define BUTTON_TRIANGLE     0x1000
+#define BUTTON_CIRCLE       0x2000
+#define BUTTON_CROSS        0x4000
+#define BUTTON_SQUARE       0x8000
+
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
+void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
 unsigned Input_Buttons( int port );
+
+/* ===== The screen (raster.c, screen.c, window.c) ===== */
+
+#define VRAM_W              1024
+#define VRAM_H              512
+#define PICTURE_MAX_W       640
+#define PICTURE_MAX_H       512
+
+extern unsigned short   vram[VRAM_H][VRAM_W];       // video memory (libgpu.c)
+
+extern int  noDither;                               // --no-dither: leave out the pattern in smooth colours
+
+// the part of video memory the display shows
+typedef struct {
+    int     x, y;                                   // in dots of 16 bits
+    int     w, h;                                   // in dots of the picture
+    int     rgb24;                                  // three bytes a dot
+    int     on;                                     // else the screen is black
+} displayArea_t;
+
+void Screen_SetDisplay( const displayArea_t *shown );
+void Screen_VBlank( void );
+
+typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
+
+int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE,...; 0 when it is wrong
+void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
+
+extern int  windowOpen, windowFull, windowWhole;
+
+int  Window_Possible( void );                       // whether there is a display
+void Window_Open( void );
+void Window_Show( const unsigned *dots, int w, int h );     // 0xRRGGBB; from the game's thread
+void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
 /* ===== The start (main.c, context.S) ===== */
 
 extern int  frameCount;                             // frames drawn (DrawOTag)
 
-void Port_FrameDrawn( void );                       // counts a frame; ends the run after --frames
+void Port_FrameDrawn( unsigned microseconds );      // counts a frame and its drawing; ends the run after --frames
+void Port_LogTimes( void );
 // Leaves the running program for good and starts another one from the disc.
 void Port_StartProgram( const char *path ) __attribute__(( noreturn ));
 void Port_CallOnStack( void (*function)( void ), void *top );

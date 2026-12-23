@@ -1,4 +1,5 @@
-// input.c -- the controllers: for now only buttons pressed by a list on the command line, for tests
+// input.c -- the controller the game reads: what the window's keyboard and controllers hold (window.c), and buttons
+// pressed by a list on the command line, for tests
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -56,15 +57,35 @@ int Input_ParsePresses( const char *list )
     return 1;
 }
 
+static unsigned heldNow, heldSince;     // now, and at any moment since the game last looked
+
+void Input_SetHeld( unsigned buttons )
+{
+    __atomic_store_n( &heldNow, buttons, __ATOMIC_SEQ_CST );
+    __atomic_fetch_or( &heldSince, buttons, __ATOMIC_SEQ_CST );
+}
+
 unsigned Input_Buttons( int port )
 {
-    unsigned    held = 0;
+    unsigned    held;
     int         i;
 
-    for ( i = 0; port == 0 && i < pressCount; i++ ) {
+    if ( port != 0 ) {
+        return 0;
+    }
+    // a tap between two looks counts once
+    held = __atomic_exchange_n( &heldSince, 0, __ATOMIC_SEQ_CST ) | __atomic_load_n( &heldNow, __ATOMIC_SEQ_CST );
+    for ( i = 0; i < pressCount; i++ ) {
         if ( frameCount >= presses[i].from && frameCount < presses[i].to ) {
             held |= presses[i].buttons;
         }
+    }
+    // the cross of a controller cannot be pressed on two sides
+    if ( ( held & ( BUTTON_LEFT | BUTTON_RIGHT ) ) == ( BUTTON_LEFT | BUTTON_RIGHT ) ) {
+        held &= ~( BUTTON_LEFT | BUTTON_RIGHT );
+    }
+    if ( ( held & ( BUTTON_UP | BUTTON_DOWN ) ) == ( BUTTON_UP | BUTTON_DOWN ) ) {
+        held &= ~( BUTTON_UP | BUTTON_DOWN );
     }
     return held;
 }
