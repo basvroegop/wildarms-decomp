@@ -2,4 +2,4 @@
 #     docker build -t wildarms-test -f port/docker/Dockerfile.test port/docker
 FROM wildarms-port
 RUN apt-get update && apt-get install -y --no-install-recommends openbox xdotool x11-utils wmctrl pulseaudio pulseaudio-utils \
-    libpulse0:i386 && rm -rf /var/lib/apt/lists/*
+    libpulse0:i386 libglib2.0-bin desktop-file-utils && rm -rf /var/lib/apt/lists/*

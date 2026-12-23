@@ -2,31 +2,74 @@
 //
 // The image is the raw one a dump gives (2352 bytes a sector), because the streamed music needs the subheaders and the
 // sound sectors, which hold more than the 2048 bytes a file has.
-#include <stdio.h>
+//
+// The image may lie on a memory card or a drive that is away for a moment after the machine has slept, so a read that fails
+// is tried again for some seconds, with the file opened anew.
+#define _GNU_SOURCE
+#include <errno.h>
 #include <fcntl.h>
-#include <unistd.h>
-#include <string.h>
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include "port.h"
 
 #define RAW_DATA            24          // sync, header and subheader before the data (mode 2)
 #define ROOT_SECTOR         16          // the volume descriptor
 #define MAX_FILES           128
+#define RETRIES             100         // a tenth of a second each
+#define GAME_FILE           "\\EXE\\SCUS_946.08;1"    // only the American release has it
 
 typedef struct {
     char    name[64];                   // "\\DIR\\NAME.EXT;1"
     int     sector, size;
 } discFile_t;
 
-static FILE         *image;
+static int          image = -1;
+static char         imagePath[PATH_MAX];
 static discFile_t   files[MAX_FILES];
 static int          fileCount;
 
+static int ReadBytes( off_t at, void *data, int size )
+{
+    int n;
+
+    do {
+        n = pread( image, data, size, at );
+    } while ( n < 0 && errno == EINTR );
+    return n == size;
+}
+
+// Under the same number, because the sound's thread may be reading.
+static void OpenAgain( void )
+{
+    int fd = open( imagePath, O_RDONLY | O_CLOEXEC );
+
+    if ( fd >= 0 ) {
+        dup3( fd, image, O_CLOEXEC );
+        close( fd );
+    }
+}
+
 static void ReadData( int sector, void *data )
 {
-    if ( fseeko( image, (off_t)sector * RAW_SECTOR_BYTES + RAW_DATA, SEEK_SET )
-         || fread( data, SECTOR_BYTES, 1, image ) != 1 ) {
-        Port_Stop( "cannot read sector %d of the disc image", sector );
+    off_t   at = (off_t)sector * RAW_SECTOR_BYTES + RAW_DATA;
+    int     tries;
+
+    for ( tries = 0; !ReadBytes( at, data, SECTOR_BYTES ); tries++ ) {
+        if ( tries == 0 ) {
+            Log_Always( "sector %d of the disc image cannot be read: %s", sector, strerror( errno ) );
+        }
+        if ( tries == RETRIES ) {
+            Port_Stop( "The disc image cannot be read any more:\n%s", imagePath );
+        }
+        usleep( 100000 );
+        OpenAgain();
+    }
+    if ( tries ) {
+        Log_Always( "the disc image can be read again" );
     }
 }
 
@@ -70,17 +113,28 @@ static void ReadDirectory( int sector, int size, const char *path )
 
 void Disc_Open( const char *path )
 {
-    unsigned char data[SECTOR_BYTES];
+    unsigned char   data[SECTOR_BYTES];
+    struct stat     st;
+    int             sector, size;
 
-    image = fopen( path, "rb" );
-    if ( !image ) {
-        Port_Stop( "cannot open the disc image \"%s\" (--disc=PATH; the .bin of a BIN/CUE dump)", path );
+    errno = 0;
+    snprintf( imagePath, sizeof( imagePath ), "%s", path );
+    image = open( path, O_RDONLY | O_CLOEXEC );
+    if ( image < 0 || !ReadBytes( (off_t)ROOT_SECTOR * RAW_SECTOR_BYTES + RAW_DATA, data, SECTOR_BYTES ) ) {
+        Port_Stop( "The disc image cannot be read: %s\n%s", image < 0 || errno ? strerror( errno ) : "it is too short", path );
     }
-    ReadData( ROOT_SECTOR, data );
     if ( memcmp( data + 1, "CD001", 5 ) ) {
-        Port_Stop( "\"%s\" is no raw (2352 bytes a sector) disc image", path );
+        Port_Stop( "This is no raw disc image (the .bin of a BIN/CUE, 2352 bytes a sector):\n%s", path );
+    }
+    fstat( image, &st );
+    if ( st.st_size < (off_t)Word( data + 80 ) * RAW_SECTOR_BYTES ) {
+        Port_Stop( "The disc image is not complete: %lld of %lld bytes. Is it still being copied?\n%s",
+                   (long long)st.st_size, (long long)Word( data + 80 ) * RAW_SECTOR_BYTES, path );
     }
     ReadDirectory( Word( data + 156 + 2 ), Word( data + 156 + 10 ), "" );
+    if ( !Disc_FindFile( GAME_FILE, &sector, &size ) ) {
+        Port_Stop( "This disc is not the American release of Wild Arms (SCUS-94608):\n%s", path );
+    }
     Log_Print( LOG_CD, "%s: %d files", path, fileCount );
 }
 
@@ -120,10 +174,19 @@ void Disc_ReadSector( int sector, void *data )
 
 int Disc_ReadRaw( int sector, void *raw )
 {
-    return pread( fileno( image ), raw, RAW_SECTOR_BYTES, (off_t)sector * RAW_SECTOR_BYTES ) == RAW_SECTOR_BYTES;
+    static unsigned triedAt;
+
+    if ( ReadBytes( (off_t)sector * RAW_SECTOR_BYTES, raw, RAW_SECTOR_BYTES ) ) {
+        return 1;
+    }
+    if ( Clock_Microseconds() - triedAt > 1000000 ) {       // for the next sector; this one stays silent
+        triedAt = Clock_Microseconds();
+        OpenAgain();
+    }
+    return 0;
 }
 
 void Disc_ReadAhead( int sector, int count )
 {
-    posix_fadvise( fileno( image ), (off_t)sector * RAW_SECTOR_BYTES, (off_t)count * RAW_SECTOR_BYTES, POSIX_FADV_WILLNEED );
+    posix_fadvise( image, (off_t)sector * RAW_SECTOR_BYTES, (off_t)count * RAW_SECTOR_BYTES, POSIX_FADV_WILLNEED );
 }

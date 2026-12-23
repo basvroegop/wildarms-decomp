@@ -39,7 +39,8 @@ static struct {
     SDL_FUNCTIONS( DECLARE )
 } sdl;
 
-static void LoadSdl( void )
+// Returns what is wrong, or NULL.
+static const char *LoadSdl( void )
 {
     char    path[PATH_MAX];
     void    *library = NULL;
@@ -51,14 +52,15 @@ static void LoadSdl( void )
         library = dlopen( "libSDL2-2.0.so.0", RTLD_NOW | RTLD_LOCAL );
     }
     if ( !library ) {
-        Port_Stop( "the window needs the 32-bit SDL2 library: %s", dlerror() );
+        return dlerror();
     }
 #define LOAD( name )                                                    \
     *(void **)&sdl.name = dlsym( library, "SDL_" #name );               \
     if ( !sdl.name ) {                                                  \
-        Port_Stop( "this SDL2 has no SDL_" #name );                     \
+        return "it has no SDL_" #name;                                  \
     }
     SDL_FUNCTIONS( LOAD )
+    return NULL;
 }
 
 /* ===== The pictures on their way from the game to the window ===== */
@@ -510,25 +512,38 @@ int Window_Possible( void )
 
 int Window_Message( const char *text )
 {
-    LoadSdl();
-    if ( sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
-        Log_Always( "no message box: %s", sdl.GetError() );         // for one, a system without X11's own fonts
+    const char *wrong = LoadSdl();
+
+    if ( wrong || sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
+        Log_Always( "no message box: %s", wrong ? wrong : sdl.GetError() );     // for one, without X11's own fonts
+        unsetenv( "LD_PRELOAD" );               // Steam's, for games; these are programs of the system
+        unsetenv( "LD_LIBRARY_PATH" );
         execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
         execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );
     }
     return 1;
 }
 
+void Window_Init( void )
+{
+    const char *wrong = LoadSdl();
+
+    if ( wrong ) {
+        Port_Stop( "The window needs the 32-bit SDL2 library: %s", wrong );
+    }
+    sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
+    sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
+    if ( sdl.Init( SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER ) < 0 ) {
+        Port_Stop( "No window can be opened: %s.\n\nWithout a screen, or without the system's 32-bit libraries for X11, "
+                   "which Steam needs as well, the game cannot run.", sdl.GetError() );
+    }
+}
+
 void Window_Open( void )
 {
     SDL_RendererInfo info;
 
-    LoadSdl();
-    sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
-    sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
-    if ( sdl.Init( SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER ) < 0 ) {
-        Port_Stop( "SDL2 does not start: %s", sdl.GetError() );
-    }
+    Window_Init();
     window = sdl.CreateWindow( "Wild Arms", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720,
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
                                | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );
@@ -539,7 +554,7 @@ void Window_Open( void )
         renderer = sdl.CreateRenderer( window, -1, SDL_RENDERER_TARGETTEXTURE );
     }
     if ( !renderer ) {
-        Port_Stop( "no window: %s", sdl.GetError() );
+        Port_Stop( "No window can be opened: %s", sdl.GetError() );
     }
     sdl.GetRendererInfo( renderer, &info );
     Log_Print( LOG_SYS, "window: %s, %s", info.name,

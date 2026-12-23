@@ -552,6 +552,153 @@ def desk_sound():
             '%d of %d pictures uneven meanwhile' % (came, back, uneven, shown))
 
 
+def end_all(number):
+    """the games that this check started, wherever they came from"""
+    for process in Path('/proc').glob('[0-9]*'):
+        try:
+            if str((process / 'exe').readlink()).startswith('/tmp/deck/'):
+                os.kill(int(process.name), number)
+        except OSError:
+            pass
+
+
+def desk_package():
+    """the package as a player has it: in a folder with an awkward name, started from elsewhere"""
+    package = OUT.parent / 'wildarms-linux.tar.gz'
+    place = Path('/tmp/deck/my games $5 `new`')
+    folder, home = place / 'wildarms-linux', Path('/tmp/deck/home')
+    shutil.rmtree('/tmp/deck', ignore_errors=True)
+    for path in place, home:
+        path.mkdir(parents=True)
+    subprocess.run(['tar', 'xzf', package.resolve(), '-C', place], check=True)
+    disc = Path('disc/Wild Arms (USA).bin').resolve()
+    data = home / '.local/share/wildarms'
+    desk = Desktop(32)
+    env = {name: value for name, value in dict(os.environ, HOME=str(home), SDL_AUDIODRIVER='dummy', **desk.env).items()
+           if name not in ('XDG_DATA_HOME', 'WILDARMS_DISC')}
+
+    def start(*options):
+        """runs it from another folder"""
+        return subprocess.Popen([folder / 'wildarms', *options], cwd='/', env=env, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def log_with(text, what, limit=10.0):
+        """waits for the log to have that text"""
+        end = time.monotonic() + limit
+        while True:
+            log = (data / 'log.txt').read_text(errors='replace') if (data / 'log.txt').exists() else ''
+            if text in log:
+                return log
+            assert time.monotonic() < end, '%s: %s' % (what, log[-400:])
+            time.sleep(0.05)
+
+    def finish(game):
+        game.terminate()
+        game.wait(5)
+        return log_with('', 'the end')
+
+    def box(what):
+        for _ in range(100):
+            if 'Wild Arms' in desk.do('wmctrl', '-l'):
+                return
+            time.sleep(0.05)
+        raise AssertionError(what + ': no box')
+
+    def refused(text, what):
+        game = start()
+        log_with(text, what)
+        box(what)
+        game.kill()
+        game.wait()
+        time.sleep(0.3)
+
+    try:
+        refused('No disc image found', 'nothing')
+        (folder / 'game.chd').write_bytes(b'x')
+        refused('converted to BIN/CUE', 'a .chd')
+        (folder / 'game.bin').write_bytes(b'x' * 1000)
+        refused('has 1000 bytes', 'a part')
+        with open(folder / 'game.bin', 'wb') as file:
+            file.truncate(637163856)                            # the right size, nothing in it
+        refused('no raw disc image', 'another file')
+        (folder / 'game.bin').unlink()
+        (folder / 'game.bin').symlink_to(disc)
+        game = start('--skip-intro')
+        log_with('program 1: main', 'does not start')
+        box('the game')
+        time.sleep(2)
+        log = finish(game)
+        assert 'told to end: Terminated' in log and 'pictures:' in log, 'does not end in order'
+        assert all(not cards.faults(data / name) for name in ('card1.mcd', 'card2.mcd')), 'no cards'
+
+        # a card that is none: said, and played on
+        shutil.copy(CARD, data / 'card1.mcd')
+        (data / 'card2.mcd').write_bytes(b'something else')
+        game = start()
+        log = log_with('Memory card 2 cannot be used', 'the wrong card')
+        box('the wrong card')
+        assert 'program 1' not in log, 'does not wait for the player'
+        desk.do('xdotool', 'key', 'Return')
+        log_with('program 1: boot', 'after the box')
+        finish(game)
+
+        # a new package over this one
+        subprocess.run(['tar', 'xzf', package.resolve(), '-C', place], check=True)
+        (data / 'card2.mcd').rename(data / 'other')
+        game = start()
+        log_with('program 1: boot', 'the new one')
+        finish(game)
+        assert (data / 'card1.mcd').read_bytes() == CARD.read_bytes(), 'the saves are gone'
+        assert (data / 'other').read_bytes() == b'something else', 'the wrong card has changed'
+        assert (data / 'log-previous.txt').exists(), 'no log of the time before'
+
+        # Steam's entry
+        entry = home / '.local/share/applications/wildarms.desktop'
+        words = subprocess.run(['sh', folder / 'add-to-steam.sh'], cwd='/', env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT).stdout.decode()
+        assert 'in the application menu' in words, words
+        valid = subprocess.run(['desktop-file-validate', entry], stdout=subprocess.PIPE)
+        assert valid.returncode == 0, valid.stdout.decode()
+        (data / 'log.txt').unlink()
+        subprocess.Popen(['gio', 'launch', entry], cwd='/', env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log_with('program 1: boot', 'the entry')
+        end_all(signal.SIGTERM)
+        (folder / 'game.bin').unlink()
+        words = subprocess.run(['sh', folder / 'add-to-steam.sh'], cwd='/', env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT).stdout.decode()
+        assert 'No disc image found' in words and '0x' not in words, words
+
+        # the disc away for two seconds, as after sleep, and then for good
+        shutil.copy(disc, '/tmp/deck/disc.bin')
+        (folder / 'game.bin').symlink_to('/tmp/deck/disc.bin')
+        shutil.copy(disc, '/tmp/deck/new.bin')
+
+        def play():                                             # started here, for the script's sake
+            game = subprocess.Popen([folder / 'wildarms', '--skip-intro', '--card1=%s' % copy_card('desk_package'),
+                                     '--card2=none', '--play=port/tests/deck/field.play,slot=2'], env=env,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(2)
+            return game
+
+        game = play()
+        os.truncate('/tmp/deck/disc.bin', 0)
+        log_with('cannot be read: ', 'the disc away', 30)
+        time.sleep(2)
+        os.rename('/tmp/deck/new.bin', '/tmp/deck/disc.bin')
+        log = log_with('the disc image can be read again', 'the disc back')
+        assert 'STOP' not in log, 'stopped: ' + log[-400:]
+        finish(game)
+        play()
+        os.truncate('/tmp/deck/disc.bin', 0)
+        log_with('cannot be read any more', 'the disc gone', 30)
+        box('the disc gone')
+    finally:
+        end_all(signal.SIGKILL)
+        desk.close()
+        shutil.rmtree('/tmp/deck', ignore_errors=True)
+    return 'four wrong discs named; saves stay under a new package; the entry for Steam starts it; a disc away for seconds'
+
+
 def main():
     checks = [(name, value) for name, value in globals().items() if name.startswith(('card_', 'window_', 'desk_'))]
     names = sys.argv[1:]

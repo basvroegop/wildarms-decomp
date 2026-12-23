@@ -150,6 +150,7 @@ static void Usage( void )
         "  --card1=FILE, --card2=FILE\n"
         "                   the memory cards, raw images of 128 KB; made when absent; none: an empty slot\n"
         "                   (default: card1.mcd, card2.mcd in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms)\n"
+        "  --check          only looks whether the disc image and the libraries are there\n"
         "  --skip-intro     without the logos, the films and the title: straight to the choice of a save\n"
         "  --window         a window (the default when there is a display); F11 or Alt+Enter: full screen,\n"
         "                   F10: scale by whole numbers\n"
@@ -186,6 +187,12 @@ int main( int argc, char **argv )
 
     if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
         return Window_Message( argv[2] );       // from Package_SayStop
+    }
+    if ( argc == 2 && !strcmp( argv[1], "--check" ) ) {
+        Window_Init();
+        Disc_Open( Package_FindDisc() );
+        printf( "Everything is there.\n" );
+        return 0;
     }
     windowFull = packaged;
     for ( i = 1; i < argc; i++ ) {

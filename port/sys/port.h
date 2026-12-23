@@ -286,6 +286,7 @@ void Screen_WriteShot( const char *path, shot_t what );     // writes one now
 extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 
 int  Window_Possible( void );                       // whether there is a display
+void Window_Init( void );                           // finds SDL2 and the screen, or stops the program
 void Window_Open( void );
 int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so

@@ -4,7 +4,10 @@ Wild Arms, native Linux port: test version, the whole game from the logos on
 2. Start "wildarms": it is the program itself and starts full screen.
 3. To have it in Steam: run add-to-steam.sh once (in the file manager: double-click, Execute). Or right-click the
    file "wildarms" and choose "Add to Steam".
-4. Memory cards: ~/.local/share/wildarms/card1.mcd and card2.mcd, the 128 KB format that most emulators use.
+
+A newer version: unpack it over this folder. The disc image can stay, and your saves are somewhere else:
+~/.local/share/wildarms/card1.mcd and card2.mcd, the 128 KB format that most emulators use. A file that is no such
+card is left alone, and the game says so when it starts.
 
 Controller: A = cross (yes, dash), B = circle (no), X = square (tool), Y = triangle (menu), Start = characters and
 tools; left stick or direction pad. While a controller is connected the keyboard does not play (--keyboard: both do).
@@ -13,8 +16,12 @@ Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole num
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. In a terminal, "./wildarms --skip-intro" goes straight to the choice of a save.
-On a Steam Deck start it from Steam: on the desktop itself, Steam's own layout turns the buttons into keys.
 
-When something goes wrong: ~/.local/share/wildarms/log.txt, and log-previous.txt of the time before.
+On a Steam Deck: start it from Steam; on the desktop itself, Steam's own layout turns the buttons into keys. The game
+makes 60 pictures a second: set the screen to 60 Hz (button "...", Performance, Refresh Rate or Frame Limit). At 90 Hz
+walking looks less even, at 40 Hz every third picture is left out.
+
+When something goes wrong: ~/.local/share/wildarms/log.txt, and log-previous.txt of the time before. When it does not
+start at all: "./wildarms --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.
 
 Built from your own disc's data and for your own use: do not pass this folder on.
