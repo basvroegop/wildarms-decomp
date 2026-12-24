@@ -154,6 +154,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | No black strips above and below in battles | not begun |
 | 5 | 60 pictures a second in battles | not begun; the largest of these |
 | | An installer that builds the game from the player's own disc | when everything else is done |
+| | A build for the Mac | after 5, with a study first; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -197,3 +198,11 @@ larger, is the other way.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
+
+**The Mac** (user, 2026-12-24; to be tried on an Apple M2 with macOS 26). Not a matter of compiling once more:
+- macOS runs no 32-bit programs, and ours is one because the files of the disc hold addresses of 4 bytes (`README.md`, "Decisions").
+- A program for Apple's own processors gets no memory below 4 GB (to be verified), where the game wants the console's at 0x80000000. So an address of the game has to be
+  translated at each use, not only be kept in 4 bytes.
+- *A real one* therefore needs a 64-bit port. Android needs that too, and with it the wish for two screens. To study: types of our own for the addresses in the game's data, or
+  letting a compiler do it for all of the game's code (built for a 32-bit machine such as WebAssembly's, and that turned into C).
+- *A quick one* could be the Windows program with Wine in one package; Wine runs on Apple's processors through Rosetta, which Apple is going to phase out.
