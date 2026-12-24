@@ -48,26 +48,22 @@ static void KeepVariables( void )
     memcpy( startData, __start_program_data, size );
 }
 
-static void             *taken[8];          // by Program_Memory
-static int              takenCount;
+// What Program_Memory gives. A place in the program, not one from the system: that would be another one in each run, and some
+// functions of the game read addresses that earlier calls have left on the stack (Port_Apart).
+#define LARGE_SIZE          0x900000
 
-static unsigned         wantedSize;
-
-static void Take( void )
-{
-    void *memory = takenCount < sizeof( taken ) / sizeof( *taken ) ? calloc( 1, wantedSize ) : NULL;
-
-    if ( !memory ) {
-        Port_Stop( "no memory for %u bytes, after %d other blocks", wantedSize, takenCount );
-    }
-    taken[takenCount++] = memory;
-}
+static char             large[LARGE_SIZE] __attribute__(( aligned( 16 ) ));
+static unsigned         largeUsed;
 
 void *Program_Memory( unsigned size )
 {
-    wantedSize = size;
-    Port_Apart( Take );
-    return taken[takenCount - 1];
+    unsigned at = largeUsed;
+
+    if ( size > sizeof( large ) - at ) {
+        Port_Stop( "no room for %u bytes: LARGE_SIZE has %u, and %u are taken", size, (unsigned)sizeof( large ), at );
+    }
+    largeUsed = ( at + size + 15 ) & ~15;
+    return large + at;
 }
 
 void Port_BadTag( const void *address )
@@ -82,9 +78,8 @@ static void RenewVariables( void )
     Sound_SetTick( NULL );
     memcpy( __start_program_data, startData, __stop_program_data - __start_program_data );
     memset( __start_program_bss, 0, __stop_program_bss - __start_program_bss );
-    while ( takenCount > 0 ) {
-        free( taken[--takenCount] );            // what pointed there is nothing again
-    }
+    memset( large, 0, largeUsed );
+    largeUsed = 0;
     Sound_Unlock();
 }
 

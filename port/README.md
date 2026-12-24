@@ -22,7 +22,7 @@ so everybody builds their own.
    follows and may go on past 16 MB. Three things keep it so:
    - linking fails, on Linux and for Windows, when one of those variables or a stack ends above 12 MB, and names it. There is no list of
      names to keep up: a new variable of theirs is in those sections, or linking fails for that. Now they end at 6.3 MB (Windows: 6.5).
-   - a large buffer of theirs is not a variable: `Program_Memory` (`program.c`) gives it, until the next program starts. No primitive may lie in it;
+   - a large buffer of theirs is not a variable: `Program_Memory` (`program.c`) gives it, from a block behind everything else, until the next program starts. No primitive may lie in it;
    - `setaddr`, with which the SDK's macros write a tag, looks at the address (`port/include/libgpu.h`), and stops the program right there.
 4. **The API is replaced, not the hardware.** `port/psyq/` implements the library functions (libgpu, libgte, libcd,
    libsnd, ...) natively. No register, DMA or CPU model. The GTE functions are plain integer functions with the
@@ -386,7 +386,7 @@ there are three kinds:
 | what stands for the hardware and the player's machine, `port/sys/`: video memory, the sound chip, the drive, the clocks, the cards, buttons, the window, the log, the scripted player | nothing: they go on, as on the console. The new program's `ResetCallback`, `CdInit`, `SsInit` and `ResetGraph` bring the chips to a known state; the sound's tick is taken away before |
 
 The second and third kind need no list to keep up: the Makefile puts every variable of those folders in two sections,
-`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program and frees what `Program_Memory` gave, and linking fails when a
+`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program and clears what `Program_Memory` gave, and linking fails when a
 variable lies elsewhere. Files that several programs share (`cd_file.c`, `snd_driver.c`, ...) are compiled once for each,
 so they share no variables.
 
@@ -512,6 +512,8 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
   before this, 11 of 1195 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing:
   the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
   in both, one of them is left. The new program gives the same 1195 pictures each time.
+  So none of our addresses may be another one in each run: large buffers lie at a fixed place too (`Program_Memory`). One of the pictures still comes in two
+  versions from run to run, `high_16` (2026-12-24, with older programs as well): some address of the system must still get there.
 
 ## A wider picture
 
