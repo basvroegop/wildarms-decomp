@@ -163,6 +163,10 @@ In the order of building; each is an option and off by default, as all of the ab
   with lines from door to door; the room one is in stands out. The cross or the stick goes from room to room, the button that says yes shows one close up, as the large map does now.
 - *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
   than one map, and whether a chest that is open can always be told by its flag.
+- *Empty chests* (user, 2026-12-24, from the Memory Temple) get the mark of an open one from the start and are not counted. Looked up in all maps: a chest whose `actorDef_t.item` is -1 says
+  that it is empty and shuts again, so today's mark never goes away. There are some in 17 of the 127 maps: 3 in the Memory Temple, and also in Adlehyde, Port Timney, the Ancient Arena, the
+  Guardian Shrine, Mount Zenom, Sweet Candy, Sand River, the Pleasing Garden, the Ghost Ship and the Abyss. Two things to keep apart: below -1 it is money (25 chests), which is treasure; and
+  the one in Gemini's Corpse (maps 61 and 126, kind 117) has -1 but a script of its own, which sets its `showFlag`: a chest like any other until then.
 - *What is in them* tells what the player does not know yet; so it is a choice of its own.
 - *Things to be blown up or thrown that hold an item* (user, 2026-12-24) are to be marked as treasure too, with a mark of their own, as one more choice of "Chests on maps": off, chests, chests and hidden
   items. The game says it of each actor: `actorDef_t.item` is not negative and `breakKind` is not 0, or `ACTF_LIFTABLE`. To find out: which come back when one returns (no flag remembers them), for those
