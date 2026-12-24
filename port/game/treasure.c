@@ -9,7 +9,8 @@
 // without one (an animal of Surf Village, three chests of the Ghost Ship) are there again at the next visit: they are marked, but
 // not counted.
 //
-// An actor with no script gives nothing: some maps have those of another version of the same place, later in the story.
+// An actor with no script gives nothing: some maps have those of another version of the same place, later in the story. Nor is counted what
+// lies in a house that has no door: Adlehyde has two such items.
 //
 // Jack's Fast Draws are not in that table: only scripts give them. Nothing in the data tells the places where one is to be found from
 // the people who teach one, so those places are listed by hand (below).
@@ -349,7 +350,8 @@ void MapView_Count( viewCount_t *chests, viewCount_t *hidden )
     for ( i = 0; i < actorCount; i++ ) {
         const actorDef_t *def = fldActors[i].def;
 
-        if ( def != NULL && ( IsHiddenKind( def ) || ( IsChestKind( def ) && !IsEmptyKind( def ) ) ) && HasScript( def ) ) {
+        if ( def != NULL && ( IsHiddenKind( def ) || ( IsChestKind( def ) && !IsEmptyKind( def ) ) ) && HasScript( def )
+             && !MapView_IsLeftOver( &fldActors[i] ) ) {
             NoteFlag( def, &flags );
         }
     }

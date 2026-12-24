@@ -1,0 +1,46 @@
+# cellar.play -- from the town into a house, down into its cellar, and up again into the house
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=0: just below the door; downX=X downZ=Z: just below the stairs, in the house over the town
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+hold up
+wait 40
+hold none
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+let step = 0
+include port/tests/minimap/state.play                # 0: the house
+poke gameState+0x408@+4:4 = downX
+poke gameState+0x408@+8:4 = downZ
+poke gameState+0x410@+36@+16:4 = downZ - 110        # the picture comes along: who is outside it touches nothing
+wait 5
+hold up
+wait 60
+hold none
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+include port/tests/minimap/state.play                # 1: the cellar
+map 0 $name-cellar
+press select
+wait 6
+press triangle
+wait 40
+shot $name-cellar.png
+press circle
+wait 6
+press circle
+wait 20
+hold up
+wait 60
+hold none
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+include port/tests/minimap/state.play                # 2: the house again
+map 0 $name-again
+press select
+wait 6
+press triangle
+wait 40
+shot $name-again.png
+stop

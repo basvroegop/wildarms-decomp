@@ -101,7 +101,7 @@ void Trail_Follow( const viewPlace_t *place, const mapView_t *seen )
     const trailStep_t *last = trail.count ? &trail.steps[trail.count - 1] : NULL;
     int longer = place->room < 0 ? WORLD_STEP : 1;
 
-    if ( !hasBefore || place->map != before.map || place->room != before.room || place->area != before.area ) {
+    if ( !hasBefore || place->map != before.map || place->room != before.room ) {
         int byDoor = hasBefore && ( before.room < 0 || ( seen->map == before.map && DoorAt( seen, before.x, before.z, AT_DOOR ) ) );
 
         Trail_Forget();

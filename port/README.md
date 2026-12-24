@@ -783,7 +783,7 @@ all maps, and why it is as it is, is in `WISHLIST.md`.
 | on the map | from |
 |---|---|
 | the room | the map's rectangles (`fldMap.rects`), at whose edges the camera stops; the one the party is in is `currentRect` |
-| a house in a town | an area: the game copies its tiles over the town's, and the map shows the copy |
+| a house in a town | an area (`fldMap.areas`), a room of its own: see "Houses" |
 | the tiles | both layers, in the order the game draws them in; not a layer that moves by itself (clouds, mist) |
 | the leader | place and direction, as the game keeps them |
 | doors | actors without a picture that react to a touch and whose script has a `GoTo` on any of its ways |
@@ -796,6 +796,17 @@ Nothing says how many rectangles a map has: the table ends where the map's next 
 thousands of tiles wide, so every room is held against the size of its map before anything is drawn. Reading a script does not
 run it, so the map cannot know that a door is locked. A door is marked when it is a strip; a square one is a pit, a
 switch or a teleporter as often as a way out, and is left out.
+
+**Houses.** A house of a town is no rectangle but an area: its tiles lie at the side of the map, and when the party goes in the game copies them
+over the town's, with whom and what is in it. 35 maps have areas, 292 of them all together. The maps show a house as a room like any other, always at the side where its own tiles are: what is over the
+town at that moment (the leader, people, items, doors, what has been seen) is counted back to there, and what is under it comes from where the game keeps it meanwhile (`lzRing`).
+So the town is the same from inside, and "seen" holds for each house by itself.
+- A house is an area that a door leads into and that has a door of its own; the door into it has to be in a room, or in another house one can get into. The other areas are no places to
+  go: another look of the same room (the lamps of map 40), or tiles that a script copies into the map for good.
+- Adlehyde has three houses left over whose doors are in a quarter that no script puts into the town. They are not shown, and the two items in them not counted: 10, as in the later versions of the town.
+- Down in a cellar the house still lies over the town, though the party is in a rectangle again, and the stairs lead to the place in the town under it. The map takes them for what they are.
+- Floors that lie over the same spot of the town are rooms of their own, with a way between them.
+- In a `.maps` file from before, a house that has been entered counts as a part of the town. It appears once the party has been in it again. The file is made as before.
 
 **What it looks like** (`port/sys/mapdraw.c`). The player chooses:
 
@@ -904,8 +915,9 @@ the upper wall has its room above it wherever that can be, but not always.
 - L1 and R1 change the size, up to four steps. It opens with all rooms in the picture; where that would be too small to see anything, larger and at the party's room.
 - "Rooms on maps" holds here too. Seen: only rooms the party has been in, each as far as it has been seen; a way to another room is not told. Whole: every room
   that a door leads to; those that are new to the player are darker and bluish.
+- In a town the houses are around it, each near its door.
 - The marks and the counters are those of the other maps. "Chest contents" writes what is in the chosen room in a line at the bottom: names beside the marks have no room here.
-- The plan is worked out when it opens, a few milliseconds in each frame (35 rooms: 82 ms in all, the others less than half of that), and so are the rooms drawn: until then
+- The plan is worked out when it opens, a few milliseconds in each frame (35 rooms: 82 ms in all, the others less than half of that; Adlehyde with its 18 rooms: 5 ms), and so are the rooms drawn: until then
   they are empty frames. It comes from the doors' scripts, so it can show two rooms joined whose door is locked.
 
 **The world** (`port/sys/mapworld.c`). The game has a map of its two worlds itself, the item Magic Map: a picture of 128 x 128 dots with a dot for each town that
@@ -913,12 +925,12 @@ the spell Teleport can go to. It opens from the item in the menu, and on the wor
 port's comes in its place, both ways (`before.S` leads the game's call of `Menu_EnterScreen` for that screen there); off, the game's comes as ever. Without the item there is none.
 
 - It is drawn from the world's own tiles, over the whole picture. L1 and R1 make it smaller and larger: the whole world, and 2, 4 and 8 dots of the
-  original for a tile. The direction pad moves it, faster when it is held.
-- Filgaia goes round at its edges, and so does the map. Where the world is in the picture a second time it is dark and has no names. Elw does not go round.
+  original for a tile. The direction pad moves it, faster when it is held. Triangle brings it back to the party, at the size it has.
+- It is one sheet and stops at the edges of its tiles, with arrows at the sides where it goes on (user, 2026-12-24). In the game Filgaia goes round there, Elw does not.
 - The names are those the game shows when one stands in a place (actors with `ACTF_PLACE`, `placeNames`). Yellow ones are known: the game's own map would show
   them, or the party has been on a map of that name since the maps are on (`seen.c`). The others are there only with "Rooms on maps" on whole, in grey, for they tell
   what is still to come. A place that the story has not put on the world yet is on neither.
-- On the smallest size there is no room for 47 names: only the place nearest to the middle has its own.
+- On the smallest size there is no room for 47 names: only the place nearest to the party has its own.
 - The world is always drawn as the game has it: "Look of the maps" is for rooms. It is not noted what has been seen of it: the game's own map shows all of it.
 
 **The game stays the same.** The maps are drawn over the picture on its way to the screen, never into the game's memory or video memory.
@@ -1038,7 +1050,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
-| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the map of the world on Select: the leader and the tiles are where they are in the game's picture, once round, the known places, no name over a place, by Select and by the item; after both the game goes on as if nothing had been; a minute with `JOBS=6`; its scripts are in `largemaps/` |
+| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item; after both the game goes on as if nothing had been; two minutes with `JOBS=6`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
