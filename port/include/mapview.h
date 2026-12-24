@@ -5,6 +5,7 @@
 
 #define VIEW_DOORS      128
 #define VIEW_ROOMS      64
+#define VIEW_MARKS      128
 #define VIEW_TILES      256                 // no room is larger, across or down
 
 // one picture of 16 x 16 dots in video memory, as the game has it (fldTile_t)
@@ -39,6 +40,15 @@ typedef struct {
     int     area;                           // the house, or -1
 } viewDoor_t;
 
+// a thing or somebody in the room
+typedef enum { MARK_CHEST, MARK_PERSON } markKind_t;
+
+typedef struct {
+    int             x, z;                   // in dots, the middle
+    int             height;
+    markKind_t      kind;
+} viewMark_t;
+
 typedef struct {
     int             map, room, area;        // the room is a number of rooms[]; area: the house he is in, or -1
     int             world;                  // the world map: it goes round
@@ -47,10 +57,13 @@ typedef struct {
     int             leaderX, leaderZ;       // in dots, the middle of the leader
     int             direction;              // 0 to 7, from north with the clock
     int             height;                 // / 2 the layer that is walked on, % 2 which of its attributes count
+    int             leaderStands;           // not in the middle of a jump or a fall
     viewLayer_t     layers[2];
     viewRoom_t      rooms[VIEW_ROOMS];      // all of the map; where there is none, x0 == x1
     int             doorCount;
     viewDoor_t      doors[VIEW_DOORS];      // all of the map
+    int             markCount;
+    viewMark_t      marks[VIEW_MARKS];      // all of the map: the chests that are closed, and the people
 } mapView_t;
 
 int  MapView_IsShown( void );               // whether the party walks about, and nothing hides the field

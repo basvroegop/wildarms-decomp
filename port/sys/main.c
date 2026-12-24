@@ -182,6 +182,8 @@ static void Usage( void )
         "  --small-map=CORNER              off (the default), upperright, upperleft, lowerright or lowerleft: a map of the\n"
         "                                  room the party walks about in, as much of it as has been seen\n"
         "  --large-map=select, --large-map=off   Select shows it large (off is the default)\n"
+        "  --map-look=LOOK                 of both: tiles (the game's own picture, small; the default), flat (only the\n"
+        "                                  ground one can walk on, as a shape) or dark (the picture, the rest darker)\n"
         "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
         "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
         "For tests and for finding faults:\n"

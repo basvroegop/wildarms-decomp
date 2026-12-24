@@ -226,6 +226,66 @@ static void AddDoors( mapView_t *view )
     }
 }
 
+// What the game calls a chest gives its item once: pots, statues and doors that do nothing of the kind have the flag as well. An
+// open one is no mark: it shows on the ground, and a mark says that there is something to fetch.
+static s32 IsClosedChest( const fldActor_t *actor )
+{
+    const actorDef_t *def = actor->def;
+
+    if ( !( actor->flags & ACTF_CHEST ) || ( def->altAnim <= 0 && def->item < 0 ) ) {
+        return 0;
+    }
+    if ( def->showFlag >= 0 ) {
+        return !Game_TestFlag( def->showFlag );
+    }
+    return def->altAnim <= 0 || actor->anim.baseEntry != def->altAnim % 100;
+}
+
+// Nothing says "this is a person". But only people and animals turn to where they go or to whom they talk with. Those who always
+// look the same way (a guard, a king on his throne) have their picture among the people's (100 to 199), and stand on ground
+// of a person's size; signs, wagons and machines among them do not. Looked through for all actors of all maps (port/README.md).
+#define NO_PERSON   ( ACTF_PASSABLE | ACTF_PUSHABLE | ACTF_LIFTABLE | ACTF_PROJECTED | ACTF_PLACE | ACTF_VEHICLE | ACTF_CHEST | ACTF_LOOSE )
+
+static s32 IsPerson( const fldActor_t *actor )
+{
+    const fldBody_t *body = &actor->body;
+
+    if ( ( actor->flags & NO_PERSON ) || body->width <= 0 ) {
+        return 0;
+    }
+    if ( body->dir >= 0 && body->facing >= 0 ) {
+        return 1;
+    }
+    return actor->def->anim >= 100 && actor->def->anim < 200 && body->depth >= 16 && !( actor->flags & ACTF_NO_TURN )
+           && ( ( actor->flags & ACTF_STOPS_AT_ACTORS ) || body->width == 16 );
+}
+
+static void AddMarks( mapView_t *view )
+{
+    s32 i;
+
+    view->markCount = 0;
+    for ( i = 0; i < actorCount && view->markCount < VIEW_MARKS; i++ ) {
+        const fldActor_t    *actor = &fldActors[i];
+        const fldBody_t     *body = &actor->body;
+        viewMark_t          *mark = &view->marks[view->markCount];
+        s32                 isPerson;
+
+        if ( !( body->flags & BODYF_SHOWN ) || ( body->flags & ( BODYF_UNDER_AREA | BODYF_LEAVING_AREA | BODYF_FALLING ) )
+             || actor->def == NULL || actor->def->anim < 0 ) {
+            continue;                               // hidden, or without a picture: a place that starts a script
+        }
+        isPerson = IsPerson( actor );
+        if ( isPerson || IsClosedChest( actor ) ) {
+            mark->x = body->x + body->centreX;
+            mark->z = body->z + body->centreZ;
+            mark->height = body->layer;
+            mark->kind = isPerson ? MARK_PERSON : MARK_CHEST;
+            view->markCount++;
+        }
+    }
+}
+
 // Layer i as the room has it: the second one may show another part of the map over the first (Fld_SetupLayer).
 static void ReadLayer( viewLayer_t *to, s32 i, const mapRect_t *room )
 {
@@ -365,6 +425,8 @@ void MapView_Read( mapView_t *view )
     view->seen.z1 = ( gameState.player->layer->scrollY + viewH + 15 ) >> 4;
     view->direction = gameState.player->dir / 3 & 7;
     view->height = worldMode ? 0 : body->layer;
+    view->leaderStands = body->y == 0 && !( body->flags & BODYF_FALLING );
     MapView_ReadLayers( view, currentRect );
     AddDoors( view );
+    AddMarks( view );
 }

@@ -1,8 +1,8 @@
 // minimap.c -- two maps for the player, both options that are off at first: a small one in a corner while the party walks about, and a
 // large one of the same room on Select
 //
-// Both are drawn over the picture on its way to the screen: neither the console's memory nor its video memory has them. What
-// they show is read from the game (port/game/mapview.c) and drawn by mapdraw.c, in the game's own tiles.
+// Three looks to choose from (mapdraw.c), and chests and people marked when the player wants that. Both are drawn over the picture on its way to the screen: neither the console's memory nor its video memory has them. What
+// they show is read from the game (port/game/mapview.c) and drawn by mapdraw.c.
 //
 // They show no more than the player has seen: a tile appears when it has been in the picture. That is kept per map, as long as
 // the program runs and until a save is loaded or a new game begins. (Beside the memory cards it would last: port/WISHLIST.md.)
@@ -21,17 +21,22 @@
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
 int                 largeMap;                   // 1: Select opens it
-int                 mapLook, mapAll;            // to compare, from a test only (play.c): another look (mapdraw.h), and all of the room
+int                 mapLook;                    // as mapdraw.h has them
+int                 mapChests, mapPeople;       // 1: they are marked
+int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
 
 static mapView_t    view;
 
 /* ===== What the player has seen ===== */
 
 #define MAPS            128
+#define STARTS          32                      // of a map
 
 static struct {
     unsigned char   *tiles;                     // a bit for each tile
     int             cols, rows;
+    mapStart_t      starts[STARTS];             // see NoteStart
+    int             startCount;
 } seen[MAPS];
 
 static void ForgetSeen( void )
@@ -41,6 +46,7 @@ static void ForgetSeen( void )
     for ( i = 0; i < MAPS; i++ ) {
         free( seen[i].tiles );
         seen[i].tiles = NULL;
+        seen[i].startCount = 0;
     }
 }
 
@@ -59,6 +65,7 @@ static const unsigned char *NoteSeen( void )
         seen[view.map].tiles = calloc( 1, ( cols * rows + 7 ) / 8 );
         seen[view.map].cols = cols;
         seen[view.map].rows = rows;
+        seen[view.map].startCount = 0;
     }
     tiles = seen[view.map].tiles;
     x0 = x0 > view.bounds.x0 ? x0 : view.bounds.x0;
@@ -71,6 +78,38 @@ static const unsigned char *NoteSeen( void )
         }
     }
     return tiles;
+}
+
+// Two of the looks have to know what is ground, and find it by walking from the doors. That does not come to where the party gets by a
+// jump, the Grapple or a platform. So such a place is kept as one more to begin from: once there, it stays on the map.
+static void NoteStart( void )
+{
+    static int  lastX, lastZ, lastMap = -1;
+    mapStart_t  here = { view.leaderX, view.leaderZ, view.height };
+
+    if ( mapLook == LOOK_TILES ) {
+        lastMap = -1;
+        return;
+    }
+    if ( lastMap == view.map && lastX == here.x >> 3 && lastZ == here.z >> 3 ) {
+        return;
+    }
+    lastMap = view.map;
+    lastX = here.x >> 3;
+    lastZ = here.z >> 3;
+    if ( seen[view.map].startCount < STARTS
+         && MapDraw_IsNewGround( &view, &view.bounds, seen[view.map].starts, seen[view.map].startCount ) ) {
+        seen[view.map].starts[seen[view.map].startCount++] = here;
+    }
+}
+
+// What both maps have in common.
+static mapDrawing_t Drawing( const unsigned char *tiles )
+{
+    return (mapDrawing_t){
+        .look = mapLook, .seen = mapAll ? NULL : tiles, .seenCols = view.layers[0].cols, .chests = mapChests, .people = mapPeople,
+        .starts = seen[view.map].starts, .startCount = seen[view.map].startCount
+    };
 }
 
 /* ===== The small map ===== */
@@ -101,11 +140,12 @@ static void DrawSmall( const unsigned char *tiles )
     const viewRoom_t    *part = &view.bounds;
     int                 by = fineBy, size = SMALL_TILE * by;
     int                 allW = ( part->x1 - part->x0 ) * size, allH = ( part->z1 - part->z0 ) * size;
-    mapDrawing_t        to = {
-        .dots = next->dots, .size = size, .mark = 3 * by, .line = by > 1 ? by / 2 : 1, .look = mapLook,
-        .seen = mapAll ? NULL : tiles, .seenCols = view.layers[0].cols
-    };
+    mapDrawing_t        to = Drawing( tiles );
 
+    to.dots = next->dots;
+    to.size = size;
+    to.mark = 3 * by;
+    to.line = by > 1 ? by / 2 : 1;
     next->by = by;
     next->w = ( allW < SMALL_W * by ? allW : SMALL_W * by ) / by;
     next->h = ( allH < SMALL_H * by ? allH : SMALL_H * by ) / by;
@@ -214,7 +254,7 @@ static void RunLarge( const unsigned char *tiles )
     int                 cols = part->x1 - part->x0, rows = part->z1 - part->z0, tile = LARGE_TILE;
     int                 w, h, more, by, allW, allH, left, top, x, y;
     unsigned            held = 0, last;
-    mapDrawing_t        to = { .look = mapLook, .seen = mapAll ? NULL : tiles, .seenCols = view.layers[0].cols };
+    mapDrawing_t        to = Drawing( tiles );
 
     if ( !behind ) {
         behind = malloc( PICTURE_DOTS * sizeof( *behind ) );
@@ -321,6 +361,7 @@ static void Frame( void )
     if ( view.world || !tiles ) {
         return;
     }
+    NoteStart();
     if ( smallMap ) {
         DrawSmall( tiles );
     }

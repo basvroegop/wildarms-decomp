@@ -1,11 +1,11 @@
 // mapdraw.c -- draws a map of a place of the game into a picture in memory. It knows nothing of a screen or of the time:
 // it gets what port/game/mapview.c has read, and says nothing about where the picture is shown (minimap.c does).
 //
-// Three looks:
+// Three looks, of which the player chooses one (settings.c):
 //   LOOK_TILES  the game's own tiles, made smaller: what the player sees anyway, so it gives no secret away
-//   LOOK_FLAT   only the ground one can walk on, as flat shapes with an edge; it is found by walking from all doors at once
+//   LOOK_FLAT   only the ground one can walk on, as flat shapes with an edge
 //   LOOK_MIXED  the tiles, and what one cannot walk on darker
-// The game uses the first (minimap.c); the other two are there to compare (mapsheet.c, port/README.md).
+// The ground is found by walking: from the doors, the chests, the people, the leader, and where he has come down before.
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -103,7 +103,33 @@ static int IsInside( const viewRoom_t *part, int x, int z )
     return x >= part->x0 * TILE && x < part->x1 * TILE && z >= part->z0 * TILE && z < part->z1 * TILE;
 }
 
-static void FindGround( const mapView_t *view, const viewRoom_t *part )
+static int IsReached( const viewRoom_t *part, int x, int z, int height )
+{
+    return reached[( z >> 3 ) - part->z0 * 2][( x >> 3 ) - part->x0 * 2] >> ( height & 3 ) & 1;
+}
+
+static void WalkFrom( const mapView_t *view, const viewRoom_t *part, int x, int z, int height )
+{
+    if ( IsInside( part, x, z ) && !IsReached( part, x, z, height ) ) {
+        Walk( view, part, height & 3, x, z );
+    }
+}
+
+// A room where nobody walks on the upper of a layer's two heights says nothing of use there: free ground lies all through its walls.
+// Yet a chest that hangs on a wall can have that height.
+static int HasDoorAt( const mapView_t *view, const viewRoom_t *part, int height )
+{
+    int i;
+
+    for ( i = 0; i < view->doorCount; i++ ) {
+        if ( view->doors[i].height == height && IsInside( part, view->doors[i].x, view->doors[i].z ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void FindGround( const mapView_t *view, const viewRoom_t *part, int fromLeader, const mapStart_t *starts, int startCount )
 {
     int i, height, x, z;
 
@@ -131,8 +157,8 @@ static void FindGround( const mapView_t *view, const viewRoom_t *part )
             }
         }
     }
-    if ( IsInside( part, view->leaderX, view->leaderZ ) ) {
-        Walk( view, part, view->height & 3, view->leaderX, view->leaderZ );
+    if ( fromLeader && view->leaderStands ) {
+        WalkFrom( view, part, view->leaderX, view->leaderZ, view->height );
     }
     for ( i = 0; i < view->doorCount; i++ ) {           // where the doors lead to. The height is one that a door there has
         const viewDoor_t *door = &view->doors[i];
@@ -149,13 +175,27 @@ static void FindGround( const mapView_t *view, const viewRoom_t *part )
         }
     }
     for ( i = 0; i < view->doorCount; i++ ) {           // and a door that no way has come to
-        const viewDoor_t *door = &view->doors[i];
-
-        if ( IsInside( part, door->x, door->z )
-             && !( reached[( door->z >> 3 ) - part->z0 * 2][( door->x >> 3 ) - part->x0 * 2] & 1 << ( door->height & 3 ) ) ) {
-            Walk( view, part, door->height & 3, door->x, door->z );
+        WalkFrom( view, part, view->doors[i].x, view->doors[i].z, view->doors[i].height );
+    }
+    for ( i = 0; i < view->markCount; i++ ) {           // and an island with a chest or somebody on it
+        if ( view->marks[i].height % 2 == 0 || HasDoorAt( view, part, view->marks[i].height ) ) {
+            WalkFrom( view, part, view->marks[i].x, view->marks[i].z, view->marks[i].height );
         }
     }
+    for ( i = 0; i < startCount; i++ ) {
+        WalkFrom( view, part, starts[i].x, starts[i].z, starts[i].height );
+    }
+}
+
+int MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const mapStart_t *starts, int startCount )
+{
+    if ( view->world || !view->leaderStands || !IsInside( part, view->leaderX, view->leaderZ ) || part->x1 - part->x0 > MOST
+         || part->z1 - part->z0 > MOST ) {
+        return 0;
+    }
+    FindGround( view, part, 0, starts, startCount );
+    return !IsReached( part, view->leaderX, view->leaderZ, view->height )
+           && QuarterAt( view, view->height & 3, view->leaderX >> 3, view->leaderZ >> 3 ) == FREE;
 }
 
 /* ===== The game's tiles ===== */
@@ -561,7 +601,7 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
         return;
     }
     if ( to->look != LOOK_TILES ) {
-        FindGround( view, part );
+        FindGround( view, part, 1, to->starts, to->startCount );
     }
     if ( to->look == LOOK_FLAT ) {
         DrawGround( to, part );

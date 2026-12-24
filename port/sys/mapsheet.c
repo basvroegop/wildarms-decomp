@@ -39,6 +39,10 @@ static void Write( void )
         fprintf( file, "door %d %d %d %d height %d to %d %d %d area %d\n", d->x, d->z, d->w, d->h, d->height, d->map, d->toX,
                  d->toZ, d->area );
     }
+    for ( i = 0; i < view.markCount; i++ ) {
+        fprintf( file, "%s %d %d height %d\n", view.marks[i].kind == MARK_CHEST ? "chest" : "person", view.marks[i].x,
+                 view.marks[i].z, view.marks[i].height );
+    }
     other = view;
     for ( i = 0; i < VIEW_ROOMS; i++ ) {
         viewRoom_t *r = &view.rooms[i];
@@ -55,7 +59,7 @@ static void Write( void )
             int             w = ( r->x1 - r->x0 ) * size, h = ( r->z1 - r->z0 ) * size;
             mapDrawing_t    to = {
                 .w = w, .h = h, .size = size, .mark = plain ? 0 : size > 5 ? size * 2 / 3 : 3, .line = size > 8 ? size / 8 : 1,
-                .look = plain ? LOOK_TILES : look, .plain = plain
+                .look = plain ? LOOK_TILES : look, .plain = plain, .chests = 1, .people = 1
             };
 
             if ( w <= 0 || h <= 0 || w > MOST_DOTS / h ) {

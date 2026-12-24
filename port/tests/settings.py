@@ -49,13 +49,14 @@ PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0, buttons=0, volume=10, battle=0, itemfix=0,
-                forward=0, forwardbutton=0, forwardkey=0, forwardway=0, smallmap=0, largemap=0, start=0, keyboard=0)
+                forward=0, forwardbutton=0, forwardkey=0, forwardway=0, smallmap=0, largemap=0, maplook=0,
+                start=0, keyboard=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), buttons=('xbox', 1), volume=('3', 3),
              battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), forwardbutton=('r3', 1), forwardkey=('f', 1),
-             forwardway=('switch', 1), smallmap=('upperright', 1), largemap=('select', 1), start=('saves', 1),
-             keyboard=('beside', 1))                # a word of the file and its value
+             forwardway=('switch', 1), smallmap=('upperright', 1), largemap=('select', 1), maplook=('flat', 1),
+             start=('saves', 1), keyboard=('beside', 1))                # a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
 
@@ -232,7 +233,7 @@ def file_order():
                    smooth='--smooth', dithering='--dither', buttons='--buttons=playstation', volume='--volume=9',
                    battle='--no-quick-battle', itemfix='--no-item-fix', forward='--fast-forward=off',
                    forwardbutton='--forward-button=rstick', forwardkey='--forward-key=tab', forwardway='--forward-hold',
-                   smallmap='--small-map=off', largemap='--large-map=off',
+                   smallmap='--small-map=off', largemap='--large-map=off', maplook='--map-look=tiles',
                    keyboard='--no-keyboard')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found

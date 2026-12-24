@@ -10,8 +10,10 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     doors       through the ways out: afterwards it is the map of the other room, with the same three checks
     unseen      a tile that has not been in the picture is not on the map
     shapes      4:3, 16:9 and 21:9 at 1 x and 4 x: at 4 x the same map, finer; in every corner; the picture around it is untouched
+    looks       the three looks: only the ground is as light in the dark one as it is in the first, and that ground is the flat one's
+    islands     ground that no door leads to on foot stays on the flat map once the party has stood there
     gone        none in a menu, on the way into a battle, in one, at the choice of a save, on the world map; Select opens nothing there
-    same_...    with both on the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
+    same_...    with all of it on, in every look, the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
     bound       Select with a meaning from "Controller Config." is the game's, and so it is beside L1; the way back to the title works
     before      only with BEFORE=FILE, the program as it was before these options: with them off all is the same. So:
@@ -21,7 +23,6 @@ What it writes goes to build/port/minimap/test/ (never into git).
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -140,8 +141,8 @@ def check(rows, state, by=1, more=0):
     return fit
 
 
-def entrance(number):
-    x, z, way = entrances()[number][0]
+def entrance(number, which=0):
+    x, z, way = entrances()[number][which]
     return dict(toMap=number, toX=x, toZ=z, toDir=way)
 
 
@@ -268,6 +269,65 @@ def shapes():
     return ', '.join(text) + '; nothing else of the pictures differs'
 
 
+FLOOR, EDGE = b'\x50\x70\xa8', b'\xf0\xf0\xf8'     # mapdraw.c
+
+
+def looks():
+    """compared at 4 x, where there is a dot for every part of a tile"""
+    text = []
+
+    def one(job):
+        number, look = job
+        title = 'looks-%d-%s' % job
+        run(title, 'place', '--small-map=upperright', '--map-look=' + look, '--resolution=4', doors=0, large=0, **entrance(number))
+        clear(title)
+        return take(OUT / (title + '-0.png'))
+
+    jobs = [(number, look) for number in MAPS for look in ('tiles', 'flat', 'dark')]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    for number in MAPS:
+        tiles, flat, dark = (found[number, look] for look in ('tiles', 'flat', 'dark'))
+        w, counts = len(tiles[0]) // 3, [0, 0, 0]
+        for z in range(MARGIN * 4, (MARGIN + SMALL[1]) * 4):
+            for x in range(w - (MARGIN + SMALL[0]) * 4, w - MARGIN * 4):
+                a, b, c = (rows[z][x * 3:x * 3 + 3] for rows in (tiles, flat, dark))
+                if a != c and c == bytes(part * 96 >> 8 for part in a):
+                    assert b != FLOOR, 'map %d: dark on the ground at %d, %d' % (number, x, z)
+                    counts[1] += 1
+                elif a == c and sum(a) > 30:
+                    counts[0 if b in (FLOOR, EDGE) else 2] += 1
+        # what is as light and no ground: the marks, what is beside a room, and the picture where the room is smaller than the map
+        assert counts[0] > 2000 and counts[1] > 2000, 'map %d: %s dots of ground, of the rest, as light and no ground' % (number, counts)
+        text.append('%d %d%%' % (number, 100 * counts[0] // (counts[0] + counts[1])))
+    return 'the same ground in two of them, the rest darker; of the map it is, on map ' + ', '.join(text)
+
+
+def islands():
+    found = states(run('islands', 'islands', '--small-map=upperright', '--map-look=flat', '--resolution=4', toMap=55, toX=2648, toZ=1448,
+                       toDir=0, x=2632, z=1232))
+    for step in (0, 1):
+        rows = take(OUT / ('islands-%d.png' % step))
+        x, z = on_map(found[step], rows, 4)(2620, 1432)
+        assert rows[int(z)][int(x) * 3:int(x) * 3 + 3] == FLOOR, 'it is not there ' + ('any more' if step else 'at all')
+    return 'there with the party on it, and when it has gone on'
+
+
+def on_map(state, rows, by):
+    """a function from a place in the room to one in the picture with the small map, and what of the map is drawn there"""
+    size = TILE * by
+    whole = [(state[a + '1'] - state[a + '0']) * size for a in 'xz']
+    box = [min(whole[i], SMALL[i] * by) for i in (0, 1)]
+    leader = [(state[a] + state['centre' + a.upper()] - state[a + '0'] * 16) * size // 16 for a in 'xz']
+    first = [place(leader[i], box[i], whole[i]) for i in (0, 1)]
+    left, top = len(rows[0]) // 3 - MARGIN * by - box[0], MARGIN * by
+
+    def to(x, z):
+        x, z = (x - state['x0'] * 16) * size / 16 - first[0], (z - state['z0'] * 16) * size / 16 - first[1]
+        inside = 3 * by < x < box[0] - 3 * by and 3 * by < z < box[1] - 3 * by
+        return (left + x, top + z) if inside else None
+    return to
+
+
 def gone():
     def one(job):
         play, on = job
@@ -289,7 +349,9 @@ def same(scene):
     def one(number):
         title = 'same_%s-%d' % (scene, number)
         wav = OUT / (title + '.wav')
-        found = forward.look(title, scene, '--wav=%s' % wav, *(BOTH if number % 2 else ()))
+        looks = ('tiles', 'flat', 'dark')[number // 2 % 3]
+        found = forward.look(title, scene, '--wav=%s' % wav, *(
+            (*BOTH, '--map-look=' + looks) if number % 2 else ()))
         sound = wav.read_bytes()
         wav.unlink()
         return found, sound
@@ -318,8 +380,8 @@ def same_battle():
 
 
 def select():
-    def one(opens):
-        title = 'select-%d' % opens
+    def one(job):
+        opens, title = job[1], 'select-%d-%d' % job
         log = run(title, 'select', *BOTH, opens=opens)
         assert log.count('map: room') == opens, 'opened %d times, not %d' % (log.count('map: room'), opens)
         paths = OUT / (title + '.ram'), OUT / (title + '.vram.png')
@@ -328,7 +390,7 @@ def select():
             path.unlink()
         return [found[0]], [found[1]], re.findall(r'play: map = .*', log), 'end after (0)'
 
-    found = list(POOL.map(one, (0, 0, 0, 1, 1, 2)))
+    found = list(POOL.map(one, enumerate((0, 0, 0, 1, 1, 2))))
     differ = [set(), set()]
     views = [memoryview(one[0][0]).cast('I') for one in found]
     for at in range(len(views[0])):
@@ -364,7 +426,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
+    for one in marks, doors, unseen, shapes, looks, islands, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1
