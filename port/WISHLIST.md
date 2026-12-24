@@ -136,16 +136,31 @@ not jarring.
 
 ## New wishes (user, 2026-12-24, from playing on the Deck)
 
-In the order proposed for building; each is an option and off by default, as all of the above.
+In the order of building; each is an option and off by default, as all of the above, unless it says otherwise.
 
-| wish | state |
-|---|---|
-| Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
-| Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
-| The port's settings where the game has a place for them | not begun |
-| No black strips above and below in battles | not begun |
-| 60 pictures a second in battles | not begun; the largest of these |
-| An installer that builds the game from the player's own disc | when everything else is done |
+| | wish | state |
+|---|---|---|
+| 1 | Select during a dash: the leader stands still behind the large map, as when the button is let go | a fault, being mended |
+| 1 | World map, wide picture: a black bar at the side when a place is entered (Berry Cave) | a fault, being mended |
+| 1 | Fast forward on the right stick pressed (`r3`) by default, no longer on R2 | begun |
+| 1 | The quick way into a battle quicker still: without the scene at its start | begun |
+| 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | not begun |
+| 2 | Maps: an open chest has a mark of its own | not begun |
+| 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | not begun |
+| 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | not begun |
+| 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
+| 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
+| 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
+| 4 | No black strips above and below in battles | not begun |
+| 5 | 60 pictures a second in battles | not begun; the largest of these |
+| | An installer that builds the game from the player's own disc | when everything else is done |
+
+**The maps, second round.**
+- *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
+  with lines from door to door; the room one is in stands out. The cross or the stick goes from room to room, the button that says yes shows one close up, as the large map does now.
+- *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
+  than one map, and whether a chest that is open can always be told by its flag.
+- *What is in them* tells what the player does not know yet; so it is a choice of its own.
 
 **Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
 rows for its buttons go from the settings menu then; the speed stays there.
@@ -162,7 +177,8 @@ rows for its buttons go from the settings menu then; the speed stays there.
 | "Screen" (now only the position of the picture) | full screen, picture size and shape, resolution, smooth corners, dithering, 60 pictures a second, the strips; the position stays as its last line |
 | "Sound" (stereo or mono) | the volume |
 | "Controller" | fast forward's buttons, the symbols, the keyboard beside the controller |
-| "Settings", the port's | what has no such place: the maps, the quick transition, the 255 items, fast forward's speed, the start |
+| "Map", new, between "Screen" and "Icon" (user) | all about the maps |
+| "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
 
