@@ -80,9 +80,7 @@ void Gte_StorePlace( void *to, int i )
 {
     *(int *)to = *(int *)gte.sxy[i];
     Corner_Note( to, gte.fraction[i][0], gte.fraction[i][1] );
-    if ( betweenOn ) {
-        Between_Store( to, gte.corner[i] );
-    }
+    Between_Store( to, gte.corner[i] );
 }
 
 /* ===== Loading ===== */

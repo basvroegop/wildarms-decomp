@@ -161,8 +161,8 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
-| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun, waits for the 60 pictures a second |
-| 7 | 60 pictures a second in battles | begun; before the save states (user, 2026-12-24, in the evening); the largest of these |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun (`port/31-states`), the next |
+| 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
 | | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
@@ -235,21 +235,11 @@ before one is written over. Beside the saves of the memory card, never in place 
   find out: whether they can be translated, or whether a state also gets an ordinary save, from which a later version can at least go on. The player must be told, not met by a crash.
 - The test: keep, go on for some hundreds of pictures, take up and go on again: pictures, sound and memory must be the same. In the field, menus, battles, scenes and films.
 
-**60 pictures a second.** The field already has 60 (1104 pictures in 1105 vertical blanks); battles have 30 (`Btl_SetVSyncMode( 2 )`).
-- Not by running the battle twice as fast with half steps: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred counters in the
-  battle's code and its 34 overlays, counts pictures and would run at double speed.
-- So a picture in between, half way between two that follow each other. The game itself runs on unchanged.
-- **No delay.** The game draws a picture right after a vertical blank and shows it two blanks later, while the one before stands on the screen. So both neighbours are there when the
-  blank in the middle comes: nothing has to be guessed, and no picture of the game comes later than now.
-- **Which shape is the same one** (measured, `port/psyq/between.c`, `port/tests/sixty.py found`). Not by the primitives but by the corners, where the geometry unit makes them: the
-  address of the vector and the record it belongs to. Over all 1108 battles of the test, 1.29 million pictures: 100 % of the ground's shapes have their place in the picture before,
-  99.7 % of the fighters' and their shadows', 96.8 % of the sprites' and of the effects' models', 99.2 % of the lines'. Never did one name stand for two corners. The rest is new in that
-  picture (0.3 to 2.8 %) or was put somewhere else (sprites 2.9 %: a row of them that is used again and again). Those are shown as in the new picture.
-- **The middle is taken before the projection**: on the screen it would be more than a dot off for 6 % of the ground's shapes and 3 % of the fighters', the ones near the eye. A face that turns to or
-  from the eye between the two (4.6 % of the fighters' faces, 0.7 % of their area) has its corners too, so whether it is seen can be asked again for the middle.
-- **Cuts of the camera** (0.8 % of the pictures): one of its two points goes much further than the step of its move, and than in the picture before. There is no picture between those.
-- Without a middle: the windows, texts, numbers and the backdrop's colours, some 48 shapes a picture. They are as in the new picture.
-- Its price: twice the drawing, and some 0.3 ms on a PC to note the corners. It has to give way by itself when there is no time.
+**60 pictures a second.** Done (2026-12-24): `README.md`, "Battles at 60 pictures a second". Left, if a player should miss it:
+- Colours in the middle: a flash or a fade goes by steps of 30 a second.
+- Rows of sprites that the game uses again and again (3 % of the sprites) have only the camera's half step.
+- Not by running the battle twice as fast with half steps, for whoever thinks of it again: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred
+  counters in the battle's code and its 34 overlays, counts pictures and would run at double speed.
 
 **RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
 PlayStation's own addresses, so the conditions made for the original could work as they are. Ports are welcome without asking, in their casual mode only

@@ -26,9 +26,31 @@ typedef struct {
 
 extern int  betweenOn;                          // the corners are noted
 
-void Between_Thing( const void *turn );         // what is projected from here on belongs to the thing with this rotation
-vertex_t *Between_Corner( int i );              // the geometry unit has projected its vector i
-void Between_Store( const void *word, vertex_t *corner );   // its place now stands in word, of a primitive for example
+// The notes. They are taken in the middle of the game's work, where some of its variables hold what earlier calls left on the stack
+// (Port_Apart). So these run on a stack of their own and leave the game's exactly as it is without them.
+#define Between_Thing( turn )           ( (void)( betweenOn && Beside( Between_NoteThing, turn, 0 ) ) )
+#define Between_Corner( i )             ( (vertex_t *)Beside( Between_NoteCorner, (const void *)( i ), 0 ) )
+#define Between_Store( word, corner )   ( (void)( betweenOn && Beside( Between_NoteStore, word, corner ) ) )
+#define Between_Piece( word, eye )      Beside( Between_NotePiece, word, eye )
+
+void Between_NoteThing( const void *turn );     // what is projected from here on belongs to the thing with this rotation
+vertex_t *Between_NoteCorner( int i );          // the geometry unit has projected its vector i
+void Between_NoteStore( const void *word, vertex_t *corner );   // its place now stands in word, of a primitive for example
+void Between_NotePiece( const unsigned long *word, const double eye[3][3] );    // a triangle of the ground that the port has made
+
+#define BESIDE_WORDS    4096
+extern unsigned besideStack[BESIDE_WORDS], *besideGame;
+
+// It needs no more registers than a call does, for what is saved for more of them would lie on the game's stack too.
+static inline void *Beside( void *function, const void *a, const void *b )
+{
+    __asm__ volatile( "movl %%esp, %3\n\tmovl %4, %%esp\n\tpushl %2\n\tpushl %1\n\tcall *%0\n\tmovl %3, %%esp"
+                      : "+a"( function ), "+d"( a ), "+c"( b ), "=m"( besideGame )
+                      : "i"( &besideStack[BESIDE_WORDS - 2] )       // with the two on it at a multiple of 16, as the compiler expects
+                      : "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)" );
+    return function;
+}
+
 void Between_NextList( const unsigned long *list );         // a list is about to be drawn
 int  Between_IsKnown( void );                   // there is a picture before it, and the camera was not put elsewhere since
 void Between_ListDrawn( void );
@@ -43,7 +65,6 @@ typedef struct {
 
 int  Between_Middle( const unsigned long *word, middle_t *to );     // how many; 0: it has none, and stays where it is
 int  Between_Corners( const unsigned long *word, middle_t *to );    // those of one that stays, as they are
-void Between_Piece( const unsigned long *word, const double eye[3][3] );    // a triangle of the ground that the port has made
 void Between_Report( void );                    // --log=mid: how many shapes were found again
 
 #endif

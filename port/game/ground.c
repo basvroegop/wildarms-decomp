@@ -147,8 +147,11 @@ static void AddPiece( u_long *entry, const POLY_FT3 *face, const corner_t *a, co
     PutPlace( &p->x2, c );
     setUV3( p, a->u, a->v, b->u, b->v, c->u, c->v );
     if ( betweenOn ) {
-        const double eye[3][3] = { { a->x, a->y, a->z }, { b->x, b->y, b->z }, { c->x, c->y, c->z } };
+        static double eye[3][3];                // not on the game's stack, see between.h
 
+        eye[0][0] = a->x, eye[0][1] = a->y, eye[0][2] = a->z;
+        eye[1][0] = b->x, eye[1][1] = b->y, eye[1][2] = b->z;
+        eye[2][0] = c->x, eye[2][1] = c->y, eye[2][2] = c->z;
         Between_Piece( (u_long *)p + 1, eye );
     }
 }

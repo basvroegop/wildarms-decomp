@@ -8,7 +8,7 @@
 # Every scene runs as fast as it can, one after another, twice; the better one counts. REAL=1 runs them once at the game's own
 # pace, each for 2400 frames at most, about eleven minutes: a processor that saves power is slower then, and that is what a player has.
 # ASPECT=16:9 (or 16:10, or 3440x1440 for a screen's) measures a wider picture.
-# OPTIONS="--fill-strips" gives the program any option more.
+# OPTIONS="--fill-strips" gives the program any option more. With --sixty among them there is a line for the pictures between of a battle.
 # SCENES="field guardian" picks some of field, menus, flight, battle, guardian, FACTORS="3" some of the resolutions. Nothing else should run beside it.
 # The pack holds the program, the names of the matching build, and saves: for your own machines only.
 if [ "$1" = pack ]; then
@@ -44,6 +44,7 @@ one() {     # SCENE FACTOR DISC: "usual most"
         ${3:+--disc="$3"} --resolution="$2" $shape $OPTIONS --play="$play" > "$work/log" 2>&1
     end=$?
     [ $end = 0 ] || { tail -5 "$work/log" >&2; [ $end = 124 ] && echo "$1 at $2 x: not ready after 200 seconds" >&2; exit 1; }
+    sed -n "s/.*between: /    between at $2 x: /p" "$work/log" >> "$work/between"
     sed -n 's/.*drawing: \([0-9.]*\) ms a frame, \([0-9.]*\) ms at most.*/\1 \2/p' "$work/log"
 }
 echo "$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)${REAL:+, at the pace of the game}${ASPECT:+, $ASPECT}"
@@ -60,4 +61,6 @@ for scene in ${SCENES:-field menus flight battle guardian}; do
         line="$line$(printf '%6s /%5s' $best)"
     done
     echo "$line"
+    cat "$work/between"
+    rm "$work/between"
 done

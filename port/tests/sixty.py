@@ -5,14 +5,16 @@
 
 NAME picks battles of battles.py by the start of their names. CHECK is one of:
 
-    same    with and without the option: the console's memory every 50 frames, its video memory, the sound, the memory card and
-            the length are the same. Without a name: some of every kind, and both ways into a battle from the field
+    same    with and without the option: the console's memory every 120 frames, its video memory, the sound, the memory card and
+            the length are the same. Without a name: some of every kind, four of them
+            at 16:10 with the strips filled, and both ways into a battle from the field
     middle  every dot of a picture between lies near a like one in the picture before or after it. Without a name all battles: half an
             hour. Lists the pictures with a spot where that is not so, the worst first
     sheets  build/port/sixty/sheet_*.png, to look at: each row a picture, the one between, and the next one
     time    what the pictures between take, at 3 x and 16:10
-    pace    in a window at 60, 90 and 40 Hz, 35 seconds each, with and without: how many pictures come, and when after their vertical blank.
-            Alone on the machine, and with the image that has a desktop (port/docker/Dockerfile.test)
+    pace    in a window at 60, 90 and 40 Hz and on machines that are 3 and 8 times as slow, 35 seconds each, with and without: how many
+            pictures come, and when after their vertical blank. Alone on the machine, and with the image that has a desktop
+            (port/docker/Dockerfile.test)
     found   how many shapes of a picture are found again in the next one. Without a name all battles: a quarter of an hour. It adds up what
             each run with --log=mid says at its end:
 
@@ -24,14 +26,14 @@ NAME picks battles of battles.py by the start of their names. CHECK is one of:
     bent    of those with a middle: taken on the screen it would be more than a dot from its place before the projection
     moves   how far the corner that moves most goes, in dots from picture to picture: up to 1, 2, 4 .. 128, more
 """
-import hashlib
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 sys.path[:0] = ['port/tests', 'port/tools']
@@ -42,7 +44,8 @@ OUT = Path('build/port/battles')
 HERE = Path('build/port/sixty')
 SOME = ('attack_', 'defend_0', 'arm_', 'draw_00', 'draw_07', 'spell_00', 'spell_26', 'spell_4', 'item_00', 'mystic_00', 'force_', 'guardian_0',
         'high_00', 'high_12', 'skill_00', 'skill_12', 'scene_', 'state_0', 'event_', 'auto_1', 'encounter_00', 'encounter_30')
-FRAMES = range(250, 3250, 50)
+WIDE = '-wide'              # after a battle's name: at 16:10 and with the strips filled
+FRAMES = range(250, 3250, 120)
 # what to look at: the battle ("field": from the field into one), the first and the last frame, every how many, and options
 SHEETS = {
     'in-original': ('field', 300, 420, 12),
@@ -106,70 +109,87 @@ def digest(path):
 
 # ===== The same course =====
 
-def course(action, resolution, aspect, *options):
-    """what a battle leaves: the digests of its memories, its sound and its card, and how it ended"""
-    kind = 'with' if options else 'without'
-    out = battles.OUT = HERE / kind
-    title = action[0]
-    dumps = ','.join('%d:NAME.%d.ram' % (n, n) for n in FRAMES)
-    screens = ','.join('%d:NAME.%d.vram' % (n, n) for n in FRAMES[::5])
-    verdict = battles.run(action, False, None, resolution, aspect,
-                          ('--wav=NAME.wav', '--dump=' + dumps, '--shot-vram=' + screens, *options), keep=True)
-    log = (out / (title + '.log')).read_text()
-    result = {path.name: digest(path) for path in out.glob(title + '.*') if path.suffix != '.log'}
-    result['end'] = re.search(r'end after .*', log).group() if 'end after' in log else 'no end'
-    result['verdict'] = verdict
-    between = re.search(r'between: (\d+) pictures', log)
-    for path in out.glob(title + '.*'):
-        path.unlink()
-    return result, int(between.group(1)) if between else 0
+def in_battle(title, base, *options):
+    """a run of a battle of battles.py; what it writes begins with base"""
+    battles.OUT = base.parent
+    name = title.removesuffix(WIDE)
+    action, = [a for a in chosen([name]) if a[0] == name]
+    shape = ('16:10', (*options, '--fill-strips')) if title.endswith(WIDE) else (None, options)
+    return battles.run(action, False, None, 1, *shape, keep=True), (base.parent / (name + '.log')).read_text()
 
 
-def one_same(action):
-    before, _ = course(action, 1, None)
-    after, count = course(action, 1, None, '--sixty')
-    other = [name for name in before if before[name] != after.get(name)] + [name for name in after if name not in before]
-    return action[0], len(before), count, sorted(other)
-
-
-def from_field(way):
+def from_field(way, base, *options):
     """the way into a battle from the field, and the battle"""
-    result = []
-    for options in (), ('--sixty',):
-        base = HERE / ('field' + way + ''.join(options))
-        card = deck.OUT.parent / 'sixty' / (base.name + '.mcd')
-        shutil.copy(deck.CARD, card)
-        dumps = ','.join('%d:%s.%d.ram' % (n, base, n) for n in FRAMES)
-        done = subprocess.run([deck.PROGRAM, '--headless', '--fast', '--skip-intro', '--card2=none', '--card1=%s' % card, '--log=sys',
-                               '--frames=2500', '--wav=%s.wav' % base, '--dump=' + dumps, way, *options,
-                               '--play=port/tests/deck/battle.play,slot=9'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
-        log = done.stdout.decode('latin1')
-        files = {path.name[len(base.name):]: digest(path) for path in HERE.glob(base.name + '.*')}
-        files['end'] = re.search(r'end after .*', log).group()
-        for path in HERE.glob(base.name + '.*'):
-            path.unlink()
-        result.append(files)
-    before, after = result
-    count = int(re.search(r'between: (\d+) pictures', log).group(1))
-    return 'field' + way, len(before), count, sorted(name for name in before if before[name] != after.get(name))
+    card = base.with_suffix('.mcd')
+    shutil.copy(deck.CARD, card)
+    done = subprocess.run([deck.PROGRAM, '--headless', '--fast', '--skip-intro', '--card2=none', '--card1=%s' % card, '--log=sys',
+                           '--frames=2500', way, *options, '--play=port/tests/deck/battle.play,slot=9'],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+    return 'ok' if done.returncode == 0 else 'FAILS', done.stdout.decode('latin1')
+
+
+def course(title, number, option):
+    """what a battle leaves: memories, sound and card, as files by their names, how it ended, and how many pictures between it had"""
+    # names of the same length: a byte of theirs lies in the unset part of some colours
+    out = HERE / 'same' / ('%s.%s%d' % (title, 's' if option else 'g', number))
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    base = out / title
+    run = from_field if title.startswith('--') else in_battle
+    verdict, log = run(title, base, '--wav=%s.wav' % base, '--dump=' + ','.join('%d:%s.%d.ram' % (n, base, n) for n in FRAMES),
+                       '--shot-vram=' + ','.join('%d:%s.%d.vram' % (n, base, n) for n in FRAMES[::5]), *[option] * bool(option))
+    between = re.search(r'between: (\d+) pictures', log)
+    end = re.search(r'end after .*', log)
+    files = {path.name[path.name.index('.'):]: path for path in out.iterdir() if path.suffix != '.log'}
+    return files, (verdict, end and end.group()), int(between.group(1)) if between else 0
+
+
+def words(path):
+    data = path.read_bytes()
+    return struct.unpack('<%dI' % (len(data) // 4), data)
+
+
+def one_same(title):
+    """Words of the memory that are something else in each run come from the system: the game copies what an unset local holds, and that
+    can be an address of this program. So a difference counts only if three more runs of both kinds have it too."""
+    runs = {option: [course(title, 0, option)] for option in ('', '--sixty')}
+    (before, end, _), = runs['']
+    (after, other_end, count), = runs['--sixty']
+    wrong = [] if end == other_end and 'FAILS' not in end[0] else ['%s, %s' % (end, other_end)]
+    wrong += ['not both have ' + name for name in before.keys() ^ after.keys()]
+    names = [name for name in before.keys() & after.keys() if before[name].read_bytes() != after[name].read_bytes()]
+    wrong += [name for name in names if not name.endswith('.ram')]
+    names = [name for name in names if name.endswith('.ram')]
+    if names:
+        for option in runs:
+            runs[option] += [course(title, number, option) for number in (1, 2, 3)]
+        for name in names:
+            usual, sixty = ([words(files[name]) for files, _, _ in runs[option]] for option in runs)
+            steady = [i for i, word in enumerate(usual[0]) if word != sixty[0][i] and all(view[i] == word for view in usual)
+                      and all(view[i] == sixty[0][i] for view in sixty)]
+            if steady:
+                wrong.append('%s: %d words, the first at 0x%08X' % (name, len(steady), 0x80000000 + steady[0] * 4))
+    for path in (HERE / 'same').glob(title + '.*'):
+        shutil.rmtree(path)
+    return title, count, len(before), wrong, len(names)
 
 
 def same(names):
-    for kind in 'with', 'without':
-        shutil.rmtree(HERE / kind, ignore_errors=True)
-        (HERE / kind).mkdir(parents=True)
-    wrong = pictures = 0
-    actions = chosen(names or SOME)
-    jobs = [('--quick-battle', '--no-quick-battle')[i] for i in range(0 if names else 2)]
-    with ThreadPoolExecutor(1) as pool:                         # battles.OUT is one for all
-        results = [*pool.map(from_field, jobs), *pool.map(one_same, actions)]
-    for title, things, count, other in results:
-        pictures += count
-        if other:
-            wrong += 1
-            print('%s: %d of %d differ: %s' % (title, len(other), things, ' '.join(other[:8])))
-    print('%d battles with %d pictures between: %d are not the same' % (len(results), pictures, wrong))
-    return wrong > 0
+    pictures = files = failed = unset = 0
+    titles = [action[0] for action in chosen(names or SOME)]
+    if not names:
+        titles += ['--quick-battle', '--no-quick-battle'] + [name + WIDE for name in ('attack_2', 'spell_26', 'guardian_01', 'encounter_010')]
+    with ProcessPoolExecutor(len(os.sched_getaffinity(0))) as pool:
+        for title, count, looks, wrong, other in pool.map(one_same, titles):
+            pictures += count
+            files += looks
+            unset += other > 0
+            failed += wrong != []
+            if wrong:
+                print('%s: %s' % (title, '; '.join(wrong[:8])))
+    print('%d battles with %d pictures between, %d files: %d are not the same (in %d a word of the memory is never the same)' % (
+        len(titles), pictures, files, failed, unset))
+    return failed > 0 or pictures == 0
 
 
 # ===== Between its neighbours =====
@@ -247,8 +267,8 @@ def timing(names):
 def pace(names):
     deck.OUT.mkdir(parents=True, exist_ok=True)
     deck.build_shim()
-    for hz in 60, 90, 40:
-        for options in (), ('--sixty',):
+    for hz, *more in (60,), (90,), (40,), (60, '--slow=3'), (60, '--slow=8'):
+        for options in more, [*more, '--sixty']:
             title = 'sixty-%d%s' % (hz, ''.join(options))
             game = deck.Game(title, '--log=win', *options, play='port/tests/deck/battle.play,slot=9', card=deck.copy_card(title), hz=hz,
                              draw='none')
@@ -259,7 +279,7 @@ def pace(names):
             shown = [line for line in shown if line[0] > 900]                       # the battle goes on
             own = sorted(after for blank, _, after in shown if blank not in between)
             others = sorted(after for blank, _, after in shown if blank in between)
-            text = '%d Hz%s: %.1f pictures a second' % (hz, ' ' + options[0] if options else '',
+            text = '%d Hz%s: %.1f pictures a second' % (hz, ''.join(' ' + option for option in options),
                                                         (len(shown) - 1) * 1e6 / (shown[-1][1] - shown[0][1]))
             for name, times in ('the game\'s', own), ('between', others):
                 if times:

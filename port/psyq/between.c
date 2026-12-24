@@ -26,6 +26,7 @@
 #define SHAPE_WORDS     12
 
 int             betweenOn;
+unsigned        besideStack[BESIDE_WORDS] __attribute__(( aligned( 16 ) )), *besideGame;
 
 typedef struct {
     const unsigned long *word;
@@ -52,11 +53,11 @@ static struct { short now[2], before[2]; } onScreen[FIGHTERS];     // where the 
 
 /* ===== The things ===== */
 
-void Between_Thing( const void *turn )
+void Between_NoteThing( const void *turn )
 {
     unsigned at;
 
-    if ( !betweenOn || !Mem_IsRam( turn, 8 ) || ( thing && thing->turn == turn && thing->picture == picture ) ) {
+    if ( !Mem_IsRam( turn, 8 ) || ( thing && thing->turn == turn && thing->picture == picture ) ) {
         return;
     }
     for ( at = (unsigned)turn * 0x9E3779B1u >> 20;; at++ ) {
@@ -155,7 +156,7 @@ static struct { int twice, full; } trouble;
 // The geometry unit's setting for the picture: the middle of the screen, which shakes with the camera, and the distance to it.
 static struct { int x, y, h; } screen, screenBefore;
 
-vertex_t *Between_Corner( int vectorNumber )
+vertex_t *Between_NoteCorner( int vectorNumber )
 {
     const void  *vector = gte.from[vectorNumber];
     const short *v = gte.v[vectorNumber];
@@ -212,11 +213,11 @@ vertex_t *Between_Corner( int vectorNumber )
     return c;
 }
 
-void Between_Store( const void *word, vertex_t *corner )
+void Between_NoteStore( const void *word, vertex_t *corner )
 {
     unsigned at = (unsigned)word - RAM_BASE;
 
-    if ( betweenOn && at < RAM_SIZE ) {
+    if ( at < RAM_SIZE ) {
         stored[at / 4] = corner ? corner - corners + 1 : 0;
     }
 }
@@ -347,9 +348,9 @@ static struct {
 } pieces[PIECES];
 static int pieceCount;
 
-void Between_Piece( const unsigned long *word, const double eye[3][3] )
+void Between_NotePiece( const unsigned long *word, const double eye[3][3] )
 {
-    if ( betweenOn && pieceCount < PIECES ) {
+    if ( pieceCount < PIECES ) {
         pieces[pieceCount].word = word;
         memcpy( pieces[pieceCount++].eye, eye, sizeof( pieces[0].eye ) );
     }
