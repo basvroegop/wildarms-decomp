@@ -637,7 +637,10 @@ stands up to 8 rows off his place in the original.
 
 - **The console's picture stays**, as with a wider one: the strips exist only on the picture that the window shows. That one is a second drawing also at 4:3, which
   is what the setting costs. The rows of tiles are taken out of the game's list again as soon as it is drawn.
+- The ground before a low camera is worked out on a stack of its own (`Ground_Run` in `before.S`): some effects of the battle take a colour from what
+  earlier calls have left on the game's, and a spell had other colours before that.
 - What covers the whole screen and does not move with the ground (the dark of a cave, the sky of map 38) stays in place while the field lies a few rows off.
+- Whoever has moved the picture with the game's own "Screen" (Options) has it moved here too, with black where it has left: that is what was asked for.
 COSTS
 ## Button symbols
 
