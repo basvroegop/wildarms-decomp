@@ -15,6 +15,7 @@
 #include "port.h"
 #include "gte.h"
 #include "between.h"
+#include "corners.h"
 #include "../game/scene.h"
 
 #define CORNERS         ( 1 << 15 )
@@ -29,19 +30,24 @@ typedef struct {
     const unsigned long *word;
     unsigned long   words[SHAPE_WORDS];         // as it was: the game reuses it
     int             length, corners;
-    corner_t        *corner[4];                 // all of them, or none
+    vertex_t        *corner[4];                 // all of them, or none
 } shape_t;
 
-static corner_t     *corners;
+static vertex_t     *corners;
 static unsigned short *stored;                  // which corner stands in a word, counted from 1
 static scene_t      things[THINGS];
 static shape_t      *shapes[2];                 // of this list and the one before
 static int          shapeCount[2];
 static int          picture = 1;                // the one that is being put together
 static scene_t      *thing;
+static scene_t      *ground;
 static int          vectors;                    // of this thing, that were not in the console's memory
 static int          cornerCount, thingCount;
 static int          fresh;                      // everything known is to be forgotten
+
+
+#define MOST_ALONG      100                     // dots a number goes along with a fighter in a picture
+static struct { short now[2], before[2]; } onScreen[FIGHTERS];     // where the game has the fighters
 
 /* ===== The things ===== */
 
@@ -98,6 +104,9 @@ static void BeginThing( void )
     memcpy( thing->rot, gte.rot, sizeof( thing->rot ) );
     memcpy( thing->trans, gte.trans, sizeof( thing->trans ) );
     Scene_Place( thing->turn, place );
+    if ( thing->kind == THING_FIELD ) {
+        ground = thing;
+    }
     isBig = thing->kind == THING_FIGHTER || thing->kind == THING_FIELD;
     thing->went = Went( place, thing->place );
     if ( thing->seenBefore != picture - 1 ) {
@@ -111,17 +120,20 @@ static void BeginThing( void )
 
 /* ===== The corners ===== */
 
+static int          isKnown;                    // Between_IsKnown
+static int          isRemembered;               // there are corners of the picture before
+
 static struct { int twice, full; } trouble;
 
 // The geometry unit's setting for the picture: the middle of the screen, which shakes with the camera, and the distance to it.
 static struct { int x, y, h; } screen, screenBefore;
 
-corner_t *Between_Corner( int vectorNumber )
+vertex_t *Between_Corner( int vectorNumber )
 {
     const void  *vector = gte.from[vectorNumber];
     const short *v = gte.v[vectorNumber];
     unsigned    at;
-    corner_t    *c;
+    vertex_t    *c;
     int         onStack = !Mem_IsRam( vector, 8 ), i;
 
     if ( !thing ) {
@@ -173,7 +185,7 @@ corner_t *Between_Corner( int vectorNumber )
     return c;
 }
 
-void Between_Store( const void *word, corner_t *corner )
+void Between_Store( const void *word, vertex_t *corner )
 {
     unsigned at = (unsigned)word - RAM_BASE;
 
@@ -183,12 +195,159 @@ void Between_Store( const void *word, corner_t *corner )
 }
 
 // The corner in a word, if it is one of this picture and the game has not moved it since.
-static corner_t *CornerIn( const unsigned long *word )
+static vertex_t *CornerIn( const unsigned long *word )
 {
     unsigned at = (unsigned)word - RAM_BASE;
-    corner_t *c = at < RAM_SIZE && stored[at / 4] ? &corners[stored[at / 4] - 1] : 0;
+    vertex_t *c = at < RAM_SIZE && stored[at / 4] ? &corners[stored[at / 4] - 1] : 0;
 
     return c && c->picture == picture && *(const unsigned *)c->place == *word ? c : 0;
+}
+
+/* ===== The middle ===== */
+
+// From where a point is before the eye now to where the camera of the picture before would have seen it: for what was not there yet,
+// or was put elsewhere. So it stands still in the world, whatever the camera does. The ground tells: nothing but the camera moves it.
+static struct {
+    int     isKnown;
+    double  turn[3][3], move[3];
+} back;
+
+static void FindBack( void )
+{
+    double  m[3][3], inverse[3][3], size = 0;
+    int     i, j, k;
+
+    back.isKnown = ground && ground->picture == picture && ground->seenBefore == picture - 1;
+    if ( !back.isKnown ) {
+        return;
+    }
+    for ( i = 0; i < 3; i++ ) {
+        for ( j = 0; j < 3; j++ ) {
+            m[i][j] = ground->rot[i][j];
+        }
+    }
+    for ( i = 0; i < 3; i++ ) {
+        for ( j = 0; j < 3; j++ ) {
+            inverse[j][i] = m[( i + 1 ) % 3][( j + 1 ) % 3] * m[( i + 2 ) % 3][( j + 2 ) % 3]
+                            - m[( i + 1 ) % 3][( j + 2 ) % 3] * m[( i + 2 ) % 3][( j + 1 ) % 3];
+        }
+    }
+    for ( i = 0; i < 3; i++ ) {
+        size += m[0][i] * inverse[i][0];
+    }
+    if ( size == 0 ) {
+        back.isKnown = 0;
+        return;
+    }
+    for ( i = 0; i < 3; i++ ) {
+        back.move[i] = ground->transBefore[i];
+        for ( j = 0; j < 3; j++ ) {
+            back.turn[i][j] = 0;
+            for ( k = 0; k < 3; k++ ) {
+                back.turn[i][j] += ground->rotBefore[i][k] * inverse[k][j] / size;
+            }
+        }
+        for ( j = 0; j < 3; j++ ) {
+            back.move[i] -= back.turn[i][j] * ground->trans[j];
+        }
+    }
+}
+
+// A whole dot and its fraction, as Gte_StorePlace has them.
+static int PutWay( double place, unsigned short *fraction )
+{
+    int fixed = ( place < -1024 ? 0 : place > 1023 ? 2047 : place + 1024 ) * 65536;
+
+    *fraction = fixed;
+    return ( fixed >> 16 ) - 1024;
+}
+
+static void PutPlace( const double eye[3], middle_t *to )
+{
+    double  h = ( screen.h + screenBefore.h ) / 2.0, z = eye[2] > h / 2 ? eye[2] : h / 2 > 1 ? h / 2 : 1;
+    int     x = PutWay( ( screen.x + screenBefore.x ) / 131072.0 + eye[0] * h / z, &to->x );
+    int     y = PutWay( ( screen.y + screenBefore.y ) / 131072.0 + eye[1] * h / z, &to->y );
+
+    to->word = ( y & 0xFFFF ) << 16 | ( x & 0xFFFF );
+}
+
+int Between_IsKnown( void )
+{
+    return isKnown;
+}
+
+static int CornerWords( const unsigned long *word, int *at );
+
+// A sprite of the interface that goes along with a fighter: half as far as that one has moved.
+static int Along( const unsigned long *word, int count, const int *at, middle_t *to )
+{
+    int fighter = Scene_Follows( word ), i, x, y;
+
+    if ( fighter < 0 ) {
+        return 0;
+    }
+    x = onScreen[fighter].before[0] - onScreen[fighter].now[0];
+    y = onScreen[fighter].before[1] - onScreen[fighter].now[1];
+    if ( ( x == 0 && y == 0 ) || x > MOST_ALONG || x < -MOST_ALONG || y > MOST_ALONG || y < -MOST_ALONG ) {
+        return 0;
+    }
+    for ( i = 0; i < count; i++ ) {
+        to[i].at = at[i];
+        to[i].word = ( ( ( word[at[i]] >> 16 ) + ( y >> 1 ) ) & 0xFFFF ) << 16 | ( ( word[at[i]] + ( x >> 1 ) ) & 0xFFFF );
+        to[i].x = to[i].y = 0;
+    }
+    return count;
+}
+
+int Between_Middle( const unsigned long *word, middle_t *to )
+{
+    int             at[PLACES], count = CornerWords( word, at ), i, j, isNew = 0, moves;
+    const vertex_t  *c[PLACES];
+
+    if ( (unsigned)word - RAM_BASE >= RAM_SIZE || count == 0 ) {
+        return 0;
+    }
+    for ( i = 0; i < count; i++ ) {
+        c[i] = CornerIn( &word[at[i]] );
+        if ( !c[i] ) {
+            return Along( word, count, at, to );
+        }
+        isNew |= c[i]->seenBefore != picture - 1;
+    }
+    isNew |= c[0]->thing->jumps;
+    if ( isNew && ( !back.isKnown || Scene_IsOnScreen( c[0]->thing->turn ) ) ) {
+        return 0;
+    }
+    moves = screen.x != screenBefore.x || screen.y != screenBefore.y || screen.h != screenBefore.h;
+    for ( i = 0; i < count; i++ ) {
+        double eye[3];
+
+        for ( j = 0; j < 3; j++ ) {
+            double before = !isNew ? c[i]->before[j] : back.move[j] + back.turn[j][0] * c[i]->now[0]
+                                                       + back.turn[j][1] * c[i]->now[1] + back.turn[j][2] * c[i]->now[2];
+
+            eye[j] = ( c[i]->now[j] + before ) / 2;
+            moves |= before - c[i]->now[j] > 0.5 || before - c[i]->now[j] < -0.5;
+        }
+        to[i].at = at[i];
+        PutPlace( eye, &to[i] );
+    }
+    return moves ? count : 0;                   // what stands still stays on its dots
+}
+
+int Between_Corners( const unsigned long *word, middle_t *to )
+{
+    int at[PLACES], count = CornerWords( word, at ), i, x, y;
+
+    for ( i = 0; i < count; i++ ) {
+        x = y = 0;
+        Corner_Find( &word[at[i]], &x, &y );
+        to[i].at = at[i];
+        to[i].word = word[at[i]];
+        to[i].x = x;
+        to[i].y = y;
+    }
+    return count;
 }
 
 /* ===== The shapes of a list ===== */
@@ -316,7 +475,7 @@ static double Away( double from, double to )
 
 // How far a corner has moved over the screen, in dots, the larger of both ways, and how far the middle of that way is from the
 // place of the middle.
-static void Distance( const corner_t *c, double *far, double *bent )
+static void Distance( const vertex_t *c, double *far, double *bent )
 {
     int middle[3], i;
 
@@ -449,7 +608,7 @@ static void Forget( void )
     memset( corners, 0, CORNERS * sizeof( *corners ) );
     memset( things, 0, sizeof( things ) );
     cornerCount = thingCount = shapeCount[0] = shapeCount[1] = 0;
-    thing = 0;
+    thing = ground = 0;
     fresh = 0;
 }
 
@@ -457,25 +616,38 @@ void Between_NextList( const unsigned long *list )
 {
     extern void List_Copy( const unsigned long *tag, void (*take)( const unsigned long *word, int length ) );
     shape_t *old = shapes[1];
-    int     isCut;
+    int     isCut, i;
 
-    if ( !Log_On( LOG_MID ) || sidesRunning ) {
+    isKnown = 0;
+    if ( sidesRunning ) {
         return;
     }
-    if ( !Scene_IsBattle() ) {
+    if ( !( sixty || Log_On( LOG_MID ) ) || !Scene_IsBattle() ) {
         betweenOn = 0;
         return;
     }
     if ( !corners ) {
         corners = Program_Memory( CORNERS * sizeof( *corners ) );
         stored = Program_Memory( STORED * sizeof( *stored ) );
-        shapes[0] = Program_Memory( SHAPES * sizeof( shape_t ) );
-        old = shapes[1] = Program_Memory( SHAPES * sizeof( shape_t ) );
+        if ( Log_On( LOG_MID ) ) {
+            shapes[0] = Program_Memory( SHAPES * sizeof( shape_t ) );
+            old = shapes[1] = Program_Memory( SHAPES * sizeof( shape_t ) );
+        }
     }
     isCut = IsCut();
+    Scene_NextPicture();
+    for ( i = 0; i < FIGHTERS; i++ ) {
+        memcpy( onScreen[i].before, onScreen[i].now, sizeof( onScreen[i].now ) );
+        Scene_OnScreen( i, onScreen[i].now );
+    }
     if ( !betweenOn ) {
         betweenOn = 1;                          // from the next picture on
         Forget();
+        return;
+    }
+    FindBack();
+    isKnown = isRemembered && !isCut;
+    if ( !Log_On( LOG_MID ) ) {
         return;
     }
     shapes[1] = shapes[0];
@@ -490,9 +662,17 @@ void Between_NextList( const unsigned long *list )
             Count();
         }
     }
+}
+
+void Between_ListDrawn( void )
+{
+    if ( !betweenOn || sidesRunning ) {
+        return;
+    }
     if ( fresh ) {
         Forget();                               // at the price of one picture
     }
+    isRemembered = cornerCount > 0;
     picture++;
     vectors = 0;
     screenBefore = screen;

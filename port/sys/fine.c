@@ -39,7 +39,6 @@ static int              coarseCount;
 // The game waits for nothing but its own clock. When drawing does not fit in the time of a frame the resolution goes
 // down a step, and up again when there is room. A frame is late when the game's work and the drawing took longer than
 // the vertical blanks it wants to wait for.
-#define BLANK_TIME      16683                   // microseconds
 #define FRAMES          16                      // looked at together
 #define LATE            5                       // so many of them
 #define PATIENCE        600                     // frames before going up again; twice as many each time that fails

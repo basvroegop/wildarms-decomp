@@ -5,8 +5,9 @@
 #include "port.h"
 
 // Without a wider picture everything is drawn once. With one (wide.c) what goes into the game's picture is drawn once by
-// the console's rules alone, and once more on the stage, which has the finer dots as well.
-typedef enum { DRAW_USUAL, DRAW_CONSOLE, DRAW_STAGE } drawPart_t;
+// the console's rules alone, and once more on the stage, which has the finer dots as well. And a picture between two of the game's
+// (middle.c) is drawn from what was drawn into the one the window shows.
+typedef enum { DRAW_USUAL, DRAW_CONSOLE, DRAW_STAGE, DRAW_MIDDLE } drawPart_t;
 
 // what the drawing commands work with; commands E1 to E6 set it
 typedef struct {
@@ -16,7 +17,7 @@ typedef struct {
     unsigned    window;                             // E2: texture window
     unsigned    mask;                               // E6: bit 0 sets bit 15 of every dot, bit 1 keeps dots that have it
     drawPart_t  part;
-    int         stageX, stageY;                     // DRAW_STAGE: this is in ofsX and ofsY for the place on the stage
+    int         stageX, stageY;                     // DRAW_STAGE and DRAW_MIDDLE: this is in ofsX and ofsY for the place on the stage
 } drawState_t;
 
 extern drawState_t draw;                        // libgpu.c

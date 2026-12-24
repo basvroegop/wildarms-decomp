@@ -7,7 +7,6 @@
 
 #define offsetof( type, member )    __builtin_offsetof( type, member )
 
-#define FIGHTERS        12
 #define SPRITES         72
 #define MODELS          72
 #define LINE_SETS       16
@@ -58,6 +57,81 @@ const char *Scene_ShapeName( const void *word )
     }
     return "interface";
 }
+
+s32 Scene_IsOnScreen( const void *turn )
+{
+    s32 i;
+
+    if ( ( i = IndexIn( btlAnimObjs, SPRITES, turn ) ) >= 0 ) {
+        return ( btlAnimObjs[i].flags & AOF_SCREEN ) != 0;
+    }
+    i = IndexIn( btlLineSets, LINE_SETS, turn );
+    return i >= 0 && !( btlLineSets[i].flags & LSF_WORLD );
+}
+
+/* ===== What goes along with a fighter: the numbers of a hit, the mark over who is chosen ===== */
+
+#define NUMBERS         11
+
+static s8       numberOf[NUMBER_SHAPES];        // the fighter each sprite of btlNumPrims belongs to
+
+// Which number a sprite is of is written nowhere: Btl_DrawNums gives them out one number after the other. It has just run, and
+// may have ended some of the numbers it has drawn.
+void Scene_NextPicture( void )
+{
+    static u8   wasLive[NUMBERS];
+    s32         i, j, count = 0;
+
+    for ( i = 0; i < NUMBERS; i++ ) {
+        const btlNum_t  *num = &btlCtx->nums[i];
+        s32             isOne = num->kind >= 4 && num->kind <= 6 && btlObjs[num->objId].depth > 0;
+
+        if ( ( num->state != 0 || wasLive[i] ) && ( num->kind == 0 || isOne ) ) {
+            for ( j = 0; j < num->count && count < NUMBER_SHAPES; j++ ) {
+                numberOf[count++] = isOne ? num->objId : -1;
+            }
+        }
+        wasLive[i] = num->state != 0;
+    }
+    while ( count < NUMBER_SHAPES ) {
+        numberOf[count++] = -1;
+    }
+}
+
+// The mark of Btl_DrawTargetCursor, 16 x 16 dots, which lies over a fighter's place.
+static s32 MarkFollows( const SPRT *p )
+{
+    s32 i;
+
+    if ( ( p->code & 0xFC ) == 0x64 && p->w == 16 && p->h == 16 && p->v0 == 0xA0 && p->clut == getClut( 0x3D0, 0x109 ) ) {
+        for ( i = 0; i < FIGHTERS; i++ ) {
+            if ( p->x0 + 8 == btlObjs[i].screen.xy.vx && p->y0 + 32 == btlObjs[i].screen.xy.vy ) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+s32 Scene_Follows( const u_long *word )
+{
+    s32 buf, i;
+
+    for ( buf = 0; buf < 2; buf++ ) {
+        if ( ( i = IndexIn( btlNumPrims[buf], NUMBER_SHAPES, word ) ) >= 0 ) {
+            return numberOf[i];
+        }
+    }
+    return MarkFollows( (const SPRT *)( word - 1 ) );
+}
+
+void Scene_OnScreen( s32 fighter, s16 place[2] )
+{
+    place[0] = btlObjs[fighter].screen.xy.vx;
+    place[1] = btlObjs[fighter].screen.xy.vy;
+}
+
+/* ===== Where things are ===== */
 
 void Scene_Camera( int i, int place[3], int *step )
 {

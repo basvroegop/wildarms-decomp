@@ -109,6 +109,7 @@ void Settings_VBlank( void );
 
 // settings whose work is done in port/game/, where a new program makes every variable new
 extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
+extern int  sixty;                                  // battles at 60 pictures a second (port/psyq/middle.c)
 extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
 
 extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
@@ -227,6 +228,7 @@ void Clock_Hold( int on );                          // the game's time stands st
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+int  Clock_Until( int vblank );                     // the microseconds until that one of the game's; less than 0 when it has been
 void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
@@ -411,6 +413,8 @@ extern int              fineStride;
 extern int              coarseCorners;              // a setting: corners of polygons on whole dots, as on the console
 
 void Fine_Follow( void );                           // the setting may have changed
+#define BLANK_TIME          16683                   // microseconds from one vertical blank to the next
+
 void Fine_Drawn( unsigned microseconds );           // so long did the drawing take
 void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
 // Places are the console's dots, the last ones included.
@@ -426,6 +430,7 @@ void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 #define STAGE_W             ( 320 + 2 * WIDE_MOST )
 #define STAGE_H             480                     // two pictures, as in video memory
 #define STAGE_X             WIDE_MOST               // where the console's column 0 lies on it
+#define SECOND_TOP          232                     // rows from the console's first picture to its second one
 
 struct displayArea_s;
 
@@ -454,7 +459,8 @@ int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1
 
 #define VRAM_W              1024
 #define VRAM_H              512
-#define VRAM_ROWS           ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c)
+#define MIDDLE_TOP          ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c),
+#define VRAM_ROWS           ( MIDDLE_TOP + 240 )    // and a picture between two of the game's (port/psyq/middle.c)
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
 #define PICTURE_DOTS        ( STAGE_W * FINE_MOST * 256 * FINE_MOST )   // more than the two above
@@ -468,11 +474,13 @@ typedef struct displayArea_s {
     int     x, y;                                   // in dots of 16 bits
     int     w, h;                                   // in dots of the picture
     int     more;                                   // so many of w are more than the television's 4:3 has
+    int     staged;                                 // it lies on the stage
     int     rgb24;                                  // three bytes a dot
     int     on;                                     // else the screen is black
 } displayArea_t;
 
 void Screen_SetDisplay( const displayArea_t *shown );
+void Screen_ShowBetween( int x, int down );         // the picture that lies so many columns and rows from the shown one, at the next Screen_VBlank
 void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.

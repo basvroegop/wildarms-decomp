@@ -21,14 +21,27 @@ typedef struct {
     int             picture, seenBefore;
     int             now[3], before[3];          // seen from the eye, not yet projected
     short           place[2];                   // and projected, as the console has it
-} corner_t;
+} vertex_t;
 
 extern int  betweenOn;                          // the corners are noted
 
 void Between_Thing( const void *turn );         // what is projected from here on belongs to the thing with this rotation
-corner_t *Between_Corner( int i );              // the geometry unit has projected its vector i
-void Between_Store( const void *word, corner_t *corner );   // its place now stands in word, of a primitive for example
+vertex_t *Between_Corner( int i );              // the geometry unit has projected its vector i
+void Between_Store( const void *word, vertex_t *corner );   // its place now stands in word, of a primitive for example
 void Between_NextList( const unsigned long *list );         // a list is about to be drawn
+int  Between_IsKnown( void );                   // there is a picture before it, and the camera was not put elsewhere since
+void Between_ListDrawn( void );
+
+// The corners of a primitive of this list in the middle between its place in this picture and its place in the one before.
+#define PLACES          4
+typedef struct {
+    int             at;                         // the word that holds the corner
+    unsigned long   word;                       // what it is in the middle
+    unsigned short  x, y;                       // and the fractions of the dots
+} middle_t;
+
+int  Between_Middle( const unsigned long *word, middle_t *to );     // how many; 0: it has none, and stays where it is
+int  Between_Corners( const unsigned long *word, middle_t *to );    // those of one that stays, as they are
 void Between_Report( void );                    // --log=mid: how many shapes were found again
 
 #endif

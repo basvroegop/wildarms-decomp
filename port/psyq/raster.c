@@ -16,6 +16,7 @@
 #include "dots.h"
 #include "finer.h"
 #include "corners.h"
+#include "middle.h"
 
 #define FRACTION        12              // bits behind the point of the running values
 #define ONE             ( 1 << FRACTION )
@@ -247,6 +248,14 @@ static box_t TextureBox( const paint_t *p, const corner_t *c, int count, int out
 // On the stage, a texture that lies in the game's picture is taken from the stage as well: from the wider one.
 static void TakeFromStage( paint_t *p, const corner_t *c, int count, int outside )
 {
+    if ( draw.part == DRAW_MIDDLE && p->texture == TEX_15BIT && p->pageX < 320 ) {
+        box_t box = TextureBox( p, c, count, outside );
+
+        if ( box.x1 < 320 ) {
+            Middle_TakePicture( box.y0, box.y1, &p->pageX, &p->pageY );
+        }
+        return;
+    }
     if ( draw.part == DRAW_STAGE && p->texture == TEX_15BIT && p->pageX < 320 ) {
         box_t box = TextureBox( p, c, count, outside );
 
@@ -304,7 +313,7 @@ static finer_t BeginFiner( box_t *box, int flat, int fromFine )
     if ( box->x0 > box->x1 || box->y0 > box->y1 ) {
         return FINER_NOT;
     }
-    if ( draw.part != DRAW_STAGE
+    if ( draw.part < DRAW_STAGE
          && ( draw.clipX1 - draw.clipX0 >= WIDE_SCREEN || draw.clipY1 - draw.clipY0 >= HIGH_SCREEN ) ) {
         return FINER_COARSE;
     }
@@ -553,7 +562,7 @@ static void Rectangle( const unsigned long *word )
     if ( x0 > x1 ) {
         return;
     }
-    if ( draw.part != DRAW_USUAL ? draw.part == DRAW_STAGE : fineBy > 1 ) {
+    if ( draw.part != DRAW_USUAL ? draw.part != DRAW_CONSOLE : fineBy > 1 ) {
         box_t       box = { x, y, x + w - 1, y + h - 1 };
         corner_t    corners[4];
 
@@ -591,6 +600,9 @@ void Raster_Draw( const unsigned long *word, int length )
 {
     int code = *word >> 24;
 
+    if ( middleTakes ) {
+        Middle_Take( word, length );
+    }
     if ( code < 0x40 ) {
         Polygon( word );
     } else if ( code < 0x60 ) {

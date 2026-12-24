@@ -26,7 +26,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-OUT = Path('build/port/battles')
+OUT = Path(os.environ.get('OUT', 'build/port/battles'))
 PROGRAM = os.environ.get('PROGRAM', 'build/port/wildarms')
 CARDS = Path('build/port/cards')
 BEST = ('SCEVMC0-SCUS94608', 0)                     # (card, save): a party of level 99
@@ -168,7 +168,7 @@ def single_actions():
     return result
 
 
-def run(action, cover, twins, resolution, aspect, log):
+def run(action, cover, twins, resolution, aspect, log, options=()):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
     for old in OUT.glob(title + '.*'):
@@ -183,6 +183,7 @@ def run(action, cover, twins, resolution, aspect, log):
         command.insert(3, '--resolution=%d' % resolution)
     if aspect:
         command[3:3] = ['--aspect=' + aspect] if ':' in aspect else ['--aspect=screen', '--screen=' + aspect]
+    command += [option.replace('NAME', str(base)) for option in options]
     if twins:
         command.insert(3, '--twins=%d' % twins)
     if cover:
@@ -231,6 +232,7 @@ def main():
     parser.add_argument('--resolution', type=int, metavar='N', default=1)
     parser.add_argument('--aspect', metavar='W:H')
     parser.add_argument('--log', metavar='KINDS', default='sys')
+    parser.add_argument('--option', action='append', default=[], help='for the program; NAME in it is the place of what it writes')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     chosen = [a for a in actions() + scenes() if not args.names or any(a[0].startswith(n) for n in args.names)]
@@ -238,7 +240,7 @@ def main():
         subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
     with ThreadPoolExecutor(8) as pool:
         lines = []
-        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect, args.log), chosen):
+        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect, args.log, args.option), chosen):
             print(line, flush=True)
             lines.append(line)
     if args.twins:

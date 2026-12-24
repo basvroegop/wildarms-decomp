@@ -50,7 +50,7 @@ static void KeepVariables( void )
 
 // What Program_Memory gives. A place in the program, not one from the system: that would be another one in each run, and some
 // functions of the game read addresses that earlier calls have left on the stack (Port_Apart).
-#define LARGE_SIZE          0xD00000
+#define LARGE_SIZE          0xE00000
 
 static char             large[LARGE_SIZE] __attribute__(( aligned( 16 ) ));
 static unsigned         largeUsed;

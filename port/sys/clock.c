@@ -107,6 +107,12 @@ void Clock_SetSpeed( int to )
     Log_Print( LOG_SYS, "speed: %d x", speed );
 }
 
+// Microseconds until a vertical blank of the game's, less than 0 when it has been. For the real clock.
+int Clock_Until( int vblank )
+{
+    return ( EventTime( (long long)vblank + skippedVBlanks, ROUND_BLANKS ) - Elapsed() ) / 1000;
+}
+
 unsigned Clock_Microseconds( void )
 {
     return Elapsed() / 1000;

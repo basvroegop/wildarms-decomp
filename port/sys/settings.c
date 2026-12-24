@@ -26,7 +26,7 @@
 
 /* ===== The options ===== */
 
-int                     quickWipe, itemFix;
+int                     quickWipe, itemFix, sixty;
 
 // Each list of choices is in the order of the variable's values: 0, 1, ...
 static const choice_t screens[] = {
@@ -48,6 +48,9 @@ static const choice_t corners[] = {
 };
 static const choice_t ditherings[] = {
     { "on", "On", "--dither" }, { "off", "Off", "--no-dither" }, {}
+};
+static const choice_t rates[] = {
+    { "off", "Off", "--no-sixty" }, { "on", "On", "--sixty" }, {}
 };
 static const choice_t symbols[] = {
     { "playstation", "PlayStation", "--buttons=playstation" }, { "ps5", "PlayStation 5", "--buttons=ps5" },
@@ -139,6 +142,8 @@ static const setting_t settings[] = {
       .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
     { .name = "dithering", .page = PAGE_SCREEN, .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
+    { .name = "sixty", .page = PAGE_SCREEN, .label = "Battles at 60", .value = &sixty, .choices = rates,
+      .help = { "60 pictures a second instead of 30, when", "there is time. A battle goes as fast." } },
     { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,

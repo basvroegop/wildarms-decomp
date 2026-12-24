@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include "port.h"
 #include "../psyq/between.h"
+#include "../psyq/middle.h"
 
 static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "win", "mid", "prim" };
 
@@ -124,10 +125,12 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Middle_LogTimes();
     Window_LogPictures();
     Settings_Save();
     Sound_Finish();
     Between_Report();
+    MiddleTest_Report();
     Twins_Report();
     SoundTwins_Report();
     Cover_Write();

@@ -69,6 +69,7 @@ void Stage_Display( displayArea_t *area )
         area->y += VRAM_H;
         area->w += 2 * wideBy;
         area->more = 2 * wideBy;
+        area->staged = 1;
     }
 }
 
