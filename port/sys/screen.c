@@ -15,7 +15,7 @@ static const unsigned   *instead;               // Screen_ShowInstead: a picture
 static displayArea_t    insteadArea;            // its size
 static unsigned         *kept;                  // Screen_Keep
 static int              keptWidth, keptHeight;  // in dots of the window's picture
-static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 1 };
+static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 0, 1 };
 
 /* ===== Pictures ===== */
 
@@ -31,13 +31,13 @@ static unsigned Colour15( unsigned dot )
 static int Detail( const displayArea_t *from )
 {
     return from == &area && from->on && !from->rgb24 && from->w - from->more <= 320 && from->h <= 256
-           && from->x + from->w <= VRAM_W && from->y + from->h <= ( from->more ? VRAM_ROWS : VRAM_H ) ? fineBy : 1;
+           && from->x + from->w <= VRAM_W && from->y + from->h <= ( from->staged ? VRAM_ROWS : VRAM_H ) ? fineBy : 1;
 }
 
 // One row of the picture as 0xRRGGBB; by is Detail's. With 24-bit colours three bytes in a row make a dot.
 static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
 {
-    const unsigned short    *line = vram[from->more ? from->y + row : ( from->y + row ) & ( VRAM_H - 1 )];
+    const unsigned short    *line = vram[from->staged ? from->y + row : ( from->y + row ) & ( VRAM_H - 1 )];
     int                     i;
 
     if ( from == &allMemory && keptVram ) {
@@ -77,7 +77,7 @@ static int HasChanged( void )
     static unsigned short   last[PICTURE_MAX_H][VRAM_W];
     int                     words = area.rgb24 ? area.w * 3 / 2 : area.w, row, changed = 0;
 
-    if ( area.x + words > VRAM_W || area.y + area.h > ( area.more ? VRAM_ROWS : VRAM_H ) ) {
+    if ( area.x + words > VRAM_W || area.y + area.h > ( area.staged ? VRAM_ROWS : VRAM_H ) ) {
         return 1;                                   // it wraps
     }
     for ( row = 0; row < area.h; row++ ) {
@@ -310,12 +310,11 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     free( data );
     free( dots );
-    if ( from->more ) {
-        int left, right, shift;
+    if ( from->staged ) {
+        const stageRange_t *range = Stage_Range( from->y >= VRAM_H + STAGE_STEP );
 
-        Stage_Range( from->y - VRAM_H + from->h / 2, &left, &right, &shift );
-        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d", path, w, h, left + from->more / 2,
-                    right + from->more / 2 - 1, from->more / 2 - shift );
+        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d, %d rows up", path, w, h, range->left + from->more / 2,
+                    range->right + from->more / 2 - 1, from->more / 2 - range->shift, range->rise );
     } else {
         Log_Always( "picture %s: %d x %d", path, w, h );
     }

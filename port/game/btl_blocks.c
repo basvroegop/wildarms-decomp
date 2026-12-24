@@ -6,6 +6,9 @@
 #include "common.h"
 #include "main/main.h"
 #include "gte.h"
+#include "sides.h"
+
+extern int tallBy;                      // port/sys/stage.c
 
 #define OT_LAST         0x7FF           // the last entry of a field's ordering table
 
@@ -127,6 +130,14 @@ void Btl_DrawFieldBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, 
         Gte_LoadVector( 0, verts + ( rec->vertOffsets[0] & 0x7FFF ) );
         Gte_LoadVector( 1, verts + rec->vertOffsets[1] );
         Gte_LoadVector( 2, verts + rec->vertOffsets[2] );
+        if ( tallBy && (int)rec->vertOffsets[0] >= 0x7FFF ) {
+            groundFace.prim = p;
+            groundFace.colour = colour;
+            groundFace.table = ot2;
+            groundFace.shift = 14 - depth2;
+            groundFace.last = OT_LAST;
+            Ground_Run();                   // it has a stack of its own, and the next call takes away the trace of this one
+        }
         front = FacesCamera();
         p->r0 = colour->r;
         p->g0 = colour->g;

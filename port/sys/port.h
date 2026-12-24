@@ -424,25 +424,39 @@ void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 
 #define WIDE_MOST           128                     // dots more on each side, at most: a screen of 21:9
 #define STAGE_W             ( 320 + 2 * WIDE_MOST )
-#define STAGE_H             480                     // two pictures, as in video memory
 #define STAGE_X             WIDE_MOST               // where the console's column 0 lies on it
+#define SECOND_TOP          232                     // rows from the console's first picture to its second one
+#define PICTURES_H          480                     // the rows of video memory that hold pictures
+#define STAGE_STEP          256                     // rows from the stage's first to its second: 240, and some black ones
+#define STAGE_H             ( 2 * STAGE_STEP )
+#define STRIP               8                       // rows the game leaves black above and below its field (Gfx_UpdateDrawArea)
 
 struct displayArea_s;
 
 extern int  aspect;                                 // the setting: 0 is 4:3, 1 16:10, 2 16:9, 3 as the screen
 extern int  wideBy;                                 // dots more on each side, in force; 0: there is no wider picture
+extern int  windowsInMiddle;                        // for the tests: the game's windows do not go to its sides (windows.c)
+extern int  stripsFilled;                           // the setting: the strips above and below are drawn as well
+extern int  tallBy;                                 // STRIP with it, in force; 0: they are black
+extern int  stageOn;                                // the window shows the stage: one of the two is in force
 
 // The game draws once more, for what lies beside its picture (port/game/sides.c). Its memory is put back afterwards, and
 // nothing else may change: no sounds, no pictures loaded.
 extern int  sidesRunning;
 extern unsigned sidesTook;                              // the microseconds that took, for the next drawing
 
-int  Stage_Follow( void );                          // the setting may have changed; 1: wideBy has
+int  Stage_Follow( void );                          // the settings may have changed; 1: they have
 void Stage_Display( struct displayArea_s *area );   // a picture is about to be shown: the wider one instead
-// What the picture in rows top to top + 239 holds from now on: columns left to right - 1, black beyond them. Column 0 is
-// the console's; the console's own picture lies shift columns further left.
-void Stage_SetRange( int top, int left, int right, int shift );
-void Stage_Range( int top, int *left, int *right, int *shift );
+int  Stage_Second( int y0, int y1 );                // whether these rows of the console's lie in its second picture, or its first: 0
+int  Stage_Down( int second );                      // so many rows further down than in video memory it lies on the stage
+// What the first or second picture holds from now on: columns left to right - 1, black beyond them. Column 0 is
+// the console's; the console's own picture lies shift columns further left and rise rows further up.
+typedef struct {
+    int     left, right, shift, rise;
+} stageRange_t;
+
+void Stage_SetRange( int second, const stageRange_t *range );
+const stageRange_t *Stage_Range( int second );
 // The console's video memory has new dots there; the stage follows before it is next used (Stage_Settle).
 void Stage_Loaded( int x, int y, int w, int h );
 void Stage_Filled( int x, int y, int w, int h, unsigned short colour );
@@ -468,6 +482,7 @@ typedef struct displayArea_s {
     int     x, y;                                   // in dots of 16 bits
     int     w, h;                                   // in dots of the picture
     int     more;                                   // so many of w are more than the television's 4:3 has
+    int     staged;                                 // it lies on the stage
     int     rgb24;                                  // three bytes a dot
     int     on;                                     // else the screen is black
 } displayArea_t;

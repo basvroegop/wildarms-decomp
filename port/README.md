@@ -79,6 +79,7 @@ the opening film, the title. Options, most of them for tests:
 | `--film-twins=FILE` | unpacks a film of the disc also with the original's code, compares, and ends; see "Films" |
 | `--resolution=N` | 1 (the console's, the default) to 4: so many times the dots across and down, see "A higher resolution" |
 | `--aspect=SHAPE` | `4:3` (the default), `16:10`, `16:9` or `screen`: a wider picture, see "A wider picture" |
+| `--fill-strips`, `--no-fill-strips` | the 8 rows above and below that the original leaves black are drawn too, see "The black strips above and below" |
 | `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
@@ -228,6 +229,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | Screen | Screen | `screen = window` or `full` | window; full in a package |
 | | Picture size | `size = fill` or `whole` | fill |
 | | Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
+| | Black strips | `strips = original` or `filled` | original: black above and below the picture |
 | | Resolution | `resolution = 1` to `4` | 1: as the original |
 | | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | | Dithering | `dithering = on` or `off` | on |
@@ -532,7 +534,7 @@ stays what it is. It works at every resolution.
 | rooms and towns | 21 columns of tiles and one to spare, the figures whose place is in view (`BODYF_IN_VIEW`), effects of the map near them | the rest of the room, if it is wider than the picture; see below | the game's own functions draw two strips more, from a camera further to the side |
 | the world map | the same, on a map that goes round at 4096 dots | always more land | the same; the figures from the camera itself |
 | flight | a list of the tiles its view holds, bands of light and sky as wide as the picture | more land and sky | an own list of the tiles, bands moved on |
-| windows, texts, menus | on the screen, 320 dots wide | nothing | in the middle; behind them the field stays wide |
+| windows, texts, menus | on the screen, 320 dots wide | nothing | in the middle, but the windows that stand at a side go to that side (see below); behind them the field stays wide |
 | fades, flashes, bars | one rectangle over the whole width | nothing | the rectangle becomes as wide as the picture |
 | the wipe into a battle | copies the finished picture and breaks it into tiles | the sides of the field | the wide picture broken into tiles, three times beside each other |
 | logos, films, title, saving | pictures of 320 or 640 dots | nothing | in the middle, black beside them |
@@ -573,6 +575,19 @@ the leader walks to the edge of the picture as in the original, only further fro
   whom the original leaves standing because nobody can see them stands still at the side until they come near the
   middle. Anything else would change random numbers, meetings and scripts.
 
+**The game's windows** (`port/game/windows.c`). A window that stands at a side of the original picture stands as far from the edge of the wider one:
+
+| | to the left | to the right | in the middle, as before |
+|---|---|---|---|
+| in a battle | the monsters, the status of whose turn it is, the equipment | the party | the ring, messages, items, skills, Force, formation, Auto Battle, the list of equipment |
+| the main menu | the party, and Equip and Auto Battle, which open against its right side | the six icons | items, skills, status, options, Tools, the lists |
+
+Text boxes, shops, the results and all whole screens stay in the middle. There is no setting: it goes with the shape of the picture, and at 4:3 nothing moves.
+The game's own places do not change, so all that goes by them (the cursor, the numbers, which window lies over which) is as it was. Only on the wide picture
+what a window consists of is drawn some columns further on. To know that, `before.S` notes in the game's drawing list where one window ends and the next begins.
+The mark over a figure that is being chosen belongs to that figure, and is now drawn too when it stands beside the old picture. The edge is that of what is
+shown: in a room with black sides the windows stay within the room. `--windows-in-middle` leaves them all where they were, for the tests.
+
 ### What to know
 
 - At 21:9 a cloud over the world appears or goes within the picture, in the outermost 30 to 60 dots: the game lets them go round at 256 dots
@@ -595,6 +610,47 @@ the leader walks to the edge of the picture as in the original, only further fro
   A Deck takes two to three times as long at 4:3; there it has not been measured with a wider picture.
 - The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
 - At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
+
+## The black strips above and below
+
+The game draws the rows 8 to 231 of its 240 and leaves the others black (`Gfx_UpdateDrawArea`); televisions hid them. With "Black strips: Filled" (`--fill-strips`) the
+picture is drawn from the first row to the last, at every shape and resolution. Nothing becomes larger and nothing moves on the screen, so there is no jump
+between the field, the way into a battle, the battle, its results and a menu.
+
+| part | what lies there | what the port does |
+|---|---|---|
+| battles | ground, sky and models go on: seen in all 66 backdrops, during actions, Guardians and the results | cuts later |
+| ground right before a low camera | nothing: the console leaves such a face out, as a corner of it lies beside or behind the camera. A black edge, there also above row 232 | what is left of the face within the picture is drawn, up to its neighbours (`port/game/ground.c`) |
+| rooms, towns, the world | the room goes on: none is less than 240 dots high | rows of tiles more (`port/game/strips.c`), from the game's own layers |
+| figures | on in the list, only cut | cuts later |
+| effects of the maps' programs | most cover rows 0 to 240 already | what ends at row 8 or 232 is drawn on to the edge |
+| fades, flashes, the bar behind a message | end at row 8 or 232 | go on to the edge |
+| the ways into a battle | tiles of the finished picture | one row of tiles more; the quick one fades the whole picture |
+| windows, texts | stand further in | nothing: they keep their places |
+| shops, the Guild, reloading | windows over the field | as the field |
+| logos, films, title, saving, a name being entered | nothing: pictures of a fixed size | as they were |
+
+**At the upper or lower end of a room** the console's picture ends with the room at row 8 or 232, and beyond it lies another room, or nothing. There the field, not the
+windows, is drawn up to 8 rows further up or down (`RiseFor` in `sides.c`), as it is shifted to a side at a room's left or right end. The leader then
+stands up to 8 rows off his place in the original.
+
+- **The console's picture stays**, as with a wider one: the strips exist only on the picture that the window shows. That one is a second drawing also at 4:3, which
+  is what the setting costs. The rows of tiles are taken out of the game's list again as soon as it is drawn.
+- The ground before a low camera is worked out on a stack of its own (`Ground_Run` in `before.S`): some effects of the battle take a colour from what
+  earlier calls have left on the game's, and a spell had other colours before that.
+- What covers the whole screen and does not move with the ground (the dark of a cave, the sky of map 38) stays in place while the field lies a few rows off.
+- Whoever has moved the picture with the game's own "Screen" (Options) has it moved here too, with black where it has left: that is what was asked for.
+
+What it costs (`OPTIONS=--fill-strips port/tests/speed.sh`), milliseconds a frame on the Ryzen, usual / most:
+
+| scene | 4:3, 3 x | filled | 16:10, 3 x | filled |
+|---|---|---|---|---|
+| field | 2.1 / 3.3 | 3.8 / 7.2 | 4.2 / 8.1 | 4.4 / 8.6 |
+| flight | 2.9 / 5.5 | 4.7 / 12.2 | 5.2 / 11.1 | 5.4 / 15.1 |
+| battle | 2.3 / 5.9 | 3.3 / 8.2 | 3.5 / 8.7 | 3.7 / 8.9 |
+| Guardian | 3.2 / 12.4 | 4.4 / 15.5 | 4.7 / 14.9 | 4.8 / 15.6 |
+
+At 4:3 that is the second drawing, which a wider picture has anyway: there it is 0.1 to 0.2 ms.
 
 ## Button symbols
 
@@ -1113,7 +1169,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
-| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |

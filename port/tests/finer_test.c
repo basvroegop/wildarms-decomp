@@ -36,6 +36,16 @@ void *Program_Memory( unsigned size )
     return calloc( 1, size );
 }
 
+int Stage_Second( int y0, int y1 )          // there is no stage here
+{
+    return 0;
+}
+
+int Stage_Down( int second )
+{
+    return 0;
+}
+
 static unsigned seed;
 
 static int Random( int n )

@@ -43,6 +43,9 @@ static const choice_t resolutions[] = {
     { "1", "As the original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
     { "4", "4 x", "--resolution=4" }, {}
 };
+static const choice_t strips[] = {
+    { "original", "As the original", "--no-fill-strips" }, { "filled", "Filled", "--fill-strips" }, {}
+};
 static const choice_t corners[] = {
     { "on", "On", "--smooth" }, { "off", "Off", "--no-smooth" }, {}
 };
@@ -133,6 +136,8 @@ static const setting_t settings[] = {
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
     { .name = "aspect", .page = PAGE_SCREEN, .label = "Picture shape", .value = &aspect, .choices = aspects,
       .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
+    { .name = "strips", .page = PAGE_SCREEN, .label = "Black strips", .value = &stripsFilled, .choices = strips,
+      .help = { "Above and below the picture. Filled:", "maps and battles reach the edge." } },
     { .name = "resolution", .page = PAGE_SCREEN, .label = "Resolution", .value = &resolution, .choices = resolutions,
       .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
     { .name = "smooth", .page = PAGE_SCREEN, .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
