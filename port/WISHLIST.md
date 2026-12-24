@@ -160,6 +160,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
 | 6 | 60 pictures a second in battles | not begun; the largest of these |
 | | RetroAchievements | user, 2026-12-24; not begun, its place in the order is open; see below |
+| | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | after 6, with a study first; see below |
 
@@ -245,6 +246,22 @@ PlayStation's own addresses, so the conditions made for the original could work 
 To find out: whether there is a set for the US disc, and whether its conditions look at anything that is different here (the stack, addresses of functions, the sound driver's
 words): each address it uses is to be compared with a run of the original. How the disc's hash is made from the .cue the player has. What to use for the network, on Linux and on Windows.
 Which of our options change memory that conditions look at. The page for it in the menu: log in, the list, a message when one is earned. Off by default: without it the port never uses the network.
+
+**Mods** (user, 2026-12-24). A folder `mods` beside the saves, each mod a folder or a file in it, and a page "Mods" in the menu that lists them, each to be switched on and off, in an
+order. The player's disc image is never written to: the port reads through the mods. Off without any. Nothing of others' mods comes with the port; the player gets them from their makers.
+- *Patches of the disc* are what exists today (PPF, xdelta, and IPS for small ones): bytes for places in the image. The port reads sectors from it, so such a patch can be
+  laid over them while reading. Changes of a sector's check bytes are to be left out.
+- *What can work*: all that comes from the disc: the maps with their scripts and dialogue (`CDSTG.BIN`), pictures, letters, sound, films, and the tables and texts of the programs, which
+  the port takes from the disc as well. *What cannot*: a change of the original's machine code, for the port has the game's code compiled from C. A romhack of numbers and texts works,
+  one with new code needs its change made here. The port can see which it is (a patch that falls on code) and say so, and not start half of it.
+- *A patch fits one disc.* It must say, or be found out, for which one it was made; a patch on another one only destroys. The example the user gave shows it (the Spanish one, number 2040 at
+  romhacking.net): it holds 2815 bytes, corrections of letters and texts, for the Spanish PAL disc, not a translation of the US one. The places it changes are none of its texts on the US
+  disc, nor on the English PAL one. The port plays the US disc only.
+- So for *translations*, beside patches: whether the texts can be taken from another disc the player has (the Spanish, French, German or Italian one) and put into the US game. The maps are the same
+  programs; their scripts and the lengths of the texts are to be compared. The same way would do for a list of texts of a translator's own, a plain file that is far easier to
+  make than a patch: longer texts than the original's then need room that the original does not have.
+- *Later*: replacements by name (a picture, a piece of music), and pictures in a higher resolution.
+- To find out: accents in the game's letters; saves made with a mod and played without it; mods and achievements together (their sets are for known discs).
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
