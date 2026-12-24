@@ -14,11 +14,14 @@
 #include "main/main.h"
 #include "../include/mapview.h"
 #include "mapscript.h"
+#include "mapplaces.h"
 #include "treasure.h"
 
 #define MIN( a, b )     ( ( a ) < ( b ) ? ( a ) : ( b ) )
 #define ACTION_SELECT   8                           // of padActionMasks: read by menus and the tools for finding faults only
 #define PAD_SELECT      0x100
+#define MOST_TILES      0x1000                      // no map is as wide
+#define ACTORS          328                         // that the game has room for
 
 /* ===== The map ===== */
 
@@ -53,35 +56,31 @@ static void ReadRoom( viewRoom_t *to, const mapRect_t *from )
     to->z1 = from->z1 & 0xF000 ? ( from->z1 & 0xFFF ) + from->z0 : from->z1;
 }
 
-// The game looks through 64 records, but a map has fewer, and nothing says how many: behind them comes the next of the map's tables.
-// What lies there, read as a room, can be thousands of tiles wide.
-static s32 CountRecords( const void *table, s32 size, s32 most )
+// The tables of the map that is looked at (Script_Use): the party's nearly always.
+static const mapRect_t *Rects( void )
 {
-    const u8    *from = table, *end = from + most * size;
-    const void  *const others[] = { fldMap.rects, fldMap.areas, fldMap.tileAnims, fldMap.images, fldMap.actorDefs, fldMap.kindScripts,
-                                    fldMap.rectScripts, fldMap.scripts, fldMap.soundBanks, fldMap.sounds, fldMap.header };
-    s32         i;
-
-    for ( i = 0; i < sizeof( others ) / sizeof( *others ); i++ ) {
-        const u8 *other = others[i];
-
-        if ( other > from && other < end ) {
-            end = other;
-        }
-    }
-    return ( end - from ) / size;
+    return Script_Table( MAP_RECTS );
 }
 
+static const mapArea_t *Areas( void )
+{
+    return Script_Table( MAP_AREAS );
+}
+
+// The game looks through 64 records, but a map has fewer, and nothing says how many. What lies behind them, read as a room, can be
+// thousands of tiles wide.
 static s32 CountRooms( void )
 {
-    return CountRecords( fldMap.rects, sizeof( mapRect_t ), VIEW_RECTS );
+    return Script_CountTable( MAP_RECTS, sizeof( mapRect_t ), VIEW_RECTS );
 }
 
-// Whether it lies on the map: only then anything is drawn or looked up in it.
+// Whether it lies on the map: only then anything is drawn or looked up in it. How large a map on the disc is, is among its packed tiles.
 static s32 IsOnMap( const viewRoom_t *room )
 {
-    return room->x0 >= 0 && room->z0 >= 0 && room->x1 > room->x0 && room->z1 > room->z0 && room->x1 <= fldLayers[0].cols
-           && room->z1 <= fldLayers[0].rows && room->x1 - room->x0 <= VIEW_TILES && room->z1 - room->z0 <= VIEW_TILES;
+    s32 cols = Script_IsOther() ? MOST_TILES : fldLayers[0].cols, rows = Script_IsOther() ? MOST_TILES : fldLayers[0].rows;
+
+    return room->x0 >= 0 && room->z0 >= 0 && room->x1 > room->x0 && room->z1 > room->z0 && room->x1 <= cols
+           && room->z1 <= rows && room->x1 - room->x0 <= VIEW_TILES && room->z1 - room->z0 <= VIEW_TILES;
 }
 
 static s32 AreApart( const viewRoom_t *a, const viewRoom_t *b )
@@ -107,7 +106,7 @@ static s32 MarkArea( s32 op, u8 *operands, void *areas )
 
 static viewRoom_t HouseRoom( s32 area )
 {
-    const mapArea_t *of = &fldMap.areas[area];
+    const mapArea_t *of = &Areas()[area];
 
     return (viewRoom_t){ of->x0, of->z0, of->x1 + 1, of->z1 + 1 };
 }
@@ -120,12 +119,12 @@ static s32 IsIn( viewRoom_t room, s32 x, s32 z )
 // From a place in an area as it lies over the town to the one where its tiles are, in dots.
 static s32 HomeX( s32 area )
 {
-    return area < 0 ? 0 : ( fldMap.areas[area].x0 - fldMap.areas[area].toX ) * 16;
+    return area < 0 ? 0 : ( Areas()[area].x0 - Areas()[area].toX ) * 16;
 }
 
 static s32 HomeZ( s32 area )
 {
-    return area < 0 ? 0 : ( fldMap.areas[area].z0 - fldMap.areas[area].toZ ) * 16;
+    return area < 0 ? 0 : ( Areas()[area].z0 - Areas()[area].toZ ) * 16;
 }
 
 // The one that counts from the moment on that it begins to come into view.
@@ -163,7 +162,7 @@ static s32 CanBeShown( s32 area )
     s32         count = CountRooms(), i;
 
     for ( i = 0; i < count; i++ ) {
-        ReadRoom( &room, &fldMap.rects[i] );
+        ReadRoom( &room, &Rects()[i] );
         if ( IsOnMap( &room ) && !AreApart( &house, &room ) ) {
             return 0;
         }
@@ -186,7 +185,7 @@ static s32 RoomAt( s32 x, s32 z )
     for ( i = 0; i < count; i++ ) {
         viewRoom_t room;
 
-        ReadRoom( &room, &fldMap.rects[i] );
+        ReadRoom( &room, &Rects()[i] );
         if ( IsOnMap( &room ) && IsIn( room, x, z ) ) {
             return i;
         }
@@ -197,38 +196,41 @@ static s32 RoomAt( s32 x, s32 z )
 // The room it is placed in: the town.
 static s32 TownOf( s32 area )
 {
-    return RoomAt( fldMap.areas[area].toX * 16, fldMap.areas[area].toZ * 16 );
+    return RoomAt( Areas()[area].toX * 16, Areas()[area].toZ * 16 );
 }
 
 // The door into a house is in a room or in another house that can be entered. In map 4 (and its later looks) three have theirs in an area
 // that is another look of a quarter of the town, and no script puts that into the map: they are left over, with what lies in them.
 static u32 leftOver;
 
-static u32 FindHouses( void )
+u32 MapView_AreasBehind( s32 kind )
 {
-    s32 count = CountRecords( fldMap.areas, sizeof( mapArea_t ), VIEW_AREAS ), i;
+    u32 areas = 0;
+
+    if ( Script_OfKind( kind ) ) {
+        Script_Look( Script_OfKind( kind ), MarkArea, &areas );
+    }
+    return areas;
+}
+
+u32 MapView_FindHouses( const houseDoor_t *doors, s32 doorCount, u32 *left )
+{
+    s32 count = Script_CountTable( MAP_AREAS, sizeof( mapArea_t ), VIEW_AREAS ), i;
     u32 leadsTo[VIEW_AREAS] = { 0 }, ledTo = 0, hasDoor = 0, all = 0, found = 0, before;
 
     for ( i = 0; i < count; i++ ) {
         all |= CanBeShown( i ) << i;
     }
-    for ( i = 0; i < actorCount && all; i++ ) {
-        const fldActor_t    *actor = &fldActors[i];
-        const fldBody_t     *body = &actor->body;
-        s32                 over = AreaOver( body ), x = body->x + body->centreX + HomeX( over ), z = body->z + body->centreZ + HomeZ( over );
-        s32                 at = AreaOfDoor( x, z, all );
-        u32                 areas = 0;
+    for ( i = 0; i < doorCount && all; i++ ) {
+        const houseDoor_t   *door = &doors[i];
+        s32                 at = AreaOfDoor( door->x, door->z, all );
 
-        if ( !IsDoor( actor ) || !fldMap.kindScripts[actor->def->kind] ) {
-            continue;
-        }
-        Script_Look( fldMap.kindScripts[actor->def->kind], MarkArea, &areas );
-        ledTo |= areas;
-        if ( areas && at >= 0 ) {
+        ledTo |= door->areas;
+        if ( door->areas && at >= 0 ) {
             hasDoor |= 1u << at;
-            leadsTo[at] |= areas;
-        } else if ( RoomAt( x, z ) >= 0 ) {
-            found |= areas;
+            leadsTo[at] |= door->areas;
+        } else if ( RoomAt( door->x, door->z ) >= 0 ) {
+            found |= door->areas;
         }
     }
     do {
@@ -237,8 +239,32 @@ static u32 FindHouses( void )
             found |= found >> i & 1 ? leadsTo[i] : 0;
         }
     } while ( found != before );
-    leftOver = all & ledTo & hasDoor & ~found;
+    *left = all & ledTo & hasDoor & ~found;
     return all & found & hasDoor;
+}
+
+s32 MapView_IsInAreas( s32 x, s32 z, u32 areas )
+{
+    return areas && AreaOfDoor( x, z, areas ) >= 0;
+}
+
+static u32 FindHouses( void )
+{
+    static houseDoor_t  doors[ACTORS];
+    s32                 count = 0, i;
+
+    for ( i = 0; i < actorCount && i < ACTORS; i++ ) {
+        const fldActor_t    *actor = &fldActors[i];
+        const fldBody_t     *body = &actor->body;
+        s32                 over = AreaOver( body );
+
+        if ( IsDoor( actor ) ) {
+            doors[count].x = body->x + body->centreX + HomeX( over );
+            doors[count].z = body->z + body->centreZ + HomeZ( over );
+            doors[count++].areas = MapView_AreasBehind( actor->def->kind );
+        }
+    }
+    return MapView_FindHouses( doors, count, &leftOver );
 }
 
 // Changes when the map does, and when a door comes, goes or gets another place.
@@ -283,7 +309,7 @@ s32 MapView_IsLeftOver( const fldActor_t *actor )
 {
     const fldBody_t *body = &actor->body;
 
-    return Houses() && leftOver && AreaOfDoor( body->x + body->centreX, body->z + body->centreZ, leftOver ) >= 0;
+    return Houses() && MapView_IsInAreas( body->x + body->centreX, body->z + body->centreZ, leftOver );
 }
 
 static s32 IsHouse( s32 area )
@@ -372,7 +398,7 @@ static void AddDoors( mapView_t *view )
         viewDoor_t  *door = &view->doors[view->doorCount];
         u8          *place;
 
-        place = IsDoor( actor ) ? FindGoTo( fldMap.kindScripts[actor->def->kind] ) : NULL;
+        place = IsDoor( actor ) ? FindGoTo( Script_OfKind( actor->def->kind ) ) : NULL;
         if ( place == NULL ) {
             continue;
         }
@@ -479,7 +505,7 @@ static void ReadLayer( viewLayer_t *to, s32 i, const mapRect_t *room, s32 house 
     }
     to->under = NULL;
     if ( now >= 0 && from->cells == gameState.player->layer->cells ) {
-        const mapArea_t *area = &fldMap.areas[now];
+        const mapArea_t *area = &Areas()[now];
 
         to->under = (const u16 *)lzRing;                // where the game keeps them (Fld_SaveAreaTiles)
         to->underX = area->toX;
@@ -501,7 +527,7 @@ static void ReadRooms( mapView_t *view )
     for ( i = 0; i < VIEW_RECTS; i++ ) {
         view->rooms[i] = none;
         if ( i < count ) {
-            ReadRoom( &view->rooms[i], &fldMap.rects[i] );
+            ReadRoom( &view->rooms[i], &Rects()[i] );
             if ( worldMode ) {                      // its one room is larger than the world
                 view->rooms[i].x1 = MIN( view->rooms[i].x1, fldLayers[0].cols );
                 view->rooms[i].z1 = MIN( view->rooms[i].z1, fldLayers[0].rows );
@@ -523,8 +549,8 @@ void MapView_ReadLayers( mapView_t *view, int room )
     if ( rect < 0 ) {
         rect = currentRect;
     }
-    ReadLayer( &view->layers[0], 0, &fldMap.rects[rect], house );
-    ReadLayer( &view->layers[1], 1, &fldMap.rects[rect], house );
+    ReadLayer( &view->layers[0], 0, &Rects()[rect], house );
+    ReadLayer( &view->layers[1], 1, &Rects()[rect], house );
 }
 
 // Only while the party walks about: no menu, script, battle, fade or part of a scene, and the picture shows the field as it is.
@@ -650,6 +676,20 @@ int MapView_ReadKnown( int *maps, int most )
     return count;
 }
 
+static s32 IsGoToMap( s32 op, u8 *operands, void *map )
+{
+    *(s32 *)map = operands[0];
+    return op == OP_GOTO && operands[0] < GOTO_MAPS;
+}
+
+// The map that the leader would come to now.
+static s32 MapBehind( const actorDef_t *def )
+{
+    s32 script = Script_OfKind( def->kind ), map;
+
+    return script && Script_LookNow( script, IsGoToMap, &map ) ? map : def->altAnim;
+}
+
 // The places are actors without a picture of their own. When the leader stands in one, the game shows its name (Fld_DrawPlaceName).
 int MapView_ReadTowns( viewTown_t *towns, int most )
 {
@@ -666,6 +706,7 @@ int MapView_ReadTowns( viewTown_t *towns, int most )
         towns[count].x = body->x + body->centreX;
         towns[count].z = body->z + body->centreZ;
         towns[count].map = actor->def->altAnim;
+        towns[count].leadsTo = MapBehind( actor->def );
         towns[count++].isKnown = 0;
     }
     return count;

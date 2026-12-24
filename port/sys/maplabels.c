@@ -29,6 +29,7 @@ typedef struct {
     char    text[LETTERS + 1];
     int     x, z;                               // the middle of its mark
     markKind_t kind;                            // the mark's
+    int     letters;                            // their colour
     int     isPlaced, isShown;
     box_t   box;
     int     cost;                               // how far from its mark, and what is in the way
@@ -205,6 +206,32 @@ static void PlaceAgain( label_t *first, label_t *second, const labelSpace_t *spa
     }
 }
 
+// For a label that has found no place: it comes before those around it, which look for others then. If one of them finds none, it is all as
+// it was, and this one goes farther away.
+static void MakeRoom( label_t *label, const labelSpace_t *space )
+{
+    static label_t  old[VIEW_MARKS];
+    int             isWorse = 0, i;
+
+    memcpy( old, labels, sizeof( old ) );
+    for ( i = 0; i < labelCount; i++ ) {
+        labels[i].isPlaced &= !AreNear( label, &labels[i] );
+    }
+    Place( label, space );
+    for ( i = 0; i < labelCount; i++ ) {
+        if ( !labels[i].isPlaced && &labels[i] != label ) {
+            Place( &labels[i], space );
+            isWorse |= old[i].isPlaced && !labels[i].isPlaced;
+        }
+    }
+    if ( isWorse || !label->isPlaced ) {
+        memcpy( labels, old, sizeof( old ) );
+        reach *= 2;
+        Place( label, space );
+        reach /= 2;
+    }
+}
+
 void MapLabels_Begin( int by, int mark, int line, int farthest )
 {
     detail = by;
@@ -221,16 +248,21 @@ void MapLabels_Avoid( int x, int z, int half )
     }
 }
 
-void MapLabels_Add( const char *text, int x, int z, markKind_t kind )
+void MapLabels_AddIn( const char *text, int x, int z, markKind_t kind, int letters )
 {
     label_t *label = &labels[labelCount];
 
     MapLabels_Avoid( x, z, markSize / 2 + 2 * lineSize );
     if ( text[0] && labelCount < VIEW_MARKS ) {
-        *label = (label_t){ .x = x, .z = z, .kind = kind };
+        *label = (label_t){ .x = x, .z = z, .kind = kind, .letters = letters };
         snprintf( label->text, sizeof( label->text ), "%s", text );
         labelCount++;
     }
+}
+
+void MapLabels_Add( const char *text, int x, int z, markKind_t kind )
+{
+    MapLabels_AddIn( text, x, z, kind, LETTERS_WHITE );
 }
 
 void MapLabels_Arrange( const labelSpace_t *space )
@@ -245,6 +277,11 @@ void MapLabels_Arrange( const labelSpace_t *space )
             if ( i != j ) {
                 PlaceAgain( &labels[i], &labels[j], space );
             }
+        }
+    }
+    for ( i = 0; i < labelCount; i++ ) {
+        if ( !labels[i].isPlaced ) {
+            MakeRoom( &labels[i], space );
         }
     }
     for ( i = 0; i < labelCount; i++ ) {
@@ -339,7 +376,7 @@ void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpac
             } else {
                 Fill( dots, w, h, x + box->x0, z + box->z0, x + box->x1, z + box->z1, BOX_COLOUR );
             }
-            SetMenu_Write( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, label->text );
+            SetMenu_WriteIn( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, label->letters, label->text );
         }
     }
 }

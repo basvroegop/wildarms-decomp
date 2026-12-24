@@ -1,7 +1,8 @@
-// mapscript.c -- looks through the scripts of the map the party is in, without running them
+// mapscript.c -- looks through the scripts of a map, without running them
 //
 // reports/mapdata.md has the commands. A script goes different ways, which hang on the flags of the game; here all of them are
-// gone, each once. mapview.c looks for where a door leads to, treasure.c for what a chest gives.
+// gone, each once, or only those that it would go now. mapview.c looks for where a door leads to, treasure.c for what a chest gives, and
+// mapplaces.c for both in the maps that the party is not in, off the disc.
 #include "common.h"
 #include "main/main.h"
 #include "mapscript.h"
@@ -9,7 +10,8 @@
 #define SCRIPT_BRANCHES 32
 #define SCRIPT_COMMANDS 600                         // no script of a door or a chest comes near it
 
-enum { OP_RETURN = 0x00, OP_CALL = 0x01, OP_END = 0x02, OP_JUMP = 0x09, OP_BREAK = 0x0A, OP_ENDING = 0x24, OP_RESTART = 0x27, OP_COUNT = 0x29 };
+enum { OP_RETURN = 0x00, OP_CALL = 0x01, OP_END = 0x02, OP_JUMP = 0x09, OP_BREAK = 0x0A, OP_IF = 0x0B, OP_WHILE = 0x0C, OP_ENDING = 0x24,
+       OP_RESTART = 0x27, OP_COUNT = 0x29 };
 
 // What follows each command: digits for so many bytes, o an address in the script, e an expression, t the target of Let and its
 // value, s a text, m moves, b bytes up to 0xFF, and x what depends on the bytes before.
@@ -18,13 +20,55 @@ static const char *const operands[OP_COUNT] = {
     "3x", "1x", "92", "3", "3x", "6", "3x", "82", "3", "3", "2x", "", "5", "", "", "2"
 };
 
-// An address in the map's data, as Fld_MapPtr gives it. That one notes in passing which data were asked for last (lastResource),
-// and nothing of the game is to change here.
+static u8 *otherMap;                                // the data of one that the party is not in, or NULL
+
+void Script_Use( u8 *data )
+{
+    otherMap = data;
+}
+
+s32 Script_IsOther( void )
+{
+    return otherMap != NULL;
+}
+
+static u8 *At( u32 address )
+{
+    return ( otherMap ? otherMap : mapDataBuffer ) + ( address - MAP_ADDRESS );
+}
+
+s32 Script_OfKind( s32 kind )
+{
+    return ( (u16 *)Script_Table( MAP_KIND_SCRIPTS ) )[kind];
+}
+
+// An address in the map's data, as Fld_MapPtr gives it: its lower half. That one notes in passing which data were asked for last
+// (lastResource), and nothing of the game is to change here.
 u8 *Script_At( s32 offset )
 {
-    u8 *p = (u8 *)fldMap.base + offset;
+    return At( MAP_ADDRESS + (u16)( offset - MAP_ADDRESS ) );
+}
 
-    return p < mapDataBuffer ? p + 0x10000 : p;
+void *Script_Table( s32 number )
+{
+    u32 address = ( (u32 *)At( MAP_ADDRESS + MAP_TABLES ) )[number];
+
+    return address ? At( address ) : NULL;
+}
+
+s32 Script_CountTable( s32 number, s32 size, s32 most )
+{
+    const u8    *from = Script_Table( number ), *end = from + most * size;
+    s32         i;
+
+    for ( i = 0; i <= MAP_SOUNDS; i++ ) {
+        const u8 *other = Script_Table( i );
+
+        if ( other > from && other < end ) {
+            end = other;
+        }
+    }
+    return ( end - from ) / size;
 }
 
 u8 *Script_SkipExpression( u8 *p, s32 depth )
@@ -103,7 +147,13 @@ static u8 *SkipTail( s32 op, u8 *p, u8 *next )
     return next;
 }
 
-s32 Script_Look( s32 offset, scriptLook_t look, void *more )
+// The way that an If takes, worked out as the game does (Fld_ScrIf): only looking, nothing is set.
+static s32 IsTrue( u8 *expression )
+{
+    return Fld_ScrEval( &expression ) != 0;
+}
+
+static s32 Look( s32 offset, scriptLook_t look, void *more, s32 isNow )
 {
     static u8   *branches[SCRIPT_BRANCHES];
     static u8   *known[SCRIPT_BRANCHES * 4];
@@ -123,6 +173,11 @@ s32 Script_Look( s32 offset, scriptLook_t look, void *more )
             }
             if ( look( op, from, more ) ) {
                 return 1;
+            }
+            if ( isNow && ( op == OP_IF || op == OP_WHILE ) ) {
+                p = Script_SkipExpression( from, 0 );
+                p = IsTrue( from ) ? p + 2 : Script_At( p[0] | p[1] << 8 );
+                continue;
             }
             p = from;
             for ( f = operands[op]; *f; f++ ) {
@@ -173,4 +228,14 @@ s32 Script_Look( s32 offset, scriptLook_t look, void *more )
         }
     }
     return 0;
+}
+
+s32 Script_Look( s32 offset, scriptLook_t look, void *more )
+{
+    return Look( offset, look, more, 0 );
+}
+
+s32 Script_LookNow( s32 offset, scriptLook_t look, void *more )
+{
+    return Look( offset, look, more, 1 );
 }

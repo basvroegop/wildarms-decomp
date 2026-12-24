@@ -18,6 +18,7 @@
 // What is not here: other items that only a script gives, as those that people hand over.
 #include "common.h"
 #include "main/main.h"
+#include "mapplaces.h"
 #include "mapscript.h"
 #include "treasure.h"
 
@@ -90,7 +91,7 @@ static gift_t FindGift( const actorDef_t *def )
 {
     gift_t gift = { .variable0 = -1 };
 
-    Script_Look( fldMap.kindScripts[def->kind], LookForGift, &gift );
+    Script_Look( Script_OfKind( def->kind ), LookForGift, &gift );
     return gift;
 }
 
@@ -98,7 +99,7 @@ static gift_t FindGift( const actorDef_t *def )
 
 static s32 HasScript( const actorDef_t *def )
 {
-    return fldMap.kindScripts[def->kind] >= 2;
+    return Script_OfKind( def->kind ) >= 2;
 }
 
 static u32 FlagsOf( const actorDef_t *def )
@@ -216,36 +217,36 @@ s32 Treasure_HasFastDraw( const fldActor_t *actor )
 /* ===== How many ===== */
 
 // Eight chests of the Volcannon Trap have one flag between them: it is set for all at once. So flags are counted, not chests.
-#define FLAGS   ( sizeof( gameFlags ) * 8 )
-
-typedef struct {
-    u8  chests[FLAGS / 8], hidden[FLAGS / 8];
-    u32 draws;                                      // a bit for each Fast Draw: one is to be found in several places
-} flags_t;
-
-static void NoteFlag( const actorDef_t *def, flags_t *flags )
+void Treasure_Add( treasures_t *to, const actorDef_t *def )
 {
     s32 flag = FoundFlag( def );
+    u8  *flags = IsChestKind( def ) ? to->chests : to->hidden;
 
-    if ( flag < 0 || flag >= FLAGS ) {
-        return;
-    }
-    if ( IsChestKind( def ) ) {
-        flags->chests[flag / 8] |= 1 << flag % 8;
-    } else if ( IsHiddenKind( def ) ) {
-        flags->hidden[flag / 8] |= 1 << flag % 8;
+    if ( flag >= 0 && flag < TREASURE_FLAGS && HasScript( def ) && ( IsChestKind( def ) ? !IsEmptyKind( def ) : IsHiddenKind( def ) ) ) {
+        flags[flag / 8] |= 1 << flag % 8;
     }
 }
 
-static void NoteDraws( s32 map, flags_t *flags )
+void Treasure_AddDraws( treasures_t *to, s32 map )
 {
     s32 i;
 
     for ( i = 0; i < DRAW_PLACES; i++ ) {
         if ( drawPlaces[i].map == map ) {
-            flags->draws |= 1 << drawPlaces[i].draw;
+            to->draws |= 1 << drawPlaces[i].draw;
         }
     }
+}
+
+void Treasure_Join( treasures_t *to, const treasures_t *more )
+{
+    s32 i;
+
+    for ( i = 0; i < TREASURE_FLAGS / 8; i++ ) {
+        to->chests[i] |= more->chests[i];
+        to->hidden[i] |= more->hidden[i];
+    }
+    to->draws |= more->draws;
 }
 
 static viewCount_t CountFlags( const u8 *flags )
@@ -253,7 +254,7 @@ static viewCount_t CountFlags( const u8 *flags )
     viewCount_t count = { 0, 0 };
     s32         i;
 
-    for ( i = 0; i < FLAGS; i++ ) {
+    for ( i = 0; i < TREASURE_FLAGS; i++ ) {
         if ( flags[i / 8] >> i % 8 & 1 ) {
             count.all++;
             count.found += Game_TestFlag( i ) != 0;
@@ -262,108 +263,53 @@ static viewCount_t CountFlags( const u8 *flags )
     return count;
 }
 
+void Treasure_Count( const treasures_t *of, viewCount_t *chests, viewCount_t *hidden )
+{
+    s32 i;
+
+    *chests = CountFlags( of->chests );
+    *hidden = CountFlags( of->hidden );
+    for ( i = 0; i < FASTDRAWS; i++ ) {
+        if ( of->draws >> i & 1 ) {
+            hidden->all++;
+            hidden->found += IsDrawKnown( i );
+        }
+    }
+}
+
 // A place is one map, with all its floors; only Malduke's chests are on four. Other maps of one place are the place at another time
 // of the story, with the same flags. (The names of the maps do not tell: more than one of these has another place's.)
 static const u8 malduke[] = { 67, 69, 71, 72 };
 
 #define MALDUKE_AGAIN   120                         // 67, later
 
-// Where the disc has a map (Fld_SeekMap), and in there what is needed of it.
-#define MAPS_FILE       "\\BIN\\CDSTG.BIN;1"
-#define MAP_BYTES       0x91000
-#define MAP_ADDR        0x8014F000                  // where the game loads it: it begins with addresses in there
-#define MAP_POINTERS    0x40
-#define MAP_DEFS        5                           // of the pointers
-#define MAP_SCRIPTS     6
-#define MAP_PICTURES    0x15000                     // the game loads what follows elsewhere,
-#define PICTURES_ADDR   0x80164000                  // and that begins with addresses as well
-#define PICTURES_SPAWNS 4
-#define SPAWNS          320
-#define KINDS           256
-
-static s32 ReadMap( s32 map, s32 from, void *to, s32 size )
+static s32 IsOfMalduke( s32 map )
 {
-    return Disc_ReadPart( MAPS_FILE, map * MAP_BYTES + from, to, size );
-}
+    s32 i;
 
-// The flags of a map the party is not in, off the disc.
-static void NoteMap( s32 map, flags_t *flags )
-{
-    static actorSpawn_t spawns[SPAWNS];
-    static actorDef_t   defs[KINDS];
-    static u16          scripts[KINDS];
-    u32                 pointers[MAP_SCRIPTS + 1], spawnsAt;
-    s32                 i;
-
-    if ( !ReadMap( map, MAP_POINTERS, pointers, sizeof( pointers ) )
-         || !ReadMap( map, pointers[MAP_DEFS] - MAP_ADDR, defs, sizeof( defs ) )
-         || !ReadMap( map, pointers[MAP_SCRIPTS] - MAP_ADDR, scripts, sizeof( scripts ) )
-         || !ReadMap( map, MAP_PICTURES + PICTURES_SPAWNS * 4, &spawnsAt, 4 )
-         || !ReadMap( map, MAP_PICTURES + spawnsAt - PICTURES_ADDR, spawns, sizeof( spawns ) ) ) {
-        return;
+    for ( i = 0; i < sizeof( malduke ) && malduke[i] != map; i++ ) {
     }
-    NoteDraws( map, flags );
-    for ( i = 0; i < SPAWNS && spawns[i].set != 0xFF; i++ ) {
-        const actorDef_t *def = &defs[spawns[i].kind];
-
-        if ( spawns[i].set == 0 && scripts[def->kind] >= 2 && def->item != NO_ITEM ) {
-            NoteFlag( def, flags );
-        }
-    }
-}
-
-// The other maps' flags that belong to this one.
-static const flags_t *Others( s32 map )
-{
-    static flags_t  others;
-    static s32      othersOf = -1;
-    s32             i, isOne = map == MALDUKE_AGAIN;
-
-    for ( i = 0; i < sizeof( malduke ); i++ ) {
-        isOne |= malduke[i] == map;
-    }
-    if ( !isOne ) {
-        return NULL;
-    }
-    if ( othersOf != map ) {
-        othersOf = map;
-        memset( &others, 0, sizeof( others ) );
-        for ( i = 0; i < sizeof( malduke ); i++ ) {
-            if ( malduke[i] != map ) {
-                NoteMap( malduke[i], &others );
-            }
-        }
-    }
-    return &others;
+    return i < sizeof( malduke ) || map == MALDUKE_AGAIN;
 }
 
 void MapView_Count( viewCount_t *chests, viewCount_t *hidden )
 {
-    static flags_t  flags;
-    const flags_t   *others = Others( gameState.map );
-    s32             i;
+    static treasures_t  all;
+    s32                 i;
 
-    memset( &flags, 0, sizeof( flags ) );
-    if ( others ) {
-        flags = *others;
+    memset( &all, 0, sizeof( all ) );
+    for ( i = 0; i < sizeof( malduke ) && IsOfMalduke( gameState.map ); i++ ) {
+        if ( malduke[i] != gameState.map ) {
+            Treasure_Join( &all, MapPlaces_Treasures( malduke[i] ) );
+        }
     }
     for ( i = 0; i < actorCount; i++ ) {
-        const actorDef_t *def = fldActors[i].def;
-
-        if ( def != NULL && ( IsHiddenKind( def ) || ( IsChestKind( def ) && !IsEmptyKind( def ) ) ) && HasScript( def )
-             && !MapView_IsLeftOver( &fldActors[i] ) ) {
-            NoteFlag( def, &flags );
+        if ( fldActors[i].def != NULL && !MapView_IsLeftOver( &fldActors[i] ) ) {
+            Treasure_Add( &all, fldActors[i].def );
         }
     }
-    NoteDraws( gameState.map, &flags );
-    *chests = CountFlags( flags.chests );
-    *hidden = CountFlags( flags.hidden );
-    for ( i = 0; i < FASTDRAWS; i++ ) {
-        if ( flags.draws >> i & 1 ) {
-            hidden->all++;
-            hidden->found += IsDrawKnown( i );
-        }
-    }
+    Treasure_AddDraws( &all, gameState.map );
+    Treasure_Count( &all, chests, hidden );
 }
 
 /* ===== What is in it ===== */

@@ -104,6 +104,9 @@ static const choice_t chestMarks[] = {
 static const choice_t chestCounts[] = {
     { "off", "Off", "--no-map-count" }, { "on", "On", "--map-count" }, {}
 };
+static const choice_t placeCounts[] = {
+    { "off", "Off", "--no-map-places" }, { "on", "On", "--map-places" }, {}
+};
 static const choice_t chestContents[] = {
     { "off", "Off", "--no-map-contents" }, { "on", "On", "--map-contents" }, {}
 };
@@ -151,6 +154,8 @@ static const setting_t settings[] = {
       .help = { "Pink: closed, grey: open or empty.", "Blue: in pots, x: a Fast Draw." } },
     { .name = "mapcount", .page = PAGE_MAP, .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
       .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
+    { .name = "mapplaces", .page = PAGE_MAP, .label = "Count per place", .value = &mapPlaces, .choices = placeCounts,
+      .help = { "The same beside the names on the world", "map. A button there shows or hides it." } },
     { .name = "mapcontents", .page = PAGE_MAP, .label = "Chest contents", .value = &mapContents, .choices = chestContents,
       .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
     { .name = "mappeople", .page = PAGE_MAP, .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,

@@ -213,7 +213,7 @@ static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
 
 #define LETTER_W        8
 
-enum { WHITE = 1, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers for the letters' colours
+enum { WHITE = LETTERS_WHITE, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers for the letters' colours
 
 static void DrawText( int x, int y, int colour, const char *text )
 {
@@ -230,7 +230,7 @@ static void DrawText( int x, int y, int colour, const char *text )
     }
 }
 
-void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text )
+void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int letters, const char *text )
 {
     int i, j;
 
@@ -242,7 +242,7 @@ void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const ch
 
         for ( j = 0; j < MENU_LETTER_H * by; j++ ) {
             for ( i = 0; i < LETTER_W * by; i++ ) {
-                unsigned colour = fontColours[15 - WHITE][font[c / 32 * 16 + j / by][c % 32 * 8 + i / by]];
+                unsigned colour = fontColours[15 - letters][font[c / 32 * 16 + j / by][c % 32 * 8 + i / by]];
 
                 if ( colour && x + i >= 0 && y + j >= 0 && x + i < w && y + j < h ) {
                     dots[( y + j ) * w + x + i] = Colour24( colour );
@@ -250,6 +250,11 @@ void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const ch
             }
         }
     }
+}
+
+void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text )
+{
+    SetMenu_WriteIn( dots, w, h, x, y, by, LETTERS_WHITE, text );
 }
 
 // A button symbol of the set in force (buttons.c).

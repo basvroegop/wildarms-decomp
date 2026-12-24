@@ -8,7 +8,13 @@
 // The names are those that the game shows when the leader stands in a place. A place is known when the game's own map would show it,
 // or when the party has been on a map of that name (seen.c). The others are there only with "Rooms on maps" on whole, in grey.
 //
+// Beside a name is how many of the treasures of that place the party has, by the rules of the counter on the other maps, when those are
+// marked at all. Cross shows and hides that. What the maps of the places have comes off the disc while the page is open, some of them in
+// each frame (port/game/mapplaces.c); so the first time the numbers come a moment after the names. Places with treasures that have no
+// mark on any world are on a line of their own at the bottom, and so is what lies about in the world itself.
+//
 // Nothing is drawn again as long as nothing changes. The names find their places once for each size.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -24,9 +30,13 @@
 #define MOVE_BY         3                       // of the console's dots, in a frame
 #define MOVE_FAST       8                       // once the button has been held for
 #define FAST_AFTER      20                      // frames
-#define FARTHEST        36                      // a name from its place
+#define FARTHEST        48                      // a name from its place,
+#define FARTHEST_ALONE  72                      // and the only one there is, on the whole of Filgaia
 #define MARK            5
 #define BEYOND          0x101018                // the world's edge
+#define UNMARKED        8
+#define READING         4000                    // microseconds in a frame for the maps of the disc: the sound is waiting
+#define NAME_BYTES      32
 
 static const viewRoom_t *world;                 // its tiles
 static int              cols, rows;
@@ -37,6 +47,12 @@ static int              sizes[SIZES], sizeCount;        // dots of the screen fo
 static int              at;                             // the one that is shown
 static int              middleX, middleZ;               // the world's place in the middle of the picture, in dots of the game
 
+static viewCount_t      counts[TOWNS];                  // of the towns' treasures
+static viewTreasure_t   unmarked[UNMARKED];
+static int              unmarkedCount;
+static viewCount_t      loose;                          // what lies about in the world itself, not in a place of it
+static int              isCounted;                      // all of the maps have been read
+
 /* ===== The places ===== */
 
 static int HasName( int map, const char *name )
@@ -45,9 +61,9 @@ static int HasName( int map, const char *name )
 }
 
 // The game's map does not have the caves and towers that the party has been in, seen.c does.
-static int IsKnown( const viewTown_t *town )
+static int IsKnown( int map )
 {
-    const char  *name = MapView_PlaceName( town->map );
+    const char  *name = MapView_PlaceName( map );
     int         known[32], count = MapView_ReadKnown( known, 32 ), i;
 
     for ( i = 0; i < count; i++ ) {
@@ -87,7 +103,7 @@ static void ReadTowns( void )
 
         for ( j = 0; j < townCount && !IsSamePlace( &town, &towns[j] ); j++ ) {
         }
-        town.isKnown = IsKnown( &town );
+        town.isKnown = IsKnown( town.map );
         if ( j == townCount && ( town.isKnown || mapRooms ) ) {
             towns[townCount++] = town;
             known += town.isKnown;
@@ -95,6 +111,81 @@ static void ReadTowns( void )
     }
     qsort( towns, townCount, sizeof( *towns ), CompareTowns );
     Log_Print( LOG_SYS, "map: the world, %d of its %d places, %d known", townCount, all, known );
+}
+
+/* ===== The treasures ===== */
+
+static int ShowsCounts( void )
+{
+    return mapChests != MAPCHESTS_OFF && mapPlaces && isCounted;
+}
+
+// What is marked on the maps, in one number.
+static viewCount_t Sum( const viewCount_t *chests, const viewCount_t *hidden )
+{
+    int withHidden = mapChests == MAPCHESTS_HIDDEN;
+
+    return (viewCount_t){ chests->all + withHidden * hidden->all, chests->found + withHidden * hidden->found };
+}
+
+// Reads some more of the maps; 1 at the moment when all of them are there and have been counted.
+static int Count( void )
+{
+    static unsigned took, frames;
+    unsigned        began = Clock_Microseconds();
+    viewTreasure_t  of;
+    int             all, i;
+    viewCount_t     chests, hidden;
+
+    if ( isCounted || mapChests == MAPCHESTS_OFF ) {
+        return 0;
+    }
+    do {
+        isCounted = MapView_ReadPlaces();
+    } while ( !isCounted && Clock_Microseconds() - began < READING );
+    took += Clock_Microseconds() - began;
+    frames++;
+    if ( !isCounted ) {
+        return 0;
+    }
+    Log_Print( LOG_SYS, "map: the maps of all places read in %u us, over %u frames", took, frames );
+    took = frames = 0;
+    for ( i = 0; i < townCount; i++ ) {
+        MapView_CountPlace( towns[i].leadsTo, &of );
+        counts[i] = Sum( &of.chests, &of.hidden );
+        Log_Print( LOG_SYS, "map: %s has %d of %d chests, %d of %d hidden", MapView_PlaceName( towns[i].map ), of.chests.found,
+                   of.chests.all, of.hidden.found, of.hidden.all );
+    }
+    MapView_Count( &chests, &hidden );
+    loose = Sum( &chests, &hidden );
+    all = MapView_CountUnmarked( unmarked, UNMARKED );
+    unmarkedCount = 0;
+    for ( i = 0; i < all; i++ ) {
+        viewTreasure_t *place = &unmarked[i];
+
+        Log_Print( LOG_SYS, "map: %s, without a mark, has %d of %d chests, %d of %d hidden", MapView_PlaceName( place->map ),
+                   place->chests.found, place->chests.all, place->hidden.found, place->hidden.all );
+        if ( ( mapRooms || IsKnown( place->map ) ) && Sum( &place->chests, &place->hidden ).all ) {
+            unmarked[unmarkedCount++] = *place;
+        }
+    }
+    return 1;
+}
+
+// A place's name, with its count when that is shown and there is anything; the colour for it.
+static int NameOf( int map, viewCount_t count, char *text )
+{
+    if ( !ShowsCounts() || !count.all ) {
+        snprintf( text, NAME_BYTES, "%s", MapView_PlaceName( map ) );
+        return LETTERS_WHITE;
+    }
+    snprintf( text, NAME_BYTES, "%s %d/%d", MapView_PlaceName( map ), count.found, count.all );
+    return count.found == count.all ? LETTERS_DONE : LETTERS_WHITE;
+}
+
+static int HasCountLine( void )
+{
+    return ShowsCounts() && ( unmarkedCount || loose.all );
 }
 
 /* ===== What is shown of it ===== */
@@ -132,13 +223,15 @@ static int MoveMiddle( int middle, int step, int shown, int all )
 
 static void PlaceNames( const mapView_t *view, int by )
 {
-    int             allW = cols * sizes[at], allH = rows * sizes[at], i;
+    int             allW = cols * sizes[at], allH = rows * sizes[at], i, letters;
+    char            text[NAME_BYTES];
     labelSpace_t    space = { 0, 0, allW, allH };
 
     MapLabels_Begin( by, MARK * by, by, FARTHEST );
     MapLabels_Avoid( DotOf( view->leaderX ), DotOf( view->leaderZ ), 6 * by );
     for ( i = 0; i < townCount; i++ ) {
-        MapLabels_Add( MapView_PlaceName( towns[i].map ), DotOf( towns[i].x ), DotOf( towns[i].z ), KindOf( &towns[i] ) );
+        letters = NameOf( towns[i].map, counts[i], text );
+        MapLabels_AddIn( text, DotOf( towns[i].x ), DotOf( towns[i].z ), KindOf( &towns[i] ), letters );
     }
     MapLabels_Arrange( &space );
 }
@@ -152,9 +245,10 @@ static int HasRoomForAll( void )
 static void DrawNearestName( const mapView_t *view, const mapDrawing_t *to, int by )
 {
     labelSpace_t    all = { 0, 0, to->w, to->h };
-    int             nearest = 0, least = 0, i;
+    int             nearest = 0, least = 0, i, letters;
+    char            text[NAME_BYTES];
 
-    MapLabels_Begin( by, MARK * by, by, FARTHEST );
+    MapLabels_Begin( by, MARK * by, by, FARTHEST_ALONE );
     MapLabels_Avoid( DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, 6 * by );
     for ( i = 0; i < townCount; i++ ) {
         int x = towns[i].x - view->leaderX, z = towns[i].z - view->leaderZ, far = x * x + z * z;
@@ -166,8 +260,9 @@ static void DrawNearestName( const mapView_t *view, const mapDrawing_t *to, int 
         }
     }
     if ( townCount ) {
-        MapLabels_Add( MapView_PlaceName( towns[nearest].map ), DotOf( towns[nearest].x ) - to->left,
-                       DotOf( towns[nearest].z ) - to->top, KindOf( &towns[nearest] ) );
+        letters = NameOf( towns[nearest].map, counts[nearest], text );
+        MapLabels_AddIn( text, DotOf( towns[nearest].x ) - to->left, DotOf( towns[nearest].z ) - to->top, KindOf( &towns[nearest] ),
+                         letters );
         MapLabels_Arrange( &all );
         MapLabels_Draw( to->dots, to->w, to->h, 0, 0, &all );
     }
@@ -205,6 +300,32 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
     MapDraw_Leader( to, DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, view->direction );
 }
 
+// The dots at the bottom that the map does not have.
+static int LinesH( const mapPage_t *page )
+{
+    return ( HasCountLine() ? 2 : 1 ) * PAGE_LINE * page->by;
+}
+
+static void WriteCountLine( mapPage_t *page )
+{
+    int         by = page->by, y = MapPage_LineTop( page ) - PAGE_LINE * by, x = 8 * by, i, letters;
+    char        text[NAME_BYTES];
+
+    for ( i = page->w * ( page->h - 2 * PAGE_LINE * by ); i < page->w * ( page->h - PAGE_LINE * by ); i++ ) {
+        page->dots[i] = page->dots[i] >> 2 & 0x3F3F3F;
+    }
+    if ( loose.all ) {                            // as the counters of the other maps
+        MapDraw_Mark( page->dots, page->w, page->h, MARK_HIDDEN, x, y + 3 * by, 7 * by, by );
+        snprintf( text, sizeof( text ), "%d/%d", loose.found, loose.all );
+        x = MapPage_Write( page, x + 11 * by, y, text ) + 8 * by;
+    }
+    for ( i = 0; i < unmarkedCount; i++ ) {
+        letters = NameOf( unmarked[i].map, Sum( &unmarked[i].chests, &unmarked[i].hidden ), text );
+        SetMenu_WriteIn( page->dots, page->w, page->h, x, y, by, letters, text );
+        x += ( (int)strlen( text ) * MENU_LETTER_STEP + 8 ) * by;
+    }
+}
+
 static void WriteLine( mapPage_t *page )
 {
     int by = page->by, y = MapPage_LineTop( page ), x = 8 * by;
@@ -212,9 +333,13 @@ static void WriteLine( mapPage_t *page )
     MapPage_Line( page );
     x = MapPage_Button( page, x, y, SYMBOL_L1 );
     x = MapPage_Button( page, x, y, SYMBOL_R1 );
-    x = MapPage_Write( page, x, y, "Zoom" ) + 10 * by;
+    x = MapPage_Write( page, x, y, "Zoom" ) + 6 * by;
     x = MapPage_Button( page, x, y, SYMBOL_TRIANGLE );
-    x = MapPage_Write( page, x, y, "Party" ) + 10 * by;
+    x = MapPage_Write( page, x, y, "Party" ) + 6 * by;
+    if ( mapChests != MAPCHESTS_OFF ) {
+        x = MapPage_Button( page, x, y, SYMBOL_CROSS );
+        x = MapPage_Write( page, x, y, "Chests" ) + 6 * by;
+    }
     x = MapPage_Button( page, x, y, SYMBOL_SELECT );
     MapPage_Write( page, x, y, "Close" );
 }
@@ -250,34 +375,37 @@ static void Move( const mapView_t *view, const mapPage_t *page )
     held = x || z ? held + 1 : 0;
     step = ( held > FAST_AFTER ? MOVE_FAST : MOVE_BY ) * page->by * TILE / sizes[at];
     middleX = MoveMiddle( middleX, x * step, page->w, cols * sizes[at] );
-    middleZ = MoveMiddle( middleZ, z * step, page->h - PAGE_LINE * page->by, rows * sizes[at] );
+    middleZ = MoveMiddle( middleZ, z * step, page->h - LinesH( page ), rows * sizes[at] );
     if ( page->pressed & BUTTON_TRIANGLE ) {
         middleX = view->leaderX;
         middleZ = view->leaderZ;
     }
 }
 
-// The picture of now, when it is not the one that is shown already.
-static void Update( const mapView_t *view, mapPage_t *page )
+// The picture of now, when it is not the one that is shown already. isNew: the names have other numbers beside them.
+static void Update( const mapView_t *view, mapPage_t *page, int isNew )
 {
     static mapDrawing_t shown;
     mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by };
     unsigned            began = Clock_Microseconds();
 
     to.w = page->w;
-    to.h = page->h - PAGE_LINE * page->by;
+    to.h = page->h - LinesH( page );
     to.left = FirstDot( middleX, to.w, cols * to.size );
     to.top = FirstDot( middleZ, to.h, rows * to.size );
-    if ( page->frames && to.size == shown.size && to.left == shown.left && to.top == shown.top ) {
+    if ( page->frames && !isNew && to.size == shown.size && to.left == shown.left && to.top == shown.top ) {
         return;
     }
     MapPage_Clear( page );
-    if ( ( !page->frames || to.size != shown.size ) && HasRoomForAll() ) {
+    if ( ( !page->frames || isNew || to.size != shown.size ) && HasRoomForAll() ) {
         PlaceNames( view, page->by );
     }
     shown = to;
     Draw( view, &to, page->by );
     WriteLine( page );
+    if ( HasCountLine() ) {
+        WriteCountLine( page );
+    }
     MapPage_Arrows( page, to.h, to.left > 0, to.left + to.w < cols * to.size, to.top > 0, to.top + to.h < rows * to.size );
     Log_Print( LOG_SYS, "map: the world at %d dots, from %d %d, in %d us", to.size, to.left, to.top, (int)( Clock_Microseconds() - began ) );
 }
@@ -286,6 +414,8 @@ void MapWorld_Run( const mapView_t *view )
 {
     mapPage_t   page;
     pageEnd_t   end;
+    unsigned    closing = BUTTON_CIRCLE | ( mapChests == MAPCHESTS_OFF ? BUTTON_CROSS : 0 );
+    int         isNew;
 
     world = &view->bounds;
     cols = world->x1 - world->x0;
@@ -294,17 +424,25 @@ void MapWorld_Run( const mapView_t *view )
         return;
     }
     ReadTowns();
+    MapView_BeginPlaces();
+    isCounted = 0;
     FindSizes( &page );
     at = sizes[0] * 2 < page.by * 3;            // the whole of it when that is not too small
     middleX = view->leaderX;
     middleZ = view->leaderZ;
     do {
-        Update( view, &page );
+        isNew = Count();
+        if ( page.frames && page.pressed & BUTTON_CROSS ) {
+            mapPlaces = !mapPlaces;             // kept in the settings file, as if it had been changed in the menu
+            isNew = 1;
+        }
+        Update( view, &page, isNew );
         end = MapPage_Show( &page );
-        if ( page.pressed & ( BUTTON_CIRCLE | BUTTON_CROSS ) && end == PAGE_STAYS ) {
+        if ( page.pressed & closing && end == PAGE_STAYS ) {
             end = PAGE_CLOSES;
         }
         Move( view, &page );
     } while ( end == PAGE_STAYS );
     MapPage_Close( end );
+    Settings_Save();                            // if Cross has changed anything
 }

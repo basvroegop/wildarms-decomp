@@ -1,0 +1,38 @@
+# chest.play -- the map of the world, a chest opened on another map, and that of the world again; the counter of that map before and after
+#     slot=N name=PATH and toworld.play's; inMap inX inZ inDir: where the party goes in; x z: the chest there
+include port/tests/load.play
+poke gameFlags+25:1 = 0                              # flags 200 to 215: the chests of that row, which the save has open
+poke gameFlags+26:1 = 0
+let worldX = toX
+let worldZ = toZ
+include port/tests/largemaps/toworld.play
+press select
+wait 60
+press circle
+wait 30
+let toMap = inMap
+let toX = inX
+let toZ = inZ
+let toDir = inDir
+include port/tests/goto.play
+wait 90
+map 0 $name-before
+go x z max 1500
+hold up 8
+wait 4
+press cross
+wait 40
+mash cross 10 until running !& 0x60000107 max 900
+wait 30
+map 0 $name-after
+let toMap = 0
+let toX = worldX
+let toZ = worldZ
+let toDir = 0
+include port/tests/goto.play
+wait 90
+press select
+wait 60
+press circle
+wait 30
+stop

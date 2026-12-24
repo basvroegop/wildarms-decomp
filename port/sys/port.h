@@ -119,6 +119,8 @@ void SetMenu_AskNow( void );                        // the same, but not even fo
 #define MENU_LETTER_H   12
 #define MENU_LETTER_STEP 7                          // the game's own menus set them that close
 void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text );
+void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int letters, const char *text );  // in another colour:
+enum { LETTERS_WHITE = 1, LETTERS_DONE = 4 };       // the game's numbers for them
 int  SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol );    // of a button (SYMBOL_ below); its width
 
 /* ===== Holding the game for them (pause.c) ===== */
@@ -494,7 +496,7 @@ enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_R
 enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also what lies hidden in pots and crates
 
 extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
-extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapContents, mapPeople, mapTrail;     // settings
+extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapTrail;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map

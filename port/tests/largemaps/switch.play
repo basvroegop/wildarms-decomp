@@ -1,0 +1,37 @@
+# switch.play -- Cross on the map of the world: with treasures on it shows and hides the numbers, and the page stays; without, it closes it
+#     slot=N name=PATH and toworld.play's; closes=0|1: what Cross does
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+let at = vsyncs
+press select
+wait 60
+shot $name-0.png
+press cross
+wait 6
+if closes == 1
+    wait 20
+    if vsyncs < at + 20
+        fail Cross does not close the page
+    end
+    stop
+end
+shot $name-1.png
+press cross
+wait 6
+shot $name-2.png
+press cross
+wait 6
+if vsyncs > at + 14
+    fail the game goes on behind the map
+end
+press circle
+wait 20
+if vsyncs < at + 20
+    fail the game does not go on
+end
+press select                                         # it is as it was left
+wait 60
+shot $name-3.png
+press select
+wait 20
+stop
