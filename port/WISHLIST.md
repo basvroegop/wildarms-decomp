@@ -157,12 +157,13 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
 | 4 | No black strips above and below in battles | not begun |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
-| 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
-| 6 | 60 pictures a second in battles | not begun; the largest of these |
-| | RetroAchievements | user, 2026-12-24; not begun, its place in the order is open; see below |
+| 5 | A study of a 64-bit port: what it takes, and what it means for save states | proposed 2026-12-24: a state holds addresses, so it comes before them; an hour or two |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
+| 7 | 60 pictures a second in battles | not begun; right after the save states (user, 2026-12-24); the largest of these |
+| | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
-| | A build for the Mac | after 6, with a study first; see below |
+| | A build for the Mac | needs the 64-bit port, see 5 and below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
