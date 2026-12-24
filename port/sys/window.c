@@ -33,7 +33,8 @@ volatile int    screenW, screenH;               // what there is to fill: the op
     F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
     F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
     F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver ) F( GetWindowFlags ) F( GetWindowSize ) F( SetWindowSize )     \
-    F( GetWindowDisplayIndex ) F( GetDisplayUsableBounds )
+    F( GetWindowDisplayIndex ) F( GetDisplayUsableBounds ) F( SetHintWithPriority ) F( GameControllerGetType )          \
+    F( GameControllerGetVendor ) F( GameControllerGetProduct ) F( GameControllerMapping ) F( free ) F( GetKeyFromScancode )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -281,7 +282,9 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_SPACE, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
 };
 
-// by place, as on the console: the lowest of the four buttons is the cross
+// By place, as on the console: the lowest of the four buttons is the cross. SDL's names are the letters of an Xbox
+// controller, and Window_Init tells it to keep to their places on every other one. (By itself it goes by the printed letters
+// on Nintendo's, where A and B, and X and Y, are the other way round.) buttonart.c has the letters for these places.
 static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_A] = BUTTON_CROSS,
     [SDL_CONTROLLER_BUTTON_B] = BUTTON_CIRCLE,
@@ -306,6 +309,7 @@ static struct {
     unsigned            buttons, triggers;
     int                 stickX, stickY;
 } pads[MAX_PADS];
+static int          playing;            // the controller that was used last
 
 // eight directions of 45 degrees each: a direction counts from 22.5 degrees off the other one
 static unsigned StickDirections( int x, int y )
@@ -347,6 +351,79 @@ static void SendButtons( void )
     Input_SetHeld( held );
 }
 
+/* ===== Which symbols suit them: "Automatic" of the button symbols (buttons.c) ===== */
+
+#define VALVE           0x28DE
+#define DECK_CONTROLS   0x1205
+
+// Whether its letters are where Nintendo has them: SDL knows other makers' controllers that are so by an entry for each of the
+// two ways to read them.
+static int HasNintendoLetters( SDL_GameController *pad )
+{
+    char    *mapping = sdl.GameControllerMapping( pad );
+    int     has = mapping && strstr( mapping, SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS );
+
+    sdl.free( mapping );
+    return has;
+}
+
+static int SymbolsOf( SDL_GameController *pad )
+{
+    const char *onDeck = getenv( "SteamDeck" );         // Steam sets it there; its own controls come as Steam's virtual controller
+
+    switch ( sdl.GameControllerGetType( pad ) ) {
+    case SDL_CONTROLLER_TYPE_PS3:
+    case SDL_CONTROLLER_TYPE_PS4:
+    case SDL_CONTROLLER_TYPE_PS5:
+        return SYMBOLS_PLAYSTATION;
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
+        return SYMBOLS_NINTENDO;
+    default:
+        if ( sdl.GameControllerGetVendor( pad ) == VALVE
+             && ( sdl.GameControllerGetProduct( pad ) == DECK_CONTROLS || ( onDeck && !strcmp( onDeck, "1" ) ) ) ) {
+            return SYMBOLS_DECK;
+        }
+        return HasNintendoLetters( pad ) ? SYMBOLS_NINTENDO : SYMBOLS_XBOX;
+    }
+}
+
+static void TellSymbols( void )
+{
+    int i;
+
+    for ( i = 0; i < MAX_PADS && !pads[playing].handle; i++ ) {
+        playing = ( playing + 1 ) % MAX_PADS;
+    }
+    Buttons_SetPad( pads[playing].handle ? SymbolsOf( pads[playing].handle ) : SYMBOLS_KEYBOARD );
+}
+
+static void PlaysWith( int pad )
+{
+    if ( pad != playing ) {
+        playing = pad;
+        TellSymbols();
+    }
+}
+
+// The keys are known by their place, and what is printed on them depends on the keyboard: Z is W on a French one.
+static void TellKeys( void )
+{
+    int i;
+
+    for ( i = sizeof( keys ) / sizeof( keys[0] ) - 1; i >= 0; i-- ) {
+        if ( keys[i].key >= SDL_SCANCODE_A && keys[i].key <= SDL_SCANCODE_Z ) {
+            SDL_Keycode code = sdl.GetKeyFromScancode( keys[i].key );
+
+            Buttons_SetKey( keys[i].button, code >= 'a' && code <= 'z' ? code - 'a' + 'A' : 0 );
+        }
+    }
+}
+
+/* ===== What they send ===== */
+
 static int FindPad( SDL_JoystickID id )
 {
     int i;
@@ -377,6 +454,8 @@ static void AddPad( int device )
     pads[i].handle = handle;
     pads[i].id = sdl.JoystickInstanceID( sdl.GameControllerGetJoystick( handle ) );
     Log_Print( LOG_PAD, "controller: %s", sdl.GameControllerName( handle ) );
+    playing = i;
+    TellSymbols();
 }
 
 static void RemovePad( SDL_JoystickID id )
@@ -387,6 +466,7 @@ static void RemovePad( SDL_JoystickID id )
         sdl.GameControllerClose( pads[i].handle );
         pads[i].handle = NULL;
         Log_Print( LOG_PAD, "a controller is gone" );
+        TellSymbols();
     }
 }
 
@@ -397,6 +477,7 @@ static void OnPadButton( const SDL_ControllerButtonEvent *event )
     if ( i >= 0 && event->button < SDL_CONTROLLER_BUTTON_MAX ) {
         if ( event->state == SDL_PRESSED ) {
             pads[i].buttons |= padButtons[event->button];
+            PlaysWith( i );
         } else {
             pads[i].buttons &= ~padButtons[event->button];
         }
@@ -627,6 +708,7 @@ void Window_Init( void )
     }
     sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
     sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
+    sdl.SetHintWithPriority( SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0", SDL_HINT_OVERRIDE );   // see padButtons
     if ( sdl.Init( SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER ) < 0 ) {
         wrong = sdl.GetError();
     } else if ( !getenv( "SDL_VIDEODRIVER" ) && !strcmp( sdl.GetCurrentVideoDriver(), "offscreen" ) ) {
@@ -660,6 +742,7 @@ void Window_Open( void )
     Log_Print( LOG_SYS, "window: %s, %s", info.name,
                info.flags & SDL_RENDERER_PRESENTVSYNC ? "waits for the screen" : "does not wait for the screen" );
     sdl.ShowCursor( windowFull ? SDL_DISABLE : SDL_ENABLE );
+    TellKeys();
     OpenQueue();
     windowOpen = 1;
 }
@@ -674,6 +757,9 @@ static void OnEvent( const SDL_Event *event )
         if ( event->window.event == SDL_WINDOWEVENT_FOCUS_LOST ) {
             LetGo();
         }
+        break;
+    case SDL_KEYMAPCHANGED:
+        TellKeys();
         break;
     case SDL_KEYDOWN:
     case SDL_KEYUP:

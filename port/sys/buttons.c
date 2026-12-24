@@ -29,8 +29,10 @@ int Buttons_Set( void )
 
 void Buttons_SetPad( int set )
 {
+    static const char *const names[] = { "PlayStation", "Xbox", "Steam Deck", "Nintendo", "keyboard" };
+
     if ( __atomic_exchange_n( &padSet, set, __ATOMIC_RELAXED ) != set ) {
-        Log_Print( LOG_PAD, "button symbols: %d, by what is connected", set );
+        Log_Print( LOG_PAD, "button symbols that suit: %s", names[set] );
     }
 }
 
