@@ -5,6 +5,8 @@
 //   LOOK_TILES  the game's own tiles, made smaller: what the player sees anyway, so it gives no secret away
 //   LOOK_FLAT   only the ground one can walk on, as flat shapes with an edge
 //   LOOK_MIXED  the tiles, and what one cannot walk on darker
+// What the party has not seen yet is left out, or see-through: the program that shows the map mixes such dots with what is behind it.
+//
 // The ground is found by walking: from the doors, the chests, the people, the leader, and where he has come down before.
 #include <stdlib.h>
 #include <string.h>
@@ -178,7 +180,7 @@ static void FindGround( const mapView_t *view, const viewRoom_t *part, int fromL
         WalkFrom( view, part, view->doors[i].x, view->doors[i].z, view->doors[i].height );
     }
     for ( i = 0; i < view->markCount; i++ ) {           // and an island with a chest or somebody on it
-        if ( view->marks[i].height % 2 == 0 || HasDoorAt( view, part, view->marks[i].height ) ) {
+        if ( view->marks[i].kind != MARK_HIDDEN && ( view->marks[i].height % 2 == 0 || HasDoorAt( view, part, view->marks[i].height ) ) ) {
             WalkFrom( view, part, view->marks[i].x, view->marks[i].z, view->marks[i].height );
         }
     }
@@ -354,6 +356,12 @@ static unsigned Darker( unsigned colour, int of256 )
     return ( colour & OPAQUE ) | rb | g;
 }
 
+// A dot of a tile as it goes into the map. One that is a hole for the greater part is nothing.
+static unsigned Covering( unsigned colour, int isSeen )
+{
+    return colour >> 24 < MAP_COVERS ? 0 : isSeen ? colour : ( colour & 0xFFFFFF ) | (unsigned)MAP_UNSEEN << 24;
+}
+
 // x and z in tiles of the map
 static int IsSeen( const mapDrawing_t *to, int x, int z )
 {
@@ -362,10 +370,17 @@ static int IsSeen( const mapDrawing_t *to, int x, int z )
     return !to->seen || to->seen[at >> 3] >> ( at & 7 ) & 1;
 }
 
+static int IsShown( const mapDrawing_t *to, int x, int z )
+{
+    return to->whole || IsSeen( to, x, z );
+}
+
 #define FLOOR_COLOUR    0xE05070A8u
 #define EDGE_COLOUR     0xFFF0F0F8u
 #define DOOR_COLOUR     0xFFFFC830u
 #define CHEST_COLOUR    0xFFF868E8u
+#define OPEN_COLOUR     0xFFC0A8D0u
+#define HIDDEN_COLOUR   0xFF40E0F8u
 #define PERSON_COLOUR   0xFF48F060u
 #define TRAIL_COLOUR    0xFFF8F8F8u
 #define DARK            0xFF101018u
@@ -377,10 +392,11 @@ static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
 
     for ( z = 0; z < to->h; z++ ) {
         for ( x = 0; x < to->w; x++ ) {
-            int mapX = to->left + x, mapZ = to->top + z, edge = 0;
+            int         mapX = to->left + x, mapZ = to->top + z, edge = 0;
+            int         tileX = part->x0 + mapX / to->size, tileZ = part->z0 + mapZ / to->size;
+            unsigned    colour;
 
-            if ( !IsGround( mapX, mapZ, to->size )
-                 || !IsSeen( to, part->x0 + mapX / to->size, part->z0 + mapZ / to->size ) ) {
+            if ( !IsGround( mapX, mapZ, to->size ) || !IsShown( to, tileX, tileZ ) ) {
                 continue;
             }
             for ( j = -thick; j <= thick && !edge; j++ ) {
@@ -388,7 +404,8 @@ static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
                     edge = i * i + j * j <= thick * thick && !IsGround( mapX + i, mapZ + j, to->size );
                 }
             }
-            to->dots[z * to->w + x] = edge ? EDGE_COLOUR : FLOOR_COLOUR;
+            colour = edge ? EDGE_COLOUR : FLOOR_COLOUR;
+            to->dots[z * to->w + x] = Covering( colour, IsSeen( to, tileX, tileZ ) );
         }
     }
 }
@@ -518,22 +535,27 @@ static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const view
     }
     for ( z = to->top / size; z * size < to->top + to->h; z++ ) {
         for ( x = to->left / size; x * size < to->left + to->w; x++ ) {
-            const unsigned *dots;
+            const unsigned  *dots;
+            int             isSeen;
 
             if ( x < 0 || z < 0 || x >= part->x1 - part->x0 || z >= part->z1 - part->z0
-                 || !IsSeen( to, part->x0 + x, part->z0 + z ) ) {
+                 || !IsShown( to, part->x0 + x, part->z0 + z ) ) {
                 continue;
             }
+            isSeen = IsSeen( to, part->x0 + x, part->z0 + z );
             dots = TileDots( view, part->x0 + x, part->z0 + z );
             for ( j = 0; j < size; j++ ) {
                 for ( i = 0; i < size; i++, dots++ ) {
-                    int toX = x * size + i - to->left, toZ = z * size + j - to->top;
+                    int         toX = x * size + i - to->left, toZ = z * size + j - to->top;
+                    unsigned    dot = *dots;
 
                     if ( toX < 0 || toZ < 0 || toX >= to->w || toZ >= to->h ) {
                         continue;
                     }
-                    to->dots[toZ * to->w + toX] = to->look == LOOK_MIXED && !IsGround( x * size + i, z * size + j, size )
-                                                ? Darker( *dots, 96 ) : *dots;
+                    if ( to->look == LOOK_MIXED && !IsGround( x * size + i, z * size + j, size ) ) {
+                        dot = Darker( dot, 96 );
+                    }
+                    to->dots[toZ * to->w + toX] = Covering( dot, isSeen );
                 }
             }
         }
@@ -614,25 +636,58 @@ static void DrawTrail( const mapDrawing_t *to, const viewRoom_t *part )
     }
 }
 
-// A closed chest is a box with a lid, somebody is a round dot. As with the doors, a dark edge keeps them apart from what is behind.
-static void DrawMark( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark )
+// A dot of a mark of size x size dots, x and z from its upper left corner: 0 where the mark has none, DARK for its edge. A closed chest
+// is a box with a lid, an open one the same without its upper side and with nothing in it, a hidden item a diamond, somebody a
+// round dot. As with the doors, a dark edge keeps them apart from what is behind.
+static unsigned MarkDot( markKind_t kind, int x, int z, int size, int line )
 {
-    int size = to->mark, x = ( mark->x - part->x0 * TILE ) * to->size / TILE - to->left - size / 2;
-    int z = ( mark->z - part->z0 * TILE ) * to->size / TILE - to->top - size / 2, i, j;
+    int fromX = abs( 2 * x + 1 - size ), fromZ = abs( 2 * z + 1 - size );       // from the middle, in halves
+    int far = fromX * fromX + fromZ * fromZ, reach = size + 2 * line, side = size / 3;
+    int isInside = x >= 0 && z >= 0 && x < size && z < size;
 
-    for ( j = -to->line; j < size + to->line; j++ ) {
-        for ( i = -to->line; i < size + to->line; i++ ) {
-            int fromX = 2 * i + 1 - size, fromZ = 2 * j + 1 - size, far = fromX * fromX + fromZ * fromZ;    // from the middle, in halves
-            int reach = size + 2 * to->line;
+    switch ( kind ) {
+    case MARK_CHEST:
+        return !isInside || ( size > 4 && z >= side && z < side + line ) ? DARK : CHEST_COLOUR;
+    case MARK_OPEN_CHEST:
+        return isInside && ( x < side || x >= size - side || z >= size - side ) ? OPEN_COLOUR : DARK;
+    case MARK_HIDDEN:
+        return fromX + fromZ <= size ? HIDDEN_COLOUR : fromX + fromZ <= size + 2 * line ? DARK : 0;
+    case MARK_PERSON:
+        return far < size * size ? PERSON_COLOUR : far < reach * reach ? DARK : 0;
+    }
+    return 0;
+}
 
-            if ( mark->kind == MARK_CHEST ) {
-                int isEdge = i < 0 || j < 0 || i >= size || j >= size, lid = size > 4 && j >= size / 3 && j < size / 3 + to->line;
+void MapDraw_Mark( unsigned *dots, int w, int h, markKind_t kind, int x, int z, int size, int line )
+{
+    int i, j;
 
-                Dot( to, x + i, z + j, isEdge || lid ? DARK : CHEST_COLOUR );
-            } else if ( far < reach * reach ) {
-                Dot( to, x + i, z + j, far < size * size ? PERSON_COLOUR : DARK );
+    for ( j = -line; j < size + line; j++ ) {
+        for ( i = -line; i < size + line; i++ ) {
+            unsigned dot = MarkDot( kind, i, j, size, line );
+
+            if ( dot && x + i >= 0 && z + j >= 0 && x + i < w && z + j < h ) {
+                dots[( z + j ) * w + x + i] = dot;
             }
         }
+    }
+}
+
+int MapDraw_MarkPlace( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark, int *x, int *z )
+{
+    int isWanted = mark->kind == MARK_PERSON ? to->people : mark->kind == MARK_HIDDEN ? to->hidden : to->chests;
+
+    *x = ( mark->x - part->x0 * TILE ) * to->size / TILE - to->left;
+    *z = ( mark->z - part->z0 * TILE ) * to->size / TILE - to->top;
+    return isWanted && IsInside( part, mark->x, mark->z ) && IsShown( to, mark->x / TILE, mark->z / TILE );
+}
+
+static void DrawMark( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark )
+{
+    int x, z;
+
+    if ( MapDraw_MarkPlace( to, part, mark, &x, &z ) ) {
+        MapDraw_Mark( to->dots, to->w, to->h, mark->kind, x - to->mark / 2, z - to->mark / 2, to->mark, to->line );
     }
 }
 
@@ -682,17 +737,12 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
     for ( i = 0; i < view->doorCount && to->mark; i++ ) {
         const viewDoor_t *door = &view->doors[i];
 
-        if ( IsMarked( door ) && IsInside( part, door->x, door->z ) && IsSeen( to, door->x / TILE, door->z / TILE ) ) {
+        if ( IsMarked( door ) && IsInside( part, door->x, door->z ) && IsShown( to, door->x / TILE, door->z / TILE ) ) {
             DrawDoor( to, part, door );
         }
     }
     for ( i = 0; i < view->markCount && to->mark; i++ ) {
-        const viewMark_t *mark = &view->marks[i];
-
-        if ( ( mark->kind == MARK_CHEST ? to->chests : to->people ) && IsInside( part, mark->x, mark->z )
-             && IsSeen( to, mark->x / TILE, mark->z / TILE ) ) {
-            DrawMark( to, part, mark );
-        }
+        DrawMark( to, part, &view->marks[i] );
     }
     if ( to->mark && IsInside( part, view->leaderX, view->leaderZ ) ) {
         DrawLeader( to, view, part );

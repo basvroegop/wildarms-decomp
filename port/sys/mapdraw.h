@@ -7,6 +7,10 @@
 
 typedef enum { LOOK_TILES, LOOK_FLAT, LOOK_MIXED, LOOKS } mapLook_t;
 
+// How much a dot of the map covers what is behind it: 0 nothing, MAP_COVERS or more all of it, MAP_UNSEEN half
+#define MAP_COVERS      0x80
+#define MAP_UNSEEN      0x60
+
 #define MAP_SIZE_MOST   64                      // dots for a tile
 
 // a place where the party has stood and which no door leads to on foot: behind a jump, off a platform
@@ -15,7 +19,7 @@ typedef struct {
 } mapStart_t;
 
 typedef struct {
-    unsigned            *dots;                  // 0xAARRGGBB, alpha 0 where there is nothing
+    unsigned            *dots;                  // 0xAARRGGBB, AA as above
     int                 w, h;
     int                 size;                   // dots for a tile, up to MAP_SIZE_MOST
     int                 left, top;              // which dot of the whole part's map the picture's first one is
@@ -23,9 +27,10 @@ typedef struct {
     int                 line;                   // the edges around them
     mapLook_t           look;
     int                 plain;                  // as dark as the game has it: else a dark place is made lighter
-    const unsigned char *seen;                  // a bit for each tile of the map, seenCols to a row; NULL: all of it is shown
+    const unsigned char *seen;                  // a bit for each tile of the map, seenCols to a row; NULL: all of it has been seen
     int                 seenCols;
-    int                 chests, people;         // whether they are marked
+    int                 whole;                  // 1: what has not been seen is there too, see-through; its doors, chests and people as well
+    int                 chests, hidden, people; // whether they are marked
     const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them
     int                 startCount;
@@ -35,6 +40,11 @@ typedef struct {
 void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
 // For LOOK_FLAT and LOOK_MIXED: whether the leader stands on ground that one gets to neither from a door nor from the starts.
 int  MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const mapStart_t *starts, int startCount );
+
+// One mark by itself, size x size dots and an edge of line dots around it, its upper left corner at x, z of a picture of w x h dots.
+void MapDraw_Mark( unsigned *dots, int w, int h, markKind_t kind, int x, int z, int size, int line );
+// Where in the drawing the middle of one of the map's marks is; 0 when it is not drawn.
+int  MapDraw_MarkPlace( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark, int *x, int *z );
 
 void MapDraw_Forget( void );                    // the tiles kept from earlier drawings: the game may have changed their colours
 

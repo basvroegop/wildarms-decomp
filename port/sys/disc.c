@@ -15,6 +15,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
+#include "../include/mapview.h"
 
 #define RAW_DATA            24          // sync, header and subheader before the data (mode 2)
 #define ROOT_SECTOR         16          // the volume descriptor
@@ -170,6 +171,24 @@ void Disc_ReadSector( int sector, void *data )
 {
     ReadData( sector, data );
     Module_PatchSector( sector, data );
+}
+
+int Disc_ReadPart( const char *file, int offset, void *to, int size )
+{
+    unsigned char   data[SECTOR_BYTES];
+    int             sector, whole, done, n;
+
+    if ( !Disc_FindFile( file, &sector, &whole ) || offset < 0 || offset + size > whole ) {
+        return 0;
+    }
+    for ( done = 0; done < size; done += n ) {
+        int first = ( offset + done ) % SECTOR_BYTES;
+
+        n = size - done < SECTOR_BYTES - first ? size - done : SECTOR_BYTES - first;
+        ReadData( sector + ( offset + done ) / SECTOR_BYTES, data );
+        memcpy( (char *)to + done, data + first, n );
+    }
+    return 1;
 }
 
 int Disc_ReadRaw( int sector, void *raw )
