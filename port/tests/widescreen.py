@@ -15,6 +15,7 @@ NAME picks checks by the start of their names; without one, all of them.
                 the console's picture ends
     doors       into the places of both worlds and out again: no black bar beside the old edge while the view comes nearer, the
                 picture fades and the new map appears
+    pan         a scene in which the view goes over the world without the leader and shakes: no figure is cut at the old edge
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
     centred     films, the title, the choice of a save: as they were, with black sides
@@ -456,6 +457,50 @@ def doors():
     return '%d places of both worlds, %d entered and %d left again: no black bar beside the old edge' % (len(found), entered, left)
 
 
+# ===== The view goes over the world by itself =====
+
+def torn(rows, at):
+    """how many rows in one go have a step between the columns at - 1 and at, and none beside them: a figure that is only drawn on one side"""
+    most = run = 0
+    for row in rows[20:220]:
+        a, b, c, d = [sum(row[3 * x:3 * x + 3]) for x in range(at - 2, at + 2)]
+        run = run + 1 if abs(b - c) > 40 and abs(b - c) > 2 * (abs(a - b) + abs(c - d)) else 0
+        most = max(most, run)
+    return most
+
+
+def pan():
+    """The leader is away then, and the game draws no figures of the world where the view is; the view shakes as well. No figure ends at the
+    old edge, and no black column stands there."""
+    def one(aspect):
+        base = OUT / ('pan-%s' % aspect.replace(':', ''))
+        copy = base.with_suffix('.mcd')
+        shutil.copy(CARD_OF_PLACES, copy)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--skip-intro', '--headless', '--fast', '--card2=none', '--card1=%s' % copy,
+                               '--play=port/tests/widescreen/pan.play,slot=0,name=%s' % base, *KINDS[aspect]],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        assert done.returncode == 0, 'the pan at %s did not run' % aspect
+        count, wrong = 0, []
+        for path, start in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns \d+ to \d+, the game's from (-?\d+)", done.stdout.decode('latin1')):
+            path, start = Path(path + '.png'), int(start)
+            rows = read(path)
+            count += 1
+            lines = [sum(not any(row[3 * x:3 * x + 3]) for row in rows[20:220]) for x in (start - 1, start, start + 319, start + 320)]
+            usual = max(torn(rows, start + side + by) for side in (0, 320) for by in range(-12, 13) if abs(by) > 1)
+            if sum(map(any, rows[100:120])) and max(lines) > min(lines) + 150 or max(torn(rows, start), torn(rows, start + 320)) > max(9, usual):
+                wrong.append(path.stem)                 # it stays, to look at
+            else:
+                path.unlink()
+        return count, wrong
+
+    found = list(POOL.map(one, ('16:10', '16:9', '21:9')))
+    wrong = [name for _, names in found for name in names]
+    assert min(count for count, _ in found) > 100, 'only %s pictures' % ', '.join(str(count) for count, _ in found)
+    assert not wrong, '%d pictures have something that ends at the old edge: %s' % (len(wrong), ' '.join(wrong[:12]))
+    return '%d pictures of the way, nothing ends at the old edge' % sum(count for count, _ in found)
+
+
 # ===== Battles =====
 
 def fights():
@@ -645,7 +690,7 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, effects, seams, doors, fights, centred, sheet)
+          saves, maps, effects, seams, doors, pan, fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

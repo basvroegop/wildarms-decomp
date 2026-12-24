@@ -230,21 +230,43 @@ static void DrawLayers( s32 buf, way_t way, s32 by, s32 left, s32 right )
     }
 }
 
+static s32 Wrapped( s32 x )             // a way over the world, the shorter one round
+{
+    x &= FLD_WORLD_MASK;
+    return x > FLD_WORLD_MASK / 2 ? x - FLD_WORLD_MASK - 1 : x;
+}
+
+// Whether the view has left the leader, as a script does that shows the world from above. On foot the game draws the figures of the
+// world within 192 dots of the leader, wherever the view is. So in such a scene ships and the like are not there on the console
+// either, and in a strip they would end where the game's picture begins.
+static s32 ViewIsAway( void )
+{
+    const fldLayer_t    *layer = gameState.player->layer;
+
+    return ABS( Wrapped( gameState.leader->body.x - viewW / 2 - layer->scrollX ) ) > 16
+           || ABS( Wrapped( gameState.leader->body.z - viewH / 2 - 16 - layer->scrollY ) ) > 16;
+}
+
 // The figures' places on the screen and whether they can be seen, as Fld_UpdateActors and Fld_RunPlayer have worked them out for
 // the game's camera. extra: how much farther to the sides than on the console they are seen.
 static void PlaceFigures( s32 by, s32 extra )
 {
     fldActor_t  *actor;
     s32         i, in, x, z;
+    s32         onFoot = worldMode && !( worldMode & WORLDF_FLYING );
+    s32         far = onFoot && ViewIsAway() ? 192 : viewW / 2 + 64 + extra;    // from the leader, or from the middle
 
     for ( i = 0, actor = fldActors; i < actorCount; i++, actor++ ) {
         if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_UNDER_AREA ) ) {
             continue;
         }
         x = actor->body.x - actor->layer->scrollX;
-        if ( worldMode ) {
-            x &= FLD_WORLD_MASK;
-            x -= x > FLD_WORLD_MASK / 2 ? FLD_WORLD_MASK + 1 : 0;
+        if ( onFoot ) {
+            x = Wrapped( x );
+            in = ABS( Wrapped( actor->body.z - gameState.leader->body.z ) ) < 152
+                 && ABS( Wrapped( actor->body.x - gameState.leader->body.x ) ) < far;
+        } else if ( worldMode ) {
+            x = Wrapped( x );
             z = ( ( actor->body.z - actor->layer->scrollY ) & FLD_WORLD_MASK ) - viewH / 2;
             in = z > cullTop - 32 && z < cullBottom + 16;
         } else {
@@ -254,7 +276,7 @@ static void PlaceFigures( s32 by, s32 extra )
         actor->anim.pos.vx = x * ( actor->anim.flags & 0x2 || !worldMode ? scaleX : 1 );
         actor->anim.flags &= 0x3FFF & ~( 0x2000 | 0x800 );
         actor->body.flags &= ~BODYF_DRAWN;
-        if ( in && ABS( x ) < viewW / 2 + 64 + extra ) {
+        if ( in && ( onFoot || ABS( x ) < far ) ) {
             actor->anim.flags |= 0x2000;
             actor->body.flags |= BODYF_IN_VIEW;
             if ( ( actor->layer->tiles[Fld_GetActorTile( actor )].upper & 0x6000 ) == 0x6000 ) {
@@ -304,10 +326,18 @@ static void DrawEffects( u_long **ot, s32 buf, way_t way, s32 by )
     }
 }
 
+#define SHAKE_MOST      4               // dots, of a view that a script shakes
+
 // The columns from left to right - 1 of the picture.
 static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 right )
 {
     s32 i;
+
+    if ( viewMotion.shakeX.half.step != 0 ) {
+        // the shaken tiles leave a black column or two at the edge of the console's picture. The strip goes on under them
+        left -= by > 0 ? SHAKE_MOST : 0;
+        right += by < 0 ? SHAKE_MOST : 0;
+    }
 
     sidesRunning = 1;
     windowsOn = 0;

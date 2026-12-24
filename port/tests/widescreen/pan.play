@@ -1,0 +1,25 @@
+# pan.play -- the view goes over the world by itself while the leader is away, for widescreen.py:  slot=N name=PATH
+#     Flag 0x71 is set where the Berry Cave shakes; map 0 shows its pan when it begins with it, and then goes back to the cave.
+include port/tests/load.play
+wait 10
+let at = 0
+loop 32                                             # as early in the game as that is: 1024 flags
+    poke gameFlags+at:4 = 0
+    let at = at + 4
+end
+poke gameFlags+14:1 = 2
+let toMap = 0
+let toX = 1712
+let toZ = 768
+let toDir = 4
+include port/tests/goto.play
+let n = 0
+loop 170
+    if map == 0
+        shot $name-$n.png
+    end
+    let n = n + 1
+    wait 6
+end
+show map
+stop
