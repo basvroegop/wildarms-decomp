@@ -135,6 +135,9 @@ static void ShowInWindow( int repetition )
     if ( Clock_Speed() > 1 && Clock_HostVBlanks() == lastBlank ) {
         return;                                     // the next repetition sees that it has changed
     }
+    if ( rushing ) {
+        return;                                     // the window has the kept picture (rush.c), and time is what counts now
+    }
     Stage_Settle();
     changed = HasChanged();
     if ( repetition && !changed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed

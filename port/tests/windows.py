@@ -124,6 +124,7 @@ def clean(log):
     for line in log.decode('latin1').replace('\r', '').replace('(nil)', '00000000').split('\n'):
         if ' ms a frame' in line or ' without a native version' in line or line.startswith('    0x'):
             continue
+        line = re.sub(r'(vertical blanks in|in the window,) \d+ ms', r'\1 so many ms', line)       # rush.c
         lines.append(re.sub(r'\b(0x)?0*([4-9a-fA-F][0-9a-fA-F]{5}|1[0-3][0-9a-fA-F]{5})\b', 'NATIVE', re.sub(r'\b0x(?=[89a-f]\w{7}\b)', '', line)))
     return lines
 

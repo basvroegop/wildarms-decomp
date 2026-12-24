@@ -37,7 +37,8 @@
 //                                  moment without a button, and closes again, with another resolution, shape and
 //                                  set of button symbols; the script stands still with the game, so a run has to end the
 //                                  same with it and without; settings 0: no more, and all as they were
-//     map SIZE NAME                writes a map of every room here, SIZE dots for a tile (mapsheet.c)
+//     map SIZE NAME                writes a map of every room here, SIZE dots for a tile, and a text with what is marked; SIZE 0:
+//                                  only the text (mapsheet.c)
 //     maplook LOOK ALL             the player's maps in another look (mapdraw.h: 0 to 2); ALL 1: also what has not been seen
 //     include FILE                 stop         fail TEXT
 //

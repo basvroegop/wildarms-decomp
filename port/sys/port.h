@@ -113,6 +113,10 @@ void SetMenu_Ask( void );                           // opens it at the next mome
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can
 void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
+// Writes a text in the game's letters into a picture of w x h dots, by x by of them for one of a letter's. Without the disc's: none.
+#define MENU_LETTER_H   12
+#define MENU_LETTER_STEP 7                          // the game's own menus set them that close
+void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text );
 
 /* ===== Holding the game for them (pause.c) ===== */
 
@@ -472,7 +476,9 @@ void Window_Run( void ) __attribute__(( noreturn ));        // on the program's 
 
 enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_RIGHT, SMALLMAP_LOWER_LEFT };
 
-extern int  smallMap, largeMap, mapLook, mapChests, mapPeople, mapTrail;     // settings
+enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also what lies hidden in pots and crates
+
+extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapContents, mapPeople, mapTrail;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map

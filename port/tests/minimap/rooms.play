@@ -1,0 +1,27 @@
+# rooms.play -- a place and the small map there; then with all of the room as if seen, then the large map
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D look=0..2 closed=1 (every chest of the game is closed again) large=0|1
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+if closed == 1
+    let at = 0
+    loop 40
+        poke gameFlags+at:4 = 0
+        let at = at + 4
+    end
+end
+wait 90
+let step = 0
+include port/tests/minimap/state.play
+map 0 $name
+if large == 1
+    press select
+    wait 30
+    include port/tests/minimap/state.play
+    press circle
+    wait 20
+end
+maplook look 1
+wait 3
+include port/tests/minimap/state.play
+stop
