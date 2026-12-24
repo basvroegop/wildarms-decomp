@@ -51,7 +51,7 @@ SLOT, SEAL = 12, 1                                  # a save on a map with fight
 DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0, buttons=0, volume=10, start=0, keyboard=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
-             dithering=('off', 1), buttons=('nintendo', 3), volume=('3', 3), start=('saves', 1), keyboard=('beside', 1))       # a word of the file and its value
+             dithering=('off', 1), buttons=('xbox', 1), volume=('3', 3), start=('saves', 1), keyboard=('beside', 1))       # a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
 
@@ -488,7 +488,7 @@ def desk_keys():
         # with a controller the keyboard is silent, but not in the menu
         game.wait('controller: ', game.tell('plug'))
         key('F1', 'the menu opens')
-        for name in ['Down'] * ROWS.index('dithering') + ['Right', 'Down']:
+        for name in ['Down'] * ROWS.index('dithering') + ['Right'] + ['Down'] * (ROWS.index('volume') - ROWS.index('dithering')):
             key(name)
         for name in 'Left', 'Left':
             key(name)
