@@ -168,6 +168,9 @@ def single_actions():
     return result
 
 
+OPTIONS = []                                        # more of them, from widescreen.py
+
+
 def run(action, cover, twins, resolution, aspect):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
@@ -183,6 +186,7 @@ def run(action, cover, twins, resolution, aspect):
         command.insert(3, '--resolution=%d' % resolution)
     if aspect:
         command[3:3] = ['--aspect=' + aspect] if ':' in aspect else ['--aspect=screen', '--screen=' + aspect]
+    command[3:3] = OPTIONS
     if twins:
         command.insert(3, '--twins=%d' % twins)
     if cover:

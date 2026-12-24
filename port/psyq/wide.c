@@ -43,13 +43,21 @@ typedef struct {
     int             by, left, right;
     int             words;
     int             room;
-    unsigned long   *packets;                   // each command with its number of words before it
+    unsigned long   *packets;                   // each command with its number of words before it, and MAPS_OWN
 } side_t;
 
 static side_t   sides[SIDES];
 static int      sideCount;
 
 static void Take( const unsigned long *word, int length )
+#define MAPS_OWN        0x100
+
+// Whether the program of the map has made this primitive: it lies in the memory that has the program.
+static int IsMapsOwn( const unsigned long *word )
+{
+    return (unsigned)word >= 0x8014F000 && (unsigned)word < 0x80164000;
+}
+
 {
     side_t *s = &sides[sideCount];
 
@@ -60,7 +68,7 @@ static void Take( const unsigned long *word, int length )
             Port_Stop( "no memory for a wider picture" );
         }
     }
-    s->packets[s->words++] = length;
+    s->packets[s->words++] = length | ( IsMapsOwn( word ) ? MAPS_OWN : 0 );
     memcpy( &s->packets[s->words], word, length * sizeof( *word ) );
     s->words += length;
 }
@@ -197,15 +205,17 @@ static unsigned long Place( int x, int y )
 
 static void Heighten( int top, int *y0, int *y1 )
 {
-    if ( tallBy && *y0 <= top + STRIP && *y1 >= top + PICTURE_H - STRIP ) {
+    if ( tallBy && *y0 <= top + STRIP && *y1 > top + STRIP ) {
         *y0 = *y0 < top ? *y0 : top;
         *y1 = *y1 > top + PICTURE_H ? *y1 : top + PICTURE_H;
     }
 }
 
-// A plain rectangle over the whole width, or more, as one over the width of the wider picture; one over the game's whole height
-// covers the strips as well. Others are given back as they are.
+// A plain rectangle over the whole width, or more, as one over the width of the wider picture; one that reaches the first or the last
+// row the game shows covers the strip there as well. Others are given back as they are.
 static const unsigned long *Stretch( const unsigned long *word, int length )
+    }
+    if ( tallBy && *y1 >= top + PICTURE_H - STRIP && *y0 < top + PICTURE_H - STRIP ) {
 {
     static unsigned long    wider[12];
     int                     code = *word >> 24 & 0xFC, step = code == 0x38 ? 2 : 1, top = Top(), i, x, y, y0, y1;
@@ -258,8 +268,88 @@ static void DrawSides( void )
     for ( i = 0; i < sideCount; i++ ) {
         const side_t    *s = &sides[i];
         drawState_t     usual = draw;
+// The highest and the lowest row of a polygon or a rectangle and its width, in the picture. 0: it is a line.
+static int Extent( const unsigned long *word, int *y0, int *y1, int *w )
+{
+    int code = *word >> 24, step = 1 + ( code >> 2 & 1 ) + ( code >> 4 & 1 ), corners = code & 8 ? 4 : 3, down = draw.ofsY - Top(), i;
+    int x0 = 0x7FFF, x1 = -0x8000;
 
-        for ( at = 0; at < s->words; at += 1 + s->packets[at] ) {
+    if ( code >= 0x40 && code < 0x60 ) {
+        return 0;
+    }
+    if ( code >= 0x60 ) {
+        const unsigned long size = code & 0x18 ? 0 : word[code & 4 ? 3 : 2];
+
+        *y0 = Signed11( word[1] >> 16 ) + down;
+        *y1 = *y0 + ( size >> 16 & 0x1FF );
+        *w = size & 0x3FF;
+        return 1;
+    }
+    *y0 = 0x7FFF;
+    *y1 = -0x8000;
+    for ( i = 0; i < corners; i++ ) {
+        int x = Signed11( word[1 + i * step] ), y = Signed11( word[1 + i * step] >> 16 ) + down;
+
+        *y0 = y < *y0 ? y : *y0;
+        *y1 = y > *y1 ? y : *y1;
+        x0 = x < x0 ? x : x0;
+        x1 = x > x1 ? x : x1;
+    }
+    *w = x1 - x0;
+    return 1;
+}
+
+// A primitive of the field, the game's own or one of a strip at the side. Near the upper and lower end of a room the picture lies
+// a few rows further up or down than the console's (rise). What a map's program lays over the screen (darkness, waves, a sky) has
+// just 240 rows, as the console's picture has, and would end before this one does:
+// - What covers all of them does not move with the ground. It covers this picture just so.
+// - Others are part of something that does, such as a wave of 120 polygons. Those move, and the rows that are left at the end get what the
+//   effect has there without that: its last rows once more.
+#define LARGE_H         200
+#define LARGE_W         300
+
+static void InField( const unsigned long *word, int length, int by, int x0, int x1, int isMapsOwn )
+{
+    static unsigned long    longer[12];
+    int                     rise = scene.rise, top = Top(), clipY0 = draw.clipY0, clipY1 = draw.clipY1, y0, y1, w, i;
+
+    if ( !tallBy || !isMapsOwn || !Extent( word, &y0, &y1, &w ) || ( w < LARGE_W && y1 - y0 < LARGE_H ) ) {
+        OnStage( word, length, by, rise, x0, x1 );
+        return;
+    }
+    if ( *word >> 24 < 0x40 && ( ( y0 > 0 && y0 <= STRIP ) || ( y1 >= PICTURE_H - STRIP && y1 < PICTURE_H ) ) && w >= LARGE_W
+         && y1 - y0 >= STRIP ) {
+        // made for the rows the game shows: to the end of those of the picture. (A wave's are lower: there are others above and below)
+        int step = 1 + ( *word >> 26 & 1 ) + ( *word >> 28 & 1 ), corners = *word >> 27 & 1 ? 4 : 3, down = draw.ofsY - top;
+
+        memcpy( longer, word, length * sizeof( *word ) );
+        for ( i = 0; i < corners; i++ ) {
+            int y = Signed11( word[1 + i * step] >> 16 ) + down;
+
+            y = y > 0 && y <= STRIP && y == y0 ? 0 : y >= PICTURE_H - STRIP && y < PICTURE_H && y == y1 ? PICTURE_H : y;
+            longer[1 + i * step] = ( ( y - down ) & 0xFFFF ) << 16 | ( word[1 + i * step] & 0xFFFF );
+        }
+        word = longer;
+        Extent( word, &y0, &y1, &w );
+    }
+    if ( y0 >= -2 && y0 <= 0 && y1 >= PICTURE_H && y1 <= PICTURE_H + 2 ) {
+        OnStage( word, length, by, 0, x0, x1 );
+        return;
+    }
+    OnStage( word, length, by, rise, x0, x1 );
+    if ( rise > 0 && y1 > PICTURE_H - rise && y1 <= PICTURE_H + 2 ) {
+        draw.clipY0 = top + Between( ( y1 > PICTURE_H ? y1 : PICTURE_H ) - rise, clipY0 - top, PICTURE_H );
+        OnStage( word, length, by, 0, x0, x1 );
+    } else if ( rise < 0 && y0 < -rise && y0 >= -2 ) {
+        draw.clipY1 = top + Between( ( y0 < 0 ? y0 : 0 ) - rise - 1, -1, clipY1 - top );
+        OnStage( word, length, by, 0, x0, x1 );
+    }
+    draw.clipY0 = clipY0;
+    draw.clipY1 = clipY1;
+}
+
+
+        for ( at = 0; at < s->words; at += 1 + ( s->packets[at] & ( MAPS_OWN - 1 ) ) ) {
             const unsigned long *word = &s->packets[at + 1];
 
             switch ( *word >> 24 ) {
@@ -274,7 +364,8 @@ static void DrawSides( void )
                 break;
             default:
                 if ( *word >> 24 >= 0x20 && *word >> 24 < 0x80 ) {
-                    OnStage( word, s->packets[at], STAGE_X + s->by - scene.shift, scene.rise, STAGE_X + s->left, STAGE_X + s->right - 1 );
+                    InField( word, s->packets[at] & ( MAPS_OWN - 1 ), STAGE_X + s->by - scene.shift, STAGE_X + s->left,
+                             STAGE_X + s->right - 1, s->packets[at] & MAPS_OWN );
                 }
                 break;
             }
@@ -335,8 +426,13 @@ void Wide_Draw( const unsigned long *word, int length )
             word = wider;
         }
     }
-    OnStage( word, length, by, rise, x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0,
-             x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1 );
+    x0 = x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0;
+    x1 = x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1;
+    if ( scene.kind == WIDE_FIELD && !onScreen ) {
+        InField( word, length, by, x0, x1, IsMapsOwn( word ) );
+    } else {
+        OnStage( word, length, by, 0, x0, x1 );
+    }
     before.mode = draw.mode;
     draw = before;
 }
