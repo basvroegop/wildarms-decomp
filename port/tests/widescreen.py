@@ -10,6 +10,7 @@ NAME picks checks by the start of their names; without one, all of them.
     saves       every save of the cards, and a short walk from there, at 21:9: the same, and the picture of 4:3 lies in the
                 wide one, dot for dot
     maps        the same at every entrance of every map; and there are no holes at the sides
+    menu        the same with the menu open at every entrance
     effects     the same with every effect of the maps' own programs, and every script that starts some
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
@@ -121,13 +122,13 @@ def lies_in(wide, usual):
 
 # ===== A place =====
 
-def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0):
+def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0, menu=0):
     """place.play; gives the pictures with the columns of the wide one that the field fills, both memories and the log"""
     base = OUT / title
     copy = base.with_suffix('.mcd')
     shutil.copy(card, copy)
     names = dict(zip(('toMap', 'toX', 'toZ', 'toDir'), place), slot=slot, frames=frames, effect=effect, script=script,
-                 zoom=zoom, name=base)
+                 zoom=zoom, menu=menu, name=base)
     done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys,cd', '--card2=none',
                            '--card1=%s' % copy, '--play=port/tests/widescreen/place.play,' +
                            ','.join('%s=%s' % pair for pair in names.items()), *options],
@@ -232,7 +233,7 @@ def places(jobs, frames):
         assert not places, '%s: %d words of memory differ, the first at 0x%X' % (name, len(places), min(places) * 4)
         found = [lies_in(*pair) for pair in zip([rows for rows, _ in wide], [rows for rows, _ in usual])]
         black, there, unknown = holes(name, usual[0][0], wide[0], state[2], extra) \
-            if wide[0][1][1] and 'zoom' not in extra else (0, 1, 0)
+            if wide[0][1][1] and not {'zoom', 'menu'} & set(extra) else (0, 1, 0)
         assert black <= there * 0.03, '%s: holes, %d %% of the sides' % (name, 100 * black / there)
         return name, None, max(count for count, _ in found), sum(at != 0 for _, at in found), black, unknown
 
@@ -245,8 +246,9 @@ def places(jobs, frames):
     assert not wrong, '%d of %d: %s' % (len(wrong), len(jobs), '; '.join(wrong[:20]))
     ended = [name for name, end, *_ in done if end]
     other = sorted(((count, name) for name, _, count, *_ in done), reverse=True)
-    # a window over a picture that lies further to the side stays in the middle, and so do other dots than the map's
-    assert other[len(other) // 10][0] < 320 * 232 // 100, 'other dots: ' + ', '.join('%s %d' % pair[::-1] for pair in other[:20])
+    # a window over a picture that lies further to the side stays in the middle, and so do other dots than the map's; the menu is a
+    # large one
+    assert 'menu' in jobs[0][-1] or other[len(other) // 10][0] < 320 * 232 // 100, 'other dots: ' + ', '.join('%s %d' % pair[::-1] for pair in other[:20])
     return '%d places are the same in both memories and the log%s; the picture lies in the wide one, in %d pictures away from the ' \
            'middle, with another dot in %d places (most: %s); no holes beside it (black: %s; not comparable: %s)' % (
                len(done) - len(ended), ' (%d end alike: %s)' % (len(ended), ' '.join(ended)) if ended else '',
@@ -283,6 +285,12 @@ def entrances():
 def maps():
     return places([('map_%d_%d_%d' % where, CARD_OF_PLACES, 0, (*where, direction))
                    for where, direction in sorted(entrances().items())], 150)
+
+
+def menu():
+    """a figure beside the picture has never been drawn when the menu opens (Sides_FirstPicture in port/game/sides.c)"""
+    return places([('menu_%d_%d_%d' % where, CARD_OF_PLACES, 0, (*where, direction), dict(menu=1))
+                   for where, direction in sorted(entrances().items())], 30)
 
 
 def effects():
@@ -508,7 +516,7 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, effects, fights, centred, sheet)
+          saves, maps, menu, effects, fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

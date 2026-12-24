@@ -184,7 +184,7 @@ long Exec( struct EXEC *exec, long argc, char **argv )
         Log_Print( LOG_SYS, "Exec( 0x%08lX )", exec->pc0 );
         Program_StartLoaded( exec->pc0 );
     }
-    if ( argc != 0 || exec->pc0 != last ) { // argc 0 is every frame's drawing
+    if ( argc > 0 || exec->pc0 != last ) {  // argc 0 is every frame's drawing, below it an actor's step in each frame
         last = exec->pc0;
         Log_Print( LOG_SYS, "Exec( 0x%08lX, %ld, %p )", exec->pc0, argc, argv );
     }
