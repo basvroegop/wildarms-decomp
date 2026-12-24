@@ -1,4 +1,4 @@
-// controller.c -- the game's "Controller Config." with four rows more: the buttons of fast forward and of the maps
+// controller.c -- the game's "Controller Config." with three rows more: the buttons of fast forward and of the maps
 //
 // The screen is src/main/menu_controller.c's, and works as it does there. It is written again here, as the rows need room: they
 // stand below "Dash", the window is that much higher and a little wider, and the places for the buttons lie further to the right.
@@ -14,7 +14,7 @@
 #include "main/main.h"
 #include "controller.h"
 
-#define PORT_ROWS       4
+#define PORT_ROWS       3
 
 enum {                                          // the game's first, CTRLROW_MENU to CTRLROW_DASH
     ROW_PORTS = CTRLROW_DASH + 1,
@@ -24,9 +24,9 @@ enum {                                          // the game's first, CTRLROW_MEN
 };
 
 #define PANEL_X         36                      // the game's: 48, 40, 224 x 160
-#define PANEL_Y         11
+#define PANEL_Y         17
 #define PANEL_W         248
-#define PANEL_H         211
+#define PANEL_H         198
 #define COLUMN_X        104                     // 80
 #define COLUMN_W        64
 #define ROW_Y( row )    ( ( row ) * 13 + ( ( row ) >= ROW_RESET ? 39 : 32 ) )
@@ -41,12 +41,11 @@ static s32  buttons[ROW_RESET][2];              // by number, 0 none
 static const struct {
     char        *text;
     int         *buttons;                       // the two, by number
-    const int   *on;                            // 0: what they are for is off in the settings
+    const int   *on[2];                         // both 0: what they are for is off in the settings
 } portRows[PORT_ROWS] = {
-    { "Fast forward", forwardButtons[0], &forwardSpeed },
-    { "Fast on/off", forwardButtons[1], &forwardSpeed },
-    { "Large map", mapButtons[0], &largeMap },
-    { "Small map", mapButtons[1], &smallMap },
+    { "Fast forward", forwardButtons[0], { &forwardSpeed, &forwardSpeed } },
+    { "Fast on/off", forwardButtons[1], { &forwardSpeed, &forwardSpeed } },
+    { "Map", mapButtons, { &largeMap, &smallMap } },
 };
 
 /* ===== Pictures ===== */
@@ -102,7 +101,7 @@ void __wrap_Menu_DrawController( u_long *ot, s32 buf )
             Menu_Printf( COLUMN_X, ROW_Y( i ), textColour, 0, controllerTexts[CTRLTEXT_RESET + i - ROW_RESET] );
             continue;
         }
-        colour = i >= ROW_PORTS && *portRows[i - ROW_PORTS].on == 0 ? COLOUR_DIM : textColour;
+        colour = i >= ROW_PORTS && !*portRows[i - ROW_PORTS].on[0] && !*portRows[i - ROW_PORTS].on[1] ? COLOUR_DIM : textColour;
         Menu_Printf( 16, ROW_Y( i ), colour, 0,
                      i >= ROW_PORTS ? portRows[i - ROW_PORTS].text : controllerTexts[CTRLTEXT_ACTIONS + i] );
         for ( j = 0; j < 2; j++ ) {

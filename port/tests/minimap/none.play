@@ -1,0 +1,12 @@
+# none.play -- both maps off: Select is the game's:  slot=N
+include port/tests/load.play
+let held : padHeld:4
+wait 60
+hold select
+wait 4
+if held != 0x100
+    fail the game does not get Select though there is no map
+end
+hold none
+wait 20
+stop

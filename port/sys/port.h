@@ -89,6 +89,7 @@ typedef struct {
     const choice_t  *choices;
     int             most;
     const char      *option;                        // on the command line: of a number, "--volume=", or of choices that have none
+    const char      *oldName, *oldOption;           // what they were once, still understood
     void            (*apply)( void );               // called on the game's thread after a change; most variables need none
 } setting_t;
 
@@ -513,9 +514,9 @@ extern int  mapAll;                                 // no setting: for tests
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
 void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
 void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
-unsigned MiniMap_Look( unsigned held );             // the buttons now; without the one that opens the large map or switches the small one
-unsigned MiniMap_Buttons( void );                   // those of the large map
-extern int  mapButtons[2][2];                       // settings: two for the large map, two for the small one (Input_ButtonOf)
+unsigned MiniMap_Look( unsigned held );             // the buttons now; without the one of the maps, where it does something
+unsigned MiniMap_Buttons( void );                   // those of the maps
+extern int  mapButtons[2];                          // settings: they open the large map or, without one, hide the small one (Input_ButtonOf)
 void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
 void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
 int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game

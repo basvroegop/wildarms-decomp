@@ -1,0 +1,10 @@
+# role.play -- to be included: with Start for the map, "Role" gets another button beside it, or Start would be the game's
+if kind == 2
+    let i = 0
+    loop 32
+        if padActionMasks+i:4 == 0x800
+            poke padActionMasks+i+4:4 = 4
+        end
+        let i = i + 8
+    end
+end
