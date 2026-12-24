@@ -41,8 +41,8 @@ void ButtonArt_Colours( unsigned short *to )
 /* ===== Letters ===== */
 
 #define LETTER_H        7
-// ^@*# are the PlayStation's four shapes. The small letters are narrow ones, for a long word on a button that is not.
-#define ALPHABET        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-^@*#acehinoprst"
+// ^@*# are the PlayStation's four shapes, <> two arrows. The small letters are narrow ones, for a long word on a button that is not.
+#define ALPHABET        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-^@*#acehinoprst<>"
 #define LINE            13                      // letters beside each other below; there is a blank between them
 
 static const char *const letters[][LETTER_H] = {
@@ -74,13 +74,13 @@ static const char *const letters[][LETTER_H] = {
       "##....## ..####.. ##....## #..# #... #... #..# .#. #.## #..# #... ##.. ...#",
       ".##..##. .##..##. ##....## #..# #..# #... #..# .#. #..# #..# #... #.#. ...#",
       "..####.. ##....## ######## #..# .##. #### #..# ### #..# .##. #... #..# ###." },
-    { "###",
-      ".#.",
-      ".#.",
-      ".#.",
-      ".#.",
-      ".#.",
-      ".#." },
+    { "### ...# #...",
+      ".#. ..## ##..",
+      ".#. .### ###.",
+      ".#. #### ####",
+      ".#. .### ###.",
+      ".#. ..## ##..",
+      ".#. ...# #..." },
 };
 
 // Where a letter's first column is in its rows, and how wide it is.
@@ -234,12 +234,9 @@ static const symbolArt_t sets[][BUTTON_SYMBOLS] = {
     },
 };
 
-void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture )
+static void DrawArt( const symbolArt_t *art, const char *text, int w, buttonPicture_t picture )
 {
-    const symbolArt_t   *art = &sets[set][symbol];
-    char                single[2] = { key };
-    const char          *text = key ? single : art->text;
-    int                 w = ButtonArt_Width( symbol ), x, y, i, at, from, wide;
+    int x, y, i, at, from, wide;
 
     for ( y = 0; y < BUTTON_H; y++ ) {
         for ( x = 0; x < w; x++ ) {
@@ -260,6 +257,48 @@ void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture )
             }
         }
     }
+}
+
+void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture )
+{
+    const symbolArt_t   *art = &sets[set][symbol];
+    char                single[2] = { key };
+
+    DrawArt( art, key ? single : art->text, ButtonArt_Width( symbol ), picture );
+}
+
+/* ===== The buttons the console's controller had not ===== */
+
+// Fast forward can have these. By their numbers (Input_ButtonOf), the first one is L3. Sticks are round. Most have one name on every
+// controller; otherwise the names of a set are below.
+#define FIRST_EXTRA     NUMBER_L3
+#define EXTRAS          ( NUMBERS - FIRST_EXTRA + 1 )
+
+static const struct {
+    symbolArt_t art;
+    int         w;
+} extras[EXTRAS] = {
+    { { PILL, "L3", PAD_WORD }, 24 }, { { PILL, "R3", PAD_WORD }, 24 }, {},                         // the third is START
+    { { PILL, "<R>", PAD_WORD }, 32 },
+    { { PLATE, "R4", PAD_WORD }, 32 }, { { PLATE, "L4", PAD_WORD }, 32 }, { { PLATE, "R5", PAD_WORD }, 32 }, { { PLATE, "L5", PAD_WORD }, 32 },
+    { { PILL, "MISC", PAD_WORD }, 40 }, { { PLATE, "PAD", PAD_WORD }, 40 },
+    { { KEY, "TAB", "k" }, 32 }, { { KEY, "F", "k" }, 16 }, { { KEY, "CTRL", "k" }, 40 }
+};
+
+static const char *const extraNames[][EXTRAS] = {
+    [SYMBOLS_PS5] = { [8] = "MIC" },
+    [SYMBOLS_XBOX] = { "LS", "RS", [4] = "P1", "P3", "P2", "P4", "SHARE" },     // the ones on the back as on an Elite controller
+    [SYMBOLS_NINTENDO] = { "LS", "RS", [8] = "CAPT" },
+    [SYMBOLS_NINTENDO_OWN] = { "LS", "RS", [8] = "CAPT" }
+};
+
+int ButtonArt_DrawExtra( int set, int number, buttonPicture_t picture )
+{
+    int         i = number - FIRST_EXTRA;
+    const char  *name = extraNames[set][i];
+
+    DrawArt( &extras[i].art, name ? name : extras[i].art.text, extras[i].w, picture );
+    return extras[i].w;
 }
 
 /* ===== The word in the title ===== */

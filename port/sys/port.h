@@ -98,6 +98,7 @@ int  Settings_Count( void );
 const setting_t *Settings_Get( int i );
 int  Settings_Most( int i );                        // the highest value
 int  Settings_IsGiven( int i );                     // on the command line
+int  Settings_Default( const int *value );          // of the option with that variable
 void Settings_Set( int i, int value );
 const char *Settings_Save( void );                  // writes the file if anything has changed; NULL, or what is wrong
 const char *Settings_Reset( void );                 // all defaults, also in the file
@@ -224,10 +225,11 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 
 /* ===== Fast forward (forward.c) ===== */
 
-extern int  forwardSpeed, forwardButton, forwardKey, forwardSwitch;     // settings
+extern int  forwardSpeed;                           // a setting: 0 off, 1 to 3 one less than the factor
+extern int  forwardButtons[2][2];                   // settings too: two buttons to hold, and two that switch it (Input_ButtonOf)
 
-void Forward_Look( unsigned held );                 // the buttons now, on the game's thread
-unsigned Forward_TakeTrigger( unsigned held );      // them with a controller's R2 as fast forward's button, or as the game's
+unsigned Forward_Look( unsigned held );             // the buttons now, on the game's thread; without those it keeps from the game
+int  Forward_FoundButton( void );                   // while "Controller Config." is open: a button the game does not know, or 0
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 int  Forward_IsOn( void );
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
@@ -254,10 +256,15 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 #define BUTTON_SQUARE       0x8000
 // more that the game never sees, for fast forward
 #define BUTTON_RSTICK       0x10000                 // the right stick pushed to any side
-#define BUTTON_TAB          0x20000                 // keys
-#define BUTTON_F            0x40000
-#define BUTTON_RCTRL        0x80000
-#define BUTTON_RTRIGGER     0x100000                // a controller's R2: the game's, unless fast forward has it (Forward_TakeTrigger)
+#define BUTTON_BACK1        0x20000                 // on the back of a controller, held in the hands: right above,
+#define BUTTON_BACK2        0x40000                 // left above,
+#define BUTTON_BACK3        0x80000                 // right below,
+#define BUTTON_BACK4        0x100000                // left below
+#define BUTTON_MISC         0x200000                // one more in the middle: SHARE of an Xbox controller, the microphone of a DualSense
+#define BUTTON_TOUCHPAD     0x400000                // the touchpad pressed
+#define BUTTON_TAB          0x800000                // keys
+#define BUTTON_F            0x1000000
+#define BUTTON_RCTRL        0x2000000
 #define GAME_BUTTONS        ( 0xFFFF & ~( BUTTON_L3 | BUTTON_R3 ) )
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
@@ -266,6 +273,12 @@ unsigned Input_Buttons( int port );
 void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
 void Input_HeedHeld( void );                        // and this takes it back
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
+// The buttons by numbers from 1 on: up to 12 those of the game's "Controller Config." (L3 and R3 are 10 and 11), then the ones above.
+#define NUMBER_L3           10
+#define NUMBER_R3           11
+#define NUMBER_RSTICK       13
+#define NUMBERS             22
+unsigned Input_ButtonOf( int number );              // 0 for 0
 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
 void Play_Frame( void );
@@ -527,6 +540,10 @@ void Buttons_Draw( int set, int symbol, buttonPicture_t picture );
 void Buttons_Place( int symbol, int *x, int *y );    // of the game's picture in the second sheet of SY0.BIN
 void Buttons_BeginFrame( void );
 void Buttons_LookAt( int x0, int y0, int x1, int y1 );  // this part of video memory is about to be drawn with
+
+// the buttons that the game has no picture of, by their numbers (Input_ButtonOf): the width of what is drawn
+int  Buttons_DrawExtra( int number, buttonPicture_t picture );
+int  ButtonArt_DrawExtra( int set, int number, buttonPicture_t picture );
 
 int  ButtonArt_Width( int symbol );
 void ButtonArt_Colours( unsigned short *to );       // sixteen, as in video memory

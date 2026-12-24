@@ -50,12 +50,11 @@ stands where: `README.md`, "Button symbols".
 Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, where it stays at normal speed, and what it does to the time played: `README.md`,
 "Fast forward".
 
-- Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; R2, the right stick pushed and the left one pressed
-  can be chosen. What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists, and a meaning given to it in "Controller Config.".
+- Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; any other can be given in "Controller Config.". What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists.
 - Proposed while R2 was the button, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
   fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
 - What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
-  for the speed at a high resolution); more buttons to choose from, such as those on the back of some controllers.
+  for the speed at a high resolution).
 
 ## Quick battle transition
 
@@ -153,9 +152,9 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | **done** (2026-12-24): triangle on the large map |
 | 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | **done** (2026-12-24): in place of the game's Magic Map when the large map is on |
-| 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
+| 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
-| 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
+| 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
 | 4 | No black strips above and below in battles | not begun |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
 | 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
@@ -183,13 +182,8 @@ In the order of building; each is an option and off by default, as all of the ab
   - The game opens its Magic Map by Select already, on the world map only, for who has the item: the port's comes in the same way.
   - Not on it: where the vehicles stand, and the battles' regions.
 
-**Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
-rows for its buttons go from the settings menu then; the speed stays there.
-- Every button of the controller can be given to them, also those the PlayStation's had not: the sticks pressed, and those on the back if the controller tells them apart. The game
-  has pictures (`buttonGlyphs`) for its own 12 only, so the others need one in every set of symbols.
-- A button has one meaning, by the screen's own rule: who gives it to another row takes it from the first.
-- The game keeps its bindings in the save (`saveData_t.padMasks`), and that stays as the original wants it: fast forward's go into the port's settings.
-- To find out: room for two rows (the panel is 160 of the 240 lines high), and both sticks pressed, which open the settings menu.
+**Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
+tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
 **The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load". Proposed:
 

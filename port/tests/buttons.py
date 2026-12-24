@@ -39,7 +39,9 @@ SETS = 'playstation', 'ps5', 'xbox', 'deck', 'nintendo', 'keyboard'
 KINDS = {**{name: ('--buttons=' + name,) for name in (*SETS[1:], 'auto')},
          'xbox at 16:9, 4 x': ('--buttons=xbox', '--aspect=16:9', '--resolution=4')}
 POOL = ThreadPoolExecutor(8)
-SCENES['controller'] = PLAYS + 'controller.play,slot=0,name=$', BEST, (300, 360, 400, 440, 480)
+# without fast forward's own buttons: those are drawn in dots, not with a picture from video memory, and L3 is LS on another controller
+SCENES['controller'] = (PLAYS + 'controller.play,slot=0,name=$', BEST, (300, 360, 400, 440, 480), '--skip-intro', '--forward-hold=none',
+                        '--forward-hold2=none')
 SCENES['prompt'] = PLAYS + 'title.play,name=$', BEST, (780, 800, 820, 835, 850, 867), '--intro'
 
 
@@ -80,8 +82,8 @@ def run(title, play, *options, intro=False, limit=100):
 
 
 # where symbols may be, in the console's dots: x0, y0, x1, y1
-CONTROLLER = [(136 + 64 * column, 72 + 13 * row, 184 + 64 * column, 84 + 13 * row)
-              for column in range(2) for row in range(6)]
+CONTROLLER = [(148 + 64 * column, 59 + 13 * row, 196 + 64 * column, 71 + 13 * row)
+              for column in range(2) for row in range(8)]
 TITLE = [(144, 392, 370, 410)]                      # the line and its shadow
 
 

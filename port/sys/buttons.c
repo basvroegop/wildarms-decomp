@@ -64,6 +64,12 @@ void Buttons_Draw( int set, int symbol, buttonPicture_t picture )
     ButtonArt_Draw( set, symbol, set == SYMBOLS_KEYBOARD ? __atomic_load_n( &keyLetters[symbol], __ATOMIC_RELAXED ) : 0, picture );
 }
 
+// For port/game/controller.c. With the PlayStation's symbols too, as the disc has none of these.
+int Buttons_DrawExtra( int number, buttonPicture_t picture )
+{
+    return ButtonArt_DrawExtra( Buttons_Set(), number, picture );
+}
+
 /* ===== The game's pictures in video memory ===== */
 
 typedef struct {
