@@ -10,7 +10,7 @@
 // Everything that touches the chip, the sequencer or the stream does so between Sound_Lock and Sound_Unlock.
 //
 // So fast forward (forward.c) changes nothing here: the game's vertical blanks come faster and the samples do not. With
-// --fast a vertical blank is then worth a half, a third or a quarter of its samples.
+// --fast a vertical blank is then worth a half, a third or a quarter of its samples, and none in a rush (rush.c).
 #include <math.h>
 #include <pthread.h>
 #include <stdio.h>

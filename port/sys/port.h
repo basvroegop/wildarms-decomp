@@ -121,6 +121,17 @@ void Pause_NextFrame( void );
 int  Pause_IsWaiting( void );                       // the game is to get no buttons
 void Pause_Hold( int on );                          // the game's time and the disc's sound stand still
 
+/* ===== A stretch of the game without showing it (rush.c) ===== */
+
+extern int  rushing;                                // the game runs as fast as it can, and the screen is black
+void Rush_Begin( void );
+void Rush_NextFrame( void );
+void Rush_VBlank( void );
+int  Rush_IsBlind( void );                          // nothing need be drawn into the game's picture
+int  Rush_IsLight( void );                          // the screen is as usual; else Rush_Shade makes it darker
+void Rush_Shade( unsigned *dots, int count );
+#define RUSH_SPEED          100                     // for Clock_SetSpeed: a sixth of a millisecond for a vertical blank, if the game can
+
 /* ===== Faults (crash.c) ===== */
 
 void Crash_Init( void );
@@ -199,7 +210,7 @@ void Clock_Hold( int on );                          // the game's time stands st
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
-void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one; more than 1: fast forward
+void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with

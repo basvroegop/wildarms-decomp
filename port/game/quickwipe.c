@@ -7,8 +7,14 @@
 // have been taken, and the battle that begins is the one that would have begun without the option.
 //
 // Both kinds of wipe, the tiles and the whirl of special battles, become the same fade.
+//
+// What follows in the original is the scene at the start of a battle: the camera sweeps in, the party walks to its places, the monsters
+// grow (BTL_STATE_START to BTL_STATE_MONSTERS_APPEAR, src/main/btl_state.c). With the option it runs in the dark, as
+// fast as it can (port/sys/rush.c), and the next picture shows everybody in their place. Not in the battles that a script
+// of the map has begun: in those somebody may speak or walk first.
 #include "common.h"
 #include "main/main.h"
+#include "../include/quickwipe.h"
 
 #define FRAMES          8               // the last one is black
 #define SCREEN_LIST     3               // the entry of the list the wipe goes into
@@ -16,6 +22,7 @@
 #define PICTURE_H       240
 
 extern void __real_Btl_DrawWipe( u_long *ot, s32 buf );
+extern void Rush_Begin( void );         // port/sys/rush.c
 
 // A texture page holds 256 x 256 dots, so the picture, which lies from row 240 on, comes in four parts.
 static const RECT parts[4] = {
@@ -48,6 +55,11 @@ static void DrawPicture( u_long *ot, s32 light )
     }
 }
 
+s32 QuickWipe_StandsReady( void )
+{
+    return !( runFlags & RUNF_BATTLE ) || ( btlLoadState == -1 && btlCtx->state >= BTL_STATE_ENCOUNTER );
+}
+
 // In place of Btl_DrawWipe, with its arguments. While the wipe runs the game shows the upper of its two pictures and draws into
 // it; it has the lower one as the picture to take apart.
 void QuickWipe_Draw( u_long *ot, s32 buf )
@@ -55,6 +67,9 @@ void QuickWipe_Draw( u_long *ot, s32 buf )
     RECT    whole;
     u_long  unseen[SCREEN_LIST + 1] = { 0 };     // the game keeps what the list pointed to, so it must not be chance
 
+    if ( frame >= FRAMES && !( runFlags & RUNF_SCRIPT ) ) {      // the black picture has been drawn
+        Rush_Begin();
+    }
     if ( btlLoadState == -1 ) {         // the battle is there: it clears both pictures
         frame = 0;
         __real_Btl_DrawWipe( ot, buf );

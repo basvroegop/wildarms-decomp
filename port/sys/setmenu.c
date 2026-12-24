@@ -555,7 +555,7 @@ void SetMenu_Look( int safe )
     if ( !wanted ) {
         return;
     }
-    if ( safe && !atOnce && !Pause_IsReady() ) {
+    if ( safe && ( rushing || ( !atOnce && !Pause_IsReady() ) ) ) {
         wantedAt = Clock_VBlanks();
         return;
     }

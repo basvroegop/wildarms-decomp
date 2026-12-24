@@ -79,6 +79,7 @@ void Input_SetHeld( unsigned buttons )
 #define DIRECTIONS      ( BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT )
 
 static unsigned ignored;                // held since Input_IgnoreHeld
+static unsigned pressedInDark;          // held since a rush (rush.c)
 
 void Input_IgnoreHeld( void )
 {
@@ -126,6 +127,10 @@ unsigned Input_Buttons( int port )
     if ( forwardSpeed ) {
         Forward_Look( held & ~ignored );
     }
-    held = MiniMap_Look( held & ~ignored & GAME_BUTTONS );
+    pressedInDark = rushing ? ~0u : pressedInDark & held;
+    if ( pressedInDark & DIRECTIONS ) {
+        pressedInDark |= DIRECTIONS;
+    }
+    held = MiniMap_Look( held & ~ignored & ~pressedInDark & GAME_BUTTONS );
     return Pause_IsWaiting() ? 0 : held;
 }
