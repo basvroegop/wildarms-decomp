@@ -66,6 +66,11 @@ void Forward_Look( unsigned held )
     wasHeld = isHeld;
 }
 
+int Forward_IsOn( void )
+{
+    return on;
+}
+
 int Forward_Speed( void )
 {
     if ( __atomic_exchange_n( &ended, 0, __ATOMIC_SEQ_CST ) || !forwardSpeed || !Program_IsPlayed() ) {

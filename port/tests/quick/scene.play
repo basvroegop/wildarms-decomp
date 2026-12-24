@@ -7,13 +7,13 @@ include port/tests/load.play
 wait 60
 random seed
 battle encounter 1
+if script == 1
+    poke runFlags:4 = runFlags:4 + 2
+end
 if held == 1
     hold up+cross
 end
 until running & 0x04000000 max 100
-if script == 1
-    poke runFlags:4 = runFlags:4 + 2
-end
 until running !& 0x04000000 max 100
 say the wipe is over
 let start = frameTimer:4

@@ -127,9 +127,11 @@ extern int  rushing;                                // the game runs as fast as 
 void Rush_Begin( void );
 void Rush_NextFrame( void );
 void Rush_VBlank( void );
+void Rush_Shown( void );                            // a picture has gone to the window
 int  Rush_IsBlind( void );                          // nothing need be drawn into the game's picture
-int  Rush_IsLight( void );                          // the screen is as usual; else Rush_Shade makes it darker
-void Rush_Shade( unsigned *dots, int count );
+int  Rush_IsLight( void );                          // the screen is as usual; else Rush_Fade mixes in the picture from before
+void Rush_Fade( unsigned *dots, int count, const unsigned *before, int beforeCount );
+void Screen_Keep( void );                           // the picture that is shown now, for Rush_Fade
 #define RUSH_SPEED          100                     // for Clock_SetSpeed: a sixth of a millisecond for a vertical blank, if the game can
 
 /* ===== Faults (crash.c) ===== */
@@ -222,6 +224,7 @@ extern int  forwardSpeed, forwardButton, forwardKey, forwardSwitch;     // setti
 void Forward_Look( unsigned held );                 // the buttons now, on the game's thread
 unsigned Forward_TakeTrigger( unsigned held );      // them with a controller's R2 as fast forward's button, or as the game's
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
+int  Forward_IsOn( void );
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
 
@@ -438,7 +441,7 @@ typedef struct displayArea_s {
 } displayArea_t;
 
 void Screen_SetDisplay( const displayArea_t *shown );
-void Screen_VBlank( void );
+void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
 // more: as in displayArea_t.

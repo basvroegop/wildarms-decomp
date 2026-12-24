@@ -1,5 +1,6 @@
 # into.play -- the way into a battle, a picture of every frame: slot=N wipe=0 or 1 (tiles, or the whirl of special battles)
 # pictures=N, how many   middle=N, one more so many frames into it, or 0   name=TEXT
+# script=1: as if a script of the map had begun it
 #
 # $name-0.png is the field before it, $name-1.png and so on follow, $name-middle.png; $name-battle.png and $name.ram are of the battle,
 # 220 frames after the end of the wipe, when the menu is open.
@@ -8,6 +9,9 @@ wait 60
 random 7
 poke fldEncounter+16:1 = wipe
 battle 1 1
+if script == 1
+    poke runFlags:4 = runFlags:4 + 2
+end
 shot $name-0.png
 until running & 0x04000000 max 100
 say the wipe begins
