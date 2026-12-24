@@ -284,6 +284,134 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
 }
 
+// The zlib stream of data, packed with the fixed code: every few bytes that were there before become their distance.
+typedef struct {
+    unsigned char   *to;
+    unsigned        size, bits;
+    int             count;                      // of the bits that wait
+} packer_t;
+
+static void PutBits( packer_t *p, unsigned value, int count )
+{
+    p->bits |= value << p->count;
+    for ( p->count += count; p->count >= 8; p->count -= 8, p->bits >>= 8 ) {
+        p->to[p->size++] = p->bits;
+    }
+}
+
+static void PutCode( packer_t *p, unsigned code, int count )    // these go the other way round
+{
+    while ( count-- ) {
+        PutBits( p, code >> count & 1, 1 );
+    }
+}
+
+static void PutSymbol( packer_t *p, int symbol )
+{
+    if ( symbol < 144 ) {
+        PutCode( p, 0x30 + symbol, 8 );
+    } else if ( symbol < 256 ) {
+        PutCode( p, 0x190 + symbol - 144, 9 );
+    } else if ( symbol < 280 ) {
+        PutCode( p, symbol - 256, 7 );
+    } else {
+        PutCode( p, 0xC0 + symbol - 280, 8 );
+    }
+}
+
+static void PutCopy( packer_t *p, int length, int distance )
+{
+    int extra = 0, base = 3, symbol = 257, code = 0, from = 1;
+
+    for ( ; length >= base + ( 1 << extra ); symbol++ ) {
+        base += 1 << extra;
+        extra = symbol + 1 < 265 ? 0 : ( symbol + 1 - 261 ) / 4;
+    }
+    PutSymbol( p, symbol );
+    PutBits( p, length - base, extra );
+    for ( extra = 0; distance >= from + ( 1 << extra ); code++ ) {
+        from += 1 << extra;
+        extra = code + 1 < 2 ? 0 : ( code + 1 ) / 2 - 1;
+    }
+    PutCode( p, code, 5 );
+    PutBits( p, distance - from, extra );
+}
+
+static unsigned Pack( const unsigned char *data, unsigned size, unsigned char *to )
+{
+    static unsigned lastAt[1 << 15];            // where these four bytes were, plus 1
+    packer_t        p = { to, 0, 0, 0 };
+    unsigned        at = 0, a = 1, b = 0, i;
+
+    memset( lastAt, 0, sizeof( lastAt ) );
+    PutBits( &p, 0x0178, 16 );
+    PutBits( &p, 1 | 1 << 1, 3 );
+    while ( at < size ) {
+        unsigned length = 0, before = 0;
+
+        if ( at + 4 <= size ) {
+            unsigned    four = data[at] | data[at + 1] << 8 | data[at + 2] << 16 | (unsigned)data[at + 3] << 24;
+            unsigned    *last = &lastAt[four * 2654435761u >> 17];
+
+            before = *last;
+            *last = at + 1;
+            if ( before && at + 1 - before <= 32768 ) {
+                while ( length < 257 && at + length < size && data[before - 1 + length] == data[at + length] ) {
+                    length++;
+                }
+            }
+        }
+        if ( length >= 4 ) {
+            PutCopy( &p, length, at + 1 - before );
+        } else {
+            length = 1;
+            PutSymbol( &p, data[at] );
+        }
+        at += length;
+    }
+    PutSymbol( &p, 256 );
+    PutBits( &p, 0, 7 );
+    for ( i = 0; i < size; i++ ) {
+        a = ( a + data[i] ) % 65521;
+        b = ( b + a ) % 65521;
+    }
+    return Put32( to + p.size, b << 16 | a ) - to;
+}
+
+unsigned Screen_WritePicture( const char *path, const unsigned *dots, int w, int h )
+{
+    unsigned        size = h * ( 1 + w * 3 ), packed;
+    unsigned char   *data = malloc( size ), *to = malloc( size / 8 * 9 + 64 ), *at = data, header[13];
+    FILE            *file = fopen( path, "wb" );
+    int             x, y;
+
+    if ( !file || !data || !to ) {
+        Port_Stop( "cannot write the picture %s", path );
+    }
+    for ( y = 0; y < h; y++ ) {
+        *at++ = 0;
+        for ( x = 0; x < w; x++, dots++ ) {
+            *at++ = *dots >> 16;
+            *at++ = *dots >> 8;
+            *at++ = *dots;
+        }
+    }
+    packed = Pack( data, size, to );
+    memcpy( &header[8], "\x08\x02\x00\x00\x00", 5 );
+    Put32( &header[0], w );
+    Put32( &header[4], h );
+    fwrite( "\x89PNG\r\n\x1A\n", 1, 8, file );
+    WriteChunk( file, "IHDR", header, sizeof( header ) );
+    WriteChunk( file, "IDAT", to, packed );
+    WriteChunk( file, "IEND", to, 0 );
+    if ( fclose( file ) ) {
+        Port_Stop( "cannot write the picture %s", path );
+    }
+    free( data );
+    free( to );
+    return packed + 57;
+}
+
 /* ===== Pictures and memory at a frame, for tests ===== */
 
 #define MAX_SHOTS           64

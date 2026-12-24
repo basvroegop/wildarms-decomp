@@ -971,6 +971,12 @@ static int Step( const char *text )
         Screen_WriteShot( other, word[0] == 'd' ? SHOT_RAM : p[0] == '-' ? SHOT_VRAM : SHOT_SCREEN );
         return 1;
     }
+    if ( !strcmp( word, "map" ) ) {
+        TakeValue( p, &value );
+        Expand( strchr( p, ' ' ), other, sizeof( other ) );
+        MiniMap_Write( other, value );
+        return 1;
+    }
     if ( !strcmp( word, "say" ) ) {
         Expand( p, other, sizeof( other ) );
         Log_Always( "play: %s", other );

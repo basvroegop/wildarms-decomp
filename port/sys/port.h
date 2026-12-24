@@ -426,6 +426,7 @@ typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
 int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE,...; 0 when it is wrong
 void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
 void Screen_WriteShot( const char *path, shot_t what );     // writes one now
+unsigned Screen_WritePicture( const char *path, const unsigned *dots, int w, int h );   // any other, 0xRRGGBB, packed; its bytes
 
 extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 
@@ -439,6 +440,8 @@ void Window_Show( int w, int h, int more, int by );
 extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
+
+void MiniMap_Write( const char *name, int size );
 
 /* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */
 
