@@ -5,17 +5,18 @@
 
 NAME picks checks by the start of their names; without one, all of them.
 
-    fade        the quick way into a battle, instead of the tiles and of the whirl of special battles: every picture is that of the
-                field, a step darker each time; the eighth is black, and so is all until the battle fades in. At 4:3, 16:9 and 21:9,
-                at 1 x and 4 x, without smooth movement, without dithering; at the sides as in the middle
+    fade        the quick way into a battle, instead of the tiles and of the whirl of special battles: the picture of the field stays
+                as it is until the battle's comes. Before the battle of a script it is a step darker each time, and the eighth is
+                black. At 4:3, 16:9 and 21:9, at 1 x and 4 x, without smooth movement, without dithering; at the sides as in the middle
     battle      the battle that follows is the same: the console's memory but for clocks, voices and lists for drawing; and whole
                 fights on Auto Battle go the same way, with an end in the same frame
-    scene       the start of the battle, which the quick way does not show: the screen is black from the fade on, becomes light in eight
-                steps, and from then on every picture is that of the original at the same frame, also with "Preemptive Strike!!!",
+    scene       the start of the battle, which the quick way does not show: the picture of the field stays and becomes the
+                battle's in eight steps, each the mixture it should be of the field and of the original's picture at the same frame;
+                from then on every picture is the original's, also with "Preemptive Strike!!!",
                 "Ambushed!!!" and at 16:9 and 4 x. A battle that a script has begun shows its scene. What is held on the field
-                chooses nothing in the menu. With the console's clock: how long it is dark
-    light       in a window, by the real clock: seven steps between black and the battle, each a picture of its own, also with fast
-                forward on, which waits for both fades
+                chooses nothing in the menu. With the console's clock: how long the field stays
+    light       in a window, by the real clock: seven steps between the field and the battle, each a picture of its own, also with fast
+                forward on, which waits for the fade
     groups      the same end of the scene with every tenth group of monsters (with --all: all 420)
     change      the setting changes in the middle of a wipe: that one ends as it began
     trick       the "255 item trick", played with the buttons: 255 without the fix, and with it the right numbers
@@ -49,16 +50,18 @@ OUT = Path('build/port/quickbattle')
 PLAYS = 'port/tests/quick/'
 POOL = ThreadPoolExecutor(8)
 QUICK, FIX = '--quick-battle', '--item-fix'
-FRAMES, ORIGINAL = 8, 48                            # of the two ways, the last one black
+FRAMES, ORIGINAL = 8, 48                            # of the fade before a script's battle and of the original's wipe, the last one black
 AROUND = 2                                          # frames from the game's wish for a battle to the first of them, and after the last
-BLACK_UNTIL = 20
+PICTURES = 20                                       # of each way into a battle
+BLACK_UNTIL = 10
+STEPS = 8                                           # from the field to the battle
 STRIKE, AMBUSH = 2, 4                                # random numbers with which a battle begins that way
 SHAPES = {
     '4x3': (), '16x9': ('--aspect=16:9',), '21x9': ('--aspect=screen', '--screen=3440x1440'), '4x': ('--resolution=4',),
     '16x9-4x': ('--aspect=16:9', '--resolution=4'), 'plain': ('--no-smooth', '--no-dither'),
     '16x9-4x-plain': ('--aspect=16:9', '--resolution=4', '--no-smooth', '--no-dither'),
 }
-# what may differ 220 frames into the battle, which has come 40 frames sooner: clocks, voices, and the field's lists for drawing
+# what may differ 220 frames into the battle, which has come 47 frames sooner: clocks, voices, and the field's lists for drawing
 CODE_END = 0xC7000                                  # the functions lie below it (build/main.elf)
 CLOCKS = {'layerTilePrims', 'voiceFrames', 'voiceSlots', 'voiceSfx', 'frameTimer'}
 
@@ -96,7 +99,7 @@ def third(rows, part):
 
 
 def look(title):
-    """the pictures of one fade: each has to be the first one, darker"""
+    """the pictures of the fade before a script's battle: each has to be the first one, darker"""
     first = read(OUT / (title + '-0.png'))
     before = [third(first, part) for part in range(3)]
     worst = 0
@@ -116,26 +119,39 @@ def look(title):
     return worst
 
 
+def stays(title):
+    """the pictures until the battle's: each has to be the field's"""
+    first = read(OUT / (title + '-1.png'))
+    for n in range(2, PICTURES + 1):
+        assert read(OUT / ('%s-%d.png' % (title, n))) == first, '%s-%d is another picture of the field' % (title, n)
+    was, now = (b''.join(rows)[::7] for rows in (read(OUT / (title + '-0.png')), first))
+    wrong = sum(abs(a - b) for a, b in zip(now, was)) / len(now)
+    assert sum(was) > 5 * len(was) and wrong < 7, '%s: %.1f of 255 from the field' % (title, wrong)
+    return wrong
+
+
 def fade():
-    jobs = [(shape, wipe) for shape in SHAPES for wipe in (0, 1)]
+    jobs = [(shape, wipe, script) for shape in SHAPES for wipe in (0, 1) for script in (0, 1)]
 
     def one(job):
-        shape, wipe = job
-        title = 'fade-%s-%d' % job
-        frames = length(run(title, PLAYS + 'into.play', QUICK, *SHAPES[shape], wipe=wipe, pictures=BLACK_UNTIL, middle=0))
-        assert frames == FRAMES, '%s: %d frames' % (title, frames)
-        return look(title)
+        shape, wipe, script = job
+        title = 'fade-%s-%d-%d' % job
+        log = run(title, PLAYS + 'into.play', QUICK, *SHAPES[shape], wipe=wipe, pictures=PICTURES, middle=0, script=script)
+        assert ('rush: ' in log) != script, title + ': the scene'
+        frames = length(log)
+        assert frames == FRAMES if script else frames <= 2, '%s: %d frames' % (title, frames)
+        return look(title) if script else stays(title)
 
-    usual = [POOL.submit(run, 'usual-%d' % wipe, PLAYS + 'into.play', wipe=wipe, pictures=0, middle=20) for wipe in (0, 1)]
+    usual = [POOL.submit(run, 'usual-%d' % wipe, PLAYS + 'into.play', wipe=wipe, pictures=0, middle=20, script=0) for wipe in (0, 1)]
     worst = max(POOL.map(one, jobs))
     lengths = [length(job.result()) for job in usual]
     assert lengths == [ORIGINAL] * 2, 'the original\'s takes %s frames' % lengths
-    rows = [[OUT / ('fade-%s-%d.png' % (title, n)) for n in range(FRAMES + 1)] + [OUT / ('fade-%s-battle.png' % title)]
+    rows = [[OUT / ('fade-%s-1-%d.png' % (title, n)) for n in range(FRAMES + 1)] + [OUT / ('fade-%s-1-battle.png' % title)]
             for title in ('4x3-0', '4x3-1', '16x9-0', '21x9-1')]
     compare.sheet(OUT / 'fade.png', FRAMES + 2, *sum(rows, []))
-    compare.sheet(OUT / 'fade4x.png', 3, *[OUT / ('fade-%s-%d.png' % (title, n)) for title in ('16x9-4x-0', '16x9-4x-plain-1')
+    compare.sheet(OUT / 'fade4x.png', 3, *[OUT / ('fade-%s-1-%d.png' % (title, n)) for title in ('16x9-4x-0', '16x9-4x-plain-1')
                                            for n in (0, 4, 7)])
-    return '%d fades of %d frames instead of %d, each picture within %.1f of 255 of the field\'s, then black' % (
+    return '%d ways: the field stays, or before a script\'s battle goes black in %d frames instead of %d; within %.1f of 255' % (
         len(jobs), FRAMES, ORIGINAL, worst)
 
 
@@ -161,7 +177,7 @@ def battle():
     def one(job):
         way, wipe, again = job
         title = 'same-%s-%d-%d' % job
-        run(title, PLAYS + 'into.play', *([QUICK] if way == 'quick' else []), wipe=wipe, pictures=0, middle=0)
+        run(title, PLAYS + 'into.play', *([QUICK] if way == 'quick' else []), wipe=wipe, pictures=0, middle=0, script=0)
         dump = OUT / (title + '.ram')
         data = dump.read_bytes()
         dump.unlink()
@@ -229,19 +245,27 @@ def scene():
         assert there == shown(usual_log, 'stands') and shown(quick_log, 'menu') == shown(usual_log, 'menu'), kind + ': another course'
         assert re.search(r'rush: \d+ vertical', quick_log) and 'rush: ' not in usual_log, kind + ': the scene has been shown'
         light = 0
+        field = read(OUT / ('%s-%d.png' % (quick, first)))
+        assert any(map(any, field)), kind + ': the picture of the field does not stay'
         for n in range(first, last + 1):
             now = read(OUT / ('%s-%d.png' % (quick, n)))
-            if not light and not any(map(any, now)):
+            if not light and now == field:
                 continue
             light = light or n
             if n < 120:
-                raise AssertionError('%s: light already at frame %d' % (kind, n))
+                raise AssertionError('%s: another picture than the field\'s already at frame %d' % (kind, n))
             was = read(OUT / ('%s-%d.png' % (usual, n)))
-            if now != was:
-                assert n < light + 8, '%s: frame %d is another picture than the original\'s' % (kind, n)
-                assert sum(map(sum, now)) < sum(map(sum, was)), '%s: frame %d is not darker' % (kind, n)
-        assert there[1] <= light <= there[1] + 4, '%s: everybody stands at frame %d, and it is light from %d on' % (kind, there[1], light)
-        text.append('%s light at frame %d' % (kind, light))
+            step = n - light + 1
+            if step >= STEPS:
+                assert now == was, '%s: frame %d is another picture than the original\'s' % (kind, n)
+                continue
+            assert len(field) == len(was) == len(now), '%s: frame %d has another size' % (kind, n)
+            dots = zip(*(b''.join(rows)[::11] for rows in (field, was, now)))
+            wrong = max(abs((a * (STEPS - step) + b * step) / STEPS - c) for a, b, c in dots)
+            assert wrong <= 1, '%s: frame %d is %.1f of 255 beside step %d' % (kind, n, wrong, step)
+        assert there[1] <= light <= there[1] + 4, '%s: everybody stands at frame %d, and they are seen from %d on' % (
+            kind, there[1], light)
+        text.append('%s seen from frame %d on' % (kind, light))
     compare.sheet(OUT / 'scene.png', 6, *[OUT / ('scene-%s-quick-%d.png' % (kind, n)) for kind in ('plain', 'strike', 'ambush')
                                           for n in (100, 142, 145, 150, 160, last)])
 
@@ -257,9 +281,9 @@ def scene():
         log = run('scene-' + title, PLAYS + 'scene.play', QUICK, *options, seed=7, encounter=60, script=0, held=0, fast=False,
                   **{'from': last, 'to': last})
         blanks, took = map(int, re.search(r'rush: (\d+) vertical blanks in (\d+) ms', log).groups())
-        assert took < 1000, '%s: dark for %d ms' % (title, took)
+        assert took < 1000, '%s: the field stays for %d ms' % (title, took)
         dark.append('%d blanks in %d ms' % (blanks, took))
-    return '%s; dark for %s (4 x at 16:9), menu %d blanks after the wipe in the game\'s time' % (
+    return '%s; the field stays for %s (4 x at 16:9), menu %d blanks after the wipe in the game\'s time' % (
         ', '.join(text), ' and '.join(dark), shown(done['plain', 1][1], 'menu')[0])
 
 
@@ -301,7 +325,7 @@ def change():
     row = settings.ROWS.index('battle')
     text = []
     for title, on, at, options, frames in ('change-on', 1, 10, (), ORIGINAL), ('change-off', 0, 2, (QUICK,), FRAMES):
-        log = run(title, PLAYS + 'change.play', *options, at=at, row=row, on=on)
+        log = run(title, PLAYS + 'change.play', *options, at=at, row=row, on=on, script=int(not on))
         assert 'settings: battle is %d now' % on in log, title + ': the setting has not changed'
         stands = int(re.search(r'\[ *(\d+)\] sys  settings: the game goes on', log)[1]) - \
             int(re.search(r'\[ *(\d+)\] sys  settings: the menu opens', log)[1])

@@ -76,7 +76,7 @@ the opening film, the title. Options, most of them for tests:
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
-| `--quick-battle` | a short fade to black into a battle, and then everybody stands ready (`--no-quick-battle`), see "Into a battle" |
+| `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
 | `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `r3` (the right stick pressed, the default), `r2` (the right trigger), `rstick` (the right stick pushed) or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
@@ -613,40 +613,42 @@ Nintendo's layout on as well, A is on the right for the port too, but as Xbox's 
 ## Into a battle
 
 The original breaks the picture of the field up into tiles, or whirls it round before special battles; both take 48 frames. "Quick"
-makes both a fade to black of 8 frames (`port/game/quickwipe.c`): seven pictures, each an eighth darker, and a black one. The next picture shows
-everybody in their place, becomes light in 8 vertical blanks, and the menu opens meanwhile. Each of these has a step and a picture of its own, though a
-battle has only 30 pictures a second, and fast forward goes on after them: at its speed two steps would be left. Battles that begin without a wipe
+(`port/game/quickwipe.c`) keeps the last picture of the field instead, and lets it fade over into the battle, with everybody in their place, in 8 vertical
+blanks; the menu opens meanwhile. Each of these has a step and a picture of its own, though a battle has only 30 pictures a second, and
+fast forward goes on after them: at its speed two steps would be left. Battles that begin without a wipe
 in the original still do.
 
 **The scene at the start** (the camera sweeps in, the party walks to its places, the monsters grow) is not shown. Vertical blanks (60 a
 second) from the encounter to the menu, in five battles:
 
-| | original | quick, until 2026-12-24 | quick |
+| | original | quick, at first | quick |
 |---|---|---|---|
-| the wipe, or the fade | 52 | 12 | 12 |
+| the wipe, or the fade to black | 52 | 12 | |
 | the camera's sweep (`BTL_STATE_START`) | 104 | 104 | |
 | the party's models | 10 | 10 | |
 | the party walks in | 58 | 58 | |
 | the camera goes home | 2 to 40 | 2 to 40 | |
 | the monsters' models, and they grow | 32 to 62 | 32 to 62 | |
 | until the menu can be used | 8 | 8 | 8 |
-| together | 272 to 334 | 232 to 294 | about 24, with 60 to 80 ms (4 or 5 blanks) for the scene on the Ryzen |
+| together | 272 to 334 | 232 to 294 | about 13, with 60 to 80 ms (4 or 5 blanks) for the scene on the Ryzen |
 
-- Nothing is left out: the game goes through every frame of the scene, as fast as it can (`port/sys/rush.c`), with a black screen. Its vertical blanks
+- Nothing is left out: the game goes through every frame of the scene, as fast as it can (`port/sys/rush.c`), while the screen keeps the picture of the field. Its vertical blanks
   come a hundred times as fast (the clock of fast forward), what it would draw into its picture is not drawn, and its sounds take their voices
   but are silent. So the battle that then stands there is the original's: 220 frames after the wipe the console's memory is the same but for the play time,
   the same random numbers have been taken, and every picture from there on is the original's of the same frame, also with "Preemptive Strike!!!"
   and "Ambushed!!!". The music has a clock of its own and begins as it does without this. In the play time the scene still counts.
-- A battle that a script of the map begins (`RUNF_SCRIPT`: bosses, events) shows its scene, for there somebody may speak or move first; it has the short fade only.
-- What is held on the field when the fade ends, or pressed in the dark, counts again when it has been let go. Else the direction one walked in, or the
+- A battle that a script of the map begins (`RUNF_SCRIPT`: bosses, events) shows its scene, for there somebody may speak or move first; the field fades to
+  black in 8 frames, and the scene comes out of the dark by itself.
+- What is held on the field when the battle begins, or pressed before it can be seen, counts again when it has been let go. Else the direction one walked in, or the
   dash button, would choose something in the menu. Fast forward's button goes on.
 
 - `Btl_DrawWipe` draws the wipe, and the linker leads the game's call of it to `QuickWipe_Draw` (`port/sys/before.S`), so `src/` is unchanged.
-  The last picture of the field is drawn whole, as four sprites. Sprites are exact at every resolution, and in a wider picture they come with
-  their sides.
-- With the black picture the game's own wipe runs to its end in one go, into a list that is never drawn. So it has taken the same
+  For the fade to black the last picture of the field is drawn whole, as four sprites. Sprites are exact at every resolution, and in a wider
+  picture they come with their sides. The fade into the battle mixes what the window gets (`Rush_Fade`): the kept picture with the small map and
+  all, and the game's.
+- The game's own wipe runs to its end in one go, into a list that is never drawn. So it has taken the same
   random numbers and leaves the same variables behind. The encounter, the sound and the start of the music come before it and are not touched.
-- **What differs:** the battle comes 40 frames sooner, so the clocks (the play time, the frame counter), and with them the voices that still
+- **What differs:** the battle comes 47 frames sooner, so the clocks (the play time, the frame counter), and with them the voices that still
   sound, are at another moment. 220 frames into the battle nothing else in the console's memory differs, but for the field's old
   lists for drawing; whole fights on Auto Battle last as long to the frame.
 - A change in the settings menu in the middle of a wipe counts from the next one on.
