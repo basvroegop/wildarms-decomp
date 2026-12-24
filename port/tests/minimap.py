@@ -14,7 +14,13 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     looks       the three looks: only the ground is as light in the dark one as it is in the first, and that ground is the flat one's
     islands     ground that no door leads to on foot stays on the flat map once the party has stood there
     people      a dot for each person, where he stands in memory and where he goes; none for anything hidden, or not seen yet
-    chests      a box for each closed chest; one that is opened loses it; without the options neither are there
+    chests      a box for each closed chest; one that is opened gets the mark of an open one; without the options neither are there
+    treasure    on every map: the marks and counts are those of the console's memory, with the game's flags as they are, all clear, all
+                set and at random; and what is in each chest is what its script gives in the listing. Malduke's four maps count as one
+    rooms       whole rooms: what has been seen is as without, the rest half as bright and half the game's picture, with its chests
+    counter     the figures in the picture are the counted ones, in every corner, at 1 x and 4 x; one more when a chest is opened; none on
+                a map without chests
+    contents    in the rooms with the most chests: each has its label, no two overlap, none lies over a chest or outside the picture
     trail       the last steps: along the way that was walked and up to the player, after a battle, a menu and to and fro as well; none
                 across a jump; in a new room from the door on
     kept        what has been seen is there again when the save is loaded, also from the other card, and not without the file beside the card
@@ -310,7 +316,8 @@ def sign():
 
 
 FLOOR, EDGE = b'\x50\x70\xa8', b'\xf0\xf0\xf8'     # mapdraw.c
-PERSON, CHEST = b'\x48\xf0\x60', b'\xf8\x68\xe8'
+PERSON, CHEST, OPEN, HIDDEN = b'\x48\xf0\x60', b'\xf8\x68\xe8', b'\xc0\xa8\xd0', b'\x40\xe0\xf8'
+WHOLE = '--map-rooms=whole', '--map-chests=hidden', '--map-count', '--map-contents'
 
 
 def looks():
@@ -386,6 +393,7 @@ def actors(ram):
         isShown = body[0] & 2 and not body[0] & 0x60000080 and picture >= 0
         isOpen = show >= 0 and word('<I', places['gameFlags'] + show // 32 * 4)[0] >> show % 32 & 1
         found.append(dict(x=body[1] + dx, z=body[2] + dz, shown=isShown, chest=flags & 0x4000 and other > 0 and not isOpen,
+                          open=flags & 0x4000 and other > 0 and isOpen,
                           person=turn >= 0 and facing >= 0 and w > 0 and not flags & 0x80005827))
     return found
 
@@ -406,11 +414,12 @@ def on_map(state, rows, by):
     return to
 
 
-def compare_marks(title, step, state, kind, colour):
-    rows = take(OUT / ('%s-%d.png' % (title, step)))
+def compare_marks(title, step, state, kind, colour, keep=False):
+    rows = (read if keep else take)(OUT / ('%s-%d.png' % (title, step)))
     path = OUT / ('%s-%d.ram' % (title, step))
     ram = path.read_bytes()
-    path.unlink()
+    if not keep:
+        path.unlink()
     everybody, to = actors(ram), on_map(state, rows, 4)
     wanted = [to(a['x'], a['z']) for a in everybody if a[kind] and a['shown']]
     hidden = [to(a['x'], a['z']) for a in everybody if not a['shown']]
@@ -462,16 +471,335 @@ def chests():
         return title, states(run(title, 'actors', '--small-map=upperright', '--resolution=4', *options, **names))
 
     (off, no), (on, found) = POOL.map(one, [(), ('--map-chests', '--map-people')])
+    opened = [compare_marks(on, step, found[step], 'open', OPEN, True)[2] for step in range(3)]
     marks = [compare_marks(on, step, found[step], 'chest', CHEST)[2] for step in range(3)]
     left = 320 - MARGIN - (found[0]['x1'] - found[0]['x0']) * TILE          # the whole room is on the map
     at = (left + (names['x'] / 16 - found[0]['x0']) * TILE) * 4
     there = [any(abs(x - at) < 5 for x, _ in some) for some in marks]       # in part under the box beside it
     assert len(marks[0]) >= 8 and len(marks[2]) == len(marks[0]) - 1 and there == [True, True, False], 'is the opened one there: %s, of %s' % (there, marks)
+    assert not any(abs(x - at) < 5 for x, _ in opened[0]) and any(abs(x - at) < 5 for x, _ in opened[2]), 'the opened one has no mark: %s' % opened
     for step in range(3):
         rows = take(OUT / ('%s-%d.png' % (off, step)))
         (OUT / ('%s-%d.ram' % (off, step))).unlink()
-        assert not blobs(rows, CHEST) and not blobs(rows, PERSON), 'marks without the options'
-    return '%d of them, %d when one has been opened; none without the option' % (len(marks[0]), len(marks[2]))
+        assert not any(blobs(rows, colour) for colour in (CHEST, OPEN, HIDDEN, PERSON)), 'marks without the options'
+    return '%d of them, %d when one has been opened, and that one has the open mark; none without the option' % (len(marks[0]), len(marks[2]))
+
+
+def scripts(number):
+    """from the listing of a map: what the script of each kind of actor adds, {kind: (its own item?, items, money, [name])}"""
+    lines, places, kinds, section = [], {}, {}, ''
+    for line in (Path('build/maps') / ('map%03d.txt' % number)).read_text('latin1').splitlines():
+        if line.startswith('; '):
+            section = line
+        kind = re.match(r'  [0-9A-F]{5}  \.offset (?:L_([0-9A-F]{5}))?\S*\s*; (\d+)$', line)
+        label = re.match(r'L_([0-9A-F]{5}):', line)
+        command = re.match(r'  [0-9A-F]{5}  (.*)', line)
+        if kind and 'kindScripts' in section:
+            kinds[int(kind[2])] = kind[1]
+        elif label:
+            places[label[1]] = len(lines)
+        elif command:
+            lines.append(command[1])
+
+    def follow(start):
+        todo, reached = [places.get(start)], set()
+        while todo:
+            i = todo.pop()
+            while i is not None and i < len(lines) and i not in reached:
+                reached.add(i)
+                todo += [places.get(to) for to in re.findall(r'(?:else|Jump|Call|Break) L_([0-9A-F]{5})', lines[i])]
+                if re.match(r'(Return|End|Jump|Break|Restart|Ending)\b', lines[i]):
+                    break
+                i += 1
+        return [lines[i] for i in sorted(reached)]
+
+    found = {}
+    for kind, start in kinds.items():
+        text = follow(start) if start else []
+        adds = [re.match(r'Let (item|arm|\w*[dD]raw|tool)\.add\(([^)]*)\)(?:  ; (.*))?', line) for line in text]
+        adds = [m for m in adds if m and not m[2].startswith('-2')]
+        names, last = [], None
+        for line in text:
+            number = re.match(r'Let var\[0\] = (\d+)(?:  ; (.*))?$', line)
+            last = int(number[1]) if number else last
+            m = re.match(r'Let (item|arm|\w*[dD]raw|tool)\.add\((var\[0\]|\d+)\)', line)
+            if m and (m[2] != 'var[0]' or last is not None):
+                names.append((m[1], last if m[2] == 'var[0]' else int(m[2])))
+        found[kind] = 'Let var[0] = var[12]' in text, bool(adds), any('Let gella = (gella + var[0])' in line for line in text), names
+    return found
+
+
+def names_of(ram, table, count, before=0):
+    """the names of one of the game's tables of texts, with so many bytes before each"""
+    at = dict((name, at) for at, name in forward.quickbattle.symbols())[table] & 0x1FFFFF
+    found = []
+    for i in range(count):
+        text = struct.unpack_from('<I', ram, at + i * 4)[0] + before & 0x1FFFFF
+        found.append(ram[text:ram.index(0, text)])
+    return found
+
+
+def flag_of(ram, places, flag):
+    return struct.unpack_from('<I', ram, (places['gameFlags'] & 0x1FFFFF) + flag // 32 * 4)[0] >> flag % 32 & 1
+
+
+def treasures(ram, number, listing):
+    """from the console's memory and the listing: {kind of mark: [(actor, x, z, contents)]}, and the flags to count {chest or hidden: set}"""
+    places = {name: at for at, name in forward.quickbattle.symbols()}
+
+    def word(form, at):
+        return struct.unpack_from(form, ram, at & 0x1FFFFF)
+
+    items = names_of(ram, 'itemNames', 256, 1)
+    others = dict(arm=names_of(ram, 'armNames', 8, 1), tool=names_of(ram, 'toolNames', 12))
+    draws = names_of(ram, 'fastDrawNames', 16, 1)
+    scriptsAt = word('<I', places['fldMap'] + LISTED['kindScripts'])[0]
+    marks, flags = {'chest': [], 'open': [], 'hidden': []}, {'chests': set(), 'hidden': set()}
+    for i in range(word('<i', places['actorCount'])[0]):
+        at = places['fldActors'] + i * 0xA0
+        definition, body = word('<I', at + 4)[0], word('<Iii', at + 0x3C)
+        dx, dz = word('<2h', at + 0x54)
+        if not definition:
+            continue
+        show, hide, anim, alt, _, _, kind, _, item, low, high = word('<4h4BhHH', definition)
+        if word('<H', scriptsAt + kind * 2)[0] < 2:
+            continue
+        own, adds, money, given = listing.get(kind, (False, False, False, []))
+        isChest = low & 0x4000 and (alt > 0 or item >= 0)
+        isEmpty = item == -1 and not given
+        isHidden = not low & 0x5800 and item != -1
+        flag = show if isChest and show >= 0 else hide
+        if flag >= 0 and (isHidden or isChest and not isEmpty):
+            flags['chests' if isChest else 'hidden'].add(flag)
+        if not body[0] & 2 or body[0] & 0x60000080 or isChest and anim < 0:
+            continue
+        done = flag >= 0 and flag_of(ram, places, flag)
+        if own and (item < -1 or money and not adds):
+            text = b'%d Gella' % abs(item)
+        elif own or isHidden and not given:
+            text = items[item]
+        elif given:
+            what, n = given[0]
+            text = items[n] if what == 'item' else others[what][n] if what in others else draws[n & 15]
+        else:
+            text = b''
+        if isChest:
+            isOpen = done or isEmpty or show < 0 and alt > 0 and word('<h', at + LISTED['baseEntry'])[0] == alt % 100
+            marks['open' if isOpen else 'chest'].append((i, body[1] + dx, body[2] + dz, b'' if isOpen else text))
+        elif isHidden and not done:
+            marks['hidden'].append((i, body[1] + dx, body[2] + dz, text))
+    done = {flag for some in flags.values() for flag in some if flag_of(ram, places, flag)}
+    return marks, flags, done
+
+
+# where they are in the game's records, as include/main/game_state.h and fld_actor.h have them
+LISTED = dict(kindScripts=64, baseEntry=0x1E)
+MALDUKE = 67, 69, 71, 72
+
+
+def treasure():
+    numbers = sorted(set(entrances()) & {int(path.stem[3:]) for path in Path('build/maps').glob('map*.txt')})
+    chance, text = random.Random(7), {}
+
+    def one(number):
+        title, listing, found = 'treasure-%d' % number, scripts(number), []
+        play = OUT / (title + '.play')
+        lines = ['include port/tests/load.play\nwait 10\ninclude port/tests/goto.play\nwait 40\n']
+        for kind in range(4):                       # as they are, clear, set, at random; all in one moment of the game
+            if kind:
+                lines += ['poke gameFlags+%d:4 = %d\n' % (i * 4, (0, 0xFFFFFFFF, chance.getrandbits(32))[kind - 1]) for i in range(40)]
+            lines += ['map 0 %s-%d\ndump %s-%d.ram\n' % (OUT / title, kind, OUT / title, kind)]
+        play.write_text(''.join(lines) + 'stop\n')
+        forward.run(title, '--skip-intro', '--play=%s,slot=%d%s' % (play, FIELD, ''.join(',%s=%s' % pair for pair in entrance(number).items())),
+                    program=PROGRAM, card=CARD)
+        play.unlink()
+        for kind in range(4):
+            path = OUT / ('%s-%d.ram' % (title, kind))
+            found.append((treasures(path.read_bytes(), number, listing), path.with_suffix('.txt').read_text('latin1')))
+            path.unlink()
+            path.with_suffix('.txt').unlink()
+        return number, found
+
+    sums, all_flags, unnamed = dict(chest=0, open=0, hidden=0), {}, []
+    for number, kinds in POOL.map(one, numbers):
+        if ' world 0 ' not in kinds[0][1]:          # there is no map of it
+            continue
+        for kind, ((marks, flags, done), said) in enumerate(kinds):
+            read_marks = {name: [] for name in marks}
+            for m in re.finditer(r'^(chest|open|hidden) (-?\d+) (-?\d+) height \d+ actor (\d+): (.*)$', said, re.M):
+                read_marks[m[1]].append((int(m[4]), int(m[2]), int(m[3]), m[5].encode('latin1')))
+            for name in marks:
+                assert read_marks[name] == marks[name], 'map %d, flags %d: %s are %s, not %s' % (
+                    number, kind, name, read_marks[name][:30], marks[name][:30])
+                if kind == 1:
+                    sums[name] += len(marks[name])
+                    unnamed += [(number, m[0]) for m in marks[name] if not m[3] and name != 'open']
+            counted = re.search(r'^count chests (\d+) of (\d+) hidden (\d+) of (\d+)', said, re.M)
+            all_flags[number] = flags
+            wanted = [len(flags['chests'] & done), len(flags['chests']), len(flags['hidden'] & done), len(flags['hidden'])]
+            if number in MALDUKE or number == 120:
+                text[number] = [int(n) for n in counted.groups()]
+                assert text[number][0] == (0, text[number][1])[kind - 1] if kind in (1, 2) else True
+            else:
+                assert [int(n) for n in counted.groups()] == wanted, 'map %d: it counts %s, not %s' % (number, counted.groups(), wanted)
+    if set(MALDUKE) | {120} <= set(text):
+        whole = {name: set().union(*(all_flags[number][name] for number in MALDUKE)) for name in ('chests', 'hidden')}
+        for number in (*MALDUKE, 120):
+            assert text[number][1::2] == [len(whole['chests']), len(whole['hidden'])], 'Malduke, on map %d: %s' % (number, text[number])
+    assert {number for number, _ in unnamed} <= {59}, 'nothing says what is in %s' % unnamed      # opened with a key: a scene, no item
+    every = {name: len(set().union(*(flags[name] for flags in all_flags.values()))) for name in ('chests', 'hidden')}
+    return '%d maps, the same four times over; with every flag clear %d closed chests, %d empty ones and %d hidden items (some on ' \
+           'several maps); %d and %d different flags are counted; Malduke has %d chests on four maps' % (
+               len(all_flags), sums['chest'], sums['open'], sums['hidden'], every['chests'], every['hidden'], text.get(67, (0, 0))[1])
+
+
+def half(a, b):
+    return bytes((x >> 1) + (y >> 1) for x, y in zip(a, b))
+
+
+def rooms():
+    jobs = [(number, look) for number, look in ((63, 'tiles'), (37, 'dark'), (52, 'flat'), (11, 'tiles'))]
+
+    def one(job):
+        number, look = job
+        names = dict(entrance(number), large=0, closed=1, look=('tiles', 'flat', 'dark').index(look))
+        found = {}
+        for way, options in ('whole', WHOLE), ('seen', WHOLE[1:]), ('off', None):
+            title = 'rooms-%d-%s' % (number, way)
+            small = ('--small-map=upperright', *options) if options else ()
+            state = states(run(title, 'rooms', *small, '--map-look=' + look, '--resolution=4', **names))[0]
+            found[way] = [take(OUT / ('%s-%d.png' % (title, step))) for step in (0, 1)]
+        whole, seen, off = found['whole'][0], found['seen'][0], found['off'][0]
+        every = found['seen'][1]                    # as if all had been seen
+        counts = dict(seen=0, through=0, nothing=0, marks=0, other=0)
+        colours = CHEST, OPEN, HIDDEN, ARROW, b'\x10\x10\x18', b'\xf0\xf0\xf8', b'\xff\xc8\x30'
+        w = len(whole[0]) // 3
+        size, left = [min((state[a + '1'] - state[a + '0']) * TILE, SMALL['xz'.index(a)]) * 4 for a in 'xz'], w - MARGIN * 4
+        for z in range(MARGIN * 4, MARGIN * 4 + size[1]):
+            for x in range(left - size[0], left):
+                a, b, c, d = (rows[z][x * 3:x * 3 + 3] for rows in (whole, seen, every, off))
+                dark = bytes(part >> 2 for part in d)
+                if a == b and b != dark:
+                    counts['seen'] += 1
+                elif a == dark:
+                    counts['nothing'] += 1          # a hole in the room, or a place that has the same colour
+                elif a == half(c, dark):
+                    counts['through'] += 1
+                elif a == c and a in colours:
+                    counts['marks'] += 1
+                else:
+                    counts['other'] += 1            # a tile that moves: the picture with all of the room is of a moment later
+        assert counts['seen'] > 1500 and counts['through'] > 5000 and counts['other'] < 600, 'map %d: %s' % (number, counts)
+        return number, counts
+
+    return 'dots of each kind: ' + '; '.join('map %d %s' % (number, ', '.join('%s %d' % pair for pair in counts.items())) for number, counts in POOL.map(one, jobs))
+
+
+FIGURES = {'0': '6999996', '1': '2622227', '2': '691248F', '3': '6916196', '4': '26AAF22', '5': 'F8E1196', '6': '688E996', '7': 'F112244',
+           '8': '6996996', '9': '6997116', '/': '1122448'}        # minimap.c
+
+
+def figures(rows, by, x, z):
+    """the counters in a strip whose first dot is at x, z: [(colour of the mark, text)]"""
+    white, found, at = b'\xf8\xf8\xf8', [], x
+    known = {tuple(int(c, 16) for c in rows): name for name, rows in FIGURES.items()}
+
+    def dot(x, z):
+        return rows[z][x * 3:x * 3 + 3]
+
+    while True:
+        found.append([dot(at + 4 * by, z + 6 * by), ''])
+        at += 9 * by
+        while True:
+            letter = tuple(sum((dot(at + i * by, z + (1 + j) * by) == white) << 3 - i for i in range(4)) for j in range(7))
+            if letter not in known:
+                break
+            found[-1][1] += known[letter]
+            at += 5 * by
+        if dot(at + 8 * by, z + 6 * by) not in (CHEST, HIDDEN):
+            return [tuple(one) for one in found]
+        at += 4 * by
+
+
+def counter():
+    corners = 'upperright', 'upperleft', 'lowerright', 'lowerleft'
+    jobs = [(11, corner, by, 'hidden') for corner in corners for by in (1, 4)] + [(28, 'upperright', 2, 'on'), (18, 'upperright', 3, 'on')]
+
+    def one(job):
+        number, corner, by, chests = job
+        title = 'counter-%d-%s-%d' % job[:3]
+        state = states(run(title, 'rooms', '--small-map=' + corner, '--resolution=%d' % by, '--map-count',
+                           '--map-chests' + ('=hidden' if chests == 'hidden' else ''), large=0, closed=0, look=0, **entrance(number)))[0]
+        said = re.search(r'^count chests (\S+) of (\S+) hidden (\S+) of (\S+)', (OUT / (title + '.txt')).read_text('latin1'), re.M).groups()
+        rows = take(OUT / (title + '-0.png'))
+        (OUT / (title + '-1.png')).unlink()
+        wanted = [(CHEST, '%s/%s' % said[:2])] + ([(HIDDEN, '%s/%s' % said[2:])] if chests == 'hidden' and said[3] != '0' else [])
+        width = sum(9 + 5 * len(text) for _, text in wanted) + 4 * (len(wanted) - 1)
+        high = min((state['z1'] - state['z0']) * TILE, SMALL[1])
+        x = MARGIN - 1 if 'left' in corner else len(rows[0]) // 3 // by - MARGIN + 1 - width
+        z = MARGIN + high + 1 if 'upper' in corner else len(rows) // by - MARGIN - high - 1 - 9
+        found = figures(rows, by, x * by, z * by)
+        assert found == wanted, '%s: it shows %s, not %s' % (title, found, wanted)
+        return found[0][1]
+
+    found = list(POOL.map(one, jobs))
+
+    def opened(options):                            # as in "chests"
+        title = 'counter-open-%d' % len(options)
+        run(title, 'actors', '--small-map=upperright', '--resolution=1', *options, **dict(entrance(28, 8), open=1, x=792, z=2412))
+        for step in range(3):
+            (OUT / ('%s-%d.ram' % (title, step))).unlink()
+        return [take(OUT / ('%s-%d.png' % (title, step))) for step in range(3)]
+
+    steps = opened(('--map-count',))
+    texts = []
+    for rows in steps:                              # the strip is as wide as its text; the room is 41 dots high here or so
+        places = [(x, z) for z in range(20, 90) for x in range(230, 312) if rows[z][x * 3:x * 3 + 3] == CHEST and rows[z - 1][x * 3:x * 3 + 3] != CHEST
+                  and rows[z][x * 3 - 3:x * 3] != CHEST]
+        texts.append(figures(rows, 1, places[0][0] - 2, places[0][1] - 2)[0][1])
+    before, after = (tuple(map(int, text.split('/'))) for text in (texts[0], texts[2]))
+    assert after == (before[0] + 1, before[1]) and texts[1] == texts[0], 'an opened chest: %s' % texts
+    names = dict(entrance(21), large=0, closed=0, look=0)
+    with_it, without = (run('counter-none-%d' % len(options), 'rooms', '--small-map=upperright', *options, **names) for options in (('--map-count',), ()))
+    pictures = [take(OUT / ('counter-none-%d-0.png' % i)) for i in (1, 0)]
+    for i in 0, 1:
+        (OUT / ('counter-none-%d-1.png' % i)).unlink()
+    assert pictures[0] == pictures[1], 'a counter on a map without chests'
+    return 'read from the pictures: %s; an opened chest: %s, then %s; none where there is no chest' % (', '.join(found), texts[0], texts[2])
+
+
+def contents():
+    """places beside the most chests: Mount Zenom, Adlehyde Castle, Milama, Ship Graveyard, Saint Centour, Volcannon Trap, ..."""
+    # the map, where the party stands, the resolution, and whether the chests that the save has open are closed (that starts a scene on two)
+    beside = lambda x, z: dict(toX=x, toZ=z, toDir=0)
+    jobs = [(41, {}, 1, 1), (28, entrance(28, 8), 4, 1), (7, {}, 2, 1), (12, {}, 4, 1), (11, {}, 4, 1), (8, {}, 1, 1), (2, {}, 2, 0),
+            (48, beside(1792, 216), 1, 1), (39, beside(1016, 320), 2, 1), (52, beside(2264, 680), 4, 1), (53, beside(1784, 120), 3, 1)]
+
+    def one(job):
+        number, where, by, closed = job
+        title = 'contents-%d' % number
+        log = run(title, 'rooms', '--large-map=select', *WHOLE, '--resolution=%d' % by, large=1, closed=closed, look=0,
+                  **dict(entrance(number), **where))
+        for step in 0, 2:
+            (OUT / ('%s-%d.png' % (title, step))).unlink(missing_ok=True)       # the large map stays, to be looked at
+        state = states(log)[0]
+        inside = [m for m in re.findall(r'^(?:chest|hidden) (\d+) (\d+) height \d+ actor \d+: (.+)$', (OUT / (title + '.txt')).read_text('latin1'), re.M)
+                  if state['x0'] * 16 <= int(m[0]) < state['x1'] * 16 and state['z0'] * 16 <= int(m[1]) < state['z1'] * 16]
+        found = [(m[0], *map(int, m[1:])) for m in re.findall(r'map: (.*) at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', log)]
+        assert 'map: room' in log, title + ': the map did not open'
+        assert 'no place for' not in log, '%s: %s' % (title, re.findall('no place for.*', log))
+        assert sorted(m[2] for m in inside) == sorted(one[0] for one in found), '%s: labels %s for %s' % (title, found, inside)
+        for i, (name, x0, z0, x, z, x1, z1) in enumerate(found):
+            assert x1 - x0 >= len(name) * 7 * by and z1 - z0 >= 12 * by, '%s: %s is too small' % (title, name)
+            for other in found[:i]:
+                assert x1 <= other[1] or other[5] <= x0 or z1 <= other[2] or other[6] <= z0, '%s: %s and %s overlap' % (title, name, other[0])
+            for other in found:
+                assert not (x0 <= other[3] < x1 and z0 <= other[4] < z1), '%s: %s covers a chest' % (title, name)
+        return number, len(found), max([max(max(one[1] - one[3], one[3] - one[5], 0), max(one[2] - one[4], one[4] - one[6], 0)) // by for one in found] or [0])
+
+    found = list(POOL.map(one, jobs))
+    assert sum(count for _, count, _ in found) > 40, found
+    return 'map, labels, the farthest one from its mark in dots: ' + ', '.join('%d %d %d' % one for one in found)
 
 
 def trail_dots(rows, plain, state, least=40):
@@ -709,7 +1037,7 @@ def same(scene):
         wav = OUT / (title + '.wav')
         looks = ('tiles', 'flat', 'dark')[number // 2 % 3]
         found = forward.look(title, scene, '--wav=%s' % wav, *(
-            (*BOTH, '--map-chests', '--map-people', '--map-trail', '--map-look=' + looks) if number % 2 else ()))
+            (*BOTH, *WHOLE, '--map-people', '--map-trail', '--map-look=' + looks) if number % 2 else ()))
         sound = wav.read_bytes()
         wav.unlink()
         return found, sound
@@ -805,7 +1133,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, sign, looks, islands, people, chests, trail, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, before:
+    checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, rooms, counter, contents, trail, kept,
+              kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, before]
+    for one in checks:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1
