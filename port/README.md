@@ -452,9 +452,12 @@ have the dots.
 **How it works**
 
 - `port/sys/fine.c` holds the finer picture, in tiles of 16 x 16 dots. A tile that was only loaded (a texture, a film) is not kept twice: it stands
-  for the console's dots. It becomes fine when something is drawn there.
+  for the console's dots. It becomes fine when something is drawn there that has more to show than those.
 - Tiles, sprites, letters and one-coloured rectangles are drawn once, by the console's rules, and each of their dots becomes a block. So they fit
-  together as on the console: no seams, no doubled lines, at any factor.
+  together as on the console: no seams, no doubled lines, at any factor. Where nothing finer has been drawn yet these blocks are what the tile
+  stands for already, and nothing has to be done. The field is drawn first and people and things over it, so most of a picture of the field costs no
+  more than at 1 x.
+- `port/sys/rows.c` shares out what is left, bringing the finer picture into the window's colours, over up to four cores.
 - `port/psyq/finer.c` draws the rest. A dot belongs to a polygon when its middle lies inside, and takes the texel its middle lies on. (The
   console looks at a corner of the dot and rounds; with more dots that would show a line of texels from beside the texture around
   everything.) Polygons that share corners share the edge without a gap and without a dot drawn twice.
@@ -494,6 +497,12 @@ any of these, at most 12 in a thousand came at an uneven pace (5 at 1 x), and th
 itself. **So a Deck can play at 4 x, and at 3 x it has room to spare.** On its own screen (800 lines) 4 x hardly shows more than 3 x and
 costs 1.2 to 1.4 times as much, so 3 x is the one to begin with there. How long the battery lasts has not been measured. In processor time a
 second, on the Ryzen: the field 65, 105, 153 and 219 ms, a battle 68, 123, 170 and 237 ms at 1 x to 4 x.
+
+These numbers are from before 2026-12-24 and leave out bringing the picture into the window's colours, which is done only with a window. With a
+wider picture, filled strips and the small map that was too much for a Deck: when the party dashed at 3 x and 4 x pictures came late. Since then the
+field's tiles are left as they are (above), rows of plain texels have a short way of their own (`Copy` in `raster.c`) and the colours are done on several
+cores. A dash through a town, all of that on, 16:10, the whole of the game's thread on the Ryzen, usual / one in a hundred is slower: 3.9 / 4.6 ms before and
+1.9 / 2.6 after at 3 x, 2.3 / 3.5 at 4 x and 1.5 / 1.9 at 1 x. The pictures are the same to the dot.
 
 `port/tests/speed.sh` measures this, on any machine; its top says how to take it along.
 
@@ -1289,7 +1298,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
+  files (`screen.c`), the finer picture (`fine.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".

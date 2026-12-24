@@ -7,6 +7,8 @@
 // Most of video memory is never drawn, only loaded: textures, colour tables, films. There the finer picture would hold
 // nothing new. So it is kept in tiles of 16 x 16 dots: a tile that is not fine stands for the console's dots, each as
 // a block. Loading a picture makes its tiles coarse, drawing into one makes it fine, and then its dots are copied first.
+// A flat picture, such as the tiles of the field, would only be the console's dots as blocks: it leaves a coarse tile as it
+// is, and the tile just remembers that it was drawn (FLAT). That saves most of the work in the field.
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -22,7 +24,9 @@ int                     fineBy = 1;
 unsigned short          *fineDots;
 int                     fineStride;
 
-static unsigned char    isFine[TILES_H][TILES_W];
+enum { LOADED, FLAT, FINE };                   // of a tile: only a FINE one has dots of its own in fineDots
+
+static unsigned char    tiles[TILES_H][TILES_W];
 
 // Fine_Coarse only notes the place; the work is done before the next look at the finer picture. (So a loading function leaves
 // the same on the game's stack at every resolution. Some functions of the game read what was left there, and the
@@ -107,7 +111,7 @@ void Fine_Follow( void )
     fineDots = NULL;
     fineBy = 1;
     coarseCount = 0;
-    memset( isFine, 0, sizeof( isFine ) );
+    memset( tiles, LOADED, sizeof( tiles ) );
     if ( by > 1 ) {
         fineStride = VRAM_W * by + EDGE;
         fineDots = malloc( fineStride * VRAM_ROWS * by * sizeof( *fineDots ) );
@@ -173,8 +177,8 @@ void Fine_Need( int x0, int y0, int x1, int y1 )
     Settle();
     for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
         for ( x = x0 / TILE; x <= x1 / TILE; x++ ) {
-            if ( !isFine[y][x] ) {
-                isFine[y][x] = 1;
+            if ( tiles[y][x] != FINE ) {
+                tiles[y][x] = FINE;
                 for ( row = y * TILE; row < ( y + 1 ) * TILE; row++ ) {
                     CopyRow( x * TILE, x * TILE + TILE - 1, row );
                 }
@@ -183,6 +187,26 @@ void Fine_Need( int x0, int y0, int x1, int y1 )
     }
 }
 
+// Flat things will be drawn into these dots of the console's. 1: some of the tiles are fine, so they are to be drawn there as
+// blocks as well. (In a tile that is not, that does no harm: before its finer dots count they are copied.)
+int Fine_Flat( int x0, int y0, int x1, int y1 )
+{
+    int x, y, any = 0;
+
+    Settle();
+    for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
+        for ( x = x0 / TILE; x <= x1 / TILE; x++ ) {
+            if ( tiles[y][x] == FINE ) {
+                any = 1;
+            } else {
+                tiles[y][x] = FLAT;
+            }
+        }
+    }
+    return any;
+}
+
+// whether something was drawn there since the last picture that was loaded
 int Fine_Any( int x0, int y0, int x1, int y1 )
 {
     int x, y;
@@ -190,7 +214,7 @@ int Fine_Any( int x0, int y0, int x1, int y1 )
     Settle();
     for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
         for ( x = x0 / TILE; x <= x1 / TILE; x++ ) {
-            if ( isFine[y][x] ) {
+            if ( tiles[y][x] != LOADED ) {
                 return 1;
             }
         }
@@ -221,11 +245,14 @@ static void MakeCoarse( int x0, int y0, int x1, int y1 )
         for ( x = x0 / TILE; x <= x1 / TILE; x++ ) {
             int left = x * TILE, top = y * TILE, right = left + TILE - 1, bottom = top + TILE - 1;
 
-            if ( !isFine[y][x] ) {
+            if ( tiles[y][x] == LOADED ) {
                 continue;
             }
             if ( left >= x0 && right <= x1 && top >= y0 && bottom <= y1 ) {
-                isFine[y][x] = 0;
+                tiles[y][x] = LOADED;
+                continue;
+            }
+            if ( tiles[y][x] == FLAT ) {
                 continue;
             }
             left = left < x0 ? x0 : left;
@@ -257,17 +284,22 @@ int Fine_Move( int x, int y, int w, int h, int toX, int toY )
 
 /* ===== Showing ===== */
 
+// Before Fine_ReadRow, which several threads may do at once.
+void Fine_Settle( void )
+{
+    Settle();
+}
+
 // Finer row "row" of the picture that begins at x, y, w of the console's dots wide, in 16 bits.
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to )
 {
     int line = y + row / fineBy, end = x + w, i;
 
-    Settle();
     while ( x < end ) {
         int next = ( x / TILE + 1 ) * TILE;
 
         next = next < end ? next : end;
-        if ( isFine[line / TILE][x / TILE] ) {
+        if ( tiles[line / TILE][x / TILE] == FINE ) {
             memcpy( to, fineDots + ( y * fineBy + row ) * fineStride + x * fineBy, ( next - x ) * fineBy * sizeof( *to ) );
             to += ( next - x ) * fineBy;
             x = next;

@@ -35,6 +35,33 @@ static unsigned short   (*memory)[VRAM_W] = vram;       // where the textures ar
 
 /* ===== A row of dots ===== */
 
+// Texels as they are, one for each dot, which is what nearly all of the field consists of: the way through Row for them, without
+// what it does for light and blending. "keep": dots whose bit 15 is set stay.
+INLINE void Copy( const paint_t *p, unsigned short *dot, int count, unsigned u, unsigned v, texture_t texture, int keep )
+{
+    const unsigned short    *line = p->memory[p->pageY + v];
+    const unsigned          set = ( draw.mask & 1 ) << 15;
+    int                     i;
+
+    for ( i = 0; i < count; i++ ) {
+        const unsigned  at = ( u + i ) & 0xFF;
+        const unsigned  texel = texture == TEX_4BIT ? p->clut[line[( p->pageX + ( at >> 2 ) ) & ( VRAM_W - 1 )] >> ( at & 3 ) * 4 & 0xF]
+                                : p->clut[line[( p->pageX + ( at >> 1 ) ) & ( VRAM_W - 1 )] >> ( at & 1 ) * 8 & 0xFF];
+
+        if ( texel && !( keep && dot[i] & 0x8000 ) ) {
+            dot[i] = texel | set;
+        }
+    }
+}
+
+// whether a row of a textured primitive of one colour is that simple
+INLINE int IsCopy( const paint_t *p, const unsigned *value, const int *step )
+{
+    return !p->semi && step[TEX_U] == ONE && step[TEX_V] == 0 && p->andU == 0xFF && p->andV == 0xFF
+           && ( p->raw || ( !p->dither && value[RED] >> FRACTION == 0x80 && value[GREEN] >> FRACTION == 0x80
+                            && value[BLUE] >> FRACTION == 0x80 ) );
+}
+
 // Draws count dots from x to the right. value holds the running values at the first dot, step what a dot adds. texture,
 // gouraud and block (into the finer picture as well, port/sys/fine.c) are constants in each caller, so each kind of row
 // gets its own loop.
@@ -62,6 +89,16 @@ INLINE void Row( const paint_t *p, int x, int y, int count, const unsigned *valu
         }
         for ( ; dot < end; dot++ ) {
             PutDot( p, dot, r, g, b, p->semi, 0 );
+        }
+        return;
+    }
+    if ( ( texture == TEX_4BIT || texture == TEX_8BIT ) && !gouraud && !block && IsCopy( p, value, step ) ) {
+        u = u >> FRACTION & 0xFF;
+        v = v >> FRACTION & 0xFF;
+        if ( draw.mask & 2 ) {
+            Copy( p, dot, count, u, v, texture, 1 );
+        } else {
+            Copy( p, dot, count, u, v, texture, 0 );
         }
         return;
     }
@@ -208,7 +245,7 @@ static void SetTexel( corner_t *c, unsigned long word )
 
 // With a higher resolution every primitive is also drawn into the finer picture (port/sys/fine.c), and here is decided how:
 typedef enum {
-    FINER_NOT,                                  // there is none, or nothing of it can be seen
+    FINER_NOT,                                  // there is none, nothing of it can be seen, or it needs nothing of its own
     FINER_COARSE,                               // the finer picture just takes over the console's dots
     FINER_BLOCKS,                               // the console's dots as blocks
     FINER_DRAWN,                                // drawn with more dots (finer.c)
@@ -317,8 +354,11 @@ static finer_t BeginFiner( box_t *box, int flat, int fromFine )
          && ( draw.clipX1 - draw.clipX0 >= WIDE_SCREEN || draw.clipY1 - draw.clipY0 >= HIGH_SCREEN ) ) {
         return FINER_COARSE;
     }
+    if ( flat && !fromFine ) {
+        return Fine_Flat( box->x0, box->y0, box->x1, box->y1 ) ? FINER_BLOCKS : FINER_NOT;
+    }
     Fine_Need( box->x0, box->y0, box->x1, box->y1 );
-    return fromFine ? FINER_FROM_FINE : flat ? FINER_BLOCKS : FINER_DRAWN;
+    return fromFine ? FINER_FROM_FINE : FINER_DRAWN;
 }
 
 /* ===== Polygons ===== */

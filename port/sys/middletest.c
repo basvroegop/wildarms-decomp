@@ -68,6 +68,7 @@ static void Write( const char *path, const middleRows_t *rows )
     if ( !to || !line ) {
         Port_Stop( "no memory for a picture" );
     }
+    Fine_Settle();
     for ( row = 0; row < PICTURE_H * by; row++ ) {
         for ( i = 0; i < 3; i++ ) {
             if ( by > 1 ) {

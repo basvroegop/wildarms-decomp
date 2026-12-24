@@ -48,7 +48,7 @@ static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
         return;
     }
     if ( by > 1 ) {
-        static unsigned short dots[STAGE_W * FINE_MOST];
+        static __thread unsigned short dots[STAGE_W * FINE_MOST];     // not on the game's stack: some of its functions read what is left there
 
         Fine_ReadRow( from->x, from->y, row, from->w, dots );
         for ( i = 0; i < from->w * by; i++ ) {
@@ -89,10 +89,35 @@ static int HasChanged( void )
     return changed;
 }
 
-// The same with what the port puts over it for the player, and only on the screen.
-static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *to )
+typedef struct {
+    const displayArea_t *from;
+    int                 by;
+    unsigned            *dots;
+} reading_t;
+
+static void ReadShare( const void *on, int row, int end )
 {
-    ReadRow( from, by, row, to );
+    const reading_t *r = on;
+
+    for ( ; row < end; row++ ) {
+        ReadRow( r->from, r->by, row, &r->dots[row * r->from->w * r->by] );
+    }
+}
+
+static void ReadRows( const displayArea_t *from, int by, unsigned *dots )
+{
+    static reading_t reading;
+
+    reading.from = from;
+    reading.by = by;
+    reading.dots = dots;
+    Fine_Settle();
+    Rows_Do( ReadShare, &reading, from->h * by );
+}
+
+// What the port puts over a row for the player, only on the screen. In the order of the rows.
+static void PutOver( const displayArea_t *from, int by, int row, unsigned *to )
+{
     if ( from == &area ) {
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
         StartLine_Draw( to, row, from->w, from->h, from->more, by );
@@ -117,8 +142,9 @@ void Screen_Keep( void )
     if ( !kept ) {
         Port_Stop( "no memory for a picture" );
     }
+    ReadRows( &area, by, kept );
     for ( row = 0; row < keptHeight; row++ ) {
-        ReadShownRow( &area, by, row, &kept[row * keptWidth] );
+        PutOver( &area, by, row, &kept[row * keptWidth] );
     }
 }
 
@@ -131,7 +157,7 @@ static void ShowInWindow( int repetition )
     static displayArea_t    last;
     static int              lastBlank, lastSpeed, wasLight = 1;
     int                     changed, by = Detail( &area ), row;
-    unsigned                *dots;
+    unsigned                *dots, began;
 
     if ( Clock_Speed() > 1 && Clock_HostVBlanks() == lastBlank ) {
         return;                                     // the next repetition sees that it has changed
@@ -146,8 +172,13 @@ static void ShowInWindow( int repetition )
         return;
     }
     dots = Window_Buffer();
+    began = Clock_Microseconds();
+    ReadRows( &area, by, dots );
     for ( row = 0; row < area.h * by; row++ ) {
-        ReadShownRow( &area, by, row, &dots[row * area.w * by] );
+        PutOver( &area, by, row, &dots[row * area.w * by] );
+    }
+    if ( !repetition ) {
+        Fine_Drawn( Clock_Microseconds() - began );     // a higher resolution costs time here as well. The others come while the game waits
     }
     Window_Show( area.w, area.h, area.more, by );
     Rush_Shown();
@@ -204,13 +235,9 @@ int Screen_ShowsFilm( void )
 
 int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
 {
-    int row;
-
     Stage_Settle();
     *by = Detail( &area );
-    for ( row = 0; row < area.h * *by; row++ ) {
-        ReadRow( &area, *by, row, &dots[row * area.w * *by] );
-    }
+    ReadRows( &area, *by, dots );
     *w = area.w;
     *h = area.h;
     *more = area.more;
@@ -286,6 +313,7 @@ static void WritePng( const char *path, const displayArea_t *from )
     if ( !file || !data || !dots ) {
         Port_Stop( "cannot write the picture %s", path );
     }
+    Fine_Settle();
     *at++ = 0x78;
     *at++ = 0x01;
     for ( row = 0; row < h; row++ ) {
@@ -298,7 +326,8 @@ static void WritePng( const char *path, const displayArea_t *from )
         *at++ = ~rowBytes >> 8;
         start = at;
         *at++ = 0;                              // the row is not filtered
-        ReadShownRow( from, by, row, dots );
+        ReadRow( from, by, row, dots );
+        PutOver( from, by, row, dots );
         for ( i = 0; i < w; i++ ) {
             *at++ = dots[i] >> 16;
             *at++ = dots[i] >> 8;
