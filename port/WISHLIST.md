@@ -93,3 +93,30 @@ not jarring.
   noticeable time, so the fade alone sets the length: start with about 8 frames (0.13 seconds) and let the user judge it.
 - To decide then: whether it also replaces the whirl of the special battles (wipe mode 1).
 - Its switch goes into the settings menu.
+
+## New wishes (user, 2026-12-24, from playing on the Deck)
+
+In the order proposed for building; each is an option and off by default, as all of the above.
+
+| wish | state |
+|---|---|
+| Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
+| No black strips above and below in battles | not begun |
+| 60 pictures a second in battles | not begun; the largest of these |
+| An installer that builds the game from the player's own disc | when everything else is done |
+
+**The black strips.** The game leaves 8 of the 240 lines free above and 8 below (`Gfx_UpdateDrawArea`, `src/main/gfx_screen.c`), everywhere and not only in battles: a television
+hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
+the menus and messages do at the edge, and what the field can show there (it draws 14 rows of tiles, 224 lines). Where nothing can be drawn, showing only the 224 lines, a little
+larger, is the other way.
+
+**60 pictures a second.** The field already has 60 (1104 pictures in 1105 vertical blanks); battles have 30 (`Btl_SetVSyncMode( 2 )`).
+- Not by running the battle twice as fast with half steps: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred counters in the
+  battle's code and its 34 overlays, counts pictures and would run at double speed.
+- So a picture in between: the corners of the same shape in two pictures that follow each other, half way. The game itself runs on unchanged. The work is in knowing which shape
+  is the same one, and in leaving out what jumps (a cut of the camera, a new effect, numbers and windows).
+- Its price: what one sees is one picture of the battle later (1/30 second), and twice the drawing. On the Deck a battle at 3 times the resolution takes about 10 of
+  the 16.7 milliseconds there are, a Guardian at its worst 27. So it has to give way by itself when there is no time.
+
+**The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
+Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
