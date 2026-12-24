@@ -13,7 +13,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; not tried with real controllers yet |
 | Quick battle transition | user, 2026-12-23 | **done** (2026-12-24): a fade to black of 8 frames, in the settings menu |
-| Fast forward, with the music at its normal speed | user, 2026-12-23 | open; the sound allows for it since step 5 |
+| Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; not tried on a Deck yet |
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | to be looked into |
 | Dual screen | user, 2026-12-23 | only once there is an Android port |
@@ -47,16 +47,11 @@ stands where: `README.md`, "Button symbols".
 
 ## Fast forward
 
-A button that makes the game run faster while the music goes on at its own speed. The player picks the button and the speed (2, 3,
-4 times ...) in the settings menu.
+Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, where it stays at normal speed, and what it does to the time played: `README.md`,
+"Fast forward".
 
-- The game counts vertical blanks, and the port makes those (`port/sys/clock.c`): faster blanks make a faster game. A frame takes
-  about 1 ms of the 16.7 on the server this is built on, so there is room; the pictures in between need not be shown.
-- The music has a clock of its own, the samples made (`port/sys/sound.c`), so only the blanks have to change. Sound effects start
-  when the game asks and play at their normal pitch. Fades of the music follow the game: twice as fast, half as long.
-- Where the game keeps time with sound it should go at normal speed: the title screen (waits for the end of its track) and the
-  films. In the rest of the game nothing waits for music or a voice to end; a script only waits until a track has started.
-- To decide then: hold the button or switch with it, or a choice between the two.
+- What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
+  for the speed at a high resolution); more buttons to choose from, such as those on the back of some controllers.
 
 ## Quick battle transition
 

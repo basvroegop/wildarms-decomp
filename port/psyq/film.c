@@ -6,7 +6,7 @@
 //
 // Here the frames are put together when the game asks for the next one, from the sectors that have passed by then. What
 // has passed is Place: it goes on evenly with the vertical blanks and is steered after the sound, so the pictures can
-// neither shake nor run away from it (port/WISHLIST.md, the fast-forward). A game that comes late finds the ring
+// neither shake nor run away from it (and fast forward leaves films alone: port/sys/forward.c). A game that comes late finds the ring
 // overrun, as on the console, and goes on with the newest whole frame.
 #include <sys/types.h>
 #include <libcd.h>
