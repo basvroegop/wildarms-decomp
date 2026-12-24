@@ -15,7 +15,7 @@ if cancel == 1
     end
     press cross
     wait 24
-    loop 8
+    loop 9                                      # to "Load"
         press down
         wait 6
     end
