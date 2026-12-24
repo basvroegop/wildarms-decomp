@@ -33,7 +33,6 @@
 #define SCRATCH         ( (void *)0x1F800000 )
 #define SCRATCH_SIZE    0x400
 
-#define PICTURE_W       320
 #define SCREEN_ENTRIES  3               // of the last table: windows, text, fades. The other entries are of the field
 #define PLENTY          0x4000          // dots: farther than anything
 

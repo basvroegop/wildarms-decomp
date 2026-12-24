@@ -3,6 +3,7 @@
 #define PORT_SIDES_H
 
 #define ABS( x )        ( ( x ) < 0 ? -( x ) : ( x ) )
+#define PICTURE_W       320
 #define SIDE_BY         256             // how far the camera moves for a strip: enough for the widest one (twice WIDE_MOST), and what
                                         // repeats on the screen every 256 dots goes on there where it was
 

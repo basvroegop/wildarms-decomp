@@ -37,6 +37,7 @@ typedef struct {
 static const backdrop_t backdrops[] = {
     { 0,   ROW,     (char *)0x80160258, sizeof( POLY_FT4 ), 6 },            // Map_StepFlightSky
     { 3,   SCATTER, (char *)0x8015D040, sizeof( POLY_FT4 ), 15, 448 },      // Map_StepSpriteField
+    { 16,  EDGE,    (char *)0x8015A2C8, sizeof( POLY_FT4 ), 1 },            // Map_StepScreenTexture
     { 20,  SCATTER, (char *)0x8015D388, sizeof( POLY_FT4 ), 15, 448 },
     { 35,  WAVE,    (char *)0x8015BF58, sizeof( POLY_FT4 ), 120 },          // Map_StepWaveStrips
     { 36,  WAVE,    (char *)0x8015DA50, sizeof( POLY_FT4 ), 120 },
@@ -147,19 +148,18 @@ static void GoOn( const backdrop_t *b, char *prims, char *spare, s32 side )
         }
         break;
     case EDGE:
-        if ( side > 0 ) {
-            least = most - SIDE_BY;
-        } else {
-            most = least + SIDE_BY;
+        if ( most == least ) {
+            break;                      // it has not been drawn yet
         }
+        if ( b->size == sizeof( POLY_FT4 ) ) {      // it may reach over the edge: the texture as it is right there
+            edge = gameSettings.screenX + ( side > 0 ? PICTURE_W - 1 : 0 );
+            ft4->u0 = ft4->u1 = ft4->u2 = ft4->u3 = ft4->u0 + ( ft4->u1 - ft4->u0 ) * ( edge - least ) / ( most - least );
+        }
+        least = Sides_Edge( side ) - ( side > 0 ? 0 : SIDE_BY );
+        most = least + SIDE_BY;
         if ( b->size == sizeof( POLY_FT4 ) ) {
             ft4->x0 = ft4->x2 = least;
             ft4->x1 = ft4->x3 = most;
-            if ( side > 0 ) {
-                ft4->u0 = ft4->u2 = ft4->u1;
-            } else {
-                ft4->u1 = ft4->u3 = ft4->u0;
-            }
         } else if ( b->size == sizeof( POLY_G4 ) ) {
             g4->x0 = g4->x2 = least;
             g4->x1 = g4->x3 = most;
@@ -201,6 +201,10 @@ static void GoOn( const backdrop_t *b, char *prims, char *spare, s32 side )
             dx = ft4->u0 >= 64 ? -64 : 64;
             ft4->u0 = ft4->u2 = ft4->u0 + dx;
             ft4->u1 = ft4->u3 = ft4->u1 + dx;
+            // Its upper side is nearer and so larger. A camera that has moved aside sees that further off than one that has not
+            dx = ( PICTURE_W - Sides_Edge( 1 ) ) * ( ( ft4->x3 - ft4->x2 ) - ( ft4->x1 - ft4->x0 ) ) / 64;
+            ft4->x2 += dx;
+            ft4->x3 += dx;
         }
         break;
     }
