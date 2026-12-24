@@ -436,7 +436,8 @@ static void AddMarks( mapView_t *view )
     for ( i = 0; i < actorCount; i++ ) {
         const fldActor_t *actor = &fldActors[i];
 
-        if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_FALLING ) || actor->def == NULL ) {
+        if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_FALLING ) || actor->def == NULL
+             || MapView_IsLeftOver( actor ) ) {
             continue;
         }
         if ( Treasure_IsHidden( actor ) ) {         // most have no picture: they lie in a pot or on a shelf that has one
