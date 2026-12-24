@@ -519,6 +519,7 @@ int  Window_Message( const char *text );            // a box, before Window_Open
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 unsigned *Window_Buffer( void );                    // where the game's thread puts the next picture, then:
 void Window_Show( int w, int h, int more, int by );
+extern int  windowSkipped;                          // pictures that the screen was too slow for
 extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread

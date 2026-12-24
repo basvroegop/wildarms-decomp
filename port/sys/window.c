@@ -83,7 +83,8 @@ static pthread_cond_t   arrived;
 static picture_t        waiting[WAITING];       // the oldest first
 static picture_t        next;                   // the one the game is making
 static int              waitingFirst, waitingCount;
-static int              shown, skipped, uneven;     // pictures; see CountPicture
+static int              shown, uneven;      // pictures; see CountPicture
+int                     windowSkipped;
 
 static void OpenQueue( void )
 {
@@ -127,7 +128,7 @@ void Window_Show( int w, int h, int more, int by )
     if ( waitingCount == WAITING ) {
         waitingFirst = ( waitingFirst + 1 ) % WAITING;
         waitingCount--;
-        skipped++;
+        windowSkipped++;
     }
     SwapPictures( &waiting[( waitingFirst + waitingCount++ ) % WAITING], &next );
     pthread_cond_signal( &arrived );
@@ -178,7 +179,7 @@ static void CountPicture( const picture_t *p )
 void Window_LogPictures( void )
 {
     if ( shown ) {
-        Log_Always( "pictures: %d shown, %d of them at an uneven pace; %d skipped", shown, uneven, skipped );
+        Log_Always( "pictures: %d shown, %d of them at an uneven pace; %d skipped", shown, uneven, windowSkipped );
     }
 }
 

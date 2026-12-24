@@ -13,7 +13,8 @@
 // a list that makes a texture or copies one is not repeated.
 //
 // It gives way. It is drawn when the game's work for the next picture is done, and only if it should be ready by its vertical blank.
-// If not, the port leaves it alone for a while: 30 pictures a second look better than now 60 and then 30.
+// If not, the port leaves it alone for a while: 30 pictures a second look better than now 60 and then 30. So it does, for longer, on a
+// screen that shows fewer than 60: the pictures would wait for it, and the game's would come later than without this.
 #include <string.h>
 #include "port.h"
 #include "raster.h"
@@ -31,7 +32,10 @@ extern int VSync_Room( void );                  // libetc.c
 #define SPARE           1000                    // microseconds
 #define REST            15                      // pictures without one after one that did not fit; twice as many each time
 #define REST_MOST       240
+#define SCREEN_REST     120                     // the same for a screen that is too slow
+#define SCREEN_REST_MOST 3600
 #define CALM            120                     // so many in a row that did, and a rest is short again
+#define SCREEN_CALM     1200
 
 int                     middleTakes;
 
@@ -55,7 +59,7 @@ static struct {
 
 static unsigned         listTook, took;         // microseconds
 static unsigned         share = 1024;           // what a picture between takes of what the game's took, in 1024ths
-static int              rest, nextRest = REST, calm;
+static int              rest, nextRest = REST, nextScreenRest = SCREEN_REST, calm;
 static int              drawnCount, leftCount;
 static unsigned long long tookTotal, listTotal;
 static unsigned         tookMost;
@@ -77,6 +81,21 @@ static int IsPicture( int x0, int y0, int x1, int y1 )
     return x0 >= 0 && x1 < PICTURE_W && y0 >= top && y1 < top + PICTURE_H;
 }
 
+// The window leaves out more than the one picture in many seconds that a screen of 59.9 Hz has no turn for.
+static int IsScreenSlow( void )
+{
+    static int  seen, last;
+    int         isSoon;
+
+    if ( windowSkipped == seen ) {
+        return 0;
+    }
+    isSoon = Clock_HostVBlanks() - last < 60;
+    seen = windowSkipped;
+    last = Clock_HostVBlanks();
+    return isSoon;
+}
+
 void Middle_BeginList( void )
 {
     state = NOTHING;
@@ -85,6 +104,12 @@ void Middle_BeginList( void )
     if ( !sixty || !Between_IsKnown() || rushing || Clock_Speed() > 1 || !background.isCleared
          || !IsPicture( background.x0, background.y0, background.x1, background.y1 ) ) {
         return;
+    }
+    if ( rest == 0 && IsScreenSlow() ) {
+        rest = nextScreenRest;
+        nextScreenRest = nextScreenRest * 2 < SCREEN_REST_MOST ? nextScreenRest * 2 : SCREEN_REST_MOST;
+        calm = 0;
+        Log_Print( LOG_SYS, "the screen has no room for pictures between: none for %d of the game's", rest );
     }
     if ( rest > 0 && !MiddleTest_Wants() ) {
         rest--;
@@ -206,6 +231,7 @@ static void DrawShapes( void )
 
 static void LeaveOut( void )
 {
+    share = share > 1024 ? ( share + 1024 ) / 2 : share;        // one that took long, for whatever reason, is forgotten in time
     rest = nextRest;
     nextRest = nextRest * 2 < REST_MOST ? nextRest * 2 : REST_MOST;
     calm = 0;
@@ -244,6 +270,9 @@ void Middle_Draw( void )
     share = part > share ? part : ( share * 15 + part ) / 16;
     if ( ++calm == CALM ) {
         nextRest = REST;
+    }
+    if ( calm == SCREEN_CALM ) {
+        nextScreenRest = SCREEN_REST;
     }
     if ( isTest ) {
         middleRows_t rows = { FirstRow( 1 ), MIDDLE_TOP, FirstRow( 0 ), stageOn ? STAGE_X : 0 };

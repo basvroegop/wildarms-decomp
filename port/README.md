@@ -801,7 +801,8 @@ Nothing of the game runs twice or faster: its battles, its sound, its memory and
 an effect that are used again elsewhere (3 %), but for the camera's step; the picture that breaks up on the way into a battle, and the hidden scene of the quick one. Fast forward shows the game's own only.
 
 **When there is no time** it gives way. The one between is drawn when the game's work is done, and only if it should be ready by its blank, going by what the last ones took. If not, it is
-left alone for 15 pictures, and for twice as many each time up to 240: 30 even pictures look better than now 60 and then 30. The game's own always come first and never later. The resolution goes down only for those.
+left alone for 15 pictures, and for twice as many each time up to 240: 30 even pictures look better than now 60 and then 30. The game's own always come first and never later. The resolution goes down only for those. On
+a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
 
 TIMES
 **The notes lie beside the game's stack.** Some effects of the game read variables that were never set, for example how often a sprite plays: they get what earlier calls have left on the stack. So what is noted within
