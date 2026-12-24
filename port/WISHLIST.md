@@ -101,9 +101,30 @@ In the order proposed for building; each is an option and off by default, as all
 | wish | state |
 |---|---|
 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
+| Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
+| The port's settings where the game has a place for them | not begun |
 | No black strips above and below in battles | not begun |
 | 60 pictures a second in battles | not begun; the largest of these |
 | An installer that builds the game from the player's own disc | when everything else is done |
+
+**Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
+rows for its buttons go from the settings menu then; the speed stays there.
+- Every button of the controller can be given to them, also those the PlayStation's had not: the sticks pressed, and those on the back if the controller tells them apart. The game
+  has pictures (`buttonGlyphs`) for its own 12 only, so the others need one in every set of symbols.
+- A button has one meaning, by the screen's own rule: who gives it to another row takes it from the first.
+- The game keeps its bindings in the save (`saveData_t.padMasks`), and that stays as the original wants it: fast forward's go into the port's settings.
+- To find out: room for two rows (the panel is 160 of the 240 lines high), and both sticks pressed, which open the settings menu.
+
+**The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load". Proposed:
+
+| in the game | what it gets |
+|---|---|
+| "Screen" (now only the position of the picture) | full screen, picture size and shape, resolution, smooth corners, dithering, 60 pictures a second, the strips; the position stays as its last line |
+| "Sound" (stereo or mono) | the volume |
+| "Controller" | fast forward's buttons, the symbols, the keyboard beside the controller |
+| "Settings", the port's | what has no such place: the maps, the quick transition, the 255 items, fast forward's speed, the start |
+
+F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
 
 **The black strips.** The game leaves 8 of the 240 lines free above and 8 below (`Gfx_UpdateDrawArea`, `src/main/gfx_screen.c`), everywhere and not only in battles: a television
 hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
