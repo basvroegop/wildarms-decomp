@@ -582,8 +582,11 @@ def filled(jobs, frames, looks_there):
     assert other[len(other) // 4][0] < 320 * 224 // 100, 'other dots: ' + ', '.join('%s %d' % pair[::-1] for pair in other[:20])
     strange = sorted(((bad / max(count, 1), name) for name, _, _, bad, count, _ in done), reverse=True)
     if looks_there:
-        assert sum(count for *_, count, _ in done) > 3 * sum(unknown for *_, unknown in done), 'too few could be compared'
-        assert strange[0][0] < 0.35 and strange[len(strange) // 20][0] < 0.1, 'something else above or below: ' + ', '.join('%s %.2f' % pair[::-1] for pair in strange[:30])
+        known, unknown = (sum(squares) for squares in list(zip(*done))[4:])
+        assert strange[0][0] < 0.35 and strange[len(strange) // 20][0] < 0.1, 'something else above or below: ' + ', '.join(
+            '%s %.2f' % pair[::-1] for pair in strange[:30])
+        # in a room no higher than the picture there is nothing to compare with: the original never shows its first and last rows
+        assert known > unknown, 'only %d squares of %d could be compared' % (known, known + unknown)
     return '%d places are the same in both memories and the log%s; other dots in the picture in %d (most: %s)%s' % (
         len(done) - len(ended), ' (%d end alike: %s)' % (len(ended), ' '.join(ended)) if ended else '', sum(count > 0 for count, _ in other),
         ', '.join('%s %d' % pair[::-1] for pair in other[:4]),
@@ -747,14 +750,20 @@ def fights(aspect='3440x1440', options=(), folder='wide', look=None, always='sce
            'picture has something: %s' % (len(chosen), len(wide), ' (%s in another run)' % ' '.join(chance) if chance else '', ', '.join('%s %.0f%%' % (n, 100 * p) for p, n in holes[:4]))
 
 
+LOW = 160
+
+
 def filled_fights():
-    """The same with the strips above and below, at 16:10: the rows that the original shows are in their place."""
+    """The same with the strips above and below, at 16:10: the rows that the original shows are in their place, but for the ground right before
+    the camera (ground.c), which lies below row LOW."""
     def above(path):
         usual, full = read(path), read(OUT / 'filled' / path.name)
         if len(usual) > HIGH or len(full) != HIGH:
             return path.name, -1, 0
         start = (len(full[0]) - len(usual[0])) // 6
         other = differ(full[STRIP:HIGH - STRIP], usual[STRIP:HIGH - STRIP], start)
+        if other:                                   # the ground right before the camera is where the console has nothing, or its background
+            other = differ(full[STRIP:LOW], usual[STRIP:LOW], start)
         lit = black = 0
         for edge, far in (STRIP, 0), (HIGH - STRIP - 1, HIGH - 1):
             for x in range(0, len(usual[0]), 3):
