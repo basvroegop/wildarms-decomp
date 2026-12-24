@@ -83,7 +83,10 @@ the opening film, the title. Options, most of them for tests:
 | `--forward-switch=B`, `--forward-switch2=B` | the two that switch it on and off; `none` |
 | `--forward-button=B`, `--forward-key=KEY`, `--forward-hold`, `--forward-switch` | as it was before: a button and a key, both to hold or both to switch with |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
-| `--large-map=select` | Select opens a map of the room (`--large-map=off`, the default) |
+| `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
+| `--large-map-button=B`, `--large-map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none` |
+| `--small-map-button=B`, `--small-map-button2=B` | the two that hide the small map and bring it back: `none` |
+| `--early-world-map` | the large map shows the world also before the party has the Magic Map (`--no-early-world-map`, the default) |
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
 | `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
@@ -110,7 +113,8 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
 | fast forward, when it is on in the settings | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config." |
-| the large map, when it is on in the settings | Backspace (Select) | Back (Select) |
+| the large map, when it is on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
+| the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
@@ -210,7 +214,7 @@ real sound and a controller on Windows.
 ## The settings menu
 
 All settings are in one menu, in five parts. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. In the game's own Options window each part is a page behind the entry it belongs to; "Map" and "Settings" are entries more.
+of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. In the game's own Options window each part is a page behind the entry it belongs to; "Map" and "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
@@ -223,11 +227,12 @@ of a save. In the game's own Options window each part is a page behind the entry
 | | *Position* | | the original's page |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
-| Controller | *Controller Config.* | | the original's screen, with fast forward's buttons |
+| Controller | *Controller Config.* | | the original's screen, with the buttons of fast forward and of the maps |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | Map | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
-| | Large map | `largemap = off` or `select` | off: Select does nothing in the field, as in the original |
+| | Large map | `largemap = off` or `on` | off: its button is the game's, and Select does nothing in the field, as in the original |
+| | Have world map | `earlyworldmap = off` or `on` | off: only for a party that has the Magic Map |
 | | Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
 | | Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
 | | Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
@@ -240,14 +245,23 @@ of a save. In the game's own Options window each part is a page behind the entry
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
 | | All defaults | | of all parts; press it twice |
+| | Quit game | | ends the program; press it twice |
 
 Up and down choose a line, left and right change it, cross goes to the next choice; circle, F1 or both sticks close. L1 and R1 go from part to part when all are
 shown. An option works at once, except the start of the game.
 
 The lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, it goes back to the Options window.
 
-Without a line here: fast forward's buttons, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
-`forwardswitch` and `forwardswitch2`, with the words of the options above.
+Without a line here: the buttons of fast forward and of the maps, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
+`forwardswitch`, `forwardswitch2`, `largemapbutton`, `largemapbutton2`, `smallmapbutton` and `smallmapbutton2`, with the words of the options above.
+
+**Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
+a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
+
+**"Settings" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle is free on both. The choice of a save
+knows yes, no and the directions only. The title knows Start, and the way to the console's start with all six; every other button but Start is in its
+secret sequence of 24, but triangle is not the first of them: once a sequence has been begun the button is the game's, and it works as ever. The line is put over the picture on its way
+to the screen, as fast forward's sign is. It is gone while cards are read or a save loads, and is not on the game's own screens for saving, for loading from Options, and for the memory card.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
 defaults. Only lines of options that changed are written; comments and what this version does not know stay. A wrong
@@ -709,7 +723,7 @@ With the fix off the game's own function is called as before.
 
 The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
 
-**The buttons** are two rows of the game's own "Controller Config." (Options, Controller, its first line), below "Dash": "Fast forward" as long as it is held, "Fast on/off" from one
+**The buttons** are two of the four rows that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the other two: "Maps for the player"): "Fast forward" as long as it is held, "Fast on/off" from one
 press to the next. Each has two places, as the other rows. At first R3, the right stick pressed (decided by the user after an evening with R2, 2026-12-24),
 and Tab are there to be held. The rows are dark as long as the speed is "Off" in the settings; they can be filled all the same.
 
@@ -717,9 +731,9 @@ and Tab are there to be held. The rows are dark as long as the speed is "Off" in
   DualSense), the touchpad pressed, and the keys Tab, F and the right Ctrl. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
   Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
 - **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
-  "Dash" shares with the game's other five, not with fast forward. "Exit" does not leave while an action of the game has no button.
+  "Dash" shares with the game's other five, not with the port's four. "Exit" does not leave while an action of the game has no button.
 - **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts for a row when it is let go, and never when it was the press of both.
-- **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Fast forward's in `settings.txt`. "Reset" puts both back.
+- **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Those of the port's rows in `settings.txt`. "Reset" puts both back.
   So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
 - **A file from before** has `forwardbutton`, `forwardkey` and `forwardway`. They still count, for each place that no new line is about (`TakeOldNames` in `settings.c`).
 
@@ -892,26 +906,35 @@ and on the way into them, menus, scripts, fades, a change of maps, and where a s
 of the logos, films and the title, and no small one on the world map. The game puts a picture together
 one frame before it is shown; the small map waits with it.
 
-**Select.** In the field the game reads it for five things only: the keys for finding faults (off), the letters over sleeping characters and
+**The buttons** are two rows more in "Controller Config.", with two places each and any button, by the rules of fast forward's (see there): "Large map", at first Select, and "Small map", at first
+none. A row is dark while its map is off in the settings.
+
+- *Large map* opens and closes it. A button the open map has a use for itself (cross, circle, triangle, L1, R1) does not close it; Select always does. The line at the bottom shows the one that does.
+- *Small map* hides it and brings it back. The setting says whether there is one and in which corner; the button is for now only: it is not kept, and at the next start, or after
+  a change of the setting, the map is there again. So nobody finds a map missing that the settings say is on.
+- A button is taken from the game only where it does something: while the party walks about, and that map is on. In menus and battles it stays the game's.
+- Both are kept in `settings.txt`, not in the save. When an older save has the button for one of the game's actions as well, the map has it, unless it is the only one of that action.
+  (Before 2026-12-24 any use from "Controller Config." went before the map.)
+- With another of the six buttons that lead to the title held it is the game's, and over an open map two of the six no longer close it: the way there works from the map as well.
+
+**Select** is the first choice because in the field the game reads it for five things only: the keys for finding faults (off), the letters over sleeping characters and
 the time until the screen saver (any button counts), the way back to the title, with Start and all four shoulder buttons, and on the world map the
-Magic Map (below). So the port takes it, but:
-- when "Controller Config." has given Select a meaning, that one counts and there is no large map;
-- with Start or a shoulder button held it is the game's. When Start comes a moment later, the large map closes and the game gets all that is held.
+Magic Map (below).
 
 Both open when the leader stands (`port/sys/pause.c`): who dashes or slides then gets no buttons for the third of a second it takes, which is
 the stop of a dash button let go, and not a run that goes on by itself when the screen closes. On ice they wait for 45 frames at most.
 
-While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; Select, cross or circle
+While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; its button, Select, cross or circle
 closes it, and the game does not see that press. Triangle leads to all rooms.
 
 **All rooms** (`port/sys/maprooms.c`; `roomplan.c` says where each goes). The rooms of a dungeon do not fit together as they join, so this is a plan and
 no map: the rooms beside each other, each where the ways to its neighbours are the shortest without covering another one, and lines from door to door. A door in
 the upper wall has its room above it wherever that can be, but not always.
 
-- Select shows the room first, and triangle all of them; a line at the bottom says so. Where to go in this room is what one asks most often, and for that nothing
+- The button shows the room first, and triangle all of them; a line at the bottom says so. Where to go in this room is what one asks most often, and for that nothing
   should come in between: it is one press to open and one to close, as before. With only one room to show there is no line and nothing more.
 - The direction pad or the left stick goes from room to room. The chosen one has a white frame and bright ways, the one the party is in a red one. Cross shows
-  the chosen room close up, circle or triangle goes back, Select or Start closes everything.
+  the chosen room close up, circle or triangle goes back, the map's button or Start closes everything.
 - L1 and R1 change the size, up to four steps. It opens with all rooms in the picture; where that would be too small to see anything, larger and at the party's room.
 - "Rooms on maps" holds here too. Seen: only rooms the party has been in, each as far as it has been seen; a way to another room is not told. Whole: every room
   that a door leads to; those that are new to the player are darker and bluish.
@@ -923,6 +946,11 @@ the upper wall has its room above it wherever that can be, but not always.
 **The world** (`port/sys/mapworld.c`). The game has a map of its two worlds itself, the item Magic Map: a picture of 128 x 128 dots with a dot for each town that
 the spell Teleport can go to. It opens from the item in the menu, and on the world map also by Select for a party that has the item. With the large map on, the
 port's comes in its place, both ways (`before.S` leads the game's call of `Menu_EnterScreen` for that screen there); off, the game's comes as ever. Without the item there is none.
+It is Select that the game has for this, whatever button the large map has; both open it then.
+
+**"Have world map"** (user, 2026-12-24: "Have world map before acquiring it") opens the port's map on the world map without the item. The party gets none: no item, no flag,
+the same save (`largemaps.py world_early`). The rules below stay, so it shows what it would with the item: in a save of level 1 the two places that the party has been to. As with the item
+all of the world's land and sea is there from the start, also where nobody can go yet.
 
 - It is drawn from the world's own tiles, over the whole picture. L1 and R1 make it smaller and larger: the whole world, and 2, 4 and 8 dots of the
   original for a tile. The direction pad moves it, always at the same speed. Triangle brings it back to the party, at the size it has.
@@ -1046,14 +1074,14 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
-| `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
+| `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
-| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
-| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item; after both the game goes on as if nothing had been; two minutes with `JOBS=6`; its scripts are in `largemaps/` |
+| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, their rows in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
+| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; after both the game goes on as if nothing had been; two minutes with `JOBS=6`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
-| `settings.py` | the settings menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
+| `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
@@ -1117,14 +1145,14 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward;
+  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".
