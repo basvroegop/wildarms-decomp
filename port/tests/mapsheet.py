@@ -44,13 +44,18 @@ def written():
     return sum(p.stat().st_size for p in OUT.parent.rglob('*') if p.is_file())
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-if shutil.disk_usage(OUT).free < FREE_NEEDED:
-    sys.exit('mapsheet: less than 20 GB free, nothing is written')
-only = {int(a) for a in sys.argv[1:]}
-places = {n: p[0] for n, p in entrances().items() if not only or n in only}
-for item in sorted(places.items()):                         # one after another
-    print(*visit(item), flush=True)
-    if written() > MOST_WRITTEN:
-        sys.exit('mapsheet: more than 300 MB written, stopped')
-print('%.1f MB in %s' % (written() / 1e6, OUT.parent))
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(OUT).free < FREE_NEEDED:
+        sys.exit('mapsheet: less than 20 GB free, nothing is written')
+    only = {int(a) for a in sys.argv[1:]}
+    places = {n: p[0] for n, p in entrances().items() if not only or n in only}
+    for item in sorted(places.items()):                         # one after another
+        print(*visit(item), flush=True)
+        if written() > MOST_WRITTEN:
+            sys.exit('mapsheet: more than 300 MB written, stopped')
+    print('%.1f MB in %s' % (written() / 1e6, OUT.parent))
+
+
+if __name__ == '__main__':
+    main()

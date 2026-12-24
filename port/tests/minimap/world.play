@@ -1,0 +1,18 @@
+# world.play -- on the world map there is neither map, over the first screen's choice of a save neither
+#     slot=N name=PATH
+include port/tests/names.play
+until cardState == 1 and screens == 1 max 2000
+shot $name-saves.png
+include port/tests/load.play
+wait 60
+let toMap = 0
+let toX = 2000
+let toZ = 1200
+let toDir = 0
+include port/tests/goto.play
+wait 60
+shot $name-world.png
+press select
+wait 10
+shot $name-worldselect.png
+stop

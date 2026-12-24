@@ -1,0 +1,6 @@
+# state.play -- to be included: where the party is, for minimap.py, and what the screen shows: $name-$step.png
+let room = currentRect:4 * 26
+show step map leaderX leaderZ gameState+0x408@+24:s2 gameState+0x408@+26:s2 gameState+0x410@:s2 currentRect:4 currentArea:4 running
+show gameState+0x410@+36@+12:4 gameState+0x410@+36@+16:4 fldMap+44@+room:2 fldMap+44@+room+2:2 fldMap+44@+room+4:2 fldMap+44@+room+6:2
+shot $name-$step.png
+let step = step + 1

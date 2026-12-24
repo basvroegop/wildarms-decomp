@@ -1,0 +1,31 @@
+# place.play -- a place, and with doors=1 the ways out near it, one after the other; at each what the small map shows, and the large
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D doors=0..2 x1=X z1=Z x2=X z2=Z large=0|1
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+let step = 0
+include port/tests/minimap/state.play
+if large == 1
+    press select
+    wait 6
+    include port/tests/minimap/state.play
+    press circle
+    wait 10
+end
+if doors > 0
+    try go x1 z1 max 1500
+    until changing == 0 and running !& 0x60000107 max 600
+    wait 60
+    include port/tests/minimap/state.play
+end
+if doors > 1
+    try go x2 z2 max 1500
+    until changing == 0 and running !& 0x60000107 max 600
+    wait 60
+    include port/tests/minimap/state.play
+end
+if doors == 0
+    map 8 $name
+end
+stop

@@ -33,6 +33,15 @@ static const char *const operands[OP_COUNT] = {
     "3x", "1x", "92", "3", "3x", "6", "3x", "82", "3", "3", "2x", "", "5", "", "", "2"
 };
 
+// An address in the map's data, as Fld_MapPtr gives it. That one notes in passing which data were asked for last (lastResource),
+// and nothing of the game is to change here.
+static u8 *At( s32 offset )
+{
+    u8 *p = (u8 *)fldMap.base + offset;
+
+    return p < mapDataBuffer ? p + 0x10000 : p;
+}
+
 static u8 *SkipExpression( u8 *p, s32 depth )
 {
     s32 op = *p++;
@@ -135,7 +144,7 @@ static u8 *FindGoTo( u8 *p )
                 switch ( *f ) {
                 case 'o':
                     if ( op != OP_CALL || p[0] != 0xFE || p[1] != 0xFF ) {
-                        to = Fld_ScrTarget( p );
+                        to = At( p[0] | p[1] << 8 );
                     }
                     p += 2;
                     break;
@@ -200,7 +209,7 @@ static void AddDoors( mapView_t *view )
             continue;
         }
         offset = fldMap.kindScripts[actor->def->kind];
-        place = offset ? FindGoTo( Fld_MapPtr( (u8 *)fldMap.base + offset ) ) : NULL;
+        place = offset ? FindGoTo( At( offset ) ) : NULL;
         if ( place == NULL ) {
             continue;
         }
