@@ -140,10 +140,12 @@ In the order of building; each is an option and off by default, as all of the ab
 
 | | wish | state |
 |---|---|---|
-| 1 | Select during a dash: the leader stands still behind the large map, as when the button is let go | a fault, being mended |
-| 1 | World map, wide picture: a black bar at the side when a place is entered (Berry Cave) | a fault, being mended |
+| 1 | Select during a dash: the leader stands still behind the large map, as when the button is let go | **mended** (2026-12-24), for the settings menu too |
+| 1 | World map, wide picture: a black bar at the side when a place is entered (Berry Cave) | **mended** (2026-12-24) |
+| 1 | World map, wide picture: clouds only within the old 4:3 field | **mended** (2026-12-24), with snow, leaves and birds |
+| 1 | World map, wide picture: figures cut at the old edge while a scene moves the view | **mended** (2026-12-24) |
 | 1 | Fast forward on the right stick pressed (`r3`) by default, no longer on R2 | **done** (2026-12-24) |
-| 1 | The quick way into a battle quicker still: without the scene at its start | begun |
+| 1 | The quick way into a battle quicker still: without the scene at its start | **done** (2026-12-24); battles of the story keep it |
 | 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | not begun |
 | 2 | Maps: an open chest has a mark of its own | not begun |
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | not begun |

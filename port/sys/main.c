@@ -172,7 +172,7 @@ static void Usage( void )
         "  --buttons=SET                   the button symbols the game shows: playstation (the default), xbox, deck,\n"
         "                                  nintendo, keyboard, or auto: those of the controller that plays\n"
         "  --volume=N                      0 to 10 (the default)\n"
-        "  --quick-battle, --no-quick-battle   a short fade into a battle, or the original's picture that breaks up\n"
+        "  --quick-battle, --no-quick-battle   a short fade and everybody stands ready, or the original's way into a battle\n"
         "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
         "  --fast-forward=N                off (the default), 2, 3 or 4: so many times as fast, the music as it was\n"
         "  --forward-button=B              its button on a controller: r3 (the right stick pressed, the default), l3 (the\n"

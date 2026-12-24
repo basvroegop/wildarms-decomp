@@ -119,7 +119,7 @@ static const setting_t settings[] = {
     { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "battle", .label = "Into a battle", .value = &quickWipe, .choices = wipes,
-      .help = { "Quick: a short fade to black, not the", "picture that breaks up." } },
+      .help = { "Quick: a short fade, then everybody", "stands ready for the battle." } },
     { .name = "itemfix", .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
       .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
     { .name = "forward", .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
