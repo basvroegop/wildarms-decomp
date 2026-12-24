@@ -98,7 +98,11 @@ FUNCTION( __wrap_Menu_EnterScreen )
         ret
         END( __wrap_Menu_EnterScreen )
 
-        .bss
+#ifdef _WIN32
+        .section program_stack, "bw"    // port/layout.ld
+#else
+        .section program_stack, "aw", @nobits
+#endif
         .balign 16
 gameEsp:
         .space  16

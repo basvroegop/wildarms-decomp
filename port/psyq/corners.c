@@ -21,7 +21,7 @@ typedef struct {
     int             frame;
 } note_t;
 
-static note_t   notes[NOTES], others[OTHER_NOTES];      // others: of variables of the program, on its stack for example
+static note_t   *notes;                 // NOTES of the console's memory, and OTHER_NOTES of variables of the program, on its stack for example
 static int      frame;
 
 void Corner_NextFrame( void )
@@ -33,7 +33,10 @@ static note_t *NoteFor( const void *word )
 {
     unsigned at = (unsigned)word - RAM_BASE;
 
-    return at < RAM_SIZE ? &notes[at / 4] : &others[(unsigned)word / 4 % OTHER_NOTES];
+    if ( !notes ) {
+        notes = Program_Memory( ( NOTES + OTHER_NOTES ) * sizeof( *notes ) );
+    }
+    return &notes[at < RAM_SIZE ? at / 4 : NOTES + (unsigned)word / 4 % OTHER_NOTES];
 }
 
 void Corner_Note( const void *word, int fractionX, int fractionY )

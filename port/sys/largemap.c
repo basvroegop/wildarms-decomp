@@ -146,7 +146,8 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
             WriteLine( page, isPartys );
         }
         MapPage_Counters( page, MARGIN * by );
-        MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH );
+        MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH,
+                        mapContents ? MapLabels_Covers : NULL );
         if ( isNew ) {
             Log_Print( LOG_SYS, "map: shows room %d, %d x %d tiles at %d dots, in %d us", view->room, cols, rows, to.size,
                        (int)( Clock_Microseconds() - began ) );

@@ -438,7 +438,7 @@ static void Draw( mapPage_t *page )
     WriteLines( page );
     MapPage_Counters( page, MARGIN * page->by );
     MapPage_Arrows( page, Bottom( page ), left > 0, left + page->w < wide * sizes[at],
-                    top > 0, top + Bottom( page ) < high * sizes[at] );
+                    top > 0, top + Bottom( page ) < high * sizes[at], NULL );
 }
 
 /* ===== The player ===== */

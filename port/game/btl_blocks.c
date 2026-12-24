@@ -38,7 +38,7 @@ static int Depth( void )
 static void Link( u_long *entry, void *p, int length )
 {
     *(u_long *)p = *entry | length << 24;
-    *entry = (u_long)p & 0xFFFFFF;
+    *entry = Port_TagAddress( (u_long)p ) & 0xFFFFFF;
 }
 
 /* ===== The models ===== */

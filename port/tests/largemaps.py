@@ -18,6 +18,13 @@ of a room is looked at in minimap.py.
     world_edge      one sheet: it stops at its first and its last tile, with arrows where it goes on; after that triangle brings it back
                     to the party, the same picture as before
     world_towns     yellow the places that the game's own map would show, grey the others, and those only with whole rooms
+    world_counts    how many treasures each place has, and how many of them the party has: the same as in the memory of the game on all of its
+                    maps, one after the other, put together by place; with the flags of the save, all clear, all set and at random. Every
+                    treasure of the game is in one place. Two minutes, and needs "make maps" (build/maps/)
+    world_chest     a chest is opened: one more on that map and in its place
+    world_untold    the line at the bottom names no place that the party has not been to, but with whole rooms
+    world_arrows    those at the edges cover no name and no number
+    world_switch    Cross shows and hides the numbers and is remembered; without treasures it closes the page as ever
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
@@ -27,6 +34,7 @@ of a room is looked at in minimap.py.
 What it writes goes to build/port/minimap/large/ (never into git).
 """
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -350,6 +358,196 @@ def world_towns():
         counts['seen'], counts['whole'], ', '.join(map(str, sorted(counts['sizes']))))
 
 
+# The maps that make up a place, by its name; some are the same place at another time, with the same treasures. Only the later castle of
+# Adlehyde has more than the first, and the flags say which of them is there.
+PLACES = {
+    'Surf Village': [2], 'Curan Abbey': [3, 19, 20, 60], 'Adlehyde': [4, 5, 27, 29, 30, 31, 32, 33, 39, 117], 'Milama Village': [7],
+    'Baskar Village': [8], 'Port Timney': [9, 10, 43, 121], 'Saint Centour': [11], 'Ship Graveyard': [12, 26], 'Rosetta Town': [13],
+    'Court Seim': [14], 'Tarjon Village': [15], "Vassim's Lab": [16], 'Ancient Arena': [17], 'Elw Pyramid': [18, 70], 'Isolated Guild': [21, 22],
+    'Forest Mound': [24], 'Sacred Shrine': [34, 52], 'Berry Cave': [35, 118], 'Memory Temple': [36], "Lolithia's Tomb": [37, 119],
+    'Mountain Pass': [38], 'Guardian Shrine': [40], 'Mount Zenom': [41], 'Maze of Death': [42], 'Cage Tower': [44, 122], 'Sand River': [45],
+    'Pleasing Garden': [46], 'Ghost Ship': [47], 'Volcannon Trap': [48, 124], 'Tripillar': [49], "Giant's Cradle": [50], 'Epitaph Sea': [51],
+    'Photosphere': [53, 115], 'Dragon Shrine': [54], 'Wandering Isle': [55], 'Dead Sanctuary': [56], "Demon's Lab": [57], 'Forest Prison': [59],
+    "Gemini's Corpse": [61, 126], 'Heaven Corridor': [62], 'Pandemonium': [63], 'Arctica Castle': [64, 123], 'Ka Dingel': [66],
+    'Forgotten Ruins': [110], 'Illusion Temple': [111], 'Deserted Island': [112], 'Ancient Altar': [113], 'Snow Ravine': [114],
+}
+WITHOUT_MARK = {'Gate Generator': [58, 65, 68], 'Malduke': [67, 69, 71, 72, 73, 120, 125]}
+CASTLES = [6, 116], [28]                            # of Adlehyde, before and after one of these flags
+LATER = 0x3D, 0xFD, 0x198, 0x293
+
+
+def said_counts(log):
+    """[{place: [chests found, chests, hidden found, hidden]}] for each time that the world was opened, with those without a mark"""
+    found = []
+    for part in log.split('the maps of all places read')[1:]:
+        lines = re.findall(r'map: (.*?)(?:, without a mark,)? has (\d+) of (\d+) chests, (\d+) of (\d+) hidden', part)
+        found.append({})
+        for name, *numbers in lines:
+            numbers = [int(n) for n in numbers]
+            assert found[-1].setdefault(name, numbers) == numbers, '%s has two numbers' % name       # several marks, one place
+    return found
+
+
+def world_counts():
+    numbers = sorted({int(path.stem[3:]) for path in Path('build/maps').glob('map*.txt')} & set(minimap.entrances()))
+    symbols = {name: at for at, name in forward.quickbattle.symbols()}
+
+    def flags_of(number):                           # as the game has the map in its memory
+        title = 'counts-%d' % number
+        run(title, 'visit', '--large-map=off', **minimap.entrance(number))
+        path = OUT / (title + '.ram')
+        flags = minimap.treasures(path.read_bytes(), number, minimap.scripts(number))[1]
+        path.unlink()
+        return number, flags['chests'], flags['hidden']
+
+    maps = {number: sets for number, *sets in minimap.POOL.map(flags_of, numbers)}
+    every = {flag for sets in maps.values() for flag in sets[0] | sets[1]}
+    chance = random.Random(3)
+
+    def look(job):
+        world_number, kind = job
+        title = 'counts-world-%d-%d' % job
+        play = OUT / (title + '.play')
+        lines = ['include port/tests/load.play\n']
+        if kind:                                    # six of the places are there only later in the story
+            lines += ['let word = gameFlags+{0}:4\nif word {1} {2}\n poke gameFlags+{0}:4 = word {3} {2}\nend\n'.format(
+                flag // 32 * 4, '&' if flag in (231, 248) else '!&', 1 << flag % 32, '-' if flag in (231, 248) else '+')
+                for flag in (250, 251, 369, 386, 806, 1061, 231, 248)]
+        lines += ['include port/tests/largemaps/toworld.play\n']
+        if kind:                                    # clear, set, and at random, twice: with Adlehyde before and after
+            words = [(0, 0xFFFFFFFF, chance.getrandbits(32), chance.getrandbits(32))[kind - 1] for _ in range(40)]
+            for flag in LATER if kind == 3 else ():
+                words[flag // 32] &= ~(1 << flag % 32)
+            lines += ['poke gameFlags+%d:4 = %d\n' % (i * 4, word) for i, word in enumerate(words)]
+            lines += ['poke gameState+%d:1 = %d\n' % (minimap.FASTDRAWS + n * 2, 255 if kind == 1 or n % kind == 2 else n + 16) for n in range(16)]
+        lines += ['press select\nwait 60\ndump $name.ram\npress circle\nwait 10\nstop\n']
+        play.write_text(''.join(lines))
+        names = dict(name=OUT / title, slot=minimap.FIELD, known=KNOWN, **WORLDS[world_number])
+        log = forward.run(title, '--skip-intro', '--large-map=on', '--map-rooms=whole', '--map-chests=hidden',
+                          '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), program=minimap.PROGRAM, card=minimap.CARD)
+        play.unlink()
+        path = OUT / (title + '.ram')
+        ram = path.read_bytes()
+        path.unlink()
+        drawn = {n % 16 for n in ram[(symbols['gameState'] & 0x1FFFFF) + minimap.FASTDRAWS:][:32:2] if n != 0xFF}
+        done = {flag for flag in every if (flag - minimap.FASTDRAW in drawn if flag >= minimap.FASTDRAW else minimap.flag_of(ram, symbols, flag))}
+        isLater = any(minimap.flag_of(ram, symbols, flag) for flag in LATER)
+        said, = said_counts(log)
+        for name, numbers in said.items():
+            own = (WITHOUT_MARK.get(name) or PLACES[name]) + (CASTLES[isLater] if name == 'Adlehyde' else [])
+            chests, hidden = (set().union(*(maps[n][i] for n in own if n in maps)) for i in (0, 1))
+            wanted = [len(chests & done), len(chests), len(hidden & done), len(hidden)]
+            assert numbers == wanted, 'world %d, flags %d: %s has %s, and its maps %s' % (world_number, kind, name, numbers, wanted)
+        return set(said)
+
+    seen = set().union(*minimap.POOL.map(look, [(n, kind) for n in (0, 1) for kind in range(5)]))
+    placed = {}
+    for name, own in {**PLACES, **WITHOUT_MARK}.items():
+        for number in own + (CASTLES[0] + CASTLES[1] if name == 'Adlehyde' else []):
+            for flag in maps[number][0] | maps[number][1] if number in maps else ():
+                assert placed.setdefault(flag, name) == name, 'flag %#x is of %s and of %s' % (flag, placed[flag], name)
+    loose = every - set(placed)
+    assert loose == maps[0][1], 'in no place: %s' % sorted(loose)
+    assert set(PLACES) | set(WITHOUT_MARK) == seen, 'not told: %s' % sorted((set(PLACES) | set(WITHOUT_MARK)) - seen)
+    return '%d places of two worlds have what their %d maps have, five times over; %d treasures, each in one place, and %d in the world itself' % (
+        len(seen), len(maps), len(placed), len(loose))
+
+
+def world_chest():
+    """Adlehyde Castle: as minimap.py's "counter" opens it"""
+    into = {'in' + name[2:]: value for name, value in minimap.entrance(28, 8).items()}
+    log = run('chest', 'chest', '--map-chests=hidden', '--map-rooms=whole', known=KNOWN, x=792, z=2412, **into, **WORLDS[0])
+    before, after = said_counts(log)
+    changed = {name: (before[name], after[name]) for name in before if before[name] != after[name]}
+    found = [[int(n) for n in re.search(r'^count chests (\d+) of (\d+)', (OUT / ('chest-%s.txt' % step)).read_text('latin1'), re.M).groups()]
+             for step in ('before', 'after')]
+    assert found[1] == [found[0][0] + 1, found[0][1]], 'the map counts %s' % found
+    old = before['Adlehyde']
+    assert changed == {'Adlehyde': (old, [old[0] + 1, *old[1:]])}, 'the world counts %s' % changed
+    return 'on its map %d and then %d of %d, in its place %d and then %d of %d' % (*found[0][:1], *found[1], old[0], old[0] + 1, old[1])
+
+
+def world_untold():
+    """The line at the bottom, for the two places without a mark: with "Rooms on maps" on seen only one that the party has been to"""
+    def one(job):
+        title, rooms, visited = job
+        play = OUT / ('untold-%s.play' % title)
+        lines = ['include port/tests/load.play\n']
+        if visited is not None:
+            to = minimap.entrance(visited)
+            lines += ['let world%s = to%s\n' % (a, a) for a in 'XZ']
+            lines += ['let %s = %s\n' % pair for pair in to.items() if pair[0].startswith('to')]
+            lines += ['let toDir = 0\n'] * ('toDir' not in to) + ['include port/tests/goto.play\nwait 90\n', 'let toMap = 0\n']
+            lines += ['let to%s = world%s\n' % (a, a) for a in 'XZ']
+        lines += ['include port/tests/largemaps/toworld.play\npress select\nwait 60\npress circle\nwait 10\nstop\n']
+        play.write_text(''.join(lines))
+        names = dict(name=OUT / 'untold', slot=minimap.FIELD, known=KNOWN, **WORLDS[0])
+        log = forward.run('untold-' + title, '--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=' + rooms,
+                          '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), program=minimap.PROGRAM, card=minimap.CARD)
+        play.unlink()
+        assert 'without a mark' in log, title + ': nothing was read'
+        return set(re.findall('map: (.*) is told at the bottom', log)), set(re.findall(r'map: (.*?)(?: \d+/\d+)? at -?\d+ -?\d+, its mark', log))
+
+    jobs = ('seen', 'seen', None), ('malduke', 'seen', 67), ('gate', 'seen', 58), ('whole', 'whole', None)
+    (seen, names), (malduke, _), (gate, _), (whole, every) = minimap.POOL.map(one, jobs)
+    assert not seen, 'told without having been there: %s' % seen
+    assert malduke == {'Malduke'} and gate == {'Gate Generator'}, 'after a visit: %s, %s' % (malduke, gate)
+    assert whole == set(WITHOUT_MARK), 'with whole rooms: %s' % whole
+    return 'none by itself, each after a visit, both with whole rooms; names on the map %d and %d' % (len(names), len(every))
+
+
+def world_arrows():
+    """At each edge with more behind it is an arrow, and none lies on a name or a number"""
+    by, count, beside = 3, 0, 0
+    for options in ('--aspect=4:3',), ('--aspect=16:10',):
+        pictures, places, _, log = world('arrows', 0, '--map-rooms=whole', '--map-chests', *options, by=by)
+        parts = re.split(r'the world at (\d+) dots', log)
+        labels = {int(size): [tuple(map(int, m)) for m in re.findall(r'at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', part)]
+                  for part, size in zip(parts[::2], parts[1::2]) if 'its mark at' in part}
+        for name, rows in pictures.items():
+            if name == 'field':
+                continue
+            size, left, top = places[name]
+            w, h = len(rows[0]) // 3, len(rows) - 2 * LINE * by
+            boxes = [(x0 - left, z0 - top, x1 - left, z1 - top) for x0, z0, x, z, x1, z1 in labels.get(size, ()) if 0 <= x - left < w and 0 <= z - top < h]
+            edge, deep = 5 * by, 5 * by
+            for there, toX, toY in (left > 0, -1, 0), (left + w < 256 * size, 1, 0), (top > 0, 0, -1), (top + h < 256 * size, 0, 1):
+                tip = edge if toX + toY < 0 else (w if toX else h) - 1 - edge
+                found = []
+                for at in range(deep, (h if toX else w) - deep):
+                    dots = [(tip - toX * j, at + k) if toX else (at + k, tip - toY * j) for j in range(deep) for k in (-j, 0, j)]
+                    if all(rows[y][x * 3:x * 3 + 3] == b'\xf8\xf8\xf8' for x, y in dots):
+                        found.append((at, min(x for x, _ in dots), min(y for _, y in dots), max(x for x, _ in dots), max(y for _, y in dots)))
+                assert len(found) == there, '%s %s: %d arrows to %d %d' % (options[0], name, len(found), toX, toY)
+                for at, x0, y0, x1, y1 in found:
+                    assert not any(x0 < b[2] and b[0] <= x1 and y0 < b[3] and b[1] <= y1 for b in boxes), '%s: an arrow on a name' % name
+                    count += 1
+                    beside += at != (h if toX else w) // 2
+    assert beside, 'no name was at the middle of an edge: this shows nothing'
+    return '%d arrows, %d of them beside the middle, where a name was' % (count, beside)
+
+
+def world_switch():
+    def one(job):
+        title, closes, options = job
+        log = run('switch-' + title, 'switch', '--settings=%s/switch-%s.txt' % (OUT, title), *options, closes=closes, known=KNOWN, **WORLDS[0])
+        return log, [take(path)[:-2 * LINE] for path in sorted(OUT.glob('switch-%s-*.png' % title))]    # the game can be seen under the lines
+
+    kept = OUT / 'switch-on.txt'
+    kept.unlink(missing_ok=True)
+    (OUT / 'switch-start.txt').write_text('mapchests = hidden\nmapplaces = off\n')
+    jobs = ('on', 0, ('--map-chests',)), ('start', 0, ()), ('plain', 1, ('--no-map-chests',)), ('off', 1, ('--no-map-chests', '--no-map-places'))
+    (_, on), (_, start), (_, plain), (_, off) = minimap.POOL.map(one, jobs)
+    assert on[0] == on[2] and on[0] != on[1] == on[3], 'with the numbers, without, with them, and left without: other pictures'
+    assert start[0] == start[2] and start[0] != start[1] == start[3], 'begun without them: other pictures'
+    assert re.search(r'^mapplaces = off', kept.read_text(), re.M), 'it is not kept: %s' % kept.read_text()
+    assert re.search(r'^mapplaces = on', (OUT / 'switch-start.txt').read_text(), re.M), 'it is not kept when it goes on'
+    assert plain == off, 'without treasures it shows something'
+    for name in 'on', 'start', 'plain', 'off':
+        (OUT / ('switch-%s.txt' % name)).unlink(missing_ok=True)
+    return 'on, off and on again, and the file has it; without treasures Cross closes the page'
+
+
 def world_trail():
     def one(option):
         run('trail' + option, 'worldtrail', '--resolution=3', option, known=0, **WORLDS[1])
@@ -414,7 +612,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_trail, world_item, world_early, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, world_switch, world_trail, world_item, world_early, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

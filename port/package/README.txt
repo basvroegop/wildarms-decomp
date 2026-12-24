@@ -42,21 +42,22 @@ your controller will do, but one meaning each. R2, for one, then no longer turns
 triangles in a corner show it. Films and the title keep their speed. The time played in your saves counts along: ten
 minutes at 3 x are half an hour.
 Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map"
-opens one of the room with Select (keyboard: Backspace); the direction pad moves it, Select or B closes it. Triangle
-(Y) shows all rooms of the place with the ways between them: go from one to the next, A shows it close up, B goes back,
-L1 and R1 zoom. Other buttons for it are in Options, Controller, "Controller Config.", as for fast forward, and one
-that hides the small map and brings it back. On the world map the same button shows the world when you have the Magic
-Map, in place of the game's own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow
-places are those you know. "Have world map" shows it before you have found the Magic Map; you do not get the item by
-that. "Look of the maps": the game's own picture made small, only the ground you can walk on, or the picture with the
-rest darkened; the last two can lack ground that you have not stood on yet. The maps can also mark chests (pink:
-closed, grey: open or empty), people (green) and your last steps (dots), each if you want. "Chests on maps" can mark
-hidden items as well, in pots, crates and on shelves (blue), and the places where Jack can learn a Fast Draw (a blue
-cross). "Chest counter" shows how many of the place's chests are open, "Chest contents" writes on the large map what is
-in each: that one gives secrets away. They show what you have seen; "Rooms on maps" can show whole rooms from the start
-instead, what is new to you see-through. What you have seen is kept when you save: in card1.mcd.maps beside your card.
-It is a file of this port only. Your saves do not need it: without it the maps begin empty again. To take the maps
-along, copy both files.
+opens one of the room with Select (keyboard: Backspace); the direction pad moves it, Select or B closes it. Triangle (Y)
+shows all rooms of the place with the ways between them: go from one to the next, A shows it close up, B goes back, L1
+and R1 zoom. Other buttons for it are in Options, Controller, "Controller Config.", as for fast forward, and one that
+hides the small map and brings it back. On the world map the same button shows the world when you have the Magic Map, in
+place of the game's own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow places are
+those you know. "Have world map" shows it before you have found the Magic Map; you do not get the item by that. "Look of
+the maps": the game's own picture made small, only the ground you can walk on, or the picture with the rest darkened;
+the last two can lack ground that you have not stood on yet. The maps can also mark chests (pink: closed, grey: open or
+empty), people (green) and your last steps (dots), each if you want. "Chests on maps" can mark hidden items as well, in
+pots, crates and on shelves (blue), and the places where Jack can learn a Fast Draw (a blue cross). "Chest counter"
+shows how many of the place's chests are open, "Chest contents" writes on the large map what is in each: that one gives
+secrets away. With chests marked, the world shows beside each name how many of the chests there you have, green when
+that is all of them; Cross (A) hides or shows that. The maps show what you have seen; "Rooms on maps" can show whole
+rooms from the start instead, what is new to you see-through. What you have seen is kept when you save: in
+card1.mcd.maps beside your card. It is a file of this port only. Your saves do not need it: without it the maps begin
+empty again. To take the maps along, copy both files.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game", or "./wildarms --skip-intro" in a terminal.

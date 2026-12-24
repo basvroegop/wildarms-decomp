@@ -66,6 +66,7 @@ typedef struct {
 typedef struct {
     int     x, z;                           // in dots, the middle
     int     map;                            // one that has its name
+    int     leadsTo;                        // the one that the party comes to now
     int     isKnown;                        // to the player (mapworld.c)
 } viewTown_t;
 
@@ -73,6 +74,12 @@ typedef struct {
 typedef struct {
     int     all, found;
 } viewCount_t;
+
+// the treasures of a place that the party is not in
+typedef struct {
+    int         map;                        // one that has its name
+    viewCount_t chests, hidden;
+} viewTreasure_t;
 
 typedef struct {
     int             map, room;              // a number of rooms[], also when it is a house
@@ -104,9 +111,15 @@ int  MapView_HasMagicMap( void );            // the item that opens the game's o
 int  MapView_ReadTowns( viewTown_t *towns, int most );      // of the world the party is on, not whether they are known; how many
 int  MapView_ReadKnown( int *maps, int most );              // the places that the game shows on its map of the world
 const char *MapView_PlaceName( int map );   // "" for some
+// What there is in the other maps comes off the disc, a map at a time (port/game/mapplaces.c), and is kept.
+void MapView_BeginPlaces( void );           // for a look at the world of now: a few maps are read again, as the story has them
+int  MapView_ReadPlaces( void );            // the next map; 1 when there are no more
+void MapView_CountPlace( int map, viewTreasure_t *of );     // that a place's door leads to, with all that is behind it
+int  MapView_CountUnmarked( viewTreasure_t *places, int most );     // those that no door of the worlds leads to; how many
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
 
 // for port/game/, from port/sys/disc.c: a part of a file of the disc; 0 when it does not have that
 int  Disc_ReadPart( const char *file, int offset, void *to, int size );
+void *Program_Memory( unsigned size );       // port/sys/program.c: for a large buffer; it is not asked for twice
 
 #endif

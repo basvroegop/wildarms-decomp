@@ -6,6 +6,9 @@
                                                     options, such as --resolution=4, are for both programs
     (copy DIR to the PC, put the disc image in DIR/disc, start DIR/run.bat there, and copy DIR/out back)
     port/pk port/tests/windows.py compare DIR       compares
+or, without a PC, with the image wildarms-wine (port/docker/Dockerfile.wine):
+    port/pk port/tests/windows.py wine DIR [OPTION...]
+                                                    all three, with the program for Windows in Wine
 
 Both programs have to be built (port/README.md, "For Windows"). Nothing opens a window: every run is --headless --fast, without
 sound but with its sound written to a file. DIR holds the program, the names of the game's variables and memory cards: it
@@ -14,6 +17,10 @@ is not to be passed on, and belongs below build/port/.
     intro, title     the logos, the film, the title until its music ends, the demonstration, the film again; and three times
                      from the title into a save and back, then a battle
     field, walk, menus, save, talk, battle       a stretch of play each (settings/same.play); save compares the card as well
+    quick, special   the quick way into a battle, where our own primitives are in the game's lists, as tiles and as a whirl, the
+                     first in a wider picture with more dots
+    controller       "Controller Config.", with our rows and buttons
+    world            the large map: the map of the world, with the treasures of all places read off the disc
     fight_...        battles with one action each: an ARM, spells, a Guardian, monsters' skills, whole Auto Battles
 Compared are, to the last bit: the console's video memory at some moments and at the end, its main memory at the end, the sound, the
 card, and the log with every call of the libraries. In memory a word may differ when it is an address in the program itself, or
@@ -21,7 +28,9 @@ lies where the game keeps what it has never set (UNSET).
 """
 import array
 import hashlib
+import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -40,10 +49,12 @@ UNSET |= {0x8012DBA8 + i * 64 + at for i in range(12) for at in (48, 52, 56, 60)
                                                     # without a place, and only its rotation is used
 MODULES = ('boot', 'opening', 'main', 'ut0')
 FIELD, SEAL = 12, 1                                 # saves of FIRST: on a map with fights, on a seal
+WORLD = 1640, 1180, 0x4FF000                        # largemaps.py: a place on Filgaia, and eight towns that are known
 
-# in one run only: the map's effects keep vectors and colours of which nobody sets the fourth part; and so does the battle at the
+# in some runs only: the map's effects keep vectors and colours of which nobody sets the fourth part; and so does the battle at the
 # end, in the block of Btl_StateLoadParty, from 40 frames after the last look on (with --quick-battle it is that far by then)
 UNSET_IN = {'title': {*range(0x8016B580, 0x8016BDA0), 0x80176134}}
+UNSET_IN['quick'] = UNSET_IN['special'] = UNSET_IN['title']
 
 # While the title loads WILDARMS.EXE over its own data, it goes on with the glow of its letters and takes the times of the colours
 # from what now lies there. That is the game's own doing, but in the port jumps with addresses in the program lie there as well
@@ -55,7 +66,17 @@ RUNS = {'intro': (FIRST, 'port/tests/start/cycle.play', (100, 700, 1500, 3500, 9
 for number, scene in enumerate(('field', 'battle', 'menus', 'walk', 'save'), 1):
     RUNS[scene] = (FIRST, 'port/tests/settings/same.play,scene=%d,slot=%d,seed=1,every=0,name=out/%s'
                    % (number, SEAL if scene == 'save' else FIELD, scene), (400, 700, 1500, 2600), ('--skip-intro',))
-for scene, encounter, who, kind, action, force in (('arm', 1, 0, 3, 5, 0), ('spell', 1, 2, 3, 26, 0), ('guardian', 60, 0, 5, 2, 2),
+# with what is ours in the game's own lists (port/layout.ld), and with our large buffers
+for wipe, name in enumerate(('quick', 'special')):
+    RUNS[name] = (FIRST, 'port/tests/quick/into.play,slot=%d,wipe=%d,script=0,pictures=0,middle=0,name=out/%s' % (FIELD, wipe, name),
+                  (310, 340, 500), ('--skip-intro', '--quick-battle', *(('--aspect=16:10', '--resolution=2') if name == 'quick' else ())))
+RUNS['controller'] = (BEST, 'port/tests/buttons/controller.play,slot=0,name=out/controller', (360, 440, 480),
+                      ('--skip-intro', '--buttons=xbox', '--fast-forward=3', '--large-map=on'))
+RUNS['world'] = (FIRST, 'port/tests/largemaps/switch.play,slot=%d,closes=0,toMap=0,toX=%d,toZ=%d,known=%d,name=out/world' % (FIELD, *WORLD),
+                 (400, 600), ('--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=whole'))
+# Not the spells 17, 18, 19, 22 and 26: something in their effects goes by a variable the game never sets, and the two compilers
+# leave other things there (port/README.md, "A higher resolution"). With all such variables set to nothing 17 to 19 and 26 are the same.
+for scene, encounter, who, kind, action, force in (('arm', 1, 0, 3, 5, 0), ('spell', 1, 2, 3, 27, 0), ('guardian', 60, 0, 5, 2, 2),
                                                    ('high', 150, 2, 5, 28, 3), ('skill', 240, 3, 3, 40, 0)):
     RUNS['fight_' + scene] = (BEST, 'port/tests/battle/action.play,slot=0,encounter=%d,backdrop=%d,who=%d,kind=%d,action=%d,'
                               'group=-2,target=-2,force=%d,picture=out/fight_%s.png' % (encounter, encounter % 67, who, kind,
@@ -118,15 +139,39 @@ def fill(folder, more):
     return any(exits.values())
 
 
+def wine(folder):
+    """what run.bat does on a PC"""
+    env = dict(os.environ, WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=', WINEPREFIX='/tmp/wine')
+    subprocess.run(['wineboot', '-i'], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if not (folder / 'disc').is_symlink():
+        (folder / 'disc').rmdir()
+        (folder / 'disc').symlink_to(Path('disc').absolute())
+
+    def one(line):
+        name = re.search(r'> out\\(\w+)\.log', line)[1]
+        with open(folder / 'out' / (name + '.log'), 'wb') as log:
+            done = subprocess.run(['timeout', '500', 'wine', *shlex.split(line.split(' > ')[0])], cwd=folder, env=env, stdout=log, stderr=subprocess.STDOUT)
+        return '%s %d\n' % (name, done.returncode)
+
+    lines = [line for line in (folder / 'run.bat').read_text().splitlines() if line.startswith('wildarms.exe')]
+    with ThreadPoolExecutor(4) as pool:
+        (folder / 'out/exits.txt').write_text(''.join(pool.map(one, lines)))
+
+
 def clean(log):
     """a log without what may differ: times, addresses in the program, and how the two C libraries write %p"""
-    lines = []
+    lines, maps = [], set()                         # what the maps say: in which frame a machine is done with reading hangs on the machine
     for line in log.decode('latin1').replace('\r', '').replace('(nil)', '00000000').split('\n'):
         if ' ms a frame' in line or ' without a native version' in line or line.startswith('    0x'):
             continue
         line = re.sub(r'(vertical blanks in|in the window,) \d+ ms', r'\1 so many ms', line)       # rush.c
+        line = re.sub(r'(, in|read in) \d+ us', r'\1 so many us', line)                                 # the maps
+        line = re.sub(r'us, over \d+ frames', 'us, over some frames', line)
+        if '] sys  map: ' in line:
+            maps.add(line.split('] sys  ')[1])
+            continue
         lines.append(re.sub(r'\b(0x)?0*([4-9a-fA-F][0-9a-fA-F]{5}|1[0-3][0-9a-fA-F]{5})\b', 'NATIVE', re.sub(r'\b0x(?=[89a-f]\w{7}\b)', '', line)))
-    return lines
+    return lines + sorted(maps)
 
 
 def different_words(here, there, unset):
@@ -163,7 +208,7 @@ def compare(folder):
                 if a != b:
                     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
                     bad.append('the log from line %d: %r, there %r' % (at + 1, a[at:at + 1], b[at:at + 1]))
-            elif here.suffix == '.ram':
+            elif here.suffix in ('.ram', '.dump'):
                 words, native = different_words(a, b, UNSET_IN.get(name, ()))
                 found.append('memory (%d addresses)' % native)
                 if words:
@@ -178,6 +223,11 @@ def compare(folder):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 2 and sys.argv[1] == 'wine':
+        if fill(Path(sys.argv[2]), sys.argv[3:]):
+            sys.exit(1)
+        wine(Path(sys.argv[2]))
+        sys.exit(bool(compare(Path(sys.argv[2]))))
     if len(sys.argv) < 3 or sys.argv[1] not in ('folder', 'compare') or (sys.argv[1] == 'compare' and len(sys.argv) > 3):
         sys.exit(__doc__)
     sys.exit(bool(fill(Path(sys.argv[2]), sys.argv[3:]) if sys.argv[1] == 'folder' else compare(Path(sys.argv[2]))))

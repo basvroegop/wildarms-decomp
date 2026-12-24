@@ -1,0 +1,8 @@
+# visit.play -- another map, and the memory then
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 40
+dump $name.ram
+stop
