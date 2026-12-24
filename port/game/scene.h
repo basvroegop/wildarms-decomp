@@ -24,6 +24,7 @@ int     Scene_Follows( const unsigned long *word );         // which fighter a n
 void    Scene_OnScreen( int fighter, short place[2] );      // where the game has that fighter on the screen
 // Of point i of the camera (0 the eye, 1 what it looks at): its place, and how far its move goes in a picture.
 void    Scene_Camera( int i, int place[3], int *step );
+int     Scene_FighterStep( int fighter );       // how far its move goes in a picture, in the world's units; -1: it is no unit of the battle
 void    Scene_Place( const void *turn, int place[3] );  // of the thing with this rotation, in the world
 
 #endif

@@ -170,7 +170,7 @@ static void CountPicture( const picture_t *p )
     if ( shown++ && ( off > 4171 || off < -4171 ) ) {
         uneven++;
     }
-    Log_Print( LOG_WIN, "blank %d shown at %u: %d late", p->blank, now, off );
+    Log_Print( LOG_WIN, "blank %d shown at %u: %d late, %d after it", p->blank, now, off, (int)( now - Clock_BlankTime( p->blank ) ) );
     last = now;
     lastBlank = p->blank;
 }

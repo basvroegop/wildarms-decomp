@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
-"""sixty.py -- the pictures between two of a battle's own (port/psyq/between.c)
+"""sixty.py -- battles at 60 pictures a second (option "Battles at 60"): the pictures between two of the game's own (port/psyq/middle.c)
 
-    port/pk port/tests/sixty.py found [NAME...]
+    port/pk port/tests/sixty.py CHECK [NAME...]
 
-found: how many shapes of a picture are found again in the next one. It runs battles.py for the names (all of its battles without
-any: a quarter of an hour) with --log=mid and adds up what each run says at its end:
+NAME picks battles of battles.py by the start of their names. CHECK is one of:
+
+    same    with and without the option: the console's memory every 50 frames, its video memory, the sound, the memory card and
+            the length are the same. Without a name: some of every kind, and both ways into a battle from the field
+    middle  every dot of a picture between lies near a like one in the picture before or after it. Without a name all battles: half an
+            hour. Lists the pictures with a spot where that is not so, the worst first
+    sheets  build/port/sixty/sheet_*.png, to look at: each row a picture, the one between, and the next one
+    time    what the pictures between take, at 3 x and 16:10
+    pace    in a window at 60, 90 and 40 Hz, 35 seconds each, with and without: how many pictures come, and when after their vertical blank.
+            Alone on the machine, and with the image that has a desktop (port/docker/Dockerfile.test)
+    found   how many shapes of a picture are found again in the next one. Without a name all battles: a quarter of an hour. It adds up what
+            each run with --log=mid says at its end:
 
     shapes  drawn, by what they belong to (port/game/scene.h); "none" have no corner from the geometry unit
     middle  have a place in the picture before, and so a middle
@@ -14,12 +24,27 @@ any: a quarter of an hour) with --log=mid and adds up what each run says at its 
     bent    of those with a middle: taken on the screen it would be more than a dot from its place before the projection
     moves   how far the corner that moves most goes, in dots from picture to picture: up to 1, 2, 4 .. 128, more
 """
+import hashlib
+import os
 import re
+import shutil
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path[:0] = ['port/tests', 'port/tools']
+import battles                                      # noqa: E402
+import deck                                         # noqa: E402
+
 OUT = Path('build/port/battles')
+HERE = Path('build/port/sixty')
+SOME = ('attack_', 'defend_0', 'arm_', 'draw_00', 'draw_07', 'spell_00', 'spell_26', 'spell_4', 'item_00', 'mystic_00', 'force_', 'guardian_0',
+        'high_00', 'high_12', 'skill_00', 'skill_12', 'scene_', 'state_0', 'event_', 'auto_1', 'encounter_00', 'encounter_30')
+FRAMES = range(250, 3250, 50)
+# what to look at: the battle, the frames, and options
+SHEETS = {}
 
 
 def percent(part, whole):
@@ -56,7 +81,178 @@ def found(names):
     return run.returncode or pictures[2] > 0 or pictures[3] > 0
 
 
+def chosen(names):
+    return [a for a in battles.actions() + battles.scenes() if not names or any(a[0].startswith(n) for n in names)]
+
+
+def digest(path):
+    return hashlib.sha1(path.read_bytes()).hexdigest() if path.exists() else None
+
+
+# ===== The same course =====
+
+def course(action, resolution, aspect, *options):
+    """what a battle leaves: the digests of its memories, its sound and its card, and how it ended"""
+    kind = 'with' if options else 'without'
+    out = battles.OUT = HERE / kind
+    title = action[0]
+    dumps = ','.join('%d:NAME.%d.ram' % (n, n) for n in FRAMES)
+    screens = ','.join('%d:NAME.%d.vram' % (n, n) for n in FRAMES[::5])
+    verdict = battles.run(action, False, None, resolution, aspect, 'sys',
+                          ('--wav=NAME.wav', '--dump=' + dumps, '--shot-vram=' + screens, *options), keep=True)
+    log = (out / (title + '.log')).read_text()
+    result = {path.name: digest(path) for path in out.glob(title + '.*') if path.suffix != '.log'}
+    result['end'] = re.search(r'end after .*', log).group() if 'end after' in log else 'no end'
+    result['verdict'] = verdict
+    between = re.search(r'between: (\d+) pictures', log)
+    for path in out.glob(title + '.*'):
+        path.unlink()
+    return result, int(between.group(1)) if between else 0
+
+
+def one_same(action):
+    before, _ = course(action, 1, None)
+    after, count = course(action, 1, None, '--sixty')
+    other = [name for name in before if before[name] != after.get(name)] + [name for name in after if name not in before]
+    return action[0], len(before), count, sorted(other)
+
+
+def from_field(way):
+    """the way into a battle from the field, and the battle"""
+    result = []
+    for options in (), ('--sixty',):
+        base = HERE / ('field' + way + ''.join(options))
+        card = deck.OUT.parent / 'sixty' / (base.name + '.mcd')
+        shutil.copy(deck.CARD, card)
+        dumps = ','.join('%d:%s.%d.ram' % (n, base, n) for n in FRAMES)
+        done = subprocess.run([deck.PROGRAM, '--headless', '--fast', '--skip-intro', '--card2=none', '--card1=%s' % card, '--log=sys',
+                               '--frames=2500', '--wav=%s.wav' % base, '--dump=' + dumps, way, *options,
+                               '--play=port/tests/deck/battle.play,slot=9'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        log = done.stdout.decode('latin1')
+        files = {path.name[len(base.name):]: digest(path) for path in HERE.glob(base.name + '.*')}
+        files['end'] = re.search(r'end after .*', log).group()
+        for path in HERE.glob(base.name + '.*'):
+            path.unlink()
+        result.append(files)
+    before, after = result
+    count = int(re.search(r'between: (\d+) pictures', log).group(1))
+    return 'field' + way, len(before), count, sorted(name for name in before if before[name] != after.get(name))
+
+
+def same(names):
+    for kind in 'with', 'without':
+        shutil.rmtree(HERE / kind, ignore_errors=True)
+        (HERE / kind).mkdir(parents=True)
+    wrong = pictures = 0
+    actions = chosen(names or SOME)
+    jobs = [('--quick-battle', '--no-quick-battle')[i] for i in range(0 if names else 2)]
+    with ThreadPoolExecutor(1) as pool:                         # battles.OUT is one for all
+        results = [*pool.map(from_field, jobs), *pool.map(one_same, actions)]
+    for title, things, count, other in results:
+        pictures += count
+        if other:
+            wrong += 1
+            print('%s: %d of %d differ: %s' % (title, len(other), things, ' '.join(other[:8])))
+    print('%d battles with %d pictures between: %d are not the same' % (len(results), pictures, wrong))
+    return wrong > 0
+
+
+# ===== Between its neighbours =====
+
+def middle(names):
+    subprocess.run([sys.executable, 'port/tests/battles.py', '--log', 'sys,mid', '--option=--sixty', *names], stdout=subprocess.DEVNULL)
+    return report(OUT, chosen(names))
+
+
+def report(out, actions):
+    pictures = strange = 0
+    full, spots, missing = [0] * 4, [], 0
+    for action in actions:
+        log = (out / (action[0] + '.log')).read_text(errors='replace')
+        total = re.search(r'middle: (\d+) pictures, (\d+) strange dots; .* in a tile: (\d+) (\d+) (\d+) (\d+);', log)
+        if not total:
+            missing += 1
+            continue
+        pictures += int(total.group(1))
+        strange += int(total.group(2))
+        full = [a + int(b) for a, b in zip(full, total.groups()[2:])]
+        spots += [(int(most), int(dots), action[0], int(frame))
+                  for frame, dots, most in re.findall(r'strange (\d+): (\d+) dots, (\d+) in a tile', log)]
+    spots.sort(reverse=True)
+    for most, dots, title, frame in spots[:60]:
+        print('%-18s frame %5d: %5d strange dots, %3d in a tile' % (title, frame, dots, most))
+    print('%d battles, %d without a word; %d pictures, %.2f strange dots a picture; with 32, 64, 128, 192 of 256 dots in one tile: %s' % (
+        len(actions), missing, pictures, strange / max(pictures, 1), ' '.join(map(str, full))))
+    return missing > 0
+
+
+# ===== To look at =====
+
+def sheet(item):
+    label, (title, first, last, step, *options) = item
+    out = HERE / label
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    action, = [a for a in chosen([title]) if a[0] == title]
+    card = out / 'card.mcd'
+    shutil.copy(battles.CARDS / (action[4][0] + '.mcd'), card)
+    names = dict(action[3], slot=action[4][1], picture=out / 'end')
+    subprocess.run([battles.PROGRAM, '--headless', '--fast', '--skip-intro', '--card1=%s' % card, '--card2=none', '--log=sys', '--sixty',
+                    '--frames=%d' % ( last + 2 ), '--shot-middle=%d-%d:%s' % (first, last, out / 'p'), *options,
+                    '--play=port/tests/battle/%s.play,' % action[2] + ','.join('%s=%s' % pair for pair in names.items())],
+                   stdout=(out / 'log').open('w'), stderr=subprocess.STDOUT, timeout=600)
+    pictures = [str(path) for path in sorted(out.glob('p_*.png'))][::step]
+    subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(HERE / ('sheet_%s.png' % label)), '1', *pictures], check=True)
+    for path in out.glob('p_*.png'):
+        path.unlink()
+    return '%s: %d of %s, frames %d to %d' % (label, len(pictures), title, first, last)
+
+
+def sheets(names):
+    with ThreadPoolExecutor(4) as pool:
+        for line in pool.map(sheet, [item for item in SHEETS.items() if not names or item[0] in names]):
+            print(line)
+
+
+# ===== Time =====
+
+def timing(names):
+    battles.OUT = HERE
+    for action in chosen(names or ('attack_0', 'arm_0', 'spell_26', 'guardian_00', 'high_12', 'encounter_300')):
+        for options in (), ('--sixty',):
+            battles.run(action, False, None, 3, '16:10', 'sys', options)
+            log = (HERE / (action[0] + '.log')).read_text()
+            print(action[0], *options, *re.findall(r'(?:drawing|between): .*', log), sep='; ')
+
+
+def pace(names):
+    deck.OUT.mkdir(parents=True, exist_ok=True)
+    deck.build_shim()
+    for hz in 60, 90, 40:
+        for options in (), ('--sixty',):
+            title = 'sixty-%d%s' % (hz, ''.join(options))
+            game = deck.Game(title, '--log=win', *options, play='port/tests/deck/battle.play,slot=9', card=deck.copy_card(title), hz=hz,
+                             draw='none')
+            time.sleep(35)
+            log = game.end()[1]
+            between = {int(n) for n in re.findall(r'blank (\d+): a picture between', log)}
+            shown = [tuple(map(int, line)) for line in re.findall(r'blank (\d+) shown at (\d+): -?\d+ late, (-?\d+) after', log)]
+            shown = [line for line in shown if line[0] > 900]                       # the battle goes on
+            own = sorted(after for blank, _, after in shown if blank not in between)
+            others = sorted(after for blank, _, after in shown if blank in between)
+            text = '%d Hz%s: %.1f pictures a second' % (hz, ' ' + options[0] if options else '',
+                                                        (len(shown) - 1) * 1e6 / (shown[-1][1] - shown[0][1]))
+            for name, times in ('the game\'s', own), ('between', others):
+                if times:
+                    text += '; %s %d, %.1f ms after their blank (%.1f to %.1f)' % (
+                        name, len(times), *(times[len(times) * part // 100] / 1000 for part in (50, 5, 95)))
+            print(text, *re.findall(r'(?:pictures|between): .*', log)[-2:], sep='; ')
+
+
+CHECKS = {'same': same, 'middle': middle, 'sheets': sheets, 'time': timing, 'pace': pace, 'found': found}
+
 if __name__ == '__main__':
-    if len(sys.argv) < 2 or sys.argv[1] != 'found':
+    if len(sys.argv) < 2 or sys.argv[1] not in CHECKS:
         sys.exit(__doc__)
-    sys.exit(found(sys.argv[2:]))
+    HERE.mkdir(parents=True, exist_ok=True)
+    sys.exit(CHECKS[sys.argv[1]](sys.argv[2:]))

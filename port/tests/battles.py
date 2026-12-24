@@ -168,7 +168,7 @@ def single_actions():
     return result
 
 
-def run(action, cover, twins, resolution, aspect, log, options=()):
+def run(action, cover, twins, resolution, aspect, log, options=(), keep=False):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
     for old in OUT.glob(title + '.*'):
@@ -189,7 +189,8 @@ def run(action, cover, twins, resolution, aspect, log, options=()):
     if cover:
         command.insert(3, '--cover=%s:%s' % (OUT / 'places', base.with_suffix('.hits')))
     done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    card.unlink()
+    if not keep:
+        card.unlink()
     log = done.stdout.decode('latin1')
     base.with_suffix('.log').write_text(log)
     turns = re.findall(r'battle: (?:\S+\.png|alone): (.*)', log)

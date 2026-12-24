@@ -57,7 +57,8 @@ static unsigned         listTook, took;         // microseconds
 static unsigned         share = 1024;           // what a picture between takes of what the game's took, in 1024ths
 static int              rest, nextRest = REST, calm;
 static int              drawnCount, leftCount;
-static unsigned long long tookTotal;
+static unsigned long long tookTotal, listTotal;
+static unsigned         tookMost;
 
 /* ===== Taking down ===== */
 
@@ -237,6 +238,8 @@ void Middle_Draw( void )
     state = DRAWN;
     drawnCount++;
     tookTotal += took;
+    listTotal += listTook;
+    tookMost = took > tookMost ? took : tookMost;
     part = listTook ? took * 1024ULL / listTook : 1024;
     share = part > share ? part : ( share * 15 + part ) / 16;
     if ( ++calm == CALM ) {
@@ -263,6 +266,7 @@ int Middle_Show( void )
     if ( !clockFast && VSync_Room() < -BLANK_TIME / 4 ) {
         return 0;                               // too late: the next one of the game's is close
     }
+    Log_Print( LOG_WIN, "blank %d: a picture between", Clock_HostVBlanks() );
     Screen_ShowBetween( STAGE_X, MIDDLE_TOP - FirstRow( 1 ) );
     return 1;
 }
@@ -270,6 +274,8 @@ int Middle_Show( void )
 void Middle_LogTimes( void )
 {
     if ( drawnCount || leftCount ) {
-        Log_Always( "between: %d pictures, %.2f ms each; %d left out", drawnCount, drawnCount ? tookTotal / 1000.0 / drawnCount : 0, leftCount );
+        Log_Always( "between: %d pictures, %.2f ms each, %.2f ms at most, beside %.2f ms for the game's own; %d left out", drawnCount,
+                    drawnCount ? tookTotal / 1000.0 / drawnCount : 0, tookMost / 1000.0, drawnCount ? listTotal / 1000.0 / drawnCount : 0,
+                    leftCount );
     }
 }

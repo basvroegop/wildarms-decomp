@@ -113,6 +113,12 @@ int Clock_Until( int vblank )
     return ( EventTime( (long long)vblank + skippedVBlanks, ROUND_BLANKS ) - Elapsed() ) / 1000;
 }
 
+// When a vertical blank of the host's was, as Clock_Microseconds has it.
+unsigned Clock_BlankTime( int hostVBlank )
+{
+    return EventTime( hostVBlank, ROUND_BLANKS ) / 1000;
+}
+
 unsigned Clock_Microseconds( void )
 {
     return Elapsed() / 1000;

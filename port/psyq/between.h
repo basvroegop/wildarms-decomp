@@ -10,6 +10,7 @@ typedef struct {
     int             place[3];                   // in the world
     int             went;                       // how far from picture to picture
     int             jumps;                      // it did not move there but was put there: it has no middle
+    int             turnsOver;                  // its shape has no middle, its place has
     short           rot[3][3], rotBefore[3][3]; // the matrix of its first vector
     int             trans[3], transBefore[3];
 } scene_t;

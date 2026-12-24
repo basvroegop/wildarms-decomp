@@ -9,6 +9,7 @@
 // - Corners of faces that are left out are noted as well, so a face that has just turned to the eye has its place too.
 // - A sprite's vectors stand on the stack for a moment and change when its picture does. So of a thing with such vectors the matrix
 //   is kept, and where they were follows from that: the shape is always the new one, only its place is in the middle.
+// - A thing that turns over from one picture to the next is the new one as well, with only its place in the middle.
 // - What jumps has no middle. The camera and the things have moves with a known step in the game; what goes much further than
 //   that, and than in the picture before, was put there.
 #include <string.h>
@@ -91,12 +92,33 @@ static int Went( const int now[3], int place[3] )
     return went;
 }
 
+// Whether a thing has turned so far that the straight way back for its corners goes through its middle: more than some 75 degrees
+// about one of its axes, or turned inside out.
+static int TurnsOver( const scene_t *t )
+{
+    int i, j;
+
+    for ( i = 0; i < 3; i++ ) {
+        double both = 0, now = 0, before = 0;
+
+        for ( j = 0; j < 3; j++ ) {
+            both += (double)t->rot[j][i] * t->rotBefore[j][i];
+            now += (double)t->rot[j][i] * t->rot[j][i];
+            before += (double)t->rotBefore[j][i] * t->rotBefore[j][i];
+        }
+        if ( now > 0 && before > 0 && ( both < 0 || both * both < now * before / 16 ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 #define LEAST_JUMP      40              // of the world's units; a fighter is some 100 high and runs up to 200 a picture
 #define LEAST_LEAP      250
 
 static void BeginThing( void )
 {
-    int place[3], before = thing->went, isBig;
+    int place[3], before = thing->went, least = LEAST_JUMP, step;
 
     thing->kind = Scene_KindOf( thing->turn, &thing->number );
     memcpy( thing->rotBefore, thing->rot, sizeof( thing->rot ) );
@@ -107,12 +129,17 @@ static void BeginThing( void )
     if ( thing->kind == THING_FIELD ) {
         ground = thing;
     }
-    isBig = thing->kind == THING_FIGHTER || thing->kind == THING_FIELD;
+    if ( thing->kind == THING_FIGHTER && ( step = Scene_FighterStep( thing->number ) ) >= 0 ) {
+        least += step * 3 / 2;
+    } else if ( thing->kind == THING_FIGHTER || thing->kind == THING_FIELD ) {
+        least = LEAST_LEAP;
+    }
     thing->went = Went( place, thing->place );
     if ( thing->seenBefore != picture - 1 ) {
         thing->went = 0;
     }
-    thing->jumps = thing->went > 2 * before + ( isBig ? LEAST_LEAP : LEAST_JUMP );
+    thing->turnsOver = thing->seenBefore == picture - 1 && TurnsOver( thing );
+    thing->jumps = thing->went > 2 * before + least;
     if ( thing->jumps ) {
         Log_Print( LOG_MID, "thing %d %d jumps by %d, after %d", thing->kind, thing->number, thing->went, before );
     }
@@ -271,6 +298,17 @@ static void PutPlace( const double eye[3], middle_t *to )
     to->word = ( y & 0xFFFF ) << 16 | ( x & 0xFFFF );
 }
 
+// Where a corner was before the eye, one way of the three.
+static double Before( const vertex_t *c, int way, int isNew )
+{
+    const scene_t *t = c->thing;
+
+    if ( isNew ) {
+        return back.move[way] + back.turn[way][0] * c->now[0] + back.turn[way][1] * c->now[1] + back.turn[way][2] * c->now[2];
+    }
+    return t->turnsOver ? c->now[way] + t->transBefore[way] - t->trans[way] : c->before[way];
+}
+
 int Between_IsKnown( void )
 {
     return isKnown;
@@ -323,8 +361,7 @@ int Between_Middle( const unsigned long *word, middle_t *to )
         double eye[3];
 
         for ( j = 0; j < 3; j++ ) {
-            double before = !isNew ? c[i]->before[j] : back.move[j] + back.turn[j][0] * c[i]->now[0]
-                                                       + back.turn[j][1] * c[i]->now[1] + back.turn[j][2] * c[i]->now[2];
+            double before = Before( c[i], j, isNew );
 
             eye[j] = ( c[i]->now[j] + before ) / 2;
             moves |= before - c[i]->now[j] > 0.5 || before - c[i]->now[j] < -0.5;
@@ -586,10 +623,11 @@ void Between_Report( void )
 
 #define CUT_LEAST       600             // of the camera's units, 256 to one of the world's
 
-// Whether the camera was put somewhere else: one of its two points went much further than its move goes, and than before.
+// Whether the camera was put somewhere else: one of its two points went much further than its move goes, and than before. A jump is
+// often followed by another one, which is not like the first; a move that is as fast as a jump goes on as it began.
 static int IsCut( void )
 {
-    static int  place[2][3], before[2];
+    static int  place[2][3], before[2], wasCut;
     int         i, now[3], step, isCut = 0;
 
     for ( i = 0; i < 2; i++ ) {
@@ -597,9 +635,10 @@ static int IsCut( void )
 
         Scene_Camera( i, now, &step );
         went = Went( now, place[i] );
-        isCut |= went > step * 3 / 2 + CUT_LEAST && went > before[i] * 2 + CUT_LEAST;
+        isCut |= went > step * 3 / 2 + CUT_LEAST && ( went > before[i] * 2 + CUT_LEAST || ( wasCut && went < before[i] / 2 ) );
         before[i] = went;
     }
+    wasCut = isCut;
     return isCut;
 }
 
@@ -634,7 +673,7 @@ void Between_NextList( const unsigned long *list )
             old = shapes[1] = Program_Memory( SHAPES * sizeof( shape_t ) );
         }
     }
-    isCut = IsCut();
+    isCut = IsCut() || ( ground && ground->picture == picture && ground->turnsOver );
     Scene_NextPicture();
     for ( i = 0; i < FIGHTERS; i++ ) {
         memcpy( onScreen[i].before, onScreen[i].now, sizeof( onScreen[i].now ) );

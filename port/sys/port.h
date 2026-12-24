@@ -229,6 +229,7 @@ extern int  drawCost;                               // --slow=N, for tests: draw
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
 int  Clock_Until( int vblank );                     // the microseconds until that one of the game's; less than 0 when it has been
+unsigned Clock_BlankTime( int hostVBlank );         // in microseconds
 void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond

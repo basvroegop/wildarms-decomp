@@ -767,12 +767,16 @@ def desk_package():
     return 'four wrong discs named; saves stay under a new package; the entry for Steam starts it; a disc away for seconds'
 
 
+def build_shim():
+    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', SHIM, 'port/tests/deck_shim.c', '-ldl'],
+                   check=True)
+
+
 def main():
     checks = [(name, value) for name, value in globals().items() if name.startswith(('card_', 'window_', 'desk_'))]
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', SHIM, 'port/tests/deck_shim.c', '-ldl'],
-                   check=True)
+    build_shim()
 
     def attempt(one):
         try:

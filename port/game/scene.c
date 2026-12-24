@@ -133,16 +133,42 @@ void Scene_OnScreen( s32 fighter, s16 place[2] )
 
 /* ===== Where things are ===== */
 
+// How far a move goes in a picture, all three ways together; the whole way where it is not a steady one.
+static s32 StepOf( const btlMove_t *move )
+{
+    s32 x = move->from.vx - move->to.vx, y = move->from.vy - move->to.vy, z = move->from.vz - move->to.vz;
+
+    x = abs( x ) + abs( y ) + abs( z );
+    return move->ease != 0 ? x : move->frames ? x / move->frames : 0;
+}
+
+int Scene_FighterStep( int fighter )
+{
+    const btlGroups_t   *groups = &btlCtx->groups;
+    s32                 i, j;
+
+    for ( i = -1; i < groups->count; i++ ) {
+        const btlGroup_t *group = &groups->group[i < 0 ? GROUP_PARTY : groups->ids[i]];
+
+        for ( j = 0; j < group->count; j++ ) {
+            const btlUnit_t *unit = &group->unit[group->ids[j]];
+
+            if ( unit->objId == fighter ) {
+                return StepOf( &unit->move ) / 256;
+            }
+        }
+    }
+    return -1;
+}
+
 void Scene_Camera( int i, int place[3], int *step )
 {
     const btlMove_t *move = &btlCtx->cam.moves[i];
-    s32             x = move->from.vx - move->to.vx, y = move->from.vy - move->to.vy, z = move->from.vz - move->to.vz;
 
     place[0] = move->pos.vx;
     place[1] = move->pos.vy;
     place[2] = move->pos.vz;
-    x = abs( x ) + abs( y ) + abs( z );
-    *step = move->frames ? x / move->frames : 0;
+    *step = StepOf( move );
 }
 
 void Scene_Place( const void *turn, int place[3] )
