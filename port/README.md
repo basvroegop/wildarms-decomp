@@ -917,7 +917,7 @@ the upper wall has its room above it wherever that can be, but not always.
   that a door leads to; those that are new to the player are darker and bluish.
 - In a town the houses are around it, each near its door.
 - The marks and the counters are those of the other maps. "Chest contents" writes what is in the chosen room in a line at the bottom: names beside the marks have no room here.
-- The plan is worked out when it opens, a few milliseconds in each frame (35 rooms: 82 ms in all, the others less than half of that; Adlehyde with its 18 rooms: 5 ms), and so are the rooms drawn: until then
+- The plan is worked out when it opens, a few milliseconds in each frame (35 rooms: 82 ms in all, the others less than half of that; Adlehyde with its 18 rooms: 5 to 10 ms), and so are the rooms drawn: until then
   they are empty frames. It comes from the doors' scripts, so it can show two rooms joined whose door is locked.
 
 **The world** (`port/sys/mapworld.c`). The game has a map of its two worlds itself, the item Magic Map: a picture of 128 x 128 dots with a dot for each town that
@@ -938,7 +938,7 @@ port's comes in its place, both ways (`before.S` leads the game's call of `Menu_
 same: `Fld_MapPtr` notes which data were asked for last. The port works that address out by itself now.) The memory card is the same as well.
 
 **What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server. The world, on the test PC at 16:10: 3 ms for each picture that moves at 3 x and 5 ms at
-4 x, once 21 ms when it opens with the names of all 47 places, which look for room beside each other then (8 places: 8 ms). All rooms, there too: up to 8 ms at 3 x and
+4 x, once 9 ms (3 x) when it opens with the names of all 47 places, which look for room beside each other then. All rooms, there too: up to 8 ms at 3 x and
 10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
 "Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
 
