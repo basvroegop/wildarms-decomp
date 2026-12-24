@@ -192,8 +192,8 @@ In the order of building; each is an option and off by default, as all of the ab
 **Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
 tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
-**The maps' buttons in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". The rows "Large map" (Select at first) and "Small map" (hides it and brings
-it back; none at first), two places each.
+**The maps' button in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". One row for both maps, "Map", with two places, Select at first: it opens the
+large one, and with that off it hides the small one and brings it back. (First there was a row for each.)
 
 **The settings where a save is chosen** (user, 2026-12-24): done, see `README.md`, "The settings menu". A line at the bottom, on triangle; on the title as well.
 
