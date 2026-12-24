@@ -110,9 +110,13 @@ void Stage_SetRange( int top, int left, int right, int shift )
     }
 }
 
-int Stage_Shift( int top )
+void Stage_Range( int top, int *left, int *right, int *shift )
 {
-    return ranges[top >= PICTURE_H].shift;
+    const range_t *r = &ranges[top >= PICTURE_H];
+
+    *left = r->left;
+    *right = r->right;
+    *shift = r->shift;
 }
 
 /* ===== Following the console's video memory ===== */

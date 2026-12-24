@@ -15,13 +15,15 @@
 // - A room as wide as the picture or wider: the camera stands where the game's stands in the middle, but stops as soon as
 //   its own edge meets the room's. So near an edge it does not follow the game's camera any more; the game's picture lies
 //   "shift" dots further left then.
-// - A narrower one stands still in the middle, with black beside it. Many are exactly as wide as the original picture.
+// - A narrower one stands still in the middle, with black beside it. Many are exactly as wide as the original picture: that
+//   is all there is to see then.
 // The world map has no edge: it goes round.
 #include "common.h"
 #include "main/main.h"
 #include <inline_c.h>
 #include "../psyq/wide.h"
 #include "gte.h"
+#include "sides.h"
 
 #define ABS( x )        ( ( x ) < 0 ? -( x ) : ( x ) )
 
@@ -35,8 +37,6 @@
 
 #define PICTURE_W       320
 #define SCREEN_ENTRIES  3               // of the last table: windows, text, fades. The other entries are of the field
-#define SIDE_BY         256             // how far the camera moves: enough for the widest strip (twice WIDE_MOST), and clouds or
-                                        // mist that hang before the screen go on where they were, for they repeat every 256 dots
 #define PLENTY          0x4000          // dots: farther than anything
 
 extern int      wideBy, sidesRunning;       // port/sys/stage.c
@@ -139,7 +139,7 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 l
         x &= FLD_WORLD_MASK;
     }
     column = x >> 4;
-    if ( rec->wrapX != 0 && rec->wrapX > first ) {      // a layer that repeats
+    if ( rec != gameState.player->layer && rec->wrapX > first ) {      // a layer that repeats: not the leader's
         column = ( column - first ) % ( rec->wrapX - first );
         column += column < 0 ? rec->wrapX : first;
     }
@@ -234,32 +234,54 @@ static void PlaceFigures( s32 by, s32 extra )
     liftShadow.pos.vx -= by * scaleX;
 }
 
-// The sky of a flight is the work of the map's program (src/cdstg000, Map_StepFlightSky): a row of pictures that repeats every
-// 128 dots, and three bands of light behind and over it. They hang before the camera, and the program keeps their places here.
-#define skyBandPoints       ( (SVECTOR *)0x80160238 )
-#define skyQuadPoints       ( (SVECTOR *)0x80160438 )
-#define SKY_MAP             0
+static s32 stripAt;                     // the strip's primitives lie this much further to the left than on the screen
 
-static void MoveSky( s32 by )
+s32 Sides_Edge( s32 side )
 {
-    s32 i;
+    return ( side > 0 ? PICTURE_W : 0 ) - stripAt;
+}
 
-    for ( i = 0; i < 6; i++ ) {
-        skyQuadPoints[i].vx += by;
+// The effects of the map's program. Some lie on the ground, others on the screen, and only the program knows which. So it runs
+// with a camera that has moved in every respect: the ground under it, the view it looks through, and the screen.
+static void DrawEffects( u_long **ot, s32 buf, way_t way, s32 by )
+{
+    view_t  *view = gameState.player->layer->view;
+    view_t  usual = *view;
+    MATRIX  *m = &view->matrix;
+    s32     i;
+
+    stripAt = way == FLAT ? by : 0;
+    if ( way == DEEP ) {
+        for ( i = 0; i < fldLayerCount; i++ ) {
+            fldLayers[i].scrollX += by;
+        }
+        Gfx_SetView( view );
+        view->trans.vx += m->m[0][0] * by >> 12;
+        view->trans.vy += m->m[1][0] * by >> 12;
+        view->trans.vz += m->m[2][0] * by >> 12;
+        gameSettings.screenX += by;
     }
-    for ( i = 0; i < 3; i++ ) {
-        skyBandPoints[i].vx += by;
+    Fld_RunMapProgram( ot, buf );
+    Backdrops_GoOn( buf, by > 0 ? 1 : -1 );
+    if ( way == DEEP ) {
+        gameSettings.screenX -= by;
+        *view = usual;
+        Gfx_SetView( view );
     }
 }
 
 // The columns from left to right - 1 of the picture.
 static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 right )
 {
-    s32 i, flight = ( worldMode & WORLDF_FLYING ) && gameState.map == SKY_MAP;
+    s32 i, tiles = by;
+
+    if ( way == DEEP && viewW - 16 < SIDE_BY ) {
+        tiles = by < 0 ? 16 - viewW : viewW - 16;       // of a nearer view fewer are drawn: these have to go on where those end
+    }
 
     sidesRunning = 1;
     windowsOn = 0;
-    DrawLayers( buf, way, by, left, right );
+    DrawLayers( buf, way, tiles, left, right );
     if ( way == FLAT ) {
         for ( i = 0; i < fldLayerCount; i++ ) {
             fldLayers[i].scrollX += by;
@@ -274,14 +296,11 @@ static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 rig
         }
     }
     ClearOTagR( ot[4], 10 );
-    if ( flight ) {
-        MoveSky( by );
-    }
     Gfx_SetView( &fldView );
     Fld_AddLayers( ot, buf );
     Fld_RunDrawActors( ot[1], buf );
     Fld_Frame( ot, buf );
-    Fld_RunMapProgram( ot, buf );
+    DrawEffects( ot, buf, way, by );
     Fld_AddQuadLists( ot, buf );
     ClearOTagR( ot[4], SCREEN_ENTRIES );    // what lies on the screen comes with the game's own picture
     for ( i = 0; i < 4; i++ ) {
@@ -339,7 +358,10 @@ static void DrawField( u_long **ot, s32 buf )
     s32     shift = 0, left, right;
 
     Keep();
-    if ( !worldMode ) {
+    if ( !worldMode && scrollBounds[2] - scrollBounds[0] <= PICTURE_W ) {
+        roomLeft = 0;                   // also when the view comes nearer, as it does on the way out
+        roomRight = PICTURE_W;
+    } else if ( !worldMode ) {
         Gfx_SetView( &fldView );
         roomLeft = OnScreen( scrollBounds[0] - scroll, way );
         roomRight = OnScreen( scrollBounds[2] - scroll, way );

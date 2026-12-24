@@ -119,7 +119,7 @@ KINDS = {**{'%d x' % factor: ('--resolution=%d' % factor,) for factor in FACTORS
 def same(scene, kinds=KINDS):
     """kinds: the options to try, by the name for them.
     Some words of the game's memory are places of this program's, which the system puts somewhere else at each start:
-    the words in which four runs at 1 x differ are left out."""
+    the words in which four runs at 1 x differ are left out, or eight more, for some of these places are often the same."""
     moments = SCENES[scene][2]
 
     def one(number, *options):
@@ -140,7 +140,7 @@ def same(scene, kinds=KINDS):
 
     first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate([()] * 4 + list(kinds.values())))
     assert len(first[0]) >= 2 * len(moments), 'only %d of the moments' % len(first[0])
-    left_out = most = 0
+    most, again = 0, []
     for name, data in first[0].items():
         differ = [[i for i, (a, b) in enumerate(zip(data, other[0][name])) if a != b] if data != other[0][name] else []
                   for other in others]
@@ -148,6 +148,9 @@ def same(scene, kinds=KINDS):
         assert name.endswith(('.dump', '.ram')) or not noise, name + ': two runs at 1 x differ'
         most = max(most, len(noise))
         for kind, places in zip(kinds, differ[3:]):
+            if set(places) - noise and name.endswith(('.dump', '.ram')):
+                again = again or [found[0] for found in POOL.map(one, range(10, 18))]
+                noise |= {at // 4 * 4 + i for other in again for at in range(len(data)) if data[at] != other[name][at] for i in range(4)}
             new = sorted(set(places) - noise)
             assert not new, '%s at %s: %d bytes differ, the first at 0x%X' % (name, kind, len(new), new[0])
     for kind, other in zip(kinds, others[3:]):

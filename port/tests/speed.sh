@@ -8,7 +8,7 @@
 # Every scene runs as fast as it can, one after another, twice; the better one counts. REAL=1 runs them once at the game's own
 # pace, each for 2400 frames at most, about eleven minutes: a processor that saves power is slower then, and that is what a player has.
 # ASPECT=16:9 (or 16:10, or 3440x1440 for a screen's) measures a wider picture.
-# SCENES="field guardian" picks some of field, menus, flight, battle, guardian. Nothing else should run beside it.
+# SCENES="field guardian" picks some of field, menus, flight, battle, guardian, FACTORS="3" some of the resolutions. Nothing else should run beside it.
 # The pack holds the program, the names of the matching build, and saves: for your own machines only.
 if [ "$1" = pack ]; then
     cd "$(dirname "$0")/../.." || exit 1
@@ -46,10 +46,14 @@ one() {     # SCENE FACTOR DISC: "usual most"
     sed -n 's/.*drawing: \([0-9.]*\) ms a frame, \([0-9.]*\) ms at most.*/\1 \2/p' "$work/log"
 }
 echo "$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)${REAL:+, at the pace of the game}${ASPECT:+, $ASPECT}"
-echo "scene            1 x          2 x          3 x          4 x     (ms a frame, usual / most)"
+line="scene    "
+for factor in ${FACTORS:-1 2 3 4}; do
+    line="$line$(printf '%9s x  ' "$factor")"
+done
+echo "$line   (ms a frame, usual / most)"
 for scene in ${SCENES:-field menus flight battle guardian}; do
     line=$(printf '%-9s' "$scene")
-    for factor in 1 2 3 4; do
+    for factor in ${FACTORS:-1 2 3 4}; do
         best=$({ one "$scene" $factor "$1" && { [ "$REAL" ] || one "$scene" $factor "$1"; }; } | sort -n | head -1)
         [ "$best" ] || { echo "$scene at $factor x failed" >&2; exit 1; }
         line="$line$(printf '%6s /%5s' $best)"

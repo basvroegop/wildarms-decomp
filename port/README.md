@@ -469,7 +469,8 @@ stays what it is. It works at every resolution.
 in the 127 maps 579 are exactly as wide as the original picture (20 tiles): there is nothing beside them but another room or
 nothing, and they get black sides in any shape. 54 have 24 tiles, enough for 16:10; about 470 have 28 or more and fill 16:9; about
 290 have 36 or more and fill 21:9. So the outdoors, the towns, the halls and all battles become wide, and small rooms do not.
-A room between two widths stands in the middle with narrow black sides.
+A room between two widths stands in the middle with narrow black sides. A room of 20 tiles keeps its black sides also when the view comes
+nearer on the way out.
 
 **At the edge of a room** the wide camera stops where its own edge meets the room's, so there the game's own picture lies further to one side:
 the leader walks to the edge of the picture as in the original, only further from the middle.
@@ -484,7 +485,12 @@ the leader walks to the edge of the picture as in the original, only further fro
   calls the drawing functions, copies the list, and puts everything back; the same to the other side. Sounds are silent meanwhile, and so is the
   log. `src/` is unchanged: the linker leads four calls (`WRAPPED` in `port/Makefile`) through `port/sys/before.S`, which
   gives this work a stack of its own, for some functions of the game read what earlier calls left on theirs.
-- **256 dots**, because clouds and mist that hang before the screen repeat after 256: they go on without a seam.
+- **256 dots**, because most clouds and mists that hang before the screen repeat after 256: they go on without a seam.
+- **The effects of the maps' own programs** (`src/cdstg*`: clouds, water, light, frames) are as wide as the console's picture, and only the
+  program knows whether one lies on the ground or on the screen. The program runs for each strip with everything moved, and what does not
+  repeat after 256 dots is moved, stretched or turned over by a table in `port/game/backdrops.c`: 13 effects in 23 maps, by the addresses of their
+  primitives. The others were looked at too, each in the widest room of its map, and need nothing. A few do not run outside
+  their scene and have not been seen wide: `TiledScroll` of map 89, `RushBand` and `RushPoints` of 76, some of 19.
 - Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on.
 - Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
   whom the original leaves standing because nobody can see them stands still at the side until they come near the
@@ -492,8 +498,8 @@ the leader walks to the edge of the picture as in the original, only further fro
 
 ### What to know
 
-- Effects of single maps that hang before the screen (snow, sparks) can be cut where the original picture ends, and in rooms whose view is
-  turned or nearer they stay in the middle.
+- Single snowflakes, sparks, bubbles and birds of a map's own effects come back 256 dots further to the side, and one that lies just over
+  the edge of the original picture can be cut there.
 - At 21:9 a cloud over the world can appear or go within the picture, far at the side: the game lets them go round at a width made
   for its own.
 - In a battle seen from high above, at 21:9, the edge of the ground can show for a moment; at the start a unit that waits for its
@@ -614,8 +620,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
-| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps and in 155 battles; the console's picture lies in the wide one dot for dot; holes at the edges, the window's shape, what it costs, a sheet to look at; its scripts are in `widescreen/` |
-| `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture), here or on another machine (`speed.sh pack`) |
+| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
@@ -681,7 +687,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
-  `sides.c`, what lies beside the field in a wider picture.
+  `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.

@@ -160,3 +160,30 @@ const char *Module_ProgramAt( unsigned entry, unsigned *clearFrom, unsigned *cle
     }
     return NULL;
 }
+
+int Module_MapAt( unsigned entry )
+{
+    static unsigned     last;
+    static int          map = -1;
+    const module_t      *m;
+    const function_t    *f;
+    unsigned            native;
+
+    if ( !Module_IsNative( entry ) ) {
+        return -1;
+    }
+    memcpy( &native, (const unsigned char *)entry + 1, 4 );
+    if ( native == last ) {
+        return map;
+    }
+    last = native;
+    map = -1;
+    for ( m = portModules; m->name; m++ ) {
+        for ( f = m->functions; f->addr; f++ ) {
+            if ( f->addr == entry && f->native == native && !strncmp( m->name, "cdstg", 5 ) ) {
+                map = atoi( m->name + 5 );
+            }
+        }
+    }
+    return map;
+}

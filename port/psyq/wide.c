@@ -88,9 +88,10 @@ void Wide_SetScreenList( const void *table, int entries )
     screenTo = screenFrom + entries * sizeof( unsigned long );
 }
 
+// The first row of the picture that is drawn. The game's second one may begin a few rows above it.
 static int Top( void )
 {
-    return draw.clipY0 >= PICTURE_H ? PICTURE_H : 0;
+    return ( draw.clipY0 + draw.clipY1 ) / 2 >= PICTURE_H ? PICTURE_H : 0;
 }
 
 void Wide_BeginFrame( void )

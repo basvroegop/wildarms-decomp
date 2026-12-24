@@ -254,7 +254,15 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     free( data );
     free( dots );
-    Log_Always( "picture %s: %d x %d", path, w, h );
+    if ( from->more ) {
+        int left, right, shift;
+
+        Stage_Range( from->y - VRAM_H + from->h / 2, &left, &right, &shift );
+        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d", path, w, h, left + from->more / 2,
+                    right + from->more / 2 - 1, from->more / 2 - shift );
+    } else {
+        Log_Always( "picture %s: %d x %d", path, w, h );
+    }
 }
 
 /* ===== Pictures and memory at a frame, for tests ===== */

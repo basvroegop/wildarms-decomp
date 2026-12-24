@@ -146,6 +146,7 @@ const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS func
 void Module_WriteJump( unsigned char *code, unsigned native );
 // The program (no overlay) whose start-up code is at entry, or 0, and the variables that code clears.
 const char *Module_ProgramAt( unsigned entry, unsigned *clearFrom, unsigned *clearTo );
+int  Module_MapAt( unsigned entry );                // the number of the map whose program starts at entry, or -1
 
 /* ===== The programs (program.c) ===== */
 
@@ -360,7 +361,7 @@ void Stage_Display( struct displayArea_s *area );   // a picture is about to be 
 // What the picture in rows top to top + 239 holds from now on: columns left to right - 1, black beyond them. Column 0 is
 // the console's; the console's own picture lies shift columns further left.
 void Stage_SetRange( int top, int left, int right, int shift );
-int  Stage_Shift( int top );
+void Stage_Range( int top, int *left, int *right, int *shift );
 // The console's video memory has new dots there; the stage follows before it is next used (Stage_Settle).
 void Stage_Loaded( int x, int y, int w, int h );
 void Stage_Filled( int x, int y, int w, int h, unsigned short colour );

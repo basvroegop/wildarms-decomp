@@ -27,6 +27,8 @@
 //     fight [max N]                fights on with the buttons, or lets Auto Battle, until the battle is over
 //     music ID                     what a map's script does with a tune (Snd_PlayMusic), 0x40000 + N: the map's own
 //     sound ID [PAN]               and with a sound or a voice (Snd_Request)       mono 0|1
+//     effect N                     starts an effect of the map's program, as its rooms and scripts do; -N ends it
+//     script ADDRESS               starts a script of the map, at an address in memory, as soon as no other one runs
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
@@ -51,6 +53,7 @@
 #include <string.h>
 #include "port.h"
 #include "../game/fighter.h"
+#include "../game/maps.h"
 #include "../game/sounds.h"
 
 #define MAX_LINES       20000
@@ -831,6 +834,15 @@ static int Step( const char *text )
         TakeValue( p, &value );
         Sounds_SetMono( value );
         return 1;
+    }
+    if ( !strcmp( word, "effect" ) ) {
+        TakeValue( p, &value );
+        Maps_Effect( value );
+        return 1;
+    }
+    if ( !strcmp( word, "script" ) ) {
+        TakeValue( p, &value );
+        return Maps_Script( value ) || GiveUp( frames, DEFAULT_MAX );
     }
     if ( !strcmp( word, "menu" ) ) {
         if ( Fight_IsMenuOpen() || GiveUp( frames, TakeMax( p ) ) ) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""widescreen.py -- the option "Picture shape": more at the sides, and the same game; about twenty minutes, half of them for measuring
+"""widescreen.py -- the option "Picture shape": more at the sides, and the same game; about a quarter of an hour
 
-    port/pk port/tests/widescreen.py [NAME...]
+    port/pk port/tests/widescreen.py [NAME...] [--all]
 
 NAME picks checks by the start of their names; without one, all of them.
 
@@ -9,15 +9,17 @@ NAME picks checks by the start of their names; without one, all of them.
                 memory, its whole memory, the calls of the libraries and the length are those of 4:3
     saves       every save of the cards, and a short walk from there, at 21:9: the same, and the picture of 4:3 lies in the
                 wide one, dot for dot
-    maps        the same at every entrance of every map
+    maps        the same at every entrance of every map; and there are no holes at the sides
+    effects     the same with every effect of the maps' own programs, and every script that starts some
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
     centred     films, the title, the choice of a save: as they were, with black sides
     slow        a machine on which drawing takes too long: the resolution goes down, the game keeps its pace
-    speed       what drawing costs in the field, over the world and in battles
+    speed       what drawing costs in the field, over the world and in battles: 4:3, 16:9 and 21:9 at 3 x; with --all every
+                shape at every resolution, twelve minutes
     desk_shape  a window takes the shape, and the full screen is filled; needs the image with a desktop, as deck.py's desk_
 
-saves needs the cards in build/port/cards, maps the listings of `tools/dk make maps`. That the shape changes in mid-game
+saves needs the cards in build/port/cards, maps and effects the listings of `tools/dk make maps`. That the shape changes in mid-game
 without a trace is in port/tests/settings.py, whose menu sets another one each time it opens.
 
 What it writes goes to build/port/widescreen/ (never into git); sheet.png has scenes at 4:3 beside the same at 21:9.
@@ -42,6 +44,7 @@ OUT = Path('build/port/widescreen')
 WIDEST = '--aspect=screen', '--screen=3440x1440'
 KINDS = {'16:10': ('--aspect=16:10',), '16:9': ('--aspect=16:9',), '21:9': WIDEST,
          '16:9 at 4 x': ('--aspect=16:9', '--resolution=4')}
+ALL = '--all' in sys.argv                           # speed measures everything
 SIDE = 126                                          # dots on each side at 21:9
 POOL = ThreadPoolExecutor(8)
 BLACK = b'\0\0\0'
@@ -116,14 +119,15 @@ def lies_in(wide, usual):
     return min((middle, 0), (differ(wide, usual, at), room // 2 - at))
 
 
-# ===== Many places =====
+# ===== A place =====
 
-def visit(title, card, slot, place, frames, *options):
-    """place.play; gives the pictures, both memories and the log"""
+def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0):
+    """place.play; gives the pictures with the columns of the wide one that the field fills, both memories and the log"""
     base = OUT / title
     copy = base.with_suffix('.mcd')
     shutil.copy(card, copy)
-    names = dict(zip(('toMap', 'toX', 'toZ', 'toDir'), place), slot=slot, frames=frames, name=base)
+    names = dict(zip(('toMap', 'toX', 'toZ', 'toDir'), place), slot=slot, frames=frames, effect=effect, script=script,
+                 zoom=zoom, name=base)
     done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys,cd', '--card2=none',
                            '--card1=%s' % copy, '--play=port/tests/widescreen/place.play,' +
                            ','.join('%s=%s' % pair for pair in names.items()), *options],
@@ -135,7 +139,8 @@ def visit(title, card, slot, place, frames, *options):
         return None, 'exit %d %s' % (done.returncode, ''.join(re.findall(r'STOP.*|play: \w+\.play:\d+: .*', log)[-1:]))
     files = [Path('%s%s' % (base, end)) for end in ('-a.png', '-b.png', '-vram.png', '.ram')]
     a, b, video, memory = [path.read_bytes() for path in files]
-    shots = read(files[0]), read(files[1])
+    filled = re.findall(r"picture \S+-[ab]\.png: \d+ x \d+(?:, columns (\d+) to (\d+), the game's from (-?\d+))?", log)
+    shots = [(read(path), tuple(int(n or 0) for n in columns)) for path, columns in zip(files, filled)]
     for path in files:
         path.unlink()
     lines = [re.sub(r'0x[0-9a-f]{5,}|widescreen/\S+', '', line) for line in log.splitlines()
@@ -143,27 +148,93 @@ def visit(title, card, slot, place, frames, *options):
     return shots, (video, memory, lines)
 
 
+# ===== Holes =====
+
+BLOCK = 8
+
+
+def blocks(rows, x, y):
+    """is this square of the picture black, and how bright is it"""
+    part = b''.join(row[x * 3:(x + BLOCK) * 3] for row in rows[y:y + BLOCK])
+    return not any(part), max(part)
+
+
+def suspects(usual, wide, edges):
+    """squares beside the usual picture that are black, though that is lit at its edge in the same row: (x, y) from its left
+    edge; and the number of all squares there"""
+    left, right, start = edges
+    there, black = 0, []
+    for beside, edge in ((range(-BLOCK, left - start - 1, -BLOCK), 0), (range(320, right - start - BLOCK + 2, BLOCK), 320 - BLOCK)):
+        for y in range(16, len(wide) - BLOCK, BLOCK):
+            there += len(beside)
+            if blocks(usual, edge, y)[1] >= 64:
+                black += [(x, y) for x in beside if blocks(wide, x + start, y)[0]]
+    return black, there
+
+
+def scroll(lines):
+    """what place.play shows before its first picture: the map, the leader's x and z, the scroll, and whether one layer of
+    the map scrolls at another pace than the other"""
+    return [int(n) for n in re.findall(r'= (-?\d+) ', next(line for line in lines if re.search('play: .*leaderX *=', line)))]
+
+
+def holes(name, usual, wide, lines, extra):
+    """A room can be black there as well. So the same place is seen once more at 4:3 from further to the side, where the usual
+    picture shows what the strip should: a hole is what is black only in the strip. Returns the holes, all squares in the
+    strips, and how many of the black ones could not be compared (another room, a scene that begins elsewhere, or layers that lie
+    otherwise from there)."""
+    black, there = suspects(usual, *wide)
+    if len(black) <= there * 0.01:
+        return 0, there, 0
+    found = unknown = 0
+    at, x, z, *seen, uneven = scroll(lines)
+    if uneven:
+        return 0, there, len(black)
+    for side in -1, 1:
+        part = [(bx, by) for bx, by in black if (bx > 0) == (side > 0)]
+        for step in (160, 280) if part else ():
+            shots, state = visit('%s-side%d%d' % (name, side, step), CARD_OF_PLACES, 0, (at, x + side * step, z, 0), 0, **extra)
+            moved = scroll(state[2]) if shots else None
+            if not moved or moved[0] != at or moved[4] != seen[1]:
+                continue
+            by = moved[3] - seen[0]
+            compared = [(bx, y) for bx, y in part if 0 <= bx - by <= 320 - BLOCK]
+            found += sum(blocks(shots[0][0], bx - by, y)[1] >= 32 for bx, y in compared)
+            part = [square for square in part if square not in compared]
+        unknown += len(part)
+    return found, there, unknown
+
+
+# ===== Many places =====
+
+CARD_OF_PLACES = battles.CARDS / (battles.BEST[0] + '.mcd')
+
+
 def places(jobs, frames):
-    """jobs: (name, card, slot, place). Each at 4:3 and at 21:9. As in resolution.py, words of the memory that differ between two
-    runs at 4:3 do not count."""
+    """jobs: (name, card, slot, place[, what else visit takes]). Each at 4:3 and at 21:9. As in resolution.py, words of the
+    memory that differ between two runs at 4:3 do not count."""
     def one(job):
-        name, *where = job
-        usual, state = visit(name + '-0', *where, frames)
-        wide, other = visit(name + '-1', *where, frames, *WIDEST)
+        name, card, slot, place, *extra = job
+        extra = extra[0] if extra else {}
+        usual, state = visit(name + '-0', card, slot, place, frames, **extra)
+        wide, other = visit(name + '-1', card, slot, place, frames, *WIDEST, **extra)
         if usual is None:
             assert wide is None, name + ': ends only at 21:9'
-            return name, state, 0, 0
+            return name, state, 0, 0, 0, 0
         assert wide is not None, '%s: %s' % (name, other)
         assert state[0] == other[0], name + ': another video memory'
         assert state[2] == other[2], name + ': another log'
         places = {i // 4 for i in range(len(state[1])) if state[1][i] != other[1][i]} if state[1] != other[1] else set()
         for _ in range(3):
             if places:
-                _, again = visit(name + '-2', *where, frames)
+                _, again = visit(name + '-2', card, slot, place, frames, **extra)
                 places -= {i for i in places if again[1][i * 4:i * 4 + 4] != state[1][i * 4:i * 4 + 4]}
         assert not places, '%s: %d words of memory differ, the first at 0x%X' % (name, len(places), min(places) * 4)
-        found = [lies_in(*pair) for pair in zip(wide, usual)]
-        return name, None, max(count for count, _ in found), sum(at != 0 for _, at in found)
+        found = [lies_in(*pair) for pair in zip([rows for rows, _ in wide], [rows for rows, _ in usual])]
+        black, there, unknown = holes(name, usual[0][0], wide[0], state[2], extra) \
+            if wide[0][1][1] and 'zoom' not in extra else (0, 1, 0)
+        assert black <= there * 0.03, '%s: holes, %d %% of the sides' % (name, 100 * black / there)
+        return name, None, max(count for count, _ in found), sum(at != 0 for _, at in found), black, unknown
 
     done, wrong = [], []
     for future in [POOL.submit(one, job) for job in jobs]:
@@ -171,16 +242,18 @@ def places(jobs, frames):
             done.append(future.result())
         except AssertionError as error:
             wrong.append(str(error))
-    assert not wrong, '%d of %d: %s' % (len(wrong), len(jobs), '; '.join(wrong[:5]))
-    ended = [name for name, end, _, _ in done if end]
-    other = sorted(((count, name) for name, _, count, _ in done), reverse=True)
+    assert not wrong, '%d of %d: %s' % (len(wrong), len(jobs), '; '.join(wrong[:20]))
+    ended = [name for name, end, *_ in done if end]
+    other = sorted(((count, name) for name, _, count, *_ in done), reverse=True)
     # a window over a picture that lies further to the side stays in the middle, and so do other dots than the map's
     assert other[len(other) // 10][0] < 320 * 232 // 100, 'other dots: ' + ', '.join('%s %d' % pair[::-1] for pair in other[:20])
     return '%d places are the same in both memories and the log%s; the picture lies in the wide one, in %d pictures away from the ' \
-           'middle, with another dot in %d places (most: %s)' % (
+           'middle, with another dot in %d places (most: %s); no holes beside it (black: %s; not comparable: %s)' % (
                len(done) - len(ended), ' (%d end alike: %s)' % (len(ended), ' '.join(ended)) if ended else '',
-               sum(at for *_, at in done), sum(count > 0 for count, _ in other),
-               ', '.join('%s %d' % pair[::-1] for pair in other[:4]))
+               sum(at for _, _, _, at, *_ in done), sum(count > 0 for count, _ in other),
+               ', '.join('%s %d' % pair[::-1] for pair in other[:4]),
+               ' '.join('%s %d' % (name, black) for name, *_, black, _ in done if black) or 'none',
+               ' '.join('%s %d' % (name, unknown) for name, *_, unknown in done if unknown) or 'none')
 
 
 def saves():
@@ -192,15 +265,58 @@ def saves():
     return places(jobs, 400)
 
 
-def maps():
+def listings():
+    """the maps' listings: number -> text"""
+    texts = {int(path.stem[3:]): path.read_text(errors='replace') for path in Path('build/maps').glob('map*.txt')}
+    assert texts, 'no listings: tools/dk make maps'
+    return texts
+
+
+def entrances():
+    """where the scripts of all maps lead to, as in tour.sh: (map, x, z) -> direction"""
     found = set()
-    for path in Path('build/maps').glob('map*.txt'):
-        found |= set(re.findall(r'GoTo (\d+), (\d+), (\d+), (-?\d+)', path.read_text(errors='replace')))
-    # as in tour.sh
-    jobs = {(int(m), int(x), int(z)): int(d) for m, x, z, d in found if int(m) < 128 and int(x) < 65534 and int(z) < 65534}
-    assert jobs, 'no listings: tools/dk make maps'
-    return places([('map_%d_%d_%d' % where, battles.CARDS / (battles.BEST[0] + '.mcd'), 0, (*where, max(direction, 0)))
-                   for where, direction in sorted(jobs.items())], 150)
+    for text in listings().values():
+        found |= set(re.findall(r'GoTo (\d+), (\d+), (\d+), (-?\d+)', text))
+    return {(int(m), int(x), int(z)): max(int(d), 0) for m, x, z, d in found if int(m) < 128 and int(x) < 65534 and int(z) < 65534}
+
+
+def maps():
+    return places([('map_%d_%d_%d' % where, CARD_OF_PLACES, 0, (*where, direction))
+                   for where, direction in sorted(entrances().items())], 150)
+
+
+def effects():
+    """The effects of the maps' own programs (port/game/backdrops.c), in the widest room of their map: each one started by itself,
+    each script that starts some, and one of each map with a nearer view. Of a map that has only rooms as wide as the original
+    picture there is nothing to see at the sides. Some do not run without the scene they belong to: they end alike at 4:3."""
+    jobs = []
+    ways = entrances()
+    for number, text in sorted(listings().items()):
+        rooms = []
+        for x, z, more_x, right, more_z, down in re.findall(r'^ *\d+  (\d+),(\d+) \.\. (\+?)(\d+),(\+?)(\d+) +setup 0x', text, re.M):
+            x, z = int(x), int(z)
+            rooms.append((int(right) if more_x else int(right) - x, x, z, int(down) if more_z else int(down) - z))
+        source = [path for path in Path('src/cdstg%03d' % number).glob('map_[0-9]*.c')]
+        handlers = re.search(r'mapHandlers\[.*?\] = \{(.*?)\n\};', source[0].read_text(), re.S) if source else None
+        if not handlers or not rooms or max(rooms)[0] < 22:
+            continue
+        wide, x, z, high = max(rooms)
+        place = [(at, *to, d) for (at, *to), d in sorted(ways.items())
+                 if at == number and x * 16 <= to[0] < (x + wide) * 16 and z * 16 <= to[1] < (z + high) * 16]
+        place = place[0] if place else (number, (x * 2 + wide) * 8, (z * 2 + high) * 8 + 8, 0)
+        starters = re.findall(r'\{\s*(?:\(.*?\))?\s*(\w+),', handlers[1])
+        numbers = [n for n, starter in enumerate(starters, 1) if starter not in ('NULL', '0')]
+        jobs += [('effect_%d_%d' % (number, n), CARD_OF_PLACES, 0, place, dict(effect=n)) for n in numbers]
+        jobs += [('nearer_%d_%d' % (number, n), CARD_OF_PLACES, 0, place, dict(effect=n, zoom=60)) for n in numbers[:1]]
+        scripts, start = set(), None
+        for line in text.splitlines():
+            command = re.match(r'\s+([0-9A-F]{5})  (\S+) ?(\d*)', line)
+            start = (start or command[1]) if command else start if line.strip() else None
+            if command and command[2] == 'MapProgram' and int(command[3] or 0):
+                scripts.add(start)
+        # an address as the port's scripts have numbers: with a sign
+        jobs += [('script_%d_%s' % (number, at), CARD_OF_PLACES, 0, place, dict(script=0x80100000 + int(at, 16) - 2**32)) for at in sorted(scripts)]
+    return places(jobs, 150)
 
 
 # ===== Battles =====
@@ -295,10 +411,12 @@ def slow():
 
 
 def speed():
+    """4:3, 16:9 and 21:9 at 3 x, or with --all every shape at every resolution"""
     text = []
-    for aspect in '4:3', '16:10', '16:9', '3440x1440':
+    for aspect in ('4:3', '16:10', '16:9', '3440x1440') if ALL else ('4:3', '16:9', '3440x1440'):
         done = subprocess.run(['port/tests/speed.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              env=dict(resolution.os.environ, ASPECT=aspect, SCENES='field flight battle guardian'))
+                              env=dict(resolution.os.environ, ASPECT=aspect, SCENES='field flight battle guardian',
+                                       FACTORS='1 2 3 4' if ALL else '3'))
         text.append(done.stdout.decode().strip())
         assert done.returncode == 0, text[-1]
     return '\n'.join(text)
@@ -306,7 +424,7 @@ def speed():
 
 def desk_shape():
     """The place is a town that is wide enough for 21:9."""
-    if not shutil.which('Xvfb'):
+    if not shutil.which('openbox'):
         return 'left out: no desktop here'
     text = []
     for number, screen, aspect, window in ((51, '1280x800', '16:10', (1152, 720)), (52, '1280x800', 'screen', None),
@@ -390,12 +508,12 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, fights, centred, sheet)
+          saves, maps, effects, fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 
 def main():
-    names = sys.argv[1:]
+    names = [name for name in sys.argv[1:] if name != '--all']
     OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = deck.OUT = OUT
     deck.SHIM = OUT / 'deck_shim.so'
