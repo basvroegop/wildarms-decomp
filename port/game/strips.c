@@ -32,6 +32,7 @@ static struct {
 static s32      tileCount, linked;      // those before "linked" are in a list
 
 static u_long   *places[PLACES];        // entries of the game's own list that have some
+static s32      inPlace[PLACES];        // how many
 static s32      placeCount;
 
 static DVECTOR  points[( FLIGHT_ROWS + 2 ) * LAST_GRID_COLS];
@@ -228,24 +229,42 @@ void Strips_DrawLayer( fldLayer_t *rec, s32 i, s32 buf, s32 rise )
 
 /* ===== In the list ===== */
 
-// Into the tables ot, which are the game's own (isGames) or a strip's at the side.
-void Strips_Link( u_long **ot, s32 isGames )
+static s32 LinkAt( u_long *place, POLY_FT4 *prim, s32 isGames )
 {
     s32 i;
 
-    for ( ; linked < tileCount; linked++ ) {
-        u_long *place = &ot[spots[linked].table][spots[linked].entry];
-
+    if ( isGames ) {
         for ( i = placeCount - 1; i >= 0 && places[i] != place; i-- ) {
         }
-        if ( isGames && i < 0 ) {
+        if ( i < 0 ) {
             if ( placeCount == PLACES ) {
-                continue;
+                return 0;
             }
-            places[placeCount++] = place;
+            i = placeCount++;
+            places[i] = place;
+            inPlace[i] = 0;
         }
-        addPrim( place, &stripTiles[linked] );
+        inPlace[i]++;
     }
+    addPrim( place, prim );
+    return 1;
+}
+
+// Into the tables ot, which are the game's own (isGames) or a strip's at the side.
+void Strips_Link( u_long **ot, s32 isGames )
+{
+    for ( ; linked < tileCount; linked++ ) {
+        LinkAt( &ot[spots[linked].table][spots[linked].entry], &stripTiles[linked], isGames );
+    }
+}
+
+void *Strips_New( u_long *entry )
+{
+    if ( tileCount == MOST || !LinkAt( entry, &stripTiles[tileCount], 1 ) ) {
+        return NULL;
+    }
+    linked = ++tileCount;
+    return &stripTiles[tileCount - 1];
 }
 
 int Strips_Has( const unsigned long *word )
@@ -253,21 +272,24 @@ int Strips_Has( const unsigned long *word )
     return word >= (const unsigned long *)stripTiles && word < (const unsigned long *)( stripTiles + MOST );
 }
 
-// Once the list is drawn. In each place the game's own primitives come before these, and what followed comes after.
+// Once the list is drawn. Among those of such a place may be primitives of the game's.
 void Strips_TakeOut( void )
 {
     s32 i;
 
     for ( i = 0; i < placeCount; i++ ) {
-        u_long  *tag = places[i], next;
+        u_long *tag = places[i];
 
-        while ( !Strips_Has( (u_long *)( *tag & 0xFFFFFF ) ) && ( *tag & 0xFFFFFF ) != 0xFFFFFF ) {
-            next = *tag & 0xFFFFFF;
-            tag = (u_long *)( next < 0x200000 ? next | 0x80000000 : next );
+        while ( inPlace[i] > 0 && ( *tag & 0xFFFFFF ) != 0xFFFFFF ) {
+            u_long next = *tag & 0xFFFFFF;
+
+            if ( Strips_Has( (u_long *)next ) ) {
+                *tag = ( *tag & 0xFF000000 ) | ( *(u_long *)next & 0xFFFFFF );
+                inPlace[i]--;
+            } else {
+                tag = (u_long *)( next < 0x200000 ? next | 0x80000000 : next );
+            }
         }
-        for ( next = *tag & 0xFFFFFF; Strips_Has( (u_long *)next ); next = *(u_long *)next & 0xFFFFFF ) {
-        }
-        *tag = ( *tag & 0xFF000000 ) | next;
     }
     placeCount = tileCount = linked = 0;
 }

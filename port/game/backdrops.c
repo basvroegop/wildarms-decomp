@@ -215,6 +215,13 @@ static s32 MapNow( void )
     return fldMap.exec != NULL ? Module_MapAt( fldMap.exec->pc0 ) : -1;
 }
 
+// Of a sky that lies on the screen in many small pieces (Map_StepHorizon's four quads, two bands and the row under them): with the strips
+// above and below filled the ground may be drawn some rows off (wide.c), and the sky then stays.
+int Backdrops_Stays( const unsigned long *word )
+{
+    return (unsigned)word >= 0x80159DA8 && (unsigned)word < 0x8015A2A0 && MapNow() == 38;
+}
+
 // After the map's program has run for the strip on that side. On the way to another map gameState.map is that one already.
 static void GoOnAll( s32 buf, s32 side )
 {

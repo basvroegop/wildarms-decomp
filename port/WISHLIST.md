@@ -157,8 +157,8 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
-| 4 | No black strips above and below in battles | not begun |
-| 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
+| 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
+| 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | proposed 2026-12-24: a state holds addresses, so it comes before them; an hour or two |
 | 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
 | 7 | 60 pictures a second in battles | not begun; right after the save states (user, 2026-12-24); the largest of these |
@@ -215,18 +215,12 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
 What the original has behind an entry is a line of the port's page; it opens as it was. The Options window is full with eleven lines: a twelfth ("Save states") needs them closer together, or a place on the page "Settings".
 
-**The black strips.** The game leaves 8 of the 240 lines free above and 8 below (`Gfx_UpdateDrawArea`, `src/main/gfx_screen.c`), everywhere and not only in battles: a television
-hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
-the menus and messages do at the edge, and what the field can show there (it draws 14 rows of tiles, 224 lines). Where nothing can be drawn, showing only the 224 lines, a little
-larger, is the other way.
+**The black strips.** Done (2026-12-24), see `README.md`, "The black strips above and below". There is something to draw there in every battle and in every room, so nothing had to be made
+larger. Films, the title, the choice of a save and the like have nothing there and are as they were.
 
-**The windows in a wide picture** (user, 2026-12-24). They stand where they did at 4:3, so with room left beside them. Wanted: each as far from the edge of the picture as it
-is from the edge of the 4:3 one. It goes by the shape of the picture, not by the resolution; at 4:3 nothing changes.
-- In a battle: the monsters' window (`battleMenuWindows[8]`) to the left, the party's (`[0]`) to the right. The ring of icons and the messages stay in the middle.
-- Then the others of the battle (items, skills, status, formation, Force) and the main menu's (`mainMenuWindows`), each by the side it stands on; one as wide as the screen, or in the
-  middle, stays. Two that belong together move together.
-- To find out: how a window slides in and out (it has to come from the new edge), what is drawn beside it with places of its own (cursor, numbers, shadow), and whether game code
-  reads a window's place for something else.
+**The windows in a wide picture** (user, 2026-12-24). Done (2026-12-24), see `README.md`, "A wider picture". Each is as far from the edge of the picture as it is from the edge of the
+4:3 one: in a battle the monsters', the status and the equipment to the left, the party's to the right; in the main menu the party's with Equip and Auto Battle to the left, the icons to the
+right. It goes by the shape of the picture; at 4:3 nothing changes.
 
 **Save states** (user, 2026-12-24). An entry "Save states" of its own, right under "Settings" at the end of the game's menu, and in the port's menu (F1, both sticks pressed), so that it
 can be reached in a battle and on the title too. A list of places, each with a small picture, where it was, the time played and the date; keep, take up, throw away, and a question

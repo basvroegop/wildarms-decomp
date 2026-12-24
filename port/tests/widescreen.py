@@ -26,6 +26,7 @@ NAME picks checks by the start of their names; without one, all of them.
       seams     on the way up and down with each of these effects: nothing ends where the original's picture ends
       doors     into the places of both worlds and out again: no black bar at the old edges
       fights    a battle before every backdrop and one of each kind: the same battle, its picture in the full one, no holes above and below
+    windows     the game's windows in a battle and in the main menu at 16:9: each the same as on the console, at its side
     centred     films, the title, the choice of a save: as they were, with black sides
     slow        a machine on which drawing takes too long: the resolution goes down, the game keeps its pace
     speed       what drawing costs in the field, over the world and in battles: 4:3, 16:9 and 21:9 at 3 x; with --all every
@@ -361,6 +362,7 @@ def effects():
 
 NEAR = 40                                           # columns to compare with, on each side
 SEAM = 0.05
+BEAMS = 'high_effect_(3|20)_'                         # and there, whatever the effect, a beam of a house along the row
 WALLS = {'seam_effect_66_1'}                        # there the corner of a wall stands at that column all the way
 
 
@@ -519,29 +521,38 @@ def middle(full, usual, at, rise):
 
 
 def truth(name, card, slot, place, full, lines):
-    """The rows of the full picture that the original has not, beside what it shows there from a few steps further up or down. Gives the squares
-    that are something else, all that were compared, and those for which there was no such place."""
+    """The rows of the full picture that the original has not, beside what it shows there from a few steps further up or down. The rows next to
+    them, which it does show, have to be the same from there: otherwise the view is a slanting one, or a layer goes at a pace of its own.
+    Gives the squares that are something else, all that were compared, and those for which there was no such place."""
+    def others(row, other):
+        return sum(sum(max(abs(a - b) for a, b in zip(row[i:i + 3], other[i:i + 3])) > 24 for i in range(part, part + 24, 3)) > 4
+                   for part in range(0, 960, 24))
+
     at, x, z, scroll_x, scroll_y, uneven = scroll(lines)
     rows, (_, _, start, rise) = full
-    beyond = [y for y in range(HIGH) if not STRIP <= y + rise < HIGH - STRIP]
-    left = {y: scroll_y + y + rise for y in beyond}         # in the map, from the first row of a picture on
+    mine = [row[start * 3:start * 3 + 960] for row in rows]
+    first, last = STRIP - rise, HIGH - STRIP - rise         # of the original's rows
+    parts = [(range(0, first), range(first, first + STRIP)), (range(last, HIGH), range(last - STRIP, last))]
+    parts = [part for part in parts if len(part[0])]
     wrong = compared = 0
     for step in (-48, 48, -100, 100, -160, 160) if not uneven else ():
-        if not left:
+        if not parts:
             break
         shots, state = visit('%s-from%d' % (name, step), card, slot, (at, x, z + step, place[3]), 0)
         moved = scroll(state[2]) if shots else None
-        if not moved or moved[0] != at or moved[3] != scroll_x or moved[4] == scroll_y:
+        if not moved or moved[0] != at or moved[3] != scroll_x or moved[4] == scroll_y or abs(moved[4] - scroll_y) > abs(step):
             continue
-        for y, row in list(left.items()):
-            there = row - moved[4]
-            if STRIP <= there < HIGH - STRIP and there < len(shots[0][0]):
-                mine, others = rows[y][start * 3:start * 3 + 960], shots[0][0][there]
-                for part in range(0, 960, 24):
-                    compared += 1
-                    wrong += sum(max(abs(a - b) for a, b in zip(mine[i:i + 3], others[i:i + 3])) > 24 for i in range(part, part + 24, 3)) > 4
-                del left[y]
-    return wrong, compared, len(left) * 40
+        there, by = shots[0][0], scroll_y + rise - moved[4]
+        for part in list(parts):
+            strip, beside = part
+            if min(*strip, *beside) + by < STRIP or max(*strip, *beside) + by >= min(HIGH - STRIP, len(there)):
+                continue
+            if sum(others(mine[y], there[y + by]) for y in beside) > len(beside) * 40 * 0.05:
+                continue
+            wrong += sum(others(mine[y], there[y + by]) for y in strip)
+            compared += len(strip) * 40
+            parts.remove(part)
+    return wrong, compared, sum(len(strip) for strip, _ in parts) * 40
 
 
 def filled(jobs, frames, looks_there):
@@ -607,7 +618,7 @@ def filled_seams():
     jobs = [job for job in effect_jobs(0) if job[0].startswith('effect_')]
     found = list(POOL.map(one, enumerate(jobs)))
     ran = sorted(((value, title) for title, value in found if value is not None), reverse=True)
-    wrong = [pair for pair in ran if pair[0] > SEAM]
+    wrong = [pair for pair in ran if pair[0] > SEAM and not re.match(BEAMS, pair[1])]
     assert len(ran) > 0.8 * len(jobs), 'only %d of %d ran' % (len(ran), len(jobs))
     assert not wrong, '%d of %d stop at the old edge: %s' % (len(wrong), len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in wrong[:40]))
     return '%d ways, most: %s' % (len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in ran[:6]))
@@ -755,6 +766,75 @@ def filled_fights():
     return fights('16:10', [FILL], 'filled', above, 'scene|guardian|encounter_')
 
 
+# ===== The game's windows at the sides =====
+
+# each: the side it goes to and its place on the console
+WINDOWS = {'party': (1, 216, 20, 96, 80), 'status': (-1, 30, 20, 176, 64), 'monsters': (-1, 8, 156, 112, 64), 'gear': (-1, 16, 88, 144, 128),
+           'members': (-1, 16, 24, 128, 192), 'equip': (-1, 144, 24, 144, 128), 'auto': (-1, 144, 24, 96, 112), 'icons': (1, 296, 24, 16, 116)}
+IN_BATTLE, IN_MENU = ('party', 'status', 'monsters', 'gear'), ('members', 'equip', 'auto', 'icons')
+# pictures in which these stand free
+FREE = {'scene_menu.1': ('party', 'status', 'monsters'), 'scene_menu.2': ('party', 'monsters'), 'scene_menu.6': ('party', 'monsters'),
+        'scene_menu.12': ('party', 'status', 'monsters'), 'scene_ring.1': ('party', 'monsters'), 'scene_ring.3': ('gear', 'party'),
+        'scene_ring.5': ('party', 'monsters'), 'menu-0-0': ('members', 'icons'), 'menu-1-1': ('members', 'icons'),
+        'menu-2-2': ('members', 'equip', 'icons'), 'menu-3-2': ('members', 'auto', 'icons')}
+SHADOW = 12
+
+
+def windows():
+    """Every window of the main menu and of a battle's, at 16:9. The same moment with the windows in the middle: a window is the same dot for dot
+    some columns further to its side, and all that is not near one of these windows, there or here, is the same in the same place."""
+    def one(job):
+        way, scene = job
+        folder = OUT / ('windows-' + way)
+        options = ['--aspect=16:9', FILL] + (['--windows-in-middle'] if way == 'middle' else [])
+        if scene != 'menu':
+            action, = [action for action in battles.scenes() if action[0] == scene]
+            line = battles.run((way + '-' + scene, *action[1:]), None, None, 1, None, options)
+            assert 'FAILS' not in line, line
+            return {path.name[len(way) + 1:-4]: path for path in battles.OUT.glob('%s-%s.*.png' % (way, scene))}
+        shots = Path('build/port/shots/menus')
+        shots.mkdir(parents=True, exist_ok=True)
+        copy = OUT / (folder.name + '.mcd')
+        shutil.copy(CARD_OF_PLACES, copy)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--skip-intro', '--headless', '--fast', '--card2=none', '--card1=%s' % copy, *options,
+                               '--play=port/tests/menus.play,slot=0,save=%s' % way], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        assert done.returncode == 0, 'the main menu did not run'
+        return {'menu' + path.stem[len(way):]: path for path in shots.glob(way + '-*.png')}
+
+    battles.OUT = OUT / 'windows'
+    battles.OUT.mkdir(exist_ok=True)
+    found = list(POOL.map(one, [(way, scene) for way in ('middle', 'sides') for scene in ('scene_menu', 'scene_ring', 'menu')]))
+    middle_, sides = {**found[0], **found[1], **found[2]}, {**found[3], **found[4], **found[5]}
+    assert set(middle_) == set(sides) and set(FREE) <= set(sides) and len(sides) > 60, '%d and %d pictures' % (len(middle_), len(sides))
+    by, wrong, seen = 53, [], 0
+    for name in sorted(sides):
+        before, after = read(middle_[name]), read(sides[name])
+        if len(before[0]) != (320 + 2 * by) * 3:
+            continue
+        seen += 1
+        for title in FREE.get(name, ()):
+            side, x, y, w, h = WINDOWS[title]
+            was, now = (x + by) * 3, (x + by + side * by) * 3
+            others = sum(a[was + i:was + i + 3] != b[now + i:now + i + 3] for a, b in zip(before[y:y + h], after[y:y + h]) for i in range(0, w * 3, 3))
+            if others:
+                wrong.append('%s: %s has %d other dots' % (name, title, others))
+        near = [set() for _ in before]
+        for title in IN_MENU if name.startswith('menu') else IN_BATTLE:
+            side, x, y, w, h = WINDOWS[title]
+            for rows in near[y - SHADOW:y + h + SHADOW]:
+                for left in x + by, x + by + side * by:
+                    rows.update(range(left - SHADOW, left + w + SHADOW))
+        others = sum(a[i * 3:i * 3 + 3] != b[i * 3:i * 3 + 3] for a, b, rows in zip(before, after, near) if a != b for i in range(320 + 2 * by) if i not in rows)
+        if others:
+            wrong.append('%s: %d other dots elsewhere' % (name, others))
+    assert not wrong, '; '.join(wrong[:12])
+    for path in *middle_.values(), *sides.values():
+        path.unlink()
+    shutil.rmtree(battles.OUT)
+    return '%d pictures; %s' % (seen, ', '.join('%s to the %s' % (name, 'left' if side < 0 else 'right') for name, (side, *_) in WINDOWS.items()))
+
+
 # ===== What stays as it was =====
 
 def centred():
@@ -882,7 +962,7 @@ def sheet():
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
           saves, maps, menu, effects, seams, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
-          filled_fights, centred, sheet)
+          filled_fights, windows, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

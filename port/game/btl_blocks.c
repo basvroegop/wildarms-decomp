@@ -6,6 +6,9 @@
 #include "common.h"
 #include "main/main.h"
 #include "gte.h"
+#include "sides.h"
+
+extern int tallBy;                      // port/sys/stage.c
 
 #define OT_LAST         0x7FF           // the last entry of a field's ordering table
 
@@ -131,6 +134,10 @@ void Btl_DrawFieldBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, 
         p->r0 = colour->r;
         p->g0 = colour->g;
         p->b0 = colour->b;
+        if ( tallBy && (int)rec->vertOffsets[0] >= 0x7FFF ) {
+            Ground_Add( p, (SVECTOR *)( verts + ( rec->vertOffsets[0] & 0x7FFF ) ), (SVECTOR *)( verts + rec->vertOffsets[1] ),
+                        (SVECTOR *)( verts + rec->vertOffsets[2] ), ot2, 14 - depth2, OT_LAST );
+        }
         if ( front ) {
             int z;
 
