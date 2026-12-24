@@ -18,19 +18,21 @@
 #define CORNERS         10              // three, and one more for each of the five planes, and room
 #define DEEPEST         4
 
+groundFace_t groundFace = { NULL };
+
 typedef struct {
     double  x, y, z, u, v;              // before the camera, and the place in the texture
 } corner_t;
 
 // In whole numbers, as the unit has them for the faces next to this one: right before the camera the difference is a slit of a row or two.
-static corner_t Turned( const SVECTOR *from, s32 u, s32 v )
+static corner_t Turned( const short from[3], s32 u, s32 v )
 {
     corner_t    c;
     const short (*m)[3] = gte.rot;
 
-    c.x = ( ( m[0][0] * from->vx + m[0][1] * from->vy + m[0][2] * from->vz ) >> 12 ) + gte.trans[0];
-    c.y = ( ( m[1][0] * from->vx + m[1][1] * from->vy + m[1][2] * from->vz ) >> 12 ) + gte.trans[1];
-    c.z = ( ( m[2][0] * from->vx + m[2][1] * from->vy + m[2][2] * from->vz ) >> 12 ) + gte.trans[2];
+    c.x = ( ( m[0][0] * from[0] + m[0][1] * from[1] + m[0][2] * from[2] ) >> 12 ) + gte.trans[0];
+    c.y = ( ( m[1][0] * from[0] + m[1][1] * from[1] + m[1][2] * from[2] ) >> 12 ) + gte.trans[1];
+    c.z = ( ( m[2][0] * from[0] + m[2][1] * from[1] + m[2][2] * from[2] ) >> 12 ) + gte.trans[2];
     c.u = u;
     c.v = v;
     return c;
@@ -169,20 +171,22 @@ static void Divide( u_long *entry, const POLY_FT3 *face, const corner_t *a, cons
     Divide( entry, face, &middle, k[at + 1], k[at + 2], depth + 1 );
 }
 
-// For a face of the ground that has just been projected (Btl_DrawFieldBlock). face: the primitive with its colour and texture. table: the
-// ordering table, of which an entry is for 1 << shift of the depth.
-void Ground_Add( const POLY_FT3 *face, const SVECTOR *v0, const SVECTOR *v1, const SVECTOR *v2, u_long *table, s32 shift, s32 last )
+// For a face of the ground whose corners the geometry unit has just got, before the game projects them (Btl_DrawFieldBlock).
+void Ground_Add( void )
 {
+    POLY_FT3    face = *groundFace.prim;
     corner_t    c[CORNERS];
     double      area = 0, z = 0;
     s32         i, count, at;
 
+    Gte_Rtpt();
     if ( !IsLost() ) {
         return;
     }
-    c[0] = Turned( v0, face->u0, face->v0 );
-    c[1] = Turned( v1, face->u1, face->v1 );
-    c[2] = Turned( v2, face->u2, face->v2 );
+    setRGB0( &face, groundFace.colour->r, groundFace.colour->g, groundFace.colour->b );
+    c[0] = Turned( gte.v[0], face.u0, face.v0 );
+    c[1] = Turned( gte.v[1], face.u1, face.v1 );
+    c[2] = Turned( gte.v[2], face.u2, face.v2 );
     count = Cut( c, 3 );
     if ( count < 3 ) {
         return;
@@ -196,8 +200,8 @@ void Ground_Add( const POLY_FT3 *face, const SVECTOR *v0, const SVECTOR *v1, con
     if ( area <= 0 ) {
         return;                         // seen from below
     }
-    at = (s32)z >> shift;
+    at = (s32)z >> groundFace.shift;
     for ( i = 2; i < count; i++ ) {
-        Divide( &table[at < last ? at : last], face, &c[0], &c[i - 1], &c[i], 0 );
+        Divide( &groundFace.table[at < groundFace.last ? at : groundFace.last], &face, &c[0], &c[i - 1], &c[i], 0 );
     }
 }

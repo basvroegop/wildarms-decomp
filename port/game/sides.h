@@ -14,8 +14,18 @@ s32 Sides_Edge( s32 side );
 void Strips_DrawLayer( fldLayer_t *rec, s32 i, s32 buf, s32 rise );
 void Strips_Link( u_long **ot, s32 isGames );
 void *Strips_New( u_long *entry );      // a primitive more, of 10 words at most, linked into that entry. NULL: there is no room
-// ground.c: the ground of a battle that the console leaves out
-void Ground_Add( const POLY_FT3 *face, const SVECTOR *v0, const SVECTOR *v1, const SVECTOR *v2, u_long *table, s32 shift, s32 last );
+
+// ground.c: a face of a battle's ground, for Ground_Run
+typedef struct {
+    const POLY_FT3  *prim;
+    const CVECTOR   *colour;
+    u_long          *table;             // the ordering table, of which an entry is for 1 << shift of the depth
+    s32             shift, last;
+} groundFace_t;
+
+extern groundFace_t groundFace;
+
+void Ground_Run( void );                // port/sys/before.S: Ground_Add, not on the game's stack
 
 void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans );
 

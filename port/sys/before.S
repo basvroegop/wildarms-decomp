@@ -1,4 +1,4 @@
-// before.S -- the port's own work in the middle of a frame of the game: for a wider picture (port/game/sides.c), a quick way into
+// before.S -- the port's own work in the middle of a frame of the game: for a wider picture (port/game/sides.c), a battle's ground (ground.c), a quick way into
 // a battle (quickwipe.c), the fix of a fault (itemfix.c) and the map of the world (mapworld.c)
 //
 // The linker leads the game's calls of a few functions here (WRAPPED in port/Makefile), and here they go on to the function
@@ -45,6 +45,25 @@ FUNCTION( __wrap_Fld_AddLayers )
         movl    gameEsp, %esp
 1:      jmp     NAME( __real_Fld_AddLayers )
         END( __wrap_Fld_AddLayers )
+
+// Ground_Add for a battle (port/game/ground.c), not on the game's stack: some effects take colours from what lies there.
+FUNCTION( Ground_Run )
+        movl    %esp, gameEsp
+        movl    $stackEnd - 16, %esp
+#ifdef _WIN32
+        pushl   %fs:4
+        pushl   %fs:8
+        movl    $stackEnd, %fs:4
+        movl    $___ImageBase, %fs:8
+#endif
+        call    NAME( Ground_Add )
+#ifdef _WIN32
+        popl    %fs:8
+        popl    %fs:4
+#endif
+        movl    gameEsp, %esp
+        ret
+        END( Ground_Run )
 
 // Fld_RunAnim( anim, .. ): beside the game's picture there are figures that it has never drawn: Sides_FirstPicture.
 FUNCTION( __wrap_Fld_RunAnim )

@@ -782,9 +782,9 @@ WINDOWS = {'party': (1, 216, 20, 96, 80), 'status': (-1, 30, 20, 176, 64), 'mons
            'members': (-1, 16, 24, 128, 192), 'equip': (-1, 144, 24, 144, 128), 'auto': (-1, 144, 24, 96, 112), 'icons': (1, 296, 24, 16, 116)}
 IN_BATTLE, IN_MENU = ('party', 'status', 'monsters', 'gear'), ('members', 'equip', 'auto', 'icons')
 # pictures in which these stand free
-FREE = {'scene_menu.1': ('party', 'status', 'monsters'), 'scene_menu.2': ('party', 'monsters'), 'scene_menu.6': ('party', 'monsters'),
-        'scene_menu.12': ('party', 'status', 'monsters'), 'scene_ring.1': ('party', 'monsters'), 'scene_ring.3': ('gear', 'party'),
-        'scene_ring.5': ('party', 'monsters'), 'menu-0-0': ('members', 'icons'), 'menu-1-1': ('members', 'icons'),
+FREE = {'scene_menu.1': ('party', 'status', 'monsters'), 'scene_menu.2': ('party', 'monsters'), 'scene_menu.6': ('monsters',),
+        'scene_menu.12': ('party', 'status', 'monsters'), 'scene_ring.1': ('party', 'monsters'), 'scene_ring.3': ('gear',),
+        'menu-0-0': ('members', 'icons'), 'menu-1-1': ('members', 'icons'),
         'menu-2-2': ('members', 'equip', 'icons'), 'menu-3-2': ('members', 'auto', 'icons')}
 SHADOW = 12
 
@@ -825,7 +825,8 @@ def windows():
         for title in FREE.get(name, ()):
             side, x, y, w, h = WINDOWS[title]
             was, now = (x + by) * 3, (x + by + side * by) * 3
-            others = sum(a[was + i:was + i + 3] != b[now + i:now + i + 3] for a, b in zip(before[y:y + h], after[y:y + h]) for i in range(0, w * 3, 3))
+            rows = [row for row in range(h) if title != 'icons' or row % 20 < 16]           # between the icons the field is seen
+            others = sum(before[y + row][was + i:was + i + 3] != after[y + row][now + i:now + i + 3] for row in rows for i in range(0, w * 3, 3))
             if others:
                 wrong.append('%s: %s has %d other dots' % (name, title, others))
         near = [set() for _ in before]
