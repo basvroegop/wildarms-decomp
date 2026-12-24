@@ -1,0 +1,88 @@
+# originals.play -- from the pages of the port's settings to the original's own, and back to the Options window:
+#                   slot=N,name=TEXT.  Pictures: $name-config.png, $name-stereo.png, $name-position.png
+include port/tests/load.play
+let mode : gameSettings:1
+let place : gameSettings+8:2
+wait 60
+press triangle
+until running & 4
+wait 24
+loop 5
+    press down
+    wait 6
+end
+press cross
+wait 24
+press cross                                         # "Controller", its first line
+wait 16
+press cross
+wait 40
+if screens == 0
+    fail "Controller Config." does not open
+end
+shot $name-config.png
+press circle                                        # "Exit"
+wait 60
+if screens != 0
+    fail "Controller Config." stays
+end
+shot $name-back1.png
+loop 2
+    press down
+    wait 4
+end
+press cross                                         # "Sound"
+wait 16
+loop 2
+    press up                                        # over "Back" to "Stereo or mono"
+end
+press cross
+wait 40
+shot $name-stereo.png
+press right                                         # "Mono"
+wait 6
+press cross
+wait 20
+shot $name-mono.png
+if mode != 1
+    fail the game is not in mono
+end
+press circle
+wait 40
+shot $name-back2.png
+loop 3
+    press down
+    wait 4
+end
+press cross                                         # "Screen"
+wait 16
+loop 2
+    press up
+end
+press cross
+wait 40
+shot $name-position.png
+press right
+press down
+press right
+wait 6
+if place == 0
+    fail the picture has not moved
+end
+press circle
+wait 40
+shot $name-back3.png
+press cross                                         # its page once more, and closed: not the original's
+wait 16
+press circle
+wait 40
+shot $name-back4.png
+loop 4                                              # "Load", which leaves the menu
+    press down
+    wait 4
+end
+press cross
+until screens != 0 max 600
+wait 60
+shot $name-load.png
+stop

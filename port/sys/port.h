@@ -83,10 +83,11 @@ typedef struct {
     const char      *name;                          // in the file
     const char      *label;                         // in the menu, at most 17 letters
     const char      *help[2];                       // two lines of at most 38 letters
+    int             page;                           // of the menu: PAGE_SCREEN .. (port/include/option.h); 0: it has no line there
     int             *value;                         // the variable; what it holds at the start is the default
     const choice_t  *choices;
     int             most;
-    const char      *option;                        // of a number on the command line: "--volume="
+    const char      *option;                        // on the command line: of a number, "--volume=", or of choices that have none
     void            (*apply)( void );               // called on the game's thread after a change; most variables need none
 } setting_t;
 

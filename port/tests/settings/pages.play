@@ -1,0 +1,75 @@
+# pages.play -- the pages of the port's settings behind the entries of the game's Options window, and the way on to the original's:
+#               slot=N,name=TEXT.  Pictures: $name-options.png, $name-screen.png ..
+include port/tests/load.play
+wait 60
+press triangle
+until running & 4
+wait 24
+loop 5                                              # to the ring's last entry
+    press down
+    wait 6
+end
+press cross
+wait 24
+shot $name-options.png
+press cross                                         # "Controller"
+wait 16
+shot $name-controller.png
+press circle
+wait 16
+loop 2
+    press down
+    wait 4
+end
+press cross                                         # "Sound"
+wait 16
+shot $name-sound.png
+press circle
+wait 16
+loop 3
+    press down
+    wait 4
+end
+press cross                                         # "Screen"
+wait 16
+shot $name-screen.png
+press circle
+wait 16
+press down
+wait 6
+shot $name-options2.png
+press cross                                         # "Map"
+wait 16
+shot $name-map.png
+press circle
+wait 16
+loop 4
+    press down
+    wait 4
+end
+shot $name-options3.png
+press cross                                         # "Settings"
+wait 16
+shot $name-settings.png
+press circle
+wait 16
+if running !& 4
+    fail the main menu is closed
+end
+press l3+r3                                         # all of them
+wait 16
+shot $name-all.png
+press r1
+press r1
+wait 4
+shot $name-all2.png
+press r1
+press r1
+wait 4
+shot $name-all3.png
+press up
+wait 4
+shot $name-all4.png
+press circle
+wait 16
+stop

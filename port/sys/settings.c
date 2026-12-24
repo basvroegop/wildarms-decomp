@@ -22,6 +22,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
+#include "../include/option.h"
 
 /* ===== The options ===== */
 
@@ -120,50 +121,50 @@ static const choice_t keyboards[] = {
 };
 
 static const setting_t settings[] = {
-    { .name = "screen", .label = "Screen", .value = &windowFull, .choices = screens,
+    { .name = "screen", .page = PAGE_SCREEN, .label = "Screen", .value = &windowFull, .choices = screens,
       .help = { "The full screen or a window.", "F11 does the same." } },
-    { .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
+    { .name = "size", .page = PAGE_SCREEN, .label = "Picture size", .value = &windowWhole, .choices = sizes,
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
-    { .name = "aspect", .label = "Picture shape", .value = &aspect, .choices = aspects,
+    { .name = "aspect", .page = PAGE_SCREEN, .label = "Picture shape", .value = &aspect, .choices = aspects,
       .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
-    { .name = "resolution", .label = "Resolution", .value = &resolution, .choices = resolutions,
+    { .name = "resolution", .page = PAGE_SCREEN, .label = "Resolution", .value = &resolution, .choices = resolutions,
       .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
-    { .name = "smooth", .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
+    { .name = "smooth", .page = PAGE_SCREEN, .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
       .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
-    { .name = "dithering", .label = "Dithering", .value = &noDither, .choices = ditherings,
+    { .name = "dithering", .page = PAGE_SCREEN, .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
-    { .name = "buttons", .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
-      .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
-    { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
+    { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
-    { .name = "battle", .label = "Into a battle", .value = &quickWipe, .choices = wipes,
-      .help = { "Quick: the field fades into the", "battle, where everybody is ready." } },
-    { .name = "itemfix", .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
-      .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
-    { .name = "forward", .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
-      .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
-    { .name = "smallmap", .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner of the", "picture." } },
-    { .name = "largemap", .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "Select: this room, triangle: all rooms;", "the world, if you have the Magic Map." } },
-    { .name = "maplook", .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
-      .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
-    { .name = "maprooms", .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
-      .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
-    { .name = "mapchests", .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
-      .help = { "Pink: closed, grey: open or empty.", "Blue: in pots; x: a Fast Draw." } },
-    { .name = "mapcount", .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
-      .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
-    { .name = "mapcontents", .label = "Chest contents", .value = &mapContents, .choices = chestContents,
-      .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
-    { .name = "mappeople", .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
-      .help = { "A green dot for a person or an animal.", "" } },
-    { .name = "maptrail", .label = "Trail on maps", .value = &mapTrail, .choices = trails,
-      .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
-    { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
-      .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
+    { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
+      .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
+    { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
+    { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
+      .help = { "The room you are in, in a corner of the", "picture." } },
+    { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
+      .help = { "Select: this room, triangle: all rooms;", "the world, if you have the Magic Map." } },
+    { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
+      .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
+    { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
+      .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
+    { .name = "mapchests", .page = PAGE_MAP, .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
+      .help = { "Pink: closed, grey: open or empty.", "Blue: in pots; x: a Fast Draw." } },
+    { .name = "mapcount", .page = PAGE_MAP, .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
+      .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
+    { .name = "mapcontents", .page = PAGE_MAP, .label = "Chest contents", .value = &mapContents, .choices = chestContents,
+      .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
+    { .name = "mappeople", .page = PAGE_MAP, .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
+      .help = { "A green dot for a person or an animal.", "" } },
+    { .name = "maptrail", .page = PAGE_MAP, .label = "Trail on maps", .value = &mapTrail, .choices = trails,
+      .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
+    { .name = "battle", .page = PAGE_SETTINGS, .label = "Into a battle", .value = &quickWipe, .choices = wipes,
+      .help = { "Quick: the field fades into the", "battle, where everybody is ready." } },
+    { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
+      .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
+    { .name = "forward", .page = PAGE_SETTINGS, .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
+      .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
+    { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
+      .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     // From here on none has a line in the menu. The first four are rows of the game's "Controller Config." (port/game/controller.c).
     { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
     { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
@@ -176,7 +177,6 @@ static const setting_t settings[] = {
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
 #define OLD_NAMES       3                       // the last ones
-#define SHOWN           ( COUNT - OLD_NAMES - 4 )
 
 static int              defaults[COUNT];
 static int              filed[COUNT];           // what the file and the command line gave; another value now is to be written
@@ -184,7 +184,7 @@ static int              given[COUNT];           // on the command line
 
 int Settings_Count( void )
 {
-    return SHOWN;
+    return COUNT;
 }
 
 const setting_t *Settings_Get( int i )

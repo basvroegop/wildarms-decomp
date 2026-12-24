@@ -1,9 +1,20 @@
-// option.h -- the port's entry in the Options window (option.c), for src/main/menu_status.c
+// option.h -- the pages of the port's settings menu, by the entries of the game's Options window they belong to: for that window
+// (port/game/option.c), the menu (port/sys/setmenu.c) and the table of options (port/sys/settings.c)
 #ifndef PORT_OPTION_H
 #define PORT_OPTION_H
 
-void SetMenu_Ask( void );               // port/sys/setmenu.c
-s32  Option_AddEntry( menuWindow_t *win, s32 entries );
-s32  Option_Pick( s32 entry );
+// In the order of the whole menu.
+enum {
+    PAGE_ALL,                           // the whole menu; an option with this one has no line in it
+    PAGE_SCREEN,
+    PAGE_SOUND,
+    PAGE_CONTROLLER,
+    PAGE_MAP,
+    PAGE_SETTINGS,
+    PAGES
+};
+
+void SetMenu_AskPage( int page );       // opens it at the next moment the game waits for the screen
+int  SetMenu_TakeOriginal( void );      // the page on which the line for the game's own one was chosen, once; else 0
 
 #endif

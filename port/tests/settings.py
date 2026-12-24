@@ -13,6 +13,7 @@ NAME picks checks by the start of their names; without one, all of them.
                     in the field, a dialogue, on the way through doors, in the menus, a battle, a save, from the title on
     closing         the button that closes the menu, or was held when it opened, does not reach the game
     entry           the way in from the game's own Options window
+    pages           the pages behind its other entries, and the way on from them to the game's own page and back
     frame           the menu has the windows that the player has drawn in the game's own editor
     busy            no menu over a film; over the logos, the title and the choice of a save there is one
     dithering, volume, start    what these options do
@@ -48,18 +49,18 @@ OUT = Path('build/port/settings')
 PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
-DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0, buttons=0, volume=10, battle=0, itemfix=0,
-                forward=0, smallmap=0, largemap=0, maplook=0,
-                maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0, start=0, keyboard=0)
+DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0, volume=10, buttons=0, keyboard=0,
+                smallmap=0, largemap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0,
+                battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 DEFAULTS.update(forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)     # numbers of buttons; these have no line there
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
-             dithering=('off', 1), buttons=('ps5', 1), volume=('3', 3),
-             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1),
+             dithering=('off', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
              smallmap=('upperright', 1), largemap=('select', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapcontents=('on', 1),
-             mappeople=('on', 1), maptrail=('on', 1), start=('saves', 1), keyboard=('beside', 1), forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2),
-             forwardswitch2=('misc', 18))                # a word of the file and its value
+             mappeople=('on', 1), maptrail=('on', 1),
+             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
+             forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))                # a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
 
@@ -330,11 +331,22 @@ def closing():
 
 def entry():
     log = run('entry', play='entry.play,slot=%d' % SLOT, card=True)
-    assert log.count('the menu opens') == 1, 'opened %d times' % log.count('the menu opens')
+    opened = re.findall(r'the menu opens, page (.*)', log)
+    assert opened == ['Settings', 'Controller'], 'opened: %s' % opened
     before, after = (compare.read_png(str(OUT / name)) for name in ('entry-2.png', 'entry-4.png'))
     changed = [y for y, rows in enumerate(zip(before, after)) if rows[0] != rows[1]]
     assert not changed or max(changed) - min(changed) < 13, 'the Options window has changed'        # the cursor moves
     return '"Settings" behind the original entries opens it, and it closes to the same window'
+
+
+def pages():
+    log = run('pages', play='pages.play,slot=%d,name=%s/page' % (SLOT, OUT), card=True)
+    opened = re.findall(r'the menu opens(?:, page (.*))?', log)
+    assert opened == ['Controller', 'Sound', 'Screen', 'Map', 'Settings', ''], 'opened: %s' % opened
+    log = run('originals', play='originals.play,slot=%d,name=%s/original' % (SLOT, OUT), card=True)
+    opened = re.findall(r'the menu opens(?:, page (.*))?', log)
+    assert opened == ['Controller', 'Sound', 'Screen', 'Screen'], 'opened: %s' % opened
+    return 'five pages, and all of them by the sticks; the game\'s own pages behind the first three, and "Load"'
 
 
 def frame():
@@ -517,7 +529,7 @@ def desk_keys():
         assert not any(when > begin and 'buttons 4000' in line for when, line in game.lines), 'the keyboard plays'
         # the option for that, and the program ends with the menu open: kept all the same
         key('F1', 'the menu opens')
-        for name in 'Up', 'Up', 'Up', 'Right':
+        for name in ['Down'] * ROWS.index('keyboard') + ['Right']:
             key(name)
         desk.do('wmctrl', '-c', 'Wild Arms')
         game.end(0)
@@ -573,7 +585,7 @@ def desk_window():
 
 
 CHECKS = (file_read, file_write, file_place, file_order, same_field, same_talk, same_walk, same_menus, same_battle,
-          same_save, same_title, closing, entry, frame, busy, dithering, volume, start)
+          same_save, same_title, closing, entry, pages, frame, busy, dithering, volume, start)
 ALONE = (clock, desk_keys, desk_window)             # these measure time
 
 
@@ -608,7 +620,10 @@ def main():
     return failed != 0
 
 
-SHEET = ['entry-1.png', 'entry-2.png', 'entry-3.png', 'way-field.png', 'way-talk.png', 'way-battle.png', 'frame-own.png',
+SHEET = ['entry-1.png', 'entry-2.png', 'entry-3.png',
+         *('page-%s.png' % name for name in ('controller', 'sound', 'screen', 'map', 'settings', 'all', 'all2', 'all3')),
+         *('original-%s.png' % name for name in ('config', 'stereo', 'position')),
+         'way-field.png', 'way-talk.png', 'way-battle.png', 'frame-own.png',
          *('file_write-%s.png' % name for name in ROWS), 'defaults-sure.png', 'defaults-done.png',
          'file_place-readonly-closed.png', 'way-logo.png', 'way-title.png', 'way-saves.png']
 

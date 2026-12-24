@@ -1,36 +1,161 @@
-// option.c -- the way from the game's own Options window to the port's settings menu: an entry behind the original ones
+// option.c -- the game's Options window with the port's settings in it
 //
-// The list of entries is in the console's memory with one place more than it shows: "Map", which only the developers'
-// version has. The port's entry goes there each time the window opens (src/main/menu_status.c).
+// The window's handlers are src/main/menu_status.c's, and do what they do there. Three of them are written again here (the linker leads the
+// calls here: WRAPPED in port/Makefile), for two entries more: "Map" and "Settings". So the lines are closer together. The
+// developers' version of the window, with its list of all maps, is left as it is.
+//
+// An entry the port has options for opens a page of the port's settings menu over this window. Where the original has a page or a screen
+// of its own as well, that is a line of the port's page.
+//
+// Everything outside knows the entries by the original's numbers, so while the window is at work its cursor is a line, and what it hands on is an entry.
 #include "common.h"
 #include "main/main.h"
 #include "option.h"
 
-#define WINDOW_Y        24              // 16 higher than it was, or the line of help would cover the entry
+#define LINE_H          15                      // 16 in the original
+#define WINDOW_Y        14                      // 40: the last line stays clear of the line of help
+#define LINES           11
 
-static struct {
-    u8      col, row, palette;          // the icon, a cog wheel
+typedef struct {
+    u8      col, row, palette;                  // the icon
     char    text[12];
-} portEntry = { 3, 13, 1, "Settings" };
+} entry_t;
 
-// Returns the number of entries.
-s32 Option_AddEntry( menuWindow_t *win, s32 entries )
+enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS };       // behind the original's
+
+static const struct {
+    s32             entry;
+    s32             page;                       // of the port's menu, or 0
+    const entry_t   *own;                       // not in the original's lists
+    char            *help;                      // another line of help
+} lines[LINES] = {
+    { OPTION_CONTROLLER, PAGE_CONTROLLER, NULL, "Buttons, fast forward, symbols." },
+    { OPTION_MVS },
+    { OPTION_SOUND, PAGE_SOUND, NULL, "Volume, stereo or mono." },
+    { OPTION_SAVER },
+    { OPTION_CURSOR },
+    { OPTION_SCREEN, PAGE_SCREEN, NULL, "Shape, resolution and position." },
+    { ENTRY_MAP, PAGE_MAP, &(const entry_t) { 0, 1, 4, "Map" }, "Maps of rooms and of the world." },
+    { OPTION_ICON },
+    { OPTION_WINDOW },
+    { OPTION_LOAD },
+    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, the start." },
+};
+
+static s32  handedOn = 0;                       // the cursor's line + 1 while the cursor is an entry
+
+static void TakeCursorBack( menuWindow_t *win )
 {
-    if ( entries != OPTION_MAP ) {
-        return entries;                 // the developers' version has its own there
+    if ( handedOn != 0 ) {
+        win->cursor[0] = handedOn - 1;
+        handedOn = 0;
     }
-    optionEntries[OPTION_MAP] = (menuEntry_t *)&portEntry;
-    optionHelp[OPTION_MAP] = "Full screen, volume and more.";
-    win->panel.rect.y = WINDOW_Y;
-    return entries + 1;
 }
 
-// Whether the entry that was picked is the port's; then its menu opens over this window.
-s32 Option_Pick( s32 entry )
+extern void __real_Menu_OptionsWinOpen( menuWindow_t *win );
+extern s32  __real_Menu_OptionsWinUpdate( menuWindow_t *win );
+extern void __real_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot );
+
+void __wrap_Menu_OptionsWinOpen( menuWindow_t *win )
 {
-    if ( entry != OPTION_MAP || optionEntries[entry] != (menuEntry_t *)&portEntry ) {
+    __real_Menu_OptionsWinOpen( win );
+    handedOn = 0;
+    if ( !( sysFlags & SYSF_DEBUG ) ) {
+        optionCount = LINES;
+        win->panel.rect.y = WINDOW_Y;
+        win->panel.rect.h = LINES * LINE_H + 16;
+    }
+}
+
+// What the original does with an entry.
+static s32 OpenEntry( menuWindow_t *win, s32 entry )
+{
+    menuSound = 1;
+    if ( entry == OPTION_LOAD && Game_TestFlag( 0x1FC ) != 0 ) {
+        menuSound = 3;
         return 0;
     }
-    SetMenu_Ask();
-    return 1;
+    if ( entry == OPTION_CONTROLLER || entry == OPTION_ICON || entry == OPTION_WINDOW || entry == OPTION_LOAD ) {
+        handedOn = win->cursor[0] + 1;
+        win->cursor[0] = entry;
+        return entry == OPTION_LOAD ? WINR_ACTION | WINR_EXIT | 0x400000 : WINR_ACTION;
+    }
+    return ( entry << WINF_PAGE_SHIFT ) | WINR_OPEN | MAINWIN_OPTION_PAGE;
+}
+
+s32 __wrap_Menu_OptionsWinUpdate( menuWindow_t *win )
+{
+    s32     shown, changed, prev, result, page;
+
+    if ( sysFlags & SYSF_DEBUG ) {
+        return __real_Menu_OptionsWinUpdate( win );
+    }
+    TakeCursorBack( win );
+    page = SetMenu_TakeOriginal();
+    if ( page != 0 ) {
+        Menu_CloseHelp();
+        return OpenEntry( win, lines[win->cursor[0]].entry );
+    }
+    shown = -1;
+    changed = 0;
+    result = 0;
+    prev = win->cursor[0];
+    switch ( Menu_MoveCursor( win, LINES, LINES, 1, 0 ) ) {
+    case CURSOR_HELP:
+        shown = win->cursor[0];
+        changed = prev != shown || Menu_IsHelpClosed() != 0;
+        break;
+    case CURSOR_PICK:
+        if ( lines[win->cursor[0]].page != 0 ) {
+            menuSound = 1;
+            SetMenu_AskPage( lines[win->cursor[0]].page );
+        } else {
+            result = OpenEntry( win, lines[win->cursor[0]].entry );
+        }
+        break;
+    case CURSOR_CANCEL:
+        result = WINR_CLOSE;
+        break;
+    }
+    if ( shown >= 0 && !( win->flags & WINF_HOVER ) ) {
+        Menu_OpenHelp( lines[shown].help != NULL ? lines[shown].help : optionHelp[lines[shown].entry], changed, 24, 190, 272, 32,
+                       PANELF_INSTANT );
+    } else {
+        Menu_CloseHelp();
+    }
+    return result;
+}
+
+void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
+{
+    menuPanel_t     *panel;
+    const entry_t   *entry;
+    s32             i, shade, noLoad;
+
+    if ( sysFlags & SYSF_DEBUG ) {
+        __real_Menu_OptionsWinDraw( win, ot );
+        return;
+    }
+    TakeCursorBack( win );
+    panel = &win->panel;
+    if ( panel->state != PANEL_OPEN ) {
+        return;
+    }
+    Menu_SetDrawTarget( ot, panel );
+    shade = panel->bright;
+    noLoad = Game_TestFlag( 0x1FC ) != 0;
+    for ( i = 0; i < LINES; i++ ) {
+        entry = lines[i].own != NULL ? lines[i].own : (entry_t *)optionEntries[lines[i].entry];
+        panel->bright = lines[i].entry == OPTION_LOAD && noLoad ? shade / 2 : shade;
+        Menu_DrawSprt( 10, i * LINE_H + 10, 12, 12, entry->col * 12, entry->row * 12, entry->palette * 16, 0x1F3 );
+    }
+    Menu_SetTPage( 0x340, 0x100 );
+    panel->bright = shade;
+    textSpacing.advance = -7;
+    for ( i = 0; i < LINES; i++ ) {
+        entry = lines[i].own != NULL ? lines[i].own : (entry_t *)optionEntries[lines[i].entry];
+        Menu_Printf( 22, i * LINE_H + 11, lines[i].entry == OPTION_LOAD && noLoad ? 6 : textColour, 0, entry->text );
+    }
+    Menu_SetTPage( 0x3C0, 0x100 );
+    Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, 96, 13, win->flags & WINF_FOCUS ? 2 : 1 );
 }

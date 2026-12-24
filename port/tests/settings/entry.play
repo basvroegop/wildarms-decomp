@@ -11,7 +11,7 @@ end
 press cross
 wait 24
 shot build/port/settings/entry-1.png
-loop 9
+loop 10
     press down
     wait 4
 end
@@ -25,11 +25,13 @@ shot build/port/settings/entry-4.png                # and the window as it was
 if running !& 4
     fail the main menu is closed
 end
-loop 9
+loop 10
     press up
     wait 4
 end
-press cross                                         # "Controller", a screen of its own
+press cross                                         # "Controller", and its first line: a screen of the game's own
+wait 16
+press cross
 wait 60
 shot build/port/settings/entry-5.png
 mash circle 12 until running !& 0x20000004 and screens == 0 max 900
