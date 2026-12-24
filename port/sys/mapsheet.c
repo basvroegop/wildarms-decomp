@@ -19,7 +19,7 @@ static struct { const char *name; int size; } wanted;
 static void Write( void )
 {
     static const char *const looks[LOOKS + 1] = { "tiles", "flat", "mixed", "plain" };   // the last: as dark as it is, without marks
-    static const char *const marks[] = { "chest", "open", "hidden", "person" };     // markKind_t
+    static const char *const marks[] = { "chest", "open", "hidden", "fastdraw", "person", "town", "unknown" };     // markKind_t
     static mapView_t other;
     char    path[300], contents[40];
     FILE    *file;
@@ -49,7 +49,7 @@ static void Write( void )
     MapView_Count( &chests, &hidden );
     fprintf( file, "count chests %d of %d hidden %d of %d\n", chests.found, chests.all, hidden.found, hidden.all );
     other = view;
-    for ( i = 0; i < VIEW_ROOMS && wanted.size; i++ ) {
+    for ( i = 0; i < VIEW_ROOMS; i++ ) {
         viewRoom_t *r = &view.rooms[i];
 
         if ( r->x1 <= r->x0 || r->z1 <= r->z0 ) {
@@ -58,7 +58,7 @@ static void Write( void )
         MapView_ReadLayers( &other, i );
         fprintf( file, "room %d %d %d %d %d layer %d %d %d moves %d order %d %d\n", i, r->x0, r->z0, r->x1, r->z1, other.layers[1].isDrawn,
                  other.layers[1].shiftX, other.layers[1].shiftZ, other.layers[1].moves, other.layers[0].order, other.layers[1].order );
-        for ( look = 0; look <= LOOKS; look++ ) {
+        for ( look = 0; look <= LOOKS && wanted.size; look++ ) {
             int             tiles = ( r->x1 - r->x0 ) * ( r->z1 - r->z0 ), plain = look == LOOKS;
             int             size = tiles * wanted.size * wanted.size <= MOST_DOTS ? wanted.size : tiles * 25 <= MOST_DOTS ? 5 : 3;
             int             w = ( r->x1 - r->x0 ) * size, h = ( r->z1 - r->z0 ) * size;

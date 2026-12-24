@@ -117,6 +117,7 @@ void SetMenu_AskNow( void );                        // the same, but not even fo
 #define MENU_LETTER_H   12
 #define MENU_LETTER_STEP 7                          // the game's own menus set them that close
 void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text );
+int  SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol );    // of a button (SYMBOL_ below); its width
 
 /* ===== Holding the game for them (pause.c) ===== */
 
@@ -478,6 +479,7 @@ enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_R
 
 enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also what lies hidden in pots and crates
 
+extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
 extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapContents, mapPeople, mapTrail;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
@@ -498,7 +500,13 @@ enum { SYMBOLS_PLAYSTATION, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOL
 
 // the pictures of a set: L2, R2, L1, R1, triangle, circle, cross, square, SELECT and START, as the game has them
 #define BUTTON_SYMBOLS      10
+#define SYMBOL_L1           2
+#define SYMBOL_R1           3
 #define SYMBOL_FACES        4                       // the first of the four
+#define SYMBOL_TRIANGLE     4
+#define SYMBOL_CIRCLE       5
+#define SYMBOL_CROSS        6
+#define SYMBOL_SELECT       8
 #define SYMBOL_START        9
 #define BUTTON_W            40                      // the widest
 #define BUTTON_H            12

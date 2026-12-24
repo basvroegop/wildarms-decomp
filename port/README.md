@@ -86,7 +86,7 @@ the opening film, the title. Options, most of them for tests:
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
 | `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
-| `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves |
+| `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves and the places with a Fast Draw |
 | `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
 | `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
@@ -742,7 +742,7 @@ was drawn before.
 
 ## Maps for the player
 
-A small map in a corner while the party walks about, and on Select a large one of the room. Both are off by default. What was found out about
+A small map in a corner while the party walks about, and on Select a large one: of the room, of all rooms of the place, or of the world. Both are off by default. What was found out about
 all maps, and why it is as it is, is in `WISHLIST.md`.
 
 **What it is drawn from** (`port/game/mapview.c`, which only reads). Everything is in memory for the game itself:
@@ -756,6 +756,7 @@ all maps, and why it is as it is, is in `WISHLIST.md`.
 | doors | actors without a picture that react to a touch and whose script has a `GoTo` on any of its ways |
 | chests | actors that the game treats as chests (`ACTF_CHEST`); open ones by their flag (`actorDef_t.showFlag`), see below |
 | hidden items | other actors with an item: in pots and crates, on shelves, lying about |
+| Fast Draws | a list of the places where one is to be found (`drawPlaces` in `port/game/treasure.c`), see below |
 | people | actors with a picture that turn to where they go, and those among the people's pictures that never move; animals are among them |
 
 Nothing says how many rectangles a map has: the table ends where the map's next one begins. What lies behind it, read as a room, can be
@@ -781,6 +782,7 @@ buffer and does not know where that is shown, so a second screen can have it too
 - the leader, a red arrow, and the doors, yellow bars: always;
 - a chest that is still closed, a pink box with a lid; an open one, or one that never had anything in it, a grey box without its upper side;
 - a hidden item that is still there, a blue diamond (the third choice of "Chests on maps"); one that has been taken has no mark;
+- a place where the party can still learn a Fast Draw, two crossed blades of the same blue (with the hidden items);
 - a person or an animal, a green dot. In all maps 716 actors count as such. One of them, in map 71, is a tile; dogs, monsters that
   stand about and the horse of map 2 are among them, chickens that can be lifted are not;
 - the trail, white dots with a dark edge: see below.
@@ -802,6 +804,14 @@ when it is emptied. So the port knows of every chest of a map whether it is open
 
 An actor without a script gives nothing, and is neither marked nor counted (the chests of map 3 in a version of the place that has none).
 
+**The places with a Fast Draw** come with the hidden items. Only scripts give Fast Draws, and nothing in the data tells a place to be found from somebody to talk to. So all scripts that give one were
+read, and the places are in a list: 20 on twelve maps, for nine Fast Draws. They are statues with a challenge, stones with a song, lamps to be lit, and spots where something happens to who has done the
+right thing there. The mark is its own, not the diamond: often there is something to be done first, or Jack has to be in front, and who sees a diamond looks for a pot.
+- It goes when the party has the Fast Draw, as a hint or mastered (`gameState.fastDraws`): that is right for any save. The songs and the lamps go one by one as well, by the flags their scripts set.
+- A Fast Draw counts once with the hidden items, however many places it takes; "Chest contents" writes its name.
+- Without a mark: the gust of wind in the Mountain Pass, which lies across the only way, the scenes in the Dragon Shrine and the Demon's Lab, the swordsman of Adlehyde who wants an item for his, and
+  the pickpocket of Port Timney. The one of Gemini's Corpse is in a chest.
+
 **The counter** ("Chest counter") says how many of the chests are open: on the small map in a strip at its edge, on the large one above it. With hidden items on the map they have a number of their own.
 - It is of all rooms of the map, seen or not. In all of the game's places the chests are on one map, but for Malduke, which has them on four (25 chests); there the four are
   counted together, and the port reads the data of the other three from the disc. Other maps of one place are the same place at another time, with the same flags.
@@ -818,7 +828,7 @@ and a half times the width of the picture. 16, 32 and 64 were compared: 16 fade 
 there are all nearly as light as the newest, so one no longer sees which end is which. The older a step the fainter, down to 40 of 100. The small map has every second one, for there they would touch. It begins at the door the party
 came through and goes on through battles, menus and scenes, along with a scene that lets the party walk. A place walked over again has only the
 newer step, so going to and fro makes no blot. A jump leaves a gap. Another room, a house, another map, a load or a new game begin it anew;
-the world map has none. It is not kept with the save.
+it is not kept with the save. On the world map a step is four tiles.
 
 **Only what the player has seen.** A tile is on the map once it has been in the picture (a wider picture shows more). Unless whole rooms are chosen, how far a
 room goes on is not told: the large map is as big as the part that has been seen, the small one lets the darkened picture show through.
@@ -835,25 +845,57 @@ game saves, just before the card, and read when it loads. So:
 
 **When** (`port/sys/minimap.c`). Only while the party walks about: `MapView_IsShown` looks at the game's own state, so there is none in battles
 and on the way into them, menus, scripts, fades, a change of maps, and where a scene shows only a part of the picture. None in the programs
-of the logos, films and the title, and none on the world map, for which the game has its Magic Map. The game puts a picture together
+of the logos, films and the title, and no small one on the world map. The game puts a picture together
 one frame before it is shown; the small map waits with it.
 
-**Select.** In the field the game reads it for four things only: the keys for finding faults (off), the letters over sleeping characters and
-the time until the screen saver (any button counts), and the way back to the title, with Start and all four shoulder buttons. So the port takes it, but:
+**Select.** In the field the game reads it for five things only: the keys for finding faults (off), the letters over sleeping characters and
+the time until the screen saver (any button counts), the way back to the title, with Start and all four shoulder buttons, and on the world map the
+Magic Map (below). So the port takes it, but:
 - when "Controller Config." has given Select a meaning, that one counts and there is no large map;
-- with Start or a shoulder button held it is the game's. When those come a moment later, the large map closes and the game gets all of them.
+- with Start or a shoulder button held it is the game's. When Start comes a moment later, the large map closes and the game gets all that is held.
 
 Both open when the leader stands (`port/sys/pause.c`): who dashes or slides then gets no buttons for the third of a second it takes, which is
 the stop of a dash button let go, and not a run that goes on by itself when the screen closes. On ice they wait for 45 frames at most.
 
 While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; Select, cross or circle
-closes it, and the game does not see that press.
+closes it, and the game does not see that press. Triangle leads to all rooms.
+
+**All rooms** (`port/sys/maprooms.c`; `roomplan.c` says where each goes). The rooms of a dungeon do not fit together as they join, so this is a plan and
+no map: the rooms beside each other, each where the ways to its neighbours are the shortest without covering another one, and lines from door to door. A door in
+the upper wall has its room above it wherever that can be, but not always.
+
+- Select shows the room first, and triangle all of them; a line at the bottom says so. Where to go in this room is what one asks most often, and for that nothing
+  should come in between: it is one press to open and one to close, as before. With only one room to show there is no line and nothing more.
+- The direction pad or the left stick goes from room to room. The chosen one has a white frame and bright ways, the one the party is in a red one. Cross shows
+  the chosen room close up, circle or triangle goes back, Select or Start closes everything.
+- L1 and R1 change the size, up to four steps. It opens with all rooms in the picture; where that would be too small to see anything, larger and at the party's room.
+- "Rooms on maps" holds here too. Seen: only rooms the party has been in, each as far as it has been seen; a way to another room is not told. Whole: every room
+  that a door leads to; those that are new to the player are darker and bluish.
+- The marks and the counters are those of the other maps. "Chest contents" writes what is in the chosen room in a line at the bottom: names beside the marks have no room here.
+- The plan is worked out when it opens, a few milliseconds in each frame (35 rooms: 82 ms in all, the others less than half of that), and so are the rooms drawn: until then
+  they are empty frames. It comes from the doors' scripts, so it can show two rooms joined whose door is locked.
+
+**The world** (`port/sys/mapworld.c`). The game has a map of its two worlds itself, the item Magic Map: a picture of 128 x 128 dots with a dot for each town that
+the spell Teleport can go to. It opens from the item in the menu, and on the world map also by Select for a party that has the item. With the large map on, the
+port's comes in its place, both ways (`before.S` leads the game's call of `Menu_EnterScreen` for that screen there); off, the game's comes as ever. Without the item there is none.
+
+- It is drawn from the world's own tiles, over the whole picture. L1 and R1 make it smaller and larger: the whole world, and 2, 4 and 8 dots of the
+  original for a tile. The direction pad moves it, faster when it is held.
+- Filgaia goes round at its edges, and so does the map. Where the world is in the picture a second time it is dark and has no names. Elw does not go round.
+- The names are those the game shows when one stands in a place (actors with `ACTF_PLACE`, `placeNames`). Yellow ones are known: the game's own map would show
+  them, or the party has been on a map of that name since the maps are on (`seen.c`). The others are there only with "Rooms on maps" on whole, in grey, for they tell
+  what is still to come. A place that the story has not put on the world yet is on neither.
+- On the smallest size there is no room for 47 names: only the place nearest to the middle has its own.
+- The world is always drawn as the game has it: "Look of the maps" is for rooms. It is not noted what has been seen of it: the game's own map shows all of it.
 
 **The game stays the same.** The maps are drawn over the picture on its way to the screen, never into the game's memory or video memory.
 `minimap.py` holds a field, menus, a walk and a battle with both on against the same without. (It found one word that was not the
 same: `Fld_MapPtr` notes which data were asked for last. The port works that address out by itself now.) The memory card is the same as well.
 
-**What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server.
+**What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server. The world, on the test PC at 16:10: 3 ms for each picture that moves at 3 x and 5 ms at
+4 x, once 21 ms when it opens with the names of all 47 places, which look for room beside each other then (8 places: 8 ms). All rooms, there too: up to 8 ms at 3 x and
+10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
+"Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
 
 **To look at it**: `port/pk port/tests/mapsheet.py` draws the rooms of every map in all looks (150 MB in `build/port/minimap/`); in a play `map SIZE NAME`
 writes those of the map the party is on, and `maplook LOOK ALL` shows the maps in the game with all of the room.
@@ -962,7 +1004,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, whose R2 is when, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
-| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest and hidden item with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
+| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
+| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the map of the world on Select: the leader and the tiles are where they are in the game's picture, once round, the known places, no name over a place, by Select and by the item; after both the game goes on as if nothing had been; a minute with `JOBS=6`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
@@ -1036,7 +1079,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, drawn by `mapdraw.c`; `maplabels.c`, what is in the chests; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".

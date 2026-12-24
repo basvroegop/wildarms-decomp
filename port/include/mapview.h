@@ -47,7 +47,8 @@ typedef struct {
 } viewPlace_t;
 
 // a thing or somebody in the room
-typedef enum { MARK_CHEST, MARK_OPEN_CHEST, MARK_HIDDEN, MARK_PERSON } markKind_t;     // hidden: an item in a pot, a crate, on a shelf
+typedef enum { MARK_CHEST, MARK_OPEN_CHEST, MARK_HIDDEN, MARK_FASTDRAW, MARK_PERSON, MARK_TOWN, MARK_UNKNOWN_TOWN } markKind_t;
+// hidden: an item in a pot, a crate, on a shelf; a town: a place on the world map that has a name
 
 typedef struct {
     int             x, z;                   // in dots, the middle
@@ -55,6 +56,13 @@ typedef struct {
     markKind_t      kind;
     int             actor;                  // which of the map's
 } viewMark_t;
+
+// a place on the world map: a town, a cave, a tower
+typedef struct {
+    int     x, z;                           // in dots, the middle
+    int     map;                            // one that has its name
+    int     isKnown;                        // to the player (mapworld.c)
+} viewTown_t;
 
 // how many there are, and how many of them the player has
 typedef struct {
@@ -88,6 +96,10 @@ int  MapView_IsSelectFree( void );          // the player has given Select no me
 void MapView_Read( mapView_t *view );       // only while it does
 void MapView_Count( viewCount_t *chests, viewCount_t *hidden );     // of the place the party is in: port/game/treasure.c
 void MapView_ReadContents( const viewMark_t *mark, char *text, int size );  // what is in a chest or hidden, "" when nothing says it
+int  MapView_HasMagicMap( void );            // the item that opens the game's own map of the world
+int  MapView_ReadTowns( viewTown_t *towns, int most );      // of the world the party is on, not whether they are known; how many
+int  MapView_ReadKnown( int *maps, int most );              // the places that the game shows on its map of the world
+const char *MapView_PlaceName( int map );   // "" for some
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
 
 // for port/game/, from port/sys/disc.c: a part of a file of the disc; 0 when it does not have that

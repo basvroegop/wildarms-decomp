@@ -115,6 +115,10 @@ static void AddMarks( mapView_t *view )
         if ( Treasure_IsHidden( actor ) ) {         // most have no picture: they lie in a pot or on a shelf that has one
             AddMark( view, i, MARK_HIDDEN );
         }
+        if ( Treasure_HasFastDraw( actor ) ) {
+            AddMark( view, i, MARK_FASTDRAW );
+            continue;
+        }
         if ( actor->def->anim < 0 ) {
             continue;                               // a place that starts a script
         }
@@ -314,4 +318,53 @@ void MapView_Read( mapView_t *view )
     MapView_ReadLayers( view, currentRect );
     AddDoors( view );
     AddMarks( view );
+}
+
+/* ===== The world ===== */
+
+#define TELEPORT_PLACES 15
+#define NAMED_MAPS      128
+
+int MapView_HasMagicMap( void )
+{
+    return Game_CountItem( ITEM_MAGIC_MAP ) != 0;
+}
+
+const char *MapView_PlaceName( int map )
+{
+    return map >= 0 && map < NAMED_MAPS && placeNames[map] != NULL ? placeNames[map] : "";
+}
+
+// The towns the party has been in: the spell Teleport can bring it there, and the Magic Map has a dot for each.
+int MapView_ReadKnown( int *maps, int most )
+{
+    s32 count = 0, i;
+
+    for ( i = 0; i < TELEPORT_PLACES && count < most; i++ ) {
+        if ( Game_TestFlag( FLAG_TELEPORT + i ) ) {
+            maps[count++] = teleportPlaces[i].map;
+        }
+    }
+    return count;
+}
+
+// The places are actors without a picture of their own. When the leader stands in one, the game shows its name (Fld_DrawPlaceName).
+int MapView_ReadTowns( viewTown_t *towns, int most )
+{
+    s32 count = 0, i;
+
+    for ( i = 0; i < actorCount && count < most; i++ ) {
+        const fldActor_t    *actor = &fldActors[i];
+        const fldBody_t     *body = &actor->body;
+
+        if ( !( actor->flags & ACTF_PLACE ) || !( body->flags & BODYF_SHOWN ) || actor->def == NULL
+             || !MapView_PlaceName( actor->def->altAnim )[0] ) {
+            continue;
+        }
+        towns[count].x = body->x + body->centreX;
+        towns[count].z = body->z + body->centreZ;
+        towns[count].map = actor->def->altAnim;
+        towns[count++].isKnown = 0;
+    }
+    return count;
 }

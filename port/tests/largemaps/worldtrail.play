@@ -1,0 +1,19 @@
+# worldtrail.play -- some steps on the world map, then its map
+#     slot=N name=PATH and toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+show leaderX leaderZ
+hold left
+wait 60
+show leaderX leaderZ running
+hold up
+wait 60
+hold none
+wait 10
+show leaderX leaderZ running
+press select
+wait 6
+press r1
+wait 4
+shot $name-open.png
+stop

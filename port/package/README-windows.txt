@@ -43,13 +43,17 @@ the right stick pressed (R3; keyboard: Tab), and the music plays on as it was. I
 pushed to any side, or the right trigger, R2, which then no longer turns a page down in lists. Another key, or one press for on and the next for off, is there too. Two small triangles in a corner show
 it. Films and the title keep their speed. The time played in your saves counts along: ten minutes at 3 x are half an
 hour.
-Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map" opens
-one of the room with Select (keyboard: Backspace); the direction pad moves it, Select closes it. If "Controller Config."
-has given Select a use of its own, that one counts. "Look of the maps": the game's own picture made small, only the
-ground you can walk on, or the picture with the rest darkened; the last two can lack ground that you have not stood on yet.
-The maps can also mark chests (pink: closed, grey: open or empty), people (green) and your last steps (dots), each if you want. "Chests on
-maps" can mark hidden items as well, in pots, crates and on shelves (blue). "Chest counter" shows how many of the place's
-chests are open, "Chest contents" writes on the large map what is in each: that one gives secrets away.
+Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map"
+opens one of the room with Select (keyboard: Backspace); the direction pad moves it, Select closes it. Triangle (Y)
+shows all rooms of the place with the ways between them: go from one to the next, A shows it close up, B goes back, L1
+and R1 zoom. If "Controller Config." has given Select a use of its own, that one counts. On the world map Select shows
+the world when you have the Magic Map, in place of the game's own: L1 and R1 make it larger and smaller, yellow places
+are those you know. "Look of the maps": the game's own picture made small, only the ground you can walk on, or the
+picture with the rest darkened; the last two can lack ground that you have not stood on yet. The maps can also mark
+chests (pink: closed, grey: open or empty), people (green) and your last steps (dots), each if you want. "Chests on
+maps" can mark hidden items as well, in pots, crates and on shelves (blue), and the places where Jack can learn a Fast
+Draw (a blue cross). "Chest counter" shows how many of the place's chests are open, "Chest contents" writes on the
+large map what is in each: that one gives secrets away.
 They show what you have seen; "Rooms on maps" can show whole rooms from the start instead, what is new to you see-through.
 What you have seen is kept when you save: in card1.mcd.maps beside your card. It is a file of this
 port only. Your saves do not need it: without it the maps begin empty again. To take the maps along, copy both files.

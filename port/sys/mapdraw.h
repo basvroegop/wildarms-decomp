@@ -30,6 +30,7 @@ typedef struct {
     const unsigned char *seen;                  // a bit for each tile of the map, seenCols to a row; NULL: all of it has been seen
     int                 seenCols;
     int                 whole;                  // 1: what has not been seen is there too, see-through; its doors, chests and people as well
+    int                 round;                  // 1: LOOK_TILES only: it goes round at its edges, left and top may be anything
     int                 chests, hidden, people; // whether they are marked
     const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them
@@ -43,6 +44,9 @@ int  MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const m
 
 // One mark by itself, size x size dots and an edge of line dots around it, its upper left corner at x, z of a picture of w x h dots.
 void MapDraw_Mark( unsigned *dots, int w, int h, markKind_t kind, int x, int z, int size, int line );
+// The leader's arrow and a dot of the trail (steps ago), their middle at x, z of the drawing.
+void MapDraw_Leader( const mapDrawing_t *to, int x, int z, int direction );
+void MapDraw_Step( const mapDrawing_t *to, int x, int z, int size, int ago );
 // Where in the drawing the middle of one of the map's marks is; 0 when it is not drawn.
 int  MapDraw_MarkPlace( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark, int *x, int *z );
 

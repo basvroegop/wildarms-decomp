@@ -11,8 +11,10 @@
 //
 // An actor with no script gives nothing: some maps have those of another version of the same place, later in the story.
 //
-// What is not here: items that only a script gives, as those that people hand over.
-// Nothing marks such an actor as one that has something.
+// Jack's Fast Draws are not in that table: only scripts give them. Nothing in the data tells the places where one is to be found from
+// the people who teach one, so those places are listed by hand (below).
+//
+// What is not here: other items that only a script gives, as those that people hand over.
 #include "common.h"
 #include "main/main.h"
 #include "mapscript.h"
@@ -26,7 +28,7 @@ extern int snprintf( char *text, unsigned size, const char *format, ... );
 
 // the targets of Let that are looked for, as Fld_ScrLet has them
 enum { TO_VARIABLE = 0x13, TO_MONEY = 0x21, TO_ITEM = 0x26, TO_SPELL, TO_ARM, TO_FASTDRAW, TO_TOOL };
-enum { NUMBER = 0x10, VARIABLE = 0x13 };            // in an expression
+enum { SUM = 0x0A, NUMBER = 0x10, VARIABLE = 0x13 };    // in an expression
 
 #define TOUCHED_ITEM    12                          // the variable that has the item of the actor that was touched
 #define TAKES_AWAY      -2                          // "add" with it takes away
@@ -42,6 +44,12 @@ typedef struct {
 static s32 ReadNumber( const u8 *p )
 {
     return p[0] == NUMBER ? (s16)( p[1] | p[2] << 8 ) : -1;
+}
+
+// A number, or the sum of two: a script gives Fast Draw 3 as "3 + 16", which is the draw as a hint, not mastered yet.
+static s32 ReadSum( const u8 *p )
+{
+    return p[0] == SUM && p[1] == NUMBER && p[4] == NUMBER ? ReadNumber( p + 1 ) + ReadNumber( p + 4 ) : ReadNumber( p );
 }
 
 // Two ways of giving: "variable 0 = variable 12" and then as much money or an item of that number, or a number of the script's own.
@@ -66,7 +74,7 @@ static s32 LookForGift( s32 op, u8 *operands, void *more )
             gift->variable0 = ReadNumber( value );
         }
     } else if ( ReadNumber( place ) != TAKES_AWAY ) {
-        s32 id = value[0] == VARIABLE && ReadNumber( value + 1 ) == 0 ? gift->variable0 : ReadNumber( value );
+        s32 id = value[0] == VARIABLE && ReadNumber( value + 1 ) == 0 ? gift->variable0 : ReadSum( value );
 
         gift->addsItem = 1;
         if ( id >= 0 && gift->what == 0 ) {
@@ -108,7 +116,7 @@ static s32 IsHiddenKind( const actorDef_t *def )
     return !( FlagsOf( def ) & ( ACTF_CHEST | ACTF_PLACE | ACTF_VEHICLE ) ) && def->item != NO_ITEM;
 }
 
-// Two that the table calls empty are not: their script gives a Fast Draw.
+// One that the table calls empty is not (Gemini's Corpse, at two times): its script gives a Fast Draw.
 static s32 IsEmptyKind( const actorDef_t *def )
 {
     return def->item == NO_ITEM && FindGift( def ).what == 0;
@@ -143,6 +151,67 @@ s32 Treasure_IsHidden( const fldActor_t *actor )
     return IsHiddenKind( def ) && HasScript( def ) && !( def->hideFlag >= 0 && Game_TestFlag( def->hideFlag ) );
 }
 
+/* ===== The places with a Fast Draw ===== */
+
+// What a player finds by looking about: statues and stones that speak, writing that shows in the light of a flame, and spots where
+// something happens to who has done the right thing there. Found by going through every script that gives a Fast Draw and reading
+// what it says and tests. Left out are three scenes that nobody can miss (kind 28 of map 38 lies across the only way, 66 of 54 and
+// 122 of 57 are the story's), and two people (64 of map 9, and 124 of 30 to 33, who wants an item for it). Kind 117 of 61 and 126
+// is a chest like any other.
+typedef struct {
+    u8      map, kind;
+    u8      draw;                                   // its place in fastDrawNames
+    s16     doneFlag;                               // the script does nothing more once it is set, though the draw is not known; or 0
+} drawPlace_t;
+
+static const drawPlace_t drawPlaces[] = {
+    { 41,  120, 2 },                                // the ground gives way, once five chests nearby are empty
+    { 45,  48,  4, 0x200 },                         // two lamps to be lit with a tool, for a writing between them
+    { 45,  49,  4, 0x201 },
+    { 49,  110, 5 },                                // a statue with a challenge for Jack
+    { 51,  74,  6 },                                // blows up when all three stones have what belongs there
+    { 34,  100, 7 }, { 52, 100, 7 },                // a statue with a challenge; one place, at two times
+    { 56,  105, 11 },                               // another
+    { 60,  83,  12 }, { 60, 84, 12 }, { 60, 85, 12 }, { 60, 86, 12 },   // eight stones, each with a song;
+    { 60,  87,  12 }, { 60, 88, 12 }, { 60, 89, 12 }, { 60, 90, 12 },   // each vanishes when it has been read
+    { 64,  85,  14 }, { 123, 85, 14 },              // a spot that only Jack notices; one place, at two times
+    { 67,  148, 15 }, { 120, 148, 15 },             // a statue with a challenge; one place, at two times
+};
+
+#define DRAW_PLACES ( sizeof( drawPlaces ) / sizeof( drawPlaces[0] ) )
+
+// In the party's list a draw is there as a hint (16 more) or mastered.
+static s32 IsDrawKnown( s32 draw )
+{
+    s32 i;
+
+    for ( i = 0; i < FASTDRAWS; i++ ) {
+        if ( gameState.fastDraws[i].id != 0xFF && gameState.fastDraws[i].id % FASTDRAWS == draw ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static const drawPlace_t *DrawPlaceOf( const actorDef_t *def )
+{
+    s32 i;
+
+    for ( i = 0; i < DRAW_PLACES; i++ ) {
+        if ( drawPlaces[i].map == gameState.map && drawPlaces[i].kind == def->kind ) {
+            return &drawPlaces[i];
+        }
+    }
+    return NULL;
+}
+
+s32 Treasure_HasFastDraw( const fldActor_t *actor )
+{
+    const drawPlace_t *place = DrawPlaceOf( actor->def );
+
+    return place != NULL && !IsDrawKnown( place->draw ) && !( place->doneFlag && Game_TestFlag( place->doneFlag ) );
+}
+
 /* ===== How many ===== */
 
 // Eight chests of the Volcannon Trap have one flag between them: it is set for all at once. So flags are counted, not chests.
@@ -150,6 +219,7 @@ s32 Treasure_IsHidden( const fldActor_t *actor )
 
 typedef struct {
     u8  chests[FLAGS / 8], hidden[FLAGS / 8];
+    u32 draws;                                      // a bit for each Fast Draw: one is to be found in several places
 } flags_t;
 
 static void NoteFlag( const actorDef_t *def, flags_t *flags )
@@ -163,6 +233,17 @@ static void NoteFlag( const actorDef_t *def, flags_t *flags )
         flags->chests[flag / 8] |= 1 << flag % 8;
     } else if ( IsHiddenKind( def ) ) {
         flags->hidden[flag / 8] |= 1 << flag % 8;
+    }
+}
+
+static void NoteDraws( s32 map, flags_t *flags )
+{
+    s32 i;
+
+    for ( i = 0; i < DRAW_PLACES; i++ ) {
+        if ( drawPlaces[i].map == map ) {
+            flags->draws |= 1 << drawPlaces[i].draw;
+        }
     }
 }
 
@@ -220,6 +301,7 @@ static void NoteMap( s32 map, flags_t *flags )
          || !ReadMap( map, MAP_PICTURES + spawnsAt - PICTURES_ADDR, spawns, sizeof( spawns ) ) ) {
         return;
     }
+    NoteDraws( map, flags );
     for ( i = 0; i < SPAWNS && spawns[i].set != 0xFF; i++ ) {
         const actorDef_t *def = &defs[spawns[i].kind];
 
@@ -271,8 +353,15 @@ void MapView_Count( viewCount_t *chests, viewCount_t *hidden )
             NoteFlag( def, &flags );
         }
     }
+    NoteDraws( gameState.map, &flags );
     *chests = CountFlags( flags.chests );
     *hidden = CountFlags( flags.hidden );
+    for ( i = 0; i < FASTDRAWS; i++ ) {
+        if ( flags.draws >> i & 1 ) {
+            hidden->all++;
+            hidden->found += IsDrawKnown( i );
+        }
+    }
 }
 
 /* ===== What is in it ===== */
@@ -284,6 +373,10 @@ void MapView_ReadContents( const viewMark_t *mark, char *text, int size )
     const char          *name = NULL;
 
     text[0] = 0;
+    if ( mark->kind == MARK_FASTDRAW ) {
+        snprintf( text, size, "%s", fastDrawNames[DrawPlaceOf( def )->draw] + 1 );
+        return;
+    }
     if ( mark->kind != MARK_CHEST && mark->kind != MARK_HIDDEN ) {
         return;
     }

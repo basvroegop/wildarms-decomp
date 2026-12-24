@@ -60,6 +60,11 @@ seenMap_t *Seen_Map( int map, int cols, int rows )
     return to->tiles ? to : NULL;
 }
 
+int Seen_HasBeenOn( int map )
+{
+    return map >= 0 && map < MAPS && seen[map].tiles != NULL;
+}
+
 /* ===== As bytes ===== */
 
 typedef struct {

@@ -1,5 +1,5 @@
 // before.S -- the port's own work in the middle of a frame of the game: for a wider picture (port/game/sides.c), a quick way into
-// a battle (quickwipe.c) and the fix of a fault (itemfix.c)
+// a battle (quickwipe.c), the fix of a fault (itemfix.c) and the map of the world (mapworld.c)
 //
 // The linker leads the game's calls of a few functions here (WRAPPED in port/Makefile), and here they go on to the function
 // itself. Nothing is put on the game's stack on the way: some functions of the game read what earlier calls have left there.
@@ -83,6 +83,20 @@ FUNCTION( __wrap_Btl_UseItem )
         jne     NAME( ItemFix_UseItem )
         jmp     NAME( __real_Btl_UseItem )
         END( __wrap_Btl_UseItem )
+
+// Menu_EnterScreen( id, .. ): the game's Magic Map, from the item in the menu or by its two buttons on the world map. With the port's
+// large map on, that comes instead as soon as the menu has closed (minimap.c); for that the wish is kept so many frames.
+#define MAGIC_MAP       12              // MSCREEN_MAGIC_MAP
+#define WISH_KEPT       60
+
+FUNCTION( __wrap_Menu_EnterScreen )
+        cmpl    $0, NAME( largeMap )
+        je      NAME( __real_Menu_EnterScreen )
+        cmpw    $MAGIC_MAP, 4(%esp)
+        jne     NAME( __real_Menu_EnterScreen )
+        movl    $WISH_KEPT, NAME( mapAsked )
+        ret
+        END( __wrap_Menu_EnterScreen )
 
         .bss
         .balign 16
