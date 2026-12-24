@@ -160,10 +160,13 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
 | 4 | No black strips above and below in battles | not begun |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
-| 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
-| 6 | 60 pictures a second in battles | not begun; the largest of these |
+| 5 | A study of a 64-bit port: what it takes, and what it means for save states | proposed 2026-12-24: a state holds addresses, so it comes before them; an hour or two |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
+| 7 | 60 pictures a second in battles | not begun; right after the save states (user, 2026-12-24); the largest of these |
+| | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
+| | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
-| | A build for the Mac | after 6, with a study first; see below |
+| | A build for the Mac | needs the 64-bit port, see 5 and below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -232,6 +235,37 @@ before one is written over. Beside the saves of the memory card, never in place 
   is the same one, and in leaving out what jumps (a cut of the camera, a new effect, numbers and windows).
 - Its price: what one sees is one picture of the battle later (1/30 second), and twice the drawing. On the Deck a battle at 3 times the resolution takes about 10 of
   the 16.7 milliseconds there are, a Guardian at its worst 27. So it has to give way by itself when there is no time.
+
+**RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
+PlayStation's own addresses, so the conditions made for the original could work as they are. Ports are welcome without asking, in their casual mode only
+(https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24). Their rules:
+- Never hardcore, and no leaderboards: `rc_client_set_hardcore_enabled( client, 0 )` right after `rc_client_create`, as the library has it on by itself. What only that mode forbids
+  (save states, fast forward, the maps) can therefore stay.
+- The set of the original game as it is, by the library's own conditions (rcheevos, `rc_client`); none of them written into the port. The game is known by the hash of the player's
+  disc, never by a number in our code.
+- A `User-Agent` of our own, the same with every request (`Name/1.0.0 (Linux)`). The owner of the project can tell them what it is; until then the player sees "Unknown Emulator".
+- The password is only for the first time; after that the name and their token are kept, and the token goes into no log.
+- Players bring faults of achievements to this project, not to them.
+
+To find out: whether there is a set for the US disc, and whether its conditions look at anything that is different here (the stack, addresses of functions, the sound driver's
+words): each address it uses is to be compared with a run of the original. How the disc's hash is made from the .cue the player has. What to use for the network, on Linux and on Windows.
+Which of our options change memory that conditions look at. The page for it in the menu: log in, the list, a message when one is earned. Off by default: without it the port never uses the network.
+
+**Mods** (user, 2026-12-24). A folder `mods` beside the saves, each mod a folder or a file in it, and a page "Mods" in the menu that lists them, each to be switched on and off, in an
+order. The player's disc image is never written to: the port reads through the mods. Off without any. Nothing of others' mods comes with the port; the player gets them from their makers.
+- *Patches of the disc* are what exists today (PPF, xdelta, and IPS for small ones): bytes for places in the image. The port reads sectors from it, so such a patch can be
+  laid over them while reading. Changes of a sector's check bytes are to be left out.
+- *What can work*: all that comes from the disc: the maps with their scripts and dialogue (`CDSTG.BIN`), pictures, letters, sound, films, and the tables and texts of the programs, which
+  the port takes from the disc as well. *What cannot*: a change of the original's machine code, for the port has the game's code compiled from C. A romhack of numbers and texts works,
+  one with new code needs its change made here. The port can see which it is (a patch that falls on code) and say so, and not start half of it.
+- *A patch fits one disc.* It must say, or be found out, for which one it was made; a patch on another one only destroys. The example the user gave shows it (the Spanish one, number 2040 at
+  romhacking.net): it holds 2815 bytes, corrections of letters and texts, for the Spanish PAL disc, not a translation of the US one. The places it changes are none of its texts on the US
+  disc, nor on the English PAL one. The port plays the US disc only.
+- So for *translations*, beside patches: whether the texts can be taken from another disc the player has (the Spanish, French, German or Italian one) and put into the US game. The maps are the same
+  programs; their scripts and the lengths of the texts are to be compared. The same way would do for a list of texts of a translator's own, a plain file that is far easier to
+  make than a patch: longer texts than the original's then need room that the original does not have.
+- *Later*: replacements by name (a picture, a piece of music), and pictures in a higher resolution.
+- To find out: accents in the game's letters; saves made with a mod and played without it; mods and achievements together (their sets are for known discs).
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
