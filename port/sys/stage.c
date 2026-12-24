@@ -21,6 +21,7 @@ int         wideBy;
 int         stripsFilled;
 int         tallBy;
 int         stageOn;
+int         windowsInMiddle;
 int         sidesRunning;
 unsigned    sidesTook;
 

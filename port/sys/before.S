@@ -99,7 +99,89 @@ FUNCTION( __wrap_Menu_EnterScreen )
         ret
         END( __wrap_Menu_EnterScreen )
 
+// Which window the game draws now, for a wider picture (port/game/windows.c). At each change a note: the entry of the ordering
+// table, what is in front there, the window's panel and the frames so far. In registers only: the stack is the game's.
+#define MARKS           256
+
+// ot in %ecx, the panel in %edx
+        .balign 16
+note:   movl    NAME( windowMarkCount ), %eax
+        cmpl    $MARKS, %eax
+        jae     1f
+        incl    NAME( windowMarkCount )
+        shll    $4, %eax
+        movl    %ecx, NAME( windowMarks )( %eax )
+        movl    ( %ecx ), %ecx
+        movl    %ecx, NAME( windowMarks ) + 4( %eax )
+        movl    %edx, NAME( windowMarks ) + 8( %eax )
+        movl    NAME( windowFrames ), %ecx
+        movl    ( %ecx ), %ecx
+        movl    %ecx, NAME( windowMarks ) + 12( %eax )
+1:      jmp     *goOn
+
+#define NOTE( name )                                    \
+        leal    NAME( __real_##name ), %eax;            \
+        cmpl    $0, NAME( stageOn );                    \
+        je      NAME( __real_##name );                  \
+        movl    %eax, goOn;                             \
+        jmp     note
+
+// Menu_SetDrawTarget( ot, panel ): what is drawn from now on lies in this panel. Btl_DrawTargetCursor calls it too.
+FUNCTION( __wrap_Menu_SetDrawTarget )
+        movl    4( %esp ), %ecx
+        movl    8( %esp ), %edx
+        cmpl    $0, pointing
+        je      1f
+        movl    $0, pointing
+        leal    NAME( figureMark ), %edx
+1:      NOTE( Menu_SetDrawTarget )
+        END( __wrap_Menu_SetDrawTarget )
+
+// Btl_DrawTargetCursor( ot, panel, .. ): the mark over a figure. The panel is only what its place is counted from.
+FUNCTION( __wrap_Btl_DrawTargetCursor )
+        movl    $1, pointing
+        jmp     NAME( __real_Btl_DrawTargetCursor )
+        END( __wrap_Btl_DrawTargetCursor )
+
+// Menu_WinDrawPanels( win, ot, .. ): its frame, and those of the parts it consists of. A window begins with its panel.
+FUNCTION( __wrap_Menu_WinDrawPanels )
+        movl    8( %esp ), %ecx
+        movl    4( %esp ), %edx
+        NOTE( Menu_WinDrawPanels )
+        END( __wrap_Menu_WinDrawPanels )
+
+// Menu_DrawHelp( ot, .. ): the line of help.
+FUNCTION( __wrap_Menu_DrawHelp )
+        movl    4( %esp ), %ecx
+        leal    NAME( helpMark ), %edx
+        NOTE( Menu_DrawHelp )
+        END( __wrap_Menu_DrawHelp )
+
+// Fld_AddQuadLists( .. ): the first after the windows. What comes into their entry from now on is no window's.
+FUNCTION( __wrap_Fld_AddQuadLists )
+        movl    NAME( windowMarkCount ), %eax
+        testl   %eax, %eax
+        je      NAME( __real_Fld_AddQuadLists )
+        shll    $4, %eax
+        movl    NAME( windowMarks ) - 16( %eax ), %ecx
+        xorl    %edx, %edx
+        NOTE( Fld_AddQuadLists )
+        END( __wrap_Fld_AddQuadLists )
+
         .bss
+        .balign 16
+goOn:   .space  4                       // where note goes on
+pointing:                               // the next Menu_SetDrawTarget is the one of a mark over a figure
+        .space  4
+        .globl  NAME( windowMarkCount ), NAME( windowMarks ), NAME( figureMark ), NAME( helpMark )
+NAME( windowMarkCount ):
+        .space  4
+NAME( windowMarks ):
+        .space  MARKS * 16
+NAME( figureMark ):                     // of these two only the addresses count
+        .space  4
+NAME( helpMark ):
+        .space  4
         .balign 16
 gameEsp:
         .space  16

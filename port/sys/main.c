@@ -198,6 +198,7 @@ static void Usage( void )
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
+        "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
@@ -262,6 +263,8 @@ int main( int argc, char **argv )
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
             soundTwins = 1;
+        } else if ( !strcmp( a, "--windows-in-middle" ) ) {
+            windowsInMiddle = 1;
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {

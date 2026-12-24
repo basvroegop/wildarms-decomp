@@ -6,8 +6,9 @@
 // - In a battle the models, the ground and the sky go on beyond the edge of the picture: the area is simply wider.
 // - On the field the game draws no more tiles and figures than the picture holds. port/game/sides.c lets it draw what lies
 //   beside its picture in lists of their own (Wide_AddSide), and here they are put in their place.
-// - What lies on the screen (windows, letters) stays in the middle, where it is on the console. A plain rectangle over the
-//   whole width of the picture, like a fade, a flash or the bar behind a message, goes over the whole width of this one too.
+// - What lies on the screen (windows, letters) stays in the middle, where it is on the console. The windows that stand at a side
+//   there stand at the side of this picture (port/game/windows.c). A plain rectangle over the whole width, like a fade, a flash or
+//   the bar behind a message, goes over the whole width of this one too.
 // - The wipe before a battle takes the picture of the field apart, in tiles, and the sides in the same way.
 // - Everything else stays in the middle with black beside it.
 //
@@ -49,7 +50,6 @@ typedef struct {
 static side_t   sides[SIDES];
 static int      sideCount;
 
-static void Take( const unsigned long *word, int length )
 #define MAPS_OWN        0x100
 
 // Whether the program of the map has made this primitive: it lies in the memory that has the program.
@@ -58,6 +58,7 @@ static int IsMapsOwn( const unsigned long *word )
     return (unsigned)word >= 0x8014F000 && (unsigned)word < 0x80164000;
 }
 
+static void Take( const unsigned long *word, int length )
 {
     side_t *s = &sides[sideCount];
 
@@ -135,6 +136,7 @@ void Wide_EndFrame( void )
 {
     Wide_SetScene( WIDE_NOT, 0, PICTURE_W, 0, 0 );
     Strips_TakeOut();
+    Windows_EndFrame();
     sideCount = 0;
 }
 
@@ -143,6 +145,11 @@ void Wide_Tag( const unsigned long *tag )
 {
     if ( *tag >> 24 == 0 ) {
         onScreen = (unsigned)tag >= screenFrom && (unsigned)tag < screenTo;
+        if ( onScreen ) {
+            Windows_Entry( tag );
+        }
+    } else if ( onScreen ) {
+        Windows_Packet( tag );
     }
 }
 
@@ -207,6 +214,8 @@ static void Heighten( int top, int *y0, int *y1 )
 {
     if ( tallBy && *y0 <= top + STRIP && *y1 > top + STRIP ) {
         *y0 = *y0 < top ? *y0 : top;
+    }
+    if ( tallBy && *y1 >= top + PICTURE_H - STRIP && *y0 < top + PICTURE_H - STRIP ) {
         *y1 = *y1 > top + PICTURE_H ? *y1 : top + PICTURE_H;
     }
 }
@@ -214,8 +223,6 @@ static void Heighten( int top, int *y0, int *y1 )
 // A plain rectangle over the whole width, or more, as one over the width of the wider picture; one that reaches the first or the last
 // row the game shows covers the strip there as well. Others are given back as they are.
 static const unsigned long *Stretch( const unsigned long *word, int length )
-    }
-    if ( tallBy && *y1 >= top + PICTURE_H - STRIP && *y0 < top + PICTURE_H - STRIP ) {
 {
     static unsigned long    wider[12];
     int                     code = *word >> 24 & 0xFC, step = code == 0x38 ? 2 : 1, top = Top(), i, x, y, y0, y1;
@@ -261,13 +268,6 @@ static const unsigned long *Stretch( const unsigned long *word, int length )
     return wider;
 }
 
-static void DrawSides( void )
-{
-    int i, at;
-
-    for ( i = 0; i < sideCount; i++ ) {
-        const side_t    *s = &sides[i];
-        drawState_t     usual = draw;
 // The highest and the lowest row of a polygon or a rectangle and its width, in the picture. 0: it is a line.
 static int Extent( const unsigned long *word, int *y0, int *y1, int *w )
 {
@@ -348,6 +348,13 @@ static void InField( const unsigned long *word, int length, int by, int x0, int 
     draw.clipY1 = clipY1;
 }
 
+static void DrawSides( void )
+{
+    int i, at;
+
+    for ( i = 0; i < sideCount; i++ ) {
+        const side_t    *s = &sides[i];
+        drawState_t     usual = draw;
 
         for ( at = 0; at < s->words; at += 1 + ( s->packets[at] & ( MAPS_OWN - 1 ) ) ) {
             const unsigned long *word = &s->packets[at + 1];
@@ -378,7 +385,7 @@ static void InField( const unsigned long *word, int length, int by, int x0, int 
 void Wide_Draw( const unsigned long *word, int length )
 {
     drawState_t before;
-    int         by = STAGE_X, rise = 0, x0, x1, whole;
+    int         by = STAGE_X, rise = 0, isFree = 0, x0, x1, whole;
 
     if ( draw.clipX1 >= PICTURE_W || draw.clipY1 >= PICTURES_H || draw.clipY1 - draw.clipY0 >= PICTURE_H ) {
         Raster_Draw( word, length );                // a texture is made, or it is a picture of 640 x 480
@@ -397,6 +404,8 @@ void Wide_Draw( const unsigned long *word, int length )
     if ( scene.kind == WIDE_FIELD && !onScreen ) {
         by -= scene.shift;
         rise = scene.rise;
+    } else if ( onScreen && wideBy ) {
+        by += Windows_Shift( word, scene.left, scene.right, &isFree );
     }
     whole = IsWholeWidth();
     WithStrips( scene.kind == WIDE_FIELD && !onScreen, rise );
@@ -420,7 +429,7 @@ void Wide_Draw( const unsigned long *word, int length )
     if ( whole && ( onScreen || scene.kind == WIDE_BATTLE ) ) {
         const unsigned long *wider = Stretch( word, length );
 
-        if ( wider != word || !onScreen ) {
+        if ( wider != word || !onScreen || isFree ) {
             x0 = STAGE_X + scene.left;
             x1 = STAGE_X + scene.right - 1;
             word = wider;

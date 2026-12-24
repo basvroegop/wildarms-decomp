@@ -429,6 +429,7 @@ struct displayArea_s;
 
 extern int  aspect;                                 // the setting: 0 is 4:3, 1 16:10, 2 16:9, 3 as the screen
 extern int  wideBy;                                 // dots more on each side, in force; 0: there is no wider picture
+extern int  windowsInMiddle;                        // for the tests: the game's windows do not go to its sides (windows.c)
 extern int  stripsFilled;                           // the setting: the strips above and below are drawn as well
 extern int  tallBy;                                 // STRIP with it, in force; 0: they are black
 extern int  stageOn;                                // the window shows the stage: one of the two is in force
