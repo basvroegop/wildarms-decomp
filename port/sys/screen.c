@@ -94,8 +94,11 @@ static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *
     if ( from == &area ) {
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
     }
-    if ( from == &area && Clock_Speed() > 1 ) {
+    if ( from == &area && Clock_Speed() > 1 && !rushing ) {
         Forward_DrawSign( to, row, from->w, from->h, from->more, by );
+    }
+    if ( from == &area && !Rush_IsLight() ) {
+        Rush_Shade( to, from->w * by );
     }
 }
 
@@ -106,7 +109,7 @@ static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *
 static void ShowInWindow( int repetition )
 {
     static displayArea_t    last;
-    static int              lastBlank, lastSpeed;
+    static int              lastBlank, lastSpeed, wasLight = 1;
     int                     changed, by = Detail( &area ), row;
     unsigned                *dots;
 
@@ -115,7 +118,7 @@ static void ShowInWindow( int repetition )
     }
     Stage_Settle();
     changed = HasChanged();
-    if ( repetition && !changed && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
+    if ( repetition && !changed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
          && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
     }
@@ -126,6 +129,7 @@ static void ShowInWindow( int repetition )
     Window_Show( area.w, area.h, area.more, by );
     last = area;
     lastSpeed = Clock_Speed();
+    wasLight = Rush_IsLight();
     lastBlank = Clock_HostVBlanks();
 }
 

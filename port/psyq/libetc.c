@@ -71,8 +71,11 @@ int VSyncCallback( void (*f)() )
 
 static void HostVBlank( void )
 {
-    Clock_SetSpeed( Forward_Speed() );
+    int speed = Forward_Speed();                // it has to hear of every one
+
+    Clock_SetSpeed( rushing ? RUSH_SPEED : speed );
     Clock_WaitVBlank();
+    Rush_VBlank();
     Screen_VBlank();
     Card_VBlank();
     Settings_VBlank();
@@ -124,6 +127,8 @@ int VSync( int mode )
     // The game has done its work for a frame and waits: the moment for the port's own maps and menu.
     MiniMap_Frame( !running && !Film_IsPlaying() );
     SetMenu_Look( !running && !Film_IsPlaying() );
+    Pause_NextFrame();
+    Port_Apart( Rush_NextFrame );
     // at least one vertical blank, and at least mode of them since the last call
     do {
         WaitVBlank();

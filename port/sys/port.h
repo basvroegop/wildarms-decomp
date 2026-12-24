@@ -112,7 +112,25 @@ extern volatile int setMenuOpen;                    // the menu or the large map
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can
-void SetMenu_HoldGame( int on );                    // the port has a screen of its own: the game's time and the disc's sound stand still
+void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
+
+/* ===== Holding the game for them (pause.c) ===== */
+
+int  Pause_IsReady( void );                         // the leader stands: a screen may open. If not, ask again at the next frame
+void Pause_NextFrame( void );
+int  Pause_IsWaiting( void );                       // the game is to get no buttons
+void Pause_Hold( int on );                          // the game's time and the disc's sound stand still
+
+/* ===== A stretch of the game without showing it (rush.c) ===== */
+
+extern int  rushing;                                // the game runs as fast as it can, and the screen is black
+void Rush_Begin( void );
+void Rush_NextFrame( void );
+void Rush_VBlank( void );
+int  Rush_IsBlind( void );                          // nothing need be drawn into the game's picture
+int  Rush_IsLight( void );                          // the screen is as usual; else Rush_Shade makes it darker
+void Rush_Shade( unsigned *dots, int count );
+#define RUSH_SPEED          100                     // for Clock_SetSpeed: a sixth of a millisecond for a vertical blank, if the game can
 
 /* ===== Faults (crash.c) ===== */
 
@@ -192,7 +210,7 @@ void Clock_Hold( int on );                          // the game's time stands st
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
-void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one; more than 1: fast forward
+void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with

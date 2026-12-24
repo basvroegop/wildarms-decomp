@@ -376,6 +376,12 @@ int MapView_IsShown( void )
            && viewClip.state == VIEWCLIP_OFF && !Gfx_IsFading();
 }
 
+// The leader dashes, or slides on: from the momentum the game gives them on slippery ground and to a vehicle that flies.
+int MapView_IsLeaderSliding( void )
+{
+    return MapView_IsShown() && ( gameState.player->dash.state != 0 || Fld_AnyMomentum() );
+}
+
 // The step startState has reached when the choice has been made: a menu for loading that the player leaves again does not come to it.
 #define START_CHOSEN    3
 

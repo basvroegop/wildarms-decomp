@@ -12,6 +12,11 @@ NAME picks checks by the start of their names; without one, all of them.
     maps        the same at every entrance of every map; and there are no holes at the sides
     menu        the same with the menu open at every entrance
     effects     the same with every effect of the maps' own programs, and every script that starts some
+    seams       on the way over both worlds, on foot and in the vehicles, and with the maps' effects: no cloud, snow or light ends where
+                the console's picture ends
+    doors       into the places of both worlds and out again: no black bar beside the old edge while the view comes nearer, the
+                picture fades and the new map appears
+    pan         a scene in which the view goes over the world without the leader and shakes: no figure is cut at the old edge
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
     centred     films, the title, the choice of a save: as they were, with black sides
@@ -293,7 +298,7 @@ def menu():
                    for where, direction in sorted(entrances().items())], 30)
 
 
-def effects():
+def effect_jobs():
     """The effects of the maps' own programs (port/game/backdrops.c), in the widest room of their map: each one started by itself,
     each script that starts some, and one of each map with a nearer view. Of a map that has only rooms as wide as the original
     picture there is nothing to see at the sides. Some do not run without the scene they belong to: they end alike at 4:3."""
@@ -324,7 +329,185 @@ def effects():
                 scripts.add(start)
         # an address as the port's scripts have numbers: with a sign
         jobs += [('script_%d_%s' % (number, at), CARD_OF_PLACES, 0, place, dict(script=0x80100000 + int(at, 16) - 2**32)) for at in sorted(scripts)]
-    return places(jobs, 150)
+    return jobs
+
+
+def effects():
+    return places(effect_jobs(), 150)
+
+
+# ===== Seams =====
+
+NEAR = 40                                           # columns to compare with, on each side
+SEAM = 0.05
+WALLS = {'seam_effect_66_1'}                        # there the corner of a wall stands at that column all the way
+
+
+def cuts(rows):
+    """for each column the share of the rows in which the picture has a step there, and none right beside it"""
+    size, counts = len(rows[0]) // 3, [0] * (len(rows[0]) // 3)
+    for row in rows[16:]:
+        light = [sum(row[x:x + 3]) for x in range(0, len(row), 3)]
+        steps = [abs(a - b) for a, b in zip(light, light[1:])]
+        for x in range(1, size - 2):
+            if steps[x] >= 24 and steps[x] > 3 * (steps[x - 1] + steps[x + 1]):
+                counts[x + 1] += 1
+    return [count / (len(rows) - 16) for count in counts]
+
+
+def seam(shots):
+    """What lies over the ground must not end where the console's picture ends. Walls and trees have edges as well, but on the way the
+    ground moves and that column does not. So: how much more often than in the columns near it the picture has a step there,
+    on the average of all pictures; the larger one of both sides."""
+    most = 0
+    for side in 0, 320:
+        there, near = [], []
+        for rows, (left, right, start) in shots:
+            at = start + side
+            if left + 8 < at < right - 8:
+                found = cuts(rows)
+                there.append(found[at])
+                near.append([found[x] for x in range(max(left + 2, at - NEAR), min(right - 2, at + NEAR)) if abs(x - at) > 1])
+        if len(there) >= 4:
+            usual = [sum(column) / len(column) for column in zip(*near)] if len(set(map(len, near))) == 1 else [sum(map(sum, near)) / sum(map(len, near))]
+            most = max(most, sum(there) / len(there) - max(usual))
+    return most
+
+
+def seams():
+    """on foot over both worlds, in the vehicles, and on every map with an effect of its own in a room that is wide enough"""
+    def pictures_of(title, log):
+        shots = []
+        for path, *columns in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+)", log):
+            shots.append((read(Path(path + '.png')), tuple(map(int, columns))))
+        return shots
+
+    def one(job):
+        title, aspect, place, effect = job
+        base = OUT / title
+        card, slot = (WORLD, 6) if effect < 0 else (CARD_OF_PLACES, 0)
+        copy = base.with_suffix('.mcd')
+        shutil.copy(card, copy)
+        if effect < 0:
+            play = ['port/tests/vehicle.play,slot=6,kind=%d,folder=%s,save=%s' % (-1 - effect, OUT, title),
+                    '--shot=' + ','.join('%d:%s-%d.png' % (n, base, n) for n in range(900, 2100, 50))]
+        else:
+            play = ['port/tests/widescreen/seams.play,slot=%d,name=%s,effect=%d,' % (slot, base, effect) +
+                    ','.join('%s=%s' % pair for pair in zip(('toMap', 'toX', 'toZ', 'toDir'), place))]
+        done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none',
+                               '--card1=%s' % copy, '--play=' + play[0], *play[1:], *KINDS[aspect]],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        shots = pictures_of(title, done.stdout.decode('latin1'))
+        value = seam(shots) if done.returncode == 0 else None
+        for path in OUT.glob(title + '-*.png') if value is None or value <= SEAM else ():
+            path.unlink()                               # those of a seam stay, to look at
+        return title, value
+
+    worlds = [(at, x, z, d) for (at, x, z), d in sorted(entrances().items()) if at < 2]
+    jobs = [('seam_%d_%d_%d-%s' % (*place[:3], aspect.replace(':', '')), aspect, place, 0)
+            for i, place in enumerate(worlds) for aspect in (('16:10', '16:9', '21:9')[i % 3],)]
+    jobs += [('seam_ride_%d-%s' % (kind, aspect.replace(':', '')), aspect, None, -1 - kind) for kind in range(3) for aspect in ('16:10', '21:9')]
+    jobs += [('seam_%s' % name, '21:9', place, more['effect']) for name, _, _, place, more in effect_jobs() if name.startswith('effect_')]
+    found = list(POOL.map(one, jobs))
+    ran = [(value, title) for title, value in found if value is not None]
+    wrong = sorted((pair for pair in ran if pair[0] > SEAM and pair[1] not in WALLS), reverse=True)
+    assert len(ran) > 0.8 * len(jobs), 'only %d of %d ran' % (len(ran), len(jobs))
+    assert not wrong, '%d of %d stop at the old edge: %s' % (len(wrong), len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in wrong[:40]))
+    return '%d ways, most: %s; did not run: %s' % (len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in sorted(ran, reverse=True)[:6]),
+                                                   ' '.join(title for title, value in found if value is None) or 'none')
+
+
+# ===== In at a door and out again =====
+
+def bars(rows, columns):
+    """The columns beside the game's own picture that are black from top to bottom where that picture's edge is not. Beyond the last
+    tile of a room it is black as well, so one of them has to touch the edge."""
+    left, right, start = columns
+    found = []
+    for beside, edge in (range(left, start), start + 1), (range(start + 320, right), start + 318):
+        lit = [row for row in rows[20:220] if any(row[3 * edge:3 * edge + 3])]
+        if len(lit) >= 150:
+            black = [x for x in beside if sum(not any(row[3 * x:3 * x + 3]) for row in lit) > 0.95 * len(lit)]
+            found += black if start - 1 in black or start + 320 in black else []
+    return found
+
+
+def doors():
+    """Every place of both worlds: the view comes nearer, cross, the fade, the new map, and back. A picture every few frames."""
+    def one(job):
+        title, aspect, (at, x, z) = job
+        base = OUT / title
+        copy = base.with_suffix('.mcd')
+        shutil.copy(CARD_OF_PLACES, copy)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--skip-intro', '--headless', '--fast', '--card2=none', '--card1=%s' % copy,
+                               '--play=port/tests/widescreen/doors.play,slot=0,name=%s,toMap=%d,toX=%d,toZ=%d,toDir=0' % (base, at, x, z),
+                               *KINDS[aspect]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        log = done.stdout.decode('latin1')
+        inside = [int(n) for n in re.findall(r'play: map *= *(\d+)', log)]
+        wrong = []
+        for path, *columns in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+)", log):
+            path = Path(path + '.png')
+            if bars(read(path), tuple(map(int, columns))):
+                wrong.append(path.stem)                 # it stays, to look at
+            else:
+                path.unlink()
+        return done.returncode, wrong, inside and inside[0] != at, len(inside) > 1 and inside[0] != at and inside[1] == at
+
+    places = sorted(place for place in entrances() if place[0] < 2)
+    found = list(POOL.map(one, [('door_%d_%d_%d-%s' % (*place, aspect.replace(':', '')), aspect, place)
+                                for i, place in enumerate(places) for aspect in (('16:10', '16:9', '21:9')[i % 3],)]))
+    entered, left = sum(bool(inside) for _, _, inside, _ in found), sum(bool(out) for *_, out in found)
+    wrong = [name for _, names, _, _ in found for name in names]
+    assert not any(code for code, *_ in found), '%d did not run' % sum(code != 0 for code, *_ in found)
+    assert entered > len(found) / 2 and left > 4, 'only %d of %d entered, %d left' % (entered, len(found), left)
+    assert not wrong, '%d pictures have a black bar beside the old edge: %s' % (len(wrong), ' '.join(wrong[:12]))
+    return '%d places of both worlds, %d entered and %d left again: no black bar beside the old edge' % (len(found), entered, left)
+
+
+# ===== The view goes over the world by itself =====
+
+def torn(rows, at):
+    """how many rows in one go have a step between the columns at - 1 and at, and none beside them: a figure that is only drawn on one side"""
+    most = run = 0
+    for row in rows[20:220]:
+        a, b, c, d = [sum(row[3 * x:3 * x + 3]) for x in range(at - 2, at + 2)]
+        run = run + 1 if abs(b - c) > 40 and abs(b - c) > 2 * (abs(a - b) + abs(c - d)) else 0
+        most = max(most, run)
+    return most
+
+
+def pan():
+    """The leader is away then, and the game draws no figures of the world where the view is; the view shakes as well. No figure ends at the
+    old edge, and no black column stands there."""
+    def one(aspect):
+        base = OUT / ('pan-%s' % aspect.replace(':', ''))
+        copy = base.with_suffix('.mcd')
+        shutil.copy(CARD_OF_PLACES, copy)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--skip-intro', '--headless', '--fast', '--card2=none', '--card1=%s' % copy,
+                               '--play=port/tests/widescreen/pan.play,slot=0,name=%s' % base, *KINDS[aspect]],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        assert done.returncode == 0, 'the pan at %s did not run' % aspect
+        count, wrong = 0, []
+        for path, start in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns \d+ to \d+, the game's from (-?\d+)", done.stdout.decode('latin1')):
+            path, start = Path(path + '.png'), int(start)
+            rows = read(path)
+            count += 1
+            lines = [sum(not any(row[3 * x:3 * x + 3]) for row in rows[20:220]) for x in (start - 1, start, start + 319, start + 320)]
+            usual = max(torn(rows, start + side + by) for side in (0, 320) for by in range(-12, 13) if abs(by) > 1)
+            if sum(map(any, rows[100:120])) and max(lines) > min(lines) + 150 or max(torn(rows, start), torn(rows, start + 320)) > max(9, usual):
+                wrong.append(path.stem)                 # it stays, to look at
+            else:
+                path.unlink()
+        return count, wrong
+
+    found = list(POOL.map(one, ('16:10', '16:9', '21:9')))
+    wrong = [name for _, names in found for name in names]
+    assert min(count for count, _ in found) > 100, 'only %s pictures' % ', '.join(str(count) for count, _ in found)
+    assert not wrong, '%d pictures have something that ends at the old edge: %s' % (len(wrong), ' '.join(wrong[:12]))
+    return '%d pictures of the way, nothing ends at the old edge' % sum(count for count, _ in found)
 
 
 # ===== Battles =====
@@ -516,7 +699,7 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, menu, effects, fights, centred, sheet)
+          saves, maps, menu, effects, seams, doors, pan, fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

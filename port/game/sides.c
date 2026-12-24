@@ -25,8 +25,6 @@
 #include "gte.h"
 #include "sides.h"
 
-#define ABS( x )        ( ( x ) < 0 ? -( x ) : ( x ) )
-
 // What such a drawing writes of the console's memory: the variables of the game and of the map's program, and the block of
 // addresses between the two at the start. The rest is code, tables and the files of the map. port/tests/widescreen.py compares
 // all of the memory.
@@ -35,7 +33,6 @@
 #define SCRATCH         ( (void *)0x1F800000 )
 #define SCRATCH_SIZE    0x400
 
-#define PICTURE_W       320
 #define SCREEN_ENTRIES  3               // of the last table: windows, text, fades. The other entries are of the field
 #define ITEM_ICONS      900             // the resource of an animation that is an item's icon: it has no pictures
 #define PLENTY          0x4000          // dots: farther than anything
@@ -88,7 +85,7 @@ static void PutBack( void )
 // SIDE_BY further to the side on the screen. For rooms seen from straight above, nearly all of the field.
 // DEEP: the world map, and views that are turned, moved or nearer, where a move of the camera is not one on the screen. The
 // camera stays, so the figures and effects keep their places, which may lie beside the picture now. Only the tiles are taken from
-// SIDE_BY further on, and put there in the view's own space.
+// further on (TilesFrom), and put there in the view's own space.
 typedef enum {
     FLAT,
     DEEP
@@ -121,6 +118,40 @@ static void MaskTiles( const fldLayer_t *rec, s32 left, s32 right )
     fldMap.flightMask = flightMask;
 }
 
+// The column of the game's picture where a point of a layer lies, both from the middle of the view. Gfx_SetView first.
+static s32 Project( s32 x, s32 y )
+{
+    SVECTOR v;
+    DVECTOR xy;
+
+    v.vx = x;
+    v.vy = y;
+    v.vz = 0;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &xy );
+    return xy.vx;
+}
+
+// DEEP: how far on the tiles of a strip are taken from, for the view that is set. The game draws viewW dots of them, which
+// is wider than its picture when the view is nearer (at a place of the world map more than twice as wide). A strip that began
+// SIDE_BY further on then would begin beside the picture's edge and leave a black bar. So it begins earlier: at the edge or
+// within the game's picture, both at the top and at the bottom of a view that leans.
+static s32 TilesFrom( s32 by )
+{
+    s32 step = by < 0 ? -16 : 16, inner = by < 0 ? viewW / 2 : -viewW / 2;
+    s32 edge = by < 0 ? 0 : PICTURE_W, i;
+
+    for ( i = ( ABS( by ) < viewW - 16 ? ABS( by ) : viewW - 16 ) / 16; i > 1; i-- ) {
+        s32 top = Project( i * step + inner, -viewH / 2 ), bottom = Project( i * step + inner, viewH / 2 );
+
+        if ( by < 0 ? top >= edge && bottom >= edge : top <= edge && bottom <= edge ) {
+            break;
+        }
+    }
+    return i * step;
+}
+
 // What Fld_UpdateLayers does for a layer that has to be drawn anew, without the steps of its brightness.
 static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 left, s32 right )
 {
@@ -134,6 +165,10 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 l
     }
     if ( y < 0 ) {
         y = rec->rows * 16 + y % ( rec->rows * 16 );
+    }
+    Gfx_SetView( rec->view );
+    if ( way == DEEP ) {
+        by = TilesFrom( by );
     }
     x += by + rec->srcX;
     if ( worldMode ) {
@@ -153,7 +188,6 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 l
     rec->fineX = x & 0xF;
     rec->fineY = ( rec->srcY + y ) & 0xF;
     rec->grid->dirty = 1;
-    Gfx_SetView( rec->view );
     if ( way == DEEP ) {
         m->t[0] += m->m[0][0] * by >> 12;
         m->t[1] += m->m[1][0] * by >> 12;
@@ -196,21 +230,43 @@ static void DrawLayers( s32 buf, way_t way, s32 by, s32 left, s32 right )
     }
 }
 
+static s32 Wrapped( s32 x )             // a way over the world, the shorter one round
+{
+    x &= FLD_WORLD_MASK;
+    return x > FLD_WORLD_MASK / 2 ? x - FLD_WORLD_MASK - 1 : x;
+}
+
+// Whether the view has left the leader, as a script does that shows the world from above. On foot the game draws the figures of the
+// world within 192 dots of the leader, wherever the view is. So in such a scene ships and the like are not there on the console
+// either, and in a strip they would end where the game's picture begins.
+static s32 ViewIsAway( void )
+{
+    const fldLayer_t    *layer = gameState.player->layer;
+
+    return ABS( Wrapped( gameState.leader->body.x - viewW / 2 - layer->scrollX ) ) > 16
+           || ABS( Wrapped( gameState.leader->body.z - viewH / 2 - 16 - layer->scrollY ) ) > 16;
+}
+
 // The figures' places on the screen and whether they can be seen, as Fld_UpdateActors and Fld_RunPlayer have worked them out for
 // the game's camera. extra: how much farther to the sides than on the console they are seen.
 static void PlaceFigures( s32 by, s32 extra )
 {
     fldActor_t  *actor;
     s32         i, in, x, z;
+    s32         onFoot = worldMode && !( worldMode & WORLDF_FLYING );
+    s32         far = onFoot && ViewIsAway() ? 192 : viewW / 2 + 64 + extra;    // from the leader, or from the middle
 
     for ( i = 0, actor = fldActors; i < actorCount; i++, actor++ ) {
         if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_UNDER_AREA ) ) {
             continue;
         }
         x = actor->body.x - actor->layer->scrollX;
-        if ( worldMode ) {
-            x &= FLD_WORLD_MASK;
-            x -= x > FLD_WORLD_MASK / 2 ? FLD_WORLD_MASK + 1 : 0;
+        if ( onFoot ) {
+            x = Wrapped( x );
+            in = ABS( Wrapped( actor->body.z - gameState.leader->body.z ) ) < 152
+                 && ABS( Wrapped( actor->body.x - gameState.leader->body.x ) ) < far;
+        } else if ( worldMode ) {
+            x = Wrapped( x );
             z = ( ( actor->body.z - actor->layer->scrollY ) & FLD_WORLD_MASK ) - viewH / 2;
             in = z > cullTop - 32 && z < cullBottom + 16;
         } else {
@@ -220,7 +276,7 @@ static void PlaceFigures( s32 by, s32 extra )
         actor->anim.pos.vx = x * ( actor->anim.flags & 0x2 || !worldMode ? scaleX : 1 );
         actor->anim.flags &= 0x3FFF & ~( 0x2000 | 0x800 );
         actor->body.flags &= ~BODYF_DRAWN;
-        if ( in && ABS( x ) < viewW / 2 + 64 + extra ) {
+        if ( in && ( onFoot || ABS( x ) < far ) ) {
             actor->anim.flags |= 0x2000;
             actor->body.flags |= BODYF_IN_VIEW;
             if ( ( actor->layer->tiles[Fld_GetActorTile( actor )].upper & 0x6000 ) == 0x6000 ) {
@@ -275,8 +331,7 @@ static void DrawEffects( u_long **ot, s32 buf, way_t way, s32 by )
         view->trans.vz += m->m[2][0] * by >> 12;
         gameSettings.screenX += by;
     }
-    Fld_RunMapProgram( ot, buf );
-    Backdrops_GoOn( buf, by > 0 ? 1 : -1 );
+    Backdrops_Run( ot, buf, by, way == DEEP ? &usual.trans : NULL );
     if ( way == DEEP ) {
         gameSettings.screenX -= by;
         *view = usual;
@@ -284,18 +339,22 @@ static void DrawEffects( u_long **ot, s32 buf, way_t way, s32 by )
     }
 }
 
+#define SHAKE_MOST      4               // dots, of a view that a script shakes
+
 // The columns from left to right - 1 of the picture.
 static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 right )
 {
-    s32 i, tiles = by;
+    s32 i;
 
-    if ( way == DEEP && viewW - 16 < SIDE_BY ) {
-        tiles = by < 0 ? 16 - viewW : viewW - 16;       // of a nearer view fewer are drawn: these have to go on where those end
+    if ( viewMotion.shakeX.half.step != 0 ) {
+        // the shaken tiles leave a black column or two at the edge of the console's picture. The strip goes on under them
+        left -= by > 0 ? SHAKE_MOST : 0;
+        right += by < 0 ? SHAKE_MOST : 0;
     }
 
     sidesRunning = 1;
     windowsOn = 0;
-    DrawLayers( buf, way, tiles, left, right );
+    DrawLayers( buf, way, by, left, right );
     if ( way == FLAT ) {
         for ( i = 0; i < fldLayerCount; i++ ) {
             fldLayers[i].scrollX += by;
@@ -349,18 +408,7 @@ static s32 Clamp( s32 x, s32 least, s32 most )
 // The column of the screen where a column of the room lies (both from the left edge of the console's picture).
 static s32 OnScreen( s32 x, way_t way )
 {
-    SVECTOR v;
-    DVECTOR xy;
-
-    if ( way == FLAT || ABS( x ) == PLENTY ) {
-        return x;
-    }
-    v.vx = x - viewW / 2;
-    v.vy = v.vz = 0;
-    gte_ldv0( &v );
-    gte_rtps();
-    gte_stsxy( &xy );
-    return xy.vx;
+    return way == FLAT || ABS( x ) == PLENTY ? x : Project( x - viewW / 2, 0 );
 }
 
 static void DrawField( u_long **ot, s32 buf )

@@ -11,7 +11,7 @@
 // The game is one picture ahead of the screen: when it waits for the screen, it has put together the picture that appears after the
 // next one. So the small map of now waits for its picture too.
 //
-// The large one holds the game as the settings menu does (setmenu.c). The field has no use for Select. When the player has given it
+// The large one holds the game as the settings menu does (pause.c). The field has no use for Select. When the player has given it
 // one in the game's "Controller Config.", that one counts and there is no large map. Pressed with Start or a shoulder button it is
 // the game's as well: the six together are its way back to the title.
 #include <stdlib.h>
@@ -171,6 +171,7 @@ void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by )
 #define BACK_TO_TITLE   ( BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )    // with Select
 
 static int          mayOpen, asked;             // Select would open it now; it has been pressed
+static int          isOpening;                  // it waits until the leader stands (pause.c)
 static int          isOpen;
 
 // Small triangles at the edge of the canvas on whose side the map goes on.
@@ -252,7 +253,7 @@ static void RunLarge( void )
     for ( x = 0; x < w * by * h * by; x++ ) {
         behind[x] = behind[x] >> 2 & 0x3F3F3F;
     }
-    SetMenu_HoldGame( 1 );
+    Pause_Hold( 1 );
     for ( last = ~0u; ; last = held ) {
         MapDraw( &to, &view, part );
         memcpy( canvas, behind, w * by * h * by * sizeof( *canvas ) );
@@ -283,7 +284,7 @@ static void RunLarge( void )
         to.top = First( to.top + to.h / 2, to.h, allH );
     }
     Screen_ShowInstead( NULL, 0, 0, 0, 1 );
-    SetMenu_HoldGame( 0 );
+    Pause_Hold( 0 );
 }
 
 unsigned MiniMap_Look( unsigned held )
@@ -295,6 +296,7 @@ unsigned MiniMap_Look( unsigned held )
     }
     if ( !( held & BUTTON_SELECT ) || held & BACK_TO_TITLE ) {
         mine = 0;
+        isOpening &= !( held & BACK_TO_TITLE );
     } else if ( !wasHeld && largeMap && mayOpen ) {
         mine = asked = 1;
     }
@@ -311,13 +313,13 @@ static void Frame( void )
     static int          wasStarting;
     const unsigned char *save;
     viewPlace_t         place;
-    int                 isStarting, isWanted = asked;
+    int                 isStarting, isWanted = asked || isOpening;
     small_t             *old = ready;
 
     ready = next;
     next = old;
     next->w = 0;
-    mayOpen = asked = 0;
+    mayOpen = asked = isOpening = 0;
     if ( !Program_IsPlayed() ) {
         return;
     }
@@ -355,6 +357,10 @@ static void Frame( void )
     }
     mayOpen = largeMap && MapView_IsSelectFree();
     if ( isWanted && mayOpen && !Card_IsBusy() && !Screen_ShowsFilm() ) {
+        if ( !Pause_IsReady() ) {
+            isOpening = 1;
+            return;
+        }
         Log_Print( LOG_SYS, "map: room %d of map %d", view.room, view.map );
         isOpen = 1;
         RunLarge();

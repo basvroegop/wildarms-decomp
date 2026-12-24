@@ -76,10 +76,10 @@ the opening film, the title. Options, most of them for tests:
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
-| `--quick-battle` | a short fade to black into a battle instead of the picture that breaks up (`--no-quick-battle`), see "Into a battle" |
+| `--quick-battle` | a short fade to black into a battle, and then everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
-| `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `r2` (the right trigger, the default), `rstick`, `r3` or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
+| `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `r3` (the right stick pressed, the default), `r2` (the right trigger), `rstick` (the right stick pushed) or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
 | `--forward-switch` | from one press to the next instead of as long as it is held (`--forward-hold`) |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=select` | Select opens a map of the room (`--large-map=off`, the default) |
@@ -104,7 +104,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
-| fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right trigger (R2), or the right stick pushed to any side, or one of the sticks pressed |
+| fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right stick pressed (R3), or the right trigger (R2), or the right stick pushed to any side, or the left one pressed |
 | the large map, when it is on in the settings | Backspace (Select) | Back (Select) |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
@@ -221,7 +221,7 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Into a battle | `battle = original` or `quick` | original |
 | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button does nothing |
-| Forward button | `forwardbutton = r2`, `rstick`, `r3` or `l3` | r2: the right trigger |
+| Forward button | `forwardbutton = r3`, `r2`, `rstick` or `l3` | r3: the right stick pressed |
 | Forward key | `forwardkey = tab`, `f` or `rctrl` | tab |
 | Forward works | `forwardway = hold` or `switch` | hold |
 | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
@@ -516,23 +516,27 @@ the leader walks to the edge of the picture as in the original, only further fro
 - **Figures the game has never drawn** (`Sides_FirstPicture`): their animation stands before its first picture, and with a menu open the
   game holds animations there. The strips would draw picture number -1, garbage that overwrote memory: a crash in 9 of the 245 entrances
   when the menu opened (2026-12-24, the first one in Memory Temple). They get their first picture now; the check is `widescreen.py menu`.
-- **256 dots**, because most clouds and mists that hang before the screen repeat after 256: they go on without a seam.
+- **256 dots**, because most mists that hang before the screen repeat after 256: they go on without a seam.
 - **The effects of the maps' own programs** (`src/cdstg*`: clouds, water, light, frames) are as wide as the console's picture, and only the
   program knows whether one lies on the ground or on the screen. The program runs for each strip with everything moved, and what does not
-  repeat after 256 dots is moved, stretched or turned over by a table in `port/game/backdrops.c`: 13 effects in 23 maps, by the addresses of their
-  primitives. The others were looked at too, each in the widest room of its map, and need nothing. A few do not run outside
+  repeat after 256 dots is moved, stretched or turned over by a table in `port/game/backdrops.c`, by the addresses of their primitives.
+  Single things that a program moves about (clouds and birds over the world, snowflakes, leaves, bats, sparks) are the same ones at the sides:
+  the strip draws those whose place is there, so one that crosses the old edge does it whole. The others were looked at too, each in the widest room of its map, and need nothing. A few do not run outside
   their scene and have not been seen wide: `TiledScroll` of map 89, `RushBand` and `RushPoints` of 76, some of 19.
-- Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on.
+- Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on. How far depends on how near the view is:
+  the strip begins at or within the old edge (else there is a black bar while a place on the world is entered).
 - Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
   whom the original leaves standing because nobody can see them stands still at the side until they come near the
   middle. Anything else would change random numbers, meetings and scripts.
 
 ### What to know
 
-- Single snowflakes, sparks, bubbles and birds of a map's own effects come back 256 dots further to the side, and one that lies just over
-  the edge of the original picture can be cut there.
-- At 21:9 a cloud over the world can appear or go within the picture, far at the side: the game lets them go round at a width made
-  for its own.
+- At 21:9 a cloud over the world appears or goes within the picture, in the outermost 30 to 60 dots: the game lets them go round at 256 dots
+  from the middle. Birds over the world it takes away at 176 dots, up to 16 within the edge at 16:10.
+- On foot on the world the game shows figures only within 192 dots of the leader. When a script moves the view away from the leader (the pan after
+  Berry Cave) the sides keep to that, so a figure is there wholly or not at all. One very large figure of the first world is still cut
+  at the old edge for about 20 dots of its way.
+- The space scene of map 76 is a picture of 320 x 144 dots with black all round, and stays that.
 - In a battle seen from high above, at 21:9, the edge of the ground can show for a moment; at the start a unit that waits for its
   entrance can stand at the side already, and in a hall a wall can end within the picture.
 - **What it costs**, in milliseconds a frame on the Ryzen, usual (as in the table of "A higher resolution"; the most is two to three times that):
@@ -609,8 +613,32 @@ Nintendo's layout on as well, A is on the right for the port too, but as Xbox's 
 ## Into a battle
 
 The original breaks the picture of the field up into tiles, or whirls it round before special battles; both take 48 frames. "Quick"
-makes both a fade to black of 8 frames (`port/game/quickwipe.c`): seven pictures, each an eighth darker, and a black one. Then the battle begins as
-it always does, by fading in from black, about 15 frames later. Battles that begin without a wipe in the original still do.
+makes both a fade to black of 8 frames (`port/game/quickwipe.c`): seven pictures, each an eighth darker, and a black one. The next picture shows
+everybody in their place, becomes light in 8 vertical blanks, and the menu opens meanwhile. Battles that begin without a wipe in the original
+still do.
+
+**The scene at the start** (the camera sweeps in, the party walks to its places, the monsters grow) is not shown. Vertical blanks (60 a
+second) from the encounter to the menu, in five battles:
+
+| | original | quick, until 2026-12-24 | quick |
+|---|---|---|---|
+| the wipe, or the fade | 52 | 12 | 12 |
+| the camera's sweep (`BTL_STATE_START`) | 104 | 104 | |
+| the party's models | 10 | 10 | |
+| the party walks in | 58 | 58 | |
+| the camera goes home | 2 to 40 | 2 to 40 | |
+| the monsters' models, and they grow | 32 to 62 | 32 to 62 | |
+| until the menu can be used | 8 | 8 | 8 |
+| together | 272 to 334 | 232 to 294 | about 24, with 60 to 80 ms (4 or 5 blanks) for the scene on the Ryzen |
+
+- Nothing is left out: the game goes through every frame of the scene, as fast as it can (`port/sys/rush.c`), with a black screen. Its vertical blanks
+  come a hundred times as fast (the clock of fast forward), what it would draw into its picture is not drawn, and its sounds take their voices
+  but are silent. So the battle that then stands there is the original's: 220 frames after the wipe the console's memory is the same but for the play time,
+  the same random numbers have been taken, and every picture from there on is the original's of the same frame, also with "Preemptive Strike!!!"
+  and "Ambushed!!!". The music has a clock of its own and begins as it does without this. In the play time the scene still counts.
+- A battle that a script of the map begins (`RUNF_SCRIPT`: bosses, events) shows its scene, for there somebody may speak or move first; it has the short fade only.
+- What is held on the field when the fade ends, or pressed in the dark, counts again when it has been let go. Else the direction one walked in, or the
+  dash button, would choose something in the menu. Fast forward's button goes on.
 
 - `Btl_DrawWipe` draws the wipe, and the linker leads the game's call of it to `QuickWipe_Draw` (`port/sys/before.S`), so `src/` is unchanged.
   The last picture of the field is drawn whole, as four sprites. Sprites are exact at every resolution, and in a wider picture they come with
@@ -618,7 +646,7 @@ it always does, by fading in from black, about 15 frames later. Battles that beg
 - With the black picture the game's own wipe runs to its end in one go, into a list that is never drawn. So it has taken the same
   random numbers and leaves the same variables behind. The encounter, the sound and the start of the music come before it and are not touched.
 - **What differs:** the battle comes 40 frames sooner, so the clocks (the play time, the frame counter), and with them the voices that still
-  sound, are at another moment. 120 frames into the battle nothing else in the console's memory differs, but for the field's old
+  sound, are at another moment. 220 frames into the battle nothing else in the console's memory differs, but for the field's old
   lists for drawing; whole fights on Auto Battle last as long to the frame.
 - A change in the settings menu in the middle of a wipe counts from the next one on.
 
@@ -646,11 +674,11 @@ With the fix off the game's own function is called as before.
 
 The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
 
-**The button.** On a controller the right trigger, R2 (decided by the user, 2026-12-24). The other choices are the right stick pushed to any side and one
-of the sticks pressed; both sticks together still open the menu, and that press never counts for fast forward. The keys are Tab, F or the
+**The button.** On a controller the right stick pressed, R3 (decided by the user after a first evening with R2, 2026-12-24). The other choices are the
+right trigger, the right stick pushed to any side and the left one pressed. A settings file that names a button keeps it. Both sticks together still open the menu, and that press never counts for fast forward. The keys are Tab, F or the
 right Ctrl. Like all keys they do not count while a controller plays (why: "Build and run").
 
-R2 is a button of the game as well, the sticks are not. What the original does with it, and what is lost while it means fast forward:
+R2 is a button of the game as well, the sticks are not. So it is no longer the first choice. What the original does with it, and what is lost for who chooses it:
 
 | | R2 in the original | while it is fast forward's |
 |---|---|---|
@@ -661,7 +689,7 @@ R2 is a button of the game as well, the sticks are not. What the original does w
 | "Controller Config." | can be given a meaning, such as Dash; that is kept in the save | that meaning is lost, and R2 cannot be chosen there |
 
 The game gets R2 as ever while fast forward is off or has another button, and in the logos, films and the title. Fast forward is a matter of
-the controller only: the key that stands for R2 (2) always goes to the game. Who misses the page down, or has R2 in use, chooses the right stick.
+the controller only: the key that stands for R2 (2) always goes to the game.
 
 **How.** Only the vertical blanks come faster. While it is on, the game's clock stands still as with `--fast`, and waiting for a blank takes a half, a third or
 a quarter of the real time. So every frame has just the blanks it waits for. A machine that is too slow for the speed goes as
@@ -775,6 +803,9 @@ the time until the screen saver (any button counts), and the way back to the tit
 - when "Controller Config." has given Select a meaning, that one counts and there is no large map;
 - with Start or a shoulder button held it is the game's. When those come a moment later, the large map closes and the game gets all of them.
 
+Both open when the leader stands (`port/sys/pause.c`): who dashes or slides then gets no buttons for the third of a second it takes, which is
+the stop of a dash button let go, and not a run that goes on by itself when the screen closes. On ice they wait for 45 frames at most.
+
 While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; Select, cross or circle
 closes it, and the game does not see that press.
 
@@ -887,9 +918,9 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
-| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
-| `quickbattle.py` | the quick way into a battle, picture by picture in every shape, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; two sheets to look at; half a minute; its scripts are in `quick/` |
+| `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, whose R2 is when, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, the three looks, chests, people and the trail, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
@@ -959,13 +990,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
-  `quickwipe.c`, the fade into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from.
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the maps for the player (`minimap.c`, drawn by `mapdraw.c`; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, drawn by `mapdraw.c`; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".

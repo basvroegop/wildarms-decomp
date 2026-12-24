@@ -238,7 +238,8 @@ void Wide_Draw( const unsigned long *word, int length )
     drawState_t before;
     int         by = STAGE_X, x0, x1;
 
-    if ( draw.clipX1 >= PICTURE_W || draw.clipY1 >= STAGE_H || draw.clipY0 / PICTURE_H != draw.clipY1 / PICTURE_H ) {
+    // The game's second picture begins at row 232 for what comes after Fld_AddQuadLists' areas, so its rows do not say which it is.
+    if ( draw.clipX1 >= PICTURE_W || draw.clipY1 >= STAGE_H || draw.clipY1 - draw.clipY0 >= PICTURE_H ) {
         Raster_Draw( word, length );                // a texture is made, or it is a picture of 640 x 480
         if ( draw.clipX0 < PICTURE_W && draw.clipY0 < STAGE_H ) {
             Stage_Stale();

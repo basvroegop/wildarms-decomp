@@ -19,8 +19,6 @@
 #define WIDTH           320                     // of the drawing
 #define HEIGHT          240
 
-volatile int            setMenuOpen;
-
 /* ===== The game's pictures ===== */
 
 #define ART_FILE        "\\SYS\\SY0.BIN;1"
@@ -363,6 +361,7 @@ static int          row, top;                   // under the cursor; the first o
 static int          sure;                       // "All defaults" has been picked once
 static const char   *problem;                   // why the settings could not be kept
 static int          wanted, wantedAt;           // SetMenu_Ask
+static int          atOnce;                     // SetMenu_AskNow
 
 static void Move( int by )
 {
@@ -545,19 +544,10 @@ int SetMenu_IsAsked( void )
     return wanted;
 }
 
-void SetMenu_HoldGame( int on )
+void SetMenu_AskNow( void )
 {
-    if ( on ) {
-        Clock_SetSpeed( 1 );
-        Clock_Hold( 1 );
-        Stream_Hold( 1 );
-        Input_IgnoreHeld();
-        setMenuOpen = 1;
-    } else {
-        setMenuOpen = 0;
-        Stream_Hold( 0 );
-        Clock_Hold( 0 );
-    }
+    SetMenu_Ask();
+    atOnce = 1;
 }
 
 void SetMenu_Look( int safe )
@@ -565,7 +555,11 @@ void SetMenu_Look( int safe )
     if ( !wanted ) {
         return;
     }
-    wanted = 0;
+    if ( safe && ( rushing || ( !atOnce && !Pause_IsReady() ) ) ) {
+        wantedAt = Clock_VBlanks();
+        return;
+    }
+    wanted = atOnce = 0;
     if ( !safe || Card_IsBusy() || Screen_ShowsFilm() || Clock_VBlanks() - wantedAt > ASKED_LONG_AGO || !LoadArt()
          || !TakePicture() ) {
         Log_Print( LOG_SYS, "settings: not now" );
@@ -573,10 +567,10 @@ void SetMenu_Look( int safe )
     }
     Log_Print( LOG_SYS, "settings: the menu opens" );
     ChooseFrame();
-    SetMenu_HoldGame( 1 );
+    Pause_Hold( 1 );
     Run();
     Input_IgnoreHeld();                                 // what closed the menu is not for the game
     Screen_ShowInstead( NULL, 0, 0, 0, 1 );
-    SetMenu_HoldGame( 0 );
+    Pause_Hold( 0 );
     Log_Print( LOG_SYS, "settings: the game goes on" );
 }

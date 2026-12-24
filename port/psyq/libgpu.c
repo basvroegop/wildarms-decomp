@@ -447,6 +447,8 @@ static void DrawCommand( const u_long *word, int length )
     if ( code == 0x02 ) {
         setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15, word[2] >> 16 & 0x1FF );
         Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
+    } else if ( code >= 0x20 && code < 0x80 && Rush_IsBlind() && draw.clipX1 < 320 && draw.clipY1 < STAGE_H ) {
+        return;                                 // a picture that nobody will see
     } else if ( code >= 0x20 && code < 0x80 ) {
         if ( ( code & 4 ) && !( code >= 0x40 && code < 0x60 ) && ( buttonSymbols || keptVram ) ) {
             LookAtTexture( word );

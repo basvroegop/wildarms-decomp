@@ -34,13 +34,13 @@ Steam Deck or Nintendo, the keys of the keyboard, or, with "Automatic", those of
 Nintendo controllers go by their letters: A, on the right, is cross (yes), B, below, is circle (no), X is square and Y is
 triangle. All others go by the places. When Steam stands in between (Steam Input) the game cannot see that it is a
 Nintendo controller: then B, below, says yes; "Nintendo", chosen by hand, shows it so.
-Into a battle: "Quick" is a short fade to black instead of the picture that breaks up.
+Into a battle: "Quick" is a short fade to black, and then everybody stands ready: without the picture that breaks up,
+  and without the scene at the start of a battle. Battles that belong to the story keep that scene.
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
 Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold
-the right trigger, R2 (keyboard: Tab), and the music plays on as it was. R2 then no longer turns a page down in lists,
-nor does what you gave it in "Controller Config."; if you miss that, choose the right stick, pushed to any side, in
-Settings. Another key, or one press for on and the next for off, is there too. Two small triangles in a corner show
+the right stick pressed (R3; keyboard: Tab), and the music plays on as it was. In Settings you can take the left stick, the right one
+pushed to any side, or the right trigger, R2, which then no longer turns a page down in lists. Another key, or one press for on and the next for off, is there too. Two small triangles in a corner show
 it. Films and the title keep their speed. The time played in your saves counts along: ten minutes at 3 x are half an
 hour.
 Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map" opens

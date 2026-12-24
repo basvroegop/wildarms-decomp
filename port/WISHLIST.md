@@ -13,7 +13,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; Nintendo's own controllers go by their letters; not tried with real controllers yet |
 | Quick battle transition | user, 2026-12-23 | **done** (2026-12-24): a fade to black of 8 frames, in the settings menu |
-| Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; on R2 (user, 2026-12-24) |
+| Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; on the right stick pressed (user, 2026-12-24; at first on R2) |
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
@@ -50,9 +50,9 @@ stands where: `README.md`, "Button symbols".
 Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, where it stays at normal speed, and what it does to the time played: `README.md`,
 "Fast forward".
 
-- Decided (user, 2026-12-24) and done: the button on a controller is R2; the right stick and pressing one of the sticks can be chosen. What R2
-  does in the original, and what is lost, is in `README.md`: only a page down in lists, and a meaning given to it in "Controller Config.".
-- Proposed, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
+- Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; R2, the right stick pushed and the left one pressed
+  can be chosen. What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists, and a meaning given to it in "Controller Config.".
+- Proposed while R2 was the button, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
   fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
 - What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
   for the speed at a high resolution); more buttons to choose from, such as those on the back of some controllers.
@@ -140,10 +140,12 @@ In the order of building; each is an option and off by default, as all of the ab
 
 | | wish | state |
 |---|---|---|
-| 1 | Select during a dash: the leader stands still behind the large map, as when the button is let go | a fault, being mended |
-| 1 | World map, wide picture: a black bar at the side when a place is entered (Berry Cave) | a fault, being mended |
-| 1 | Fast forward on the right stick pressed (`r3`) by default, no longer on R2 | begun |
-| 1 | The quick way into a battle quicker still: without the scene at its start | begun |
+| 1 | Select during a dash: the leader stands still behind the large map, as when the button is let go | **mended** (2026-12-24), for the settings menu too |
+| 1 | World map, wide picture: a black bar at the side when a place is entered (Berry Cave) | **mended** (2026-12-24) |
+| 1 | World map, wide picture: clouds only within the old 4:3 field | **mended** (2026-12-24), with snow, leaves and birds |
+| 1 | World map, wide picture: figures cut at the old edge while a scene moves the view | **mended** (2026-12-24) |
+| 1 | Fast forward on the right stick pressed (`r3`) by default, no longer on R2 | **done** (2026-12-24) |
+| 1 | The quick way into a battle quicker still: without the scene at its start | **done** (2026-12-24); battles of the story keep it |
 | 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | not begun |
 | 2 | Maps: an open chest has a mark of its own | not begun |
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | not begun |

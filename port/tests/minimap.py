@@ -22,6 +22,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     gone        none in a menu, on the way into a battle, in one, at the choice of a save, on the world map; Select opens nothing there
     same_...    with all of it on, in every look, the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
+    dash        opened in the middle of a dash, or a slide on ice, it waits until the leader has come to a stand; the settings menu too
     bound       Select with a meaning from "Controller Config." is the game's, and so it is beside L1; the way back to the title works
     before      only with BEFORE=FILE, the program as it was before these options: with them off all is the same. So:
                 port/pk env BEFORE=FILE port/tests/minimap.py before; JOBS goes in the same way
@@ -764,6 +765,27 @@ def select():
         '; %d words of the sound driver, for the music plays on' % len(differ[0]) if differ[0] else '')
 
 
+def dash():
+    """a town, and the only ice there is"""
+    def one(job):
+        (toMap, x, z, d), charge, screen, letgo = job
+        title = 'dash-%d-%d-%d-%d' % (toMap, charge, screen, letgo)
+        log = run(title, 'dash', *BOTH, toMap=toMap, toX=x, toZ=z, toDir=d, charge=charge, screen=screen,
+                   letgo=letgo)
+        return {name: int(value) for name, value in re.findall(r'(way|slid|opened) ?= (-?\d+)', log)}
+
+    town, ice = (4, 1152, 1230, 0), (64, 1808, 200, 0)
+    jobs = [(where, charge, screen, letgo) for where in (town, ice) for charge in (8, 70) for screen, letgo in ((0, 0), (1, 0), (1, 1), (2, 0), (2, 1))]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    for (where, charge, screen, letgo), ends in found.items():
+        if screen:
+            plain, most = found[where, charge, 0, 0]['way'], 33 if where is town else 47
+            assert ends['opened'] <= most, 'it opens after %d frames' % ends['opened']
+            assert where is ice or ends['slid'] == 0, 'the leader goes on by %d dots afterwards' % ends['slid']
+            assert abs(ends['way'] + ends['slid'] - plain) <= 12, '%d dots of braking, not %d' % (ends['way'] + ends['slid'], plain)
+    return 'map and menu open when the leader has braked, as after letting go; nobody runs on afterwards (on ice the rest of a long slide)'
+
+
 def bound():
     run('bound', 'bound', *BOTH)
     return 'with a use in the game, or beside L1, it is the game\'s; all six buttons lead to the title'
@@ -783,7 +805,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, sign, looks, islands, people, chests, trail, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
+    for one in marks, doors, unseen, shapes, sign, looks, islands, people, chests, trail, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, before:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

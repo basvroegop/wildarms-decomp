@@ -6,8 +6,8 @@
 // Four settings: how fast (0: not at all), with which button of a controller, with which key, and whether it is on as long as
 // one holds that or from one press to the next. input.c asks here at each look at the buttons, on the game's thread.
 //
-// The game has no use for the sticks and for these keys, but it has one for R2, the first choice on a controller: it turns a page down
-// in a list, and its own "Controller Config." can give it more. As long as fast forward is on in the settings and R2 is its button,
+// The game has no use for the sticks and for these keys, but it has one for R2, which can be chosen on a controller: it turns a page
+// down in a list, and its own "Controller Config." can give it more. As long as fast forward is on in the settings and R2 is its button,
 // the game does not get it (Forward_TakeTrigger); else it is the game's as ever. The key that stands for R2 always is.
 //
 // Only WILDARMS.EXE goes faster, the game itself. The films, the title that waits for the end of its music, the logos and the
@@ -18,7 +18,7 @@ int                     forwardSpeed;                   // 0: off, 1: twice, 2: 
 int                     forwardButton, forwardKey;
 int                     forwardSwitch;                  // a press turns it on, the next one off
 
-static const unsigned   buttons[] = { BUTTON_RTRIGGER, BUTTON_RSTICK, BUTTON_R3, BUTTON_L3 };
+static const unsigned   buttons[] = { BUTTON_R3, BUTTON_RTRIGGER, BUTTON_RSTICK, BUTTON_L3 };
 static const unsigned   keys[] = { BUTTON_TAB, BUTTON_F, BUTTON_RCTRL };
 
 #define BOTH_STICKS     ( BUTTON_L3 | BUTTON_R3 )       // these open the settings menu
