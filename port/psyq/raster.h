@@ -2,6 +2,8 @@
 #ifndef PORT_RASTER_H
 #define PORT_RASTER_H
 
+#include "port.h"
+
 // Without a wider picture everything is drawn once. With one (wide.c) what goes into the game's picture is drawn once by
 // the console's rules alone, and once more on the stage, which has the finer dots as well.
 typedef enum { DRAW_USUAL, DRAW_CONSOLE, DRAW_STAGE } drawPart_t;
@@ -21,5 +23,8 @@ extern drawState_t draw;                        // libgpu.c
 
 // a polygon, line or rectangle: word points at the command (0x20 to 0x7F), length is its number of words
 void Raster_Draw( const unsigned long *word, int length );
+
+// The same by the console's rules alone, with another video memory in the place of vram; the state stays as it was.
+void Raster_DrawIn( unsigned short (*memory)[VRAM_W], const unsigned long *word, int length );
 
 #endif

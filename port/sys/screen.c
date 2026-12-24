@@ -13,6 +13,7 @@ static displayArea_t    area;
 static int              shownSinceVBlank;       // whether the window has this vertical blank's picture
 static const unsigned   *instead;               // Screen_ShowInstead: a picture of the port's own
 static displayArea_t    insteadArea;            // its size
+static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 1 };
 
 /* ===== Pictures ===== */
 
@@ -37,6 +38,9 @@ static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
     const unsigned short    *line = vram[from->more ? from->y + row : ( from->y + row ) & ( VRAM_H - 1 )];
     int                     i;
 
+    if ( from == &allMemory && keptVram ) {
+        line = keptVram[row];                       // a test looks at what the game has
+    }
     if ( from == &insteadArea ) {
         memcpy( to, instead + row * from->w, from->w * sizeof( *to ) );
         return;
@@ -318,8 +322,6 @@ static struct {
 
 static void WriteWanted( void )
 {
-    static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 1 };
-
     Stage_Settle();
     if ( wanted.what == SHOT_RAM ) {
         WriteMemory( wanted.path );

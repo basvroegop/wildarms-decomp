@@ -425,6 +425,8 @@ enum { SYMBOLS_PLAYSTATION, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOL
 
 // the pictures of a set: L2, R2, L1, R1, triangle, circle, cross, square, SELECT and START, as the game has them
 #define BUTTON_SYMBOLS      10
+#define SYMBOL_FACES        4                       // the first of the four
+#define SYMBOL_START        9
 #define BUTTON_W            40                      // the widest
 #define BUTTON_H            12
 #define TITLE_W             224                     // the title's line with START
@@ -441,6 +443,7 @@ int  Buttons_Set( void );                           // the set in force
 void Buttons_SetPad( int set );                     // from the window's thread: what "Automatic" is now
 void Buttons_SetKey( unsigned button, char letter );    // the same: what is printed on the button's key
 void Buttons_Draw( int set, int symbol, buttonPicture_t picture );
+void Buttons_Place( int symbol, int *x, int *y );    // of the game's picture in the second sheet of SY0.BIN
 void Buttons_BeginFrame( void );
 void Buttons_LookAt( int x0, int y0, int x1, int y1 );  // this part of video memory is about to be drawn with
 

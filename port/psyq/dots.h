@@ -22,6 +22,7 @@ enum { RED, GREEN, BLUE, TEX_U, TEX_V, VALUES };
 typedef struct {
     texture_t               texture;
     int                     raw, semi, blend, dither;
+    unsigned short          (*memory)[VRAM_W];  // the video memory with the texture
     const unsigned short    *clut;
     int                     pageX, pageY;
     int                     andU, orU, andV, orV;   // the texture window
@@ -40,7 +41,7 @@ INLINE unsigned Texel( const paint_t *p, texture_t texture, unsigned u, unsigned
 
     u = ( u & p->andU ) | p->orU;
     v = ( v & p->andV ) | p->orV;
-    line = vram[p->pageY + v];                          // a page is 256 high and starts at 0 or 256
+    line = p->memory[p->pageY + v];                          // a page is 256 high and starts at 0 or 256
     switch ( texture ) {
     case TEX_4BIT:
         return p->clut[line[( p->pageX + ( u >> 2 ) ) & ( VRAM_W - 1 )] >> ( u & 3 ) * 4 & 0xF];

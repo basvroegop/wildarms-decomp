@@ -33,6 +33,7 @@ enum { ART_COLOURS, ART_FONT, ART_WINDOW, ART_CURSOR = 5 };
 // where in ART_COLOURS: tables of 16 colours
 #define COLOURS_FONT    0x000                   // 16 of them, a letter's colour is the row 15 - n
 #define COLOURS_WINDOW  0x200
+#define COLOURS_BUTTONS 0x380
 #define COLOURS_CURSOR  0xC00
 
 // the frame as the "Window" editor changes it, in video memory
@@ -47,6 +48,8 @@ typedef unsigned char   colourIndex_t;
 static int              artLoaded, artMissing;
 static colourIndex_t    font[256][256], cursorCells[32][256];
 static colourIndex_t    frameDots[FRAME_SIDE][FRAME_SIDE], discFrame[FRAME_SIDE][FRAME_SIDE];
+static colourIndex_t    buttonDots[256][256];           // the window's sheet: it has the button symbols too (buttons.c)
+static unsigned short   buttonColours[16];
 static unsigned short   fontColours[16][16], cursorColours[16], frameColours[16], discFrameColours[16];
 
 // The game's packing: flag bytes, each bit for a byte as it is or for a repetition of what went before.
@@ -98,7 +101,6 @@ static int UnpackPicture( const unsigned char *file, int size, int number, colou
 
 static int LoadArt( void )
 {
-    static colourIndex_t    window[256][256];
     int                     sector, size, i, done;
     unsigned char           *file;
     unsigned                colours;
@@ -117,14 +119,15 @@ static int LoadArt( void )
     }
     colours = ( (const unsigned *)file )[ART_COLOURS] - ART_ADDR;
     done = colours + 0x1000 <= size && UnpackPicture( file, size, ART_FONT, font, 256 )
-           && UnpackPicture( file, size, ART_WINDOW, window, 256 )
+           && UnpackPicture( file, size, ART_WINDOW, buttonDots, 256 )
            && UnpackPicture( file, size, ART_CURSOR, cursorCells, 32 );
     if ( done ) {
         memcpy( fontColours, file + colours + COLOURS_FONT, sizeof( fontColours ) );
         memcpy( cursorColours, file + colours + COLOURS_CURSOR, sizeof( cursorColours ) );
+        memcpy( buttonColours, file + colours + COLOURS_BUTTONS, sizeof( buttonColours ) );
         memcpy( discFrameColours, file + colours + COLOURS_WINDOW, sizeof( discFrameColours ) );
         for ( i = 0; i < FRAME_SIDE; i++ ) {
-            memcpy( discFrame[i], &window[8 + i][8], FRAME_SIDE );
+            memcpy( discFrame[i], &buttonDots[8 + i][8], FRAME_SIDE );
         }
     } else {
         Log_Always( "settings: %s is not what was expected", ART_FILE );
@@ -221,6 +224,30 @@ static void DrawText( int x, int y, int colour, const char *text )
             for ( i = 0; i < LETTER_W; i++ ) {
                 ColourDot( x + i, y + j, fontColours[15 - colour][font[c / 32 * 16 + j][c % 32 * 8 + i]], PUT );
             }
+        }
+    }
+}
+
+// A button symbol of the set in force (buttons.c).
+static void DrawSymbol( int x, int y, int symbol )
+{
+    buttonPicture_t picture;
+    unsigned short  colours[16];
+    int             set = Buttons_Set(), fromX, fromY, i, j;
+
+    if ( set != SYMBOLS_PLAYSTATION ) {
+        Buttons_Draw( set, symbol, picture );
+        ButtonArt_Colours( colours );
+    } else {
+        Buttons_Place( symbol, &fromX, &fromY );
+        for ( j = 0; j < BUTTON_H; j++ ) {
+            memcpy( picture[j], &buttonDots[fromY + j][fromX], ButtonArt_Width( symbol ) );
+        }
+        memcpy( colours, buttonColours, sizeof( colours ) );
+    }
+    for ( j = 0; j < BUTTON_H; j++ ) {
+        for ( i = 0; i < ButtonArt_Width( symbol ); i++ ) {
+            ColourDot( x + i, y + j, colours[picture[j][i]], PUT );
         }
     }
 }
@@ -442,6 +469,11 @@ static void Draw( int frame )
     memcpy( canvas, behind, CANVAS_W * HEIGHT * scaleY * sizeof( *canvas ) );
     DrawWindow( LIST_X, 4, LIST_W, 28 );
     DrawText( LIST_X + 14, 12, WHITE, "Settings" );
+    if ( row < DEFAULTS_ROW && Settings_Get( row )->value == &buttonSymbols ) {
+        for ( i = 0; i < 5; i++ ) {                         // what they look like: the four faces and START
+            DrawSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
+        }
+    }
     DrawWindow( LIST_X, LIST_Y, LIST_W, VISIBLE * ROW_H + 16 );
     DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, LIST_W - 16, frame );
     for ( i = top; i < ROWS && i < top + VISIBLE; i++ ) {
