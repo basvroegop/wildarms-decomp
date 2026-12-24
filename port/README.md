@@ -81,6 +81,8 @@ the opening film, the title. Options, most of them for tests:
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
 | `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `rstick` (the default), `r3` or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
 | `--forward-switch` | from one press to the next instead of as long as it is held (`--forward-hold`) |
+| `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
+| `--large-map=select` | Select opens a map of the room (`--large-map=off`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -101,6 +103,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
 | fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right stick pushed to any side, or one of the sticks pressed |
+| the large map, when it is on in the settings | Backspace (Select) | Back (Select) |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
@@ -216,6 +219,8 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Forward button | `forwardbutton = rstick`, `r3` or `l3` | rstick: the right stick pushed to any side |
 | Forward key | `forwardkey = tab`, `f` or `rctrl` | tab |
 | Forward works | `forwardway = hold` or `switch` | hold |
+| Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
+| Large map | `largemap = off` or `select` | off: Select does nothing in the field, as in the original |
 | Start of the game | `start = intro` or `saves` | intro |
 | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | All defaults | | press it twice |
@@ -663,6 +668,57 @@ repeatable too.
 **What it costs.** The pictures that are never shown are drawn: which one will be shown is known only when it is complete, and the finer picture is built on what
 was drawn before.
 
+## Maps for the player
+
+A trial of a wish, both parts off by default: a small map in a corner while the party walks about, and on Select a large one of the
+room. What was found out about all maps, and what is still to be decided, is in `WISHLIST.md`.
+
+**What it is drawn from** (`port/game/mapview.c`, which only reads). Everything is in memory for the game itself:
+
+| on the map | from |
+|---|---|
+| the room | the map's rectangles (`fldMap.rects`), at whose edges the camera stops; the one the party is in is `currentRect` |
+| a house in a town | an area: the game copies its tiles over the town's, and the map shows the copy |
+| the tiles | both layers, in the order the game draws them in; not a layer that moves by itself (clouds, mist) |
+| the leader | place and direction, as the game keeps them |
+| doors | actors without a picture that react to a touch and whose script has a `GoTo` on any of its ways |
+
+Nothing says how many rectangles a map has: the table ends where the map's next one begins. What lies behind it, read as a room, can be
+thousands of tiles wide, so every room is held against the size of its map before anything is drawn. Reading a script does not
+run it, so the map cannot know that a door is locked. A door is marked when it is a strip; a square one is a pit, a
+switch or a teleporter as often as a way out, and is left out.
+
+**What it looks like** (`port/sys/mapdraw.c`). The game's own tiles, smaller, and in dark places lighter: up to 2.5 times. Two other
+looks are there to compare: only the ground one can walk on, and the tiles with the rest darker. The ground is found by
+walking from every door and from the leader, with the attributes that stop them in the game. `MapDraw` draws into a buffer and does not know
+where that is shown, so a second screen can have it too.
+
+**Only what the player has seen.** A tile is on the map once it has been in the picture (a wider picture shows more). It is kept for
+each map, as long as the program runs and until a save is loaded or a new game begins; not yet beside the memory cards. How far a
+room goes on is not told: the large map is as big as the part that has been seen, the small one lets the darkened picture show through.
+
+**When** (`port/sys/minimap.c`). Only while the party walks about: `MapView_IsShown` looks at the game's own state, so there is none in battles
+and on the way into them, menus, scripts, fades, a change of maps, and where a scene shows only a part of the picture. None in the programs
+of the logos, films and the title, and none on the world map, for which the game has its Magic Map. The game puts a picture together
+one frame before it is shown; the small map waits with it.
+
+**Select.** In the field the game reads it for four things only: the keys for finding faults (off), the letters over sleeping characters and
+the time until the screen saver (any button counts), and the way back to the title, with Start and all four shoulder buttons. So the port takes it, but:
+- when "Controller Config." has given Select a meaning, that one counts and there is no large map;
+- with Start or a shoulder button held it is the game's. When those come a moment later, the large map closes and the game gets all of them.
+
+While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; Select, cross or circle
+closes it, and the game does not see that press.
+
+**The game stays the same.** The maps are drawn over the picture on its way to the screen, never into the game's memory or video memory.
+`minimap.py` holds a field, menus, a walk and a battle with both on against the same without. (It found one word that was not the
+same: `Fld_MapPtr` notes which data were asked for last. The port works that address out by itself now.)
+
+**What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server.
+
+**To look at it**: `port/pk port/tests/mapsheet.py` draws the rooms of every map in all looks (150 MB in `build/port/minimap/`); in a play `map SIZE NAME`
+writes those of the map the party is on, and `maplook LOOK ALL` shows the maps in the game in another look, or with all of the room.
+
 ## Sound
 
 | file | what it is |
@@ -767,6 +823,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; two sheets to look at; half a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
+| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
+| `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
@@ -833,13 +891,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
-  `quickwipe.c`, the fade into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests.
+  `quickwipe.c`, the fade into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the maps for the player (`minimap.c`, drawn by `mapdraw.c`; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".

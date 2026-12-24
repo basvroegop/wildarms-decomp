@@ -4,7 +4,7 @@ include port/tests/load.play
 wait 10
 include port/tests/goto.play
 wait 90
-show map leaderX leaderZ running currentRect:4 currentArea:4 startState:1 reloadMap:1 mapChange:2 screenFade:4 screenFade+4:4 gameState+0x408@:4 runFlags:4 currentRect:4
+show map leaderX leaderZ running currentRect:4 currentArea:4
 shot $name.png
 map size $name
 stop

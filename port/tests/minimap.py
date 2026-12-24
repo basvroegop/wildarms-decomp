@@ -14,7 +14,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     same_...    with both on the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
     bound       Select with a meaning from "Controller Config." is the game's, and so it is beside L1; the way back to the title works
-    before      only with BEFORE=FILE, the program as it was before these options: with them off all is the same
+    before      only with BEFORE=FILE, the program as it was before these options: with them off all is the same. So:
+                port/pk env BEFORE=FILE port/tests/minimap.py before; JOBS goes in the same way
 
 What it writes goes to build/port/minimap/test/ (never into git).
 """

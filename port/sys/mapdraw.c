@@ -361,8 +361,8 @@ static struct {
     int         count;                          // of the places
 } kept;
 
-static unsigned         keptDots[KEPT_DOTS];
-static unsigned         keptCells[KEPT_DOTS];   // of each place, 0: nothing is there yet
+static unsigned         *keptDots;              // made when a map is wanted for the first time
+static unsigned         *keptCells;             // of each place, 0: nothing is there yet
 
 static unsigned CellsAt( const mapView_t *view, int x, int z )
 {
@@ -413,10 +413,20 @@ static unsigned Lighter( unsigned colour, int by )
     return lighter;
 }
 
-static void KeepFor( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+// Whether there is room to keep them.
+static int KeepFor( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
+    if ( !keptDots ) {
+        keptDots = malloc( KEPT_DOTS * sizeof( *keptDots ) );
+    }
+    if ( !keptCells ) {
+        keptCells = malloc( KEPT_DOTS * sizeof( *keptCells ) );
+    }
+    if ( !keptDots || !keptCells ) {
+        return 0;
+    }
     if ( kept.cells == view->layers[0].cells && kept.map == view->map && kept.room == view->room && kept.size == to->size ) {
-        return;
+        return 1;
     }
     kept.cells = view->layers[0].cells;
     kept.map = view->map;
@@ -425,6 +435,7 @@ static void KeepFor( const mapDrawing_t *to, const mapView_t *view, const viewRo
     kept.light = to->plain ? 256 : FindLight( view, part );
     kept.count = KEPT_DOTS / ( to->size * to->size );
     memset( keptCells, 0, kept.count * sizeof( *keptCells ) );
+    return 1;
 }
 
 void MapDraw_Forget( void )
@@ -459,7 +470,9 @@ static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const view
 {
     int x, z, i, j, size = to->size;
 
-    KeepFor( to, view, part );
+    if ( !KeepFor( to, view, part ) ) {
+        return;
+    }
     for ( z = to->top / size; z * size < to->top + to->h; z++ ) {
         for ( x = to->left / size; x * size < to->left + to->w; x++ ) {
             const unsigned *dots;

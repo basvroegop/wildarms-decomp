@@ -15,7 +15,7 @@ Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = tria
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or choose Settings in the game's own Options window: full
 screen, picture size, picture shape, resolution, smooth movement, dithering, button symbols, volume, the way into
-a battle, the 255 item fix, fast forward, the start (with or without the film), the keyboard.
+a battle, the 255 item fix, fast forward, the maps, the start (with or without the film), the keyboard.
 They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
 open over a film or while a save is read or written.
 Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
@@ -34,6 +34,9 @@ Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs t
 right stick to any side (keyboard: Tab), and the music plays on as it was. Settings can choose another button or key,
 and one press for on and the next for off. Two small triangles in a corner show it. Films and the title keep their
 speed. The time played in your saves counts along: ten minutes at 3 x are half an hour.
+Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map" opens
+one of the room with Select (keyboard: Backspace); the direction pad moves it, Select closes it. They show what you
+have seen since you loaded your save. If "Controller Config." has given Select a use of its own, that one counts.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game", or "./wildarms --skip-intro" in a terminal.

@@ -15,7 +15,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Quick battle transition | user, 2026-12-23 | **done** (2026-12-24): a fade to black of 8 frames, in the settings menu |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; not tried on a Deck yet |
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
-| Minimap, and a large dungeon map on Select | user, 2026-12-23 | to be looked into |
+| Minimap, and a large dungeon map on Select | user, 2026-12-23 | **looked into, with a trial** (2026-12-24): both in the settings menu, off at first; it works, the choices below are open |
 | Dual screen | user, 2026-12-23 | only once there is an Android port |
 
 ## Settings menu in the game
@@ -70,18 +70,57 @@ until the player turns the fix on. The cause, every other way to the same fault,
 
 ## Minimap and dungeon map
 
-A small map in a corner of the screen, that can be switched on and off, and a large map of the dungeon on Select. First a study:
+Looked into, with a trial that can be played: a small map in a corner and a large one on Select. How they work: `README.md`, "Maps for the player".
+Everything is read from the player's own disc while the game runs; no map was drawn or corrected by hand.
 
-- The map's own tiles, with the ground's attributes (where one can walk), are in memory, so a map can be drawn from them without
-  drawing 127 by hand. To be found out: how floors above each other, separate rooms on one map, and hidden passages come out.
-- Only what the player has seen, or everything? Seen places would have to be kept per save, outside the memory card.
-- The world already has a map, the Magic Map (`src/main/menu_map.c`): its looks can be the example.
-- Select looks free while walking: in the game's C only menus and debug code read it there. Check it again before using it.
+**Can it be done for all maps?** Yes, in the game's own tiles. All rooms of the 118 maps that a script leads to were drawn and looked at, and compared with
+the game's picture at the entrance (65, 68, 76, 94, 109, 118, 121, 122 and 126 have no such entrance and were not visited):
+
+| maps | verdict |
+|---|---|
+| 79 of the 118 | good: the map shows the place as the player sees it |
+| 20, 45, 55, 59 | usable. 20: the ways under the trees do not show. 45: a dark cave where the party has a small light, and the map shows all that was in the picture. 55: a stray block of tiles in two rooms. 59: forest rooms that look alike |
+| 0, 1 | the world: drawn right, but the game has its Magic Map, so there is none |
+| 33 of 74 to 108 | scenes of the story, where nobody walks about: no map is wanted, and the conditions of the small map leave most of it out |
+
+- *Platforms that move* (19 and others) are not on a map: they are actors. In some maps a room is only the picture behind another one
+  (18, 35, 40, 48, 57, 58); the party never walks there, so the player never sees it as a map.
+- *Rooms*: each is a rectangle, and the game always knows which one the party is in. 1005 in all; 149 are no larger than one screen.
+- *Floors above each other* lie in one picture, the bridge over the way below, as in the game. The tiles show it right; the arrow does not say on which floor one is.
+- *Hidden ways* do not show: tiles show no more than the game's picture, and a door has a mark only when it is a strip on the ground. 2258 of those
+  marks were counted; of 745 different places around one, all but 84 have a dark opening, and those of the 84 that were looked at are ways out one can see.
+- *A whole dungeon as one map* cannot be had: the rooms do not lie as they join. Put together by their doors they fit in 4 of the 49 maps with five rooms or more,
+  nearly in 4, and not in 41. So the large map is of one room.
+- *Chests and people* are known (actors), and left out on purpose. Save points are only known by a script that opens the save screen.
+
+**The look.** Compared small and large, at 1 x and 4 x: the game's tiles, made lighter where a place is dark, are the best at both sizes, and one
+recognises the place at once. Flat shapes of the ground are clearer, but wrong in some rooms: the ground holds no jumps, platforms or what opens later. The
+tiles with the rest darker have the same fault, only less visible. The trial has the tiles.
+
+**To be decided by the user**, with the advice of the lane:
+
+1. The look: the tiles (as in the trial).
+2. Only what has been seen, not everything: yes.
+3. Keep it with the save, so that it is still there tomorrow: yes, as the next step; now it lasts until the program ends or a save is loaded.
+4. The large map: the room one is in (trial), or all rooms seen of the map beside each other, without how they join. The first.
+5. Doors: a mark as soon as they have been in the picture (trial), or only after having gone through. The first.
+6. The dark cave of 45: leave it, or show only what the light has reached. Leave it.
+7. Which corner to start with when it is switched on: the upper right one. The sign of fast forward is drawn over it there.
+8. A button for the large map when Select has a meaning in "Controller Config.": none for now; a key or the other stick could be a setting later.
+
+**Keeping it with the save** (not built). A bit for each tile is 136 KB for all maps together, 4.6 KB for the largest, and packs to far less. The save itself
+has to stay as the game makes it, so: a file beside the memory card with an entry for each save, found by a sum over the save's own block. Written when the
+game writes a save (`port/sys/card.c` knows when one is complete), read when one is loaded. A save the file does not know, from
+another emulator, starts with nothing seen, and nothing else is lost with the file. About 150 lines and a test, half of it for
+copied, deleted and swapped cards.
+
+**Not done, and small**: a different number of tiles in the small map; the world map; people or chests on it.
 
 ## Dual screen
 
 For handhelds with two screens, once there is an Android port (not planned yet): the game on one, and the map, the party's state or
-the menu on the other. Keep the minimap's drawing apart from the game's picture, so that it can go to another screen.
+the menu on the other. The map is ready for it: `MapDraw` (`port/sys/mapdraw.c`) draws into a buffer
+of any size and does not know where that is shown.
 
 ## Quick battle transition
 
