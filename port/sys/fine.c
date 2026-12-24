@@ -66,8 +66,8 @@ void Fine_Pace( unsigned microseconds, int blanks )
     unsigned    room = blanks * BLANK_TIME, drawing = drawn, finer;
 
     drawn = 0;
-    if ( resolution == 0 || drawing == 0 || clockFast ) {
-        return;                                                 // drew nothing: loading, or a film
+    if ( resolution == 0 || drawing == 0 || clockFast || Clock_Speed() > 1 ) {
+        return;                         // drew nothing: loading, or a film. And fast forward may well be as fast as it can
     }
     late += microseconds > room && drawing > microseconds / 2;
     // what it would take a step up, with some to spare

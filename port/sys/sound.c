@@ -9,8 +9,8 @@
 //   time.
 // Everything that touches the chip, the sequencer or the stream does so between Sound_Lock and Sound_Unlock.
 //
-// For a fast-forward that leaves the music alone (port/WISHLIST.md): run clock.c's vertical blanks faster and leave this
-// file as it is.
+// So fast forward (forward.c) changes nothing here: the game's vertical blanks come faster and the samples do not. With
+// --fast a vertical blank is then worth a half, a third or a quarter of its samples.
 #include <math.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -29,7 +29,7 @@ static pthread_mutex_t  lock = PTHREAD_MUTEX_INITIALIZER;
 static void             (*tick)( void );
 static long long        made;               // samples since the start: the clock
 static long long        ticks;              // the next tick, on a fixed grid
-static int              blanks;             // --fast: vertical blanks so far
+static long long        parts;              // --fast: vertical blanks so far, in twelfths
 static int              deviceOn;           // the device asks for samples
 static unsigned         askedAt, madeAt;    // when it last did; up to when the game's thread made samples
 static FILE             *wav;
@@ -210,8 +210,8 @@ void Sound_VBlank( void )
     Sound_Lock();
     now = Clock_Microseconds();                         // not before the lock: the device may ask in between
     if ( clockFast ) {
-        blanks++;
-        Make( NULL, SampleOf( blanks ) - made );
+        parts += 12 / Clock_Speed();
+        Make( NULL, parts * 147147 / ( 200 * 12 ) - made );
     } else if ( deviceOn && now - askedAt > DEVICE_PATIENCE ) {
         Log_Print( LOG_SND, "the sound device does not ask any more" );
         deviceOn = 0;

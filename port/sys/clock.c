@@ -1,7 +1,12 @@
 // clock.c -- the time the game sees: vertical and horizontal blanks
 //
-// Two clocks. The real one runs at the console's 59.94 Hz. The fast one stands still until the game waits for a
+// Three clocks. The real one runs at the console's 59.94 Hz. The fast one stands still until the game waits for a
 // vertical blank, so a run does the same thing every time and as quickly as it can: for tests.
+//
+// The third is the player's fast forward (forward.c, Clock_SetSpeed): it stands still like the fast one, and waiting for a
+// vertical blank takes a half, a third or a quarter of the real time. So every frame has exactly the blanks it waits for,
+// also on a machine that is too slow for the speed: that one runs as fast as it can, and what it is behind is forgotten.
+// Its blanks lie on a grid with the real ones, and the real clock takes over at the next one, with the same number.
 #define _GNU_SOURCE
 #include <time.h>
 #include "port.h"
@@ -18,9 +23,9 @@ static long long Events( long long ns, int inRound )        // how many of inRou
     return ns / ROUND_NS * inRound + ns % ROUND_NS / 1000 * inRound / ( ROUND_NS / 1000 );
 }
 
-static long long BlankTime( long long blank )
+static long long EventTime( long long event, int inRound )
 {
-    return blank / ROUND_BLANKS * ROUND_NS + blank % ROUND_BLANKS * ROUND_NS / ROUND_BLANKS;
+    return event / inRound * ROUND_NS + event % inRound * ROUND_NS / inRound;
 }
 
 int clockFast;
@@ -29,7 +34,11 @@ static struct timespec  start;
 static int              fastVBlanks;
 static int              holding;            // Clock_Hold: the game sees the time it was then
 static int              heldVBlank, heldLine;
-static int              skippedVBlanks;     // the ones the game has not seen; whole ones, so that both clocks tick together
+static int              skippedVBlanks;     // the ones the game has not seen; whole ones, so that both clocks tick together.
+                                            // Less than 0 when fast forward has given it more
+static int              speed = 1;          // vertical blanks for each real one
+static int              forwardVBlank;      // with another speed: the game's
+static long long        forwardAt;          // and its place on the grid
 
 static long long Elapsed( void )
 {
@@ -51,25 +60,50 @@ int Clock_HostVBlanks( void )
 
 int Clock_VBlanks( void )
 {
-    return holding ? heldVBlank : Clock_HostVBlanks() - skippedVBlanks;
+    return holding ? heldVBlank : speed > 1 && !clockFast ? forwardVBlank : Clock_HostVBlanks() - skippedVBlanks;
 }
 
+// After a day and a half they go beyond 32 bits and begin again: only the difference of two is of use.
 int Clock_Lines( void )
 {
     return holding ? heldLine : clockFast ? fastVBlanks * LINES_PER_FRAME
+           : speed > 1 ? forwardVBlank * LINES_PER_FRAME
            : (int)Events( Elapsed(), ROUND_BLANKS * LINES_PER_FRAME ) - skippedVBlanks * LINES_PER_FRAME;
 }
 
-// Let go right after a vertical blank, or the game is a part of one short.
+// Let go right after a vertical blank, or the game is a part of one short. Not during fast forward.
 void Clock_Hold( int on )
 {
     if ( on ) {
-        heldLine = Clock_Lines();
-        heldVBlank = heldLine / LINES_PER_FRAME;
+        long long now = Elapsed();
+
+        heldVBlank = clockFast ? fastVBlanks : (int)Events( now, ROUND_BLANKS ) - skippedVBlanks;
+        heldLine = clockFast ? fastVBlanks * LINES_PER_FRAME
+                   : (int)Events( now, ROUND_BLANKS * LINES_PER_FRAME ) - skippedVBlanks * LINES_PER_FRAME;
     } else {
         skippedVBlanks = Clock_HostVBlanks() - heldVBlank;
     }
     holding = on;
+}
+
+int Clock_Speed( void )
+{
+    return speed;
+}
+
+void Clock_SetSpeed( int to )
+{
+    if ( to == speed ) {
+        return;
+    }
+    if ( speed == 1 ) {
+        forwardVBlank = Clock_VBlanks();
+    }
+    forwardAt = Events( Elapsed(), ROUND_BLANKS * to );
+    if ( to == 1 && !clockFast ) {
+        skippedVBlanks = Clock_HostVBlanks() - forwardVBlank;
+    }
+    speed = to;
 }
 
 unsigned Clock_Microseconds( void )
@@ -84,15 +118,30 @@ void Clock_Pause( void )
     nanosleep( &millisecond, NULL );
 }
 
+static void SleepUntil( long long at )
+{
+    struct timespec wake;
+
+    at += start.tv_nsec + 2000;
+    wake.tv_sec = start.tv_sec + at / NANOSECONDS;
+    wake.tv_nsec = at % NANOSECONDS;
+    while ( clock_nanosleep( CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL ) ) {
+    }
+}
+
 void Clock_WaitVBlank( void )
 {
     if ( clockFast ) {
         fastVBlanks += !holding;
-    } else {
-        long long       at = BlankTime( Clock_HostVBlanks() + 1LL ) + start.tv_nsec + 2000;
-        struct timespec wake = { start.tv_sec + at / NANOSECONDS, at % NANOSECONDS };
+    } else if ( speed > 1 ) {
+        long long now = Events( Elapsed(), ROUND_BLANKS * speed );
 
-        while ( clock_nanosleep( CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, NULL ) ) {
+        if ( forwardAt < now - speed ) {
+            forwardAt = now - speed;            // more than a real blank late: not made up for, or there would be a burst
         }
+        forwardVBlank++;
+        SleepUntil( EventTime( ++forwardAt, ROUND_BLANKS * speed ) );
+    } else {
+        SleepUntil( EventTime( Clock_HostVBlanks() + 1LL, ROUND_BLANKS ) );
     }
 }

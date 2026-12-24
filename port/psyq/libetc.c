@@ -71,6 +71,7 @@ int VSyncCallback( void (*f)() )
 
 static void HostVBlank( void )
 {
+    Clock_SetSpeed( Forward_Speed() );
     Clock_WaitVBlank();
     Screen_VBlank();
     Card_VBlank();
@@ -83,10 +84,10 @@ static void WaitVBlank( void )
     Interrupt_Deliver();
 }
 
-// The fast clock stands still without this: it goes to the next vertical blank.
+// The fast clock, and fast forward's, stands still without this: it goes to the next vertical blank.
 void Interrupt_Wait( void )
 {
-    if ( clockFast ) {
+    if ( clockFast || Clock_Speed() > 1 ) {
         WaitVBlank();
     } else {
         Clock_Pause();

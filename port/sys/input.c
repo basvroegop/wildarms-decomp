@@ -7,11 +7,13 @@
 #define MAX_PRESSES     256
 #define PRESS_FRAMES    4               // how long a button stays down when the list does not say
 
-// in the order of the bits: the controller's first byte, then its second
-static const char *const buttonNames[16] = {
+// in the order of the bits: the controller's first byte, then its second; then the port's own
+static const char *const buttonNames[] = {
     "select", "l3", "r3", "start", "up", "right", "down", "left",
-    "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square"
+    "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square",
+    "rstick", "tab", "f", "rctrl"
 };
+#define NAMES           ( sizeof( buttonNames ) / sizeof( buttonNames[0] ) )
 
 static struct {
     int         from, to;               // frames
@@ -23,7 +25,7 @@ unsigned Input_ButtonByName( const char *name, int length )
 {
     int i;
 
-    for ( i = 0; i < 16; i++ ) {
+    for ( i = 0; i < NAMES; i++ ) {
         if ( strlen( buttonNames[i] ) == length && !strncmp( buttonNames[i], name, length ) ) {
             return 1 << i;
         }
@@ -110,5 +112,8 @@ unsigned Input_Buttons( int port )
     }
     asking = ( held & MENU_BUTTONS ) == MENU_BUTTONS;
     ignored &= held;
-    return held & ~ignored & ~MENU_BUTTONS;
+    if ( forwardSpeed ) {
+        Forward_Look( held & ~ignored );
+    }
+    return held & ~ignored & GAME_BUTTONS;
 }

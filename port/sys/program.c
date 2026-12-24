@@ -22,6 +22,8 @@
 #define OPENING_PROGRAM     "\\EXE\\OPENING.EXE;1"
 #define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
 
+#define BOOT_SETTINGS       0x80011018u     // bootSettings_t: what one program tells the next
+
 // Vertical blanks the console takes, more or less: to read a program with its first files, and to start with the logo
 // of its own.
 #define READ_BLANKS         120
@@ -110,6 +112,7 @@ static void WaitForButtons( int blanks )
 {
     static const displayArea_t dark;
 
+    Clock_SetSpeed( 1 );
     for ( ; blanks > 0 && Input_Buttons( 0 ); blanks-- ) {
         Screen_SetDisplay( &dark );
         Clock_WaitVBlank();
@@ -132,6 +135,13 @@ const char *Program_Name( void )
 int Program_Count( void )
 {
     return programCount;
+}
+
+int Program_IsPlayed( void )
+{
+    const unsigned char *attract = (const unsigned char *)BOOT_SETTINGS + 3;
+
+    return !strcmp( Program_Name(), "main" ) && !*attract;
 }
 
 int Program_IsEntry( unsigned entry )
@@ -167,8 +177,7 @@ static void Reset( void )
 #define BOOT_DIRS           0x80011430u     // char *bootDirs[]
 #define BOOT_EXTS           0x80011478u     // char *bootExts[]
 #define BOOT_FILES          0x800114B0u     // bootFile_t bootFiles[]
-// what it fills in for the next program, below every program's own memory
-#define BOOT_SETTINGS       0x80011018u     // bootSettings_t
+// what it fills in for the next program, below every program's own memory: BOOT_SETTINGS (above), and
 #define FILE_LOCS           0x80011020u     // the disc position of every file id
 
 static int Bcd( int n )

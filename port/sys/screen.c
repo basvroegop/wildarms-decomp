@@ -87,27 +87,42 @@ static int HasChanged( void )
     return changed;
 }
 
+// The same with what the port puts over it for the player, and only on the screen.
+static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *to )
+{
+    ReadRow( from, by, row, to );
+    if ( from == &area && Clock_Speed() > 1 ) {
+        Forward_DrawSign( to, row, from->w, from->h, from->more, by );
+    }
+}
+
 // Hands the shown buffer to the window. A repetition, at a vertical blank for which the game has no new picture, is left out
 // when nothing has changed in it: in the battles, which have 30 pictures a second, it would come together with the next
 // picture and make that one wait. Now and then it is sent all the same, for a window that has been covered.
+// During fast forward there are more pictures than the screen can show: the first of each real vertical blank is sent.
 static void ShowInWindow( int repetition )
 {
     static displayArea_t    last;
-    static int              lastBlank;
+    static int              lastBlank, lastSpeed;
     int                     changed, by = Detail( &area ), row;
     unsigned                *dots;
 
+    if ( Clock_Speed() > 1 && Clock_HostVBlanks() == lastBlank ) {
+        return;                                     // the next repetition sees that it has changed
+    }
     Stage_Settle();
     changed = HasChanged();
-    if ( repetition && !changed && Clock_HostVBlanks() - lastBlank < REPEAT && !memcmp( &area, &last, sizeof( area ) ) ) {
+    if ( repetition && !changed && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
+         && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
     }
     dots = Window_Buffer();
     for ( row = 0; row < area.h * by; row++ ) {
-        ReadRow( &area, by, row, &dots[row * area.w * by] );
+        ReadShownRow( &area, by, row, &dots[row * area.w * by] );
     }
     Window_Show( area.w, area.h, area.more, by );
     last = area;
+    lastSpeed = Clock_Speed();
     lastBlank = Clock_HostVBlanks();
 }
 
@@ -234,7 +249,7 @@ static void WritePng( const char *path, const displayArea_t *from )
         *at++ = ~rowBytes >> 8;
         start = at;
         *at++ = 0;                              // the row is not filtered
-        ReadRow( from, by, row, dots );
+        ReadShownRow( from, by, row, dots );
         for ( i = 0; i < w; i++ ) {
             *at++ = dots[i] >> 16;
             *at++ = dots[i] >> 8;

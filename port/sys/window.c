@@ -269,6 +269,8 @@ static void DrawPicture( const picture_t *p )
 
 #define STICK_REST      12000           // of 32767: how far the stick has to go to count
 #define TRIGGER_REST    8000
+#define PUSHED          20000           // the right stick, as a button; it is let go below:
+#define NOT_PUSHED      12000
 #define MAX_PADS        4
 
 static const struct { SDL_Scancode key; unsigned button; } keys[] = {
@@ -280,6 +282,7 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_1, BUTTON_L2 }, { SDL_SCANCODE_2, BUTTON_R2 },
     { SDL_SCANCODE_RETURN, BUTTON_CROSS }, { SDL_SCANCODE_ESCAPE, BUTTON_CIRCLE },
     { SDL_SCANCODE_SPACE, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
+    { SDL_SCANCODE_TAB, BUTTON_TAB }, { SDL_SCANCODE_F, BUTTON_F }, { SDL_SCANCODE_RCTRL, BUTTON_RCTRL },
 };
 
 // By place, as on the console: the lowest of the four buttons is the cross. SDL's names are the letters of an Xbox
@@ -307,7 +310,8 @@ static struct {
     SDL_GameController  *handle;
     SDL_JoystickID      id;
     unsigned            buttons, triggers;
-    int                 stickX, stickY;
+    int                 stickX, stickY, rightX, rightY;
+    unsigned            pushed;         // BUTTON_RSTICK
 } pads[MAX_PADS];
 static int          playing;            // the controller that was used last
 
@@ -337,16 +341,16 @@ static void SendButtons( void )
     for ( i = 0; i < MAX_PADS; i++ ) {
         if ( pads[i].handle ) {
             any = 1;
-            held |= pads[i].buttons | pads[i].triggers | StickDirections( pads[i].stickX, pads[i].stickY );
+            held |= pads[i].buttons | pads[i].triggers | pads[i].pushed | StickDirections( pads[i].stickX, pads[i].stickY );
         }
     }
     if ( !any || windowKeyboard || setMenuOpen ) {
         held |= keysHeld;
     }
     held |= menuKeyHeld;
-    if ( held != last ) {
-        Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", held );
-        last = held;
+    if ( ( held & 0xFFFF ) != last ) {
+        last = held & 0xFFFF;
+        Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
     Input_SetHeld( held );
 }
@@ -466,6 +470,7 @@ static void RemovePad( SDL_JoystickID id )
         sdl.GameControllerClose( pads[i].handle );
         pads[i].handle = NULL;
         Log_Print( LOG_PAD, "a controller is gone" );
+        Forward_End();
         TellSymbols();
     }
 }
@@ -484,6 +489,13 @@ static void OnPadButton( const SDL_ControllerButtonEvent *event )
     }
 }
 
+static void PushRightStick( int i )
+{
+    double length = sqrt( (double)pads[i].rightX * pads[i].rightX + (double)pads[i].rightY * pads[i].rightY );
+
+    pads[i].pushed = length > ( pads[i].pushed ? NOT_PUSHED : PUSHED ) ? BUTTON_RSTICK : 0;
+}
+
 static void OnPadAxis( const SDL_ControllerAxisEvent *event )
 {
     int i = FindPad( event->which );
@@ -498,6 +510,14 @@ static void OnPadAxis( const SDL_ControllerAxisEvent *event )
     case SDL_CONTROLLER_AXIS_LEFTY:
         pads[i].stickY = event->value;
         break;
+    case SDL_CONTROLLER_AXIS_RIGHTX:
+        pads[i].rightX = event->value;
+        PushRightStick( i );
+        break;
+    case SDL_CONTROLLER_AXIS_RIGHTY:
+        pads[i].rightY = event->value;
+        PushRightStick( i );
+        break;
     case SDL_CONTROLLER_AXIS_TRIGGERLEFT:
         pads[i].triggers = ( pads[i].triggers & ~BUTTON_L2 ) | ( event->value > TRIGGER_REST ? BUTTON_L2 : 0 );
         break;
@@ -507,7 +527,8 @@ static void OnPadAxis( const SDL_ControllerAxisEvent *event )
     }
 }
 
-// The window has lost the keyboard: another one, or Steam's overlay, gets the end of a press that began here.
+// The window has lost the keyboard: another one, or Steam's overlay, gets the end of a press that began here. And nobody may
+// be looking any more.
 static void LetGo( void )
 {
     int i;
@@ -515,8 +536,10 @@ static void LetGo( void )
     keysHeld = menuKeyHeld = 0;
     for ( i = 0; i < MAX_PADS; i++ ) {
         pads[i].buttons = pads[i].triggers = 0;
-        pads[i].stickX = pads[i].stickY = 0;
+        pads[i].stickX = pads[i].stickY = pads[i].rightX = pads[i].rightY = 0;
+        pads[i].pushed = 0;
     }
+    Forward_End();
 }
 
 // The setting may have been changed by the menu, on the game's thread; only this one may touch the window.
@@ -587,6 +610,9 @@ static void OnKey( const SDL_KeyboardEvent *event )
     if ( down && event->keysym.scancode == SDL_SCANCODE_F10 ) {
         windowWhole = !windowWhole;
         return;
+    }
+    if ( down && event->keysym.scancode == SDL_SCANCODE_TAB && ( event->keysym.mod & KMOD_ALT ) ) {
+        return;                                                 // to another window
     }
     for ( i = 0; i < sizeof( keys ) / sizeof( keys[0] ); i++ ) {
         if ( keys[i].key == event->keysym.scancode ) {
