@@ -84,7 +84,11 @@ the opening film, the title. Options, most of them for tests:
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=select` | Select opens a map of the room (`--large-map=off`, the default) |
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
-| `--map-chests`, `--map-people`, `--map-trail` | marks for closed chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
+| `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
+| `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
+| `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves |
+| `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
+| `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -227,7 +231,10 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
 | Large map | `largemap = off` or `select` | off: Select does nothing in the field, as in the original |
 | Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
-| Chests on maps | `mapchests = off` or `on` | off |
+| Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
+| Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
+| Chest counter | `mapcount = off` or `on` | off |
+| Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | People on maps | `mappeople = off` or `on` | off |
 | Trail on maps | `maptrail = off` or `on` | off |
 | Start of the game | `start = intro` or `saves` | intro |
@@ -742,7 +749,8 @@ all maps, and why it is as it is, is in `WISHLIST.md`.
 | the tiles | both layers, in the order the game draws them in; not a layer that moves by itself (clouds, mist) |
 | the leader | place and direction, as the game keeps them |
 | doors | actors without a picture that react to a touch and whose script has a `GoTo` on any of its ways |
-| chests | actors that the game treats as chests (`ACTF_CHEST`), as long as they are closed |
+| chests | actors that the game treats as chests (`ACTF_CHEST`); open ones by their flag (`actorDef_t.showFlag`), see below |
+| hidden items | other actors with an item: in pots and crates, on shelves, lying about |
 | people | actors with a picture that turn to where they go, and those among the people's pictures that never move; animals are among them |
 
 Nothing says how many rectangles a map has: the table ends where the map's next one begins. What lies behind it, read as a room, can be
@@ -766,12 +774,39 @@ buffer and does not know where that is shown, so a second screen can have it too
 **The marks**, the same in every look, each with its own line in the settings:
 
 - the leader, a red arrow, and the doors, yellow bars: always;
-- a chest that is still closed, a pink box: a mark means there is something left to fetch, and an open chest can be seen on the ground;
+- a chest that is still closed, a pink box with a lid; an open one, or one that never had anything in it, a grey box without its upper side;
+- a hidden item that is still there, a blue diamond (the third choice of "Chests on maps"); one that has been taken has no mark;
 - a person or an animal, a green dot. In all maps 716 actors count as such. One of them, in map 71, is a tile; dogs, monsters that
   stand about and the horse of map 2 are among them, chickens that can be lifted are not;
 - the trail, white dots with a dark edge: see below.
 
-Chests and people only show where the player has been able to see the place. A hidden actor has no mark.
+Marks only show where the player has been able to see the place, or everywhere with whole rooms (below). A hidden actor has no mark, but for
+the hidden items: most of those are actors without a picture, in front of the pot or the shelf that is a part of the map.
+
+**Whole rooms** ("Rooms on maps", `maprooms = whole`). All of the room is on both maps from the start, and what has not been seen is see-through:
+half its own colour, half the darkened picture behind it. Doors, chests, hidden items and people in those parts are marked too, like the others: who asks for the whole room wants to
+know where to go, and each kind of mark has its own line in the settings for who does not. What has been seen is noted
+as ever, so one can go back to the other choice.
+
+**Which chests there are** (`port/game/treasure.c`; `mapscript.c` reads the scripts). A chest has an item, or an amount of money (`actorDef_t.item` below -1), and a flag of the game that is set
+when it is emptied. So the port knows of every chest of a map whether it is open, also of those in other rooms. Two things are not in that table and come from the kind's script:
+
+- a chest without an item is empty: it gets the open mark from the start and is not counted (four in the Memory Temple, one in the Abyss). In Gemini's Corpse one like it gives a Fast Draw: a
+  chest like any other;
+- some hidden items have a number that is an amount of money, for the script adds it to the purse.
+
+An actor without a script gives nothing, and is neither marked nor counted (the chests of map 3 in a version of the place that has none).
+
+**The counter** ("Chest counter") says how many of the chests are open: on the small map in a strip at its edge, on the large one above it. With hidden items on the map they have a number of their own.
+- It is of all rooms of the map, seen or not. In all of the game's places the chests are on one map, but for Malduke, which has them on four (25 chests); there the four are
+  counted together, and the port reads the data of the other three from the disc. Other maps of one place are the same place at another time, with the same flags.
+- It counts flags and not actors. In the Volcannon Trap eight chests share one: who opens one of them has emptied all. They are 21 on the map and 14 in the number.
+- What is there again at the next visit has no flag and is marked but not counted: three chests of the Ghost Ship and an animal in Surf Village.
+- A place without chests has no counter.
+
+**What is in them** ("Chest contents", `port/sys/maplabels.c`) is written on the large map beside each closed chest and hidden item that is marked: the name of what it
+gives, or the amount. A label takes the free place nearest to its mark, with a thin line to it, so that labels cover neither each other nor a mark.
+An item that a scene gives (about 60 chests open with one) has no label.
 
 **The trail** (`port/sys/trail.c`) is there so that one still knows after a battle where one came from. A step is a tile, and the last 32 are kept, about one
 and a half times the width of the picture. 16, 32 and 64 were compared: 16 fade away inside the small map already; with 64 the dots
@@ -780,7 +815,7 @@ came through and goes on through battles, menus and scenes, along with a scene t
 newer step, so going to and fro makes no blot. A jump leaves a gap. Another room, a house, another map, a load or a new game begin it anew;
 the world map has none. It is not kept with the save.
 
-**Only what the player has seen.** A tile is on the map once it has been in the picture (a wider picture shows more). How far a
+**Only what the player has seen.** A tile is on the map once it has been in the picture (a wider picture shows more). Unless whole rooms are chosen, how far a
 room goes on is not told: the large map is as big as the part that has been seen, the small one lets the darkened picture show through.
 
 **It is kept with the save** (`port/sys/seen.c`), in a file beside the memory card, `card1.mcd.maps` beside `card1.mcd`. The card itself stays as the game
@@ -922,7 +957,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, whose R2 is when, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
-| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, the three looks, chests, people and the trail, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
+| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest and hidden item with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
@@ -990,13 +1025,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
-  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from.
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, drawn by `mapdraw.c`; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, drawn by `mapdraw.c`; `maplabels.c`, what is in the chests; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".

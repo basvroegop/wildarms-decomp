@@ -146,9 +146,10 @@ In the order of building; each is an option and off by default, as all of the ab
 | 1 | World map, wide picture: figures cut at the old edge while a scene moves the view | **mended** (2026-12-24) |
 | 1 | Fast forward on the right stick pressed (`r3`) by default, no longer on R2 | **done** (2026-12-24) |
 | 1 | The quick way into a battle quicker still: without the scene at its start | **done** (2026-12-24); battles of the story keep it |
-| 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | not begun |
-| 2 | Maps: an open chest has a mark of its own | not begun |
-| 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | not begun |
+| 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | **done** (2026-12-24): "Rooms on maps" |
+| 2 | Maps: an open chest has a mark of its own | **done** (2026-12-24), empty ones too |
+| 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | **done** (2026-12-24): "Chest counter", "Chest contents" |
+| 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | not begun |
 | 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | not begun |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
@@ -164,16 +165,14 @@ In the order of building; each is an option and off by default, as all of the ab
 **The maps, second round.**
 - *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
   with lines from door to door; the room one is in stands out. The cross or the stick goes from room to room, the button that says yes shows one close up, as the large map does now.
-- *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
-  than one map, and whether a chest that is open can always be told by its flag.
-- *Empty chests* (user, 2026-12-24, from the Memory Temple) get the mark of an open one from the start and are not counted. Looked up in all maps: a chest whose `actorDef_t.item` is -1 says
-  that it is empty and shuts again, so today's mark never goes away. There are some in 17 of the 127 maps: 3 in the Memory Temple, and also in Adlehyde, Port Timney, the Ancient Arena, the
-  Guardian Shrine, Mount Zenom, Sweet Candy, Sand River, the Pleasing Garden, the Ghost Ship and the Abyss. Two things to keep apart: below -1 it is money (25 chests), which is treasure; and
-  the one in Gemini's Corpse (maps 61 and 126, kind 117) has -1 but a script of its own, which sets its `showFlag`: a chest like any other until then.
-- *What is in them* tells what the player does not know yet; so it is a choice of its own.
-- *Things to be blown up or thrown that hold an item* (user, 2026-12-24) are to be marked as treasure too, with a mark of their own, as one more choice of "Chests on maps": off, chests, chests and hidden
-  items. The game says it of each actor: `actorDef_t.item` is not negative and `breakKind` is not 0, or `ACTF_LIFTABLE`. To find out: which come back when one returns (no flag remembers them), for those
-  are not to be counted as treasure; and items that only a script gives (looking at a shelf, a jar), which no actor tells: see whether the scripts can be read for them, as `make maps` does.
+- *Chests, hidden items, their number and contents*: done, see `README.md`, "Maps for the player". What was found out about all 127 maps (static, from the data and the scripts):
+  - Chests: 479 with an item and 25 with money, each with a flag for when it is open; 24 more vanish when they are emptied; 5 have no flag, of which 3 (Ghost Ship) are full
+    again at each visit and 2 (map 23) have no script. Many are on several maps, versions of one place: 373 different flags on the 116 maps that are drawn.
+  - Empty chests stand only in the Memory Temple (four) and the Abyss (one). The other maps with such a kind do not place it.
+  - Hidden items: about 141 actors without a picture (pots, shelves), 62 to be broken, 20 lying about; 123 different flags. Only an animal of Surf Village (Light Shroom) comes back.
+  - Places of more than one map: only Malduke has chests on several (67 or its later version 120: 14, 69: 6, 71: 4, 72: 1). `placeNames` cannot tell which maps belong together.
+  - Items that only a script gives: 129 actors with `item` -1 whose script gives something (people, guilds, runes, tools, and about 15 places with a Fast Draw). Nothing in the data tells
+    a place to look at from somebody to talk to, so they have no mark. For the user: should the places with a Fast Draw be marked?
 - *The world* (user, 2026-12-24). The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
   `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
   Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.
