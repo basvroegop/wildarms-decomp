@@ -142,7 +142,7 @@ static const setting_t settings[] = {
     { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
       .help = { "The room you are in, in a corner of", "the picture." } },
     { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "Select: a room, triangle: all of them;", "the world, if you have the Magic Map." } },
+      .help = { "Select: a room, triangle: all of them,", "the world, if you have the Magic Map." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
     { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
