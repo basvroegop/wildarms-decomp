@@ -11,7 +11,8 @@ of a room is looked at in minimap.py.
     rooms_choose    from room to room: the frame is around the one that is chosen, close up it is the same room; larger, smaller and back
     rooms_select    it holds the game, which then goes on as if nothing had been
     world_place     Filgaia and Elw: the leader's arrow is where the party stands, and the map shows there what the game's picture shows
-    world_round     once round the world, and it is the same picture; Elw stops at its edges
+    world_edge      one sheet: it stops at its first and its last tile, with arrows where it goes on; after that triangle brings it back
+                    to the party, the same picture as before
     world_towns     yellow the places that the game's own map would show, grey the others, and those only with whole rooms
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
@@ -93,15 +94,30 @@ def world_place():
     return 'the leader and the tiles are at their places in both worlds: %s alike' % ', '.join(said)
 
 
-def world_round():
-    pictures, places, _, _ = world('round', 0)
-    size, left, _ = places['small']
-    assert size == 1 and places['round'][:2] == (1, left), 'not once round: %s, then %s' % (places['small'], places['round'])
-    assert pictures['small'] == pictures['round'], 'another picture after once round the world'
-    pictures, places, _, _ = world('edge', 1, by=3)
-    size, left, _ = places['moved']
-    assert left + len(pictures['moved'][0]) // 3 == 110 * size, 'Elw goes on beyond its edge: from %d at %d' % (left, size)
-    return 'the same picture after 256 tiles; Elw ends after its 110'
+def sides(rows, w, h, by):
+    """at which sides of the page there is an arrow: by the dots of its tip and of the middle of its base"""
+    tip, base = 5 * by, 10 * by - 1
+    places = dict(left=((tip, h // 2), (base, h // 2)), right=((w - 1 - tip, h // 2), (w - 1 - base, h // 2)),
+                  up=((w // 2, tip), (w // 2, base)), down=((w // 2, h - 1 - tip), (w // 2, h - 1 - base)))
+    return ' '.join(side for side, ends in places.items() if all(rows[z][x * 3:x * 3 + 3] == b'\xF8\xF8\xF8' for x, z in ends))
+
+
+def world_edge():
+    """one sheet: it stops at its own edges, with arrows where it goes on, and triangle brings it back to the party"""
+    said = []
+    for number, by, wide in (0, 1, 256), (0, 3, 256), (1, 3, 110):
+        title = 'edge-%d-%d' % (number, by)
+        pictures, places, _, _ = world(title, number, by=by)
+        large = pictures['large']
+        size, w, h = places['large'][0], len(large[0]) // 3, len(large) - LINE * by
+        assert places['first'] == (size, 0, 0), '%s: it goes on before its first tile: %s' % (title, places['first'])
+        assert places['last'] == (size, wide * size - w, wide * size - h), '%s: %s is not its last corner' % (title, places['last'])
+        for name in 'again', 'party':
+            assert places[name] == places['large'] and pictures[name] == large, '%s: %s is another picture' % (title, name)
+        ends = {name: sides(pictures[name], w, h, by) for name in ('first', 'last')}
+        assert ends == {'first': 'right down', 'last': 'left up'}, '%s: arrows %s' % (title, ends)
+        said.append('%d tiles at %d x' % (wide, by))
+    return 'the world ends after its %s; triangle shows the same picture as before' % ', '.join(said)
 
 
 def rooms(title, number, *options, by=1, also=(-1, 0), more=1):
@@ -232,8 +248,7 @@ def world_towns():
             names = [(m[0], *map(int, m[1:])) for m in re.findall(r'map: (.*) at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', part)]
             for name, x0, z0, _, _, x1, z1 in names:
                 for other, _, _, x, z, _, _ in names:
-                    for x, z in ((x + i * 256 * size, z + j * 256 * size) for i in (-1, 0, 1) for j in (-1, 0, 1)):
-                        assert not (x0 - 3 < x < x1 + 3 and z0 - 3 < z < z1 + 3), 'at %d dots %s covers the place of %s' % (size, name, other)
+                    assert not (x0 - 3 < x < x1 + 3 and z0 - 3 < z < z1 + 3), 'at %d dots %s covers the place of %s' % (size, name, other)
             counts['sizes'] = counts.get('sizes', set()) | ({size} if names else set())
     return '%d places, with whole rooms %d; no name lies over a place, at %s dots for a tile' % (
         counts['seen'], counts['whole'], ', '.join(map(str, sorted(counts['sizes']))))
@@ -269,7 +284,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, rooms_select, world_place, world_round, world_towns, world_trail, world_item, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, rooms_select, world_place, world_edge, world_towns, world_trail, world_item, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

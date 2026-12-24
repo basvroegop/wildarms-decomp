@@ -35,7 +35,6 @@ void MapPage_Arrows( mapPage_t *page, int h, int left, int right, int up, int do
 void MapPage_PutDot( mapPage_t *page, int x, int y, unsigned colour );
 int  MapPage_Counters( mapPage_t *page, int x );            // of the chests, at the top; where they end
 
-unsigned MapPage_Half( unsigned a, unsigned b );
 unsigned MapPage_Over( unsigned dot, unsigned behind );     // a dot of a map over what is behind it
 
 // The counters that are to be there, of two at most: the chests, and what is hidden when that is marked too.

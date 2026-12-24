@@ -39,19 +39,10 @@ static int          labelCount;
 static box_t        taken[VIEW_MARKS + 1];      // the leader and the marks
 static int          takenCount;
 static int          detail, markSize, lineSize, reach;
-static int          roundW, roundH;             // 0: it does not go round
-
-// How far to move b for the one of its places on a map that goes round after so many dots that is nearest to a.
-static int Moved( int a, int b, int round )
-{
-    return !round || abs( a - b ) <= round / 2 ? 0 : a > b ? round : -round;
-}
 
 static int Overlap( const box_t *a, const box_t *b )
 {
-    int x = Moved( a->x0, b->x0, roundW ), z = Moved( a->z0, b->z0, roundH );
-
-    return a->x0 < b->x1 + x && b->x0 + x < a->x1 && a->z0 < b->z1 + z && b->z0 + z < a->z1;
+    return a->x0 < b->x1 && b->x0 < a->x1 && a->z0 < b->z1 && b->z0 < a->z1;
 }
 
 static box_t Around( int x, int z, int half )
@@ -187,7 +178,7 @@ static void Place( label_t *label, const labelSpace_t *space )
 // Whether they can be in each other's way.
 static int AreNear( const label_t *a, const label_t *b )
 {
-    int x = abs( a->x - b->x - Moved( a->x, b->x, roundW ) ), z = abs( a->z - b->z - Moved( a->z, b->z, roundH ) );
+    int x = abs( a->x - b->x ), z = abs( a->z - b->z );
 
     return x < 2 * reach * detail + Width( a ) + Width( b ) && z < 2 * ( reach + MENU_LETTER_H + 1 ) * detail;
 }
@@ -221,13 +212,6 @@ void MapLabels_Begin( int by, int mark, int line, int farthest )
     lineSize = line;
     reach = farthest;
     labelCount = takenCount = 0;
-    roundW = roundH = 0;
-}
-
-void MapLabels_GoRound( int w, int h )
-{
-    roundW = w;
-    roundH = h;
 }
 
 void MapLabels_Avoid( int x, int z, int half )

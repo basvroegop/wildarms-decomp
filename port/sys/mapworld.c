@@ -2,7 +2,8 @@
 //
 // It opens under the game's conditions: on the world map, for a party that has the Magic Map. That one shows a small picture with a dot
 // for each town that the party has been in. This one is drawn from the world's own tiles, as the maps of the rooms are, and can be moved
-// and made larger. The world goes round at its edges, so there is no edge to stop at; the second one, Elw, does not.
+// and made larger. In the game the first world, Filgaia, goes round at its edges; the map is one sheet and stops there. Triangle brings
+// it back to the party.
 //
 // The names are those that the game shows when the leader stands in a place. A place is known when the game's own map would show it,
 // or when the party has been on a map of that name (seen.c). The others are there only with "Rooms on maps" on whole, in grey.
@@ -25,10 +26,10 @@
 #define FAST_AFTER      20                      // frames
 #define FARTHEST        36                      // a name from its place
 #define MARK            5
-#define BEYOND          0x101018                // of a world that does not go round
+#define BEYOND          0x101018                // the world's edge
 
 static const viewRoom_t *world;                 // its tiles
-static int              cols, rows, isRound;
+static int              cols, rows;
 static viewTown_t       towns[TOWNS];
 static int              townCount;
 
@@ -108,49 +109,33 @@ static markKind_t KindOf( const viewTown_t *town )
     return town->isKnown ? MARK_TOWN : MARK_UNKNOWN_TOWN;
 }
 
-// The picture's first dot on one side of the world, all dots long.
-static int FirstDot( int *middle, int shown, int all )
+// The picture's first dot on one side of the world, all dots long. It stops at the world's edges, where the middle can be nearer to them:
+// so the party is still in the middle after a look at the whole of it.
+static int FirstDot( int middle, int shown, int all )
 {
-    if ( isRound ) {
-        *middle = ( *middle + cols * TILE ) % ( cols * TILE );
-        return DotOf( *middle ) - shown / 2;
-    }
-    if ( all <= shown ) {
-        *middle = all / 2 * TILE / sizes[at];
-        return ( all - shown ) / 2;
-    }
-    shown /= 2;
-    if ( DotOf( *middle ) < shown ) {
-        *middle = shown * TILE / sizes[at];
-    } else if ( DotOf( *middle ) > all - shown ) {
-        *middle = ( all - shown ) * TILE / sizes[at];
-    }
-    return DotOf( *middle ) - shown;
+    int first = DotOf( middle ) - shown / 2;
+
+    return all <= shown ? ( all - shown ) / 2 : first < 0 ? 0 : first > all - shown ? all - shown : first;
 }
 
-// Of a place that is in the picture more than once, or beyond the world's edge: the dot that is nearest to the middle.
-static int NearestDot( int place, int first, int shown, int all )
+// The middle a step further, but not past the last place that shows more of the world.
+static int MoveMiddle( int middle, int step, int shown, int all )
 {
-    int dot = DotOf( place ) - first;
+    int first = shown / 2 * TILE / sizes[at], last = ( all - shown + shown / 2 ) * TILE / sizes[at];
 
-    while ( isRound && dot - shown / 2 > all / 2 ) {
-        dot -= all;
+    if ( !step || all <= shown ) {
+        return middle;
     }
-    while ( isRound && dot - shown / 2 < -all / 2 ) {
-        dot += all;
-    }
-    return dot;
+    middle += step;
+    return middle < first ? first : middle > last ? last : middle;
 }
 
 static void PlaceNames( const mapView_t *view, int by )
 {
-    int             allW = cols * sizes[at], allH = rows * sizes[at], beyond = isRound ? 40 * by : 0, i;
-    labelSpace_t    space = { -beyond, -beyond, allW + beyond, allH + beyond };
+    int             allW = cols * sizes[at], allH = rows * sizes[at], i;
+    labelSpace_t    space = { 0, 0, allW, allH };
 
     MapLabels_Begin( by, MARK * by, by, FARTHEST );
-    if ( isRound ) {
-        MapLabels_GoRound( allW, allH );
-    }
     MapLabels_Avoid( DotOf( view->leaderX ), DotOf( view->leaderZ ), 6 * by );
     for ( i = 0; i < townCount; i++ ) {
         MapLabels_Add( MapView_PlaceName( towns[i].map ), DotOf( towns[i].x ), DotOf( towns[i].z ), KindOf( &towns[i] ) );
@@ -158,98 +143,66 @@ static void PlaceNames( const mapView_t *view, int by )
     MapLabels_Arrange( &space );
 }
 
-// There is no room for all names on the whole of Filgaia: only for the one that is nearest to the middle, to which the player moves it.
+// There is no room for all names on the whole of Filgaia: only for the one that is nearest to the party.
 static int HasRoomForAll( void )
 {
-    return !isRound || at > 0;
+    return cols < VIEW_TILES || at > 0;
 }
 
-static void DrawNearestName( const mapDrawing_t *to, int by )
+static void DrawNearestName( const mapView_t *view, const mapDrawing_t *to, int by )
 {
     labelSpace_t    all = { 0, 0, to->w, to->h };
-    int             nearest = -1, least = 0, bestX = 0, bestZ = 0, i;
+    int             nearest = 0, least = 0, i;
 
+    MapLabels_Begin( by, MARK * by, by, FARTHEST );
+    MapLabels_Avoid( DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, 6 * by );
     for ( i = 0; i < townCount; i++ ) {
-        int x = NearestDot( towns[i].x, to->left, to->w, cols * to->size ), z = NearestDot( towns[i].z, to->top, to->h, rows * to->size );
-        int far = ( x - to->w / 2 ) * ( x - to->w / 2 ) + ( z - to->h / 2 ) * ( z - to->h / 2 );
+        int x = towns[i].x - view->leaderX, z = towns[i].z - view->leaderZ, far = x * x + z * z;
 
-        if ( nearest < 0 || far < least ) {
+        MapLabels_Avoid( DotOf( towns[i].x ) - to->left, DotOf( towns[i].z ) - to->top, MARK * by / 2 + by );
+        if ( !i || far < least ) {
             nearest = i;
             least = far;
-            bestX = x;
-            bestZ = z;
         }
     }
-    if ( nearest >= 0 ) {
-        MapLabels_Begin( by, MARK * by, by, FARTHEST );
-        MapLabels_Avoid( to->w / 2, to->h / 2, 6 * by );
-        MapLabels_Add( MapView_PlaceName( towns[nearest].map ), bestX, bestZ, KindOf( &towns[nearest] ) );
+    if ( townCount ) {
+        MapLabels_Add( MapView_PlaceName( towns[nearest].map ), DotOf( towns[nearest].x ) - to->left,
+                       DotOf( towns[nearest].z ) - to->top, KindOf( &towns[nearest] ) );
         MapLabels_Arrange( &all );
         MapLabels_Draw( to->dots, to->w, to->h, 0, 0, &all );
-    }
-}
-
-// The names of a world that goes round: each where the world is the nearest to the middle.
-static void DrawNames( const mapDrawing_t *to )
-{
-    int             allW = cols * to->size, allH = rows * to->size, x, z;
-    int             x0 = isRound ? to->left + to->w / 2 - allW / 2 : 0, z0 = isRound ? to->top + to->h / 2 - allH / 2 : 0;
-    labelSpace_t    shown;
-
-    for ( z = -isRound; z <= isRound; z++ ) {
-        for ( x = -isRound; x <= isRound; x++ ) {
-            shown = (labelSpace_t){ x0 - x * allW, z0 - z * allH, x0 - x * allW + allW, z0 - z * allH + allH };
-            MapLabels_Draw( to->dots, to->w, to->h, x * allW - to->left, z * allH - to->top, &shown );
-        }
-    }
-}
-
-// Where the world is there for a second time it is dark, and has no names.
-static void Darken( mapDrawing_t *to, int allW, int allH )
-{
-    int x, z;
-
-    for ( z = 0; z < to->h; z++ ) {
-        unsigned *dots = &to->dots[z * to->w];
-        int      isBeyond = isRound && abs( z - to->h / 2 ) > allH / 2;
-
-        for ( x = 0; x < to->w; x++ ) {
-            if ( !( dots[x] >> 24 ) ) {
-                dots[x] = BEYOND;
-            } else if ( isBeyond || ( isRound && abs( x - to->w / 2 ) > allW / 2 ) ) {
-                dots[x] = MapPage_Half( MapPage_Half( dots[x], BEYOND ), BEYOND );
-            }
-        }
     }
 }
 
 static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
 {
     const trail_t   *trail = Trail_Get();
-    int             allW = cols * to->size, allH = rows * to->size, i;
+    labelSpace_t    all = { 0, 0, cols * to->size, rows * to->size };
+    int             i;
 
-    MapDraw( to, view, world );                 // its mark is 0: MapDraw does not know that the leader can be in the picture twice
-    Darken( to, allW, allH );
+    MapDraw( to, view, world );                 // its mark is 0: the leader comes last, over the names
+    for ( i = 0; i < to->w * to->h; i++ ) {
+        if ( !( to->dots[i] >> 24 ) ) {
+            to->dots[i] = BEYOND;
+        }
+    }
     to->mark = MARK * by;
     for ( i = 0; i < trail->count && mapTrail; i++ ) {
         const trailStep_t *step = &trail->steps[i];
 
         if ( step->isMain || HasRoomForAll() ) {
-            MapDraw_Step( to, NearestDot( step->x, to->left, to->w, allW ), NearestDot( step->z, to->top, to->h, allH ), 2 * by,
-                          trail->last - step->number );
+            MapDraw_Step( to, DotOf( step->x ) - to->left, DotOf( step->z ) - to->top, 2 * by, trail->last - step->number );
         }
     }
     for ( i = 0; i < townCount; i++ ) {
-        MapDraw_Mark( to->dots, to->w, to->h, KindOf( &towns[i] ), NearestDot( towns[i].x, to->left, to->w, allW ) - to->mark / 2,
-                      NearestDot( towns[i].z, to->top, to->h, allH ) - to->mark / 2, to->mark, by );
+        MapDraw_Mark( to->dots, to->w, to->h, KindOf( &towns[i] ), DotOf( towns[i].x ) - to->left - to->mark / 2,
+                      DotOf( towns[i].z ) - to->top - to->mark / 2, to->mark, by );
     }
     if ( HasRoomForAll() ) {
-        DrawNames( to );
+        MapLabels_Draw( to->dots, to->w, to->h, -to->left, -to->top, &all );
     } else {
-        DrawNearestName( to, by );
+        DrawNearestName( view, to, by );
     }
-    MapDraw_Leader( to, NearestDot( view->leaderX, to->left, to->w, allW ), NearestDot( view->leaderZ, to->top, to->h, allH ),
-                    view->direction );
+    MapDraw_Leader( to, DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, view->direction );
 }
 
 static void WriteLine( mapPage_t *page )
@@ -259,7 +212,9 @@ static void WriteLine( mapPage_t *page )
     MapPage_Line( page );
     x = MapPage_Button( page, x, y, SYMBOL_L1 );
     x = MapPage_Button( page, x, y, SYMBOL_R1 );
-    x = MapPage_Write( page, x, y, "Zoom" ) + 14 * by;
+    x = MapPage_Write( page, x, y, "Zoom" ) + 10 * by;
+    x = MapPage_Button( page, x, y, SYMBOL_TRIANGLE );
+    x = MapPage_Write( page, x, y, "Party" ) + 10 * by;
     x = MapPage_Button( page, x, y, SYMBOL_SELECT );
     MapPage_Write( page, x, y, "Close" );
 }
@@ -280,7 +235,7 @@ static void FindSizes( const mapPage_t *page )
     }
 }
 
-static void Move( const mapPage_t *page )
+static void Move( const mapView_t *view, const mapPage_t *page )
 {
     static int  held;
     int         x = !!( page->held & BUTTON_RIGHT ) - !!( page->held & BUTTON_LEFT );
@@ -294,21 +249,25 @@ static void Move( const mapPage_t *page )
     }
     held = x || z ? held + 1 : 0;
     step = ( held > FAST_AFTER ? MOVE_FAST : MOVE_BY ) * page->by * TILE / sizes[at];
-    middleX += x * step;
-    middleZ += z * step;
+    middleX = MoveMiddle( middleX, x * step, page->w, cols * sizes[at] );
+    middleZ = MoveMiddle( middleZ, z * step, page->h - PAGE_LINE * page->by, rows * sizes[at] );
+    if ( page->pressed & BUTTON_TRIANGLE ) {
+        middleX = view->leaderX;
+        middleZ = view->leaderZ;
+    }
 }
 
 // The picture of now, when it is not the one that is shown already.
 static void Update( const mapView_t *view, mapPage_t *page )
 {
     static mapDrawing_t shown;
-    mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by, .round = isRound };
+    mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by };
     unsigned            began = Clock_Microseconds();
 
     to.w = page->w;
     to.h = page->h - PAGE_LINE * page->by;
-    to.left = FirstDot( &middleX, to.w, cols * to.size );
-    to.top = FirstDot( &middleZ, to.h, rows * to.size );
+    to.left = FirstDot( middleX, to.w, cols * to.size );
+    to.top = FirstDot( middleZ, to.h, rows * to.size );
     if ( page->frames && to.size == shown.size && to.left == shown.left && to.top == shown.top ) {
         return;
     }
@@ -319,9 +278,7 @@ static void Update( const mapView_t *view, mapPage_t *page )
     shown = to;
     Draw( view, &to, page->by );
     WriteLine( page );
-    if ( !isRound ) {
-        MapPage_Arrows( page, to.h, to.left > 0, to.left + to.w < cols * to.size, to.top > 0, to.top + to.h < rows * to.size );
-    }
+    MapPage_Arrows( page, to.h, to.left > 0, to.left + to.w < cols * to.size, to.top > 0, to.top + to.h < rows * to.size );
     Log_Print( LOG_SYS, "map: the world at %d dots, from %d %d, in %d us", to.size, to.left, to.top, (int)( Clock_Microseconds() - began ) );
 }
 
@@ -333,7 +290,6 @@ void MapWorld_Run( const mapView_t *view )
     world = &view->bounds;
     cols = world->x1 - world->x0;
     rows = world->z1 - world->z0;
-    isRound = cols == VIEW_TILES && rows == VIEW_TILES;
     if ( cols <= 0 || rows <= 0 || !MapPage_Open( &page ) ) {
         return;
     }
@@ -348,7 +304,7 @@ void MapWorld_Run( const mapView_t *view )
         if ( page.pressed & ( BUTTON_CIRCLE | BUTTON_CROSS ) && end == PAGE_STAYS ) {
             end = PAGE_CLOSES;
         }
-        Move( &page );
+        Move( view, &page );
     } while ( end == PAGE_STAYS );
     MapPage_Close( end );
 }

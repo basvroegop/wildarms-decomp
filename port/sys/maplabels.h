@@ -11,7 +11,6 @@ typedef struct {
 
 // by: dots for one of the console's; mark, line: as in mapDrawing_t; farthest: from a mark to its label, in the console's dots
 void MapLabels_Begin( int by, int mark, int line, int farthest );
-void MapLabels_GoRound( int w, int h );                     // the map goes round after so many dots: what lies there is also here
 void MapLabels_Avoid( int x, int z, int half );             // no label lies over this square
 // A label, and its mark that no label lies over. Of a town that the player does not know yet it is see-through.
 void MapLabels_Add( const char *text, int x, int z, markKind_t kind );
