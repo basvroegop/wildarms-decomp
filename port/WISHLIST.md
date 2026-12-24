@@ -154,9 +154,10 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
 | 4 | No black strips above and below in battles | not begun |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
-| 5 | 60 pictures a second in battles | not begun; the largest of these |
+| 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
+| 6 | 60 pictures a second in battles | not begun; the largest of these |
 | | An installer that builds the game from the player's own disc | when everything else is done |
-| | A build for the Mac | after 5, with a study first; see below |
+| | A build for the Mac | after 6, with a study first; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -208,6 +209,16 @@ is from the edge of the 4:3 one. It goes by the shape of the picture, not by the
   middle, stays. Two that belong together move together.
 - To find out: how a window slides in and out (it has to come from the new edge), what is drawn beside it with places of its own (cursor, numbers, shadow), and whether game code
   reads a window's place for something else.
+
+**Save states** (user, 2026-12-24). An entry "Save states" of its own, right under "Settings" at the end of the game's menu, and in the port's menu (F1, both sticks pressed), so that it
+can be reached in a battle and on the title too. A list of places, each with a small picture, where it was, the time played and the date; keep, take up, throw away, and a question
+before one is written over. Beside the saves of the memory card, never in place of them: a state holds its own copy of the cards, and taking one up does not write to the player's.
+- What has to be in one: the console's memory with the program that runs and its overlays, the picture memory, the sound chip with its music, the GTE, the game's stack and where it was, the
+  clock and counters, and what the port itself holds (places in files of the disc, reads and streams under way, the trail and the seen parts of the maps).
+- When: at the end of a picture, on the game's thread, with no read under way; so a press may wait a moment.
+- The hard part: the game's memory holds addresses in our program (functions, the stack), and those move with every new build. So a state belongs to the version that wrote it. To
+  find out: whether they can be translated, or whether a state also gets an ordinary save, from which a later version can at least go on. The player must be told, not met by a crash.
+- The test: keep, go on for some hundreds of pictures, take up and go on again: pictures, sound and memory must be the same. In the field, menus, battles, scenes and films.
 
 **60 pictures a second.** The field already has 60 (1104 pictures in 1105 vertical blanks); battles have 30 (`Btl_SetVSyncMode( 2 )`).
 - Not by running the battle twice as fast with half steps: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred counters in the
