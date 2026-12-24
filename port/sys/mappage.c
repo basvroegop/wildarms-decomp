@@ -177,12 +177,13 @@ pageEnd_t MapPage_Show( mapPage_t *page )
     page->pressed = page->held & ~before;
     page->frames++;
     before = page->held;
-    others = page->held & TO_TITLE & ~BUTTON_START;
-    if ( page->held & BUTTON_START && ( others || !( buttons & BUTTON_START ) ) ) {
+    if ( page->held & BUTTON_START && ( page->held & TO_TITLE & ~BUTTON_START || !( buttons & BUTTON_START ) ) ) {
         return PAGE_TO_GAME;
     }
-    if ( others == BUTTON_SELECT ) {
-        buttons |= BUTTON_SELECT;               // with more of the six it is on the way to the title
+    buttons |= BUTTON_SELECT;
+    others = page->held & TO_TITLE;
+    if ( others & ( others - 1 ) ) {
+        buttons &= ~TO_TITLE;                   // two of the six are on the way to the title
     }
     return page->pressed & buttons & ~page->uses || SetMenu_IsAsked() ? PAGE_CLOSES : PAGE_STAYS;
 }

@@ -4,22 +4,41 @@ include port/tests/load.play
 let held : padHeld:4
 let vsyncs : frameTimer:4
 wait 60
-# the action of "Controller Config."'s sixth row gets Select as its second button
-let before = padActionMasks+0x4C:4
+# the action of "Controller Config."'s sixth row has Select as its second button, in an older save: the map's all the same
+let first = padActionMasks+0x48:4
+let second = padActionMasks+0x4C:4
 poke padActionMasks+0x4C:4 = 0x100
 wait 4
 let at = vsyncs
 hold select
 wait 6
+if held & 0x100
+    fail the game sees the Select that opens the map
+end
+wait 20
+if vsyncs > at + 12
+    fail the map has not opened
+end
+hold none
+press circle
+wait 10
+# as its only one it is the game's: nobody could dash any more
+poke padActionMasks+0x48:4 = 0x100
+poke padActionMasks+0x4C:4 = 0
+wait 4
+let at = vsyncs
+hold select
+wait 6
 if held !& 0x100
-    fail the game does not see Select though the player has given it a use
+    fail the game does not see Select though it is all that an action has
 end
 wait 20
 if vsyncs < at + 20
     fail the map has opened all the same
 end
 hold none
-poke padActionMasks+0x4C:4 = before
+poke padActionMasks+0x48:4 = first
+poke padActionMasks+0x4C:4 = second
 wait 10
 # with a shoulder button first it is the game's
 hold l1
