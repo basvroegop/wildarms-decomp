@@ -64,8 +64,8 @@ static const choice_t speeds[] = {
     { "4", "4 x", "--fast-forward=4" }, {}
 };
 static const choice_t forwardButtons[] = {
-    { "r2", "Right trigger", "--forward-button=r2" }, { "rstick", "Right stick", "--forward-button=rstick" }, { "r3", "Press right stick", "--forward-button=r3" },
-    { "l3", "Press left stick", "--forward-button=l3" }, {}
+    { "r2", "Right trigger", "--forward-button=r2" }, { "rstick", "Right stick", "--forward-button=rstick" },
+    { "r3", "Press right stick", "--forward-button=r3" }, { "l3", "Press left stick", "--forward-button=l3" }, {}
 };
 static const choice_t forwardKeys[] = {
     { "tab", "Tab", "--forward-key=tab" }, { "f", "F", "--forward-key=f" }, { "rctrl", "Right Ctrl", "--forward-key=rctrl" }, {}

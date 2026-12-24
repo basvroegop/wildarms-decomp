@@ -54,7 +54,7 @@ DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0,
 ROWS = list(DEFAULTS)                               # in the menu's order
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), buttons=('xbox', 1), volume=('3', 3),
-             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), forwardbutton=('r3', 2), forwardkey=('f', 1),
+             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), forwardbutton=('rstick', 1), forwardkey=('f', 1),
              forwardway=('switch', 1), smallmap=('upperright', 1), largemap=('select', 1), maplook=('flat', 1),
              mapchests=('on', 1), mappeople=('on', 1), maptrail=('on', 1), start=('saves', 1), keyboard=('beside', 1))                # a word of the file and its value
 POOL = ThreadPoolExecutor(8)

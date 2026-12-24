@@ -283,7 +283,7 @@ def before():
             for path in [*files, card]:
                 path.unlink()
             (OUT / (title + '.ram')).unlink(missing_ok=True)
-            return data, [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
+            return data, [re.sub(r'0x[0-9a-fA-F]{5,}', '', line) for line in log.splitlines()
                           if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
 
         runs = list(POOL.map(one, [(program, number) for number in range(4) for program in (old, PROGRAM)]))
@@ -301,7 +301,8 @@ def before():
             steady = [at for at in differ if len({view[at] for view in views[:4]}) == 1 and len({view[at] for view in views[4:]}) == 1]
             steady = [at for at in steady if at * 4 >= CODE_END or owner(places, at * 4)[1]]
             steady = [at for at in steady if not all(0x400000 < view[at] & 0xFFFFFF < 0x600000 or 0x400000 < view[at] < 0x2000000
-                                                     for view in views)]
+                                                     or (view[at] & 0xFF == 0xB8 and 0x400000 < view[at] >> 8 < 0x600000)
+                                                     for view in views)]             # B8: the first byte of such a jump
             assert not steady, '%s: %d words differ: %s' % (scene, len(steady), ', '.join(
                 '0x%X %s, 0x%X and 0x%X' % (at * 4, owner(places, at * 4)[0], views[0][at], views[-1][at]) for at in steady[:4]))
             count = max(count, len(differ))

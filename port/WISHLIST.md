@@ -11,11 +11,12 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
 | Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
-| Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; not tried with real controllers yet |
+| Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; Nintendo's own controllers go by their letters; not tried with real controllers yet |
 | Quick battle transition | user, 2026-12-23 | **done** (2026-12-24): a fade to black of 8 frames, in the settings menu |
-| Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; not tried on a Deck yet |
+| Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; on R2 (user, 2026-12-24) |
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
-| Minimap, and a large dungeon map on Select | user, 2026-12-23 | **looked into, with a trial** (2026-12-24): both in the settings menu, off at first; it works, the choices below are open |
+| Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
+| Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
 | Dual screen | user, 2026-12-23 | only once there is an Android port |
 
 ## Settings menu in the game
@@ -41,15 +42,18 @@ choice of a button ("press the button you want"), and pages (the menu scrolls fr
 Done. The game shows buttons in two places, "Controller Config." and the title; its texts name none. How it works and which letter
 stands where: `README.md`, "Button symbols".
 
-- What could still be done, for Nintendo's controllers: swapping A and B (and X and Y), so that A on the right says yes, as games on
-  their own console have it. Now only the symbols follow, and B, the lower one, says yes. It takes a setting and one place in
-  `port/sys/window.c` (`padButtons`), and the letters in `buttonart.c` then have to follow.
+- Decided (user, 2026-12-24) and done: on Nintendo's own controllers A, on the right, says yes and B goes back, as on their own console. All others go by the
+  places, also with Nintendo's symbols chosen for them, and the letters follow what is really pressed.
 
 ## Fast forward
 
 Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, where it stays at normal speed, and what it does to the time played: `README.md`,
 "Fast forward".
 
+- Decided (user, 2026-12-24) and done: the button on a controller is R2; the right stick and pressing one of the sticks can be chosen. What R2
+  does in the original, and what is lost, is in `README.md`: only a page down in lists, and a meaning given to it in "Controller Config.".
+- Proposed, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
+  fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
 - What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
   for the speed at a high resolution); more buttons to choose from, such as those on the back of some controllers.
 
@@ -70,7 +74,8 @@ until the player turns the fix on. The cause, every other way to the same fault,
 
 ## Minimap and dungeon map
 
-Looked into, with a trial that can be played: a small map in a corner and a large one on Select. How they work: `README.md`, "Maps for the player".
+Done: a small map in a corner and a large one of the room on Select, in three looks, with what has been seen kept beside the memory card, and
+with marks for chests, people and the last steps for who wants them. How they work: `README.md`, "Maps for the player".
 Everything is read from the player's own disc while the game runs; no map was drawn or corrected by hand.
 
 **Can it be done for all maps?** Yes, in the game's own tiles. All rooms of the 118 maps that a script leads to were drawn and looked at, and compared with
@@ -91,30 +96,26 @@ the game's picture at the entrance (65, 68, 76, 94, 109, 118, 121, 122 and 126 h
   marks were counted; of 745 different places around one, all but 84 have a dark opening, and those of the 84 that were looked at are ways out one can see.
 - *A whole dungeon as one map* cannot be had: the rooms do not lie as they join. Put together by their doors they fit in 4 of the 49 maps with five rooms or more,
   nearly in 4, and not in 41. So the large map is of one room.
-- *Chests and people* are known (actors), and left out on purpose. Save points are only known by a script that opens the save screen.
+- *Chests and people* are known (actors), and are marked when the player asks for it. Save points are only known by a script that opens the save screen.
 
 **The look.** Compared small and large, at 1 x and 4 x: the game's tiles, made lighter where a place is dark, are the best at both sizes, and one
 recognises the place at once. Flat shapes of the ground are clearer, but wrong in some rooms: the ground holds no jumps, platforms or what opens later. The
-tiles with the rest darker have the same fault, only less visible. The trial has the tiles.
+tiles with the rest darker have the same fault, only less visible. In 19 rooms more ground is found now than in the trial; the rest joins when the party stands on it.
 
-**To be decided by the user**, with the advice of the lane:
+**Decided by the user** (2026-12-24):
 
-1. The look: the tiles (as in the trial).
-2. Only what has been seen, not everything: yes.
-3. Keep it with the save, so that it is still there tomorrow: yes, as the next step; now it lasts until the program ends or a save is loaded.
-4. The large map: the room one is in (trial), or all rooms seen of the map beside each other, without how they join. The first.
-5. Doors: a mark as soon as they have been in the picture (trial), or only after having gone through. The first.
-6. The dark cave of 45: leave it, or show only what the light has reached. Leave it.
-7. Which corner to start with when it is switched on: the upper right one. The sign of fast forward is drawn over it there.
-8. A button for the large map when Select has a meaning in "Controller Config.": none for now; a key or the other stick could be a setting later.
+1. The look: the player chooses. The game's picture is the default, the ground alone and the rest darkened are the others.
+2. Only what has been seen.
+3. It is kept with the save, in a file beside the memory card.
+4. The large map shows the room one is in.
+5. The small map is offered in the upper right corner first, and the corner can be chosen; with that one the sign of fast forward goes to the upper left.
+6. Chests and people can be marked, both off at first.
+7. A trail of the last steps, off at first: for after a battle, when one no longer knows where one came from.
 
-**Keeping it with the save** (not built). A bit for each tile is 136 KB for all maps together, 4.6 KB for the largest, and packs to far less. The save itself
-has to stay as the game makes it, so: a file beside the memory card with an entry for each save, found by a sum over the save's own block. Written when the
-game writes a save (`port/sys/card.c` knows when one is complete), read when one is loaded. A save the file does not know, from
-another emulator, starts with nothing seen, and nothing else is lost with the file. About 150 lines and a test, half of it for
-copied, deleted and swapped cards.
+**Left as it was**: a door has its mark as soon as it has been in the picture; the dark cave of 45 shows all that was in the picture; when Select has a
+meaning in "Controller Config." there is no button for the large map (a key or the other stick could be a setting later).
 
-**Not done, and small**: a different number of tiles in the small map; the world map; people or chests on it.
+**Not done, and small**: a different number of tiles in the small map; the world map.
 
 ## Dual screen
 
