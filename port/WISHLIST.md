@@ -155,15 +155,21 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
 | 4 | No black strips above and below in battles | not begun |
-| 5 | 60 pictures a second in battles | not begun; the largest of these |
+| 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
+| 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
+| 6 | 60 pictures a second in battles | not begun; the largest of these |
 | | An installer that builds the game from the player's own disc | when everything else is done |
-| | A build for the Mac | after 5, with a study first; see below |
+| | A build for the Mac | after 6, with a study first; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
   with lines from door to door; the room one is in stands out. The cross or the stick goes from room to room, the button that says yes shows one close up, as the large map does now.
 - *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
   than one map, and whether a chest that is open can always be told by its flag.
+- *Empty chests* (user, 2026-12-24, from the Memory Temple) get the mark of an open one from the start and are not counted. Looked up in all maps: a chest whose `actorDef_t.item` is -1 says
+  that it is empty and shuts again, so today's mark never goes away. There are some in 17 of the 127 maps: 3 in the Memory Temple, and also in Adlehyde, Port Timney, the Ancient Arena, the
+  Guardian Shrine, Mount Zenom, Sweet Candy, Sand River, the Pleasing Garden, the Ghost Ship and the Abyss. Two things to keep apart: below -1 it is money (25 chests), which is treasure; and
+  the one in Gemini's Corpse (maps 61 and 126, kind 117) has -1 but a script of its own, which sets its `showFlag`: a chest like any other until then.
 - *What is in them* tells what the player does not know yet; so it is a choice of its own.
 - *Things to be blown up or thrown that hold an item* (user, 2026-12-24) are to be marked as treasure too, with a mark of their own, as one more choice of "Chests on maps": off, chests, chests and hidden
   items. The game says it of each actor: `actorDef_t.item` is not negative and `breakKind` is not 0, or `ACTF_LIFTABLE`. To find out: which come back when one returns (no flag remembers them), for those
@@ -197,6 +203,24 @@ F1 and both sticks pressed open all of them together, in the same groups: before
 hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
 the menus and messages do at the edge, and what the field can show there (it draws 14 rows of tiles, 224 lines). Where nothing can be drawn, showing only the 224 lines, a little
 larger, is the other way.
+
+**The windows in a wide picture** (user, 2026-12-24). They stand where they did at 4:3, so with room left beside them. Wanted: each as far from the edge of the picture as it
+is from the edge of the 4:3 one. It goes by the shape of the picture, not by the resolution; at 4:3 nothing changes.
+- In a battle: the monsters' window (`battleMenuWindows[8]`) to the left, the party's (`[0]`) to the right. The ring of icons and the messages stay in the middle.
+- Then the others of the battle (items, skills, status, formation, Force) and the main menu's (`mainMenuWindows`), each by the side it stands on; one as wide as the screen, or in the
+  middle, stays. Two that belong together move together.
+- To find out: how a window slides in and out (it has to come from the new edge), what is drawn beside it with places of its own (cursor, numbers, shadow), and whether game code
+  reads a window's place for something else.
+
+**Save states** (user, 2026-12-24). An entry "Save states" of its own, right under "Settings" at the end of the game's menu, and in the port's menu (F1, both sticks pressed), so that it
+can be reached in a battle and on the title too. A list of places, each with a small picture, where it was, the time played and the date; keep, take up, throw away, and a question
+before one is written over. Beside the saves of the memory card, never in place of them: a state holds its own copy of the cards, and taking one up does not write to the player's.
+- What has to be in one: the console's memory with the program that runs and its overlays, the picture memory, the sound chip with its music, the GTE, the game's stack and where it was, the
+  clock and counters, and what the port itself holds (places in files of the disc, reads and streams under way, the trail and the seen parts of the maps).
+- When: at the end of a picture, on the game's thread, with no read under way; so a press may wait a moment.
+- The hard part: the game's memory holds addresses in our program (functions, the stack), and those move with every new build. So a state belongs to the version that wrote it. To
+  find out: whether they can be translated, or whether a state also gets an ordinary save, from which a later version can at least go on. The player must be told, not met by a crash.
+- The test: keep, go on for some hundreds of pictures, take up and go on again: pictures, sound and memory must be the same. In the field, menus, battles, scenes and films.
 
 **60 pictures a second.** The field already has 60 (1104 pictures in 1105 vertical blanks); battles have 30 (`Btl_SetVSyncMode( 2 )`).
 - Not by running the battle twice as fast with half steps: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred counters in the
