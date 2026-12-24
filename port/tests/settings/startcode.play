@@ -1,0 +1,53 @@
+# startcode.play -- the title's secret sequence of buttons, as the disc has it: triangle is two of them, and the game's by then
+include port/tests/start/title.play
+let i = 0
+loop 24
+    if debugCodePos:4 != i
+        fail the title has not got a button of the sequence
+    end
+    let button = debugCodes+i+i+i+i:4
+    if button & 0x1000
+        press up
+    end
+    if button & 0x2000
+        press right
+    end
+    if button & 0x4000
+        press down
+    end
+    if button & 0x8000
+        press left
+    end
+    if button & 0x0100
+        press select
+    end
+    if button & 0x0010
+        press triangle
+    end
+    if button & 0x0020
+        press circle
+    end
+    if button & 0x0040
+        press cross
+    end
+    if button & 0x0080
+        press square
+    end
+    if button & 0x0004
+        press l1
+    end
+    if button & 0x0001
+        press l2
+    end
+    if button & 0x0008
+        press r1
+    end
+    if button & 0x0002
+        press r2
+    end
+    let i = i + 1
+end
+if debugCodePos:4 != 0
+    fail the sequence has not come to its end
+end
+stop

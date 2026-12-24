@@ -82,9 +82,9 @@ def run(title, play, *options, intro=False, limit=100):
 
 
 # where symbols may be, in the console's dots: x0, y0, x1, y1
-CONTROLLER = [(148 + 64 * column, 59 + 13 * row, 196 + 64 * column, 71 + 13 * row)
-              for column in range(2) for row in range(8)]
-TITLE = [(144, 392, 370, 410)]                      # the line and its shadow
+CONTROLLER = [(148 + 64 * column, 43 + 13 * row, 196 + 64 * column, 55 + 13 * row)
+              for column in range(2) for row in range(10)]
+TITLE = [(144, 392, 370, 410), (32, 450, 100, 478)]  # the line and its shadow, and triangle for the port's settings
 
 
 def others(one, other):
@@ -108,7 +108,7 @@ def places():
     list(POOL.map(lambda pair: one(*pair), [(name, more) for name in SETS for more in kinds]))
     count = 0
     for name in SETS[1:]:
-        for picture, area in ('0', CONTROLLER), ('1', CONTROLLER), ('2', []), ('3', []), ('title', TITLE), ('dark', []):
+        for picture, area in ('0', CONTROLLER), ('1', CONTROLLER), ('2', []), ('3', []), ('title', TITLE), ('dark', TITLE[1:]):
             for more, left in ('', 0), ('wide', 0 if picture in ('title', 'dark') else 53):
                 dots = others('place-%s%s-%s.png' % (name, more, picture), 'place-playstation%s-%s.png' % (more, picture))
                 assert bool(dots) == bool(area), '%s%s %s: %d dots differ' % (name, more, picture, len(dots))
@@ -274,7 +274,9 @@ def letters():
             game.end()
         finally:
             game.stop()
-        assert not others('letters-title.png', 'place-nintendo-title.png'), 'the title has another symbol'
+        x0, y0, x1, y1 = TITLE[1]                           # that one goes by the letters: triangle's place is an X, and here Y
+        wrong = [dot for dot in others('letters-title.png', 'place-nintendo-title.png') if not (x0 <= dot[0] < x1 and y0 <= dot[1] < y1)]
+        assert not wrong, 'the title has another symbol'
 
     first = POOL.submit(title_screen)
     faces = dict(POOL.map(one, LETTERS))

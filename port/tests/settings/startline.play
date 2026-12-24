@@ -1,0 +1,86 @@
+# startline.play -- "Settings" on the title and at the choice of a save, on triangle; none where one saves or loads in the game:
+#     slot=N name=PATH
+include port/tests/start/title.play
+press start                                         # all of PUSH START BUTTON
+wait 10
+shot $name-title.png
+press triangle
+wait 20
+shot $name-title-menu.png
+press circle
+wait 20
+if step != 0
+    fail the title is over
+end
+include port/tests/start/begin.play
+until cardState == 1 and screens == 1 max 2000
+press right                                         # "New Game"
+wait 10
+shot $name-saves.png
+press triangle
+wait 20
+shot $name-saves-menu.png
+press circle
+wait 20
+if cardCursor:s2 != 1
+    fail the choice is another one
+end
+if cardState != 1
+    fail the menu has closed the screen
+end
+press cross                                         # who begins
+wait 10
+shot $name-character.png
+press circle
+wait 10
+press left
+press cross                                         # "Load"
+until cardState == 2
+press right
+press right
+wait 10
+shot $name-pick.png
+press triangle
+wait 20
+press circle
+wait 20
+if saveSlot:s2 != 2
+    fail the save is another one
+end
+press cross
+until cardState == 3
+wait 4
+shot $name-ask.png
+press circle
+wait 10
+loop slot - 2
+    press right
+end
+press cross
+until cardState == 3
+press cross
+wait 6
+press triangle                                      # it loads: nothing opens
+until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+wait 60
+press triangle                                      # in the field it is the game's, and in its own screen for loading too
+until running & 4
+wait 24
+loop 5
+    press down
+    wait 6
+end
+press cross
+wait 24
+loop 9                                              # "Load"
+    press down
+    wait 4
+end
+press cross
+until cardState == 1 and screens == 1 max 2000
+wait 30
+shot $name-options.png
+press triangle
+wait 20
+shot $name-options2.png
+stop

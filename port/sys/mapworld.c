@@ -1,6 +1,7 @@
 // mapworld.c -- the map of the world, over the whole picture: in place of the game's own Magic Map when the large map is on
 //
-// It opens under the game's conditions: on the world map, for a party that has the Magic Map. That one shows a small picture with a dot
+// It opens under the game's conditions: on the world map, for a party that has the Magic Map, or by the setting "Have world map" for one
+// that has none yet; the party gets nothing by that, and the rules below are the same. The game's own one shows a small picture with a dot
 // for each town that the party has been in. This one is drawn from the world's own tiles, as the maps of the rooms are, and can be moved
 // and made larger. In the game the first world, Filgaia, goes round at its edges; the map is one sheet and stops there. Triangle brings
 // it back to the party.
@@ -22,8 +23,6 @@
 #define TOWNS           96
 #define NEAR            ( 12 * TILE )           // two places of one name that are no farther apart are one: the gates of a town
 #define MOVE_BY         3                       // of the console's dots, in a frame
-#define MOVE_FAST       8                       // once the button has been held for
-#define FAST_AFTER      20                      // frames
 #define FARTHEST        36                      // a name from its place
 #define MARK            5
 #define BEYOND          0x101018                // the world's edge
@@ -215,8 +214,7 @@ static void WriteLine( mapPage_t *page )
     x = MapPage_Write( page, x, y, "Zoom" ) + 10 * by;
     x = MapPage_Button( page, x, y, SYMBOL_TRIANGLE );
     x = MapPage_Write( page, x, y, "Party" ) + 10 * by;
-    x = MapPage_Button( page, x, y, SYMBOL_SELECT );
-    MapPage_Write( page, x, y, "Close" );
+    MapPage_CloseButton( page, x, y );
 }
 
 /* ===== The page ===== */
@@ -237,9 +235,8 @@ static void FindSizes( const mapPage_t *page )
 
 static void Move( const mapView_t *view, const mapPage_t *page )
 {
-    static int  held;
-    int         x = !!( page->held & BUTTON_RIGHT ) - !!( page->held & BUTTON_LEFT );
-    int         z = !!( page->held & BUTTON_DOWN ) - !!( page->held & BUTTON_UP ), step;
+    int x = !!( page->held & BUTTON_RIGHT ) - !!( page->held & BUTTON_LEFT );
+    int z = !!( page->held & BUTTON_DOWN ) - !!( page->held & BUTTON_UP ), step = MOVE_BY * page->by * TILE / sizes[at];
 
     if ( page->pressed & BUTTON_R1 && at < sizeCount - 1 ) {
         at++;
@@ -247,8 +244,6 @@ static void Move( const mapView_t *view, const mapPage_t *page )
     if ( page->pressed & BUTTON_L1 && at > 0 ) {
         at--;
     }
-    held = x || z ? held + 1 : 0;
-    step = ( held > FAST_AFTER ? MOVE_FAST : MOVE_BY ) * page->by * TILE / sizes[at];
     middleX = MoveMiddle( middleX, x * step, page->w, cols * sizes[at] );
     middleZ = MoveMiddle( middleZ, z * step, page->h - PAGE_LINE * page->by, rows * sizes[at] );
     if ( page->pressed & BUTTON_TRIANGLE ) {
@@ -298,6 +293,7 @@ void MapWorld_Run( const mapView_t *view )
     at = sizes[0] * 2 < page.by * 3;            // the whole of it when that is not too small
     middleX = view->leaderX;
     middleZ = view->leaderZ;
+    page.uses = BUTTON_CIRCLE | BUTTON_CROSS | BUTTON_TRIANGLE | BUTTON_L1 | BUTTON_R1;
     do {
         Update( view, &page );
         end = MapPage_Show( &page );

@@ -305,16 +305,27 @@ static void DrawSymbol( int x, int y, int symbol )
 
 int SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol )
 {
+    return SetMenu_WriteButton( dots, w, h, x, y, by, symbol == SYMBOL_START ? NUMBER_START : symbol + 1 );
+}
+
+int SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number )
+{
     buttonPicture_t picture;
     unsigned short  colours[16];
-    int             i, j;
+    int             symbol = number == NUMBER_START ? SYMBOL_START : number - 1, width, i, j;
 
     if ( !LoadArt() ) {
         return 0;
     }
-    ReadClearSymbol( symbol, picture, colours );
+    if ( symbol < BUTTON_SYMBOLS ) {
+        ReadClearSymbol( symbol, picture, colours );
+        width = ButtonArt_Width( symbol );
+    } else {
+        width = Buttons_DrawExtra( number, picture );
+        ButtonArt_Colours( colours );
+    }
     for ( j = 0; j < BUTTON_H * by; j++ ) {
-        for ( i = 0; i < ButtonArt_Width( symbol ) * by; i++ ) {
+        for ( i = 0; i < width * by; i++ ) {
             unsigned colour = colours[picture[j / by][i / by]];
 
             if ( colour && x + i >= 0 && y + j >= 0 && x + i < w && y + j < h ) {
@@ -322,7 +333,7 @@ int SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int
             }
         }
     }
-    return ButtonArt_Width( symbol ) * by;
+    return width * by;
 }
 
 // Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.
@@ -432,6 +443,7 @@ typedef enum {
     ROW_HEADING,                                // of: a page
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
     ROW_DEFAULTS,
+    ROW_QUIT,
     ROW_BACK
 } rowKind_t;
 
@@ -459,7 +471,7 @@ static int          rowCount, visible;
 
 static int          page;                       // PAGE_ALL or one of them
 static int          row, top;                   // under the cursor; the first one that is shown
-static int          sure;                       // "All defaults" has been picked once
+static int          sure;                       // "All defaults" or "Quit game" has been picked once
 static const char   *problem;                   // why the settings could not be kept
 static int          wanted, wantedAt;           // SetMenu_Ask
 static int          wantedPage;
@@ -497,6 +509,7 @@ static void MakeRows( void )
     }
     if ( page == PAGE_ALL || page == PAGE_SETTINGS ) {
         AddRow( ROW_DEFAULTS, 0 );
+        AddRow( ROW_QUIT, 0 );
     }
     AddRow( ROW_BACK, 0 );
     visible = rowCount < VISIBLE ? rowCount : VISIBLE;
@@ -591,6 +604,13 @@ static int Press( unsigned pressed )
         }
         sure = !sure;
         Sound_Blip( TONE_CHANGE );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_QUIT ) {
+        if ( sure ) {                           // no save is on its way to a card: then the menu would not have opened
+            Log_Always( "settings: the player quits" );
+            Port_Exit( 0 );
+        }
+        sure = 1;
+        Sound_Blip( TONE_CHANGE );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
         original = page;
         return 0;
@@ -613,7 +633,7 @@ static void DrawHeading( int part, int y )
 
 static void DrawRow( int i, int y )
 {
-    static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_BACK] = "Back" };
+    static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
@@ -623,7 +643,7 @@ static void DrawRow( int i, int y )
     }
     if ( !s ) {
         DrawText( LIST_X + 14, y, WHITE, rows[i].kind == ROW_ORIGINAL ? pages[rows[i].of].original : names[rows[i].kind] );
-        if ( rows[i].kind == ROW_DEFAULTS && sure ) {
+        if ( i == row && sure ) {
             DrawText( LIST_X + VALUE_X, y, WHITE, "Press again" );
         }
         return;
@@ -659,6 +679,7 @@ static void DrawRow( int i, int y )
 static void Draw( int frame )
 {
     static const char *const    defaultsHelp[2] = { "Everything as it was when the port was", "new, also in the file." };
+    static const char *const    quitHelp[2] = { "Ends the program. What you have not", "saved is lost." };
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
     const char *const           *help;
@@ -693,8 +714,13 @@ static void Draw( int frame )
         DrawText( LIST_X + 10, helpY + 21, WHITE, problem );
         return;
     }
-    help = !s ? ( rows[row].kind == ROW_ORIGINAL ? pages[page].help : rows[row].kind == ROW_DEFAULTS ? defaultsHelp : backHelp )
-              : Settings_IsGiven( rows[row].of ) ? givenHelp : s->help;
+    switch ( rows[row].kind ) {
+    case ROW_ORIGINAL:  help = pages[page].help; break;
+    case ROW_DEFAULTS:  help = defaultsHelp; break;
+    case ROW_QUIT:      help = quitHelp; break;
+    case ROW_OPTION:    help = Settings_IsGiven( rows[row].of ) ? givenHelp : s->help; break;
+    default:            help = backHelp;
+    }
     DrawText( LIST_X + 10, helpY + 8, WHITE, help[0] );
     DrawText( LIST_X + 10, helpY + 21, WHITE, help[1] );
 }

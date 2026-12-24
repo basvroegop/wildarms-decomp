@@ -1,0 +1,50 @@
+# rows.play -- the maps' rows in "Controller Config.":  slot=N name=PATH
+include port/tests/buttons/open.play
+let menu : padActionMasks+0x20:4
+let vsyncs : frameTimer:4
+loop 2                                               # from "Exit" to "Small map"
+    press up
+end
+press back1
+press right
+press square                                         # that of "Tools", which has none then
+press up                                             # "Large map", its second one
+press r3
+press left
+wait 10
+shot $name-1.png
+loop 7                                               # to "Tools"
+    press up
+end
+press select                                         # and the large map has only the stick now
+wait 10
+shot $name-2.png
+loop 10
+    press down
+end
+press cross
+wait 20
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+if menu != 0x10
+    fail another button for the menu
+end
+let at = vsyncs
+press select                                         # the tools' now
+wait 30
+if vsyncs < at + 28
+    fail Select opens the map
+end
+let at = vsyncs
+press r3
+wait 20
+if vsyncs > at + 14
+    fail the stick does not open the map
+end
+shot $name-3.png
+press circle
+wait 10
+press square
+wait 10
+shot $name-4.png
+stop

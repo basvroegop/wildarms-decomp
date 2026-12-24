@@ -20,13 +20,11 @@
 int                     forwardSpeed;                   // 0: off, 1: twice, 2: three times, 3: four times as fast
 int                     forwardButtons[2][2] = { { NUMBER_R3, NUMBERS - 2 } };      // Tab
 
-#define BOTH_STICKS     ( BUTTON_L3 | BUTTON_R3 )       // these open the settings menu
-#define TO_TITLE        ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )
-
 static int              on;
 static int              switched, switchedBefore;       // before the press
 static int              wasHeld, wasSwitch, spent;      // spent: the press was for the menu, until it is let go
 static int              ended;                          // Forward_End
+static unsigned         taken;
 
 void Forward_End( void )
 {
@@ -84,6 +82,7 @@ unsigned Forward_Look( unsigned held )
     unsigned    hold = ButtonsOf( 0 ), change = ButtonsOf( 1 );
     int         works = forwardSpeed && Program_IsPlayed(), isHeld, isSwitch;
 
+    taken = 0;
     if ( controllerOpen ) {                             // there the buttons are given away
         Try( held );
         on = 0;
@@ -95,6 +94,7 @@ unsigned Forward_Look( unsigned held )
         hold &= ~needed;
         change &= ~needed;
     }
+    taken = works ? hold | change : 0;
     isHeld = ( held & ( hold | change ) ) != 0;
     isSwitch = ( held & change ) != 0;
     if ( !wasHeld ) {
@@ -119,6 +119,11 @@ unsigned Forward_Look( unsigned held )
         return held;
     }
     return held & ~( hold | change );
+}
+
+unsigned Forward_Taken( void )
+{
+    return taken;
 }
 
 int Forward_IsOn( void )

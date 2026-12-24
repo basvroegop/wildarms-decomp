@@ -4,6 +4,9 @@
 // It holds the game as the settings menu does (pause.c) and draws over the game's last picture, made dark. The sound goes on:
 // each frame gives it its turn, so nothing in between may take long.
 //
+// The button that opened it closes it (minimap.c), unless the page itself has a use for that button. Select does as well: it opens the
+// game's own Magic Map, in whose place the world comes, and there is always one button that closes.
+//
 // The game's way back to the title is Select with Start and all four shoulder buttons. So Start closes the page and the game sees
 // all that is held. The shoulder buttons are the page's.
 #include <stdio.h>
@@ -41,6 +44,19 @@ int MapPage_Write( mapPage_t *page, int x, int y, const char *text )
 int MapPage_Button( mapPage_t *page, int x, int y, int symbol )
 {
     return x + SetMenu_WriteSymbol( page->dots, page->w, page->h, x, y, page->by, symbol ) + 3 * page->by;
+}
+
+void MapPage_CloseButton( mapPage_t *page, int x, int y )
+{
+    int number = NUMBER_SELECT, i;
+
+    for ( i = 1; i >= 0; i-- ) {
+        if ( Input_ButtonOf( mapButtons[0][i] ) & ~page->uses ) {
+            number = mapButtons[0][i];
+        }
+    }
+    x += SetMenu_WriteButton( page->dots, page->w, page->h, x, y, page->by, number ) + 3 * page->by;
+    MapPage_Write( page, x, y, "Close" );
 }
 
 int MapPage_LineTop( const mapPage_t *page )
@@ -151,6 +167,8 @@ void MapPage_Clear( mapPage_t *page )
 
 pageEnd_t MapPage_Show( mapPage_t *page )
 {
+    unsigned    buttons = MiniMap_Buttons(), others;
+
     Screen_ShowInstead( canvas, shownW, shownH, more, page->by );
     Port_FrameDrawn();
     Clock_WaitVBlank();
@@ -159,16 +177,21 @@ pageEnd_t MapPage_Show( mapPage_t *page )
     page->pressed = page->held & ~before;
     page->frames++;
     before = page->held;
-    if ( page->held & BUTTON_START ) {
+    if ( page->held & BUTTON_START && ( page->held & TO_TITLE & ~BUTTON_START || !( buttons & BUTTON_START ) ) ) {
         return PAGE_TO_GAME;
     }
-    return page->pressed & BUTTON_SELECT || SetMenu_IsAsked() ? PAGE_CLOSES : PAGE_STAYS;
+    buttons |= BUTTON_SELECT;
+    others = page->held & TO_TITLE;
+    if ( others & ( others - 1 ) ) {
+        buttons &= ~TO_TITLE;                   // two of the six are on the way to the title
+    }
+    return page->pressed & buttons & ~page->uses || SetMenu_IsAsked() ? PAGE_CLOSES : PAGE_STAYS;
 }
 
 void MapPage_Close( pageEnd_t end )
 {
     if ( end == PAGE_TO_GAME ) {
-        Input_HeedHeld();                       // Select was pressed with them: the game is to see all of it
+        Input_HeedHeld();                       // the six for the title: the game is to see all of them
     } else {
         Input_IgnoreHeld();                     // what closed it is not for the game
     }

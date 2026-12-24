@@ -30,7 +30,11 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     same_...    with all of it on, in every look, the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
     dash        opened in the middle of a dash, or a slide on ice, it waits until the leader has come to a stand; the settings menu too
-    bound       Select with a meaning from "Controller Config." is the game's, and so it is beside L1; the way back to the title works
+    bound       Select as the only button of one of the game's actions is the game's, and so it is beside L1; the way back to the title works
+    buttons     the maps on other buttons, any kind: in the field one opens the large map and closes it, and the other hides the small one
+                and brings it back; in a menu both are the game's; the line below shows the button that closes; the way to the title, also
+                with Start for the map; hidden it stays where the setting puts it
+    rows        their rows in "Controller Config.": what is chosen there works and is in the settings file
     before      only with BEFORE=FILE, the program as it was before these options: with them off all is the same. So:
                 port/pk env BEFORE=FILE port/tests/minimap.py before; JOBS goes in the same way
 
@@ -57,7 +61,7 @@ OUT = Path('build/port/minimap/test')
 PLAYS = 'port/tests/minimap/'
 POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 1)))
 MAPS = 9, 14, 18, 36, 37, 42, 52, 63                # towns, a castle, caves, towers
-BOTH = '--small-map=upperright', '--large-map=select'
+BOTH = '--small-map=upperright', '--large-map=on'
 ARROW = b'\xf8\x30\x20'
 MARGIN, SMALL, TILE = 7, (80, 60), 2                # minimap.c, in the console's dots
 TOP = 8                                             # the field begins that far down in the picture
@@ -801,7 +805,7 @@ def contents():
     def one(job):
         number, where, by, closed = job
         title = 'contents-%d' % number
-        log = run(title, 'rooms', '--large-map=select', *WHOLE, '--resolution=%d' % by, large=1, closed=closed, look=0,
+        log = run(title, 'rooms', '--large-map=on', *WHOLE, '--resolution=%d' % by, large=1, closed=closed, look=0,
                   **dict(entrance(number), **where))
         for step in 0, 2:
             (OUT / ('%s-%d.png' % (title, step))).unlink(missing_ok=True)       # the large map stays, to be looked at
@@ -932,7 +936,7 @@ def kept_card(title, maps=None):
     return card
 
 
-FLAT = '--large-map=select', '--map-look=flat'
+FLAT = '--large-map=on', '--map-look=flat'
 SEAL = dict(slot=1, walk=1, save=1, to=3)           # a save in front of a seal, and the one it goes over
 
 
@@ -1145,7 +1149,38 @@ def dash():
 
 def bound():
     run('bound', 'bound', *BOTH)
-    return 'with a use in the game, or beside L1, it is the game\'s; all six buttons lead to the title'
+    return 'as the only button of an action, or beside L1, it is the game\'s; all six buttons lead to the title'
+
+
+KINDS = ('l2', 'r2'), ('l3', 'back1'), ('start', 'touchpad')
+
+
+def buttons():
+    def one(kind):
+        title = 'buttons-%d' % kind
+        large, small = KINDS[kind]
+        log = run(title, 'buttons', *BOTH, '--large-map-button=' + large, '--small-map-button=' + small, kind=kind)
+        assert log.count('map: room') == 3, 'opened %d times' % log.count('map: room')
+        assert re.findall(r'small one is (\w+)', log) == ['hidden', 'there'], 'the small one: not hidden and back'
+        assert log.count('the menu opens') == 1, 'the settings did not open once'
+        there, hidden, again = (read(OUT / ('%s-%s.png' % (title, name))) for name in ('there', 'hidden', 'again'))
+        assert differ(there, hidden) > 1000 and differ(hidden, again) > 1000, 'the same picture with the small one and without'
+
+    def differ(a, b):
+        return sum(x != y for one, other in zip(a, b) for x, y in zip(one, other))
+
+    list(POOL.map(one, range(len(KINDS))))
+    return ', '.join('%s and %s' % kind for kind in KINDS) + ': open, close, hide; the game\'s in its menu; the way to the title'
+
+
+def rows():
+    file = OUT / 'rows.txt'
+    file.write_text('smallmap = upperleft\nlargemap = select\n')
+    run('rows', 'rows', '--settings=%s' % file)
+    want = ['smallmap = upperleft', 'largemap = select', 'largemapbutton = none', 'largemapbutton2 = r3', 'smallmapbutton = back1',
+            'smallmapbutton2 = square', 'forwardhold = none']
+    assert forward.lines(file) == want, 'the file: %s' % forward.lines(file)
+    return 'chosen, taken from another row, kept in the file, and they work'
 
 
 def before():
@@ -1163,7 +1198,7 @@ def main():
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
     checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, rooms, counter, contents, trail, kept,
-              kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, before]
+              kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, buttons, rows, before]
     for one in checks:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
