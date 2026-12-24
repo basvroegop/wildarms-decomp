@@ -15,6 +15,7 @@
 #include "wide.h"
 #include "film.h"
 #include "corners.h"
+#include "state.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -186,6 +187,7 @@ int StoreImage( RECT *rect, u_long *p )
 static inline __attribute__(( always_inline )) void Copy( u_short (*memory)[VRAM_W], const RECT *from, int x, int y )
 {
     static u_short  line[VRAM_W];
+    STATE_OUT( "used at once", line );
     int             i, j;
 
     for ( j = 0; j < from->h; j++ ) {
@@ -628,3 +630,9 @@ DISPENV *PutDispEnv( DISPENV *env )
     }
     return env;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, draw, display, displayOn );
+STATE_CONSOLE( 1, drawSyncCallback );
+STATE_OUT( "of one drawing, for messages", packets, commands, badPackets, list, tags );

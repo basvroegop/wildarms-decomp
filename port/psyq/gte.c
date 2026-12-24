@@ -4,6 +4,7 @@
 // flag word for each cut, and a division that is a table and two steps of Newton's method instead of an exact one.
 #include "gte.h"
 #include "corners.h"
+#include "state.h"
 
 gteState_t gte;
 
@@ -158,6 +159,7 @@ void Gte_MvmvaVector( int matrix, int i, int trans, int shift, int lm )
 static unsigned Divide( unsigned h, unsigned z )
 {
     static unsigned char    table[257];
+    STATE_PART( 1, table );
     unsigned                shift, n, d, u;
 
     if ( table[0] == 0 ) {
@@ -342,3 +344,7 @@ void Gte_Dpcs( void )
     Cue( base );
     EndColour( 0 );
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, gte );

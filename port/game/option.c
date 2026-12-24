@@ -11,6 +11,7 @@
 #include "common.h"
 #include "main/main.h"
 #include "option.h"
+#include "state.h"
 
 #define LINE_H          15                      // 16 in the original
 #define WINDOW_Y        14                      // 40: the last line stays clear of the line of help
@@ -159,3 +160,7 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
     Menu_SetTPage( 0x3C0, 0x100 );
     Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, 96, 13, win->flags & WINF_FOCUS ? 2 : 1 );
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, handedOn );

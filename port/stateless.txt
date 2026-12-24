@@ -1,0 +1,55 @@
+stateless.txt -- files whose variables are not in a save state, and why (port/include/state.h)
+
+Linking looks whether every variable is accounted for (modtool states): by a STATE_ line beside it, or by its file standing here. Before a file
+comes here, ask of each variable what the game or the player would notice when it is not as it was at the moment of the state.
+
+port/psyq/corners.c      fractions of places in primitives; for the first pictures after a state there are none (Corner_Forget)
+port/psyq/film.c         of a film, and no state is made or taken up while one runs
+port/psyq/finer.c        used within the drawing of one primitive
+port/psyq/libcard.c      open files and lists of a card. The cards are the running program's (state.c), and no state is made while the game uses one
+port/psyq/libpress.c     of a film
+port/psyq/raster.c       used within the drawing of one primitive
+port/game/fighter.c      the scripted player's
+port/game/mapplaces.c    what the disc has of other maps, read when it is asked for
+port/game/mapscript.c    used within one look into a script
+port/game/sides.c        used within one drawing of the sides
+port/game/treasure.c     used within one count, which is made from the game's flags
+port/sys/buttons.c       symbols over the game's video memory; the state has that without them, and they come back by themselves (Buttons_TakenUp)
+port/sys/card.c          the player's memory cards: a state never touches those
+port/sys/clock.c         this computer's time; the game's goes on from the state's (Clock_GoOnFrom)
+port/sys/cover.c         for tests
+port/sys/crash.c         for messages
+port/sys/disc.c          the disc
+port/sys/filmtwins.c     for tests
+port/sys/fine.c          the finer picture: made again from the console's video memory and the next pictures
+port/sys/input.c         what the player holds now
+port/sys/largemap.c      while the large map is open, no state is made
+port/sys/log.c           for messages
+port/sys/lowmem.c        of this process
+port/sys/main.c          options and tests
+port/sys/mapdraw.c       drawn again for each picture (MapDraw_Forget)
+port/sys/maplabels.c     while the large map is open
+port/sys/mappage.c       while the large map is open
+port/sys/maprooms.c      while the large map is open
+port/sys/mapsheet.c      for tests
+port/sys/mapworld.c      while the large map is open
+port/sys/mips.c          for tests
+port/sys/modules.c       which functions are where: this program's own
+port/sys/package.c       the player's folders
+port/sys/pause.c         no state is made or taken up while the game is held
+port/sys/play.c          the scripted player
+port/sys/explore.c       the scripted player's
+port/sys/program.c       which program runs: always WILDARMS.EXE
+port/sys/roomplan.c      while the large map is open
+port/sys/rush.c          no state is made in a rush, and the picture that fades over is this program's
+port/sys/screen.c        the picture; state.c keeps the console's video memory, and libgpu.c says again what is shown
+port/sys/seen.c          state.c keeps it packed
+port/sys/setmenu.c       while the settings are open, no state is made
+port/sys/settings.c      settings are the player's
+port/sys/soundtwins.c    for tests
+port/sys/stage.c         state.c keeps the wider picture, for a program with the same shape of picture
+port/sys/startline.c     on the title and where a save is chosen
+port/sys/state.c         itself
+port/sys/statetest.c     for tests
+port/sys/twins.c         for tests
+port/sys/window.c        the window

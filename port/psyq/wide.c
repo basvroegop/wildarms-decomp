@@ -15,6 +15,7 @@
 #include "port.h"
 #include "raster.h"
 #include "wide.h"
+#include "state.h"
 
 #define PICTURE_W       320
 #define PICTURE_H       240
@@ -166,6 +167,7 @@ static unsigned long WithX( unsigned long place, int x )
 static const unsigned long *Stretch( const unsigned long *word, int length )
 {
     static unsigned long    wider[12];
+    STATE_OUT( "used at once", wider );
     int                     code = *word >> 24 & 0xFC, step = code == 0x38 ? 2 : 1, i, x;
 
     if ( code == 0x60 ) {
@@ -281,3 +283,9 @@ void Wide_Draw( const unsigned long *word, int length )
     OnStage( word, length, by, x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0,
              x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1 );
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, scene, onScreen, sidesDrawn, wipeRunning, wipeQuick );
+STATE_CONSOLE( 1, screenFrom, screenTo );
+STATE_OUT( "the next picture makes them again", sides, sideCount );

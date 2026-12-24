@@ -5,6 +5,7 @@
 #include "interrupt.h"
 #include "../include/quickwipe.h"
 #include "film.h"
+#include "state.h"
 
 static void (*vsyncCallback)( void );
 static int  delivered;                      // vertical blanks the game has had
@@ -170,3 +171,9 @@ u_long PadRead( int id )
     }
     return held;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, delivered, lastVSync, lastLine, blocked, running );
+STATE_CONSOLE( 1, vsyncCallback );
+STATE_OUT( "of this computer, or set before it is used", lastTime, frameBlanks, wantedVBlank );

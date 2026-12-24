@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/state.h"
 
 #define SUBHEADER           16              // in a raw sector: file, channel, kind, coding
 #define SOUND_DATA          24
@@ -210,6 +211,7 @@ int Stream_Sector( void )
 void Stream_Render( short *out, int count )
 {
     static int  end[2];                     // the last sample, 256 times as fine
+    STATE_PART( 1, end );
 
     for ( ; count > 0; count--, out += 2 ) {
         if ( playing && !held && untilSector-- == 0 ) {
@@ -231,3 +233,8 @@ void Stream_Render( short *out, int count )
         }
     }
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, playing, position, held, wantFilter, wantFile, wantChannel, sectorSamples, untilSector, past, phase, waiting, waitingFirst, waitingCount, last );
+STATE_OUT( "a table, made at the start", weights );

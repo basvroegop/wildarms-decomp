@@ -28,6 +28,7 @@
 #include "mappage.h"
 #include "seen.h"
 #include "trail.h"
+#include "../include/state.h"
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
 int                 largeMap;                   // 1: its button opens it
@@ -72,6 +73,7 @@ static void NoteSeen( void )
 static void NoteStart( void )
 {
     static int  lastX, lastZ, lastMap = -1;
+    STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
     mapStart_t  here = { view.leaderX, view.leaderZ, view.height };
 
     if ( mapLook == LOOK_TILES ) {
@@ -269,6 +271,7 @@ static void Use( int row )
 unsigned MiniMap_Look( unsigned held )
 {
     static int  wasHeld[ROWS], isMine[ROWS], waits[ROWS];
+    STATE_OUT( "of the buttons that are held now", wasHeld, isMine, waits );
     unsigned    kept = 0, needed, buttons, now, others;
     int         row;
 
@@ -328,9 +331,11 @@ static void RunLarge( void )
 static void Frame( void )
 {
     static int          wasStarting;
+    STATE_PART( 1, wasStarting );
     const unsigned char *save;
     viewPlace_t         place;
     static int          lastSmallMap;
+    STATE_OUT( "a setting", lastSmallMap );
     int                 isStarting, isWanted = asked || isOpening;
     small_t             *old = ready;
 
@@ -395,3 +400,10 @@ void MiniMap_Frame( int safe )
     isSafe = safe;
     Port_Apart( Frame );
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, isHidden );
+STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapCount, mapContents, mapPlaces, mapTrail, worldMapEarly, mapAll );
+STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, works, isSafe );
+STATE_OUT( "asked of the running program", mapAsked, asked, isOpening );

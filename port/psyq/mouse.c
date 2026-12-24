@@ -3,6 +3,7 @@
 // The port gives the game no mouse yet (libapi.c fills a digital controller in), so this only keeps the place.
 #include <sys/types.h>
 #include "port.h"
+#include "state.h"
 
 typedef struct {
     u_long  x, y;
@@ -66,3 +67,8 @@ void MouseRead( long port, mouseRead_t *data )
     data->x = placeX[i] / senseX;
     data->y = placeY[i] / senseY;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, placeX, placeY, minX, maxX, minY, maxY, senseX, senseY );
+STATE_CONSOLE( 1, buffers );

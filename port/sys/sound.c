@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/state.h"
 
 #define CHUNK               256             // samples made at a time, at most
 #define LONGEST_GAP         2000000         // time without sound that is made up for; more was a program held still
@@ -154,6 +155,7 @@ static void ApplyVolume( short *samples, int count )
 static void Make( short *out, int count )
 {
     static short    stream[2 * CHUNK], mixed[2 * CHUNK];
+    STATE_OUT( "used at once", stream, mixed );
 
     while ( count > 0 ) {
         short   *to = out ? out : wav ? mixed : NULL;
@@ -230,3 +232,9 @@ void Sound_VBlank( void )
     }
     Sound_Unlock();
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, made, ticks, parts );
+STATE_OUT( "the player's, and the sound device's", soundOff, soundVolume, lock, deviceOn, askedAt, madeAt, wav, wavBytes, gain, blipHertz, blipLeft );
+STATE_OUT( "a function of ours: libsnd.c sets it again", tick );

@@ -11,6 +11,7 @@
 #include <string.h>
 #include "port.h"
 #include "trail.h"
+#include "../include/state.h"
 
 #define STEP            16                      // dots of the game
 #define SAME            13                      // so near is the same place
@@ -132,3 +133,7 @@ void Trail_BeginAtDoor( const mapView_t *view )
         trail.steps[0] = (trailStep_t){ door->x, door->z, trail.steps[1].number - 1, 1 };
     }
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, trail, before, hasBefore, cameByDoor );

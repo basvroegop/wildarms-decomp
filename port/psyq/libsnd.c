@@ -11,6 +11,7 @@
 #include "port.h"
 #include "voices.h"
 #include "tables.h"
+#include "state.h"
 
 #define MAX_BANKS           16
 #define TONES               16              // a program's
@@ -166,6 +167,7 @@ static echoShape_t  echoShapes[ECHO_KINDS];
 static void ReadProgram( unsigned addr, void *to, int size )
 {
     static u_char   data[SECTOR_BYTES];
+    STATE_OUT( "used at once", data );
     u_char          *bytes = to;
     int             sector, fileSize, at = addr - GAME_PROGRAM_AT + SECTOR_BYTES, i, loaded = -1;
 
@@ -916,3 +918,9 @@ void SsStart( void )
     Sound_SetTick( SsSeqCalledTbyT );
     Sound_Unlock();
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, blocks, blockCount, tickMode, isTicking, mono, echoStarts, echoShapes, voices, next, changed, keyOn, keyOff, echoes, silent, silentAt );
+STATE_PART( 1, pitches, holdPedal );
+STATE_CONSOLE( 1, banks, used );

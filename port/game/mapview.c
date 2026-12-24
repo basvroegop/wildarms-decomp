@@ -16,6 +16,7 @@
 #include "mapscript.h"
 #include "mapplaces.h"
 #include "treasure.h"
+#include "state.h"
 
 #define MIN( a, b )     ( ( a ) < ( b ) ? ( a ) : ( b ) )
 #define MOST_TILES      0x1000                      // no map is as wide
@@ -249,6 +250,7 @@ s32 MapView_IsInAreas( s32 x, s32 z, u32 areas )
 static u32 FindHouses( void )
 {
     static houseDoor_t  doors[ACTORS];
+    STATE_OUT( "used at once", doors );
     s32                 count = 0, i;
 
     for ( i = 0; i < actorCount && i < ACTORS; i++ ) {
@@ -287,7 +289,9 @@ static u32 DoorsNow( void )
 static u32 Houses( void )
 {
     static u32  houses, doors, frame;
+    STATE_PART( 1, houses, doors, frame );
     static void *base;
+    STATE_CONSOLE( 1, base );
     u32         now;
 
     if ( frame == frameTimer.vsyncs && base == fldMap.base ) {
@@ -696,3 +700,7 @@ int MapView_ReadTowns( viewTown_t *towns, int most )
     }
     return count;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, leftOver );

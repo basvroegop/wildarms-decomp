@@ -16,6 +16,7 @@
 #include "common.h"
 #include "main/main.h"
 #include "../include/quickwipe.h"
+#include "state.h"
 
 #define FRAMES          8               // of the fade to black; the last one is black
 #define SCREEN_LIST     3               // the entry of the list the wipe goes into
@@ -108,3 +109,8 @@ void QuickWipe_Draw( u_long *ot, s32 buf )
     SetDrawArea( &area, &whole );       // the game's is the other picture's in every second frame
     addPrim( ot, &area );
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, frame );
+STATE_PRIMITIVES( 1, sprites, modes, black, area );
