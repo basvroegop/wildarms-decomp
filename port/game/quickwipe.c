@@ -53,7 +53,7 @@ static void DrawPicture( u_long *ot, s32 light )
 void QuickWipe_Draw( u_long *ot, s32 buf )
 {
     RECT    whole;
-    u_long  unseen[SCREEN_LIST + 1];
+    u_long  unseen[SCREEN_LIST + 1] = { 0 };     // the game keeps what the list pointed to, so it must not be chance
 
     if ( btlLoadState == -1 ) {         // the battle is there: it clears both pictures
         frame = 0;
