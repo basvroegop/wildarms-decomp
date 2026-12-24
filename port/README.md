@@ -263,7 +263,7 @@ the name. A file that is damaged (no text, or too long) counts for nothing and i
 - `.page` is the part it is in; the table is in the menu's order, part by part. Without one it has no line and is only in the file.
 - `.choices` is a list in the order of the variable's values 0, 1, ...: the word in the file, the text on the screen (17 letters
   at most), the command line's option. Or a number: `.most = 10, .option = "--volume="`.
-- `.label` has room for 17 letters, each line of `.help` for 38.
+- `.label` has room for 17 letters, each line of `.help` for 38; the game's letters have no semicolon.
 - `.apply` is called after a change, for what does not look at its variable all the time. It runs on the game's thread, in the menu.
 - When it only works from the next start, the help line has to say so ("Start of the game").
 
