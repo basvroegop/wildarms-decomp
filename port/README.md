@@ -640,7 +640,18 @@ stands up to 8 rows off his place in the original.
   earlier calls have left on the game's, and a spell had other colours before that.
 - What covers the whole screen and does not move with the ground (the dark of a cave, the sky of map 38) stays in place while the field lies a few rows off.
 - Whoever has moved the picture with the game's own "Screen" (Options) has it moved here too, with black where it has left: that is what was asked for.
-COSTS
+
+What it costs (`OPTIONS=--fill-strips port/tests/speed.sh`), milliseconds a frame on the Ryzen, usual / most:
+
+| scene | 4:3, 3 x | filled | 16:10, 3 x | filled |
+|---|---|---|---|---|
+| field | 2.1 / 3.3 | 3.8 / 7.2 | 4.2 / 8.1 | 4.4 / 8.6 |
+| flight | 2.9 / 5.5 | 4.7 / 12.2 | 5.2 / 11.1 | 5.4 / 15.1 |
+| battle | 2.3 / 5.9 | 3.3 / 8.2 | 3.5 / 8.7 | 3.7 / 8.9 |
+| Guardian | 3.2 / 12.4 | 4.4 / 15.5 | 4.7 / 14.9 | 4.8 / 15.6 |
+
+At 4:3 that is the second drawing, which a wider picture has anyway: there it is 0.1 to 0.2 ms.
+
 ## Button symbols
 
 Where the game shows or names a button. Looked for in the source, in every script and text of the 127 maps (`make maps`), in all
