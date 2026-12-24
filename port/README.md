@@ -33,7 +33,8 @@ so everybody builds their own.
 8. **Same behaviour first.** 320x240, the original speed and the game's own logic, compared with the original. What
    the Deck adds (higher resolution, 16:10, quick saves) comes after that and can be switched off.
 9. **A higher resolution is a second picture beside the console's, drawn by the processor** ("A higher resolution"). The game
-   and the tests go on with the first one, so nothing the game does can depend on it.
+   and the tests go on with the first one, so nothing the game does can depend on it. A wider picture is a third, in the same
+   way ("A wider picture").
 
 ## Build and run
 
@@ -70,6 +71,8 @@ the opening film, the title. Options, most of them for tests:
 | `--sound-twins` | with `--fast` and `--skip-intro`: runs the original's sound library beside the port's, see "Sound" |
 | `--film-twins=FILE` | unpacks a film of the disc also with the original's code, compares, and ends; see "Films" |
 | `--resolution=N` | 1 (the console's, the default) to 4: so many times the dots across and down, see "A higher resolution" |
+| `--aspect=SHAPE` | `4:3` (the default), `16:10`, `16:9` or `screen`: a wider picture, see "A wider picture" |
+| `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
@@ -194,6 +197,7 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 |---|---|---|
 | Screen | `screen = window` or `full` | window; full in a package |
 | Picture size | `size = fill` or `whole` | fill |
+| Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
 | Resolution | `resolution = 1` to `4` | 1: as the original |
 | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | Dithering | `dithering = on` or `off` | on |
@@ -334,7 +338,7 @@ of its screen and skips the oldest when it falls behind. So the game's speed doe
 loaded when a window opens; without one it is not needed. Before each picture the window takes all buttons that wait: at a
 screen slower than the game they would queue up otherwise. When it loses the keyboard it lets go of all buttons.
 
-The picture is 4:3, enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
+The picture is 4:3 (or wider, see "A wider picture"), enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
 It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second, in a battle half as many.
 Measured with a simulated screen, 35 seconds in the field:
 
@@ -442,12 +446,76 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
   the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
   in both, one of them is left. The new program gives the same 1195 pictures each time.
 
-**For a wider picture (16:9, 16:10)** this gives: a picture whose size is not the console's (`Screen`'s hand-over to the window has a width, a height
-and a factor); `Fine_Need`, `Fine_Coarse` and the tiles work for any place, but the finer picture is as wide as video memory, and the areas
-of the two pictures lie side by side in it, so dots beyond the left and right edge need room of their own: an area per picture instead of
-one memory. `finer.c` clips to the draw area only at the end, so it can draw into a wider one; what the game leaves out before that
-(tiles beyond 320 dots, polygons beyond the edge) is the work to be done there. The console's memory can stay as it is
-beside it, and the check `same_...` of `resolution.py` shows that the game does not notice.
+## A wider picture
+
+`--aspect=16:10`, `16:9` or `screen`, the line "Picture shape" of the settings menu; 4:3 without it. A wider picture shows more at the
+sides: 384 dots across for 16:10, 426 for 16:9, at most 576 (21:9) with "as the screen". Nothing is stretched, and the height
+stays what it is. It works at every resolution.
+
+**What the game draws beyond its 320 dots**, from pictures and from `src/main`:
+
+| part | what the game does | what lies there | what the port does |
+|---|---|---|---|
+| battles | gives every polygon near the picture to the drawing chip, which cuts at the edge; ground, sky and models reach much further | nearly always enough for 21:9 | cuts later; nothing else |
+| rooms and towns | 21 columns of tiles and one to spare, the figures whose place is in view (`BODYF_IN_VIEW`), effects of the map near them | the rest of the room, if it is wider than the picture; see below | the game's own functions draw two strips more, from a camera further to the side |
+| the world map | the same, on a map that goes round at 4096 dots | always more land | the same; the figures from the camera itself |
+| flight | a list of the tiles its view holds, bands of light and sky as wide as the picture | more land and sky | an own list of the tiles, bands moved on |
+| windows, texts, menus | on the screen, 320 dots wide | nothing | in the middle; behind them the field stays wide |
+| fades, flashes, bars | one rectangle over the whole width | nothing | the rectangle becomes as wide as the picture |
+| the wipe into a battle | copies the finished picture and breaks it into tiles | the sides of the field | the wide picture broken into tiles, three times beside each other |
+| logos, films, title, saving | pictures of 320 or 640 dots | nothing | in the middle, black beside them |
+
+**How wide the rooms are.** A map holds many rooms beside each other, and the camera stops at the edge of one. Of about 1100 rooms
+in the 127 maps 579 are exactly as wide as the original picture (20 tiles): there is nothing beside them but another room or
+nothing, and they get black sides in any shape. 54 have 24 tiles, enough for 16:10; about 470 have 28 or more and fill 16:9; about
+290 have 36 or more and fill 21:9. So the outdoors, the towns, the halls and all battles become wide, and small rooms do not.
+A room between two widths stands in the middle with narrow black sides. A room of 20 tiles keeps its black sides also when the view comes
+nearer on the way out.
+
+**At the edge of a room** the wide camera stops where its own edge meets the room's, so there the game's own picture lies further to one side:
+the leader walks to the edge of the picture as in the original, only further from the middle.
+
+### How it works
+
+- **The console's picture stays.** Everything is drawn into video memory as without the option. The wide picture is a second one,
+  in rows below the console's that only the port knows (`port/sys/stage.c`), and every primitive is drawn there once more
+  (`port/psyq/wide.c`). The game reads only the first, so it cannot notice. The window shows the second.
+- **The strips beside the field** come from the game's functions (`port/game/sides.c`). Between a frame's work and its drawing
+  the port keeps the game's variables, the scratch pad, the geometry unit and the random numbers, moves the camera 256 dots to the side,
+  calls the drawing functions, copies the list, and puts everything back; the same to the other side. Sounds are silent meanwhile, and so is the
+  log. `src/` is unchanged: the linker leads four calls (`WRAPPED` in `port/Makefile`) through `port/sys/before.S`, which
+  gives this work a stack of its own, for some functions of the game read what earlier calls left on theirs.
+- **256 dots**, because most clouds and mists that hang before the screen repeat after 256: they go on without a seam.
+- **The effects of the maps' own programs** (`src/cdstg*`: clouds, water, light, frames) are as wide as the console's picture, and only the
+  program knows whether one lies on the ground or on the screen. The program runs for each strip with everything moved, and what does not
+  repeat after 256 dots is moved, stretched or turned over by a table in `port/game/backdrops.c`: 13 effects in 23 maps, by the addresses of their
+  primitives. The others were looked at too, each in the widest room of its map, and need nothing. A few do not run outside
+  their scene and have not been seen wide: `TiledScroll` of map 89, `RushBand` and `RushPoints` of 76, some of 19.
+- Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on.
+- Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
+  whom the original leaves standing because nobody can see them stands still at the side until they come near the
+  middle. Anything else would change random numbers, meetings and scripts.
+
+### What to know
+
+- Single snowflakes, sparks, bubbles and birds of a map's own effects come back 256 dots further to the side, and one that lies just over
+  the edge of the original picture can be cut there.
+- At 21:9 a cloud over the world can appear or go within the picture, far at the side: the game lets them go round at a width made
+  for its own.
+- In a battle seen from high above, at 21:9, the edge of the ground can show for a moment; at the start a unit that waits for its
+  entrance can stand at the side already, and in a hall a wall can end within the picture.
+- **What it costs**, in milliseconds a frame on the Ryzen, usual (as in the table of "A higher resolution"; the most is two to three times that):
+
+  | | 4:3, 1 x | 16:10, 1 x | 16:9, 1 x | 21:9, 1 x | 4:3, 3 x | 16:10, 3 x | 16:9, 3 x | 21:9, 3 x | 16:9, 4 x | 21:9, 4 x |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | field | 1.1 | 2.5 | 2.6 | 2.9 | 2.0 | 3.5 | 3.7 | 4.2 | 4.0 | 4.6 |
+  | over the world | 0.8 | 1.9 | 1.9 | 2.2 | 2.9 | 4.6 | 4.7 | 5.7 | 6.2 | 7.6 |
+  | battle | 0.6 | 1.5 | 1.5 | 1.7 | 2.0 | 3.2 | 3.2 | 3.8 | 4.2 | 5.1 |
+  | a Guardian | 0.8 | 1.6 | 1.7 | 1.9 | 2.7 | 3.9 | 4.1 | 4.9 | 5.6 | 6.7 |
+
+  A Deck takes two to three times as long at 4:3; there it has not been measured with a wider picture.
+- The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
+- At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
 
 ## Sound
 
@@ -552,7 +620,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
-| `speed.sh` | milliseconds a frame at each resolution, here or on another machine (`speed.sh pack`) |
+| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
@@ -563,7 +632,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
     port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
     port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
 
-The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution each time; the run
+The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution and the picture's shape each time; the run
 must end the same as without it.
 
 **Battles.** `port/pk port/tests/battles.py` runs 1108 battles, eight at a time, in about ten minutes; `battles.py spell_2 guardian` only
@@ -578,7 +647,7 @@ those whose names begin so. Each is a script of `port/tests/battle/` with other 
 | `event` (22), `encounter` (420) | the battles that end in the map's script; every group of monsters there is: some turns and an end |
 
 With `--sheets` it puts the pictures on sheets, with `--cover` it writes which code ran (`port/tools/cover.py report PROGRAM HITS... -l`
-lists what never did), with `--resolution N` it draws finer (allow twice the time at 4), with `--twins N` it compares the handwritten drawing functions with the original.
+lists what never did), with `--resolution N` it draws finer (allow twice the time at 4), with `--aspect 16:9` wider, with `--twins N` it compares the handwritten drawing functions with the original.
 
 **The handwritten functions.** `--twins=N` runs every Nth call of the six functions in `port/game/btl_blocks.c` twice: by a small
 interpreter of the console's instructions (`port/sys/mips.c`) from `build/main.elf`, and by the C, from the same memory
@@ -617,12 +686,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window.
+  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
+  `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
-  their corners (`dots.h`: what the three share), `sequence.c` plays the music,
+  their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the finer picture (`fine.c`), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
+  files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".

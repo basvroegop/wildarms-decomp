@@ -7,7 +7,8 @@
 #
 # Every scene runs as fast as it can, one after another, twice; the better one counts. REAL=1 runs them once at the game's own
 # pace, each for 2400 frames at most, about eleven minutes: a processor that saves power is slower then, and that is what a player has.
-# SCENES="field guardian" picks some of field, menus, flight, battle, guardian. Nothing else should run beside it.
+# ASPECT=16:9 (or 16:10, or 3440x1440 for a screen's) measures a wider picture.
+# SCENES="field guardian" picks some of field, menus, flight, battle, guardian, FACTORS="3" some of the resolutions. Nothing else should run beside it.
 # The pack holds the program, the names of the matching build, and saves: for your own machines only.
 if [ "$1" = pack ]; then
     cd "$(dirname "$0")/../.." || exit 1
@@ -21,6 +22,10 @@ fi
 work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
 cards=build/port/cards
+case $ASPECT in
+*x*) shape="--aspect=screen --screen=$ASPECT";;
+*)   shape="--aspect=${ASPECT:-4:3}";;
+esac
 same="port/tests/settings/same.play,slot=12,seed=1,every=0,name=$work/a"
 one() {     # SCENE FACTOR DISC: "usual most"
     case $1 in
@@ -35,16 +40,20 @@ one() {     # SCENE FACTOR DISC: "usual most"
     esac
     cp "$cards/$card" "$work/card.mcd"
     timeout 200 build/port/wildarms --headless --skip-intro $([ "$REAL" ] && echo --frames=2400 || echo --fast) --card1="$work/card.mcd" --card2=none \
-        ${3:+--disc="$3"} --resolution="$2" --play="$play" > "$work/log" 2>&1
+        ${3:+--disc="$3"} --resolution="$2" $shape --play="$play" > "$work/log" 2>&1
     end=$?
     [ $end = 0 ] || { tail -5 "$work/log" >&2; [ $end = 124 ] && echo "$1 at $2 x: not ready after 200 seconds" >&2; exit 1; }
     sed -n 's/.*drawing: \([0-9.]*\) ms a frame, \([0-9.]*\) ms at most.*/\1 \2/p' "$work/log"
 }
-echo "$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)${REAL:+, at the pace of the game}"
-echo "scene            1 x          2 x          3 x          4 x     (ms a frame, usual / most)"
+echo "$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)${REAL:+, at the pace of the game}${ASPECT:+, $ASPECT}"
+line="scene    "
+for factor in ${FACTORS:-1 2 3 4}; do
+    line="$line$(printf '%9s x  ' "$factor")"
+done
+echo "$line   (ms a frame, usual / most)"
 for scene in ${SCENES:-field menus flight battle guardian}; do
     line=$(printf '%-9s' "$scene")
-    for factor in 1 2 3 4; do
+    for factor in ${FACTORS:-1 2 3 4}; do
         best=$({ one "$scene" $factor "$1" && { [ "$REAL" ] || one "$scene" $factor "$1"; }; } | sort -n | head -1)
         [ "$best" ] || { echo "$scene at $factor x failed" >&2; exit 1; }
         line="$line$(printf '%6s /%5s' $best)"

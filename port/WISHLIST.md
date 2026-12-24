@@ -10,7 +10,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 |---|---|---|
 | Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
 | Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
-| Aspect ratio (widescreen) | user, 2026-12-23 | open; next |
+| Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
 | Quick battle transition | user, 2026-12-23 | open |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | open; the sound allows for it since step 5 |
@@ -31,9 +31,10 @@ choice of a button ("press the button you want"), and pages (the menu scrolls fr
 
 - Resolution: done. Polygons get sharp edges, the field's flat pictures stay as they are. How, and what a wider picture can build on:
   `README.md`, "A higher resolution".
-- Aspect ratio: 4:3 as now, and wider. Wider means showing more at the sides, not stretching. To be found out per part: battles
-  are 3D and should be the easier half; the field is built from tiles for a 320 dot view and leaves out what lies beyond; menus
-  and texts stay in the middle.
+- Aspect ratio: done. Battles, the world map and every room that is wide enough show more at the sides; what cannot is in the middle
+  with black beside it. What each part does and why: `README.md`, "A wider picture".
+- What could still be done there: people at the sides who move although the original lets them wait (only if it can be shown that nothing else
+  in the game changes with it); the snow and sparks of single maps over the whole width.
 
 ## Button symbols
 

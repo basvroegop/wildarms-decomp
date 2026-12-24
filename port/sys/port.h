@@ -146,6 +146,7 @@ const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS func
 void Module_WriteJump( unsigned char *code, unsigned native );
 // The program (no overlay) whose start-up code is at entry, or 0, and the variables that code clears.
 const char *Module_ProgramAt( unsigned entry, unsigned *clearFrom, unsigned *clearTo );
+int  Module_MapAt( unsigned entry );                // the number of the map whose program starts at entry, or -1
 
 /* ===== The programs (program.c) ===== */
 
@@ -323,7 +324,7 @@ void Stream_Render( short *out, int count );        // called locked: the next c
 
 extern int              resolution;                 // the setting: 0 to FINE_MOST - 1, one less than the factor
 extern int              fineBy;                     // the factor in force; 1: there is no finer picture
-extern unsigned short   *fineDots;                  // VRAM_H * fineBy rows, fineStride dots apart
+extern unsigned short   *fineDots;                  // VRAM_ROWS * fineBy rows, fineStride dots apart
 extern int              fineStride;
 
 extern int              coarseCorners;              // a setting: corners of polygons on whole dots, as on the console
@@ -338,22 +339,54 @@ int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything there is
 int  Fine_Move( int x, int y, int w, int h, int toX, int toY );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 
+/* ===== The wider picture (stage.c; port/psyq/wide.c says what is drawn there) ===== */
+
+#define WIDE_MOST           128                     // dots more on each side, at most: a screen of 21:9
+#define STAGE_W             ( 320 + 2 * WIDE_MOST )
+#define STAGE_H             480                     // two pictures, as in video memory
+#define STAGE_X             WIDE_MOST               // where the console's column 0 lies on it
+
+struct displayArea_s;
+
+extern int  aspect;                                 // the setting: 0 is 4:3, 1 16:10, 2 16:9, 3 as the screen
+extern int  wideBy;                                 // dots more on each side, in force; 0: there is no wider picture
+
+// The game draws once more, for what lies beside its picture (port/game/sides.c). Its memory is put back afterwards, and
+// nothing else may change: no sounds, no pictures loaded.
+extern int  sidesRunning;
+extern unsigned sidesTook;                              // the microseconds that took, for the next drawing
+
+int  Stage_Follow( void );                          // the setting may have changed; 1: wideBy has
+void Stage_Display( struct displayArea_s *area );   // a picture is about to be shown: the wider one instead
+// What the picture in rows top to top + 239 holds from now on: columns left to right - 1, black beyond them. Column 0 is
+// the console's; the console's own picture lies shift columns further left.
+void Stage_SetRange( int top, int left, int right, int shift );
+void Stage_Range( int top, int *left, int *right, int *shift );
+// The console's video memory has new dots there; the stage follows before it is next used (Stage_Settle).
+void Stage_Loaded( int x, int y, int w, int h );
+void Stage_Filled( int x, int y, int w, int h, unsigned short colour );
+void Stage_Stale( void );                           // all of the display may have
+void Stage_Settle( void );
+int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1: finer dots went along
+
 /* ===== The screen (raster.c, screen.c, window.c) ===== */
 
 #define VRAM_W              1024
 #define VRAM_H              512
+#define VRAM_ROWS           ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c)
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
-#define PICTURE_DOTS        ( 320 * FINE_MOST * 256 * FINE_MOST )       // more than the two above
+#define PICTURE_DOTS        ( STAGE_W * FINE_MOST * 256 * FINE_MOST )   // more than the two above
 
-extern unsigned short   vram[VRAM_H][VRAM_W];       // video memory (screen.c)
+extern unsigned short   vram[VRAM_ROWS][VRAM_W];    // video memory (screen.c)
 
 extern int  noDither;                               // --no-dither: leave out the pattern in smooth colours
 
 // the part of video memory the display shows
-typedef struct {
+typedef struct displayArea_s {
     int     x, y;                                   // in dots of 16 bits
     int     w, h;                                   // in dots of the picture
+    int     more;                                   // so many of w are more than the television's 4:3 has
     int     rgb24;                                  // three bytes a dot
     int     on;                                     // else the screen is black
 } displayArea_t;
@@ -362,8 +395,9 @@ void Screen_SetDisplay( const displayArea_t *shown );
 void Screen_VBlank( void );
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
-int  Screen_Read( unsigned *dots, int *w, int *h, int *by );        // the game's; 0 when there is none
-void Screen_ShowInstead( const unsigned *dots, int w, int h, int by );      // the port's own; NULL: the game's again
+// more: as in displayArea_t.
+int  Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by );     // the game's; 0 when there is none
+void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by );    // the port's own; NULL: the game's again
 
 typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
 
@@ -379,7 +413,8 @@ void Window_Open( void );
 int  Window_Message( const char *text );            // a box, before Window_Open; the program's exit code
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 unsigned *Window_Buffer( void );                    // where the game's thread puts the next picture, then:
-void Window_Show( int w, int h, int by );
+void Window_Show( int w, int h, int more, int by );
+extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 

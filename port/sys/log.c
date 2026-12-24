@@ -58,7 +58,7 @@ void Log_Print( logKind_t kind, const char *format, ... )
 {
     va_list args;
 
-    if ( Log_On( kind ) ) {
+    if ( Log_On( kind ) && !sidesRunning ) {
         va_start( args, format );
         Print( kindNames[kind], format, args );
         va_end( args );

@@ -32,6 +32,10 @@ static const choice_t screens[] = {
 static const choice_t sizes[] = {
     { "fill", "Fill the screen", "--scale=fit" }, { "whole", "Whole numbers", "--scale=whole" }, {}
 };
+static const choice_t aspects[] = {
+    { "4:3", "4:3", "--aspect=4:3" }, { "16:10", "16:10", "--aspect=16:10" }, { "16:9", "16:9", "--aspect=16:9" },
+    { "screen", "As the screen", "--aspect=screen" }, {}
+};
 static const choice_t resolutions[] = {
     { "1", "As the original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
     { "4", "4 x", "--resolution=4" }, {}
@@ -54,6 +58,8 @@ static const setting_t settings[] = {
       .help = { "The full screen or a window.", "F11 does the same." } },
     { .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
+    { .name = "aspect", .label = "Picture shape", .value = &aspect, .choices = aspects,
+      .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
     { .name = "resolution", .label = "Resolution", .value = &resolution, .choices = resolutions,
       .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
     { .name = "smooth", .label = "Smooth movement", .value = &coarseCorners, .choices = corners,

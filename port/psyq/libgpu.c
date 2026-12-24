@@ -9,6 +9,7 @@
 #include "port.h"
 #include "interrupt.h"
 #include "raster.h"
+#include "wide.h"
 #include "film.h"
 #include "corners.h"
 
@@ -37,7 +38,9 @@ int ResetGraph( int mode )
 
 int DrawSync( int mode )
 {
-    Interrupt_Deliver();
+    if ( !sidesRunning ) {
+        Interrupt_Deliver();
+    }
     return 0;                                   // everything is drawn when DrawOTag returns
 }
 
@@ -121,12 +124,13 @@ static void Fill( const RECT *r, int red, int green, int blue )
         }
     }
     Follow( r );
+    Stage_Filled( r->x, r->y, r->w, r->h, colour );
 }
 
 int ClearImage( RECT *rect, u_char r, u_char g, u_char b )
 {
     Log_Print( LOG_GPU, "ClearImage( %d, %d, %d x %d, %02X%02X%02X )", rect->x, rect->y, rect->w, rect->h, r, g, b );
-    if ( CheckRect( "ClearImage", rect ) ) {
+    if ( !sidesRunning && CheckRect( "ClearImage", rect ) ) {
         Fill( rect, r, g, b );
     }
     return 0;
@@ -138,13 +142,14 @@ int LoadImage( RECT *rect, u_long *p )
     int             x, y;
 
     Log_Print( LOG_GPU, "LoadImage( %d, %d, %d x %d, %p )", rect->x, rect->y, rect->w, rect->h, p );
-    if ( CheckRect( "LoadImage", rect ) ) {
+    if ( !sidesRunning && CheckRect( "LoadImage", rect ) ) {
         for ( y = 0; y < rect->h; y++ ) {
             for ( x = 0; x < rect->w; x++ ) {
                 DOT( rect->x + x, rect->y + y ) = *from++;
             }
         }
         Follow( rect );
+        Stage_Loaded( rect->x, rect->y, rect->w, rect->h );
     }
     return 0;
 }
@@ -172,9 +177,10 @@ int MoveImage( RECT *rect, int x, int y )
     RECT            to;
 
     Log_Print( LOG_GPU, "MoveImage( %d, %d, %d x %d, %d, %d )", rect->x, rect->y, rect->w, rect->h, x, y );
-    if ( CheckRect( "MoveImage", rect ) ) {
+    if ( !sidesRunning && CheckRect( "MoveImage", rect ) ) {
         setRECT( &to, x, y, rect->w, rect->h );
-        if ( fineBy > 1 && IsInside( rect ) && IsInside( &to ) ) {
+        moved = Stage_Move( rect->x, rect->y, rect->w, rect->h, x, y );
+        if ( !moved && fineBy > 1 && IsInside( rect ) && IsInside( &to ) ) {
             moved = Fine_Move( rect->x, rect->y, rect->w, rect->h, x, y );
         }
         for ( j = 0; j < rect->h; j++ ) {
@@ -370,18 +376,44 @@ static void DrawCommand( const u_long *word, int length )
     if ( code == 0x02 ) {
         setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15, word[2] >> 16 & 0x1FF );
         Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
-    } else if ( code >= 0x20 && code < 0x40 ) {
-        Raster_Polygon( word );
-    } else if ( code >= 0x40 && code < 0x60 ) {
-        Raster_Line( word, length );
-    } else if ( code >= 0x60 && code < 0x80 ) {
-        Raster_Rectangle( word );
+    } else if ( code >= 0x20 && code < 0x80 ) {
+        if ( wideBy ) {
+            Wide_Draw( word, length );
+        } else {
+            Raster_Draw( word, length );
+        }
     } else if ( code == 0x80 ) {
         setRECT( &r, word[1] & 0x3FF, word[1] >> 16 & 0x1FF, ( ( word[3] - 1 ) & 0x3FF ) + 1,
                  ( ( ( word[3] >> 16 ) - 1 ) & 0x1FF ) + 1 );
         MoveImage( &r, word[2] & 0x3FF, word[2] >> 16 & 0x1FF );
     } else {
         SetState( *word );
+    }
+}
+
+// The address a tag stands for: the program lies between 2 and 16 MB, the console's memory is known by its low bits.
+static const u_long *TagAddress( u_long tag )
+{
+    tag &= 0xFFFFFF;
+    return (const u_long *)( tag < RAM_SIZE ? tag | RAM_BASE : tag );
+}
+
+// The packets of the list for a wider picture (wide.c), without drawing them.
+void List_Copy( const u_long *tag, void (*take)( const u_long *word, int length ) )
+{
+    int seen;
+
+    for ( seen = 0; seen < 100000; seen++ ) {
+        const u_long    *word = tag + 1;
+        int             left = *tag >> 24, length;
+
+        for ( ; left > 0 && ( length = CommandLength( word, left ) ) && length <= left; left -= length, word += length ) {
+            take( word, length );
+        }
+        if ( ( *tag & 0xFFFFFF ) == TAG_END ) {
+            break;
+        }
+        tag = TagAddress( *tag );
     }
 }
 
@@ -408,13 +440,6 @@ static void DrawPacket( const u_long *tag )
     }
 }
 
-// The address a tag stands for: the program lies between 2 and 16 MB, the console's memory is known by its low bits.
-static const u_long *TagAddress( u_long tag )
-{
-    tag &= 0xFFFFFF;
-    return (const u_long *)( tag < RAM_SIZE ? tag | RAM_BASE : tag );
-}
-
 static const u_long *list;
 static int          tags;
 
@@ -424,6 +449,9 @@ static void DrawList( void )
 
     packets = commands = tags = 0;
     for ( ;; ) {
+        if ( wideBy ) {
+            Wide_Tag( tag );
+        }
         DrawPacket( tag );
         if ( ( *tag & 0xFFFFFF ) == TAG_END ) {
             break;
@@ -440,11 +468,17 @@ static void DrawList( void )
 
 static void DrawFrame( void )
 {
-    unsigned start = Clock_Microseconds(), took;
+    unsigned start = Clock_Microseconds() - sidesTook, took;     // the sides are part of the drawing
 
+    sidesTook = 0;
     Fine_Follow();
+    if ( Stage_Follow() ) {
+        ShowDisplay();
+    }
     Corner_NextFrame();
+    Wide_BeginFrame();
     DrawList();
+    Wide_EndFrame();
     took = Clock_Microseconds() - start;
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", list, tags, packets, commands );
     if ( drawCost > 1 ) {
@@ -495,6 +529,7 @@ static void ShowDisplay( void )
     area.y = display.disp.y;
     area.w = display.disp.w;
     area.h = display.disp.h < lines ? display.disp.h : lines;
+    area.more = 0;
     area.rgb24 = display.isrgb24;
     area.on = displayOn;
     Screen_SetDisplay( &area );

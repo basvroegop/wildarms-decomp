@@ -14,9 +14,13 @@ tools; left stick or direction pad. While a controller is connected the keyboard
 Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2,
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or choose Settings in the game's own Options window: full
-screen, picture size, resolution, smooth movement, dithering, volume, the start (with or without the film), the keyboard.
+screen, picture size, picture shape, resolution, smooth movement, dithering, volume, the start (with or without the
+film), the keyboard.
 They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
 open over a film or while a save is read or written.
+Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
+the world map and every place that is wide enough. Small rooms, films and the title have nothing there and keep black
+sides. The game itself goes on exactly as in 4:3, so somebody far at the side may stand still until you come nearer.
 Resolution: 1 x is the original's picture. 2 x to 4 x draw battles and the view from the air with sharper edges; maps,
 people and letters stay as they are. Smooth movement keeps slowly moving models from trembling, from 2 x on. On a machine
 that is too slow the resolution goes down a step by itself; the game keeps its speed.
@@ -27,7 +31,8 @@ the title. To go straight to your saves: Settings, "Start of the game", or "./wi
 On a Steam Deck: start it from Steam; on the desktop itself, Steam's own layout turns the buttons into keys. The game
 makes 60 pictures a second: set the screen to 60 Hz (button "...", Performance, Refresh Rate or Frame Limit). At 90 Hz
 walking looks less even, at 40 Hz every third picture is left out. Resolution: 3 x is a good choice for the Deck's own
-screen; 4 x is playable too, but shows little more there and asks more of the processor.
+screen; 4 x is playable too, but shows little more there and asks more of the processor. Picture shape: 16:10
+fills the Deck's own screen; "As the screen" fills that one and any other you connect, up to 21:9.
 
 When something goes wrong: ~/.local/share/wildarms/log.txt, and log-previous.txt of the time before. When it does not
 start at all: "./wildarms --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.

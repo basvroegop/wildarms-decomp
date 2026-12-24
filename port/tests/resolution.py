@@ -113,9 +113,13 @@ def drawing():
 
 # ===== The same game =====
 
-def same(scene):
-    """Some words of the game's memory are places of this program's, which the system puts somewhere else at each start:
-    the words in which four runs at 1 x differ are left out."""
+KINDS = {**{'%d x' % factor: ('--resolution=%d' % factor,) for factor in FACTORS}, '4 x, --no-smooth': ('--resolution=4', '--no-smooth')}
+
+
+def same(scene, kinds=KINDS):
+    """kinds: the options to try, by the name for them.
+    Some words of the game's memory are places of this program's, which the system puts somewhere else at each start:
+    the words in which four runs at 1 x differ are left out, or eight more, for some of these places are often the same."""
     moments = SCENES[scene][2]
 
     def one(number, *options):
@@ -131,24 +135,26 @@ def same(scene):
             path.unlink()
         tidy(title)
         lines = [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
-                 if not re.search('resolution: |drawing: |picture |memory |port battle: |disc/', line)]
+                 if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
         return found, lines
 
-    kinds = [()] * 4 + [('--resolution=%d' % n,) for n in FACTORS] + [('--resolution=4', '--no-smooth')]
-    first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate(kinds))
+    first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate([()] * 4 + list(kinds.values())))
     assert len(first[0]) >= 2 * len(moments), 'only %d of the moments' % len(first[0])
-    left_out = most = 0
+    most, again = 0, []
     for name, data in first[0].items():
         differ = [[i for i, (a, b) in enumerate(zip(data, other[0][name])) if a != b] if data != other[0][name] else []
                   for other in others]
         noise = {at // 4 * 4 + i for at in set().union(*differ[:3]) for i in range(4)}
         assert name.endswith(('.dump', '.ram')) or not noise, name + ': two runs at 1 x differ'
         most = max(most, len(noise))
-        for factor, places in zip(('2 x', '3 x', '4 x', '4 x, --no-smooth'), differ[3:]):
+        for kind, places in zip(kinds, differ[3:]):
+            if set(places) - noise and name.endswith(('.dump', '.ram')):
+                again = again or [found[0] for found in POOL.map(one, range(10, 18))]
+                noise |= {at // 4 * 4 + i for other in again for at in range(len(data)) if data[at] != other[name][at] for i in range(4)}
             new = sorted(set(places) - noise)
-            assert not new, '%s at %s: %d bytes differ, the first at 0x%X' % (name, factor, len(new), new[0])
-    for factor, other in zip(('2 x', '3 x', '4 x', '4 x, --no-smooth'), others[3:]):
-        assert other[1] == first[1], 'another log at ' + factor
+            assert not new, '%s at %s: %d bytes differ, the first at 0x%X' % (name, kind, len(new), new[0])
+    for kind, other in zip(kinds, others[3:]):
+        assert other[1] == first[1], 'another log at ' + kind
     return '%d looks at the memories, the log and the length are the same%s' % (
         len(first[0]), ' (%d bytes of 2 MB differ anyway)' % most if most else '')
 
@@ -290,7 +296,7 @@ def fights():
 
 # ===== Time =====
 
-def slow():
+def slow(*shape):
     """by the real clock; --slow=N makes drawing take N times as long"""
     def one(number, *options):
         play, card, *_ = SCENES['guardian']
@@ -309,7 +315,7 @@ def slow():
         blanks = int(re.search(r'(\d+) vertical blanks', log).group(1))
         return blanks, re.findall(r'resolution: (\d) x', log)
 
-    (usual, _), (blanks, steps) = one(1), one(2, '--resolution=4', '--slow=8')
+    (usual, _), (blanks, steps) = one(1), one(2, '--resolution=4', '--slow=8', *shape)
     assert steps[0] == '4' and steps[1:2] == ['3'], 'the resolution does not go down: %s' % steps
     assert blanks < usual * 1.08, '%d vertical blanks, not %d' % (blanks, usual)
     return 'drawing eight times as slow: %s x; %d vertical blanks for %d' % (' x, '.join(steps), blanks, usual)

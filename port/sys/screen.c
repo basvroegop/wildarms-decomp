@@ -4,7 +4,7 @@
 #include <string.h>
 #include "port.h"
 
-unsigned short          vram[VRAM_H][VRAM_W];   // what is in it stays when another program starts
+unsigned short          vram[VRAM_ROWS][VRAM_W];  // what is in it stays when another program starts
 int                     noDither;
 
 static displayArea_t    area;
@@ -27,14 +27,14 @@ static unsigned Colour15( unsigned dot )
 // they are: nothing in them would gain, and it would be four times as much to show.
 static int Detail( const displayArea_t *from )
 {
-    return from == &area && from->on && !from->rgb24 && from->w <= 320 && from->h <= 256 && from->x + from->w <= VRAM_W
-           && from->y + from->h <= VRAM_H ? fineBy : 1;
+    return from == &area && from->on && !from->rgb24 && from->w - from->more <= 320 && from->h <= 256
+           && from->x + from->w <= VRAM_W && from->y + from->h <= ( from->more ? VRAM_ROWS : VRAM_H ) ? fineBy : 1;
 }
 
 // One row of the picture as 0xRRGGBB; by is Detail's. With 24-bit colours three bytes in a row make a dot.
 static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
 {
-    const unsigned short    *line = vram[( from->y + row ) & ( VRAM_H - 1 )];
+    const unsigned short    *line = vram[from->more ? from->y + row : ( from->y + row ) & ( VRAM_H - 1 )];
     int                     i;
 
     if ( from == &insteadArea ) {
@@ -42,7 +42,7 @@ static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
         return;
     }
     if ( by > 1 ) {
-        static unsigned short dots[320 * FINE_MOST];
+        static unsigned short dots[STAGE_W * FINE_MOST];
 
         Fine_ReadRow( from->x, from->y, row, from->w, dots );
         for ( i = 0; i < from->w * by; i++ ) {
@@ -71,7 +71,7 @@ static int HasChanged( void )
     static unsigned short   last[PICTURE_MAX_H][VRAM_W];
     int                     words = area.rgb24 ? area.w * 3 / 2 : area.w, row, changed = 0;
 
-    if ( area.x + words > VRAM_W || area.y + area.h > VRAM_H ) {
+    if ( area.x + words > VRAM_W || area.y + area.h > ( area.more ? VRAM_ROWS : VRAM_H ) ) {
         return 1;                                   // it wraps
     }
     for ( row = 0; row < area.h; row++ ) {
@@ -90,9 +90,11 @@ static void ShowInWindow( int repetition )
 {
     static displayArea_t    last;
     static int              lastBlank;
-    int                     changed = HasChanged(), by = Detail( &area ), row;
+    int                     changed, by = Detail( &area ), row;
     unsigned                *dots;
 
+    Stage_Settle();
+    changed = HasChanged();
     if ( repetition && !changed && Clock_HostVBlanks() - lastBlank < REPEAT && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
     }
@@ -100,7 +102,7 @@ static void ShowInWindow( int repetition )
     for ( row = 0; row < area.h * by; row++ ) {
         ReadRow( &area, by, row, &dots[row * area.w * by] );
     }
-    Window_Show( area.w, area.h, by );
+    Window_Show( area.w, area.h, area.more, by );
     last = area;
     lastBlank = Clock_HostVBlanks();
 }
@@ -110,6 +112,7 @@ void Screen_SetDisplay( const displayArea_t *shown )
     area = *shown;
     area.w = area.w < 0 ? 0 : area.w > PICTURE_MAX_W ? PICTURE_MAX_W : area.w;
     area.h = area.h < 0 ? 0 : area.h > PICTURE_MAX_H ? PICTURE_MAX_H : area.h;
+    Stage_Display( &area );
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
         ShowInWindow( 0 );
@@ -131,27 +134,29 @@ int Screen_ShowsFilm( void )
     return area.on && area.rgb24;
 }
 
-int Screen_Read( unsigned *dots, int *w, int *h, int *by )
+int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
 {
     int row;
 
+    Stage_Settle();
     *by = Detail( &area );
     for ( row = 0; row < area.h * *by; row++ ) {
         ReadRow( &area, *by, row, &dots[row * area.w * *by] );
     }
     *w = area.w;
     *h = area.h;
+    *more = area.more;
     return area.w > 0 && area.h > 0;
 }
 
-void Screen_ShowInstead( const unsigned *dots, int w, int h, int by )
+void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by )
 {
     instead = dots;
     insteadArea.w = w * by;
     insteadArea.h = h * by;
     if ( windowOpen && dots ) {
         memcpy( Window_Buffer(), dots, w * by * h * by * sizeof( *dots ) );
-        Window_Show( w, h, by );
+        Window_Show( w, h, more, by );
     } else if ( windowOpen ) {
         ShowInWindow( 0 );
     }
@@ -249,7 +254,15 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     free( data );
     free( dots );
-    Log_Always( "picture %s: %d x %d", path, w, h );
+    if ( from->more ) {
+        int left, right, shift;
+
+        Stage_Range( from->y - VRAM_H + from->h / 2, &left, &right, &shift );
+        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d", path, w, h, left + from->more / 2,
+                    right + from->more / 2 - 1, from->more / 2 - shift );
+    } else {
+        Log_Always( "picture %s: %d x %d", path, w, h );
+    }
 }
 
 /* ===== Pictures and memory at a frame, for tests ===== */
@@ -305,8 +318,9 @@ static struct {
 
 static void WriteWanted( void )
 {
-    static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 1 };
+    static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 1 };
 
+    Stage_Settle();
     if ( wanted.what == SHOT_RAM ) {
         WriteMemory( wanted.path );
     } else {

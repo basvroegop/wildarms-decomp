@@ -134,6 +134,11 @@ static row_t *const rows[2][2][TEX_COUNT] = {
     { { BlocksFlat4, BlocksFlat8, BlocksFlat15, BlocksFlat }, { BlocksGouraud4, BlocksGouraud8, BlocksGouraud15, BlocksGouraud } }
 };
 
+INLINE int IsFiner( void )
+{
+    return fineBy > 1 && draw.part != DRAW_CONSOLE;
+}
+
 /* ===== What a primitive is painted with ===== */
 
 static void SetPaint( paint_t *p, int code, unsigned clut )
@@ -177,7 +182,7 @@ static void SetPlace( corner_t *c, const unsigned long *word )
     c->x = Signed11( *word ) + draw.ofsX;
     c->y = Signed11( *word >> 16 ) + draw.ofsY;
     c->fractionX = c->fractionY = 0;
-    if ( fineBy > 1 ) {
+    if ( IsFiner() ) {
         Corner_Find( word, &c->fractionX, &c->fractionY );
     }
 }
@@ -213,14 +218,12 @@ typedef struct {
 #define WIDE_SCREEN     512                     // drawing for a screen of 640 x 480: that is fine enough as it is
 #define HIGH_SCREEN     256
 
-// Whether the texture of these corners is a picture that was drawn, not loaded. Then its finer dots are ready to be read.
-static int IsFromFine( const paint_t *p, const corner_t *c, int count, int outside )
+// The part of the texture page these corners show, the last texels included.
+static box_t TextureBox( const paint_t *p, const corner_t *c, int count, int outside )
 {
-    int u0 = 255, v0 = 255, u1 = 0, v1 = 0, i;
+    int     u0 = 255, v0 = 255, u1 = 0, v1 = 0, i;
+    box_t   box;
 
-    if ( p->texture != TEX_15BIT ) {
-        return 0;
-    }
     for ( i = 0; i < count; i++ ) {
         u0 = Min( u0, c[i].v[TEX_U] );
         v0 = Min( v0, c[i].v[TEX_V] );
@@ -231,10 +234,39 @@ static int IsFromFine( const paint_t *p, const corner_t *c, int count, int outsi
         u0 = v0 = 0;
         u1 = v1 = 255;
     }
-    if ( p->pageX + u1 >= VRAM_W || !Fine_Any( p->pageX + u0, p->pageY + v0, p->pageX + u1, p->pageY + v1 ) ) {
+    box.x0 = p->pageX + u0;
+    box.y0 = p->pageY + v0;
+    box.x1 = p->pageX + u1;
+    box.y1 = p->pageY + v1;
+    return box;
+}
+
+// On the stage, a texture that lies in the game's picture is taken from the stage as well: from the wider one.
+static void TakeFromStage( paint_t *p, const corner_t *c, int count, int outside )
+{
+    if ( draw.part == DRAW_STAGE && p->texture == TEX_15BIT && p->pageX < 320 ) {
+        box_t box = TextureBox( p, c, count, outside );
+
+        if ( box.x1 < 320 && box.y1 < STAGE_H ) {
+            p->pageX += draw.stageX;
+            p->pageY += draw.stageY;
+        }
+    }
+}
+
+// Whether the texture of these corners is a picture that was drawn, not loaded. Then its finer dots are ready to be read.
+static int IsFromFine( const paint_t *p, const corner_t *c, int count, int outside )
+{
+    box_t box;
+
+    if ( p->texture != TEX_15BIT ) {
         return 0;
     }
-    Fine_Need( p->pageX + u0, p->pageY + v0, p->pageX + u1, p->pageY + v1 );
+    box = TextureBox( p, c, count, outside );
+    if ( box.x0 < 0 || box.x1 >= VRAM_W || !Fine_Any( box.x0, box.y0, box.x1, box.y1 ) ) {
+        return 0;
+    }
+    Fine_Need( box.x0, box.y0, box.x1, box.y1 );
     return 1;
 }
 
@@ -269,7 +301,8 @@ static finer_t BeginFiner( box_t *box, int flat, int fromFine )
     if ( box->x0 > box->x1 || box->y0 > box->y1 ) {
         return FINER_NOT;
     }
-    if ( draw.clipX1 - draw.clipX0 >= WIDE_SCREEN || draw.clipY1 - draw.clipY0 >= HIGH_SCREEN ) {
+    if ( draw.part != DRAW_STAGE
+         && ( draw.clipX1 - draw.clipX0 >= WIDE_SCREEN || draw.clipY1 - draw.clipY0 >= HIGH_SCREEN ) ) {
         return FINER_COARSE;
     }
     Fine_Need( box->x0, box->y0, box->x1, box->y1 );
@@ -355,7 +388,7 @@ static finer_t BeginPolygon( const paint_t *p, const corner_t *c, int count, int
     return BeginFiner( box, IsFlat( p, c, count, gouraud ), IsFromFine( p, c, count, 0 ) );
 }
 
-void Raster_Polygon( const unsigned long *word )
+static void Polygon( const unsigned long *word )
 {
     int         code = *word >> 24;
     int         gouraud = ( code & CODE_GOURAUD ) != 0;
@@ -387,7 +420,8 @@ void Raster_Polygon( const unsigned long *word )
         }
     }
     SetPaint( &paint, code, clut );
-    if ( fineBy > 1 ) {
+    TakeFromStage( &paint, corners, count, 0 );
+    if ( IsFiner() ) {
         finer = BeginPolygon( &paint, corners, count, gouraud, &box );
         if ( finer == FINER_DRAWN || finer == FINER_FROM_FINE ) {
             Finer_Polygon( &paint, corners, count, gouraud, finer == FINER_FROM_FINE );
@@ -446,7 +480,7 @@ static void Segment( const paint_t *p, const corner_t *a, const corner_t *b )
     }
 }
 
-void Raster_Line( const unsigned long *word, int length )
+static void Line( const unsigned long *word, int length )
 {
     const unsigned long *end = word + length;
     int                 code = *word >> 24;
@@ -463,7 +497,7 @@ void Raster_Line( const unsigned long *word, int length )
             SetColour( &to, *word++ );
         }
         SetPlace( &to, word++ );
-        if ( fineBy > 1 ) {
+        if ( IsFiner() ) {
             box_t box = { Min( from.x, to.x ) - 1, Min( from.y, to.y ) - 1, Max( from.x, to.x ) + 1, Max( from.y, to.y ) + 1 };
 
             finer = BeginFiner( &box, 0, 0 );
@@ -483,7 +517,7 @@ void Raster_Line( const unsigned long *word, int length )
 
 /* ===== Rectangles ===== */
 
-void Raster_Rectangle( const unsigned long *word )
+static void Rectangle( const unsigned long *word )
 {
     static const int    sizes[4] = { 0, 1, 8, 16 };
     static const int    step[VALUES] = { 0, 0, 0, ONE, 0 };
@@ -497,8 +531,8 @@ void Raster_Rectangle( const unsigned long *word )
 
     SetColour( &corner, *word++ );
     SetPlace( &corner, word++ );
-    x = Signed11( corner.x );
-    y = Signed11( corner.y );
+    x = Signed11( corner.x - draw.stageX ) + draw.stageX;
+    y = Signed11( corner.y - draw.stageY ) + draw.stageY;
     corner.v[TEX_U] = corner.v[TEX_V] = 0;
     if ( code & CODE_TEXTURE ) {
         SetTexel( &corner, *word );
@@ -516,7 +550,7 @@ void Raster_Rectangle( const unsigned long *word )
     if ( x0 > x1 ) {
         return;
     }
-    if ( fineBy > 1 ) {
+    if ( draw.part != DRAW_USUAL ? draw.part == DRAW_STAGE : fineBy > 1 ) {
         box_t       box = { x, y, x + w - 1, y + h - 1 };
         corner_t    corners[4];
 
@@ -527,7 +561,10 @@ void Raster_Rectangle( const unsigned long *word )
             corners[i].v[TEX_U] += i % 2 * w;
             corners[i].v[TEX_V] += i / 2 * h;
         }
-        finer = BeginFiner( &box, 1, IsFromFine( &paint, corners, 4, 1 ) );
+        TakeFromStage( &paint, corners, 4, 1 );
+        if ( fineBy > 1 ) {
+            finer = BeginFiner( &box, 1, IsFromFine( &paint, corners, 4, 1 ) );
+        }
         if ( finer == FINER_FROM_FINE ) {
             Finer_Polygon( &paint, corners, 4, 0, 1 );
         }
@@ -542,5 +579,20 @@ void Raster_Rectangle( const unsigned long *word )
     }
     if ( finer == FINER_COARSE ) {
         Fine_Coarse( x0, Max( y, draw.clipY0 ), x1, last );
+    }
+}
+
+/* ===== Any of them ===== */
+
+void Raster_Draw( const unsigned long *word, int length )
+{
+    int code = *word >> 24;
+
+    if ( code < 0x40 ) {
+        Polygon( word );
+    } else if ( code < 0x60 ) {
+        Line( word, length );
+    } else {
+        Rectangle( word );
     }
 }

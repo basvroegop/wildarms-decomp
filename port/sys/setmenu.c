@@ -160,7 +160,10 @@ static void ChooseFrame( void )
 
 static unsigned     *canvas, *behind;           // PICTURE_DOTS each
 static int          scaleX, scaleY;             // of the drawing's dots on the canvas
+static int          beside;                     // columns of the drawing on each side of it, in a wider picture
 static int          detail;                     // of the picture behind: so many of its dots for each of the console's
+
+#define CANVAS_W        ( ( WIDTH + 2 * beside ) * scaleX )
 
 typedef enum { PUT, MIX, DARKEN } blend_t;      // over what is there; half of each; less light
 
@@ -173,7 +176,7 @@ static void Dot( int x, int y, unsigned colour, blend_t blend )
     }
     for ( j = 0; j < scaleY; j++ ) {
         for ( i = 0; i < scaleX; i++ ) {
-            unsigned *to = &canvas[( y * scaleY + j ) * WIDTH * scaleX + x * scaleX + i];
+            unsigned *to = &canvas[( y * scaleY + j ) * CANVAS_W + ( beside + x ) * scaleX + i];
 
             if ( blend == PUT ) {
                 *to = colour;
@@ -284,25 +287,26 @@ static void DrawArrow( int x, int y, int up )
 static int TakePicture( void )
 {
     static unsigned *picture;
-    int             w, h, x, y, top;
+    int             w, h, more, x, y, top;
 
     if ( !picture ) {
         picture = malloc( PICTURE_DOTS * sizeof( *picture ) );
         behind = malloc( PICTURE_DOTS * sizeof( *behind ) );
         canvas = malloc( PICTURE_DOTS * sizeof( *canvas ) );
     }
-    if ( !picture || !behind || !canvas || !Screen_Read( picture, &w, &h, &detail ) ) {
+    if ( !picture || !behind || !canvas || !Screen_Read( picture, &w, &h, &more, &detail ) ) {
         return 0;
     }
-    scaleX = ( w > WIDTH ? 2 : 1 ) * detail;
+    scaleX = ( w - more > WIDTH ? 2 : 1 ) * detail;
+    beside = more / 2;
     scaleY = ( h > 256 ? 2 : 1 ) * detail;
     w *= detail;
     h *= detail;
     memset( behind, 0, PICTURE_DOTS * sizeof( *behind ) );
     top = ( HEIGHT * scaleY - h ) / 2;
     for ( y = 0; y < HEIGHT * scaleY; y++ ) {
-        for ( x = 0; x < WIDTH * scaleX && y >= top && y < top + h; x++ ) {
-            behind[y * WIDTH * scaleX + x] = picture[( y - top ) * w + x * w / ( WIDTH * scaleX )];
+        for ( x = 0; x < CANVAS_W && y >= top && y < top + h; x++ ) {
+            behind[y * CANVAS_W + x] = picture[( y - top ) * w + x * w / CANVAS_W];
         }
     }
     return 1;
@@ -435,7 +439,7 @@ static void Draw( int frame )
     const char *const           *help = row == BACK_ROW ? backHelp : row == DEFAULTS_ROW ? defaultsHelp : Settings_Get( row )->help;
     int                         i;
 
-    memcpy( canvas, behind, WIDTH * scaleX * HEIGHT * scaleY * sizeof( *canvas ) );
+    memcpy( canvas, behind, CANVAS_W * HEIGHT * scaleY * sizeof( *canvas ) );
     DrawWindow( LIST_X, 4, LIST_W, 28 );
     DrawText( LIST_X + 14, 12, WHITE, "Settings" );
     DrawWindow( LIST_X, LIST_Y, LIST_W, VISIBLE * ROW_H + 16 );
@@ -472,7 +476,7 @@ static void Run( void )
     row = top = 0;
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
-        Screen_ShowInstead( canvas, WIDTH * scaleX / detail, HEIGHT * scaleY / detail, detail );
+        Screen_ShowInstead( canvas, CANVAS_W / detail, HEIGHT * scaleY / detail, 2 * beside, detail );
         Port_FrameDrawn();
         Clock_WaitVBlank();
         Sound_VBlank();
@@ -524,7 +528,7 @@ void SetMenu_Look( int safe )
     Run();
     setMenuOpen = 0;
     Input_IgnoreHeld();                                 // what closed the menu is not for the game
-    Screen_ShowInstead( NULL, 0, 0, 1 );
+    Screen_ShowInstead( NULL, 0, 0, 0, 1 );
     Stream_Hold( 0 );
     Clock_Hold( 0 );
     Log_Print( LOG_SYS, "settings: the game goes on" );

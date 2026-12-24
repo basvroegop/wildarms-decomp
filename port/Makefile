@@ -22,6 +22,8 @@ OBJCOPY := objcopy
 MODFLAGS :=
 LEAD    :=
 HOST_C  := $(wildcard port/sys/*.c)
+# functions of the game that the port has something to do before, or instead (port/sys/before.S)
+WRAPPED := Fld_AddLayers Snd_Play Snd_PlayPanned Btl_DrawWipe
 # make -C port WINDOWS=1: a program for Windows, in build/port/windows (port/README.md, "For Windows")
 ifdef WINDOWS
 include port/windows.mk
@@ -145,7 +147,8 @@ $(OUT)/missing.o: $(OUT)/missing.s
 	@$(CC) -c -o $@ $<
 
 # Everything between 2 MB and 16 MB, so that a primitive's 24-bit tag can hold its address (port/README.md, 3).
-LDFLAGS := -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack
+LDFLAGS := -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
+    $(WRAPPED:%=-Wl,--wrap=%)
 
 $(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o
 	@objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \

@@ -27,14 +27,16 @@
 //     fight [max N]                fights on with the buttons, or lets Auto Battle, until the battle is over
 //     music ID                     what a map's script does with a tune (Snd_PlayMusic), 0x40000 + N: the map's own
 //     sound ID [PAN]               and with a sound or a voice (Snd_Request)       mono 0|1
+//     effect N                     starts an effect of the map's program, as its rooms and scripts do; -N ends it
+//     script ADDRESS               starts a script of the map, at an address in memory, as soon as no other one runs
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     random SEED                  sets the game's rand
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
-//                                  moment without a button, and closes again, with another resolution; the script
+//                                  moment without a button, and closes again, with another resolution and shape; the script
 //                                  stands still with the game, so a run has to end the same with it and without;
-//                                  settings 0: no more, and the resolution as it was
+//                                  settings 0: no more, and both as they were
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
@@ -51,6 +53,7 @@
 #include <string.h>
 #include "port.h"
 #include "../game/fighter.h"
+#include "../game/maps.h"
 #include "../game/sounds.h"
 
 #define MAX_LINES       20000
@@ -497,7 +500,7 @@ int Play_Load( const char *argument )
 
 static int          settingsEvery, settingsFrames;  // the settings command: frames it stays open
 static unsigned     settingsSeed;
-static int          settingsResolution;             // what it was before
+static int          settingsResolution, settingsAspect;     // what they were before
 
 static int SettingsRandom( int n )
 {
@@ -514,6 +517,7 @@ static int InSettings( void )
     startFrame++;
     if ( --settingsFrames == 0 ) {
         resolution = SettingsRandom( FINE_MOST );
+        aspect = SettingsRandom( 3 );
         SetMenu_Ask();                      // the same buttons close it
     }
     return 1;
@@ -831,6 +835,15 @@ static int Step( const char *text )
         Sounds_SetMono( value );
         return 1;
     }
+    if ( !strcmp( word, "effect" ) ) {
+        TakeValue( p, &value );
+        Maps_Effect( value );
+        return 1;
+    }
+    if ( !strcmp( word, "script" ) ) {
+        TakeValue( p, &value );
+        return Maps_Script( value ) || GiveUp( frames, DEFAULT_MAX );
+    }
     if ( !strcmp( word, "menu" ) ) {
         if ( Fight_IsMenuOpen() || GiveUp( frames, TakeMax( p ) ) ) {
             playButtons = 0;
@@ -983,8 +996,10 @@ static int Step( const char *text )
         }
         if ( value && !settingsEvery ) {
             settingsResolution = resolution;
+            settingsAspect = aspect;
         } else if ( !value && settingsEvery ) {
             resolution = settingsResolution;
+            aspect = settingsAspect;
         }
         settingsEvery = value;
         settingsSeed = seed * 7919;
