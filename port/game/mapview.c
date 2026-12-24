@@ -11,186 +11,28 @@
 #include "common.h"
 #include "main/main.h"
 #include "../include/mapview.h"
+#include "mapscript.h"
+#include "treasure.h"
 
 #define MIN( a, b )     ( ( a ) < ( b ) ? ( a ) : ( b ) )
 #define ACTION_SELECT   8                           // of padActionMasks: read by menus and the tools for finding faults only
 #define PAD_SELECT      0x100
 
-/* ===== Reading scripts ===== */
-
-#define SCRIPT_BRANCHES 32
-#define SCRIPT_COMMANDS 600                         // no script of a door comes near it
-
-enum {
-    OP_RETURN = 0x00, OP_CALL = 0x01, OP_END = 0x02, OP_JUMP = 0x09, OP_BREAK = 0x0A, OP_GOTO = 0x0D, OP_ENDING = 0x24,
-    OP_RESTART = 0x27, OP_COUNT = 0x29
-};
-
-// What follows each command: digits for so many bytes, o an address in the script, e an expression, t the target of Let and its
-// value, s a text, m moves, b bytes up to 0xFF, and x what depends on the bytes before.
-static const char *const operands[OP_COUNT] = {
-    "", "o", "", "1x", "", "", "s", "", "t", "o", "o", "eo", "eo", "6x", "2x", "2", "2", "92", "5", "2m", "1x", "7", "1x", "1", "4",
-    "3x", "1x", "92", "3", "3x", "6", "3x", "82", "3", "3", "2x", "", "5", "", "", "2"
-};
-
-// An address in the map's data, as Fld_MapPtr gives it. That one notes in passing which data were asked for last (lastResource),
-// and nothing of the game is to change here.
-static u8 *At( s32 offset )
-{
-    u8 *p = (u8 *)fldMap.base + offset;
-
-    return p < mapDataBuffer ? p + 0x10000 : p;
-}
-
-static u8 *SkipExpression( u8 *p, s32 depth )
-{
-    s32 op = *p++;
-
-    if ( depth > 24 ) {
-        return p;
-    }
-    if ( op == 0x10 || op == 0x15 ) {               // a number, an address
-        return p + 2;
-    }
-    if ( op == 0x11 || op == 0x12 || op == 0x20 || op == 0x21 ) {
-        return p;
-    }
-    if ( op < 0x0F && op != 0x09 ) {
-        p = SkipExpression( p, depth + 1 );
-    }
-    return SkipExpression( p, depth + 1 );
-}
-
-static u8 *SkipTarget( u8 *p )
-{
-    s32 op = *p++;
-    s32 number;
-
-    if ( op == 0x11 || op == 0x21 ) {               // the result, the money
-        return SkipExpression( p, 0 );
-    }
-    number = (s16)( p[1] | p[2] << 8 );
-    if ( op == 0x22 && !( p[0] == 0x10 && ( number == -1 || number == -2 ) ) ) {
-        return SkipExpression( p, 0 );
-    }
-    return SkipExpression( SkipExpression( p, 0 ), 0 );
-}
-
-// The operands that depend on the ones before; p is behind the command's own byte, next behind what has been read.
-static u8 *SkipTail( s32 op, u8 *p, u8 *next )
-{
-    s32 first = (s8)p[0];
-
-    switch ( op ) {
-    case 0x03:
-        return next + ( first == 3 ? 10 : 0 );
-    case OP_GOTO:
-        return next + ( first == -4 || first == -3 || first == -2 );
-    case 0x0E:
-        return next + ( p[1] == 0xFF && ( first == -4 || first == -7 || first == -13 || first == -14 ) ? 2 : 0 );
-    case 0x14:
-        return next + ( first == -1 ? 8 : first == -3 ? 6 : first == -5 ? 2 : first == -10 || first == -11 ? 3 : first == -12 ? 6
-                        : first == -15 ? 5 : 0 );
-    case 0x16:
-        if ( first == 3 ) {
-            while ( *next++ != 0xFF ) {
-            }
-            return next;
-        }
-        return next + ( first == 8 || first == 9 ? 1 : first == 2 ? 2 : 0 );
-    case 0x19:
-    case 0x1D:
-        return next + ( (s8)p[2] == -1 ? 3 : 0 );
-    case 0x1A:
-        if ( first == -1 || first == -2 ) {
-            for ( ; next[0] != 0xFF || next[1] != 0xFF; next += first == -1 ? 4 : 18 ) {
-            }
-            return next + 2;
-        }
-        while ( *next++ != 0xFF ) {
-        }
-        return next;
-    case 0x1F:
-        return next + ( first != 0 ? 10 : 0 );
-    case 0x23:
-        return next + ( (s8)p[1] >= 0 ? 6 : 0 );
-    }
-    return next;
-}
-
-// The first command behind p that goes to a place, on any way the script can take. NULL when there is none.
-static u8 *FindGoTo( u8 *p )
-{
-    static u8   *branches[SCRIPT_BRANCHES];
-    static u8   *known[SCRIPT_BRANCHES * 4];
-    s32         count = 0, knownCount = 0, commands = 0, i;
-
-    branches[count++] = p;
-    while ( count > 0 ) {
-        p = branches[--count];
-        while ( commands++ < SCRIPT_COMMANDS ) {
-            s32         op = *p;
-            u8          *from = p + 1, *to = NULL;
-            const char  *f;
-
-            if ( op >= OP_COUNT ) {
-                return NULL;                        // no script: rather no door than a wrong one
-            }
-            if ( op == OP_GOTO ) {
-                return from;
-            }
-            p = from;
-            for ( f = operands[op]; *f; f++ ) {
-                switch ( *f ) {
-                case 'o':
-                    if ( op != OP_CALL || p[0] != 0xFE || p[1] != 0xFF ) {
-                        to = At( p[0] | p[1] << 8 );
-                    }
-                    p += 2;
-                    break;
-                case 'e':
-                    p = SkipExpression( p, 0 );
-                    break;
-                case 't':
-                    p = SkipTarget( p );
-                    break;
-                case 's':
-                    while ( *p != 0 && *p < 0xFD ) {
-                        p += ( *p >= 0x81 && *p <= 0x9F ) || *p >= 0xE0 ? 2 : 1;
-                    }
-                    p++;
-                    break;
-                case 'm':
-                    while ( *p != 0xFE && *p != 0xFF ) {
-                        p++;
-                    }
-                    p++;
-                    break;
-                case 'x':
-                    p = SkipTail( op, from, p );
-                    break;
-                default:
-                    p += *f - '0';
-                    break;
-                }
-            }
-            if ( to != NULL ) {
-                for ( i = 0; i < knownCount && known[i] != to; i++ ) {
-                }
-                if ( i == knownCount && knownCount < SCRIPT_BRANCHES * 4 && count < SCRIPT_BRANCHES ) {
-                    known[knownCount++] = to;
-                    branches[count++] = to;
-                }
-            }
-            if ( op == OP_RETURN || op == OP_END || op == OP_JUMP || op == OP_BREAK || op == OP_ENDING || op == OP_RESTART ) {
-                break;
-            }
-        }
-    }
-    return NULL;
-}
-
 /* ===== The map ===== */
+
+static s32 IsGoTo( s32 op, u8 *operands, void *place )
+{
+    *(u8 **)place = operands;
+    return op == OP_GOTO;
+}
+
+// The place that the first GoTo of a script names, on any way the script can take. NULL when there is none.
+static u8 *FindGoTo( s32 offset )
+{
+    u8 *place;
+
+    return offset && Script_Look( offset, IsGoTo, &place ) ? place : NULL;
+}
 
 static void AddDoors( mapView_t *view )
 {
@@ -201,15 +43,13 @@ static void AddDoors( mapView_t *view )
         fldActor_t  *actor = &fldActors[i];
         fldBody_t   *body = &actor->body;
         viewDoor_t  *door = &view->doors[view->doorCount];
-        s32         offset;
         u8          *place;
 
         if ( !( actor->flags & ACTF_ON_TOUCH ) || ( actor->flags & ACTF_LOOSE ) || !( body->flags & BODYF_SHOWN )
              || ( body->flags & BODYF_NO_TOUCH ) || actor->def == NULL ) {
             continue;
         }
-        offset = fldMap.kindScripts[actor->def->kind];
-        place = offset ? FindGoTo( At( offset ) ) : NULL;
+        place = FindGoTo( fldMap.kindScripts[actor->def->kind] );
         if ( place == NULL ) {
             continue;
         }
@@ -224,21 +64,6 @@ static void AddDoors( mapView_t *view )
         door->area = place[0] == 0xFD || place[0] == 0xFE ? (s8)place[6] : -1;
         view->doorCount++;
     }
-}
-
-// What the game calls a chest gives its item once: pots, statues and doors that do nothing of the kind have the flag as well. An
-// open one is no mark: it shows on the ground, and a mark says that there is something to fetch.
-static s32 IsClosedChest( const fldActor_t *actor )
-{
-    const actorDef_t *def = actor->def;
-
-    if ( !( actor->flags & ACTF_CHEST ) || ( def->altAnim <= 0 && def->item < 0 ) ) {
-        return 0;
-    }
-    if ( def->showFlag >= 0 ) {
-        return !Game_TestFlag( def->showFlag );
-    }
-    return def->altAnim <= 0 || actor->anim.baseEntry != def->altAnim % 100;
 }
 
 // Nothing says "this is a person". But only people and animals turn to where they go or to whom they talk with. Those who always
@@ -260,28 +85,43 @@ static s32 IsPerson( const fldActor_t *actor )
            && ( ( actor->flags & ACTF_STOPS_AT_ACTORS ) || body->width == 16 );
 }
 
+static void AddMark( mapView_t *view, s32 actor, markKind_t kind )
+{
+    const fldBody_t *body = &fldActors[actor].body;
+    viewMark_t      *mark = &view->marks[view->markCount];
+
+    if ( view->markCount < VIEW_MARKS ) {
+        mark->x = body->x + body->centreX;
+        mark->z = body->z + body->centreZ;
+        mark->height = body->layer;
+        mark->kind = kind;
+        mark->actor = actor;
+        view->markCount++;
+    }
+}
+
 static void AddMarks( mapView_t *view )
 {
     s32 i;
 
     view->markCount = 0;
-    for ( i = 0; i < actorCount && view->markCount < VIEW_MARKS; i++ ) {
-        const fldActor_t    *actor = &fldActors[i];
-        const fldBody_t     *body = &actor->body;
-        viewMark_t          *mark = &view->marks[view->markCount];
-        s32                 isPerson;
+    for ( i = 0; i < actorCount; i++ ) {
+        const fldActor_t *actor = &fldActors[i];
 
-        if ( !( body->flags & BODYF_SHOWN ) || ( body->flags & ( BODYF_UNDER_AREA | BODYF_LEAVING_AREA | BODYF_FALLING ) )
-             || actor->def == NULL || actor->def->anim < 0 ) {
-            continue;                               // hidden, or without a picture: a place that starts a script
+        if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & ( BODYF_UNDER_AREA | BODYF_LEAVING_AREA | BODYF_FALLING ) )
+             || actor->def == NULL ) {
+            continue;
         }
-        isPerson = IsPerson( actor );
-        if ( isPerson || IsClosedChest( actor ) ) {
-            mark->x = body->x + body->centreX;
-            mark->z = body->z + body->centreZ;
-            mark->height = body->layer;
-            mark->kind = isPerson ? MARK_PERSON : MARK_CHEST;
-            view->markCount++;
+        if ( Treasure_IsHidden( actor ) ) {         // most have no picture: they lie in a pot or on a shelf that has one
+            AddMark( view, i, MARK_HIDDEN );
+        }
+        if ( actor->def->anim < 0 ) {
+            continue;                               // a place that starts a script
+        }
+        if ( IsPerson( actor ) ) {
+            AddMark( view, i, MARK_PERSON );
+        } else if ( Treasure_IsChest( actor ) ) {
+            AddMark( view, i, Treasure_IsOpen( actor ) ? MARK_OPEN_CHEST : MARK_CHEST );
         }
     }
 }

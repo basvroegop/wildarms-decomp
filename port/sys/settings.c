@@ -85,8 +85,17 @@ static const choice_t mapLooks[] = {
     { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
     { "dark", "Rest darkened", "--map-look=dark" }, {}
 };
+static const choice_t mapRoomKinds[] = {
+    { "seen", "Only what is seen", "--map-rooms=seen" }, { "whole", "Whole rooms", "--map-rooms=whole" }, {}
+};
 static const choice_t chestMarks[] = {
-    { "off", "Off", "--no-map-chests" }, { "on", "On", "--map-chests" }, {}
+    { "off", "Off", "--no-map-chests" }, { "on", "Chests", "--map-chests" }, { "hidden", "And hidden items", "--map-chests=hidden" }, {}
+};
+static const choice_t chestCounts[] = {
+    { "off", "Off", "--no-map-count" }, { "on", "On", "--map-count" }, {}
+};
+static const choice_t chestContents[] = {
+    { "off", "Off", "--no-map-contents" }, { "on", "On", "--map-contents" }, {}
 };
 static const choice_t peopleMarks[] = {
     { "off", "Off", "--no-map-people" }, { "on", "On", "--map-people" }, {}
@@ -131,15 +140,21 @@ static const setting_t settings[] = {
     { .name = "forwardway", .label = "Forward works", .value = &forwardSwitch, .choices = forwardWays,
       .help = { "As long as you hold the button, or", "from one press to the next." } },
     { .name = "smallmap", .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner: as", "much of it as you have seen." } },
+      .help = { "The room you are in, in a corner of the", "picture." } },
     { .name = "largemap", .label = "Large map", .value = &largeMap, .choices = largeMaps,
       .help = { "Select shows the room, unless you have", "given it a use in the game's options." } },
     { .name = "maplook", .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
+    { .name = "maprooms", .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
+      .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
     { .name = "mapchests", .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
-      .help = { "A pink box for a chest that you have", "seen and not opened yet." } },
+      .help = { "Pink: closed, grey: open or empty.", "Blue: items in pots and on shelves." } },
+    { .name = "mapcount", .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
+      .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
+    { .name = "mapcontents", .label = "Chest contents", .value = &mapContents, .choices = chestContents,
+      .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
     { .name = "mappeople", .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
-      .help = { "A green dot for a person or an animal,", "in the part that you have seen." } },
+      .help = { "A green dot for a person or an animal.", "" } },
     { .name = "maptrail", .label = "Trail on maps", .value = &mapTrail, .choices = trails,
       .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,

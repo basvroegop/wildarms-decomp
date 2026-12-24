@@ -195,19 +195,22 @@ static void Dot( int x, int y, unsigned colour, blend_t blend )
     }
 }
 
-// The console's 15 bits; a colour of 0 is a hole.
-static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
+static unsigned Colour24( unsigned colour )
 {
     unsigned r = colour & 31, g = colour >> 5 & 31, b = colour >> 10 & 31;
 
+    return ( r << 3 | r >> 2 ) << 16 | ( g << 3 | g >> 2 ) << 8 | ( b << 3 | b >> 2 );
+}
+
+// The console's 15 bits; a colour of 0 is a hole.
+static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
+{
     if ( colour ) {
-        Dot( x, y, ( r << 3 | r >> 2 ) << 16 | ( g << 3 | g >> 2 ) << 8 | ( b << 3 | b >> 2 ), blend );
+        Dot( x, y, Colour24( colour ), blend );
     }
 }
 
 #define LETTER_W        8
-#define LETTER_H        12
-#define LETTER_STEP     7                       // the game's own menus set them that close
 
 enum { WHITE = 1, GREY = 6 };                   // the game's numbers for the letters' colours
 
@@ -215,12 +218,34 @@ static void DrawText( int x, int y, int colour, const char *text )
 {
     int i, j;
 
-    for ( ; *text; text++, x += LETTER_STEP ) {
+    for ( ; *text; text++, x += MENU_LETTER_STEP ) {
         int c = *text & 0x7F;
 
-        for ( j = 0; j < LETTER_H; j++ ) {
+        for ( j = 0; j < MENU_LETTER_H; j++ ) {
             for ( i = 0; i < LETTER_W; i++ ) {
                 ColourDot( x + i, y + j, fontColours[15 - colour][font[c / 32 * 16 + j][c % 32 * 8 + i]], PUT );
+            }
+        }
+    }
+}
+
+void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text )
+{
+    int i, j;
+
+    if ( !LoadArt() ) {
+        return;
+    }
+    for ( ; *text; text++, x += MENU_LETTER_STEP * by ) {
+        int c = *text & 0x7F;
+
+        for ( j = 0; j < MENU_LETTER_H * by; j++ ) {
+            for ( i = 0; i < LETTER_W * by; i++ ) {
+                unsigned colour = fontColours[15 - WHITE][font[c / 32 * 16 + j / by][c % 32 * 8 + i / by]];
+
+                if ( colour && x + i >= 0 && y + j >= 0 && x + i < w && y + j < h ) {
+                    dots[( y + j ) * w + x + i] = Colour24( colour );
+                }
             }
         }
     }
@@ -434,7 +459,7 @@ static void DrawRow( int i, int y )
         int end = s->choices ? strlen( s->choices[*s->value].text ) : s->most + 3;
 
         DrawText( LIST_X + VALUE_X - 10, y, WHITE, "<" );
-        DrawText( LIST_X + VALUE_X + end * LETTER_STEP + 3, y, WHITE, ">" );
+        DrawText( LIST_X + VALUE_X + end * MENU_LETTER_STEP + 3, y, WHITE, ">" );
     }
     if ( s->choices ) {
         DrawText( LIST_X + VALUE_X, y, WHITE, s->choices[*s->value].text );

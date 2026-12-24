@@ -1,0 +1,278 @@
+// maplabels.c -- what is in the chests, written beside their marks on the large map
+//
+// Chests often stand side by side, a few dots from each other, and a name is ten times as wide. So a label goes to the free place that is
+// nearest to its mark, and a thin line joins the two. A place is free when it covers no other label, no chest and not the leader; one
+// whose line runs through another label, mark or line counts as farther away. When all have a place, two that are still in each
+// other's way look for places again, the later one first. All of it is worked out once, when the map opens, in places of the map: when
+// the map moves the labels move along.
+#include <stdlib.h>
+#include <string.h>
+#include "port.h"
+#include "maplabels.h"
+
+#define LETTERS         24
+#define BORDER          2                       // of the console's dots, around the text
+#define GRID            3                       // between two places that are tried
+#define FARTHEST        110                     // from the mark
+#define CROSSING        30                      // a line through something counts as so much farther
+#define ROUNDS          2                       // each label is placed again when the others have their places
+
+#define BOX_COLOUR      0x101018
+#define LINE_COLOUR     0xD8D8E0
+
+typedef struct {
+    int x0, z0, x1, z1;
+} box_t;
+
+typedef struct {
+    char    text[LETTERS + 1];
+    int     x, z;                               // the middle of its mark
+    markKind_t kind;                            // the mark's
+    int     isPlaced, isShown;
+    box_t   box;
+    int     cost;                               // how far from its mark, and what is in the way
+} label_t;
+
+static label_t      labels[VIEW_MARKS];
+static int          labelCount;
+static box_t        taken[VIEW_MARKS + 1];      // the leader and the marks
+static int          takenCount;
+static int          detail, markSize, lineSize;
+
+static int Overlap( const box_t *a, const box_t *b )
+{
+    return a->x0 < b->x1 && b->x0 < a->x1 && a->z0 < b->z1 && b->z0 < a->z1;
+}
+
+static box_t Around( int x, int z, int half )
+{
+    return (box_t){ x - half, z - half, x + half, z + half };
+}
+
+// The place of a box that is nearest to x.
+static int Nearest( int x, int from, int to )
+{
+    return x < from ? from : x > to - 1 ? to - 1 : x;
+}
+
+static int IsIn( const box_t *box, int x, int z )
+{
+    return x >= box->x0 && x < box->x1 && z >= box->z0 && z < box->z1;
+}
+
+// Whether the line between a mark and its label's box goes through another box.
+static int Crosses( const label_t *label, const box_t *own, const box_t *box )
+{
+    int toX = Nearest( label->x, own->x0, own->x1 ), toZ = Nearest( label->z, own->z0, own->z1 ), step;
+
+    for ( step = 1; step < 32; step++ ) {
+        if ( IsIn( box, label->x + ( toX - label->x ) * step / 32, label->z + ( toZ - label->z ) * step / 32 ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Whether a box can be the label's: it covers nothing.
+static int IsFree( const label_t *label, const box_t *box )
+{
+    box_t   wider = { box->x0 - detail, box->z0 - detail, box->x1 + detail, box->z1 + detail };     // two of them do not touch
+    int     i;
+
+    for ( i = 0; i < takenCount; i++ ) {
+        if ( Overlap( box, &taken[i] ) ) {
+            return 0;
+        }
+    }
+    for ( i = 0; i < labelCount; i++ ) {
+        if ( &labels[i] != label && labels[i].isPlaced && Overlap( &wider, &labels[i].box ) ) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// On which side of the line from a to b the place p is.
+static int Side( int aX, int aZ, int bX, int bZ, int pX, int pZ )
+{
+    int product = ( bX - aX ) * ( pZ - aZ ) - ( bZ - aZ ) * ( pX - aX );
+
+    return product < 0 ? -1 : product > 0;
+}
+
+static int DoLinesCross( const label_t *a, const box_t *aBox, const label_t *b )
+{
+    int aX = Nearest( a->x, aBox->x0, aBox->x1 ), aZ = Nearest( a->z, aBox->z0, aBox->z1 );
+    int bX = Nearest( b->x, b->box.x0, b->box.x1 ), bZ = Nearest( b->z, b->box.z0, b->box.z1 );
+
+    return Side( a->x, a->z, aX, aZ, b->x, b->z ) * Side( a->x, a->z, aX, aZ, bX, bZ ) < 0
+           && Side( b->x, b->z, bX, bZ, a->x, a->z ) * Side( b->x, b->z, bX, bZ, aX, aZ ) < 0;
+}
+
+// How often the label's line would go through something, or the box lie on the line of another one.
+static int Crossings( const label_t *label, const box_t *box )
+{
+    int count = 0, i;
+
+    for ( i = 0; i < takenCount; i++ ) {
+        count += !IsIn( &taken[i], label->x, label->z ) && Crosses( label, box, &taken[i] );
+    }
+    for ( i = 0; i < labelCount; i++ ) {
+        if ( &labels[i] != label && labels[i].isPlaced ) {
+            count += Crosses( label, box, &labels[i].box ) + Crosses( &labels[i], &labels[i].box, box )
+                     + DoLinesCross( label, box, &labels[i] );
+        }
+    }
+    return count;
+}
+
+static void Place( label_t *label, const labelSpace_t *space )
+{
+    int w = ( strlen( label->text ) * MENU_LETTER_STEP + 1 + 2 * BORDER ) * detail, h = ( MENU_LETTER_H + 1 ) * detail;
+    int far = FARTHEST * detail, step = GRID * detail, best = far, x, z;
+
+    label->isPlaced = 0;
+    label->cost = 2 * far;                      // of none
+    for ( z = label->z - h / 2 - far / step * step; z <= label->z + far; z += step ) {
+        for ( x = label->x - w - far / step * step; x <= label->x + far; x += step ) {
+            box_t   box = { x, z, x + w, z + h };
+            int     cost = abs( Nearest( label->x, box.x0, box.x1 ) - label->x ) + abs( Nearest( label->z, box.z0, box.z1 ) - label->z );
+
+            if ( cost >= best || box.x0 < space->x0 || box.z0 < space->z0 || box.x1 > space->x1 || box.z1 > space->z1
+                 || !IsFree( label, &box ) ) {
+                continue;
+            }
+            cost += Crossings( label, &box ) * CROSSING * detail;
+            if ( cost < best ) {
+                best = label->cost = cost;
+                label->box = box;
+                label->isPlaced = 1;
+            }
+        }
+    }
+}
+
+static int Costs( label_t *label )
+{
+    if ( label->isPlaced ) {
+        label->cost = abs( Nearest( label->x, label->box.x0, label->box.x1 ) - label->x )
+                      + abs( Nearest( label->z, label->box.z0, label->box.z1 ) - label->z ) + Crossings( label, &label->box ) * CROSSING * detail;
+    }
+    return label->cost;
+}
+
+static void PlaceAgain( label_t *first, label_t *second, const labelSpace_t *space )
+{
+    label_t oldFirst = *first, oldSecond = *second;
+    int     cost = Costs( first ) + Costs( second );
+
+    if ( cost < CROSSING * detail ) {
+        return;                                 // nothing is in the way of either
+    }
+    first->isPlaced = 0;
+    Place( second, space );
+    Place( first, space );
+    if ( Costs( first ) + Costs( second ) >= cost ) {
+        *first = oldFirst;
+        *second = oldSecond;
+    }
+}
+
+void MapLabels_Place( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part, const labelSpace_t *space, int by )
+{
+    int i, j, x, z;
+
+    detail = by;
+    markSize = to->mark;
+    lineSize = to->line;
+    labelCount = takenCount = 0;
+    x = ( view->leaderX - part->x0 * 16 ) * to->size / 16;
+    z = ( view->leaderZ - part->z0 * 16 ) * to->size / 16;
+    taken[takenCount++] = Around( x, z, to->mark * 3 / 2 );
+    for ( i = 0; i < view->markCount; i++ ) {
+        const viewMark_t    *mark = &view->marks[i];
+        label_t             *label = &labels[labelCount];
+
+        if ( mark->kind == MARK_PERSON || !MapDraw_MarkPlace( to, part, mark, &x, &z ) ) {
+            continue;
+        }
+        taken[takenCount++] = Around( x, z, to->mark / 2 + 2 * to->line );
+        MapView_ReadContents( mark, label->text, sizeof( label->text ) );
+        if ( label->text[0] ) {
+            label->x = x;
+            label->z = z;
+            label->kind = mark->kind;
+            label->isPlaced = 0;
+            labelCount++;
+        }
+    }
+    for ( i = 0; i < labelCount * ROUNDS; i++ ) {
+        Place( &labels[i % labelCount], space );
+    }
+    for ( i = 0; i < labelCount; i++ ) {
+        for ( j = 0; j < labelCount; j++ ) {
+            if ( i != j ) {
+                PlaceAgain( &labels[i], &labels[j], space );
+            }
+        }
+    }
+    for ( i = 0; i < labelCount; i++ ) {
+        Log_Print( LOG_SYS, labels[i].isPlaced ? "map: %s at %d %d, its mark at %d %d, to %d %d" : "map: no place for %s", labels[i].text,
+                   labels[i].box.x0, labels[i].box.z0, labels[i].x, labels[i].z, labels[i].box.x1, labels[i].box.z1 );
+    }
+}
+
+static void Fill( unsigned *dots, int w, int h, int x0, int z0, int x1, int z1, unsigned colour )
+{
+    int x, z;
+
+    for ( z = z0 < 0 ? 0 : z0; z < z1 && z < h; z++ ) {
+        for ( x = x0 < 0 ? 0 : x0; x < x1 && x < w; x++ ) {
+            dots[z * w + x] = colour;
+        }
+    }
+}
+
+static void DrawLine( unsigned *dots, int w, int h, int x0, int z0, int x1, int z1 )
+{
+    int most = abs( x1 - x0 ) > abs( z1 - z0 ) ? abs( x1 - x0 ) : abs( z1 - z0 ), i, dark;
+
+    for ( dark = 1; dark >= 0; dark-- ) {       // with a dark edge, as all that lies on the map
+        for ( i = 0; i <= most; i++ ) {
+            int x = x0 + ( x1 - x0 ) * i / ( most ? most : 1 ), z = z0 + ( z1 - z0 ) * i / ( most ? most : 1 );
+
+            Fill( dots, w, h, x - dark * detail, z - dark * detail, x + detail + dark * detail, z + detail + dark * detail,
+                  dark ? BOX_COLOUR : LINE_COLOUR );
+        }
+    }
+}
+
+void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpace_t *shown )
+{
+    int i;
+
+    for ( i = 0; i < labelCount; i++ ) {
+        label_t *label = &labels[i];
+
+        label->isShown = label->isPlaced && label->x >= shown->x0 && label->z >= shown->z0 && label->x < shown->x1 && label->z < shown->z1;
+        if ( label->isShown ) {
+            DrawLine( dots, w, h, x + label->x, z + label->z, x + Nearest( label->x, label->box.x0, label->box.x1 ),
+                      z + Nearest( label->z, label->box.z0, label->box.z1 ) );
+        }
+    }
+    for ( i = 0; i < labelCount; i++ ) {        // the marks lie over the lines
+        if ( labels[i].isShown ) {
+            MapDraw_Mark( dots, w, h, labels[i].kind, x + labels[i].x - markSize / 2,
+                          z + labels[i].z - markSize / 2, markSize, lineSize );
+        }
+    }
+    for ( i = 0; i < labelCount; i++ ) {
+        const label_t   *label = &labels[i];
+        const box_t     *box = &label->box;
+
+        if ( label->isShown ) {
+            Fill( dots, w, h, x + box->x0, z + box->z0, x + box->x1, z + box->z1, BOX_COLOUR );
+            SetMenu_Write( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, label->text );
+        }
+    }
+}

@@ -1,12 +1,16 @@
 // minimap.c -- two maps for the player, both options that are off at first: a small one in a corner while the party walks about, and a
 // large one of the same room on Select
 //
-// There are three looks to choose from, and chests and people are marked when the player wants that. Both maps are drawn over the
-// picture on its way to the screen: neither the console's memory nor its video memory has them. What they show is read from the game
-// (port/game/mapview.c) and drawn by mapdraw.c.
+// There are three looks to choose from, and chests, hidden items and people are marked when the player wants that. Both maps are drawn
+// over the picture on its way to the screen: neither the console's memory nor its video memory has them. What they show is read from
+// the game (port/game/mapview.c, treasure.c) and drawn by mapdraw.c.
 //
 // They show no more than the player has seen: a tile appears when it has been in the picture. That is kept with the save (seen.c).
+// Or they show whole rooms, when the player wants that: then the rest is see-through, with all that is marked in it.
 // There is none on the world map, for which the game has its own Magic Map.
+//
+// A counter tells how many of the place's chests are open: below or above the small map, over the large one. And the large one can
+// tell what is in them (maplabels.c).
 //
 // The game is one picture ahead of the screen: when it waits for the screen, it has put together the picture that appears after the
 // next one. So the small map of now waits for its picture too.
@@ -14,17 +18,22 @@
 // The large one holds the game as the settings menu does (pause.c). The field has no use for Select. When the player has given it
 // one in the game's "Controller Config.", that one counts and there is no large map. Pressed with Start or a shoulder button it is
 // the game's as well: the six together are its way back to the title.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
 #include "mapdraw.h"
+#include "maplabels.h"
 #include "seen.h"
 #include "trail.h"
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
 int                 largeMap;                   // 1: Select opens it
 int                 mapLook;                    // as mapdraw.h has them
-int                 mapChests, mapPeople;       // 1: they are marked
+int                 mapRooms;                   // 1: all of a room, 0: what has been seen of it
+int                 mapChests;                  // MAPCHESTS_OFF to MAPCHESTS_HIDDEN
+int                 mapPeople;                  // 1: they are marked
+int                 mapCount, mapContents;      // 1: how many chests there are, and what is in them
 int                 mapTrail;                   // 1: the party's last steps are on them
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
 
@@ -73,13 +82,54 @@ static void NoteStart( void )
     }
 }
 
-// What both maps have in common.
+/* ===== What both maps have in common ===== */
+
 static mapDrawing_t Drawing( void )
 {
     return (mapDrawing_t){
-        .look = mapLook, .seen = mapAll ? NULL : seen->tiles, .seenCols = view.layers[0].cols, .chests = mapChests, .people = mapPeople,
+        .look = mapLook, .seen = mapAll ? NULL : seen->tiles, .seenCols = view.layers[0].cols, .whole = mapRooms,
+        .chests = mapChests != MAPCHESTS_OFF, .hidden = mapChests == MAPCHESTS_HIDDEN, .people = mapPeople,
         .trail = mapTrail ? Trail_Get() : NULL, .starts = seen->starts, .startCount = seen->startCount
     };
+}
+
+static unsigned Half( unsigned a, unsigned b )
+{
+    return ( a >> 1 & 0x7F7F7F ) + ( b >> 1 & 0x7F7F7F );
+}
+
+// A dot of a map over what is behind it.
+static unsigned Over( unsigned dot, unsigned behind )
+{
+    int covers = dot >> 24;
+
+    return covers >= MAP_COVERS ? dot & 0xFFFFFF : covers == MAP_UNSEEN ? Half( dot, behind ) : behind;
+}
+
+typedef struct {
+    markKind_t  kind;
+    char        text[12];                       // "1/29"
+} counter_t;
+
+// The counters that are to be there, of two at most: the chests, and what is hidden when that is marked too.
+static int ReadCounters( counter_t counters[2] )
+{
+    viewCount_t chests, hidden;
+    int         count = 0;
+
+    if ( !mapCount ) {
+        return 0;
+    }
+    MapView_Count( &chests, &hidden );
+    if ( chests.all ) {
+        counters[count].kind = MARK_CHEST;
+        snprintf( counters[count++].text, sizeof( counters->text ), "%d/%d", chests.found, chests.all );
+    }
+    if ( hidden.all && mapChests == MAPCHESTS_HIDDEN ) {
+        counters[count].kind = MARK_HIDDEN;
+        snprintf( counters[count++].text, sizeof( counters->text ), "%d/%d", hidden.found, hidden.all );
+    }
+    return count;
 }
 
 /* ===== The small map ===== */
@@ -88,10 +138,20 @@ static mapDrawing_t Drawing( void )
 #define SMALL_H         60
 #define SMALL_TILE      2
 #define SMALL_MARGIN    7
+#define SMALL_EDGE      0x181820
+
+#define COUNT_H         9                       // the strip: a line above and below its figures
+#define FIGURE_W        4
+#define FIGURE_H        7
+#define FIGURE_STEP     5
+#define COUNT_MARK      5                       // the chest beside them, with an edge of 1
+#define COUNT_GAP       4                       // between two counters
 
 typedef struct {
     int         w, h, by;                       // of the console's dots, by times as many each; w 0: there is none
     unsigned    dots[SMALL_W * FINE_MOST * SMALL_H * FINE_MOST];
+    int         countW;                         // of the strip with the counters, COUNT_H high; 0: there is none
+    unsigned    count[SMALL_W * FINE_MOST * COUNT_H * FINE_MOST];
 } small_t;
 
 static small_t      smalls[3];
@@ -103,6 +163,50 @@ static int First( int leader, int dots, int all )
     int first = leader - dots / 2;
 
     return first > all - dots ? all - dots : first < 0 ? 0 : first;
+}
+
+// The game's letters are too large for it. A digit of 16 for each row, "0" to "9" and "/".
+static const char *const figures[11] = {
+    "6999996", "2622227", "691248F", "6916196", "26AAF22", "F8E1196", "688E996", "F112244", "6996996", "6997116", "1122448"
+};
+
+static void DrawFigure( unsigned *dots, int w, int left, int by, char c )
+{
+    const char  *rows = figures[c == '/' ? 10 : c - '0'];
+    int         x, y;
+
+    for ( y = 0; y < FIGURE_H * by; y++ ) {
+        int row = rows[y / by] >= 'A' ? rows[y / by] - 'A' + 10 : rows[y / by] - '0';
+
+        for ( x = 0; x < FIGURE_W * by; x++ ) {
+            if ( row >> ( FIGURE_W - 1 - x / by ) & 1 ) {
+                dots[( by + y ) * w + left + x] = 0xF8F8F8;
+            }
+        }
+    }
+}
+
+static void DrawCount( int by )
+{
+    counter_t   counters[2];
+    int         count = ReadCounters( counters ), w = 0, x = 0, i, at;
+
+    for ( i = 0; i < count; i++ ) {
+        w += ( i ? COUNT_GAP : 0 ) + COUNT_MARK + 4 + (int)strlen( counters[i].text ) * FIGURE_STEP;
+    }
+    next->countW = w <= SMALL_W ? w : 0;
+    w = next->countW * by;
+    for ( i = 0; i < w * COUNT_H * by; i++ ) {
+        next->count[i] = SMALL_EDGE;
+    }
+    for ( i = 0; i < count && w; i++ ) {
+        x += ( i ? COUNT_GAP : 0 ) + 2;
+        MapDraw_Mark( next->count, w, COUNT_H * by, counters[i].kind, x * by, 2 * by, COUNT_MARK * by, by );
+        x += COUNT_MARK + 2;
+        for ( at = 0; counters[i].text[at]; at++, x += FIGURE_STEP ) {
+            DrawFigure( next->count, w, x * by, by, counters[i].text[at] );
+        }
+    }
 }
 
 static void DrawSmall( void )
@@ -124,6 +228,7 @@ static void DrawSmall( void )
     to.left = First( ( view.leaderX - part->x0 * 16 ) * size / 16, to.w, allW );
     to.top = First( ( view.leaderZ - part->z0 * 16 ) * size / 16, to.h, allH );
     MapDraw( &to, &view, part );
+    DrawCount( by );
 }
 
 void MiniMap_NextPicture( void )
@@ -138,26 +243,33 @@ void MiniMap_NextPicture( void )
 // Into one row of a picture for the screen, of w x h of the console's dots, by times as many across and down.
 void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by )
 {
+    int isLeft = smallMap == SMALLMAP_UPPER_LEFT || smallMap == SMALLMAP_LOWER_LEFT;
+    int isUpper = smallMap == SMALLMAP_UPPER_LEFT || smallMap == SMALLMAP_UPPER_RIGHT;
     int left, top, x, y;
 
     if ( !shown->w || shown->by != by || !smallMap || w < 320 || h > 256 ) {
         return;
     }
-    left = smallMap == SMALLMAP_UPPER_LEFT || smallMap == SMALLMAP_LOWER_LEFT ? SMALL_MARGIN : w - SMALL_MARGIN - shown->w;
-    top = smallMap == SMALLMAP_UPPER_LEFT || smallMap == SMALLMAP_UPPER_RIGHT ? SMALL_MARGIN : h - SMALL_MARGIN - shown->h;
+    left = isLeft ? SMALL_MARGIN : w - SMALL_MARGIN - shown->w;
+    top = isUpper ? SMALL_MARGIN : h - SMALL_MARGIN - shown->h;
+    y = row - ( isUpper ? top + shown->h + 1 : top - 1 - COUNT_H ) * by;
+    if ( shown->countW && y >= 0 && y < COUNT_H * by ) {
+        x = ( isLeft ? SMALL_MARGIN - 1 : w - SMALL_MARGIN + 1 - shown->countW ) * by;
+        memcpy( &dots[x], &shown->count[y * shown->countW * by], shown->countW * by * sizeof( *dots ) );
+        return;
+    }
     y = row - top * by;
     if ( y < -by || y >= ( shown->h + 1 ) * by ) {
         return;
     }
     for ( x = -by; x < ( shown->w + 1 ) * by; x++ ) {
-        unsigned    *to = &dots[left * by + x], dot;
+        unsigned *to = &dots[left * by + x];
 
         if ( x < 0 || y < 0 || x >= shown->w * by || y >= shown->h * by ) {
-            *to = 0x181820;                             // the edge
+            *to = SMALL_EDGE;
             continue;
         }
-        dot = shown->dots[y * shown->w * by + x];
-        *to = dot >> 24 >= 128 ? dot & 0xFFFFFF : *to >> 2 & 0x3F3F3F;     // where nothing has been seen, the game's picture, dark
+        *to = Over( shown->dots[y * shown->w * by + x], *to >> 2 & 0x3F3F3F );     // where there is no map, the game's picture, dark
     }
 }
 
@@ -218,14 +330,45 @@ static viewRoom_t SeenPart( void )
     return part;
 }
 
+// Above the map, in the margin.
+static void DrawLargeCount( unsigned *canvas, int w, int h, int by )
+{
+    counter_t   counters[2];
+    int         count = ReadCounters( counters ), x = LARGE_MARGIN * by, i;
+
+    for ( i = 0; i < count; i++ ) {
+        MapDraw_Mark( canvas, w, h, counters[i].kind, x, 5 * by, 7 * by, by );
+        SetMenu_Write( canvas, w, h, x + 11 * by, 2 * by, by, counters[i].text );
+        x += ( 11 + (int)strlen( counters[i].text ) * MENU_LETTER_STEP + 12 ) * by;
+    }
+}
+
+// Beside the marks as far as the picture goes; where the map moves, as far as its margins.
+static labelSpace_t LabelSpace( const mapDrawing_t *to, int allW, int allH, int left, int top, int w, int h, int by )
+{
+    int             beside = ( LARGE_MARGIN - 2 ) * by;
+    labelSpace_t    space = { -beside, -beside, allW + beside, allH + beside };
+
+    if ( allW <= to->w ) {
+        space.x0 = 2 * by - left;
+        space.x1 = w - 2 * by - left;
+    }
+    if ( allH <= to->h ) {
+        space.z0 = ( mapCount ? LARGE_MARGIN : 2 ) * by - top;
+        space.z1 = h - 2 * by - top;
+    }
+    return space;
+}
+
 static void RunLarge( void )
 {
     static unsigned     *behind, *canvas, *dots;
-    const viewRoom_t    seenPart = mapAll ? view.bounds : SeenPart(), *part = &seenPart;
+    const viewRoom_t    shownPart = mapAll || mapRooms ? view.bounds : SeenPart(), *part = &shownPart;
     int                 cols = part->x1 - part->x0, rows = part->z1 - part->z0, tile = LARGE_TILE;
     int                 w, h, more, by, allW, allH, left, top, x, y;
     unsigned            held = 0, last;
     mapDrawing_t        to = Drawing();
+    labelSpace_t        space;
 
     if ( !behind ) {
         behind = malloc( PICTURE_DOTS * sizeof( *behind ) );
@@ -253,16 +396,28 @@ static void RunLarge( void )
     for ( x = 0; x < w * by * h * by; x++ ) {
         behind[x] = behind[x] >> 2 & 0x3F3F3F;
     }
+    DrawLargeCount( behind, w * by, h * by, by );
     Pause_Hold( 1 );
+    if ( mapContents ) {
+        mapDrawing_t whole = to;
+
+        whole.left = whole.top = 0;
+        space = LabelSpace( &to, allW, allH, left, top, w * by, h * by, by );
+        MapLabels_Place( &whole, &view, part, &space, by );
+    }
     for ( last = ~0u; ; last = held ) {
         MapDraw( &to, &view, part );
         memcpy( canvas, behind, w * by * h * by * sizeof( *canvas ) );
         for ( y = 0; y < to.h; y++ ) {
             for ( x = 0; x < to.w; x++ ) {
-                unsigned dot = dots[y * to.w + x];
+                unsigned *at = &canvas[( top + y ) * w * by + left + x], dot = dots[y * to.w + x];
 
-                canvas[( top + y ) * w * by + left + x] = dot >> 24 >= 128 ? dot & 0xFFFFFF : 0x101018;
+                *at = dot >> 24 ? Over( dot, *at ) : 0x101018;
             }
+        }
+        if ( mapContents ) {
+            space = (labelSpace_t){ to.left, to.top, to.left + to.w, to.top + to.h };
+            MapLabels_Draw( canvas, w * by, h * by, left - to.left, top - to.top, &space );
         }
         DrawArrows( canvas, w * by, h * by, by, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH );
         Screen_ShowInstead( canvas, w, h, more, by );

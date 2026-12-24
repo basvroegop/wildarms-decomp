@@ -47,13 +47,19 @@ typedef struct {
 } viewPlace_t;
 
 // a thing or somebody in the room
-typedef enum { MARK_CHEST, MARK_PERSON } markKind_t;
+typedef enum { MARK_CHEST, MARK_OPEN_CHEST, MARK_HIDDEN, MARK_PERSON } markKind_t;     // hidden: an item in a pot, a crate, on a shelf
 
 typedef struct {
     int             x, z;                   // in dots, the middle
     int             height;
     markKind_t      kind;
+    int             actor;                  // which of the map's
 } viewMark_t;
+
+// how many there are, and how many of them the player has
+typedef struct {
+    int     all, found;
+} viewCount_t;
 
 typedef struct {
     int             map, room, area;        // the room is a number of rooms[]; area: the house he is in, or -1
@@ -69,7 +75,7 @@ typedef struct {
     int             doorCount;
     viewDoor_t      doors[VIEW_DOORS];      // all of the map
     int             markCount;
-    viewMark_t      marks[VIEW_MARKS];      // all of the map: the chests that are closed, and the people
+    viewMark_t      marks[VIEW_MARKS];      // all of the map: the chests, what is hidden, and the people
 } mapView_t;
 
 int  MapView_IsLeaderSliding( void );       // it does, and the leader dashes or has not come to a stand after it
@@ -80,6 +86,11 @@ int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the 
 int  MapView_ReadPlace( viewPlace_t *place );   // also in a talk or a menu; 0 in a battle and between two maps
 int  MapView_IsSelectFree( void );          // the player has given Select no meaning in the game
 void MapView_Read( mapView_t *view );       // only while it does
+void MapView_Count( viewCount_t *chests, viewCount_t *hidden );     // of the place the party is in: port/game/treasure.c
+void MapView_ReadContents( const viewMark_t *mark, char *text, int size );  // what is in a chest or hidden, "" when nothing says it
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
+
+// for port/game/, from port/sys/disc.c: a part of a file of the disc; 0 when it does not have that
+int  Disc_ReadPart( const char *file, int offset, void *to, int size );
 
 #endif
