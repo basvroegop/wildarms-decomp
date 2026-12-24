@@ -61,6 +61,7 @@ SHEETS = {
     'spell-field': ('spell_40', 404, 468, 6),
     'guardian-earth': ('guardian_00', 380, 660, 24, '--aspect=16:10'),
     'guardian-moon': ('guardian_12', 380, 760, 32),
+    'fine': ('attack_0', 352, 400, 16, '--resolution=3', '--aspect=16:10', '--fill-strips'),
     'end': ('encounter_010', 2840, 2948, 9),
 }
 

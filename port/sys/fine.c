@@ -187,6 +187,17 @@ void Fine_Need( int x0, int y0, int x1, int y1 )
     }
 }
 
+// Everything in these tiles will be drawn anew, in the finer picture alone.
+void Fine_Fill( int x0, int y0, int x1, int y1 )
+{
+    int y;
+
+    Settle();
+    for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
+        memset( &tiles[y][x0 / TILE], FINE, x1 / TILE - x0 / TILE + 1 );
+    }
+}
+
 // Flat things will be drawn into these dots of the console's. 1: some of the tiles are fine, so they are to be drawn there as
 // blocks as well. (In a tile that is not, that does no harm: before its finer dots count they are copied.)
 int Fine_Flat( int x0, int y0, int x1, int y1 )

@@ -20,7 +20,6 @@
 
 #define FRACTION        20              // bits behind the point of the running values
 #define ONE             ( 1 << FRACTION )
-#define FINE_W          ( VRAM_W * FINE_MOST )
 
 #define MIDDLE          0.515625        // of a dot; a little off, so that no edge ever goes right through it
 
@@ -29,13 +28,8 @@
 // A row is made in steps: its texels are gathered, light is put on them, and the result goes into the picture, blended
 // with what is there where it is semi-transparent. The last two work on eight dots at once: a dot is 16 bits, and all that
 // is calculated with them fits in that.
-#define AT_ONCE         8
-
 typedef short dots_t __attribute__(( vector_size( 16 ) ));
 typedef short dotsAt_t __attribute__(( vector_size( 16 ), aligned( 2 ), may_alias ));     // the same anywhere in memory
-
-static unsigned short   texels[FINE_W + AT_ONCE] __attribute__(( aligned( 16 ) ));
-static unsigned short   lit[FINE_W + AT_ONCE] __attribute__(( aligned( 16 ) ));
 
 #define ALL( n )        ( (dots_t){ n, n, n, n, n, n, n, n } )
 
@@ -79,7 +73,7 @@ INLINE dots_t BlendDots( int mode, dots_t back, dots_t front )
 
 // Puts count colours into the picture. from: their texels, which say where nothing is drawn (0) and what blends (bit 15);
 // NULL when there is no texture, and then all or nothing blends. mode is a constant in each caller, -1: nothing blends.
-INLINE void PutRowAs( int mode, unsigned short *dot, const unsigned short *colour, const unsigned short *from, int count )
+INLINE void PutRowAs( unsigned mask, int mode, unsigned short *dot, const unsigned short *colour, const unsigned short *from, int count )
 {
     int i;
 
@@ -99,10 +93,10 @@ INLINE void PutRowAs( int mode, unsigned short *dot, const unsigned short *colou
             front = from ? Choose( high, mixed, front ) : mixed;
         }
         front |= high & ALL( -0x8000 );
-        if ( draw.mask & 1 ) {
+        if ( mask & 1 ) {
             front |= ALL( -0x8000 );
         }
-        if ( draw.mask & 2 ) {
+        if ( mask & 2 ) {
             put &= ~( back >> 15 );
         }
         if ( count - i < AT_ONCE ) {
@@ -116,29 +110,31 @@ static void PutRow( const paint_t *p, unsigned short *dot, const unsigned short 
 {
     switch ( p->semi ? p->blend : -1 ) {
     case 0:
-        PutRowAs( 0, dot, colour, from, count );
+        PutRowAs( p->mask, 0, dot, colour, from, count );
         break;
     case 1:
-        PutRowAs( 1, dot, colour, from, count );
+        PutRowAs( p->mask, 1, dot, colour, from, count );
         break;
     case 2:
-        PutRowAs( 2, dot, colour, from, count );
+        PutRowAs( p->mask, 2, dot, colour, from, count );
         break;
     case 3:
-        PutRowAs( 3, dot, colour, from, count );
+        PutRowAs( p->mask, 3, dot, colour, from, count );
         break;
     default:
-        PutRowAs( -1, dot, colour, from, count );
+        PutRowAs( p->mask, -1, dot, colour, from, count );
         break;
     }
 }
 
-// The light on a row: a colour that runs along it, times the texels when there are any, with dithering. In "lit".
+// The light on a row: a colour that runs along it, times the texels when there are any, with dithering. In p->space->lit.
 #define LIGHT_BITS      6                       // behind the point
 
 static void LightRow( const paint_t *p, int x, int y, int count, const int *value, const int *step, int textured )
 {
-    const int   *d = ditherTable[y & 3];
+    const int               *d = ditherTable[y & 3];
+    const unsigned short    *texels = p->space->texels;
+    unsigned short          *lit = p->space->lit;
     dots_t      dither = ALL( 0 ), low = ALL( 31 ), light[3] = { 0 }, more[3] = { 0 }, further[3] = { 0 };
     int         i, k;
 
@@ -190,7 +186,7 @@ INLINE unsigned FineTexel( const paint_t *p, unsigned u, unsigned v )
 
 INLINE void Gather( const paint_t *p, int count, unsigned u, unsigned v, int stepU, int stepV, source_t source )
 {
-    unsigned short *to = texels, *end = to + count;
+    unsigned short *to = p->space->texels, *end = to + count;
 
     for ( ; to < end; to++, u += stepU, v += stepV ) {
         *to = source == FROM_FINE ? FineTexel( p, u, v ) : Texel( p, (texture_t)source, u >> FRACTION & 0xFF, v >> FRACTION & 0xFF );
@@ -204,7 +200,7 @@ INLINE void GatherWhole( const paint_t *p, int count, unsigned u, unsigned v, in
 {
     const unsigned char     *page = (const unsigned char *)&vram[p->pageY][p->pageX], *at;
     const unsigned short    *clut = p->clut;
-    unsigned short          *to = texels, *end = to + count;
+    unsigned short          *to = p->space->texels, *end = to + count;
 
     u <<= ROUND;
     v <<= ROUND;
@@ -246,10 +242,10 @@ static void GatherTexels( const paint_t *p, int count, const int *value, const i
 // count dots of one colour, 5 bits each
 static void ColourRow( const paint_t *p, unsigned short *dot, int count, int r, int g, int b )
 {
-    unsigned short  colour = r | g << 5 | b << 10;
+    unsigned short  colour = r | g << 5 | b << 10, *lit = p->space->lit;
     int             i;
 
-    if ( p->semi || draw.mask ) {
+    if ( p->semi || p->mask ) {
         for ( i = 0; i < count; i++ ) {
             lit[i] = colour;
         }
@@ -265,7 +261,7 @@ static void ColourRow( const paint_t *p, unsigned short *dot, int count, int r, 
 // what each dot adds. The texels are there already.
 static void DrawRow( const paint_t *p, int x, int y, int count, const int *value, const int *step, int gouraud )
 {
-    unsigned short  *dot = &fineDots[y * fineStride + x];
+    unsigned short  *dot = &fineDots[y * fineStride + x], *texels = p->space->texels;
     int             textured = p->texture != TEX_NONE;
 
     if ( !textured && !gouraud ) {
@@ -275,7 +271,7 @@ static void DrawRow( const paint_t *p, int x, int y, int count, const int *value
     if ( !p->raw ) {
         LightRow( p, x, y, count, value, step, textured );
     }
-    PutRow( p, dot, p->raw ? texels : lit, textured ? texels : NULL, count );
+    PutRow( p, dot, p->raw ? texels : p->space->lit, textured ? texels : NULL, count );
 }
 
 void Finer_FlatRow( const paint_t *p, int x, int y, int count, int r, int g, int b )
@@ -300,7 +296,8 @@ INLINE void Widen( unsigned short *to, const unsigned short *from, int count, in
 
 void Finer_BlockRow( const paint_t *p, int x, int y, int count, const unsigned short *colour, const unsigned short *from )
 {
-    int i;
+    unsigned short  *texels = p->space->texels, *lit = p->space->lit;
+    int             i;
 
     switch ( fineBy ) {                                     // a constant in each makes loops of a fixed length
     case 2:
@@ -351,7 +348,7 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
     point_t         points[3], *top = &points[0], *mid = &points[1], *low = &points[2], *t;
     double          area, perX[VALUES] = { 0 }, perY[VALUES] = { 0 };
     int             step[VALUES] = { 0 }, value[VALUES];
-    int             clipX0 = draw.clipX0 * fineBy, clipX1 = draw.clipX1 * fineBy + fineBy - 1;
+    int             clipX0 = p->clipX0 * fineBy, clipX1 = p->clipX1 * fineBy + fineBy - 1;
     int             least[2], most[2];
     int             y, last, i;
 
@@ -385,8 +382,8 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
         least[i] = Min( Min( a, b ), c ) * ONE;
         most[i] = Max( Max( Max( a, b ), c ) * ONE - 1, least[i] );
     }
-    last = Min( FirstFrom( low->y ) - 1, draw.clipY1 * fineBy + fineBy - 1 );
-    for ( y = Max( FirstFrom( top->y ), draw.clipY0 * fineBy ); y <= last; y++ ) {
+    last = Min( FirstFrom( low->y ) - 1, p->clipY1 * fineBy + fineBy - 1 );
+    for ( y = Max( FirstFrom( top->y ), p->clipY0 * fineBy ); y <= last; y++ ) {
         double          at = y + MIDDLE;
         const point_t   *from = at < mid->y ? top : mid, *to = at < mid->y ? mid : low;
         int             edge = FirstFrom( top->x + ( at - top->y ) * ( ( low->x - top->x ) / ( low->y - top->y ) ) );
@@ -413,8 +410,6 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
 
 /* ===== Upright rectangles ===== */
 
-static int  across[2][FINE_W];                  // what u and v gain from the left side on
-
 // How far finer dot i of a side is from the first of the console's dots, in those: not before it and not behind the last.
 static double Along( int i, int length )
 {
@@ -425,8 +420,10 @@ static double Along( int i, int length )
 
 static void GatherAcross( const paint_t *p, int count, const int *value, int fromFine )
 {
-    unsigned    u = value[TEX_U], v = value[TEX_V];
-    int         i;
+    const int       (*across)[FINE_W] = p->space->across;
+    unsigned short  *texels = p->space->texels;
+    unsigned        u = value[TEX_U], v = value[TEX_V];
+    int             i;
 
     for ( i = 0; i < count; i++ ) {
         unsigned atU = u + across[0][i], atV = v + across[1][i];
@@ -439,6 +436,7 @@ static void GatherAcross( const paint_t *p, int count, const int *value, int fro
 static int Rectangle( const paint_t *p, const corner_t *c, int gouraud, int fromFine )
 {
     const corner_t  *left, *right, *below;          // from the upper left corner to the right, and down
+    int             (*across)[FINE_W] = p->space->across;          // what u and v gain from the left side on
     int             w, h, i, k, x0, x1, y, last, step[VALUES] = { 0 };
 
     if ( c[0].x != c[2].x || c[1].x != c[3].x || c[0].y != c[1].y || c[2].y != c[3].y || c[0].x == c[1].x || c[0].y == c[2].y ) {
@@ -458,9 +456,9 @@ static int Rectangle( const paint_t *p, const corner_t *c, int gouraud, int from
     if ( w >= 1024 || h >= 512 ) {
         return 1;
     }
-    x0 = Max( left->x, draw.clipX0 ) * fineBy;
-    x1 = Min( right->x - 1, draw.clipX1 ) * fineBy + fineBy - 1;
-    last = Min( below->y - 1, draw.clipY1 ) * fineBy + fineBy - 1;
+    x0 = Max( left->x, p->clipX0 ) * fineBy;
+    x1 = Min( right->x - 1, p->clipX1 ) * fineBy + fineBy - 1;
+    last = Min( below->y - 1, p->clipY1 ) * fineBy + fineBy - 1;
     for ( k = RED; k <= BLUE; k++ ) {
         step[k] = (double)( right->v[k] - left->v[k] ) / w / fineBy * ONE;
     }
@@ -472,7 +470,7 @@ static int Rectangle( const paint_t *p, const corner_t *c, int gouraud, int from
             across[1][i - x0] = ( right->v[TEX_V] - left->v[TEX_V] ) * at;
         }
     }
-    for ( y = Max( left->y, draw.clipY0 ) * fineBy; y <= last; y++ ) {
+    for ( y = Max( left->y, p->clipY0 ) * fineBy; y <= last; y++ ) {
         double  at = Along( y - left->y * fineBy, h );
         int     value[VALUES];
 
@@ -514,8 +512,8 @@ void Finer_Line( const paint_t *p, const corner_t *from, const corner_t *to )
 {
     double  x = DotStart( from->x, from->fractionX ), y = DotStart( from->y, from->fractionY );
     double  dx = DotStart( to->x, to->fractionX ) - x, dy = DotStart( to->y, to->fractionY ) - y;
-    int     steep, first, last, clipX0 = draw.clipX0 * fineBy, clipY0 = draw.clipY0 * fineBy;
-    int     clipX1 = draw.clipX1 * fineBy + fineBy - 1, clipY1 = draw.clipY1 * fineBy + fineBy - 1;
+    int     steep, first, last, clipX0 = p->clipX0 * fineBy, clipY0 = p->clipY0 * fineBy;
+    int     clipX1 = p->clipX1 * fineBy + fineBy - 1, clipY1 = p->clipY1 * fineBy + fineBy - 1;
     int     i, j;
 
     if ( to->x - from->x >= 1024 || from->x - to->x >= 1024 || to->y - from->y >= 512 || from->y - to->y >= 512 ) {

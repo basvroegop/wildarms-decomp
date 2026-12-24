@@ -421,6 +421,7 @@ void Fine_Drawn( unsigned microseconds );           // so long did the drawing t
 void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
 // Places are the console's dots, the last ones included.
 void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
+void Fine_Fill( int x0, int y0, int x1, int y1 );   // before every dot there is drawn: what it held is not needed
 void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
 int  Fine_Flat( int x0, int y0, int x1, int y1 );   // before drawing blocks; whether they are to be drawn in the finer one too
 int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything was drawn there since it was loaded
@@ -429,9 +430,11 @@ void Fine_Settle( void );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 
 // rows.c
-typedef void ( *rowsWork_t )( const void *on, int from, int to );       // rows from to to - 1
+#define ROWS_THREADS        4                       // at most, the game's own among them
 
-void Rows_Do( rowsWork_t todo, const void *on, int rows );
+typedef void ( *rowsWork_t )( const void *on, int who, int from, int to );      // rows from to to - 1; who: 0 to ROWS_THREADS - 1
+
+void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce );
 
 /* ===== The wider picture (stage.c; port/psyq/wide.c says what is drawn there) ===== */
 
@@ -482,7 +485,8 @@ int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1
 #define VRAM_W              1024
 #define VRAM_H              512
 #define MIDDLE_TOP          ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c),
-#define VRAM_ROWS           ( MIDDLE_TOP + 240 )    // and a picture between two of the game's (port/psyq/middle.c)
+#define MIDDLE_ROWS         240
+#define VRAM_ROWS           ( MIDDLE_TOP + MIDDLE_ROWS )    // and a picture between two of the game's (port/psyq/middle.c)
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
 #define PICTURE_DOTS        ( STAGE_W * FINE_MOST * 256 * FINE_MOST )   // more than the two above

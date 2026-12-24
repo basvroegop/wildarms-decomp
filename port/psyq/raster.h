@@ -26,6 +26,9 @@ extern drawState_t draw;                        // libgpu.c
 // a polygon, line or rectangle: word points at the command (0x20 to 0x7F), length is its number of words
 void Raster_Draw( const unsigned long *word, int length );
 
+// With DRAW_MIDDLE into a finer picture nothing is drawn before this.
+void Raster_DrawLaid( void );
+
 // The same by the console's rules alone, with another video memory in the place of vram; the state stays as it was.
 void Raster_DrawIn( unsigned short (*memory)[VRAM_W], const unsigned long *word, int length );
 

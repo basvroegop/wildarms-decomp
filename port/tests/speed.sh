@@ -36,7 +36,7 @@ one() {     # SCENE FACTOR DISC: "usual most"
     flight)   card=wild-arms.14504.mcd; play="port/tests/vehicle.play,slot=6,kind=1,save=a,folder=$work";;
     guardian) card=SCEVMC0-SCUS94608.mcd
               play="port/tests/battle/action.play,slot=0,encounter=1,backdrop=1,who=0,kind=5,action=2,group=-2,target=-2"
-              play="$play,force=2,picture=$work/a";;
+              play="$play,force=2,picture=";;             # none: writing one takes time
     *)        echo "no scene $1" >&2; exit 2;;
     esac
     cp "$cards/$card" "$work/card.mcd"

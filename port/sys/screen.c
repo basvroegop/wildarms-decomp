@@ -95,10 +95,11 @@ typedef struct {
     unsigned            *dots;
 } reading_t;
 
-static void ReadShare( const void *on, int row, int end )
+static void ReadShare( const void *on, int who, int row, int end )
 {
     const reading_t *r = on;
 
+    (void)who;
     for ( ; row < end; row++ ) {
         ReadRow( r->from, r->by, row, &r->dots[row * r->from->w * r->by] );
     }
@@ -112,7 +113,7 @@ static void ReadRows( const displayArea_t *from, int by, unsigned *dots )
     reading.by = by;
     reading.dots = dots;
     Fine_Settle();
-    Rows_Do( ReadShare, &reading, from->h * by );
+    Rows_Do( ReadShare, &reading, from->h * by, 32 );
 }
 
 // What the port puts over a row for the player, only on the screen. In the order of the rows.

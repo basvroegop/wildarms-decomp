@@ -13,8 +13,9 @@
 // a list that makes a texture or copies one is not repeated.
 //
 // It gives way. It is drawn when the game's work for the next picture is done, and only if it should be ready by its vertical blank.
-// If not, the port leaves it alone for a while: 30 pictures a second look better than now 60 and then 30. So it does, for longer, on a
-// screen that shows fewer than 60: the pictures would wait for it, and the game's would come later than without this.
+// If that fails more than now and then, the port leaves it alone for a while: 30 pictures a second look better than now 60 and then
+// 30. So it does, for longer, on a screen that shows fewer than 60: the pictures would wait for it, and the game's would come later
+// than without this.
 #include <string.h>
 #include "port.h"
 #include "raster.h"
@@ -30,7 +31,8 @@ extern int VSync_Room( void );                  // libetc.c
 #define WORDS           ( SHAPES * 9 )
 
 #define SPARE           1000                    // microseconds
-#define REST            15                      // pictures without one after one that did not fit; twice as many each time
+#define SELDOM          30                      // one that does not fit after so many that did is only left out itself: something was loaded
+#define REST            15                      // pictures without one after another that did not fit; twice as many each time
 #define REST_MOST       240
 #define SCREEN_REST     120                     // the same for a screen that is too slow
 #define SCREEN_REST_MOST 3600
@@ -58,8 +60,9 @@ static struct {
 } background;
 
 static unsigned         listTook, took;         // microseconds
-static unsigned         share = 1024;           // what a picture between takes of what the game's took, in 1024ths
+static unsigned         share = 512;            // what a picture between takes of what the game's took, in 1024ths
 static int              rest, nextRest = REST, nextScreenRest = SCREEN_REST, calm;
+static int              sinceLeft = SELDOM;
 static int              drawnCount, leftCount;
 static unsigned long long tookTotal, listTotal;
 static unsigned         tookMost;
@@ -197,19 +200,37 @@ void Middle_TakePicture( int y0, int y1, int *pageX, int *pageY )
     }
 }
 
+// Rows of one colour, as wide as the picture is shown.
+static void DrawRows( int from, int to, unsigned short colour )
+{
+    drawState_t     usual = draw;
+    unsigned long   word[3];
+
+    word[0] = 0x60000000 | ( colour >> 10 & 31 ) << 19 | ( colour >> 5 & 31 ) << 11 | ( colour & 31 ) << 3;
+    word[1] = from << 16;
+    word[2] = ( to - from + 1 ) << 16 | ( PICTURE_W + 2 * wideBy );
+    memset( &draw, 0, sizeof( draw ) );
+    draw.part = DRAW_MIDDLE;
+    draw.ofsX = draw.stageX = STAGE_X - wideBy;
+    draw.ofsY = draw.stageY = MIDDLE_TOP;
+    draw.clipX0 = draw.ofsX;
+    draw.clipY0 = MIDDLE_TOP;
+    draw.clipX1 = draw.ofsX + PICTURE_W + 2 * wideBy - 1;
+    draw.clipY1 = MIDDLE_TOP + PICTURE_H - 1;
+    Raster_Draw( word, 3 );
+    draw = usual;
+}
+
+// The game's colour, and black where it leaves something of the 240 rows.
 static void DrawBackground( void )
 {
-    int x, y, last = background.y0 <= top && background.y1 >= top + SECOND_TOP - 1 ? top + PICTURE_H - 1 : background.y1;
+    int last = background.y0 <= top && background.y1 >= top + SECOND_TOP - 1 ? top + PICTURE_H - 1 : background.y1;
 
-    for ( y = 0; y < PICTURE_H; y++ ) {
-        unsigned short *row = vram[MIDDLE_TOP + y];
-        unsigned short colour = top + y >= background.y0 && top + y <= last ? background.colour : 0;
-
-        for ( x = STAGE_X - wideBy; x < STAGE_X + PICTURE_W + wideBy; x++ ) {
-            row[x] = colour;
-        }
+    if ( fineBy > 1 ) {
+        Fine_Fill( 0, MIDDLE_TOP, VRAM_W - 1, MIDDLE_TOP + PICTURE_H - 1 );
     }
-    Fine_Coarse( 0, MIDDLE_TOP, VRAM_W - 1, MIDDLE_TOP + PICTURE_H - 1 );
+    DrawRows( 0, PICTURE_H - 1, 0 );
+    DrawRows( background.y0 - top, last - top, background.colour );
 }
 
 static void DrawShapes( void )
@@ -226,17 +247,21 @@ static void DrawShapes( void )
         }
         Raster_Draw( &words[s->first], s->length );
     }
+    Raster_DrawLaid();
     draw = usual;
 }
 
 static void LeaveOut( void )
 {
-    share = share > 1024 ? ( share + 1024 ) / 2 : share;        // one that took long, for whatever reason, is forgotten in time
-    rest = nextRest;
-    nextRest = nextRest * 2 < REST_MOST ? nextRest * 2 : REST_MOST;
-    calm = 0;
+    share = share > 512 ? ( share + 512 ) / 2 : share;          // one that took long, for whatever reason, is forgotten in time
     leftCount++;
-    Log_Print( LOG_SYS, "no time for a picture between: the game's took %u microseconds", listTook );
+    if ( sinceLeft < SELDOM ) {
+        rest = nextRest;
+        nextRest = nextRest * 2 < REST_MOST ? nextRest * 2 : REST_MOST;
+        calm = 0;
+    }
+    sinceLeft = 0;
+    Log_Print( LOG_SYS, "no time for a picture between: %d microseconds left, the game's took %u, share %u of 1024", VSync_Room(), listTook, share );
 }
 
 void Middle_Draw( void )
@@ -267,7 +292,8 @@ void Middle_Draw( void )
     listTotal += listTook;
     tookMost = took > tookMost ? took : tookMost;
     part = listTook ? took * 1024ULL / listTook : 1024;
-    share = part > share ? part : ( share * 15 + part ) / 16;
+    share = part > share ? part : ( share * 7 + part ) / 8;
+    sinceLeft++;
     if ( ++calm == CALM ) {
         nextRest = REST;
     }
