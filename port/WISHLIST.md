@@ -153,6 +153,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
 | 4 | No black strips above and below in battles | not begun |
+| 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
 | 5 | 60 pictures a second in battles | not begun; the largest of these |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | after 5, with a study first; see below |
@@ -195,6 +196,14 @@ F1 and both sticks pressed open all of them together, in the same groups: before
 hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
 the menus and messages do at the edge, and what the field can show there (it draws 14 rows of tiles, 224 lines). Where nothing can be drawn, showing only the 224 lines, a little
 larger, is the other way.
+
+**The windows in a wide picture** (user, 2026-12-24). They stand where they did at 4:3, so with room left beside them. Wanted: each as far from the edge of the picture as it
+is from the edge of the 4:3 one. It goes by the shape of the picture, not by the resolution; at 4:3 nothing changes.
+- In a battle: the monsters' window (`battleMenuWindows[8]`) to the left, the party's (`[0]`) to the right. The ring of icons and the messages stay in the middle.
+- Then the others of the battle (items, skills, status, formation, Force) and the main menu's (`mainMenuWindows`), each by the side it stands on; one as wide as the screen, or in the
+  middle, stays. Two that belong together move together.
+- To find out: how a window slides in and out (it has to come from the new edge), what is drawn beside it with places of its own (cursor, numbers, shadow), and whether game code
+  reads a window's place for something else.
 
 **60 pictures a second.** The field already has 60 (1104 pictures in 1105 vertical blanks); battles have 30 (`Btl_SetVSyncMode( 2 )`).
 - Not by running the battle twice as fast with half steps: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred counters in the
