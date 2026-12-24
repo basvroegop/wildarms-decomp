@@ -162,8 +162,9 @@ def file_write():
     def one(name):
         row, path = ROWS.index(name), OUT / ('write-%s.txt' % name)
         path.write_text(mine)
-        # to the right, to the other choice, or one louder
-        steps = OTHER[name][1] if name != 'volume' else 1
+        # to the right, to the other choice, or one louder; from the last choice (on) that is the first one (off)
+        value = OTHER[name][1]
+        steps = 1 if name == 'volume' or value < DEFAULTS[name] else value - DEFAULTS[name]
         change('file_write-' + name, row, steps, path)
         now, before = path.read_text().splitlines(), mine.splitlines()
         if name == 'volume':
@@ -173,7 +174,7 @@ def file_write():
             assert now[:-1] == before and re.match(r'%s = %s +# [\w:]+(, [\w:]+)+$' % (name, word), now[-1]), now
         found = in_effect(run('file_write-again', settings=path, save_log=False))
         assert found == dict(DEFAULTS, start=1, volume=7 if name == 'volume' else 6,
-                             **({name: steps} if name not in ('volume', 'start') else {})), found
+                             **({name: value} if name not in ('volume', 'start') else {})), found
 
     list(POOL.map(one, ROWS))
     # all the way round is no change, and nothing is written

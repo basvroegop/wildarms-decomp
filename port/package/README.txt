@@ -51,6 +51,8 @@ stood on yet. The maps can also mark chests (pink: closed, grey: open or empty),
 (dots), each if you want. "Chests on maps" can mark hidden items as well, in pots, crates and on shelves (blue), and
 the places where Jack can learn a Fast Draw (a blue cross). "Chest counter" shows how many of the place's chests are
 open, "Chest contents" writes on the large map what is in each: that one gives secrets away.
+With chests on the maps, the world shows beside each name how many of that place's chests you have; the name is green
+when you have them all. Cross (A) there hides or shows the numbers.
 They show what you have seen; "Rooms on maps" can show whole rooms from the start instead, what is new to you see-through.
 What you have seen is kept when you save: in card1.mcd.maps beside your card. It is a file of this
 port only. Your saves do not need it: without it the maps begin empty again. To take the maps along, copy both files.
