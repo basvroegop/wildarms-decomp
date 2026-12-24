@@ -6,8 +6,8 @@
 // sound waits with it, and only the music of the sound chip plays on. While a film plays or a save is on its way to the
 // memory card it does not open.
 //
-// What it opens by: both sticks pressed or F1 (input.c), and the "Settings" entry of the game's own Options window
-// (port/game/option.c). What is in it: the table in settings.c.
+// What it opens by: both sticks pressed or F1 (input.c), and entries of the game's own Options window (port/game/option.c). The first two
+// give everything, in parts under headings; an entry gives the part that belongs to it, a page. What is in it: the table in settings.c.
 //
 // The letters, the window's frame and the cursor are the game's, read from the player's disc (SY0.BIN) when it first
 // opens. In the game the frame is the one the player has made of it with the "Window" editor. Everything is drawn in 320 x 240
@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/option.h"
 
 #define WIDTH           320                     // of the drawing
 #define HEIGHT          240
@@ -212,7 +213,7 @@ static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
 
 #define LETTER_W        8
 
-enum { WHITE = 1, GREY = 6 };                   // the game's numbers for the letters' colours
+enum { WHITE = 1, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers for the letters' colours
 
 static void DrawText( int x, int y, int colour, const char *text )
 {
@@ -268,20 +269,6 @@ static void ReadSymbol( int symbol, buttonPicture_t picture, unsigned short colo
     memcpy( colours, buttonColours, 16 * sizeof( *colours ) );
 }
 
-static void DrawSymbol( int x, int y, int symbol )
-{
-    buttonPicture_t picture;
-    unsigned short  colours[16];
-    int             i, j;
-
-    ReadSymbol( symbol, picture, colours );
-    for ( j = 0; j < BUTTON_H; j++ ) {
-        for ( i = 0; i < ButtonArt_Width( symbol ); i++ ) {
-            ColourDot( x + i, y + j, colours[picture[j][i]], PUT );
-        }
-    }
-}
-
 // The game's L1 and R1 are dark on dark, and its SELECT is a word across a key that is too small for it. Its own menu has them on a
 // lighter ground. Here the first two are the port's, and of the third only the word is taken.
 static void ReadClearSymbol( int symbol, buttonPicture_t picture, unsigned short colours[16] )
@@ -298,6 +285,20 @@ static void ReadClearSymbol( int symbol, buttonPicture_t picture, unsigned short
     } else if ( symbol == SYMBOL_SELECT ) {
         for ( i = 0; i < 16; i++ ) {
             colours[i] = ( colours[i] & 31 ) >= 20 ? colours[i] : 0;
+        }
+    }
+}
+
+static void DrawSymbol( int x, int y, int symbol )
+{
+    buttonPicture_t picture;
+    unsigned short  colours[16];
+    int             i, j;
+
+    ReadClearSymbol( symbol, picture, colours );
+    for ( j = 0; j < BUTTON_H; j++ ) {
+        for ( i = 0; i < ButtonArt_Width( symbol ); i++ ) {
+            ColourDot( x + i, y + j, colours[picture[j][i]], PUT );
         }
     }
 }
@@ -413,12 +414,11 @@ static int TakePicture( void )
 
 /* ===== The menu ===== */
 
-#define VISIBLE         8                       // rows; more than that move along with the cursor
+#define VISIBLE         8                       // rows at most; more than that move along with the cursor
 #define ROW_H           16
 #define LIST_X          16
 #define LIST_Y          34
 #define LIST_W          288
-#define HELP_Y          ( LIST_Y + VISIBLE * ROW_H + 16 + 4 )
 #define VALUE_X         152
 #define REPEAT_AFTER    20                      // frames a direction is held before it repeats
 #define REPEAT_EVERY    4
@@ -427,22 +427,126 @@ static int TakePicture( void )
 #define TONE_CHANGE     1650
 #define TONE_NO         300
 
-#define DEFAULTS_ROW    Settings_Count()        // behind the options
-#define BACK_ROW        ( Settings_Count() + 1 )
-#define ROWS            ( Settings_Count() + 2 )
+typedef enum {
+    ROW_OPTION,                                 // of: its number in settings.c's table
+    ROW_HEADING,                                // of: a page
+    ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
+    ROW_DEFAULTS,
+    ROW_BACK
+} rowKind_t;
 
+static const struct {
+    const char  *title;
+    const char  *original;                      // the line for the game's own page, if there is one
+    int         first;                          // that line comes first
+    const char  *help[2];
+} pages[PAGES] = {
+    [PAGE_ALL] = { "Settings" },
+    [PAGE_SCREEN] = { "Screen", "Position", 0, { "The original's: moves the picture and", "the small windows of the field." } },
+    [PAGE_SOUND] = { "Sound", "Stereo or mono", 0, { "The original's: how the game mixes", "its sound." } },
+    [PAGE_CONTROLLER] = { "Controller", "Controller Config.", 1, { "The original's: what the buttons do,", "those of fast forward too." } },
+    [PAGE_MAP] = { "Map" },
+    [PAGE_SETTINGS] = { "Settings" },
+};
+
+#define MOST_ROWS       64
+
+static struct {
+    rowKind_t   kind;
+    int         of;
+} rows[MOST_ROWS];
+static int          rowCount, visible;
+
+static int          page;                       // PAGE_ALL or one of them
 static int          row, top;                   // under the cursor; the first one that is shown
 static int          sure;                       // "All defaults" has been picked once
 static const char   *problem;                   // why the settings could not be kept
 static int          wanted, wantedAt;           // SetMenu_Ask
+static int          wantedPage;
+static int          original;                   // for SetMenu_TakeOriginal
 static int          atOnce;                     // SetMenu_AskNow
+
+static void AddRow( rowKind_t kind, int of )
+{
+    rows[rowCount].kind = kind;
+    rows[rowCount++].of = of;
+}
+
+static void MakeRows( void )
+{
+    int part, i;
+
+    rowCount = 0;
+    for ( part = PAGE_ALL + 1; part < PAGES; part++ ) {
+        if ( page != PAGE_ALL && page != part ) {
+            continue;
+        }
+        if ( page == PAGE_ALL ) {
+            AddRow( ROW_HEADING, part );
+        } else if ( pages[part].original && pages[part].first ) {
+            AddRow( ROW_ORIGINAL, part );
+        }
+        for ( i = 0; i < Settings_Count(); i++ ) {
+            if ( Settings_Get( i )->page == part ) {
+                AddRow( ROW_OPTION, i );
+            }
+        }
+        if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
+            AddRow( ROW_ORIGINAL, part );
+        }
+    }
+    if ( page == PAGE_ALL || page == PAGE_SETTINGS ) {
+        AddRow( ROW_DEFAULTS, 0 );
+    }
+    AddRow( ROW_BACK, 0 );
+    visible = rowCount < VISIBLE ? rowCount : VISIBLE;
+    row = rows[0].kind == ROW_HEADING;
+    top = 0;
+}
+
+// The option on a row, or NULL.
+static const setting_t *OptionOn( int i )
+{
+    return rows[i].kind == ROW_OPTION ? Settings_Get( rows[i].of ) : NULL;
+}
+
+static void GoTo( int to )
+{
+    int from;
+
+    row = to;
+    from = row > 0 && rows[row - 1].kind == ROW_HEADING ? row - 1 : row;        // its heading is to be seen too
+    top = from < top ? from : row >= top + visible ? row - visible + 1 : top;
+    sure = 0;
+    Sound_Blip( TONE_MOVE );
+}
 
 static void Move( int by )
 {
-    row = ( row + by + ROWS ) % ROWS;
-    top = row < top ? row : row >= top + VISIBLE ? row - VISIBLE + 1 : top;
-    sure = 0;
-    Sound_Blip( TONE_MOVE );
+    int to = row;
+
+    do {
+        to = ( to + by + rowCount ) % rowCount;
+    } while ( rows[to].kind == ROW_HEADING );
+    GoTo( to );
+}
+
+// To the next or the last heading and the line below it; from the last part to the first and back.
+static void MovePart( int by )
+{
+    int to = row - ( by < 0 );                  // up: over the heading of this part
+
+    if ( page != PAGE_ALL ) {
+        return;
+    }
+    while ( by < 0 && rows[to].kind != ROW_HEADING ) {
+        to = ( to + rowCount - 1 ) % rowCount;
+    }
+    do {
+        to = ( to + by + rowCount ) % rowCount;
+    } while ( rows[to].kind != ROW_HEADING );
+    GoTo( to + 1 );
+    top = to < rowCount - visible ? to : rowCount - visible;
 }
 
 // round: after the last choice comes the first one. A number has an end.
@@ -450,11 +554,11 @@ static void Change( int by, int round )
 {
     int most, value;
 
-    if ( row >= DEFAULTS_ROW ) {
+    if ( !OptionOn( row ) ) {
         return;
     }
-    most = Settings_Most( row );
-    value = *Settings_Get( row )->value + by;
+    most = Settings_Most( rows[row].of );
+    value = *OptionOn( row )->value + by;
     if ( round ) {
         value = ( value + most + 1 ) % ( most + 1 );
     }
@@ -462,47 +566,68 @@ static void Change( int by, int round )
         Sound_Blip( TONE_NO );
         return;
     }
-    Settings_Set( row, value );
+    Settings_Set( rows[row].of, value );
     Sound_Blip( TONE_CHANGE );
 }
 
 // What a press does; 0 closes the menu.
 static int Press( unsigned pressed )
 {
-    int isList = row < DEFAULTS_ROW && Settings_Get( row )->choices;
+    const setting_t *s = OptionOn( row );
+    int             isList = s && s->choices;
 
-    if ( pressed & BUTTON_CIRCLE || ( pressed & BUTTON_CROSS && row == BACK_ROW ) ) {
+    if ( pressed & BUTTON_CIRCLE || ( pressed & BUTTON_CROSS && rows[row].kind == ROW_BACK ) ) {
         return 0;
     }
     if ( pressed & ( BUTTON_UP | BUTTON_DOWN ) ) {
         Move( pressed & BUTTON_UP ? -1 : 1 );
+    } else if ( pressed & ( BUTTON_L1 | BUTTON_R1 ) ) {
+        MovePart( pressed & BUTTON_L1 ? -1 : 1 );
     } else if ( pressed & ( BUTTON_LEFT | BUTTON_RIGHT ) ) {
         Change( pressed & BUTTON_LEFT ? -1 : 1, isList );
-    } else if ( pressed & BUTTON_CROSS && row == DEFAULTS_ROW ) {
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_DEFAULTS ) {
         if ( sure ) {
             problem = Settings_Reset();
         }
         sure = !sure;
         Sound_Blip( TONE_CHANGE );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
+        original = page;
+        return 0;
     } else if ( pressed & BUTTON_CROSS && isList ) {
         Change( 1, 1 );
     }
     return 1;
 }
 
+static void DrawHeading( int part, int y )
+{
+    int x = LIST_X + 10 + strlen( pages[part].title ) * MENU_LETTER_STEP + 6;
+
+    DrawText( LIST_X + 8, y, HEADING_COLOUR, pages[part].title );
+    for ( ; x < LIST_X + LIST_W - 12; x++ ) {
+        Dot( x, y + 6, 0x101010, MIX );
+        Dot( x, y + 7, 0x808080, MIX );
+    }
+}
+
 static void DrawRow( int i, int y )
 {
-    const setting_t *s;
-    char            number[] = "10";
+    static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_BACK] = "Back" };
+    const setting_t             *s = OptionOn( i );
+    char                        number[] = "10";
 
-    if ( i >= DEFAULTS_ROW ) {
-        DrawText( LIST_X + 14, y, WHITE, i == BACK_ROW ? "Back" : "All defaults" );
-        if ( i == DEFAULTS_ROW && sure ) {
+    if ( rows[i].kind == ROW_HEADING ) {
+        DrawHeading( rows[i].of, y );
+        return;
+    }
+    if ( !s ) {
+        DrawText( LIST_X + 14, y, WHITE, rows[i].kind == ROW_ORIGINAL ? pages[rows[i].of].original : names[rows[i].kind] );
+        if ( rows[i].kind == ROW_DEFAULTS && sure ) {
             DrawText( LIST_X + VALUE_X, y, WHITE, "Press again" );
         }
         return;
     }
-    s = Settings_Get( i );
     DrawText( LIST_X + 14, y, WHITE, s->label );
     if ( i == row ) {
         int end = s->choices ? strlen( s->choices[*s->value].text ) : s->most + 3;
@@ -536,39 +661,42 @@ static void Draw( int frame )
     static const char *const    defaultsHelp[2] = { "Everything as it was when the port was", "new, also in the file." };
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
-    const char *const           *help = row == BACK_ROW ? backHelp : row == DEFAULTS_ROW ? defaultsHelp : Settings_Get( row )->help;
-    int                         i;
+    const char *const           *help;
+    const setting_t             *s = OptionOn( row );
+    int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
 
     memcpy( canvas, behind, CANVAS_W * HEIGHT * scaleY * sizeof( *canvas ) );
     DrawWindow( LIST_X, 4, LIST_W, 28 );
-    DrawText( LIST_X + 14, 12, WHITE, "Settings" );
-    if ( row < DEFAULTS_ROW && Settings_Get( row )->value == &buttonSymbols ) {
+    DrawText( LIST_X + 14, 12, WHITE, pages[page].title );
+    if ( s && s->value == &buttonSymbols ) {
         for ( i = 0; i < 5; i++ ) {                         // what they look like: the four faces and START
             DrawSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
         }
+    } else if ( page == PAGE_ALL ) {                        // from part to part
+        DrawSymbol( LIST_X + LIST_W - 84, 12, SYMBOL_L1 );
+        DrawSymbol( LIST_X + LIST_W - 46, 12, SYMBOL_R1 );
     }
-    DrawWindow( LIST_X, LIST_Y, LIST_W, VISIBLE * ROW_H + 16 );
+    DrawWindow( LIST_X, LIST_Y, LIST_W, visible * ROW_H + 16 );
     DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, LIST_W - 16, frame );
-    for ( i = top; i < ROWS && i < top + VISIBLE; i++ ) {
+    for ( i = top; i < rowCount && i < top + visible; i++ ) {
         DrawRow( i, LIST_Y + 11 + ( i - top ) * ROW_H );
     }
     if ( top > 0 ) {
         DrawArrow( LIST_X + LIST_W / 2, LIST_Y + 3, 1 );
     }
-    if ( top + VISIBLE < ROWS ) {
-        DrawArrow( LIST_X + LIST_W / 2, LIST_Y + VISIBLE * ROW_H + 9, 0 );
+    if ( top + visible < rowCount ) {
+        DrawArrow( LIST_X + LIST_W / 2, LIST_Y + visible * ROW_H + 9, 0 );
     }
-    DrawWindow( LIST_X, HELP_Y, LIST_W, 40 );
+    DrawWindow( LIST_X, helpY, LIST_W, 40 );
     if ( problem ) {
-        DrawText( LIST_X + 10, HELP_Y + 8, WHITE, "These settings cannot be saved:" );
-        DrawText( LIST_X + 10, HELP_Y + 21, WHITE, problem );
+        DrawText( LIST_X + 10, helpY + 8, WHITE, "These settings cannot be saved:" );
+        DrawText( LIST_X + 10, helpY + 21, WHITE, problem );
         return;
     }
-    if ( row < DEFAULTS_ROW && Settings_IsGiven( row ) ) {
-        help = givenHelp;
-    }
-    DrawText( LIST_X + 10, HELP_Y + 8, WHITE, help[0] );
-    DrawText( LIST_X + 10, HELP_Y + 21, WHITE, help[1] );
+    help = !s ? ( rows[row].kind == ROW_ORIGINAL ? pages[page].help : rows[row].kind == ROW_DEFAULTS ? defaultsHelp : backHelp )
+              : Settings_IsGiven( rows[row].of ) ? givenHelp : s->help;
+    DrawText( LIST_X + 10, helpY + 8, WHITE, help[0] );
+    DrawText( LIST_X + 10, helpY + 21, WHITE, help[1] );
 }
 
 static void Run( void )
@@ -578,7 +706,7 @@ static void Run( void )
 
     wanted = sure = 0;
     problem = NULL;
-    row = top = 0;
+    MakeRows();
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
         Screen_ShowInstead( canvas, CANVAS_W / detail, HEIGHT * scaleY / detail, 2 * beside, detail );
@@ -607,10 +735,25 @@ static void Run( void )
 
 #define ASKED_LONG_AGO  30                      // vertical blanks: the game did not wait for the screen meanwhile
 
-void SetMenu_Ask( void )
+void SetMenu_AskPage( int which )
 {
     wanted = 1;
     wantedAt = Clock_VBlanks();
+    wantedPage = which;
+    original = 0;
+}
+
+void SetMenu_Ask( void )
+{
+    SetMenu_AskPage( PAGE_ALL );
+}
+
+int SetMenu_TakeOriginal( void )
+{
+    int which = original;
+
+    original = 0;
+    return which;
 }
 
 int SetMenu_IsAsked( void )
@@ -639,8 +782,9 @@ void SetMenu_Look( int safe )
         Log_Print( LOG_SYS, "settings: not now" );
         return;
     }
-    Log_Print( LOG_SYS, "settings: the menu opens" );
+    Log_Print( LOG_SYS, "settings: the menu opens%s%s", wantedPage ? ", page " : "", wantedPage ? pages[wantedPage].title : "" );
     ChooseFrame();
+    page = wantedPage;
     Pause_Hold( 1 );
     Run();
     Input_IgnoreHeld();                                 // what closed the menu is not for the game

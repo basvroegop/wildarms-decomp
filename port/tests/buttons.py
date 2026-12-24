@@ -35,11 +35,13 @@ from resolution import BEST, SCENES, blocks, read   # noqa: E402
 
 OUT = Path('build/port/buttons')
 PLAYS = 'port/tests/buttons/'
-SETS = 'playstation', 'xbox', 'deck', 'nintendo', 'keyboard'
+SETS = 'playstation', 'ps5', 'xbox', 'deck', 'nintendo', 'keyboard'
 KINDS = {**{name: ('--buttons=' + name,) for name in (*SETS[1:], 'auto')},
          'xbox at 16:9, 4 x': ('--buttons=xbox', '--aspect=16:9', '--resolution=4')}
 POOL = ThreadPoolExecutor(8)
-SCENES['controller'] = PLAYS + 'controller.play,slot=0,name=$', BEST, (300, 360, 400, 440, 480)
+# without fast forward's own buttons: those are drawn in dots, not with a picture from video memory, and L3 is LS on another controller
+SCENES['controller'] = (PLAYS + 'controller.play,slot=0,name=$', BEST, (300, 360, 400, 440, 480), '--skip-intro', '--forward-hold=none',
+                        '--forward-hold2=none')
 SCENES['prompt'] = PLAYS + 'title.play,name=$', BEST, (780, 800, 820, 835, 850, 867), '--intro'
 
 
@@ -80,8 +82,8 @@ def run(title, play, *options, intro=False, limit=100):
 
 
 # where symbols may be, in the console's dots: x0, y0, x1, y1
-CONTROLLER = [(136 + 64 * column, 72 + 13 * row, 184 + 64 * column, 84 + 13 * row)
-              for column in range(2) for row in range(6)]
+CONTROLLER = [(148 + 64 * column, 59 + 13 * row, 196 + 64 * column, 71 + 13 * row)
+              for column in range(2) for row in range(8)]
 TITLE = [(144, 392, 370, 410)]                      # the line and its shadow
 
 
@@ -129,19 +131,19 @@ def change():
         run(title, 'change.play,row=%d,times=%d' % (row, times))
         return title
 
-    titles = list(POOL.map(one, range(1, 5)))
+    titles = list(POOL.map(one, range(1, len(SETS))))
     for times, title in enumerate(titles, 1):
         for picture, name in ('before', 'playstation'), ('after', SETS[times]), ('back', 'playstation'):
             wrong = others('%s-%s.png' % (title, picture), 'place-%s-0.png' % name)
             # the options' own windows behind it, with their moving parts, are at another moment
             wrong = [dot for dot in wrong if any(x0 <= dot[0] < x1 and y0 <= dot[1] < y1 for x0, y0, x1, y1 in CONTROLLER)]
             assert not wrong, '%s: %s is not as with %s from the start, at %s' % (title, picture, name, wrong[:3])
-    return 'all four sets, and back'
+    return 'all %d sets, and back' % (len(SETS) - 1)
 
 
 # ===== The controllers =====
 
-PADS = [('plug 054c 0ce6 DualSense', 'PlayStation'), ('plug 057e 2009 Nintendo Switch Pro Controller', 'Nintendo'),
+PADS = [('plug 054c 0ce6 DualSense', 'PlayStation 5'), ('plug 057e 2009 Nintendo Switch Pro Controller', 'Nintendo'),
         ('plug 045e 028e Xbox 360 Controller', 'Xbox'), ('plug 28de 1205 Steam Deck Controller', 'Steam Deck'),
         ('plug 28de 11ff Steam Virtual Gamepad', 'Steam Deck'), ('plug 054c 09cc DualShock 4', 'PlayStation'),
         ('plug 1234 5678 Some controller', 'Xbox')]
@@ -176,7 +178,7 @@ def pads():
         game.end()
     finally:
         game.stop()
-    files = dict(zip(('PlayStation', 'Xbox', 'Steam Deck', 'Nintendo', 'keyboard'), SETS))
+    files = dict(zip(('PlayStation', 'PlayStation 5', 'Xbox', 'Steam Deck', 'Nintendo', 'keyboard'), SETS))
     for name, picture in seen:
         if name == 'Nintendo':                              # with the letters on other buttons: see letters
             continue
@@ -223,8 +225,8 @@ def letters():
             game.wait('controller: ' + plug.split(' ', 3)[3], limit=5)
             config = picture()
             for number in 7, 8:                             # both sticks: the settings menu
-                game.tell('button %d 1' % number)
-            game.wait('settings: the menu opens', limit=5)
+                asked = game.tell('button %d 1' % number)
+            game.wait('settings: the menu opens', asked, limit=5)       # not the page the script has opened
             for number in 7, 8:
                 game.tell('button %d 0' % number)
             game.wait('controller: buttons 0000', time.monotonic() - 0.05, limit=2)
@@ -244,7 +246,7 @@ def letters():
                     game.wait('settings: the game goes on', last, limit=2)
                 else:
                     time.sleep(0.2)
-                    gone = any('settings: the game goes on' in line for _, line in game.lines)
+                    gone = any(when > asked and 'settings: the game goes on' in line for when, line in game.lines)
                     assert gone == (number == 0 and not by_letter), 'button %d closes the menu' % number
             game.end()
         finally:
@@ -287,10 +289,10 @@ def letters():
 
 def sheet():
     names = ['place-%s-%s.png' % (name, picture) for picture in ('0', '1') for name in SETS]
-    names += ['change-%d-menu.png' % n for n in range(1, 5)] + ['place-xboxwide-1.png']
-    compare.sheet(OUT / 'sheet.png', 5, *[OUT / name for name in names if (OUT / name).exists()])
+    names += ['change-%d-menu.png' % n for n in range(1, len(SETS))] + ['place-ps5wide-1.png']
+    compare.sheet(OUT / 'sheet.png', len(SETS), *[OUT / name for name in names if (OUT / name).exists()])
     names = ['place-%s-title.png' % name for name in SETS]
-    compare.sheet(OUT / 'titles.png', 2, *[OUT / name for name in names if (OUT / name).exists()])
+    compare.sheet(OUT / 'titles.png', 3, *[OUT / name for name in names if (OUT / name).exists()])
 
 
 def main():

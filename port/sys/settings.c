@@ -22,6 +22,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
+#include "../include/option.h"
 
 /* ===== The options ===== */
 
@@ -49,9 +50,10 @@ static const choice_t ditherings[] = {
     { "on", "On", "--dither" }, { "off", "Off", "--no-dither" }, {}
 };
 static const choice_t symbols[] = {
-    { "playstation", "PlayStation", "--buttons=playstation" }, { "xbox", "Xbox", "--buttons=xbox" },
-    { "deck", "Steam Deck", "--buttons=deck" }, { "nintendo", "Nintendo", "--buttons=nintendo" },
-    { "keyboard", "Keyboard", "--buttons=keyboard" }, { "auto", "Automatic", "--buttons=auto" }, {}
+    { "playstation", "PlayStation", "--buttons=playstation" }, { "ps5", "PlayStation 5", "--buttons=ps5" },
+    { "xbox", "Xbox", "--buttons=xbox" }, { "deck", "Steam Deck", "--buttons=deck" },
+    { "nintendo", "Nintendo", "--buttons=nintendo" }, { "keyboard", "Keyboard", "--buttons=keyboard" },
+    { "auto", "Automatic", "--buttons=auto" }, {}
 };
 static const choice_t wipes[] = {
     { "original", "As the original", "--no-quick-battle" }, { "quick", "Quick", "--quick-battle" }, {}
@@ -63,16 +65,24 @@ static const choice_t speeds[] = {
     { "off", "Off", "--fast-forward=off" }, { "2", "2 x", "--fast-forward=2" }, { "3", "3 x", "--fast-forward=3" },
     { "4", "4 x", "--fast-forward=4" }, {}
 };
-static const choice_t forwardButtons[] = {
-    { "r3", "Press right stick", "--forward-button=r3" }, { "r2", "Right trigger", "--forward-button=r2" },
-    { "rstick", "Right stick", "--forward-button=rstick" }, { "l3", "Press left stick", "--forward-button=l3" }, {}
+// by their numbers (Input_ButtonOf), with the names that input.c has for them
+static const choice_t buttonNames[] = {
+    { "none" }, { "l2" }, { "r2" }, { "l1" }, { "r1" }, { "triangle" }, { "circle" }, { "cross" }, { "square" }, { "select" }, { "l3" },
+    { "r3" }, { "start" }, { "rstick" }, { "back1" }, { "back2" }, { "back3" }, { "back4" }, { "misc" }, { "touchpad" }, { "tab" },
+    { "f" }, { "rctrl" }, {}
 };
-static const choice_t forwardKeys[] = {
-    { "tab", "Tab", "--forward-key=tab" }, { "f", "F", "--forward-key=f" }, { "rctrl", "Right Ctrl", "--forward-key=rctrl" }, {}
+// as fast forward's buttons were kept before they had their rows in "Controller Config." (TakeOldNames)
+static const choice_t oldButtons[] = {
+    { "r3", .option = "--forward-button=r3" }, { "r2", .option = "--forward-button=r2" },
+    { "rstick", .option = "--forward-button=rstick" }, { "l3", .option = "--forward-button=l3" }, {}
 };
-static const choice_t forwardWays[] = {
-    { "hold", "While held", "--forward-hold" }, { "switch", "On and off", "--forward-switch" }, {}
+static const choice_t oldKeys[] = {
+    { "tab", .option = "--forward-key=tab" }, { "f", .option = "--forward-key=f" }, { "rctrl", .option = "--forward-key=rctrl" }, {}
 };
+static const choice_t oldWays[] = {
+    { "hold", .option = "--forward-hold" }, { "switch", .option = "--forward-switch" }, {}
+};
+static int              oldButton, oldKey, oldWay;
 static const choice_t smallMaps[] = {
     { "off", "Off", "--small-map=off" }, { "upperright", "Upper right", "--small-map=upperright" },
     { "upperleft", "Upper left", "--small-map=upperleft" }, { "lowerright", "Lower right", "--small-map=lowerright" },
@@ -111,59 +121,62 @@ static const choice_t keyboards[] = {
 };
 
 static const setting_t settings[] = {
-    { .name = "screen", .label = "Screen", .value = &windowFull, .choices = screens,
+    { .name = "screen", .page = PAGE_SCREEN, .label = "Screen", .value = &windowFull, .choices = screens,
       .help = { "The full screen or a window.", "F11 does the same." } },
-    { .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
+    { .name = "size", .page = PAGE_SCREEN, .label = "Picture size", .value = &windowWhole, .choices = sizes,
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
-    { .name = "aspect", .label = "Picture shape", .value = &aspect, .choices = aspects,
+    { .name = "aspect", .page = PAGE_SCREEN, .label = "Picture shape", .value = &aspect, .choices = aspects,
       .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
-    { .name = "resolution", .label = "Resolution", .value = &resolution, .choices = resolutions,
+    { .name = "resolution", .page = PAGE_SCREEN, .label = "Resolution", .value = &resolution, .choices = resolutions,
       .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
-    { .name = "smooth", .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
+    { .name = "smooth", .page = PAGE_SCREEN, .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
       .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
-    { .name = "dithering", .label = "Dithering", .value = &noDither, .choices = ditherings,
+    { .name = "dithering", .page = PAGE_SCREEN, .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
-    { .name = "buttons", .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
-      .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
-    { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
+    { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
-    { .name = "battle", .label = "Into a battle", .value = &quickWipe, .choices = wipes,
-      .help = { "Quick: the field fades into the", "battle, where everybody is ready." } },
-    { .name = "itemfix", .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
-      .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
-    { .name = "forward", .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
-      .help = { "Speeds up the game, not the music.", "Off: its button does nothing." } },
-    { .name = "forwardbutton", .label = "Forward button", .value = &forwardButton, .choices = forwardButtons,
-      .help = { "The right trigger, R2, turns no page", "down in lists while it is this button." } },
-    { .name = "forwardkey", .label = "Forward key", .value = &forwardKey, .choices = forwardKeys,
-      .help = { "On the keyboard.", "" } },
-    { .name = "forwardway", .label = "Forward works", .value = &forwardSwitch, .choices = forwardWays,
-      .help = { "As long as you hold the button, or", "from one press to the next." } },
-    { .name = "smallmap", .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner of the", "picture." } },
-    { .name = "largemap", .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "Select: this room, triangle: all rooms;", "the world, if you have the Magic Map." } },
-    { .name = "maplook", .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
-      .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
-    { .name = "maprooms", .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
-      .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
-    { .name = "mapchests", .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
-      .help = { "Pink: closed, grey: open or empty.", "Blue: in pots; x: a Fast Draw." } },
-    { .name = "mapcount", .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
-      .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
-    { .name = "mapcontents", .label = "Chest contents", .value = &mapContents, .choices = chestContents,
-      .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
-    { .name = "mappeople", .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
-      .help = { "A green dot for a person or an animal.", "" } },
-    { .name = "maptrail", .label = "Trail on maps", .value = &mapTrail, .choices = trails,
-      .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
-    { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
-      .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
+    { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
+      .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
+    { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
+    { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
+      .help = { "The room you are in, in a corner of", "the picture." } },
+    { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
+      .help = { "Select: a room, triangle: all of them,", "the world, if you have the Magic Map." } },
+    { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
+      .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
+    { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
+      .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
+    { .name = "mapchests", .page = PAGE_MAP, .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
+      .help = { "Pink: closed, grey: open or empty.", "Blue: in pots, x: a Fast Draw." } },
+    { .name = "mapcount", .page = PAGE_MAP, .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
+      .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
+    { .name = "mapcontents", .page = PAGE_MAP, .label = "Chest contents", .value = &mapContents, .choices = chestContents,
+      .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
+    { .name = "mappeople", .page = PAGE_MAP, .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
+      .help = { "A green dot for a person or an animal.", "" } },
+    { .name = "maptrail", .page = PAGE_MAP, .label = "Trail on maps", .value = &mapTrail, .choices = trails,
+      .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
+    { .name = "battle", .page = PAGE_SETTINGS, .label = "Into a battle", .value = &quickWipe, .choices = wipes,
+      .help = { "Quick: the field fades into the", "battle, where everybody is ready." } },
+    { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
+      .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
+    { .name = "forward", .page = PAGE_SETTINGS, .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
+      .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
+    { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
+      .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
+    // From here on none has a line in the menu. The first four are rows of the game's "Controller Config." (port/game/controller.c).
+    { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
+    { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
+    { .name = "forwardswitch", .value = &forwardButtons[1][0], .choices = buttonNames, .option = "--forward-switch=" },
+    { .name = "forwardswitch2", .value = &forwardButtons[1][1], .choices = buttonNames, .option = "--forward-switch2=" },
+    { .name = "forwardbutton", .value = &oldButton, .choices = oldButtons },
+    { .name = "forwardkey", .value = &oldKey, .choices = oldKeys },
+    { .name = "forwardway", .value = &oldWay, .choices = oldWays },
 };
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
+#define OLD_NAMES       3                       // the last ones
 
 static int              defaults[COUNT];
 static int              filed[COUNT];           // what the file and the command line gave; another value now is to be written
@@ -182,6 +195,15 @@ const setting_t *Settings_Get( int i )
 int Settings_IsGiven( int i )
 {
     return given[i];
+}
+
+int Settings_Default( const int *value )
+{
+    int i;
+
+    for ( i = 0; settings[i].value != value; i++ ) {
+    }
+    return defaults[i];
 }
 
 int Settings_Most( int i )
@@ -217,6 +239,19 @@ static int ParseNumber( const char *text, int most )
     return *text >= '0' && *text <= '9' && !*end && number <= most ? number : -1;
 }
 
+// The value a word of the file stands for, or -1.
+static int FindWord( int i, const char *word )
+{
+    int value;
+
+    if ( !settings[i].choices ) {
+        return ParseNumber( word, settings[i].most );
+    }
+    for ( value = Settings_Most( i ); value >= 0 && strcasecmp( settings[i].choices[value].word, word ); value-- ) {
+    }
+    return value;
+}
+
 /* ===== The command line ===== */
 
 void Settings_Init( void )
@@ -236,11 +271,11 @@ int Settings_TakeOption( const char *argument )
         const setting_t *s = &settings[i];
 
         value = -1;
-        if ( s->choices ) {
+        if ( !s->option ) {
             for ( value = Settings_Most( i ); value >= 0 && strcmp( argument, s->choices[value].option ); value-- ) {
             }
         } else if ( !strncmp( argument, s->option, strlen( s->option ) ) ) {
-            value = ParseNumber( argument + strlen( s->option ), s->most );
+            value = FindWord( i, argument + strlen( s->option ) );
         }
         if ( value >= 0 ) {
             *s->value = filed[i] = value;
@@ -348,18 +383,6 @@ static int FindByName( const char *name )
     return i < COUNT ? i : -1;
 }
 
-static int FindWord( int i, const char *word )
-{
-    int value;
-
-    if ( !settings[i].choices ) {
-        return ParseNumber( word, settings[i].most );
-    }
-    for ( value = Settings_Most( i ); value >= 0 && strcasecmp( settings[i].choices[value].word, word ); value-- ) {
-    }
-    return value;
-}
-
 // The next line of a text, from *at on; its length without the end of the line.
 static const char *NextLine( const char **at, int *length )
 {
@@ -373,18 +396,40 @@ static const char *NextLine( const char **at, int *length )
     return line;
 }
 
+// At first fast forward had one button of a controller and one key, which were both to be held or both switched it. A
+// file from then keeps its lines, and they say what is in the rows as long as no new line does.
+static void TakeOldNames( const int *found )
+{
+    static const int    numbers[] = { NUMBER_R3, 2, NUMBER_RSTICK, NUMBER_L3 }, keyNumbers[] = { 20, 21, 22 };
+    const int           old = COUNT - OLD_NAMES, now = old - 4;
+    int                 i, isGiven = 0, isFound = 0, values[4] = { 0 };
+
+    for ( i = old; i < COUNT; i++ ) {
+        isGiven |= given[i];
+        isFound |= given[i] || found[i];
+    }
+    values[oldWay * 2] = numbers[oldButton];
+    values[oldWay * 2 + 1] = keyNumbers[oldKey];
+    for ( i = 0; i < 4; i++ ) {
+        if ( isFound && !given[now + i] && ( isGiven || !found[now + i] ) ) {
+            *settings[now + i].value = filed[now + i] = values[i];
+        }
+    }
+}
+
 // After the command line. playerFile: the run may use the player's own file.
 void Settings_Load( int playerFile )
 {
     char        name[40], word[40];
     fileText_t  file;
     const char  *at, *line;
-    int         number = 0, length, i, value;
+    int         number = 0, length, i, value, found[COUNT] = { 0 };
 
     if ( !pathChosen && playerFile ) {
         Package_DataPath( "settings.txt", path );
     }
     if ( !*path ) {
+        TakeOldNames( found );
         return;
     }
     if ( !ReadText( path, &file ) ) {
@@ -406,10 +451,12 @@ void Settings_Load( int playerFile )
                 Log_Always( "settings: line %d: \"%s\" cannot be \"%s\"; it stays as it was", number, name, word );
             } else if ( !given[i] ) {
                 *settings[i].value = filed[i] = value;
+                found[i] = 1;
             }
         }
     }
     free( file.text );
+    TakeOldNames( found );
     for ( i = 0; i < COUNT; i++ ) {
         if ( *settings[i].value != defaults[i] ) {
             Log_Print( LOG_SYS, "settings: %s is %d%s", settings[i].name, *settings[i].value,

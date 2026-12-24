@@ -269,7 +269,7 @@ static void DrawPicture( const picture_t *p )
 
 #define STICK_REST      12000           // of 32767: how far the stick has to go to count
 #define TRIGGER_REST    8000
-#define TRIGGER_LET_GO  6000            // the right one: a finger on it is not to switch fast forward on and off
+#define TRIGGER_LET_GO  6000            // a finger on it is not to switch fast forward on and off
 #define PUSHED          20000           // the right stick, as a button; it is let go below:
 #define NOT_PUSHED      12000
 #define MAX_PADS        4
@@ -304,6 +304,12 @@ static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_DPAD_DOWN] = BUTTON_DOWN,
     [SDL_CONTROLLER_BUTTON_DPAD_LEFT] = BUTTON_LEFT,
     [SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = BUTTON_RIGHT,
+    [SDL_CONTROLLER_BUTTON_PADDLE1] = BUTTON_BACK1,
+    [SDL_CONTROLLER_BUTTON_PADDLE2] = BUTTON_BACK2,
+    [SDL_CONTROLLER_BUTTON_PADDLE3] = BUTTON_BACK3,
+    [SDL_CONTROLLER_BUTTON_PADDLE4] = BUTTON_BACK4,
+    [SDL_CONTROLLER_BUTTON_MISC1] = BUTTON_MISC,
+    [SDL_CONTROLLER_BUTTON_TOUCHPAD] = BUTTON_TOUCHPAD,
 };
 
 // On Nintendo's console A, on the right, says yes, and B, below, goes back; X is above and Y on the left. Whoever has such a controller is
@@ -367,8 +373,8 @@ static void SendButtons( void )
         held |= keysHeld;
     }
     held |= menuKeyHeld;
-    if ( ( ( held & 0xFFFF ) | ( held & BUTTON_RTRIGGER ? BUTTON_R2 : 0 ) ) != last ) {
-        last = ( held & 0xFFFF ) | ( held & BUTTON_RTRIGGER ? BUTTON_R2 : 0 );
+    if ( held != last ) {
+        last = held;
         Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
     Input_SetHeld( held );
@@ -397,8 +403,9 @@ static int SymbolsOf( SDL_GameController *pad )
     switch ( sdl.GameControllerGetType( pad ) ) {
     case SDL_CONTROLLER_TYPE_PS3:
     case SDL_CONTROLLER_TYPE_PS4:
-    case SDL_CONTROLLER_TYPE_PS5:
         return SYMBOLS_PLAYSTATION;
+    case SDL_CONTROLLER_TYPE_PS5:                       // a DualSense that Steam does not turn into an Xbox controller
+        return SYMBOLS_PS5;
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
@@ -518,6 +525,15 @@ static void PushRightStick( int i )
     pads[i].pushed = length > ( pads[i].pushed ? NOT_PUSHED : PUSHED ) ? BUTTON_RSTICK : 0;
 }
 
+static void PullTrigger( int i, unsigned button, int far )
+{
+    if ( far > ( pads[i].triggers & button ? TRIGGER_LET_GO : TRIGGER_REST ) ) {
+        pads[i].triggers |= button;
+    } else {
+        pads[i].triggers &= ~button;
+    }
+}
+
 static void OnPadAxis( const SDL_ControllerAxisEvent *event )
 {
     int i = FindPad( event->which );
@@ -541,11 +557,10 @@ static void OnPadAxis( const SDL_ControllerAxisEvent *event )
         PushRightStick( i );
         break;
     case SDL_CONTROLLER_AXIS_TRIGGERLEFT:
-        pads[i].triggers = ( pads[i].triggers & ~BUTTON_L2 ) | ( event->value > TRIGGER_REST ? BUTTON_L2 : 0 );
+        PullTrigger( i, BUTTON_L2, event->value );
         break;
     case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:
-        pads[i].triggers = event->value > ( pads[i].triggers & BUTTON_RTRIGGER ? TRIGGER_LET_GO : TRIGGER_REST )
-                           ? pads[i].triggers | BUTTON_RTRIGGER : pads[i].triggers & ~BUTTON_RTRIGGER;
+        PullTrigger( i, BUTTON_R2, event->value );
         break;
     }
 }

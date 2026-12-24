@@ -3,29 +3,29 @@
 // The game runs faster because its vertical blanks do (clock.c). The sound has a clock of its own (sound.c) and knows
 // nothing of it: the music plays on as it was, and a sound effect sounds as it always does.
 //
-// Four settings: how fast (0: not at all), with which button of a controller, with which key, and whether it is on as long as
-// one holds that or from one press to the next. input.c asks here at each look at the buttons, on the game's thread.
+// Five settings: how fast (0: not at all), two buttons to hold and two that switch it on and off. The last four are rows of the game's
+// own "Controller Config." (port/game/controller.c), so they are no rows of the settings menu. input.c asks here at each look at
+// the buttons, on the game's thread.
 //
-// The game has no use for the sticks and for these keys, but it has one for R2, which can be chosen on a controller: it turns a page
-// down in a list, and its own "Controller Config." can give it more. As long as fast forward is on in the settings and R2 is its button,
-// the game does not get it (Forward_TakeTrigger); else it is the game's as ever. The key that stands for R2 always is.
+// The game has no use for the sticks pressed and for some keys, but any other button can be given to fast forward too, and then the game
+// does not get it, wherever fast forward works. Two exceptions. All six buttons of the way to the title together are always the
+// game's. And the buttons of "Controller Config." are in each save, and these are not: with an older save a button can be both, and
+// the only one of its action. Then it is the game's, or nobody could say yes any more.
 //
 // Only WILDARMS.EXE goes faster, the game itself. The films, the title that waits for the end of its music, the logos and the
 // demonstration keep their own time (Program_IsPlayed).
 #include "port.h"
+#include "../include/controller.h"
 
 int                     forwardSpeed;                   // 0: off, 1: twice, 2: three times, 3: four times as fast
-int                     forwardButton, forwardKey;
-int                     forwardSwitch;                  // a press turns it on, the next one off
-
-static const unsigned   buttons[] = { BUTTON_R3, BUTTON_RTRIGGER, BUTTON_RSTICK, BUTTON_L3 };
-static const unsigned   keys[] = { BUTTON_TAB, BUTTON_F, BUTTON_RCTRL };
+int                     forwardButtons[2][2] = { { NUMBER_R3, NUMBERS - 2 } };      // Tab
 
 #define BOTH_STICKS     ( BUTTON_L3 | BUTTON_R3 )       // these open the settings menu
+#define TO_TITLE        ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )
 
 static int              on;
-static int              onBefore;                       // the press
-static int              wasHeld, spent;                 // spent: the press was for the menu, until it is let go
+static int              switched, switchedBefore;       // before the press
+static int              wasHeld, wasSwitch, spent;      // spent: the press was for the menu, until it is let go
 static int              ended;                          // Forward_End
 
 void Forward_End( void )
@@ -33,37 +33,92 @@ void Forward_End( void )
     __atomic_store_n( &ended, 1, __ATOMIC_SEQ_CST );
 }
 
-#define TO_TITLE        ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 )    // with R2: the game's way back to it
+/* ===== A button for "Controller Config." that the game does not know ===== */
 
-unsigned Forward_TakeTrigger( unsigned held )
+static unsigned         tried;                          // pressed together, until all are let go
+static int              found;
+
+// The sticks pressed count when they are let go: until then the press may become the one of both, which opens the settings menu. And who
+// presses a stick pushes it a little.
+static void Try( unsigned held )
 {
-    if ( !( held & BUTTON_RTRIGGER ) || ( forwardSpeed && buttons[forwardButton] == BUTTON_RTRIGGER && Program_IsPlayed()
-                                          && ( held & TO_TITLE ) != TO_TITLE ) ) {
-        return held;
+    int number;
+
+    held &= ~GAME_BUTTONS;
+    if ( setMenuOpen ) {
+        tried = 0;
+        return;
     }
-    return ( held & ~BUTTON_RTRIGGER ) | BUTTON_R2;
+    if ( held ) {
+        tried |= held;
+        return;
+    }
+    if ( tried && ( tried & BOTH_STICKS ) != BOTH_STICKS ) {
+        found = NUMBER_RSTICK;
+        for ( number = NUMBER_L3; number <= NUMBERS; number++ ) {
+            if ( number != NUMBER_RSTICK && tried & Input_ButtonOf( number ) ) {
+                found = number;
+            }
+        }
+    }
+    tried = 0;
 }
 
-void Forward_Look( unsigned held )
+int Forward_FoundButton( void )
 {
-    unsigned    mine = buttons[forwardButton] | keys[forwardKey];
-    int         isHeld = ( held & mine ) != 0;
+    int number = found;
 
+    found = 0;
+    return number;
+}
+
+/* ===== When it is on ===== */
+
+static unsigned ButtonsOf( int row )
+{
+    return Input_ButtonOf( forwardButtons[row][0] ) | Input_ButtonOf( forwardButtons[row][1] );
+}
+
+unsigned Forward_Look( unsigned held )
+{
+    unsigned    hold = ButtonsOf( 0 ), change = ButtonsOf( 1 );
+    int         works = forwardSpeed && Program_IsPlayed(), isHeld, isSwitch;
+
+    if ( controllerOpen ) {                             // there the buttons are given away
+        Try( held );
+        on = 0;
+        return held;
+    }
+    if ( works && ( hold | change ) & GAME_BUTTONS ) {
+        unsigned needed = Controller_Needs( ( hold | change ) & GAME_BUTTONS );
+
+        hold &= ~needed;
+        change &= ~needed;
+    }
+    isHeld = ( held & ( hold | change ) ) != 0;
+    isSwitch = ( held & change ) != 0;
     if ( !wasHeld ) {
-        onBefore = on;
+        switchedBefore = switched;
     }
     if ( !isHeld ) {
         spent = 0;
-    } else if ( ( held & BOTH_STICKS ) == BOTH_STICKS && ( mine & BOTH_STICKS ) && !spent ) {
+    } else if ( ( held & BOTH_STICKS ) == BOTH_STICKS && ( hold | change ) & BOTH_STICKS && !spent ) {
         spent = 1;
-        on = onBefore;                                  // one stick is always a little earlier than the other
+        switched = switchedBefore;                      // one stick is always a little earlier than the other
     }
-    if ( !forwardSwitch ) {
-        on = isHeld && !spent;
-    } else if ( isHeld && !wasHeld && !spent && !setMenuOpen ) {
-        on = !on;
+    if ( isSwitch && !wasSwitch && !spent && !setMenuOpen ) {
+        switched = !switched;
     }
+    if ( !change ) {
+        switched = 0;                                   // nothing could end it
+    }
+    on = switched || ( held & hold && !spent );
     wasHeld = isHeld;
+    wasSwitch = isSwitch;
+    if ( !works || setMenuOpen || ( held & TO_TITLE ) == TO_TITLE ) {
+        return held;
+    }
+    return held & ~( hold | change );
 }
 
 int Forward_IsOn( void )
@@ -74,7 +129,7 @@ int Forward_IsOn( void )
 int Forward_Speed( void )
 {
     if ( __atomic_exchange_n( &ended, 0, __ATOMIC_SEQ_CST ) || !forwardSpeed || !Program_IsPlayed() ) {
-        on = 0;
+        on = switched = 0;
     }
     return on ? forwardSpeed + 1 : 1;
 }

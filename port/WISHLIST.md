@@ -8,7 +8,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 
 | wish | asked by | state |
 |---|---|---|
-| Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
+| Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options |
 | Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; Nintendo's own controllers go by their letters; not tried with real controllers yet |
@@ -25,8 +25,8 @@ Done. One place in the game itself for the port's settings, now with what the po
 dithering, volume, the start, the keyboard. What it does and how an option is added: `README.md`, "The settings menu".
 
 Every other wish of this list puts its options there: a variable where the work is done and an entry in the table of
-`port/sys/settings.c`. What the table cannot do yet, because nothing needed it: an option that only shows with another one's value, a
-choice of a button ("press the button you want"), and pages (the menu scrolls from eight lines on).
+`port/sys/settings.c`, with the part it belongs to (below, "The settings in their places"). What the table cannot do yet, because
+nothing needed it: an option that only shows with another one's value.
 
 ## Resolution and aspect ratio
 
@@ -50,12 +50,11 @@ stands where: `README.md`, "Button symbols".
 Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, where it stays at normal speed, and what it does to the time played: `README.md`,
 "Fast forward".
 
-- Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; R2, the right stick pushed and the left one pressed
-  can be chosen. What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists, and a meaning given to it in "Controller Config.".
+- Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; any other can be given in "Controller Config.". What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists.
 - Proposed while R2 was the button, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
   fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
 - What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
-  for the speed at a high resolution); more buttons to choose from, such as those on the back of some controllers.
+  for the speed at a high resolution).
 
 ## Quick battle transition
 
@@ -153,13 +152,14 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | **done** (2026-12-24): triangle on the large map |
 | 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | **done** (2026-12-24): in place of the game's Magic Map when the large map is on |
-| 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
-| 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
-| 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
+| 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
+| 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
+| 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
 | 4 | No black strips above and below in battles | not begun |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
 | 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
 | 6 | 60 pictures a second in battles | not begun; the largest of these |
+| | RetroAchievements | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | after 6, with a study first; see below |
 
@@ -183,25 +183,22 @@ In the order of building; each is an option and off by default, as all of the ab
   - The game opens its Magic Map by Select already, on the world map only, for who has the item: the port's comes in the same way.
   - Not on it: where the vehicles stand, and the battles' regions.
 
-**Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
-rows for its buttons go from the settings menu then; the speed stays there.
-- Every button of the controller can be given to them, also those the PlayStation's had not: the sticks pressed, and those on the back if the controller tells them apart. The game
-  has pictures (`buttonGlyphs`) for its own 12 only, so the others need one in every set of symbols.
-- A button has one meaning, by the screen's own rule: who gives it to another row takes it from the first.
-- The game keeps its bindings in the save (`saveData_t.padMasks`), and that stays as the original wants it: fast forward's go into the port's settings.
-- To find out: room for two rows (the panel is 160 of the 240 lines high), and both sticks pressed, which open the settings menu.
+**Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
+tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
-**The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load". Proposed:
+**The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load".
+Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen" when they are there:
 
 | in the game | what it gets |
 |---|---|
 | "Screen" (now only the position of the picture) | full screen, picture size and shape, resolution, smooth corners, dithering, 60 pictures a second, the strips; the position stays as its last line |
 | "Sound" (stereo or mono) | the volume |
-| "Controller" | fast forward's buttons, the symbols, the keyboard beside the controller |
+| "Controller" | fast forward's buttons (rows of the original's "Controller Config.", the first line), the symbols, the keyboard beside the controller |
 | "Map", new, between "Screen" and "Icon" (user) | all about the maps |
 | "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
+What the original has behind an entry is a line of the port's page; it opens as it was. The Options window is full with eleven lines: a twelfth ("Save states") needs them closer together, or a place on the page "Settings".
 
 **The black strips.** The game leaves 8 of the 240 lines free above and 8 below (`Gfx_UpdateDrawArea`, `src/main/gfx_screen.c`), everywhere and not only in battles: a television
 hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
@@ -233,6 +230,21 @@ before one is written over. Beside the saves of the memory card, never in place 
   is the same one, and in leaving out what jumps (a cut of the camera, a new effect, numbers and windows).
 - Its price: what one sees is one picture of the battle later (1/30 second), and twice the drawing. On the Deck a battle at 3 times the resolution takes about 10 of
   the 16.7 milliseconds there are, a Guardian at its worst 27. So it has to give way by itself when there is no time.
+
+**RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
+PlayStation's own addresses, so the conditions made for the original could work as they are. Ports are welcome without asking, in their casual mode only
+(https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24). Their rules:
+- Never hardcore, and no leaderboards: `rc_client_set_hardcore_enabled( client, 0 )` right after `rc_client_create`, as the library has it on by itself. What only that mode forbids
+  (save states, fast forward, the maps) can therefore stay.
+- The set of the original game as it is, by the library's own conditions (rcheevos, `rc_client`); none of them written into the port. The game is known by the hash of the player's
+  disc, never by a number in our code.
+- A `User-Agent` of our own, the same with every request (`Name/1.0.0 (Linux)`). The owner of the project can tell them what it is; until then the player sees "Unknown Emulator".
+- The password is only for the first time; after that the name and their token are kept, and the token goes into no log.
+- Players bring faults of achievements to this project, not to them.
+
+To find out: whether there is a set for the US disc, and whether its conditions look at anything that is different here (the stack, addresses of functions, the sound driver's
+words): each address it uses is to be compared with a run of the original. How the disc's hash is made from the .cue the player has. What to use for the network, on Linux and on Windows.
+Which of our options change memory that conditions look at. The page for it in the menu: log in, the list, a message when one is earned. Off by default: without it the port never uses the network.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.

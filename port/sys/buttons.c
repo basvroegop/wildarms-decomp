@@ -32,7 +32,7 @@ int Buttons_Set( void )
 void Buttons_SetPad( int set )
 {
     static const char *const names[] = {
-        [SYMBOLS_PLAYSTATION] = "PlayStation", [SYMBOLS_XBOX] = "Xbox", [SYMBOLS_DECK] = "Steam Deck", [SYMBOLS_NINTENDO_OWN] = "Nintendo",
+        [SYMBOLS_PLAYSTATION] = "PlayStation", [SYMBOLS_PS5] = "PlayStation 5", [SYMBOLS_XBOX] = "Xbox", [SYMBOLS_DECK] = "Steam Deck", [SYMBOLS_NINTENDO_OWN] = "Nintendo",
         [SYMBOLS_KEYBOARD] = "keyboard"
     };
 
@@ -62,6 +62,12 @@ void Buttons_SetKey( unsigned button, char letter )
 void Buttons_Draw( int set, int symbol, buttonPicture_t picture )
 {
     ButtonArt_Draw( set, symbol, set == SYMBOLS_KEYBOARD ? __atomic_load_n( &keyLetters[symbol], __ATOMIC_RELAXED ) : 0, picture );
+}
+
+// For port/game/controller.c. With the PlayStation's symbols too, as the disc has none of these.
+int Buttons_DrawExtra( int number, buttonPicture_t picture )
+{
+    return ButtonArt_DrawExtra( Buttons_Set(), number, picture );
 }
 
 /* ===== The game's pictures in video memory ===== */

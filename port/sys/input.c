@@ -11,7 +11,7 @@
 static const char *const buttonNames[] = {
     "select", "l3", "r3", "start", "up", "right", "down", "left",
     "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square",
-    "rstick", "tab", "f", "rctrl", "rtrigger"
+    "rstick", "back1", "back2", "back3", "back4", "misc", "touchpad", "tab", "f", "rctrl"
 };
 #define NAMES           ( sizeof( buttonNames ) / sizeof( buttonNames[0] ) )
 
@@ -31,6 +31,11 @@ unsigned Input_ButtonByName( const char *name, int length )
         }
     }
     return 0;
+}
+
+unsigned Input_ButtonOf( int number )
+{
+    return number == 0 ? 0 : 1 << ( number <= 12 ? ( number + 7 ) % 16 : number + 3 );
 }
 
 int Input_ParsePresses( const char *list )
@@ -94,7 +99,7 @@ void Input_HeedHeld( void )
 unsigned Input_Buttons( int port )
 {
     static int  asking;
-    unsigned    held;
+    unsigned    held, given;
     int         i;
 
     if ( port != 0 ) {
@@ -108,7 +113,6 @@ unsigned Input_Buttons( int port )
             held |= presses[i].buttons;
         }
     }
-    held = Forward_TakeTrigger( held );
     // the cross of a controller cannot be pressed on two sides
     if ( ( held & ( BUTTON_LEFT | BUTTON_RIGHT ) ) == ( BUTTON_LEFT | BUTTON_RIGHT ) ) {
         held &= ~( BUTTON_LEFT | BUTTON_RIGHT );
@@ -124,13 +128,11 @@ unsigned Input_Buttons( int port )
     if ( ignored & DIRECTIONS ) {
         ignored |= DIRECTIONS;              // a stick that is held passes from one direction to the next
     }
-    if ( forwardSpeed ) {
-        Forward_Look( held & ~ignored );
-    }
+    given = Forward_Look( held & ~ignored );
     pressedInDark = rushing ? ~0u : pressedInDark & held;
     if ( pressedInDark & DIRECTIONS ) {
         pressedInDark |= DIRECTIONS;
     }
-    held = MiniMap_Look( held & ~ignored & ~pressedInDark & GAME_BUTTONS );
-    return Pause_IsWaiting() ? 0 : held;
+    given = MiniMap_Look( given & ~pressedInDark & GAME_BUTTONS );
+    return Pause_IsWaiting() ? 0 : given;
 }

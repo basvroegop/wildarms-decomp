@@ -1,0 +1,31 @@
+# spare.play -- a button that fast forward has and an action of this save has as well:  slot=N
+# With cross for both only the game gets it: it is the only one of Accept. With a second one for Accept it is fast forward's.
+include port/tests/load.play
+let held : padHeld:4
+wait 60
+hold cross
+wait 6
+if held !& 0x40
+    fail nobody can say yes any more
+end
+hold none
+wait 10
+say now with a second button
+poke padActionMasks+0x2C:4 = 8
+wait 10
+hold cross
+wait 6
+if held !& 0x40
+    fail it was still the only one of Dash
+end
+hold none
+poke padActionMasks+0x48:4 = 8
+wait 10
+hold cross
+wait 6
+if held & 0x40
+    fail the game gets it
+end
+hold none
+wait 10
+stop

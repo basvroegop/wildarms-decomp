@@ -13,7 +13,10 @@ NAME picks checks by the start of their names; without one, all of them.
                 the same notes at the same distances, without a gap
     title       film, title with its music, demonstration, film, with the button held from the start: nothing goes faster
     ending      the same for the story's end
-    trigger     a controller's R2 is the game's while fast forward is off or has another button, and with the other five on the way to the title
+    trigger     R2 is the game's while fast forward is off or has another button, and with the other five on the way to the title
+    rows        its rows in "Controller Config.": buttons the game does not know, one of the game's taken from another action, both
+                sticks, what goes into the settings file; and with that file it works. Left with circle nothing changes. A button that
+                is the only one of an action in the save stays the game's
     before      only with BEFORE=FILE, the program as it was before this option: with it off all is the same (as quickbattle.py's)
     pictures    the sign in the field, in a menu, in a battle, at every shape and resolution; none in video memory, over the settings
                 or afterwards
@@ -22,7 +25,7 @@ By the real clock, one after the other:
 
     rates       vertical blanks in a second at 2, 3 and 4 x, in the field and in a battle; the pictures the window gets
     letgo       the first frames after the button is let go, and after 40 seconds of it: no jump, no freeze, no burst
-    buttons     a controller: held, switched, each of the three buttons; both sticks open the menu and nothing else
+    buttons     a controller: held, switched, the buttons of its rows; both sticks open the menu and nothing else
     menu        the settings menu in the middle of it: the game stands still, and goes on as it was
     sleep       stopped for some seconds in the middle of it
     slow        a machine that cannot draw that fast: as fast as it goes, and the music whole
@@ -473,6 +476,22 @@ def buttons():
         game.end()
     finally:
         game.stop()
+    game = beat('buttons-more', '--fast-forward=3', '--forward-hold=back1', '--forward-hold2=back3', '--forward-switch=misc', '--forward-switch2=l2')
+    try:
+        for button in range(20):                        # SDL's order: the sixteenth is MISC1, then the four on the back
+            if button in (5, 6, 7, 8):                  # the start of the game's menu, and the sticks
+                continue
+            game.tell('button %d 1' % button)
+            expect(game, 3 if button in (15, 16, 18) else 1, 'button %d' % button)
+            game.tell('button %d 0' % button)
+            expect(game, 3 if button == 15 else 1, 'button %d let go' % button)
+            if button == 15:                            # switched on: the trigger ends it
+                game.tell(pull(30000, 4))
+                expect(game, 1, 'L2')
+                game.tell(pull(0, 4))
+        game.end()
+    finally:
+        game.stop()
     for way in 'hold', 'switch':
         for name, button, first in ('r3', 8, 7), ('l3', 7, 8):
             game = beat('buttons-%s-%s' % (way, name), '--fast-forward=2', '--forward-' + way, '--forward-button=' + name)
@@ -502,7 +521,7 @@ def buttons():
                 game.end()
             finally:
                 game.stop()
-    return 'the trigger, also not quite let go; the stick pushed to any side with some play; pressed, held and switched; the settings menu opens by both sticks and leaves no trace'
+    return 'the trigger, also not quite let go; the buttons on the back and one more; the stick pushed to any side with some play; pressed, held and switched; the settings menu opens by both sticks and leaves no trace'
 
 
 def trigger():
@@ -518,8 +537,43 @@ def trigger():
         assert re.search(r'program \d+: opening', log), kind + ': the six buttons do not lead to the title'
         return kind
 
-    return 'the game gets it, by the settings of fast forward: %s; the key for R2 is always the game\'s, and the six buttons lead to the title' % (
+    return 'the game gets it, by the settings of fast forward: %s; and the six buttons lead to the title' % (
         ', '.join('%s: %s' % (kind, ('no', 'yes')[kinds[kind][1]]) for kind in POOL.map(one, kinds)))
+
+
+def lines(path):
+    """a settings file without its remarks"""
+    return [re.sub(' *#.*', '', line) for line in path.read_text().splitlines() if not line.startswith('#')]
+
+
+def rows():
+    file = OUT / 'rows.txt'
+    file.write_text('forward = 2\nforwardbutton = r2\nforwardway = switch\n')     # as a player's from before has it
+    log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
+    want = ['forward = 2', 'forwardbutton = r2', 'forwardway = switch', 'forwardhold = l3', 'forwardhold2 = rctrl', 'forwardswitch = triangle',
+            'forwardswitch2 = rstick']
+    assert lines(file) == want, 'the file: %s' % lines(file)
+    speeds = re.findall(r'speed: (\d) x', log)
+    assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)
+    old = OUT / 'rows-old.txt'
+    for words, options, held in (                       # old lines and options, with new ones over them
+            ('', '', 'r3 tab none none'), ('forwardbutton = r2', '', 'r2 tab none none'), ('forwardway = switch', '', 'none none r3 tab'),
+            ('forwardkey = f\nforwardhold = back1', '', 'back1 f none none'), ('forwardhold = back1', '--forward-button=l3', 'l3 tab none none'),
+            ('forwardbutton = r2', '--forward-hold=none --forward-switch2=touchpad', 'none tab none touchpad')):
+        old.write_text('forward = 2\n' + words + '\n')
+        usual = dict(forwardhold='r3', forwardhold2='tab', forwardswitch='none', forwardswitch2='none')
+        log = run('rows-old', '--frames=5', '--settings=%s' % old, *options.split())
+        numbers = dict(re.findall(r'settings: (forward\w+) is (\d+)', log))
+        found = [NAMES[int(numbers[name])] if name in numbers else word for name, word in usual.items()]
+        assert found == held.split(), '%s %s: %s' % (words, options, found)
+    log = run('rows-spare', '--skip-intro', '--play=%sspare.play,slot=0' % PLAYS, '--fast-forward=2', '--forward-hold=cross')
+    before, after = log.split('play: now with a second button')
+    assert 'speed: ' not in before and after.count('speed: 2 x') == 1, 'a button for two things: %d' % log.count('speed: 2 x')
+    return 'taken, swapped, kept in the file, and they work; the old lines and options still count; the only button of an action stays its own'
+
+
+# by their numbers, as in port/sys/settings.c
+NAMES = ('none l2 r2 l1 r1 triangle circle cross square select l3 r3 start rstick back1 back2 back3 back4 misc touchpad tab f rctrl').split()
 
 
 def menu():
@@ -699,7 +753,7 @@ def desk_focus():
     return 'held or switched on, by a key or a stick: it ends with the keyboard, and works again afterwards'
 
 
-CHECKS = clock, same_field, same_battle, same_way, same_clock, off, trigger, music, title, ending, before, pictures
+CHECKS = clock, same_field, same_battle, same_way, same_clock, off, trigger, rows, music, title, ending, before, pictures
 ALONE = rates, letgo, buttons, menu, sleep, slow, film, desk_keys, desk_focus       # these measure time
 
 

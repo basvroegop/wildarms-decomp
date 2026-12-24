@@ -75,12 +75,13 @@ the opening film, the title. Options, most of them for tests:
 | `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
-| `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
+| `--buttons=SET` | `playstation` (the default), `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
-| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
-| `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `r3` (the right stick pressed, the default), `r2` (the right trigger), `rstick` (the right stick pushed) or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
-| `--forward-switch` | from one press to the next instead of as long as it is held (`--forward-hold`) |
+| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while one of its buttons says so, see "Fast forward" |
+| `--forward-hold=B`, `--forward-hold2=B` | the two buttons to hold for it: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
+| `--forward-switch=B`, `--forward-switch2=B` | the two that switch it on and off; `none` |
+| `--forward-button=B`, `--forward-key=KEY`, `--forward-hold`, `--forward-switch` | as it was before: a button and a key, both to hold or both to switch with |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=select` | Select opens a map of the room (`--large-map=off`, the default) |
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
@@ -108,7 +109,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
-| fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right stick pressed (R3), or the right trigger (R2), or the right stick pushed to any side, or the left one pressed |
+| fast forward, when it is on in the settings | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config." |
 | the large map, when it is on in the settings | Backspace (Select) | Back (Select) |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
@@ -161,7 +162,7 @@ through Steam; those of step 6 and 7 not yet.
 6. **A second controller,** and the Deck in a dock with a television of 1080p or 4K.
 7. **Closing from Steam's menu** right after a save, then starting again: the save is there.
 8. **The battery and the heat** in half an hour of play, beside another small game.
-9. **The settings menu:** press both sticks in a town, in a battle, on the title; and Menu, Options, Settings. The hero must not move or
+9. **The settings menu:** press both sticks in a town, in a battle, on the title; and the pages behind Menu, Options. The hero must not move or
    act when it closes. Change the volume and "Start of the game", close the game, start it again. "Window" does nothing useful in
    gaming mode.
 
@@ -208,38 +209,45 @@ real sound and a controller on Windows.
 
 ## The settings menu
 
-F1, both sticks pressed (L3 + R3), or "Settings" at the end of the game's own Options window. The first two work at any
-moment, also over the logos, the title and the choice of a save. Up and down choose a line, left and right change it, cross goes to the next choice,
-circle, F1 or both sticks close. An option works at once, except the start of the game.
+All settings are in one menu, in five parts. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
+of a save. In the game's own Options window each part is a page behind the entry it belongs to; "Map" and "Settings" are entries more.
 
-| line | in `settings.txt` | default |
-|---|---|---|
-| Screen | `screen = window` or `full` | window; full in a package |
-| Picture size | `size = fill` or `whole` | fill |
-| Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
-| Resolution | `resolution = 1` to `4` | 1: as the original |
-| Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
-| Dithering | `dithering = on` or `off` | on |
-| Button symbols | `buttons = playstation`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
-| Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
-| Into a battle | `battle = original` or `quick` | original |
-| 255 item fix | `itemfix = off` or `on` | off: the trick works |
-| Fast forward | `forward = off`, `2`, `3` or `4` | off: its button does nothing |
-| Forward button | `forwardbutton = r3`, `r2`, `rstick` or `l3` | r3: the right stick pressed |
-| Forward key | `forwardkey = tab`, `f` or `rctrl` | tab |
-| Forward works | `forwardway = hold` or `switch` | hold |
-| Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
-| Large map | `largemap = off` or `select` | off: Select does nothing in the field, as in the original |
-| Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
-| Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
-| Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
-| Chest counter | `mapcount = off` or `on` | off |
-| Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
-| People on maps | `mappeople = off` or `on` | off |
-| Trail on maps | `maptrail = off` or `on` | off |
-| Start of the game | `start = intro` or `saves` | intro |
-| Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
-| All defaults | | press it twice |
+| part, and entry | line | in `settings.txt` | default |
+|---|---|---|---|
+| Screen | Screen | `screen = window` or `full` | window; full in a package |
+| | Picture size | `size = fill` or `whole` | fill |
+| | Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
+| | Resolution | `resolution = 1` to `4` | 1: as the original |
+| | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
+| | Dithering | `dithering = on` or `off` | on |
+| | *Position* | | the original's page |
+| Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
+| | *Stereo or mono* | | the original's page |
+| Controller | *Controller Config.* | | the original's screen, with fast forward's buttons |
+| | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
+| | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
+| Map | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
+| | Large map | `largemap = off` or `select` | off: Select does nothing in the field, as in the original |
+| | Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
+| | Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
+| | Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
+| | Chest counter | `mapcount = off` or `on` | off |
+| | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
+| | People on maps | `mappeople = off` or `on` | off |
+| | Trail on maps | `maptrail = off` or `on` | off |
+| Settings | Into a battle | `battle = original` or `quick` | original |
+| | 255 item fix | `itemfix = off` or `on` | off: the trick works |
+| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
+| | Start of the game | `start = intro` or `saves` | intro |
+| | All defaults | | of all parts; press it twice |
+
+Up and down choose a line, left and right change it, cross goes to the next choice; circle, F1 or both sticks close. L1 and R1 go from part to part when all are
+shown. An option works at once, except the start of the game.
+
+The lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, it goes back to the Options window.
+
+Without a line here: fast forward's buttons, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
+`forwardswitch` and `forwardswitch2`, with the words of the options above.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
 defaults. Only lines of options that changed are written; comments and what this version does not know stay. A wrong
@@ -249,12 +257,13 @@ the name. A file that is damaged (no text, or too long) counts for nothing and i
 **A new option** takes two things: a variable with its default, wherever the option does its work, and an entry in the table
 `settings[]` of `port/sys/settings.c`:
 
-    { .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
+    { .page = PAGE_SCREEN, .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
 
+- `.page` is the part it is in; the table is in the menu's order, part by part. Without one it has no line and is only in the file.
 - `.choices` is a list in the order of the variable's values 0, 1, ...: the word in the file, the text on the screen (17 letters
   at most), the command line's option. Or a number: `.most = 10, .option = "--volume="`.
-- `.label` has room for 17 letters, each line of `.help` for 38.
+- `.label` has room for 17 letters, each line of `.help` for 38; the game's letters have no semicolon.
 - `.apply` is called after a change, for what does not look at its variable all the time. It runs on the game's thread, in the menu.
 - When it only works from the next start, the help line has to say so ("Start of the game").
 
@@ -270,8 +279,9 @@ at any moment ends with the same memory as one without; only the three lists of 
 **What it is drawn with.** Letters, frame and cursor come from the game's own pictures on the disc, and the frame from the
 video memory once the game has it there: a window that the player has drawn in the game's editor is the menu's as well.
 
-**In the game's source** only `src/main/menu_status.c` changed: two calls under `#ifdef PORT`, for the entry in the Options
-window (`port/game/option.c`).
+**The Options window** (`port/game/option.c`). Nothing in the game's source is changed for it: the linker leads the calls of the window's opening, update and drawing there (`WRAPPED` in
+`port/Makefile`), which are written again for eleven lines instead of nine. Everything else knows the entries by the original's numbers, so what the window hands on is
+translated. Page and window are not open at the same time: the menu holds the game, closes, and says which of the original's pages was chosen (`SetMenu_TakeOriginal`).
 
 ## How the data and the overlays work
 
@@ -567,7 +577,7 @@ while the menus, shops, card screens, editors, battles and mini games ran:
 
 | place | how it is drawn | with another set of symbols |
 |---|---|---|
-| Options, "Controller Config." | ten pictures of `SY0.BIN`'s second sheet: four faces of 16 x 12 dots, L1 to R2 of 32 x 12, START and SELECT of 40 x 12 (`buttonGlyphs`, `src/main/menu_controller.c`), with sixteen colours that nothing else uses | all ten are others, and the colours |
+| Options, Controller, "Controller Config." | ten pictures of `SY0.BIN`'s second sheet: four faces of 16 x 12 dots, L1 to R2 of 32 x 12, START and SELECT of 40 x 12 (`buttonGlyphs`, `src/main/menu_controller.c`), with sixteen colours that nothing else uses | all ten are others, and the colours |
 | the title's line with START | one picture of 224 x 16 dots in `OP0.BIN` (`promptImage`, `src/opening/title_main.c`), drawn as 128 tiles and once more as its shadow | another word for START; the line is in the middle again |
 
 Nowhere else:
@@ -584,16 +594,29 @@ controllers go by the letters:
 
 | | cross (below) | circle (right) | square (left) | triangle (above) | L1, R1 | L2, R2 | Select, Start |
 |---|---|---|---|---|---|---|---|
+| PlayStation 5 | the four shapes, in white | | | | L1, R1 | L2, R2 | CREATE, OPTIONS |
 | Xbox | A | B | X | Y | LB, RB | LT, RT | VIEW, MENU |
 | Steam Deck | A | B | X | Y | L1, R1 | L2, R2 | VIEW, MENU |
 | Nintendo, on another make's controller | B | A | Y | X | L, R | ZL, ZR | -, + |
 | Nintendo, on its own | A (right) | B (below) | X (above) | Y (left) | L, R | ZL, ZR | -, + |
 | Keyboard | Z | X | A | S | Q, W | 1, 2 | BKSP, SPACE |
 
+The buttons that only fast forward can have (`extras` in `buttonart.c`) are not on the disc, so with the PlayStation's symbols too they are the port's. They are drawn
+into that screen in dots, not with a picture from video memory (`DrawExtra` in `port/game/controller.c`):
+
+| | L3, R3 | on the back | in the middle |
+|---|---|---|---|
+| Xbox | LS, RS | P1 to P4, as on an Elite controller | SHARE |
+| Nintendo | LS, RS | R4, L4, R5, L5 | CAPT |
+| PlayStation 5 | L3, R3 | R4, L4, R5, L5 | MIC |
+| the others | L3, R3 | R4, L4, R5, L5 | MISC |
+
+In every set: the right stick pushed is R between two arrows, the touchpad PAD, and the keys TAB, F and CTRL look like keys.
+
 The drawings are the port's own: rows of characters in `port/sys/buttonart.c`. The keyboard's letters are those printed on the
 player's keys (on a French keyboard cross is W); the keys stay where they are.
 
-**Automatic** goes by the controller that was used last, as SDL knows it: PlayStation 3, 4 and 5; Switch Pro, Joy-Cons and others that
+**Automatic** goes by the controller that was used last, as SDL knows it: PlayStation 3 and 4; PlayStation 5 (a DualSense); Switch Pro, Joy-Cons and others that
 SDL lists with Nintendo's letters; the Steam Deck's own; every other one gets Xbox's. Without a controller: the keyboard's.
 It changes when a controller comes, goes or takes over, also while the symbols are on the screen.
 
@@ -614,7 +637,7 @@ symbols it never exists.
 
 **What to know.** Behind the open settings menu the old symbols stay until it closes; the menu shows the chosen set in its title meanwhile.
 Steam can stand between a controller and the game: then every controller is an Xbox one to SDL (on a Deck: the Deck's), and "Automatic" cannot
-know better: a Nintendo controller then goes by the places, B says yes, and "Nintendo" chosen by hand shows just that. With Steam's option to use
+know better. For a DualSense choose "PlayStation 5" by hand then; a Nintendo controller then goes by the places, B says yes, and "Nintendo" chosen by hand shows just that. With Steam's option to use
 Nintendo's layout on as well, A is on the right for the port too, but as Xbox's A: choose Xbox's symbols then, whose letters are right.
 
 ## Into a battle
@@ -686,11 +709,25 @@ With the fix off the game's own function is called as before.
 
 The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
 
-**The button.** On a controller the right stick pressed, R3 (decided by the user after a first evening with R2, 2026-12-24). The other choices are the
-right trigger, the right stick pushed to any side and the left one pressed. A settings file that names a button keeps it. Both sticks together still open the menu, and that press never counts for fast forward. The keys are Tab, F or the
-right Ctrl. Like all keys they do not count while a controller plays (why: "Build and run").
+**The buttons** are two rows of the game's own "Controller Config." (Options, Controller, its first line), below "Dash": "Fast forward" as long as it is held, "Fast on/off" from one
+press to the next. Each has two places, as the other rows. At first R3, the right stick pressed (decided by the user after an evening with R2, 2026-12-24),
+and Tab are there to be held. The rows are dark as long as the speed is "Off" in the settings; they can be filled all the same.
 
-R2 is a button of the game as well, the sticks are not. So it is no longer the first choice. What the original does with it, and what is lost for who chooses it:
+- **Which.** All twelve the game knows, both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
+  DualSense), the touchpad pressed, and the keys Tab, F and the right Ctrl. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
+  Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
+- **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
+  "Dash" shares with the game's other five, not with fast forward. "Exit" does not leave while an action of the game has no button.
+- **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts for a row when it is let go, and never when it was the press of both.
+- **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Fast forward's in `settings.txt`. "Reset" puts both back.
+  So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
+- **A file from before** has `forwardbutton`, `forwardkey` and `forwardway`. They still count, for each place that no new line is about (`TakeOldNames` in `settings.c`).
+
+The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F and Ctrl do not count
+while a controller plays (why: "Build and run").
+
+A button of the game that fast forward has does nothing else any more, except in the logos, films and the title, in the port's own menu and maps, and while the speed is
+"Off". What R2, the first choice at first, does in the original:
 
 | | R2 in the original | while it is fast forward's |
 |---|---|---|
@@ -698,10 +735,6 @@ R2 is a button of the game as well, the sticks are not. So it is no longer the f
 | the field, battles | nothing beyond the lists there | nothing lost |
 | the editors for icon and window | one of the four shoulder buttons that all do the same | the other three do it |
 | the way back to the title: Start, Select and all four | one of the six | works: with the other five held the game gets it |
-| "Controller Config." | can be given a meaning, such as Dash; that is kept in the save | that meaning is lost, and R2 cannot be chosen there |
-
-The game gets R2 as ever while fast forward is off or has another button, and in the logos, films and the title. Fast forward is a matter of
-the controller only: the key that stands for R2 (2) always goes to the game.
 
 **How.** Only the vertical blanks come faster. While it is on, the game's clock stands still as with `--fast`, and waiting for a blank takes a half, a third or
 a quarter of the real time. So every frame has just the blanks it waits for. A machine that is too slow for the speed goes as
@@ -1003,12 +1036,12 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
-| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, whose R2 is when, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
+| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the map of the world on Select: the leader and the tiles are where they are in the game's picture, once round, the known places, no name over a place, by Select and by the item; after both the game goes on as if nothing had been; a minute with `JOBS=6`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
-| `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
+| `settings.py` | the settings menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
@@ -1072,7 +1105,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
+  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,

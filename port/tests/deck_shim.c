@@ -197,11 +197,11 @@ static void *Control( void *path )
     while ( fifo && fgets( line, sizeof( line ), fifo ) ) {
         SDL( LockJoysticks )();
         if ( !strcmp( line, "plug\n" ) ) {
-            device = SDL( JoystickAttachVirtual )( SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 15, 0 );
+            device = SDL( JoystickAttachVirtual )( SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 20, 0 );
             pad = Rest( device );
         } else if ( sscanf( line, "plug %x %x %99[^\n]", &vendor, &product, name ) == 3 ) {
             SDL_VirtualJoystickDesc kind = { .version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION, .type = SDL_JOYSTICK_TYPE_GAMECONTROLLER,
-                                             .naxes = 6, .nbuttons = 15, .vendor_id = vendor, .product_id = product, .name = name };
+                                             .naxes = 6, .nbuttons = 20, .vendor_id = vendor, .product_id = product, .name = name };
 
             device = SDL( JoystickAttachVirtualEx )( &kind );
             pad = Rest( device );

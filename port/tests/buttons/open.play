@@ -10,5 +10,7 @@ loop 5                                          # to the ring's last entry
 end
 press cross
 wait 24
+press cross                                     # "Controller", and the first line of that page
+wait 16
 press cross
 wait 40
