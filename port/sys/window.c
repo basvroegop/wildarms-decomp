@@ -269,6 +269,7 @@ static void DrawPicture( const picture_t *p )
 
 #define STICK_REST      12000           // of 32767: how far the stick has to go to count
 #define TRIGGER_REST    8000
+#define TRIGGER_LET_GO  6000            // the right one: a finger on it is not to switch fast forward on and off
 #define PUSHED          20000           // the right stick, as a button; it is let go below:
 #define NOT_PUSHED      12000
 #define MAX_PADS        4
@@ -348,8 +349,8 @@ static void SendButtons( void )
         held |= keysHeld;
     }
     held |= menuKeyHeld;
-    if ( ( held & 0xFFFF ) != last ) {
-        last = held & 0xFFFF;
+    if ( ( ( held & 0xFFFF ) | ( held & BUTTON_RTRIGGER ? BUTTON_R2 : 0 ) ) != last ) {
+        last = ( held & 0xFFFF ) | ( held & BUTTON_RTRIGGER ? BUTTON_R2 : 0 );
         Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
     Input_SetHeld( held );
@@ -522,7 +523,8 @@ static void OnPadAxis( const SDL_ControllerAxisEvent *event )
         pads[i].triggers = ( pads[i].triggers & ~BUTTON_L2 ) | ( event->value > TRIGGER_REST ? BUTTON_L2 : 0 );
         break;
     case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:
-        pads[i].triggers = ( pads[i].triggers & ~BUTTON_R2 ) | ( event->value > TRIGGER_REST ? BUTTON_R2 : 0 );
+        pads[i].triggers = event->value > ( pads[i].triggers & BUTTON_RTRIGGER ? TRIGGER_LET_GO : TRIGGER_REST )
+                           ? pads[i].triggers | BUTTON_RTRIGGER : pads[i].triggers & ~BUTTON_RTRIGGER;
         break;
     }
 }

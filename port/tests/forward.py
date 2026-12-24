@@ -13,6 +13,7 @@ NAME picks checks by the start of their names; without one, all of them.
                 the same notes at the same distances, without a gap
     title       film, title with its music, demonstration, film, with the button held from the start: nothing goes faster
     ending      the same for the story's end
+    trigger     a controller's R2 is the game's while fast forward is off or has another button, and with the other five on the way to the title
     before      only with BEFORE=FILE, the program as it was before this option: with it off all is the same (as quickbattle.py's)
     pictures    the sign in the field, in a menu, in a battle, at every shape and resolution; none in video memory, over the settings
                 or afterwards
@@ -57,7 +58,7 @@ from resolution import FIELD, SCENES, read          # noqa: E402
 OUT = Path('build/port/forward')
 PLAYS = 'port/tests/forward/'
 POOL = ThreadPoolExecutor(8)
-HELD = '--press=1:rstick*10000000'
+HELD = '--press=1:tab*10000000'
 BLANKS = 60000 / 1001
 RATE = 44100
 SLOW = int(os.environ.get('SLOW', 4))                # so many times as long as it takes here
@@ -354,8 +355,13 @@ def rate(game, seconds):
     return (found[-1][1] - found[0][1]) / (found[-1][0] - found[0][0])
 
 
+def pull(far, axis=5):
+    """a trigger, 0 to 32767: a joystick's axis goes from one side to the other"""
+    return 'axis %d %d' % (axis, far * 2 - 32768)
+
+
 def push(game, on):
-    return game.tell('axis 2 %d' % (30000 if on else 0))
+    return game.tell(pull(30000 if on else 0))
 
 
 def rates():
@@ -444,7 +450,19 @@ def expect(game, want, what, wait=0.12):
 def buttons():
     game = beat('buttons-hold', '--fast-forward=3')
     try:
-        for line, want in (('axis 2 9000', 1), ('axis 2 30000', 3), ('axis 2 14000', 3), ('axis 2 5000', 1), ('axis 3 -30000', 3),
+        for line, want in ((pull(7000), 1), (pull(30000), 3), (pull(7000), 3), (pull(5000), 1), (pull(30000, 4), 1), (pull(0, 4), 1),
+                           ('axis 2 30000', 1), ('axis 2 0', 1), (pull(32767), 3)):
+            game.tell(line)
+            expect(game, want, line)
+        game.tell('unplug')                             # with the trigger pulled
+        expect(game, 1, 'pulled out')
+        game.end()
+    finally:
+        game.stop()
+    game = beat('buttons-stick', '--fast-forward=3', '--forward-button=rstick')
+    try:
+        for line, want in ((pull(30000), 1), (pull(0), 1), ('axis 2 9000', 1), ('axis 2 30000', 3), ('axis 2 14000', 3),
+                           ('axis 2 5000', 1), ('axis 3 -30000', 3),
                            ('axis 3 0', 1), ('button 8 1', 1), ('button 8 0', 1), ('button 7 1', 1), ('button 7 0', 1),
                            ('axis 2 -32768', 3)):
             game.tell(line)
@@ -483,7 +501,23 @@ def buttons():
                 game.end()
             finally:
                 game.stop()
-    return 'pushed to any side with some play; pressed, held and switched; the settings menu opens by both sticks and leaves no trace'
+    return 'the trigger, also not quite let go; the stick pushed to any side with some play; pressed, held and switched; the settings menu opens by both sticks and leaves no trace'
+
+
+def trigger():
+    """who gets a controller's R2: (options, what the play is told)"""
+    kinds = {'off': ((), 1, 0), 'on': (('--fast-forward=2',), 0, 1), 'switched': (('--fast-forward=2', '--forward-switch'), 0, 1),
+             'stick': (('--fast-forward=2', '--forward-button=rstick'), 1, 0), 'l3': (('--fast-forward=4', '--forward-button=l3'), 1, 0)}
+
+    def one(kind):
+        options, game, fast = kinds[kind]
+        log = run('trigger-' + kind, '--skip-intro', '--play=%strigger.play,slot=%d,game=%d' % (PLAYS, FIELD, game), *options)
+        assert ('speed: 2 x' in log) == bool(fast), kind + ': ' + ('not faster' if fast else 'faster')
+        assert re.search(r'program \d+: opening', log), kind + ': the six buttons do not lead to the title'
+        return kind
+
+    return 'the game gets it, by the settings of fast forward: %s; the key for R2 is always the game\'s, and the six buttons lead to the title' % (
+        ', '.join('%s: %s' % (kind, ('no', 'yes')[kinds[kind][1]]) for kind in POOL.map(one, kinds)))
 
 
 def menu():
@@ -663,7 +697,7 @@ def desk_focus():
     return 'held or switched on, by a key or a stick: it ends with the keyboard, and works again afterwards'
 
 
-CHECKS = clock, same_field, same_battle, same_way, same_clock, off, music, title, ending, before, pictures
+CHECKS = clock, same_field, same_battle, same_way, same_clock, off, trigger, music, title, ending, before, pictures
 ALONE = rates, letgo, buttons, menu, sleep, slow, film, desk_keys, desk_focus       # these measure time
 
 

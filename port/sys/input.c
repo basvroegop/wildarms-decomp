@@ -11,7 +11,7 @@
 static const char *const buttonNames[] = {
     "select", "l3", "r3", "start", "up", "right", "down", "left",
     "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square",
-    "rstick", "tab", "f", "rctrl"
+    "rstick", "tab", "f", "rctrl", "rtrigger"
 };
 #define NAMES           ( sizeof( buttonNames ) / sizeof( buttonNames[0] ) )
 
@@ -105,6 +105,7 @@ unsigned Input_Buttons( int port )
             held |= presses[i].buttons;
         }
     }
+    held = Forward_TakeTrigger( held );
     // the cross of a controller cannot be pressed on two sides
     if ( ( held & ( BUTTON_LEFT | BUTTON_RIGHT ) ) == ( BUTTON_LEFT | BUTTON_RIGHT ) ) {
         held &= ~( BUTTON_LEFT | BUTTON_RIGHT );

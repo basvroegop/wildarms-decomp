@@ -54,7 +54,7 @@ DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0,
 ROWS = list(DEFAULTS)                               # in the menu's order
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), buttons=('xbox', 1), volume=('3', 3),
-             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), forwardbutton=('r3', 1), forwardkey=('f', 1),
+             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), forwardbutton=('r3', 2), forwardkey=('f', 1),
              forwardway=('switch', 1), smallmap=('upperright', 1), largemap=('select', 1), maplook=('flat', 1),
              mapchests=('on', 1), mappeople=('on', 1), maptrail=('on', 1), start=('saves', 1), keyboard=('beside', 1))                # a word of the file and its value
 POOL = ThreadPoolExecutor(8)
@@ -232,7 +232,7 @@ def file_order():
     options = dict(screen='--no-fullscreen', size='--scale=fit', aspect='--aspect=4:3', resolution='--resolution=1',
                    smooth='--smooth', dithering='--dither', buttons='--buttons=playstation', volume='--volume=9',
                    battle='--no-quick-battle', itemfix='--no-item-fix', forward='--fast-forward=off',
-                   forwardbutton='--forward-button=rstick', forwardkey='--forward-key=tab', forwardway='--forward-hold',
+                   forwardbutton='--forward-button=r2', forwardkey='--forward-key=tab', forwardway='--forward-hold',
                    smallmap='--small-map=off', largemap='--large-map=off', maplook='--map-look=tiles',
                    mapchests='--no-map-chests', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard')
     found = in_effect(run('file_order', *options.values(), settings=path))

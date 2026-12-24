@@ -64,7 +64,7 @@ static const choice_t speeds[] = {
     { "4", "4 x", "--fast-forward=4" }, {}
 };
 static const choice_t forwardButtons[] = {
-    { "rstick", "Right stick", "--forward-button=rstick" }, { "r3", "Press right stick", "--forward-button=r3" },
+    { "r2", "Right trigger", "--forward-button=r2" }, { "rstick", "Right stick", "--forward-button=rstick" }, { "r3", "Press right stick", "--forward-button=r3" },
     { "l3", "Press left stick", "--forward-button=l3" }, {}
 };
 static const choice_t forwardKeys[] = {
@@ -125,7 +125,7 @@ static const setting_t settings[] = {
     { .name = "forward", .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
       .help = { "Speeds up the game, not the music.", "Off: its button does nothing." } },
     { .name = "forwardbutton", .label = "Forward button", .value = &forwardButton, .choices = forwardButtons,
-      .help = { "On a controller: the right stick", "pushed to a side, or a stick pressed." } },
+      .help = { "R2 then no longer turns a page down in", "lists. The right stick is always free." } },
     { .name = "forwardkey", .label = "Forward key", .value = &forwardKey, .choices = forwardKeys,
       .help = { "On the keyboard.", "" } },
     { .name = "forwardway", .label = "Forward works", .value = &forwardSwitch, .choices = forwardWays,

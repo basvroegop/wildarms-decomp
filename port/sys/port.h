@@ -202,6 +202,7 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 extern int  forwardSpeed, forwardButton, forwardKey, forwardSwitch;     // settings
 
 void Forward_Look( unsigned held );                 // the buttons now, on the game's thread
+unsigned Forward_TakeTrigger( unsigned held );      // them with a controller's R2 as fast forward's button, or as the game's
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
@@ -230,6 +231,7 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 #define BUTTON_TAB          0x20000                 // keys
 #define BUTTON_F            0x40000
 #define BUTTON_RCTRL        0x80000
+#define BUTTON_RTRIGGER     0x100000                // a controller's R2: the game's, unless fast forward has it (Forward_TakeTrigger)
 #define GAME_BUTTONS        ( 0xFFFF & ~( BUTTON_L3 | BUTTON_R3 ) )
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
