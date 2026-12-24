@@ -172,6 +172,8 @@ static void Usage( void )
         "  --buttons=SET                   the button symbols the game shows: playstation (the default), xbox, deck,\n"
         "                                  nintendo, keyboard, or auto: those of the controller that plays\n"
         "  --volume=N                      0 to 10 (the default)\n"
+        "  --quick-battle, --no-quick-battle   a short fade into a battle, or the original's picture that breaks up\n"
+        "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
         "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
         "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
         "For tests and for finding faults:\n"

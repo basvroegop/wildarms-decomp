@@ -41,8 +41,9 @@ UNSET |= {0x8012DBA8 + i * 64 + at for i in range(12) for at in (48, 52, 56, 60)
 MODULES = ('boot', 'opening', 'main', 'ut0')
 FIELD, SEAL = 12, 1                                 # saves of FIRST: on a map with fights, on a seal
 
-# in one run only: the map's effects keep vectors and colours of which nobody sets the fourth part
-UNSET_IN = {'title': range(0x8016B580, 0x8016BDA0)}
+# in one run only: the map's effects keep vectors and colours of which nobody sets the fourth part; and so does the battle at the
+# end, in the block of Btl_StateLoadParty, from 40 frames after the last look on (with --quick-battle it is that far by then)
+UNSET_IN = {'title': {*range(0x8016B580, 0x8016BDA0), 0x80176134}}
 
 # While the title loads WILDARMS.EXE over its own data, it goes on with the glow of its letters and takes the times of the colours
 # from what now lies there. That is the game's own doing, but in the port jumps with addresses in the program lie there as well
@@ -128,9 +129,9 @@ def clean(log):
 
 
 def different_words(here, there, unset):
-    """how many words of two memories differ that are no addresses in the programs"""
+    """the words of two memories that differ and are no addresses in the programs; and how many are"""
     here, there = (array.array('I', JUMP.sub(b'\xB8\0\0\0\0\xFF\xE0', data)) for data in (here, there))
-    count, native = 0, 0
+    wrong, native = [], 0
     for i, (a, b) in enumerate(zip(here, there)):
         if a != b and 0x80000000 + i * 4 not in UNSET and 0x80000000 + i * 4 not in unset:
             # whole, or the 24 bits of a primitive's tag
@@ -138,8 +139,8 @@ def different_words(here, there, unset):
                     PROGRAM_FROM <= x & 0xFFFFFF for x in (a, b))):
                 native += 1
             else:
-                count += 1
-    return count, native
+                wrong.append('%08X (%08X, there %08X)' % (0x80000000 + i * 4, a, b))
+    return wrong, native
 
 
 def compare(folder):
@@ -162,10 +163,10 @@ def compare(folder):
                     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
                     bad.append('the log from line %d: %r, there %r' % (at + 1, a[at:at + 1], b[at:at + 1]))
             elif here.suffix == '.ram':
-                count, native = different_words(a, b, UNSET_IN.get(name, ()))
+                words, native = different_words(a, b, UNSET_IN.get(name, ()))
                 found.append('memory (%d addresses)' % native)
-                if count:
-                    bad.append('%d words of memory' % count)
+                if words:
+                    bad.append('%d words of memory: %s' % (len(words), ', '.join(words[:4])))
             elif hashlib.sha256(a).digest() != hashlib.sha256(b).digest():
                 bad.append(here.name)
             else:

@@ -103,6 +103,10 @@ const char *Settings_Save( void );                  // writes the file if anythi
 const char *Settings_Reset( void );                 // all defaults, also in the file
 void Settings_VBlank( void );
 
+// settings whose work is done in port/game/, where a new program makes every variable new
+extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
+extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
+
 extern volatile int setMenuOpen;                    // the menu is on the screen and the game stands still
 
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen

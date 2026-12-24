@@ -1,0 +1,33 @@
+# auto.play -- the last item goes twice without a swap, with the buttons: slot=N name=TEXT
+#
+# Rudy and Cecilia are on Auto Battle, and Rudy is badly hurt. Jack is told to use the only Heal Berry, but Rudy comes first, and
+# takes it. $name-list.png is Jack's list.
+include port/tests/load.play
+wait 40
+random 3
+poke gameState+66:1 = 1                             # gameChar_t.autoBattle: "All Out"
+poke gameState+66+104:1 = 1
+battle 1 1
+try menu max 1500
+menu
+heal lasting
+let berries = 1
+include port/tests/quick/list.play
+health 0 40
+press cross                                         # Fight
+wait 8
+hold left 6
+press left+cross                                    # Item
+wait 8
+shot $name-list.png
+press cross
+wait 8
+press cross
+wait 8
+press cross                                         # on Rudy
+until running !& 4 max 60
+wait 60
+menu max 3000
+say after
+show gameState+372:1 gameState+628:1 gameState+373:1 gameState+629:1
+stop
