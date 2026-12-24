@@ -27,6 +27,7 @@ typedef enum {
     LOG_PAD,
     LOG_CARD,
     LOG_WIN,                // every picture shown in the window, and when
+    LOG_MID,                // the shapes of a battle found again in the next picture
     LOG_PRIM,               // every primitive drawn: a lot
     LOG_COUNT
 } logKind_t;

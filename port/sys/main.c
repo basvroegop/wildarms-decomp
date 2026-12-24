@@ -195,7 +195,7 @@ static void Usage( void )
         "For tests and for finding faults:\n"
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
-        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
+        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,mid,prim or all (all but the last three)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"

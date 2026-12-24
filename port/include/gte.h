@@ -30,6 +30,9 @@ typedef struct {
     int             dqa, dqb;       // depth cueing
     int             zsf3, zsf4;     // the average-z scales
     unsigned        flag;
+
+    const void      *from[3];       // where the three input vectors came from, and
+    void            *corner[3];     // the last three screen places as corners of the scene (between.c): the port's own
 } gteState_t;
 
 extern gteState_t gte;

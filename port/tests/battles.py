@@ -14,7 +14,7 @@ Each run loads a save from build/port/cards/, mostly the first of SCEVMC0-SCUS94
 What it writes goes to build/port/battles/ (never into git): NAME.log, NAME.png, with --sheets sheet_*.png with 40
 pictures each in the order of the list, with --cover NAME.hits for port/tools/cover.py. --twins N compares every Nth call of a handwritten
 drawing function with the original's (port/sys/twins.c). --resolution N draws N times as fine (2 to 4), --aspect 16:10 or
-16:9 wider, --aspect 3440x1440 as wide as that screen. PROGRAM=FILE tries another program.
+16:9 wider, --aspect 3440x1440 as wide as that screen. --log sys,mid logs more. PROGRAM=FILE tries another program.
 """
 import argparse
 import os
@@ -168,7 +168,7 @@ def single_actions():
     return result
 
 
-def run(action, cover, twins, resolution, aspect):
+def run(action, cover, twins, resolution, aspect, log):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
     for old in OUT.glob(title + '.*'):
@@ -177,7 +177,7 @@ def run(action, cover, twins, resolution, aspect):
     shutil.copy(CARDS / (card_name + '.mcd'), card)
     names = dict(given, slot=slot, picture=base.with_suffix('.png') if script in ONE_PICTURE else base)
     command = ['timeout', str(100 * resolution), PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
-               '--card2=none', '--log=sys',
+               '--card2=none', '--log=' + log,
                '--play=port/tests/battle/%s.play,' % script + ','.join('%s=%s' % item for item in names.items())]
     if resolution > 1:
         command.insert(3, '--resolution=%d' % resolution)
@@ -230,6 +230,7 @@ def main():
     parser.add_argument('--twins', type=int, metavar='N')
     parser.add_argument('--resolution', type=int, metavar='N', default=1)
     parser.add_argument('--aspect', metavar='W:H')
+    parser.add_argument('--log', metavar='KINDS', default='sys')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     chosen = [a for a in actions() + scenes() if not args.names or any(a[0].startswith(n) for n in args.names)]
@@ -237,7 +238,7 @@ def main():
         subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
     with ThreadPoolExecutor(8) as pool:
         lines = []
-        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect), chosen):
+        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect, args.log), chosen):
             print(line, flush=True)
             lines.append(line)
     if args.twins:

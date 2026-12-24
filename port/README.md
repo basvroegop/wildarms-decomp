@@ -56,7 +56,7 @@ the opening film, the title. Options, most of them for tests:
 
 | option | what it does |
 |---|---|
-| `--log=all` or `sys,cd,gpu,snd,pad,card,prim,win` | shows library calls; `prim` (every primitive) and `win` (the pace of every picture) are not in `all` |
+| `--log=all` or `sys,cd,gpu,snd,pad,card,prim,win,mid` | shows library calls; `prim` (every primitive), `win` (the pace of every picture) and `mid` (how many shapes of a battle are found again in its next picture, `between.c`) are not in `all` |
 | `--check` | looks for the disc and the libraries, says what is missing, and ends |
 | `--skip-intro` | straight to the choice of a save, without the logos, the films and the title |
 | `--fast` | time passes only in `VSync`: every run is the same, as fast as it can be |

@@ -15,6 +15,7 @@
 #include "wide.h"
 #include "film.h"
 #include "corners.h"
+#include "between.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -556,6 +557,7 @@ static void DrawFrame( void )
         ShowDisplay();
     }
     Corner_NextFrame();
+    Between_NextList( list );
     Wide_BeginFrame();
     DrawList();
     Wide_EndFrame();
