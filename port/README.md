@@ -75,6 +75,7 @@ the opening film, the title. Options, most of them for tests:
 | `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
+| `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -90,7 +91,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | console | keyboard | controller |
 |---|---|---|
 | direction pad | arrows | direction pad, left stick |
-| cross, circle, square, triangle | Z or Enter, X or Escape, A, S | A, B, X, Y |
+| cross, circle, square, triangle | Z or Enter, X or Escape, A, S | the lower, right, left and upper one (Xbox: A, B, X, Y) |
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
@@ -201,6 +202,7 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Resolution | `resolution = 1` to `4` | 1: as the original |
 | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | Dithering | `dithering = on` or `off` | on |
+| Button symbols | `buttons = playstation`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | Start of the game | `start = intro` or `saves` | intro |
 | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
@@ -537,6 +539,35 @@ Nowhere else:
   and no button.
 - **The icon of the entry "Controller"** in the options is a small controller of no particular make.
 
+**The sets.** A button of the game is a place on the controller, never a letter, so the letter follows from the place:
+
+| | cross (below) | circle (right) | square (left) | triangle (above) | L1, R1 | L2, R2 | Select, Start |
+|---|---|---|---|---|---|---|---|
+| Xbox | A | B | X | Y | LB, RB | LT, RT | VIEW, MENU |
+| Steam Deck | A | B | X | Y | L1, R1 | L2, R2 | VIEW, MENU |
+| Nintendo | B | A | Y | X | L, R | ZL, ZR | -, + |
+| Keyboard | Z | X | A | S | Q, W | 1, 2 | BKSP, SPACE |
+
+The drawings are the port's own: rows of characters in `port/sys/buttonart.c`. The keyboard's letters are those printed on the
+player's keys (on a French keyboard cross is W); the keys stay where they are.
+
+**Automatic** goes by the controller that was used last, as SDL knows it: PlayStation 3, 4 and 5; Switch Pro, Joy-Cons and others that
+SDL lists with Nintendo's letters; the Steam Deck's own; every other one gets Xbox's. Without a controller: the keyboard's.
+It changes when a controller comes, goes or takes over, also while the symbols are on the screen.
+SDL can go by letters instead of places on Nintendo's controllers, and does by default. The port turns that off (`Window_Init`), or
+the button with "B" would do what the screen says of "A". So on those the lower button, B, means yes, as cross does.
+
+**How it gets on the screen** (`port/sys/buttons.c`). When the game draws with a texture that holds a button's picture, known by its place and
+a sum over its dots, the port's drawing takes the picture's place in video memory. From there on it is like any other texture: palette,
+shadow, blinking, resolution and shape need no care. The game must not notice, so as long as such a symbol is there, a
+second video memory (`keptVram`) has what the console's would have. Everything the game loads, clears, moves or draws goes into
+both, and it reads back only that one, as does `--shot-vram`. When the symbols have gone and both are the same again, it ends. With the PlayStation's
+symbols it never exists.
+
+**What to know.** Behind the open settings menu the old symbols stay until it closes; the menu shows the chosen set in its title meanwhile.
+Steam can stand between a controller and the game: then every controller is an Xbox one to SDL (on a Deck: the Deck's), and "Automatic" cannot
+know better; choose the set by hand. With Steam's option to swap Nintendo's letters on as well, the letters are not where this table has them.
+
 ## Sound
 
 | file | what it is |
@@ -641,6 +672,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
@@ -652,7 +684,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
     port/pk env LIMIT=300 port/tests/saves.sh port/tests/explore.play "" build/port/shots/explore seed=1,frames=10000
     port/pk python3 port/tools/compare.py sheet all.png 8 build/port/shots/explore/*.png
 
-The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution and the picture's shape each time; the run
+The command `settings EVERY [SEED]` opens the settings menu at random moments of any script, and changes the resolution, the picture's shape and the button symbols each time; the run
 must end the same as without it.
 
 **Battles.** `port/pk port/tests/battles.py` runs 1108 battles, eight at a time, in about ten minutes; `battles.py spell_2 guardian` only
@@ -713,7 +745,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".

@@ -169,6 +169,8 @@ static void Usage( void )
         "  --aspect=W:H                    4:3 (the console's), 16:10, 16:9 or screen: wider shows more at the sides\n"
         "  --resolution=N                  1 (the console's) to 4: so many times the dots across and down\n"
         "  --smooth, --no-smooth           with a higher one, corners of models between whole dots\n"
+        "  --buttons=SET                   the button symbols the game shows: playstation (the default), xbox, deck,\n"
+        "                                  nintendo, keyboard, or auto: those of the controller that plays\n"
         "  --volume=N                      0 to 10 (the default)\n"
         "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
         "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
