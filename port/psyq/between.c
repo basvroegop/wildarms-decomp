@@ -761,6 +761,9 @@ void Between_ListDrawn( void )
     if ( fresh ) {
         Forget();                               // at the price of one picture
     }
+    if ( pieceCount ) {
+        Log_Print( LOG_MID, "ground %d: %d pieces", frameCount, pieceCount );
+    }
     isRemembered = cornerCount > 0;
     picture++;
     vectors = pieceCount = 0;

@@ -148,7 +148,7 @@ static const setting_t settings[] = {
     { .name = "dithering", .page = PAGE_SCREEN, .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
     { .name = "sixty", .page = PAGE_SCREEN, .label = "Battles at 60", .value = &sixty, .choices = rates,
-      .help = { "60 pictures a second instead of 30, when", "there is time. A battle goes as fast." } },
+      .help = { "60 pictures a second instead of 30, if", "there is time. The speed is the same." } },
     { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,

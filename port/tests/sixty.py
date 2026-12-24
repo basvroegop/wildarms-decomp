@@ -43,8 +43,23 @@ HERE = Path('build/port/sixty')
 SOME = ('attack_', 'defend_0', 'arm_', 'draw_00', 'draw_07', 'spell_00', 'spell_26', 'spell_4', 'item_00', 'mystic_00', 'force_', 'guardian_0',
         'high_00', 'high_12', 'skill_00', 'skill_12', 'scene_', 'state_0', 'event_', 'auto_1', 'encounter_00', 'encounter_30')
 FRAMES = range(250, 3250, 50)
-# what to look at: the battle, the frames, and options
-SHEETS = {}
+# what to look at: the battle ("field": from the field into one), the first and the last frame, every how many, and options
+SHEETS = {
+    'in-original': ('field', 300, 420, 12),
+    'in-quick': ('field', 382, 420, 4, '--quick-battle'),
+    'camera': ('attack_0', 396, 410, 1),
+    'camera-low': ('attack_2', 526, 536, 1, '--fill-strips', '--aspect=16:10'),
+    'run-up': ('attack_0', 340, 364, 2),
+    'hit': ('attack_0', 366, 394, 2),
+    'spell-shield': ('spell_00', 404, 456, 5),
+    'spell-reflect': ('spell_03', 404, 482, 7),
+    'spell-high': ('spell_17', 404, 500, 9),
+    'spell-flame': ('spell_26', 404, 546, 13),
+    'spell-field': ('spell_40', 404, 468, 6),
+    'guardian-earth': ('guardian_00', 380, 660, 24, '--aspect=16:10'),
+    'guardian-moon': ('guardian_12', 380, 760, 32),
+    'end': ('encounter_010', 2840, 2948, 9),
+}
 
 
 def percent(part, whole):
@@ -193,18 +208,22 @@ def sheet(item):
     out = HERE / label
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    action, = [a for a in chosen([title]) if a[0] == title]
     card = out / 'card.mcd'
-    shutil.copy(battles.CARDS / (action[4][0] + '.mcd'), card)
-    names = dict(action[3], slot=action[4][1], picture=out / 'end')
+    if title == 'field':
+        shutil.copy(deck.CARD, card)
+        play = 'port/tests/deck/battle.play,slot=9'
+    else:
+        action, = [a for a in chosen([title]) if a[0] == title]
+        shutil.copy(battles.CARDS / (action[4][0] + '.mcd'), card)
+        names = dict(action[3], slot=action[4][1], picture=out / 'end')
+        play = 'port/tests/battle/%s.play,' % action[2] + ','.join('%s=%s' % pair for pair in names.items())
     subprocess.run([battles.PROGRAM, '--headless', '--fast', '--skip-intro', '--card1=%s' % card, '--card2=none', '--log=sys', '--sixty',
-                    '--frames=%d' % ( last + 2 ), '--shot-middle=%d-%d:%s' % (first, last, out / 'p'), *options,
-                    '--play=port/tests/battle/%s.play,' % action[2] + ','.join('%s=%s' % pair for pair in names.items())],
+                    '--frames=%d' % (last + 2), '--shot-middle=%d-%d:%s' % (first, last, out / 'p'), *options, '--play=' + play],
                    stdout=(out / 'log').open('w'), stderr=subprocess.STDOUT, timeout=600)
-    pictures = [str(path) for path in sorted(out.glob('p_*.png'))][::step]
-    subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(HERE / ('sheet_%s.png' % label)), '1', *pictures], check=True)
-    for path in out.glob('p_*.png'):
-        path.unlink()
+    pictures = [str(path) for path in sorted(out.glob('p_*.png')) if (int(path.stem[2:]) - first) % step == 0]
+    if pictures:
+        subprocess.run([sys.executable, 'port/tools/compare.py', 'sheet', str(HERE / ('sheet_%s.png' % label)), '1', *pictures], check=True)
+    shutil.rmtree(out)
     return '%s: %d of %s, frames %d to %d' % (label, len(pictures), title, first, last)
 
 
