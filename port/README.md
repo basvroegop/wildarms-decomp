@@ -76,6 +76,8 @@ the opening film, the title. Options, most of them for tests:
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
+| `--quick-battle` | a short fade to black into a battle instead of the picture that breaks up (`--no-quick-battle`), see "Into a battle" |
+| `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -204,6 +206,8 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Dithering | `dithering = on` or `off` | on |
 | Button symbols | `buttons = playstation`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
+| Into a battle | `battle = original` or `quick` | original |
+| 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | Start of the game | `start = intro` or `saves` | intro |
 | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | All defaults | | press it twice |
@@ -485,7 +489,7 @@ the leader walks to the edge of the picture as in the original, only further fro
 - **The strips beside the field** come from the game's functions (`port/game/sides.c`). Between a frame's work and its drawing
   the port keeps the game's variables, the scratch pad, the geometry unit and the random numbers, moves the camera 256 dots to the side,
   calls the drawing functions, copies the list, and puts everything back; the same to the other side. Sounds are silent meanwhile, and so is the
-  log. `src/` is unchanged: the linker leads four calls (`WRAPPED` in `port/Makefile`) through `port/sys/before.S`, which
+  log. `src/` is unchanged: the linker leads a few calls (`WRAPPED` in `port/Makefile`) through `port/sys/before.S`, which
   gives this work a stack of its own, for some functions of the game read what earlier calls left on theirs.
 - **256 dots**, because most clouds and mists that hang before the screen repeat after 256: they go on without a seam.
 - **The effects of the maps' own programs** (`src/cdstg*`: clouds, water, light, frames) are as wide as the console's picture, and only the
@@ -567,6 +571,42 @@ symbols it never exists.
 **What to know.** Behind the open settings menu the old symbols stay until it closes; the menu shows the chosen set in its title meanwhile.
 Steam can stand between a controller and the game: then every controller is an Xbox one to SDL (on a Deck: the Deck's), and "Automatic" cannot
 know better; choose the set by hand. With Steam's option to swap Nintendo's letters on as well, the letters are not where this table has them.
+
+## Into a battle
+
+The original breaks the picture of the field up into tiles, or whirls it round before special battles; both take 48 frames. "Quick"
+makes both a fade to black of 8 frames (`port/game/quickwipe.c`): seven pictures, each an eighth darker, and a black one. Then the battle begins as
+it always does, by fading in from black, about 15 frames later. Battles that begin without a wipe in the original still do.
+
+- `Btl_DrawWipe` draws the wipe, and the linker leads the game's call of it to `QuickWipe_Draw` (`port/sys/before.S`), so `src/` is unchanged.
+  The last picture of the field is drawn whole, as four sprites. Sprites are exact at every resolution, and in a wider picture they come with
+  their sides.
+- With the black picture the game's own wipe runs to its end in one go, into a list that is never drawn. So it has taken the same
+  random numbers and leaves the same variables behind. The encounter, the sound and the start of the music come before it and are not touched.
+- **What differs:** the battle comes 40 frames sooner, so the clocks (the play time, the frame counter), and with them the voices that still
+  sound, are at another moment. 120 frames into the battle nothing else in the console's memory differs, but for the field's old
+  lists for drawing; whole fights on Auto Battle last as long to the frame.
+- A change in the settings menu in the middle of a wipe counts from the next one on.
+
+## The "255 item trick"
+
+A command of the battle menu remembers the item and its place in the list. Whoever swaps two items later in the same turn changes the
+list but not the commands. The item is then used, but one is taken from what lies in the old place now, also when nothing is left of that: a count
+is one byte, and 0 - 1 = 255. With the fix (`port/game/itemfix.c`, off by default) the game's call of `Btl_UseItem` comes to
+the port first, which looks up where the item is now.
+
+**When none is left** the fix takes nothing, and the item still works: that is what the original does. Its menu does not give the last one away
+twice (the second member sees a count of 0 and cannot choose it), and once a command is given nothing looks again whether any are left.
+
+| way to use an item | can it go wrong in the original | with the fix |
+|---|---|---|
+| two members use an item, a third one swaps it with a single one | yes, the trick | right |
+| Cecilia's Force Mystic, Jack's Double Attack | yes, the same way: all go through `Btl_UseItem` | right |
+| a monster steals ("Pickpocket!") | it never takes from 0 itself, but after a swap it can take the single one in the old place, and the first user makes that 255 | right |
+| Auto Battle | yes, without a swap: a member on Auto Battle chooses when their turn comes, and does not count the command of the member who was asked last. So the last one can go twice | both are healed, 0 left |
+| outside battle, in shops, equipping | no: they look at the count at the moment itself | not touched |
+
+With the fix off the game's own function is called as before.
 
 ## Sound
 
@@ -673,6 +713,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game |
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
+| `quickbattle.py` | the quick way into a battle, picture by picture in every shape, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; two sheets to look at; half a minute; its scripts are in `quick/` |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
@@ -739,7 +780,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the entry "Settings" in the Options window;
-  `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests.
+  `quickwipe.c`, the fade into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.
