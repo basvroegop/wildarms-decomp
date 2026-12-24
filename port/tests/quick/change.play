@@ -1,0 +1,27 @@
+# change.play -- the setting changes in the middle of a wipe, in the port's menu: slot=N at=N, after so many frames of it; row=N, the
+# menu's line; on=1 or 0: quick, or the original's; name=TEXT.  $name-menu.png is the menu.
+include port/tests/load.play
+wait 60
+random 7
+battle 1 1
+until running & 0x04000000 max 100
+say the wipe begins
+wait at
+say the menu
+press l3+r3
+wait 8
+loop row
+    press down
+end
+if on == 1
+    press right
+else
+    press left
+end
+shot $name-menu.png
+hold circle 2
+until running !& 0x04000000 max 200
+say the wipe is over
+wait 60
+shot $name-battle.png
+stop

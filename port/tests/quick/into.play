@@ -1,0 +1,38 @@
+# into.play -- the way into a battle, a picture of every frame: slot=N wipe=0 or 1 (tiles, or the whirl of special battles)
+# pictures=N, how many   middle=N, one more so many frames into it, or 0   name=TEXT
+#
+# $name-0.png is the field before it, $name-1.png and so on follow, $name-middle.png; $name-battle.png and $name.ram are of the battle,
+# 120 frames after the end of the wipe.
+include port/tests/load.play
+wait 60
+random 7
+poke fldEncounter+16:1 = wipe
+battle 1 1
+shot $name-0.png
+until running & 0x04000000 max 100
+say the wipe begins
+let n = 1
+let after = 0
+loop 300
+    if n <= pictures
+        shot $name-$n.png
+    end
+    if n == middle
+        shot $name-middle.png
+    end
+    if after == 0 and running !& 0x04000000
+        say the wipe is over
+        let after = 1
+    end
+    if after == 121
+        shot $name-battle.png
+        dump $name.ram
+        stop
+    end
+    if after > 0
+        let after = after + 1
+    end
+    let n = n + 1
+    wait 1
+end
+fail the wipe does not end

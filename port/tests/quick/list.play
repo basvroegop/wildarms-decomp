@@ -1,0 +1,11 @@
+# list.play -- makes the party's list: "berries" Heal Berries (item 0) in the first place, one Mega Berry (item 2) in the second, and
+# nothing else (gameState.items and itemCounts)
+let i = 0
+loop 256
+    poke gameState+628+i:1 = 0
+    let i = i + 1
+end
+poke gameState+372:1 = 0
+poke gameState+373:1 = 2
+poke gameState+628:1 = berries
+poke gameState+629:1 = 1

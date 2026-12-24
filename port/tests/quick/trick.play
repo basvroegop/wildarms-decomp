@@ -1,0 +1,72 @@
+# trick.play -- the "255 item trick" with the buttons, as players do it: slot=N berries=N swap=0 or 1 name=TEXT
+#
+# Rudy and Jack are told to use a Heal Berry on Rudy. Then, with swap=1, Cecilia changes the berries' place with the Mega Berry's, and
+# defends. $name-1.png: Jack's list; $name-2.png: Cecilia's, after the swap; $name-3.png: the list in the turn after.
+include port/tests/load.play
+wait 40
+random 3
+battle 1 1
+menu
+heal lasting
+include port/tests/quick/list.play
+press cross                 # Fight
+wait 8
+let who = 0
+loop 2
+    hold left 6
+    press left+cross        # Item
+    wait 8
+    if who == 1
+        shot $name-1.png
+    end
+    press cross
+    wait 8
+    press cross             # the same one again: use it
+    wait 8
+    press cross             # on Rudy
+    wait 8
+    if who == 1
+        if berries == 1     # the menu does not give away the last one twice
+            shot $name-refused.png
+            press circle
+            wait 8
+            press circle
+            wait 8
+            hold right 6
+            press right+cross       # Defend
+            wait 8
+        end
+    end
+    let who = who + 1
+end
+if swap == 1
+    hold left 6
+    press left+cross        # Cecilia: Item
+    wait 8
+    press cross
+    wait 8
+    press right
+    wait 8
+    press cross
+    wait 8
+    shot $name-2.png
+    press circle
+    wait 8
+end
+hold right 6
+press right+cross           # Defend
+wait 4
+show partyList:4 btlCtx@+2:2 gameState+372:1 gameState+628:1 gameState+373:1 gameState+629:1
+if running & 4
+    shot $name-open.png
+    fail the menu is still open
+end
+menu
+show gameState+372:1 gameState+628:1 gameState+373:1 gameState+629:1
+press cross
+wait 8
+hold left 6
+press left+cross
+wait 8
+shot $name-3.png
+stop

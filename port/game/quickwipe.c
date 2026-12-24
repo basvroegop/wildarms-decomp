@@ -64,17 +64,19 @@ void QuickWipe_Draw( u_long *ot, s32 buf )
     if ( frame == 0 && buf == 1 ) {     // the last picture of the field is the upper one. The wipe takes the one before it
         MoveImage( &whole, 0, PICTURE_H );
     }
-    if ( frame < FRAMES ) {
+    if ( frame <= FRAMES ) {
         frame++;
     }
     ot += SCREEN_LIST;                  // what is added last is drawn first
     if ( frame < FRAMES ) {
         DrawPicture( ot, 128 - 128 * frame / FRAMES );
-    } else {
+    } else if ( frame == FRAMES ) {
         while ( Btl_IsWipeRunning() ) {
             buf ^= 1;                   // as from frame to frame, beginning with what it was in the first one
             __real_Btl_DrawWipe( unseen, buf );
         }
+    } else {                            // the battle is being entered: the wipe still draws, in the dark
+        __real_Btl_DrawWipe( unseen, buf );
     }
     SetTile( &black );                  // black dots of the picture are holes in it
     setRGB0( &black, 0, 0, 0 );
