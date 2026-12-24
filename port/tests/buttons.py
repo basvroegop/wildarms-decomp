@@ -84,7 +84,7 @@ def run(title, play, *options, intro=False, limit=100):
 # where symbols may be, in the console's dots: x0, y0, x1, y1
 CONTROLLER = [(148 + 64 * column, 43 + 13 * row, 196 + 64 * column, 55 + 13 * row)
               for column in range(2) for row in range(10)]
-TITLE = [(144, 392, 370, 410)]                      # the line and its shadow
+TITLE = [(144, 392, 370, 410), (32, 450, 100, 478)]  # the line and its shadow, and triangle for the port's settings
 
 
 def others(one, other):
@@ -274,7 +274,9 @@ def letters():
             game.end()
         finally:
             game.stop()
-        assert not others('letters-title.png', 'place-nintendo-title.png'), 'the title has another symbol'
+        x0, y0, x1, y1 = TITLE[1]                           # that one goes by the letters: triangle's place is an X, and here Y
+        wrong = [dot for dot in others('letters-title.png', 'place-nintendo-title.png') if not (x0 <= dot[0] < x1 and y0 <= dot[1] < y1)]
+        assert not wrong, 'the title has another symbol'
 
     first = POOL.submit(title_screen)
     faces = dict(POOL.map(one, LETTERS))

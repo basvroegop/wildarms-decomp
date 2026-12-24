@@ -38,6 +38,7 @@ int                 mapChests;                  // MAPCHESTS_OFF to MAPCHESTS_HI
 int                 mapPeople;                  // 1: they are marked
 int                 mapCount, mapContents;      // 1: how many chests there are, and what is in them
 int                 mapTrail;                   // 1: the party's last steps are on them
+int                 worldMapEarly;              // 1: the world's also without the Magic Map. The party still has none
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
 
 int                 mapAsked;                   // the game was about to show its own Magic Map, and this one comes instead (before.S)
@@ -367,7 +368,7 @@ static void Frame( void )
     }
     MapView_Read( &view );
     if ( view.world ) {
-        works[ROW_LARGE] = largeMap && MapView_HasMagicMap();
+        works[ROW_LARGE] = largeMap && ( worldMapEarly || MapView_HasMagicMap() );
     } else {
         seen = Seen_Map( view.map, view.layers[0].cols, view.layers[0].rows );
         if ( !seen ) {

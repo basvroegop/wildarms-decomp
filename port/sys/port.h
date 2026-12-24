@@ -501,6 +501,7 @@ enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_R
 enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also what lies hidden in pots and crates
 
 extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
+extern int  worldMapEarly;                          // setting
 extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapContents, mapPeople, mapTrail;     // settings
 extern int  mapAll;                                 // no setting: for tests
 

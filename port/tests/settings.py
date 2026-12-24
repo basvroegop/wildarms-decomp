@@ -54,7 +54,7 @@ PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0, volume=10, buttons=0, keyboard=0,
-                smallmap=0, largemap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0,
+                smallmap=0, largemap=0, earlyworldmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0,
                 battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 # numbers of buttons; these have no line there
@@ -62,7 +62,7 @@ DEFAULTS.update(largemapbutton=9, largemapbutton2=0, smallmapbutton=0, smallmapb
                 forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
-             smallmap=('upperright', 1), largemap=('on', 1), maplook=('flat', 1),
+             smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapcontents=('on', 1),
              mappeople=('on', 1), maptrail=('on', 1),
              battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
@@ -251,7 +251,7 @@ def file_order():
                    forwardswitch2='--forward-switch2=none', largemapbutton='--large-map-button=select',
                    largemapbutton2='--large-map-button2=none', smallmapbutton='--small-map-button=none',
                    smallmapbutton2='--small-map-button2=none',
-                   smallmap='--small-map=off', largemap='--large-map=off', maplook='--map-look=tiles',
+                   smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count',
                    mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard')
     found = in_effect(run('file_order', *options.values(), settings=path))

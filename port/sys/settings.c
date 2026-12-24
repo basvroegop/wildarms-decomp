@@ -91,6 +91,9 @@ static const choice_t smallMaps[] = {
 static const choice_t largeMaps[] = {
     { "off", "Off", "--large-map=off" }, { "on", "On", "--large-map=on", "select", "--large-map=select" }, {}     // it had no other button
 };
+static const choice_t worldMaps[] = {
+    { "off", "Off", "--no-early-world-map" }, { "on", "On", "--early-world-map" }, {}
+};
 static const choice_t mapLooks[] = {
     { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
     { "dark", "Rest darkened", "--map-look=dark" }, {}
@@ -143,6 +146,8 @@ static const setting_t settings[] = {
       .help = { "The room you are in, in a corner of", "the picture. A button can hide it." } },
     { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
       .help = { "A room, all of them, or the world. Its", "button: Options, Controller Config." } },
+    { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Have world map", .value = &worldMapEarly, .choices = worldMaps,
+      .help = { "Have world map before acquiring it,", "on the large map's button." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
     { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,

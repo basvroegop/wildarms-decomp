@@ -925,7 +925,7 @@ the spell Teleport can go to. It opens from the item in the menu, and on the wor
 port's comes in its place, both ways (`before.S` leads the game's call of `Menu_EnterScreen` for that screen there); off, the game's comes as ever. Without the item there is none.
 
 - It is drawn from the world's own tiles, over the whole picture. L1 and R1 make it smaller and larger: the whole world, and 2, 4 and 8 dots of the
-  original for a tile. The direction pad moves it, faster when it is held. Triangle brings it back to the party, at the size it has.
+  original for a tile. The direction pad moves it, always at the same speed. Triangle brings it back to the party, at the size it has.
 - It is one sheet and stops at the edges of its tiles, with arrows at the sides where it goes on (user, 2026-12-24). In the game Filgaia goes round there, Elw does not.
 - The names are those the game shows when one stands in a place (actors with `ACTF_PLACE`, `placeNames`). Yellow ones are known: the game's own map would show
   them, or the party has been on a map of that name since the maps are on (`seen.c`). The others are there only with "Rooms on maps" on whole, in grey, for they tell

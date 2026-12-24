@@ -21,12 +21,15 @@ of a room is looked at in minimap.py.
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
+    world_early     "Have world map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
     world_select    it holds the game, which then goes on as if nothing had been
 
 What it writes goes to build/port/minimap/large/ (never into git).
 """
 import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,6 +37,7 @@ sys.path[:0] = ['port/tests', 'port/tools']
 import forward                                      # noqa: E402
 import minimap                                      # noqa: E402
 import resolution                                   # noqa: E402
+from deck import CARD, PROGRAM                      # noqa: E402
 from minimap import ARROW, TOP, alike, arrow, bright, take       # noqa: E402
 
 OUT = Path('build/port/minimap/large')
@@ -367,6 +371,40 @@ def world_item():
     return 'by Select and from the menu; the game\'s own when the large map is off'
 
 
+def world_early():
+    """the option opens the map without the item, and that is all it does: the same items and flags, and the same card afterwards"""
+    places = {name: at for at, name in forward.quickbattle.symbols()}
+    items, flags, script = places['gameState'] + 0x174, places['gameFlags'], places['scriptBlock']
+
+    def one(job):
+        item, option, presses = job
+        title, opens = 'early-%d%d%d' % job, int(presses and (item or option))
+        card = OUT / (title + '.mcd')
+        shutil.copy(CARD, card)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--headless', '--fast', '--skip-intro', '--log=sys', '--card1=%s' % card,
+                               '--card2=none', '--large-map=on', '--%searly-world-map' % ('' if option else 'no-'),
+                               '--play=%s,%s' % ('port/tests/largemaps/early.play', ','.join('%s=%s' % pair for pair in dict(
+                                   WORLDS[0], name=OUT / title, slot=1, to=3, item=item, opens=opens, presses=presses).items()))],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        log = done.stdout.decode('latin1')
+        (OUT / (title + '.log')).write_text(log)
+        assert done.returncode == 0, '%s: %s' % (title, re.findall(r'STOP.*|play: .*', log)[-1:])
+        assert log.count('map: the world, ') == opens, '%s: %d maps' % (title, log.count('map: the world, '))
+        path = OUT / (title + '.ram')
+        memory = path.read_bytes()
+        path.unlink()
+        return [memory[at - 0x80000000:at - 0x80000000 + size] for at, size in ((items, 0x200), (flags, 0x80), (script, 0x200))], card.read_bytes()
+
+    jobs = [(item, option, presses) for item in (0, 1) for option in (0, 1) for presses in (0, 1)]
+    found = dict(zip(jobs, minimap.POOL.map(one, jobs)))
+    before = Path(CARD).read_bytes()
+    for item in 0, 1:
+        kinds = [found[item, option, presses] for option in (0, 1) for presses in (0, 1)]
+        assert all(kind[0] == kinds[0][0] for kind in kinds), 'other items or flags'
+        assert all(kind[1] == kinds[0][1] for kind in kinds) and kinds[0][1] != before, 'another card'
+    return 'without the item only with the option, with it always; items, flags and the card saved afterwards are the same'
+
+
 def world_select():
     return minimap.given_back('world', known=KNOWN, **WORLDS[0])
 
@@ -376,7 +414,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_trail, world_item, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_trail, world_item, world_early, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1
