@@ -160,13 +160,14 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
 | 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
-| 5 | A study of a 64-bit port: what it takes, and what it means for save states | proposed 2026-12-24: a state holds addresses, so it comes before them; an hour or two |
-| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
-| 7 | 60 pictures a second in battles | not begun; right after the save states (user, 2026-12-24); the largest of these |
+| 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun, waits for the 60 pictures a second |
+| 7 | 60 pictures a second in battles | begun; before the save states (user, 2026-12-24, in the evening); the largest of these |
 | | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
+| last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; not begun; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -192,8 +193,8 @@ In the order of building; each is an option and off by default, as all of the ab
 **Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
 tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
-**The maps' buttons in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". The rows "Large map" (Select at first) and "Small map" (hides it and brings
-it back; none at first), two places each.
+**The maps' button in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". One row for both maps, "Map", with two places, Select at first: it opens the
+large one, and with that off it hides the small one and brings it back. (First there was a row for each.)
 
 **The settings where a save is chosen** (user, 2026-12-24): done, see `README.md`, "The settings menu". A line at the bottom, on triangle; on the title as well.
 
@@ -283,3 +284,8 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
 - *A real one* therefore needs a 64-bit port. Android needs that too, and with it the wish for two screens. To study: types of our own for the addresses in the game's data, or
   letting a compiler do it for all of the game's code (built for a 32-bit machine such as WebAssembly's, and that turned into C).
 - *A quick one* could be the Windows program with Wine in one package; Wine runs on Apple's processors through Rosetta, which Apple is going to phase out.
+
+**Bars for the enemies' HP** (user, 2026-12-24). A setting, off by default. The original never tells how much an enemy has left. The game knows it: `hp` and `maxHp` of each unit
+(`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
+picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
+ends before it is at nothing.

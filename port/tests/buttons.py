@@ -82,8 +82,8 @@ def run(title, play, *options, intro=False, limit=100):
 
 
 # where symbols may be, in the console's dots: x0, y0, x1, y1
-CONTROLLER = [(148 + 64 * column, 43 + 13 * row, 196 + 64 * column, 55 + 13 * row)
-              for column in range(2) for row in range(10)]
+CONTROLLER = [(148 + 64 * column, 49 + 13 * row, 196 + 64 * column, 61 + 13 * row)
+              for column in range(2) for row in range(9)]
 TITLE = [(144, 392, 370, 410), (32, 450, 100, 478)]  # the line and its shadow, and triangle for the port's settings
 
 

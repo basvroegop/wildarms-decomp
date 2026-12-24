@@ -1,4 +1,4 @@
-# small.play -- to be included: presses the small map's button of buttons.play, by kind
+# second.play -- to be included: presses the second one
 if kind == 0
     press r2
 end

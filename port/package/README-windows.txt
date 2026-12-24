@@ -53,8 +53,8 @@ minutes at 3 x are half an hour.
 Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map"
 opens one of the room with Select (keyboard: Backspace); the direction pad moves it, Select or B closes it. Triangle (Y)
 shows all rooms of the place with the ways between them: go from one to the next, A shows it close up, B goes back, L1
-and R1 zoom. Other buttons for it are in Options, Controller, "Controller Config.", as for fast forward, and one that
-hides the small map and brings it back. On the world map the same button shows the world when you have the Magic Map, in
+and R1 zoom. Other buttons for it are in Options, Controller, "Controller Config.", as for fast forward. With "Large
+map" off it hides the small one and brings it back. On the world map it shows the world if you have the Magic Map, in
 place of the game's own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow places are
 those you know. "Have world map" shows it before you have found the Magic Map; you do not get the item by that. "Look of
 the maps": the game's own picture made small, only the ground you can walk on, or the picture with the rest darkened;

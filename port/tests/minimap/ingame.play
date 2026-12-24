@@ -1,0 +1,22 @@
+# ingame.play -- to be included: in a menu both buttons are the game's
+press triangle
+until running & 4
+wait 24
+if kind == 0
+    hold l2
+    wait 4
+    if held !& 1
+        fail the game does not get L2 in its menu
+    end
+    hold none
+    wait 4
+    hold r2
+    wait 4
+    if held !& 2
+        fail the game does not get R2 in its menu
+    end
+    hold none
+end
+wait 4
+mash circle 12 until running !& 4 max 300
+wait 30

@@ -151,9 +151,9 @@ static const setting_t settings[] = {
     { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
     { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner of", "the picture. A button can hide it." } },
+      .help = { "The room you are in, in a corner. With", "no large map, the Map button hides it." } },
     { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "A room, all of them, or the world. Its", "button: Options, Controller Config." } },
+      .help = { "A room, all of them, or the world. For", "its button: Map in Controller Config." } },
     { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Have world map", .value = &worldMapEarly, .choices = worldMaps,
       .help = { "Have world map before acquiring it,", "on the large map's button." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
@@ -180,11 +180,11 @@ static const setting_t settings[] = {
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first eight are rows of the game's "Controller Config." (port/game/controller.c).
-    { .name = "largemapbutton", .value = &mapButtons[0][0], .choices = buttonNames, .option = "--large-map-button=" },
-    { .name = "largemapbutton2", .value = &mapButtons[0][1], .choices = buttonNames, .option = "--large-map-button2=" },
-    { .name = "smallmapbutton", .value = &mapButtons[1][0], .choices = buttonNames, .option = "--small-map-button=" },
-    { .name = "smallmapbutton2", .value = &mapButtons[1][1], .choices = buttonNames, .option = "--small-map-button2=" },
+    // From here on none has a line in the menu. The first six are rows of the game's "Controller Config." (port/game/controller.c).
+    { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
+      .oldName = "largemapbutton", .oldOption = "--large-map-button=" },
+    { .name = "mapbutton2", .value = &mapButtons[1], .choices = buttonNames, .option = "--map-button2=",
+      .oldName = "largemapbutton2", .oldOption = "--large-map-button2=" },
     { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
     { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
     { .name = "forwardswitch", .value = &forwardButtons[1][0], .choices = buttonNames, .option = "--forward-switch=" },
@@ -196,6 +196,10 @@ static const setting_t settings[] = {
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
 #define OLD_NAMES       3                       // the last ones
+
+// For a day the small map had buttons of its own, now it shares the large one's. Nobody is told off for them.
+#define IS_GONE( name ) ( !strcasecmp( name, "smallmapbutton" ) || !strcasecmp( name, "smallmapbutton2" ) )
+#define GONE_OPTION     "--small-map-button"
 
 static int              defaults[COUNT];
 static int              filed[COUNT];           // what the file and the command line gave; another value now is to be written
@@ -305,6 +309,8 @@ int Settings_TakeOption( const char *argument )
             }
         } else if ( !strncmp( argument, s->option, strlen( s->option ) ) ) {
             value = FindWord( i, argument + strlen( s->option ) );
+        } else if ( s->oldOption && !strncmp( argument, s->oldOption, strlen( s->oldOption ) ) ) {
+            value = FindWord( i, argument + strlen( s->oldOption ) );
         }
         if ( value >= 0 ) {
             *s->value = filed[i] = value;
@@ -312,7 +318,7 @@ int Settings_TakeOption( const char *argument )
             return 1;
         }
     }
-    return 0;
+    return !strncmp( argument, GONE_OPTION, strlen( GONE_OPTION ) );
 }
 
 /* ===== The file ===== */
@@ -407,9 +413,12 @@ static int FindByName( const char *name )
 {
     int i;
 
-    for ( i = 0; i < COUNT && strcasecmp( settings[i].name, name ); i++ ) {
+    for ( i = 0; i < COUNT; i++ ) {
+        if ( !strcasecmp( settings[i].name, name ) || ( settings[i].oldName && !strcasecmp( settings[i].oldName, name ) ) ) {
+            return i;
+        }
     }
-    return i < COUNT ? i : -1;
+    return -1;
 }
 
 // The next line of a text, from *at on; its length without the end of the line.
@@ -474,11 +483,11 @@ void Settings_Load( int playerFile )
             }
             i = FindByName( name );
             value = i < 0 ? -1 : FindWord( i, word );
-            if ( i < 0 ) {
+            if ( i < 0 && !IS_GONE( name ) ) {
                 Log_Always( "settings: line %d: there is no option \"%s\"; the line is left alone", number, name );
-            } else if ( value < 0 ) {
+            } else if ( i >= 0 && value < 0 ) {
                 Log_Always( "settings: line %d: \"%s\" cannot be \"%s\"; it stays as it was", number, name, word );
-            } else if ( !given[i] ) {
+            } else if ( i >= 0 && !given[i] ) {
                 *settings[i].value = filed[i] = value;
                 found[i] = 1;
             }
