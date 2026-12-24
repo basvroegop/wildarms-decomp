@@ -15,7 +15,6 @@
 #endif
 
 #define STACK_SIZE      0x20000
-#define STRIP_TILES     1200            // MOST in port/game/strips.c
 
         .text
 
@@ -182,14 +181,17 @@ NAME( figureMark ):                     // of these two only the addresses count
         .space  4
 NAME( helpMark ):
         .space  4
+
+#ifdef _WIN32
+        .section program_stack, "bw"    // port/layout.ld
+#else
+        .section program_stack, "aw", @nobits
+#endif
         .balign 16
 gameEsp:
         .space  16
 stack:  .space  STACK_SIZE              // below 16 MB, like the game's: primitives may lie on it
 stackEnd:
-        .globl  NAME( stripTiles )      // primitives as well: port/game/strips.c
-NAME( stripTiles ):
-        .space  STRIP_TILES * 40
 
 #ifndef _WIN32
         .section .note.GNU-stack, "", @progbits

@@ -24,7 +24,7 @@
 
 extern int      sidesRunning;           // port/sys/stage.c
 
-extern POLY_FT4 stripTiles[MOST];       // port/sys/before.S: a list reaches only what lies below 16 MB
+static POLY_FT4 stripTiles[MOST];
 static struct {
     u8  table;                          // of main()'s five
     s16 entry;

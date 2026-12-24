@@ -55,7 +55,7 @@ PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, resolution=0, smooth=0, dithering=0, volume=10, buttons=0, keyboard=0,
-                smallmap=0, largemap=0, earlyworldmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0,
+                smallmap=0, largemap=0, earlyworldmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapplaces=1, mapcontents=0, mappeople=0, maptrail=0,
                 battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 # numbers of buttons; these have no line there
@@ -64,7 +64,7 @@ DEFAULTS.update(largemapbutton=9, largemapbutton2=0, smallmapbutton=0, smallmapb
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
              smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), maplook=('flat', 1),
-             maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapcontents=('on', 1),
+             maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
              mappeople=('on', 1), maptrail=('on', 1),
              battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
              largemapbutton=('touchpad', 19), largemapbutton2=('r1', 4), smallmapbutton=('back1', 14), smallmapbutton2=('rctrl', 22),
@@ -172,8 +172,9 @@ def file_write():
     def one(name):
         row, path = ROWS.index(name), OUT / ('write-%s.txt' % name)
         path.write_text(mine)
-        # to the right, to the other choice, or one louder
-        steps = OTHER[name][1] if name != 'volume' else 1
+        # to the right, to the other choice, or one louder; from the last choice (on) that is the first one (off)
+        value = OTHER[name][1]
+        steps = 1 if name == 'volume' or value < DEFAULTS[name] else value - DEFAULTS[name]
         change('file_write-' + name, row, steps, path)
         now, before = path.read_text().splitlines(), mine.splitlines()
         if name == 'volume':
@@ -183,7 +184,7 @@ def file_write():
             assert now[:-1] == before and re.match(r'%s = %s +# [\w:]+(, [\w:]+)+$' % (name, word), now[-1]), now
         found = in_effect(run('file_write-again', settings=path, save_log=False))
         assert found == dict(DEFAULTS, start=1, volume=7 if name == 'volume' else 6,
-                             **({name: steps} if name not in ('volume', 'start') else {})), found
+                             **({name: value} if name not in ('volume', 'start') else {})), found
 
     list(POOL.map(one, ROWS))
     # all the way round is no change, and nothing is written
@@ -253,7 +254,7 @@ def file_order():
                    largemapbutton2='--large-map-button2=none', smallmapbutton='--small-map-button=none',
                    smallmapbutton2='--small-map-button2=none',
                    smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', maplook='--map-look=tiles',
-                   maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count',
+                   maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count', mapplaces='--map-places',
                    mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found

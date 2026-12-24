@@ -40,6 +40,7 @@
 extern int      wideBy, tallBy, sidesRunning;       // port/sys/stage.c
 extern unsigned sidesTook;
 extern unsigned Clock_Microseconds( void );
+extern void     *Program_Memory( unsigned size );
 extern unsigned randomSeed;                 // port/psyq/libc.c
 
 // memcpy is the game's own here, which goes byte by byte. The sizes are multiples of 4.
@@ -58,24 +59,27 @@ static struct {
     char        scratch[SCRATCH_SIZE];
     gteState_t  gte;
     unsigned    randomSeed;
-} kept;
+} *kept;
 
 static void Keep( void )
 {
-    Copy( kept.variables, VARIABLES, VARIABLES_SIZE );
-    kept.mapIface = mapIface;
-    Copy( kept.scratch, SCRATCH, SCRATCH_SIZE );
-    kept.gte = gte;
-    kept.randomSeed = randomSeed;
+    if ( !kept ) {
+        kept = Program_Memory( sizeof( *kept ) );
+    }
+    Copy( kept->variables, VARIABLES, VARIABLES_SIZE );
+    kept->mapIface = mapIface;
+    Copy( kept->scratch, SCRATCH, SCRATCH_SIZE );
+    kept->gte = gte;
+    kept->randomSeed = randomSeed;
 }
 
 static void PutBack( void )
 {
-    Copy( VARIABLES, kept.variables, VARIABLES_SIZE );
-    mapIface = kept.mapIface;
-    Copy( SCRATCH, kept.scratch, SCRATCH_SIZE );
-    gte = kept.gte;
-    randomSeed = kept.randomSeed;
+    Copy( VARIABLES, kept->variables, VARIABLES_SIZE );
+    mapIface = kept->mapIface;
+    Copy( SCRATCH, kept->scratch, SCRATCH_SIZE );
+    gte = kept->gte;
+    randomSeed = kept->randomSeed;
 }
 
 /* ===== The game's drawing with a moved camera ===== */

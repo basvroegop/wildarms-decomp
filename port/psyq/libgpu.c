@@ -315,7 +315,7 @@ u_long *ClearOTagR( u_long *ot, int n )
 
     ot[0] = TAG_END;
     for ( i = 1; i < n; i++ ) {
-        ot[i] = (u_long)&ot[i - 1] & 0xFFFFFF;
+        ot[i] = Port_TagAddress( (u_long)&ot[i - 1] ) & 0xFFFFFF;
     }
     return ot;
 }

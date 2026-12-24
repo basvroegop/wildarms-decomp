@@ -37,6 +37,7 @@ int                 mapRooms;                   // 1: all of a room, 0: what has
 int                 mapChests;                  // MAPCHESTS_OFF to MAPCHESTS_HIDDEN
 int                 mapPeople;                  // 1: they are marked
 int                 mapCount, mapContents;      // 1: how many chests there are, and what is in them
+int                 mapPlaces = 1;              // 1: how many there are in each place of the world, when chests are marked
 int                 mapTrail;                   // 1: the party's last steps are on them
 int                 worldMapEarly;              // 1: the world's also without the Magic Map. The party still has none
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not

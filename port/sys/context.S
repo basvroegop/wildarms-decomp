@@ -6,6 +6,8 @@
 //
 // Windows wants to know where a thread's stack is: what the thread block (at fs:) says of it changes with the stack.
 
+#define GAME_STACK_SIZE         0x80000
+
 #ifdef _WIN32
 #define FUNCTION( name )        .globl _##name; _##name:
 #define END( name )
@@ -85,6 +87,20 @@ FUNCTION( psx_longjmp )
         jmp     *20(%edx)
         END( psx_longjmp )
 
-#ifndef _WIN32
+// not with the variables that each program finds new: some functions of the game read what earlier calls have left on it
+#ifdef _WIN32
+        .section program_stack, "bw"
+        .globl  _gameStack, _gameStackEnd
+        .balign 16
+_gameStack:
+        .space  GAME_STACK_SIZE
+_gameStackEnd:
+#else
+        .section program_stack, "aw", @nobits
+        .globl  gameStack, gameStackEnd
+        .balign 16
+gameStack:
+        .space  GAME_STACK_SIZE
+gameStackEnd:
         .section .note.GNU-stack, "", @progbits
 #endif

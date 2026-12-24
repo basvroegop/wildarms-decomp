@@ -16,8 +16,15 @@ so everybody builds their own.
 2. **The PlayStation's memory map is kept where the game uses it.** 2 MB at 0x80000000 and the scratchpad at 0x1F800000
    are mapped at those addresses (`MAP_FIXED_NOREPLACE`): the game loads its files at fixed places (0x8014F000,
    0x80164000, 0x8017C000, 0x801A3000, 0x801B0000).
-3. **Primitive tags keep 24 bits of an address.** The program is linked below 16 MB and above 2 MB, and the game runs
-   on a stack inside that range; below 2 MB a tag means 0x80000000 and up. So `addPrim` and `DrawOTag` work unchanged.
+3. **Primitive tags keep 24 bits of an address.** Whatever can be in a list lies above 2 MB and below 16 MB; below 2 MB a tag means
+   0x80000000 and up. So `addPrim` and `DrawOTag` work unchanged. `port/layout.ld` puts all variables of the game's C, of `port/game/`
+   and of `port/psyq/` first, right behind the code, and then the stacks that they run on; what `port/sys/` has, which is never in a list,
+   follows and may go on past 16 MB. Three things keep it so:
+   - linking fails, on Linux and for Windows, when one of those variables or a stack ends above 12 MB, and names it. There is no list of
+     names to keep up: a new variable of theirs is in those sections, or linking fails for that. The variables now end at 5.7 MB
+     (Windows: 5.9); the stacks lie at 8 MB and end at 8.6 in both;
+   - a large buffer of theirs is not a variable: `Program_Memory` (`program.c`) gives it, from a block behind everything else, until the next program starts. No primitive may lie in it;
+   - `setaddr`, with which the SDK's macros write a tag, looks at the address (`port/include/libgpu.h`), and stops the program right there.
 4. **The API is replaced, not the hardware.** `port/psyq/` implements the library functions (libgpu, libgte, libcd,
    libsnd, ...) natively. No register, DMA or CPU model. The GTE functions are plain integer functions with the
    chip's rounding and limits, because game logic reads their results. Video memory stays a 1024 x 512 image: the
@@ -93,6 +100,7 @@ the opening film, the title. Options, most of them for tests:
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
 | `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves and the places with a Fast Draw |
 | `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
+| `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there, and Cross changes it (`--map-places`, the default) |
 | `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
@@ -193,7 +201,7 @@ on Linux.
 | Linux | Windows |
 |---|---|
 | `mmap` at 0x80000000, 0x1F800000 and 0xBFC00000 | `VirtualAlloc` there, in a program marked "large address aware": a test program got all three in 2000 starts out of 2000 on Windows 11 |
-| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `windows.mk` checks that the game's stack is below 16 MB |
+| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `port/layout.ld` and its check are the same too (decision 3) |
 | the game's own stack (`context.S`) | the same, and the thread block (`fs:`) is told where it is, or Windows ends the program at the first fault |
 | `SIGSEGV`, `SIGTRAP`: accesses through NULL, breakpoints of tests, the report of a crash | a vectored exception handler, which gives the same functions the same registers |
 | pthreads, `clock_nanosleep`, a clock that stops in sleep | Windows' own locks, a high resolution timer, the unbiased interrupt time |
@@ -206,7 +214,7 @@ on Linux.
 **One limit.** Windows gives no memory below 64 KB, so a use of a NULL pointer is caught as on Linux. Between that and the program other
 things of Windows may lie; a pointer of the game that is wrong in just that way would hit those. None is known.
 
-**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts, from the logos and the film
+**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts of now eighteen, from the logos and the film
 through maps, menus and a save to battles, give the same video memory, main memory, sound, card and log as on Linux, to the last
 bit. With SDL's screen and sound that show nothing: 60 pictures a second, all evenly; saves, settings and folders with letters of
 any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
@@ -239,6 +247,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
 | | Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
 | | Chest counter | `mapcount = off` or `on` | off |
+| | Count per place | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
 | | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | | People on maps | `mappeople = off` or `on` | off |
 | | Trail on maps | `maptrail = off` or `on` | off |
@@ -380,7 +389,7 @@ there are three kinds:
 | what stands for the hardware and the player's machine, `port/sys/`: video memory, the sound chip, the drive, the clocks, the cards, buttons, the window, the log, the scripted player | nothing: they go on, as on the console. The new program's `ResetCallback`, `CdInit`, `SsInit` and `ResetGraph` bring the chips to a known state; the sound's tick is taken away before |
 
 The second and third kind need no list to keep up: the Makefile puts every variable of those folders in two sections,
-`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program, and linking fails when a
+`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program and clears what `Program_Memory` gave, and linking fails when a
 variable lies elsewhere. Files that several programs share (`cd_file.c`, `snd_driver.c`, ...) are compiled once for each,
 so they share no variables.
 
@@ -506,6 +515,11 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
   before this, 11 of 1195 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing:
   the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
   in both, one of them is left. The new program gives the same 1195 pictures each time.
+  So none of our addresses may be another one in each run: large buffers lie at a fixed place too (`Program_Memory`), and the game's stack
+  lies at 8 MB in every version of the program, for Linux and for Windows (`port/layout.ld`). What the two compilers leave on it still differs: of 23
+  spells tried, 18 and 26 have some sprites more or fewer on Windows (2026-12-24). With every unset variable of the game's C set to nothing
+  (`-ftrivial-auto-var-init=zero`, tried in both and not kept) those two are the same as well, so that is this fault and nothing of Windows. One of the pictures still comes in two
+  versions from run to run, `high_16` (2026-12-24, with older programs as well): some address of the system must still get there.
 
 ## A wider picture
 
@@ -967,7 +981,7 @@ Both open when the leader stands (`port/sys/pause.c`): who dashes or slides then
 the stop of a dash button let go, and not a run that goes on by itself when the screen closes. On ice they wait for 45 frames at most.
 
 While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; its button, Select, cross or circle
-closes it, and the game does not see that press. Triangle leads to all rooms.
+closes it (on the world cross can have another use, see below), and the game does not see that press. Triangle leads to all rooms.
 
 **All rooms** (`port/sys/maprooms.c`; `roomplan.c` says where each goes). The rooms of a dungeon do not fit together as they join, so this is a plan and
 no map: the rooms beside each other, each where the ways to its neighbours are the shortest without covering another one, and lines from door to door. A door in
@@ -1001,14 +1015,38 @@ all of the world's land and sea is there from the start, also where nobody can g
   them, or the party has been on a map of that name since the maps are on (`seen.c`). The others are there only with "Rooms on maps" on whole, in grey, for they tell
   what is still to come. A place that the story has not put on the world yet is on neither.
 - On the smallest size there is no room for 47 names: only the place nearest to the party has its own.
+- The arrows at the edges stand in the middle, or beside it when a name or a mark is there: they cover nothing that is to be read.
+- With "Chests on maps" on, how many treasures of each place the party has stands beside its name, see below.
 - The world is always drawn as the game has it: "Look of the maps" is for rooms. It is not noted what has been seen of it: the game's own map shows all of it.
+
+**The treasures of each place** ("Count per place", `port/game/mapplaces.c`). Beside a name on the map of the world is "3/12": as many as the counter of the maps would count there,
+by the same rules and with the same code, in one number; hidden items and Fast Draws are in it only when those are marked. With everything found the name is green. A place without
+treasures has only its name. Cross hides the numbers and shows them again, and that is kept in the settings file; Circle and the button that opened the map close it. With "Chests
+on maps" off there are none, and Cross closes the map as well. It does not hang on "Chest counter": it has a switch of its own, and a player may well want only one of them.
+
+- *Where it comes from.* The other maps are not in memory. They are read off the player's disc while the map is open, as many in a frame as go into 4 ms, and kept: all of them take
+  10 ms on the test PC, over three frames, and 2 ms at each later opening, for some depend on the story (below). Until then the names stand alone. No list of treasures is in the
+  port, but for the places with a Fast Draw. How many the party has is looked up in the game's flags each time, so it is right for any save.
+- *What belongs to a place:* what is behind its mark. That is the map its door leads to, and from there each map that a door, a shelf or a person leads on to, up to one that has a
+  mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, each Elw Pyramid all of them and the Abyss, Port Timney its
+  harbour. The names of the maps do not tell that, the doors do. No treasure is in two places.
+- *The same place at another time of the story* is a map of its own (Adlehyde has eight), nearly always with the same flags: a treasure counts once. Only the castle of Adlehyde
+  gets ten chests more. There the script of the door is followed as the game would now, so the number is that of the castle the player would find, and it grows when the later one
+  comes. Nothing announces that beforehand.
+- *Places without a mark.* No door leads to Malduke and the Gate Generator from the world: only scenes bring the party there. They stand on a line of their own at the bottom, under
+  the same condition as a name: the party has been there, or "Rooms on maps" is on whole. What lies about in the world itself is on that line too, with the blue mark, when hidden
+  items are marked.
+- *What it tells.* The number is there where the name is. That a known place has more than the party has seen of it is told, as the counter does on the other maps, whose number is
+  of all rooms, seen or not.
+- *What it cannot know.* What has no flag is not counted, as ever: three chests of the Ghost Ship and an animal in Surf Village. Items that a person or a scene gives are no
+  treasures here. And a number does not say whether what is missing can still be had: the Gate Generator, for one, is only on the way at one time of the story.
 
 **The game stays the same.** The maps are drawn over the picture on its way to the screen, never into the game's memory or video memory.
 `minimap.py` holds a field, menus, a walk and a battle with both on against the same without. (It found one word that was not the
 same: `Fld_MapPtr` notes which data were asked for last. The port works that address out by itself now.) The memory card is the same as well.
 
 **What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server. The world, on the test PC at 16:10: 3 ms for each picture that moves at 3 x and 5 ms at
-4 x, once 9 ms (3 x) when it opens with the names of all 47 places, which look for room beside each other then. All rooms, there too: up to 8 ms at 3 x and
+4 x, and 10 to 20 ms once, when it opens with the names and numbers of all 47 places, which look for room beside each other then, and when Cross changes them. All rooms, there too: up to 8 ms at 3 x and
 10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
 "Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
 
@@ -1120,12 +1158,12 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, their rows in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
-| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; after both the game goes on as if nothing had been; two minutes with `JOBS=6`; its scripts are in `largemaps/` |
+| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
-| `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
+| `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -1183,12 +1221,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
 ## Layout
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it. `Dockerfile.test` adds a
-  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows.
-- `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
+  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`.
+- `port/layout.ld`: where the variables lie (decision 3).
+- `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
-  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `film.c` and `libpress.c` show the films.

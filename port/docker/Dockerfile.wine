@@ -1,0 +1,4 @@
+# The build image with Wine, to run the program for Windows on a machine without it (port/tests/windows.py wine).
+#     docker build -t wildarms-wine -f port/docker/Dockerfile.wine port/docker
+FROM wildarms-port
+RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-install-recommends wine wine32:i386 && rm -rf /var/lib/apt/lists/*

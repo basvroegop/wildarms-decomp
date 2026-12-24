@@ -154,6 +154,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | | Maps, from playing (user, 2026-12-24): the houses of a town are missing from the overview | **mended** (2026-12-24): each is a room of its own |
 | | The world map does not repeat: it stops at its edges | **done** (2026-12-24) |
 | | A button on the world map that brings it back to the party | **done** (2026-12-24): triangle |
+| | The world map shows for each place how many of its treasures have been found; Cross switches that on and off | **done** (2026-12-24): "Count per place", on with "Chests on maps" |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
@@ -176,7 +177,8 @@ In the order of building; each is an option and off by default, as all of the ab
     again at each visit and 2 (map 23) have no script. Many are on several maps, versions of one place: 373 different flags on the 116 maps that are drawn.
   - Empty chests stand only in the Memory Temple (four) and the Abyss (one). The other maps with such a kind do not place it.
   - Hidden items: about 141 actors without a picture (pots, shelves), 62 to be broken, 20 lying about; 123 different flags. Only an animal of Surf Village (Light Shroom) comes back.
-  - Places of more than one map: only Malduke has chests on several (67 or its later version 120: 14, 69: 6, 71: 4, 72: 1). `placeNames` cannot tell which maps belong together.
+  - Places of more than one map: only Malduke has chests on several (67 or its later version 120: 14, 69: 6, 71: 4, 72: 1). `placeNames` cannot tell which maps belong together; the doors can (`port/game/mapplaces.c`):
+    behind the 50 marks of the two worlds are all treasures but those of Malduke and the Gate Generator, which only scenes lead to, and each is behind one mark.
   - Items that only a script gives: 129 actors with `item` -1 whose script gives something (people, guilds, runes, tools, places with a Fast Draw). Nothing in the data tells
     a place to look at from somebody to talk to. The places with a Fast Draw are marked by a list made by hand (user, 2026-12-24), the others have no mark.
 - *The world* (user, 2026-12-24): done, see `README.md`. The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,

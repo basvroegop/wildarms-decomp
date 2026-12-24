@@ -14,11 +14,13 @@ void MapLabels_Begin( int by, int mark, int line, int farthest );
 void MapLabels_Avoid( int x, int z, int half );             // no label lies over this square
 // A label, and its mark that no label lies over. Of a town that the player does not know yet it is see-through.
 void MapLabels_Add( const char *text, int x, int z, markKind_t kind );
+void MapLabels_AddIn( const char *text, int x, int z, markKind_t kind, int letters );       // in another colour (LETTERS_DONE)
 void MapLabels_Arrange( const labelSpace_t *space );        // finds a place in space for each of them
 
 // All of it for the chests of a room. Reads the contents and finds a place in space for each label. to: the drawing, at left and top 0; by: dots for one of the console's.
 void MapLabels_Place( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part, const labelSpace_t *space, int by );
 // Onto a picture of w x h dots, where the whole part's map begins at x, z; only for the marks in what is shown of it.
 void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpace_t *shown );
+int  MapLabels_Covers( int x0, int y0, int x1, int y1 );    // whether a label or its mark lies in this part of that picture
 
 #endif

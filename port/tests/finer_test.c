@@ -31,6 +31,11 @@ void Log_Print( logKind_t kind, const char *format, ... )
 {
 }
 
+void *Program_Memory( unsigned size )
+{
+    return calloc( 1, size );
+}
+
 static unsigned seed;
 
 static int Random( int n )

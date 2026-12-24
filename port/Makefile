@@ -149,16 +149,30 @@ $(OUT)/missing.s: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O)
 $(OUT)/missing.o: $(OUT)/missing.s
 	@$(CC) -c -o $@ $<
 
-# Everything between 2 MB and 16 MB, so that a primitive's 24-bit tag can hold its address (port/README.md, 3).
-LDFLAGS := -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
+# Whatever can be a primitive lies between 2 MB and 16 MB, so that a tag's 24 bits can hold its address (port/README.md, 3): port/layout.ld
+# puts every variable of the game, of port/game/ and of port/psyq/ first, and the stacks they run on. None may end above LOW_END,
+# which leaves 4 MB to spare. No list of names: a new variable of theirs is in those sections, or linking fails (RENAME_DATA).
+# What port/sys/ has is behind them and may be anywhere. addPrim looks at the address once more (port/include/libgpu.h).
+LOW_END := 00c00000
+NM      ?= nm
+CHECK_LAYOUT = $(NM) -n $@ | awk -v lead='$(LEAD)' -v end=$(LOW_END) '\
+    isIn && $$1 > end { print "a variable that may be in a primitive\x27s tag ends above " end ": " name " at " at ", to " $$1; bad = 1 } \
+    { name = $$3; at = $$1 } \
+    $$3 == "low_from" { isIn = 1; seen += $$1 >= "00200000" } \
+    $$3 == "low_to" { isIn = 0; seen++ } \
+    $$3 == lead "gameStack" { seen += isIn } \
+    END { if ( seen != 3 ) { print "the variables do not lie as in port/layout.ld"; bad = 1 } exit bad }'
+
+LDFLAGS := -no-pie -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
     $(WRAPPED:%=-Wl,--wrap=%)
 
-$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o
+$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/Makefile
 	@objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$2 !~ /rel\.ro/ && $$3 !~ /^0*$$/ ) || / \*COM\*/ { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
-	@printf '%s\n' $^ > $(OUT)/objects.txt
+	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
+	@$(CHECK_LAYOUT)
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
 
 clean:
