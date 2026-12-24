@@ -184,6 +184,8 @@ static void Usage( void )
         "  --large-map=select, --large-map=off   Select shows it large (off is the default)\n"
         "  --map-look=LOOK                 of both: tiles (the game's own picture, small; the default), flat (only the\n"
         "                                  ground one can walk on, as a shape) or dark (the picture, the rest darker)\n"
+        "  --map-chests, --no-map-chests   whether chests that are still closed are marked on them\n"
+        "  --map-people, --no-map-people   whether people and animals are marked on them\n"
         "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
         "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
         "For tests and for finding faults:\n"

@@ -12,6 +12,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     shapes      4:3, 16:9 and 21:9 at 1 x and 4 x: at 4 x the same map, finer; in every corner; the picture around it is untouched
     looks       the three looks: only the ground is as light in the dark one as it is in the first, and that ground is the flat one's
     islands     ground that no door leads to on foot stays on the flat map once the party has stood there
+    people      a dot for each person, where he stands in memory and where he goes; none for anything hidden, or not seen yet
+    chests      a box for each closed chest; one that is opened loses it; without the options neither are there
     gone        none in a menu, on the way into a battle, in one, at the choice of a save, on the world map; Select opens nothing there
     same_...    with all of it on, in every look, the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
@@ -23,6 +25,7 @@ What it writes goes to build/port/minimap/test/ (never into git).
 """
 import os
 import re
+import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -270,6 +273,7 @@ def shapes():
 
 
 FLOOR, EDGE = b'\x50\x70\xa8', b'\xf0\xf0\xf8'     # mapdraw.c
+PERSON, CHEST = b'\x48\xf0\x60', b'\xf8\x68\xe8'
 
 
 def looks():
@@ -312,6 +316,43 @@ def islands():
     return 'there with the party on it, and when it has gone on'
 
 
+def blobs(rows, colour):
+    """the middles of the spots of a colour"""
+    dots = {(x, z) for z, row in enumerate(rows) for x in range(len(row) // 3) if row[x * 3:x * 3 + 3] == colour}
+    found = []
+    while dots:
+        todo, spot = [dots.pop()], []
+        while todo:
+            x, z = todo.pop()
+            spot.append((x, z))
+            for near in (x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1), (x, z + 2), (x, z - 2), (x, z + 3), (x, z - 3):     # over the lid
+                if near in dots:
+                    dots.remove(near)
+                    todo.append(near)
+        xs, zs = [p[0] for p in spot], [p[1] for p in spot]
+        found.append(((min(xs) + max(xs) + 1) / 2, (min(zs) + max(zs) + 1) / 2))
+    return found
+
+
+def actors(ram):
+    """from the console's memory: every actor there is, with its place, whether it is shown, a chest that is closed, somebody"""
+    def word(form, at):
+        return struct.unpack_from(form, ram, at & 0x1FFFFF)
+
+    places = {name: at for at, name in forward.quickbattle.symbols()}
+    found = []
+    for i in range(word('<i', places['actorCount'])[0]):
+        at = places['fldActors'] + i * 0xA0
+        flags, body = word('<I', at + 0x90)[0], word('<Iii', at + 0x3C)
+        dx, dz, w, _, turn, facing = word('<6h', at + 0x54)
+        show, _, picture, other = word('<4h', word('<I', at + 4)[0])
+        isShown = body[0] & 2 and not body[0] & 0x60000080 and picture >= 0
+        isOpen = show >= 0 and word('<I', places['gameFlags'] + show // 32 * 4)[0] >> show % 32 & 1
+        found.append(dict(x=body[1] + dx, z=body[2] + dz, shown=isShown, chest=flags & 0x4000 and other > 0 and not isOpen,
+                          person=turn >= 0 and facing >= 0 and w > 0 and not flags & 0x80005827))
+    return found
+
+
 def on_map(state, rows, by):
     """a function from a place in the room to one in the picture with the small map, and what of the map is drawn there"""
     size = TILE * by
@@ -326,6 +367,74 @@ def on_map(state, rows, by):
         inside = 3 * by < x < box[0] - 3 * by and 3 * by < z < box[1] - 3 * by
         return (left + x, top + z) if inside else None
     return to
+
+
+def compare_marks(title, step, state, kind, colour):
+    rows = take(OUT / ('%s-%d.png' % (title, step)))
+    path = OUT / ('%s-%d.ram' % (title, step))
+    ram = path.read_bytes()
+    path.unlink()
+    everybody, to = actors(ram), on_map(state, rows, 4)
+    wanted = [to(a['x'], a['z']) for a in everybody if a[kind] and a['shown']]
+    hidden = [to(a['x'], a['z']) for a in everybody if not a['shown']]
+    spots, right = blobs(rows, colour), 0
+
+    def near(spot, places, far):
+        return any(p and abs(p[0] - spot[0]) <= far and abs(p[1] - spot[1]) <= far for p in places)
+
+    for spot in spots:
+        if near(spot, wanted, 3):
+            right += 1
+        elif near(spot, [p for p in wanted if p], 14) or spot[0] < len(rows[0]) // 3 - (MARGIN + SMALL[0] - 3) * 4 or not (
+                (MARGIN + 3) * 4 < spot[1] < (MARGIN + SMALL[1] - 3) * 4) or spot[0] > len(rows[0]) // 3 - (MARGIN + 3) * 4:
+            continue                                # half under another mark, or cut off by the map's edge
+        else:
+            raise AssertionError('%s: a mark at %s, and nobody is there' % (title, spot))
+    arrows = blobs(rows, ARROW)
+    seen_x = (state['scrollX'], state['scrollX'] + 319)
+    for a, p in zip([a for a in everybody if a[kind] and a['shown']], wanted):
+        if p and seen_x[0] <= a['x'] <= seen_x[1] and state['scrollZ'] <= a['z'] < state['scrollZ'] + 232 and not near(p, arrows, 40):
+            assert near(p, spots, 14), '%s: no mark for the one at %d, %d' % (title, a['x'], a['z'])
+    alone = [p for p in hidden if p and not near(p, wanted, 24)]
+    assert not any(near(spot, alone, 3) for spot in spots), title + ': one that is hidden has a mark'
+    return right, len(alone), sorted(spots)
+
+
+def people():
+    places = (3, 1), (4, 0), (6, 0), (9, 1), (14, 4), (17, 0), (20, 1), (12, 1)      # maps, and which of their entrances
+
+    def one(job):
+        title = 'people-%d' % job[0]
+        found = states(run(title, 'actors', '--small-map=upperright', '--map-people', '--resolution=4', open=0, x=0, z=0, **entrance(*job)))
+        return [compare_marks(title, step, found[step], 'person', PERSON) for step in (0, 1)]
+
+    found = list(POOL.map(one, places))
+    counts = [pair[0][0] for pair in found]
+    moved = sum(pair[0][2] != pair[1][2] for pair in found)
+    assert sum(counts) >= 8 and moved, 'only %s people, and on %d maps they have moved' % (counts, moved)
+    return '%s people on maps %s, all where they stand; %d times one has gone elsewhere after two seconds; %d that are hidden have none' % (
+        counts, tuple(p[0] for p in places), moved, sum(pair[0][1] for pair in found))
+
+
+def chests():
+    row = 28, 8                                     # a map and one of its entrances: eight chests beside each other
+    names = dict(entrance(*row), open=1, x=792, z=2412)
+
+    def one(options):
+        title = 'chests-%d' % len(options)
+        return title, states(run(title, 'actors', '--small-map=upperright', '--resolution=4', *options, **names))
+
+    (off, no), (on, found) = POOL.map(one, [(), ('--map-chests', '--map-people')])
+    marks = [compare_marks(on, step, found[step], 'chest', CHEST)[2] for step in range(3)]
+    left = 320 - MARGIN - (found[0]['x1'] - found[0]['x0']) * TILE          # the whole room is on the map
+    at = (left + (names['x'] / 16 - found[0]['x0']) * TILE) * 4
+    there = [any(abs(x - at) < 5 for x, _ in some) for some in marks]       # in part under the box beside it
+    assert len(marks[0]) >= 8 and len(marks[2]) == len(marks[0]) - 1 and there == [True, True, False], 'is the opened one there: %s, of %s' % (there, marks)
+    for step in range(3):
+        rows = take(OUT / ('%s-%d.png' % (off, step)))
+        (OUT / ('%s-%d.ram' % (off, step))).unlink()
+        assert not blobs(rows, CHEST) and not blobs(rows, PERSON), 'marks without the options'
+    return '%d of them, %d when one has been opened; none without the option' % (len(marks[0]), len(marks[2]))
 
 
 def gone():
@@ -351,7 +460,7 @@ def same(scene):
         wav = OUT / (title + '.wav')
         looks = ('tiles', 'flat', 'dark')[number // 2 % 3]
         found = forward.look(title, scene, '--wav=%s' % wav, *(
-            (*BOTH, '--map-look=' + looks) if number % 2 else ()))
+            (*BOTH, '--map-chests', '--map-people', '--map-look=' + looks) if number % 2 else ()))
         sound = wav.read_bytes()
         wav.unlink()
         return found, sound
@@ -426,7 +535,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, looks, islands, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
+    for one in marks, doors, unseen, shapes, looks, islands, people, chests, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

@@ -85,6 +85,12 @@ static const choice_t mapLooks[] = {
     { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
     { "dark", "Rest darkened", "--map-look=dark" }, {}
 };
+static const choice_t chestMarks[] = {
+    { "off", "Off", "--no-map-chests" }, { "on", "On", "--map-chests" }, {}
+};
+static const choice_t peopleMarks[] = {
+    { "off", "Off", "--no-map-people" }, { "on", "On", "--map-people" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -127,6 +133,10 @@ static const setting_t settings[] = {
       .help = { "Select shows the room, unless you have", "given it a use in the game's options." } },
     { .name = "maplook", .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
+    { .name = "mapchests", .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
+      .help = { "A pink box for a chest that you have", "seen and not opened yet." } },
+    { .name = "mappeople", .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
+      .help = { "A green dot for a person or an animal,", "in the part that you have seen." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,

@@ -365,6 +365,8 @@ static int IsSeen( const mapDrawing_t *to, int x, int z )
 #define FLOOR_COLOUR    0xE05070A8u
 #define EDGE_COLOUR     0xFFF0F0F8u
 #define DOOR_COLOUR     0xFFFFC830u
+#define CHEST_COLOUR    0xFFF868E8u
+#define PERSON_COLOUR   0xFF48F060u
 #define DARK            0xFF101018u
 #define LEADER_COLOUR   0xFFF83020u
 
@@ -568,6 +570,28 @@ static void DrawDoor( const mapDrawing_t *to, const viewRoom_t *part, const view
     }
 }
 
+// A closed chest is a box with a lid, somebody is a round dot. As with the doors, a dark edge keeps them apart from what is behind.
+static void DrawMark( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark )
+{
+    int size = to->mark, x = ( mark->x - part->x0 * TILE ) * to->size / TILE - to->left - size / 2;
+    int z = ( mark->z - part->z0 * TILE ) * to->size / TILE - to->top - size / 2, i, j;
+
+    for ( j = -to->line; j < size + to->line; j++ ) {
+        for ( i = -to->line; i < size + to->line; i++ ) {
+            int fromX = 2 * i + 1 - size, fromZ = 2 * j + 1 - size, far = fromX * fromX + fromZ * fromZ;    // from the middle, in halves
+            int reach = size + 2 * to->line;
+
+            if ( mark->kind == MARK_CHEST ) {
+                int isEdge = i < 0 || j < 0 || i >= size || j >= size, lid = size > 4 && j >= size / 3 && j < size / 3 + to->line;
+
+                Dot( to, x + i, z + j, isEdge || lid ? DARK : CHEST_COLOUR );
+            } else if ( far < reach * reach ) {
+                Dot( to, x + i, z + j, far < size * size ? PERSON_COLOUR : DARK );
+            }
+        }
+    }
+}
+
 // An arrow head that points where the leader looks.
 static void DrawLeader( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
@@ -613,6 +637,14 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
 
         if ( IsMarked( door ) && IsInside( part, door->x, door->z ) && IsSeen( to, door->x / TILE, door->z / TILE ) ) {
             DrawDoor( to, part, door );
+        }
+    }
+    for ( i = 0; i < view->markCount && to->mark; i++ ) {
+        const viewMark_t *mark = &view->marks[i];
+
+        if ( ( mark->kind == MARK_CHEST ? to->chests : to->people ) && IsInside( part, mark->x, mark->z )
+             && IsSeen( to, mark->x / TILE, mark->z / TILE ) ) {
+            DrawMark( to, part, mark );
         }
     }
     if ( to->mark && IsInside( part, view->leaderX, view->leaderZ ) ) {
