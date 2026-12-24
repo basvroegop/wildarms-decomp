@@ -33,13 +33,13 @@ static void Write( void )
     if ( !file ) {
         Port_Stop( "map: %s cannot be written", path );
     }
-    fprintf( file, "map %d room %d area %d world %d leader %d %d %d height %d shown %d\n", view.map, view.room, view.area,
+    fprintf( file, "map %d room %d world %d leader %d %d %d height %d shown %d\n", view.map, view.room,
              view.world, view.leaderX, view.leaderZ, view.direction, view.height, MapView_IsShown() );
     for ( i = 0; i < view.doorCount; i++ ) {
         viewDoor_t *d = &view.doors[i];
 
-        fprintf( file, "door %d %d %d %d height %d to %d %d %d area %d\n", d->x, d->z, d->w, d->h, d->height, d->map, d->toX,
-                 d->toZ, d->area );
+        fprintf( file, "door %d %d %d %d height %d to %d %d %d\n", d->x, d->z, d->w, d->h, d->height, d->map, d->toX,
+                 d->toZ );
     }
     for ( i = 0; i < view.markCount; i++ ) {
         MapView_ReadContents( &view.marks[i], contents, sizeof( contents ) );

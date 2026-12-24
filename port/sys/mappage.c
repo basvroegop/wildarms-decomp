@@ -18,7 +18,7 @@ static unsigned     *behind, *canvas;           // PICTURE_DOTS each
 static int          shownW, shownH, more;       // the console's
 static unsigned     before;                     // the buttons a frame ago
 
-unsigned MapPage_Half( unsigned a, unsigned b )
+static unsigned Half( unsigned a, unsigned b )
 {
     return ( a >> 1 & 0x7F7F7F ) + ( b >> 1 & 0x7F7F7F );
 }
@@ -27,7 +27,7 @@ unsigned MapPage_Over( unsigned dot, unsigned behind )
 {
     int covers = dot >> 24;
 
-    return covers >= MAP_COVERS ? dot & 0xFFFFFF : covers == MAP_UNSEEN ? MapPage_Half( dot, behind ) : behind;
+    return covers >= MAP_COVERS ? dot & 0xFFFFFF : covers == MAP_UNSEEN ? Half( dot, behind ) : behind;
 }
 
 /* ===== What is written on it ===== */

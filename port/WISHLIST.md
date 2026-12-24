@@ -152,6 +152,9 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | **done** (2026-12-24): triangle on the large map |
 | 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | **done** (2026-12-24): in place of the game's Magic Map when the large map is on |
+| | Maps, from playing (user, 2026-12-24): the houses of a town are missing from the overview | **mended** (2026-12-24): each is a room of its own |
+| | The world map does not repeat: it stops at its edges | **done** (2026-12-24) |
+| | A button on the world map that brings it back to the party | **done** (2026-12-24): triangle |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
@@ -180,8 +183,8 @@ In the order of building; each is an option and off by default, as all of the ab
 - *The world* (user, 2026-12-24): done, see `README.md`. The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
   `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
   Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.
-  The trail needs longer steps here. The world goes round at its edges.
-  - Filgaia has 256 x 256 tiles and 50 places with 47 different spots (some gates belong together), Elw 110 x 110 with 5. Elw does not go round.
+  The trail needs longer steps here. The map is one sheet (user, 2026-12-24), though the game goes round at the edges.
+  - Filgaia has 256 x 256 tiles and 50 places with 47 different spots (some gates belong together), Elw 110 x 110 with 5.
   - The game opens its Magic Map by Select already, on the world map only, for who has the item: the port's comes in the same way.
   - Not on it: where the vehicles stand, and the battles' regions.
 

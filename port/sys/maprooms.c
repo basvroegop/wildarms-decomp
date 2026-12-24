@@ -196,9 +196,8 @@ static const mapView_t *ViewOf( int room )
     static mapView_t other;
 
     other = *view;
-    if ( room != view->room || view->area >= 0 ) {
+    if ( room != view->room ) {
         other.room = room;
-        other.area = -1;
         other.bounds = view->rooms[room];
         MapView_ReadLayers( &other, room );
     }

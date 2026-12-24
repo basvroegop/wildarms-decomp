@@ -4,7 +4,9 @@
 #define PORT_MAPVIEW_H
 
 #define VIEW_DOORS      128
-#define VIEW_ROOMS      64
+#define VIEW_RECTS      64                  // rooms that are a part of the map as it is
+#define VIEW_AREAS      24                  // houses: see viewRoom_t
+#define VIEW_ROOMS      ( VIEW_RECTS + VIEW_AREAS )
 #define VIEW_MARKS      128
 #define VIEW_TILES      256                 // no room is larger, across or down
 
@@ -25,10 +27,14 @@ typedef struct {
     const viewPicture_t     *pictures;
     const unsigned          *attrs;         // a word for each picture, count of them for each height
     int                     count;
+    const unsigned short    *under;         // what is under the house the party is in, row by row, or NULL: cells has the house there
+    int                     underX, underZ, underCols, underRows;
 } viewLayer_t;
 
+// In tiles, the last ones not included. A house in a town has its tiles at the side of the map, and the game puts them over the town's
+// while the party is in it. Here it is a room at its own place, all the time: what is in it is there too, and the town is as it is outside.
 typedef struct {
-    int     x0, z0, x1, z1;                 // in tiles, the last ones not included
+    int     x0, z0, x1, z1;
 } viewRoom_t;
 
 // a place that leads elsewhere
@@ -36,13 +42,12 @@ typedef struct {
     int     x, z, w, h;                     // in dots: its middle and its size
     int     height;                         // the leader's has to be the same
     int     map;                            // where to: a map, or -1 for this one
-    int     toX, toZ;                       // the leader's place there, in dots; 0, 0: only into a house or out of it
-    int     area;                           // the house, or -1
+    int     toX, toZ;                       // the leader's place there, in dots
 } viewDoor_t;
 
 // where the leader is
 typedef struct {
-    int     map, room, area;                // as in mapView_t; on the world map the room is -1
+    int     map, room;                      // as in mapView_t; on the world map the room is -1
     int     x, z;
 } viewPlace_t;
 
@@ -70,16 +75,16 @@ typedef struct {
 } viewCount_t;
 
 typedef struct {
-    int             map, room, area;        // the room is a number of rooms[]; area: the house he is in, or -1
-    int             world;                  // the world map: it goes round
-    viewRoom_t      bounds;                 // of the room, or of the house
+    int             map, room;              // a number of rooms[], also when it is a house
+    int             world;                  // the world map
+    viewRoom_t      bounds;                 // of the room
     viewRoom_t      seen;                   // the tiles that are on the screen now
     int             leaderX, leaderZ;       // in dots, the middle of the leader
     int             direction;              // 0 to 7, from north with the clock
     int             height;                 // / 2 the layer that is walked on, % 2 which of its attributes count
     int             leaderStands;           // not in the middle of a jump or a fall
     viewLayer_t     layers[2];
-    viewRoom_t      rooms[VIEW_ROOMS];      // all of the map; where there is none, x0 == x1
+    viewRoom_t      rooms[VIEW_ROOMS];      // all of the map, the houses from VIEW_RECTS on; where there is none, x0 == x1
     int             doorCount;
     viewDoor_t      doors[VIEW_DOORS];      // all of the map
     int             markCount;

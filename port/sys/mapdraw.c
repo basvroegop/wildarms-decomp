@@ -36,7 +36,13 @@ static int Wrap( int value, int size )
 
 static unsigned CellAt( const viewLayer_t *layer, int x, int z )
 {
-    return layer->cells[Wrap( z + layer->shiftZ, layer->rows ) * layer->cols + Wrap( x + layer->shiftX, layer->cols )];
+    int cellX = Wrap( x + layer->shiftX, layer->cols ), cellZ = Wrap( z + layer->shiftZ, layer->rows );
+    int underX = cellX - layer->underX, underZ = cellZ - layer->underZ;
+
+    if ( layer->under && underX >= 0 && underZ >= 0 && underX < layer->underCols && underZ < layer->underRows ) {
+        return layer->under[underZ * layer->underCols + underX] & 0x7FFF;      // the last bit is the game's: it has to be drawn
+    }
+    return layer->cells[cellZ * layer->cols + cellX];
 }
 
 // x and z in quarters of the map
@@ -535,7 +541,7 @@ static int FirstTile( int dot, int size )
 
 static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
-    int x, z, i, j, size = to->size, cols = part->x1 - part->x0, rows = part->z1 - part->z0;
+    int x, z, i, j, size = to->size;
 
     if ( !KeepFor( to, view, part ) ) {
         return;
@@ -544,8 +550,7 @@ static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const view
         for ( x = FirstTile( to->left, size ); x * size < to->left + to->w; x++ ) {
             const unsigned  *dots;
             int             isSeen;
-            int             tileX = part->x0 + ( to->round ? Wrap( x, cols ) : x );
-            int             tileZ = part->z0 + ( to->round ? Wrap( z, rows ) : z );
+            int             tileX = part->x0 + x, tileZ = part->z0 + z;
 
             if ( tileX < part->x0 || tileZ < part->z0 || tileX >= part->x1 || tileZ >= part->z1 || !IsShown( to, tileX, tileZ ) ) {
                 continue;

@@ -3,7 +3,9 @@
 // It only reads. Everything is in the console's memory already: the tables that the game itself walks by.
 //
 // A room is one of the map's rectangles: the game's camera stops at its edges, so it is what the player takes for a room.
-// A house in a town is an "area": when the party goes in, the game puts its tiles over the town's. Then the house is the room.
+// A house in a town is an "area", tiles at the side of the map: when the party goes in, the game puts them over the town's, with all that
+// is in the house, and takes them away again when the party goes out. Here each house stays where its tiles are: what is over the town
+// is told as if it were there, and the town as it is without the house (see "Houses" below).
 //
 // Doors are not marked as such. Most are actors without a picture that lie on the ground, and the script that starts when
 // the leader steps on one has a "GoTo" somewhere. So the scripts are read here, without running them (reports/mapdata.md has
@@ -20,10 +22,17 @@
 
 /* ===== The map ===== */
 
+// The first byte of a GoTo: a map, or one of these. The first two have the area as their last byte, -1: out of it. The third one leads nowhere: it
+// puts an area's tiles into the map for good.
+#define GOTO_MAPS       0x80
+#define GOTO_AREA       0xFD
+#define GOTO_AREA_2     0xFE
+#define GOTO_COPY       0xFC
+
 static s32 IsGoTo( s32 op, u8 *operands, void *place )
 {
     *(u8 **)place = operands;
-    return op == OP_GOTO;
+    return op == OP_GOTO && operands[0] != GOTO_COPY;
 }
 
 // The place that the first GoTo of a script names, on any way the script can take. NULL when there is none.
@@ -32,6 +41,324 @@ static u8 *FindGoTo( s32 offset )
     u8 *place;
 
     return offset && Script_Look( offset, IsGoTo, &place ) ? place : NULL;
+}
+
+/* ===== Rooms ===== */
+
+static void ReadRoom( viewRoom_t *to, const mapRect_t *from )
+{
+    to->x0 = from->x0;
+    to->z0 = from->z0;
+    to->x1 = from->x1 & 0xF000 ? ( from->x1 & 0xFFF ) + from->x0 : from->x1;
+    to->z1 = from->z1 & 0xF000 ? ( from->z1 & 0xFFF ) + from->z0 : from->z1;
+}
+
+// The game looks through 64 records, but a map has fewer, and nothing says how many: behind them comes the next of the map's tables.
+// What lies there, read as a room, can be thousands of tiles wide.
+static s32 CountRecords( const void *table, s32 size, s32 most )
+{
+    const u8    *from = table, *end = from + most * size;
+    const void  *const others[] = { fldMap.rects, fldMap.areas, fldMap.tileAnims, fldMap.images, fldMap.actorDefs, fldMap.kindScripts,
+                                    fldMap.rectScripts, fldMap.scripts, fldMap.soundBanks, fldMap.sounds, fldMap.header };
+    s32         i;
+
+    for ( i = 0; i < sizeof( others ) / sizeof( *others ); i++ ) {
+        const u8 *other = others[i];
+
+        if ( other > from && other < end ) {
+            end = other;
+        }
+    }
+    return ( end - from ) / size;
+}
+
+static s32 CountRooms( void )
+{
+    return CountRecords( fldMap.rects, sizeof( mapRect_t ), VIEW_RECTS );
+}
+
+// Whether it lies on the map: only then anything is drawn or looked up in it.
+static s32 IsOnMap( const viewRoom_t *room )
+{
+    return room->x0 >= 0 && room->z0 >= 0 && room->x1 > room->x0 && room->z1 > room->z0 && room->x1 <= fldLayers[0].cols
+           && room->z1 <= fldLayers[0].rows && room->x1 - room->x0 <= VIEW_TILES && room->z1 - room->z0 <= VIEW_TILES;
+}
+
+static s32 AreApart( const viewRoom_t *a, const viewRoom_t *b )
+{
+    return a->x1 <= b->x0 || b->x1 <= a->x0 || a->z1 <= b->z0 || b->z1 <= a->z0;
+}
+
+/* ===== Houses ===== */
+
+// Not every area is a house. Some are another look of the same room, which only a scene or a tool brings: map 40 has a dark one with eight,
+// for the lamps that are lit. A house has a door that leads into it, and one of its own that leads out or to its other floor.
+#define LEADS_TO_AREA   0x80000000u
+
+static s32 MarkArea( s32 op, u8 *operands, void *areas )
+{
+    s32 area = (s8)operands[6];
+
+    if ( op == OP_GOTO && ( operands[0] == GOTO_AREA || operands[0] == GOTO_AREA_2 ) ) {
+        *(u32 *)areas |= LEADS_TO_AREA | ( area >= 0 && area < VIEW_AREAS ? 1u << area : 0 );
+    }
+    return 0;
+}
+
+static viewRoom_t HouseRoom( s32 area )
+{
+    const mapArea_t *of = &fldMap.areas[area];
+
+    return (viewRoom_t){ of->x0, of->z0, of->x1 + 1, of->z1 + 1 };
+}
+
+static s32 IsIn( viewRoom_t room, s32 x, s32 z )
+{
+    return x >= room.x0 * 16 && x < room.x1 * 16 && z >= room.z0 * 16 && z < room.z1 * 16;
+}
+
+// From a place in an area as it lies over the town to the one where its tiles are, in dots.
+static s32 HomeX( s32 area )
+{
+    return area < 0 ? 0 : ( fldMap.areas[area].x0 - fldMap.areas[area].toX ) * 16;
+}
+
+static s32 HomeZ( s32 area )
+{
+    return area < 0 ? 0 : ( fldMap.areas[area].z0 - fldMap.areas[area].toZ ) * 16;
+}
+
+// The one that counts from the moment on that it begins to come into view.
+static s32 AreaNow( void )
+{
+    return areaGlow > 0 && nextArea >= 0 ? nextArea : currentArea;
+}
+
+// The area in which an actor is that lies over the town now, or -1. One that the party leaves has the other flag for a moment.
+static s32 AreaOver( const fldBody_t *body )
+{
+    return body->flags & BODYF_IN_AREA ? AreaNow() : body->flags & BODYF_LEAVING_AREA ? leavingArea : -1;
+}
+
+// Of a door at home in one of the areas that among has a bit for: which. The door out of a house lies at the lower edge of its tiles or just
+// below, and there the next house can begin.
+static s32 AreaOfDoor( s32 x, s32 z, u32 among )
+{
+    s32 up, i;
+
+    for ( up = 16; up >= 0; up -= 16 ) {
+        for ( i = 0; i < VIEW_AREAS; i++ ) {
+            if ( ( among >> i & 1 ) && IsIn( HouseRoom( i ), x, z - up ) ) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+// It is none when its tiles are a part of a room, or not on the map.
+static s32 CanBeShown( s32 area )
+{
+    viewRoom_t  house = HouseRoom( area ), room;
+    s32         count = CountRooms(), i;
+
+    for ( i = 0; i < count; i++ ) {
+        ReadRoom( &room, &fldMap.rects[i] );
+        if ( IsOnMap( &room ) && !AreApart( &house, &room ) ) {
+            return 0;
+        }
+    }
+    return IsOnMap( &house );
+}
+
+// An actor that brings the leader elsewhere when he touches it.
+static s32 IsDoor( const fldActor_t *actor )
+{
+    return ( actor->flags & ACTF_ON_TOUCH ) && !( actor->flags & ACTF_LOOSE ) && ( actor->body.flags & BODYF_SHOWN )
+           && !( actor->body.flags & ( BODYF_CARRIED | BODYF_FALLING | BODYF_SCRIPTED ) ) && actor->def != NULL;
+}
+
+// The first room that has this place, or -1.
+static s32 RoomAt( s32 x, s32 z )
+{
+    s32 count = CountRooms(), i;
+
+    for ( i = 0; i < count; i++ ) {
+        viewRoom_t room;
+
+        ReadRoom( &room, &fldMap.rects[i] );
+        if ( IsOnMap( &room ) && IsIn( room, x, z ) ) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The room it is placed in: the town.
+static s32 TownOf( s32 area )
+{
+    return RoomAt( fldMap.areas[area].toX * 16, fldMap.areas[area].toZ * 16 );
+}
+
+// The door into a house is in a room or in another house that can be entered. In map 4 (and its later looks) three have theirs in an area
+// that is another look of a quarter of the town, and no script puts that into the map: they are left over, with what lies in them.
+static u32 leftOver;
+
+static u32 FindHouses( void )
+{
+    s32 count = CountRecords( fldMap.areas, sizeof( mapArea_t ), VIEW_AREAS ), i;
+    u32 leadsTo[VIEW_AREAS] = { 0 }, ledTo = 0, hasDoor = 0, all = 0, found = 0, before;
+
+    for ( i = 0; i < count; i++ ) {
+        all |= CanBeShown( i ) << i;
+    }
+    for ( i = 0; i < actorCount && all; i++ ) {
+        const fldActor_t    *actor = &fldActors[i];
+        const fldBody_t     *body = &actor->body;
+        s32                 over = AreaOver( body ), x = body->x + body->centreX + HomeX( over ), z = body->z + body->centreZ + HomeZ( over );
+        s32                 at = AreaOfDoor( x, z, all );
+        u32                 areas = 0;
+
+        if ( !IsDoor( actor ) || !fldMap.kindScripts[actor->def->kind] ) {
+            continue;
+        }
+        Script_Look( fldMap.kindScripts[actor->def->kind], MarkArea, &areas );
+        ledTo |= areas;
+        if ( areas && at >= 0 ) {
+            hasDoor |= 1u << at;
+            leadsTo[at] |= areas;
+        } else if ( RoomAt( x, z ) >= 0 ) {
+            found |= areas;
+        }
+    }
+    do {
+        before = found;
+        for ( i = 0; i < count; i++ ) {
+            found |= found >> i & 1 ? leadsTo[i] : 0;
+        }
+    } while ( found != before );
+    leftOver = all & ledTo & hasDoor & ~found;
+    return all & found & hasDoor;
+}
+
+// Changes when the map does, and when a door comes, goes or gets another place.
+static u32 DoorsNow( void )
+{
+    u32 sum = gameState.map * 31 + actorCount;
+    s32 i;
+
+    for ( i = 0; i < actorCount; i++ ) {
+        const fldBody_t *body = &fldActors[i].body;
+        s32             over = AreaOver( body );
+
+        if ( IsDoor( &fldActors[i] ) ) {
+            sum = sum * 31 + body->x + HomeX( over );
+            sum = sum * 31 + body->z + HomeZ( over );
+        }
+    }
+    return sum;
+}
+
+// A bit for each area of the map that is a house. They are asked for many times in a frame, and seldom change.
+static u32 Houses( void )
+{
+    static u32  houses, doors, frame;
+    static void *base;
+    u32         now;
+
+    if ( frame == frameTimer.vsyncs && base == fldMap.base ) {
+        return houses;
+    }
+    frame = frameTimer.vsyncs;
+    now = fldMap.areas != NULL ? DoorsNow() : 0;
+    if ( doors != now || base != fldMap.base ) {
+        doors = now;
+        base = fldMap.base;
+        houses = fldMap.areas != NULL ? FindHouses() : 0;
+    }
+    return houses;
+}
+
+s32 MapView_IsLeftOver( const fldActor_t *actor )
+{
+    const fldBody_t *body = &actor->body;
+
+    return Houses() && leftOver && AreaOfDoor( body->x + body->centreX, body->z + body->centreZ, leftOver ) >= 0;
+}
+
+static s32 IsHouse( s32 area )
+{
+    return area >= 0 && area < VIEW_AREAS && ( Houses() >> area & 1 );
+}
+
+// The house whose tiles lie over the town's, or -1.
+static s32 HouseLaid( void )
+{
+    return IsHouse( AreaNow() ) ? AreaNow() : -1;
+}
+
+// The house the party is in, or -1. When it goes down into the cellar, which is a room, the house stays where it is.
+static s32 HouseNow( void )
+{
+    return HouseLaid() >= 0 && TownOf( HouseLaid() ) == currentRect ? HouseLaid() : -1;
+}
+
+static s32 HouseOver( const fldBody_t *body )
+{
+    return IsHouse( AreaOver( body ) ) ? AreaOver( body ) : -1;
+}
+
+// The middle of a body, in the town or at home in its house.
+static s32 PlaceX( const fldBody_t *body )
+{
+    return body->x + body->centreX + HomeX( HouseOver( body ) );
+}
+
+static s32 PlaceZ( const fldBody_t *body )
+{
+    return body->z + body->centreZ + HomeZ( HouseOver( body ) );
+}
+
+/* ===== Doors and marks ===== */
+
+// Where a door leads that goes into a house, out of it or to its other floor: when it does not say so the leader stays where he is, and
+// the other tiles come under him. The door of a house is a part of it.
+static void SetHouseDoor( viewDoor_t *door, s32 to )
+{
+    s32 from = AreaOfDoor( door->x, door->z, Houses() );
+
+    if ( door->toX == 0 && door->toZ == 0 ) {
+        door->toX = door->x - HomeX( from );
+        door->toZ = door->z - HomeZ( from );
+    }
+    if ( IsHouse( to ) ) {
+        door->toX += HomeX( to );
+        door->toZ += HomeZ( to );
+    }
+    if ( from >= 0 ) {
+        door->z = MIN( door->z, HouseRoom( from ).z1 * 16 - door->h / 2 - 1 );
+    }
+}
+
+// From a cellar the stairs lead to a place in the town. But there the house still lies from which the party went down.
+static void SetStairs( const mapView_t *view, viewDoor_t *door )
+{
+    s32 from = RoomAt( door->x, door->z ), i;
+
+    if ( from < 0 || door->map >= 0 ) {
+        return;
+    }
+    for ( i = 0; i < view->doorCount; i++ ) {
+        const viewDoor_t    *down = &view->doors[i];
+        s32                 house = down->map < 0 && RoomAt( down->toX, down->toZ ) == from ? AreaOfDoor( down->x, down->z, Houses() ) : -1;
+
+        if ( house >= 0 && TownOf( house ) != from
+             && AreaOfDoor( door->toX + HomeX( house ), door->toZ + HomeZ( house ), 1u << house ) == house ) {
+            door->toX += HomeX( house );
+            door->toZ += HomeZ( house );
+            return;
+        }
+    }
 }
 
 static void AddDoors( mapView_t *view )
@@ -45,24 +372,25 @@ static void AddDoors( mapView_t *view )
         viewDoor_t  *door = &view->doors[view->doorCount];
         u8          *place;
 
-        if ( !( actor->flags & ACTF_ON_TOUCH ) || ( actor->flags & ACTF_LOOSE ) || !( body->flags & BODYF_SHOWN )
-             || ( body->flags & BODYF_NO_TOUCH ) || actor->def == NULL ) {
-            continue;
-        }
-        place = FindGoTo( fldMap.kindScripts[actor->def->kind] );
+        place = IsDoor( actor ) ? FindGoTo( fldMap.kindScripts[actor->def->kind] ) : NULL;
         if ( place == NULL ) {
             continue;
         }
-        door->x = body->x + body->centreX;
-        door->z = body->z + body->centreZ;
+        door->x = PlaceX( body );
+        door->z = PlaceZ( body );
         door->w = body->width;
         door->h = body->depth;
         door->height = body->layer;
-        door->map = place[0] < 0x80 ? place[0] : -1;
+        door->map = place[0] < GOTO_MAPS ? place[0] : -1;
         door->toX = place[1] | place[2] << 8;
         door->toZ = place[3] | place[4] << 8;
-        door->area = place[0] == 0xFD || place[0] == 0xFE ? (s8)place[6] : -1;
+        if ( place[0] == GOTO_AREA || place[0] == GOTO_AREA_2 ) {
+            SetHouseDoor( door, (s8)place[6] );
+        }
         view->doorCount++;
+    }
+    for ( i = 0; i < view->doorCount; i++ ) {
+        SetStairs( view, &view->doors[i] );
     }
 }
 
@@ -91,8 +419,8 @@ static void AddMark( mapView_t *view, s32 actor, markKind_t kind )
     viewMark_t      *mark = &view->marks[view->markCount];
 
     if ( view->markCount < VIEW_MARKS ) {
-        mark->x = body->x + body->centreX;
-        mark->z = body->z + body->centreZ;
+        mark->x = PlaceX( body );
+        mark->z = PlaceZ( body );
         mark->height = body->layer;
         mark->kind = kind;
         mark->actor = actor;
@@ -108,8 +436,8 @@ static void AddMarks( mapView_t *view )
     for ( i = 0; i < actorCount; i++ ) {
         const fldActor_t *actor = &fldActors[i];
 
-        if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & ( BODYF_UNDER_AREA | BODYF_LEAVING_AREA | BODYF_FALLING ) )
-             || actor->def == NULL ) {
+        if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_FALLING ) || actor->def == NULL
+             || MapView_IsLeftOver( actor ) ) {
             continue;
         }
         if ( Treasure_IsHidden( actor ) ) {         // most have no picture: they lie in a pot or on a shelf that has one
@@ -130,58 +458,39 @@ static void AddMarks( mapView_t *view )
     }
 }
 
-// Layer i as the room has it: the second one may show another part of the map over the first (Fld_SetupLayer).
-static void ReadLayer( viewLayer_t *to, s32 i, const mapRect_t *room )
+// Layer i as the room has it: the second one may show another part of the map over the first (Fld_SetupLayer). In a house, that is the part it
+// shows over the house's place in the town.
+static void ReadLayer( viewLayer_t *to, s32 i, const mapRect_t *room, s32 house )
 {
     const fldLayer_t    *from = &fldLayers[i];
-    s32                 place = room->setup >> i * 4 & 0xF;
+    s32                 place = room->setup >> i * 4 & 0xF, isWalked = from == gameState.player->layer, now = HouseLaid();
 
     to->isDrawn = i < fldLayerCount && place != 0;
     to->order = place - 1;
-    to->moves = from != gameState.player->layer
+    to->moves = !isWalked
                 && ( room->parallax != 0 || room->driftX != 0 || room->driftY != 0 || room->wrapX != 0 || room->wrapY != 0 );
     to->cols = from->cols;
     to->rows = from->rows;
     to->shiftX = i ? room->partX - room->x0 : 0;
     to->shiftZ = i ? room->partZ - room->z0 : 0;
+    if ( house >= 0 && !isWalked ) {
+        to->shiftX -= HomeX( house ) / 16;
+        to->shiftZ -= HomeZ( house ) / 16;
+    }
+    to->under = NULL;
+    if ( now >= 0 && from->cells == gameState.player->layer->cells ) {
+        const mapArea_t *area = &fldMap.areas[now];
+
+        to->under = (const u16 *)lzRing;                // where the game keeps them (Fld_SaveAreaTiles)
+        to->underX = area->toX;
+        to->underZ = area->toZ;
+        to->underCols = area->x1 - area->x0 + 1;
+        to->underRows = area->z1 - area->z0 + 1;
+    }
     to->cells = from->cells;
     to->pictures = (const viewPicture_t *)from->tiles;
     to->attrs = (const unsigned *)from->attrs;
     to->count = from->tileCount;
-}
-
-static void ReadRoom( viewRoom_t *to, const mapRect_t *from )
-{
-    to->x0 = from->x0;
-    to->z0 = from->z0;
-    to->x1 = from->x1 & 0xF000 ? ( from->x1 & 0xFFF ) + from->x0 : from->x1;
-    to->z1 = from->z1 & 0xF000 ? ( from->z1 & 0xFFF ) + from->z0 : from->z1;
-}
-
-// The game looks through 64 records, but a map has fewer, and nothing says how many: behind them comes the next of the map's tables.
-// What lies there, read as a room, can be thousands of tiles wide.
-static s32 CountRooms( void )
-{
-    const u8    *from = (const u8 *)fldMap.rects, *end = from + VIEW_ROOMS * sizeof( mapRect_t );
-    const void  *const others[] = { fldMap.areas, fldMap.tileAnims, fldMap.images, fldMap.actorDefs, fldMap.kindScripts,
-                                    fldMap.rectScripts, fldMap.scripts, fldMap.soundBanks, fldMap.sounds, fldMap.header };
-    s32         i;
-
-    for ( i = 0; i < sizeof( others ) / sizeof( *others ); i++ ) {
-        const u8 *other = others[i];
-
-        if ( other > from && other < end ) {
-            end = other;
-        }
-    }
-    return ( end - from ) / sizeof( mapRect_t );
-}
-
-// Whether it lies on the map: only then anything is drawn or looked up in it.
-static s32 IsOnMap( const viewRoom_t *room )
-{
-    return room->x0 >= 0 && room->z0 >= 0 && room->x1 > room->x0 && room->z1 > room->z0 && room->x1 <= fldLayers[0].cols
-           && room->z1 <= fldLayers[0].rows && room->x1 - room->x0 <= VIEW_TILES && room->z1 - room->z0 <= VIEW_TILES;
 }
 
 static void ReadRooms( mapView_t *view )
@@ -189,7 +498,7 @@ static void ReadRooms( mapView_t *view )
     static const viewRoom_t none;
     s32                     count = CountRooms(), i;
 
-    for ( i = 0; i < VIEW_ROOMS; i++ ) {
+    for ( i = 0; i < VIEW_RECTS; i++ ) {
         view->rooms[i] = none;
         if ( i < count ) {
             ReadRoom( &view->rooms[i], &fldMap.rects[i] );
@@ -202,12 +511,20 @@ static void ReadRooms( mapView_t *view )
             }
         }
     }
+    for ( i = 0; i < VIEW_AREAS; i++ ) {
+        view->rooms[VIEW_RECTS + i] = IsHouse( i ) ? HouseRoom( i ) : none;
+    }
 }
 
 void MapView_ReadLayers( mapView_t *view, int room )
 {
-    ReadLayer( &view->layers[0], 0, &fldMap.rects[room] );
-    ReadLayer( &view->layers[1], 1, &fldMap.rects[room] );
+    s32 house = room >= VIEW_RECTS ? room - VIEW_RECTS : -1, rect = house < 0 ? room : TownOf( house );
+
+    if ( rect < 0 ) {
+        rect = currentRect;
+    }
+    ReadLayer( &view->layers[0], 0, &fldMap.rects[rect], house );
+    ReadLayer( &view->layers[1], 1, &fldMap.rects[rect], house );
 }
 
 // Only while the party walks about: no menu, script, battle, fade or part of a scene, and the picture shows the field as it is.
@@ -259,14 +576,10 @@ int MapView_IsSelectFree( void )
     return 1;
 }
 
-static s32 AreaNow( void )
-{
-    return areaGlow > 0 && nextArea >= 0 ? nextArea : currentArea;
-}
-
 int MapView_ReadPlace( viewPlace_t *place )
 {
     const fldBody_t *body;
+    s32             house;
 
     if ( ( runFlags & ( RUNF_WIPE | RUNF_BATTLE | RUNF_SCREEN | RUNF_DEBUG_VIEW ) ) || startState != 0 || mapChange != 0
          || gameState.leader == NULL || gameState.player == NULL || fldMap.rects == NULL ) {
@@ -276,46 +589,35 @@ int MapView_ReadPlace( viewPlace_t *place )
     if ( !( body->flags & BODYF_IN_VIEW ) ) {
         return 0;
     }
+    house = HouseNow();
     place->map = gameState.map;
-    place->room = worldMode ? -1 : currentRect;
-    place->area = AreaNow();
-    place->x = body->x + body->centreX;
-    place->z = body->z + body->centreZ;
+    place->room = worldMode ? -1 : house >= 0 ? VIEW_RECTS + house : currentRect;
+    place->x = body->x + body->centreX + HomeX( house );
+    place->z = body->z + body->centreZ + HomeZ( house );
     return 1;
 }
 
 void MapView_Read( mapView_t *view )
 {
-    fldBody_t   *body = &gameState.leader->body;
-    s32         i;
+    const fldBody_t     *body = &gameState.leader->body;
+    const fldLayer_t    *layer = gameState.player->layer;
+    s32                 house = HouseNow(), homeX = HomeX( house ), homeZ = HomeZ( house );
 
     view->map = gameState.map;
-    view->room = currentRect;
-    view->area = AreaNow();
     view->world = worldMode;
     ReadRooms( view );
-    view->bounds = view->rooms[currentRect];
-    if ( view->area >= 0 ) {
-        const mapArea_t *area = &fldMap.areas[view->area];
-
-        view->bounds.x0 = area->toX;
-        view->bounds.z0 = area->toZ;
-        view->bounds.x1 = area->toX + area->x1 - area->x0 + 1;
-        view->bounds.z1 = area->toZ + area->z1 - area->z0 + 1;
-        if ( !IsOnMap( &view->bounds ) ) {
-            view->bounds = view->rooms[currentRect];
-        }
-    }
-    view->leaderX = body->x + body->centreX;
-    view->leaderZ = body->z + body->centreZ;
-    view->seen.x0 = gameState.player->layer->scrollX >> 4;
-    view->seen.z0 = gameState.player->layer->scrollY >> 4;
-    view->seen.x1 = ( gameState.player->layer->scrollX + viewW + 15 ) >> 4;
-    view->seen.z1 = ( gameState.player->layer->scrollY + viewH + 15 ) >> 4;
+    view->room = house >= 0 ? VIEW_RECTS + house : currentRect;
+    view->bounds = view->rooms[view->room];
+    view->leaderX = body->x + body->centreX + homeX;
+    view->leaderZ = body->z + body->centreZ + homeZ;
+    view->seen.x0 = ( layer->scrollX + homeX ) >> 4;
+    view->seen.z0 = ( layer->scrollY + homeZ ) >> 4;
+    view->seen.x1 = ( layer->scrollX + homeX + viewW + 15 ) >> 4;
+    view->seen.z1 = ( layer->scrollY + homeZ + viewH + 15 ) >> 4;
     view->direction = gameState.player->dir / 3 & 7;
     view->height = worldMode ? 0 : body->layer;
     view->leaderStands = body->y == 0 && !( body->flags & BODYF_FALLING );
-    MapView_ReadLayers( view, currentRect );
+    MapView_ReadLayers( view, view->room );
     AddDoors( view );
     AddMarks( view );
 }

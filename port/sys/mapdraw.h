@@ -30,7 +30,6 @@ typedef struct {
     const unsigned char *seen;                  // a bit for each tile of the map, seenCols to a row; NULL: all of it has been seen
     int                 seenCols;
     int                 whole;                  // 1: what has not been seen is there too, see-through; its doors, chests and people as well
-    int                 round;                  // 1: LOOK_TILES only: it goes round at its edges, left and top may be anything
     int                 chests, hidden, people; // whether they are marked
     const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them

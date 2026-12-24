@@ -1,6 +1,23 @@
 # state.play -- to be included: where the party is, for minimap.py, and what the screen shows: $name-$step.png
 let room = currentRect:4 * 26
+let fromX = fldMap+44@+room:2
+let fromZ = fldMap+44@+room+2:2
+let toX1 = fldMap+44@+room+4:2
+let toZ1 = fldMap+44@+room+6:2
+if currentArea:4 >= 0                                # in a house: where it lies over the town; but not in its cellar
+    let room = currentArea:4 * 12
+    let houseX = fldMap+48@+room+8:2
+    let houseZ = fldMap+48@+room+10:2
+    let houseX1 = houseX + fldMap+48@+room+4:2 - fldMap+48@+room:2 + 1
+    let houseZ1 = houseZ + fldMap+48@+room+6:2 - fldMap+48@+room+2:2 + 1
+    if leaderX >= houseX * 16 and leaderX < houseX1 * 16 and leaderZ >= houseZ * 16 and leaderZ < houseZ1 * 16 + 16
+        let fromX = houseX
+        let fromZ = houseZ
+        let toX1 = houseX1
+        let toZ1 = houseZ1
+    end
+end
 show step map leaderX leaderZ gameState+0x408@+24:s2 gameState+0x408@+26:s2 gameState+0x410@:s2 currentRect:4 currentArea:4 running
-show gameState+0x410@+36@+12:4 gameState+0x410@+36@+16:4 fldMap+44@+room:2 fldMap+44@+room+2:2 fldMap+44@+room+4:2 fldMap+44@+room+6:2
+show gameState+0x410@+36@+12:4 gameState+0x410@+36@+16:4 fromX fromZ toX1 toZ1
 shot $name-$step.png
 let step = step + 1

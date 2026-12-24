@@ -1,0 +1,48 @@
+# houses.play -- all rooms of a town from outside, then from a house in it, and from outside again
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=0: just below the door
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+let step = 0
+include port/tests/minimap/state.play                # 0: the town
+map 0 $name-out
+press select
+wait 6
+press triangle
+wait 40
+shot $name-out.png
+press circle
+wait 6
+press circle
+wait 20
+hold up
+wait 40
+hold none
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+include port/tests/minimap/state.play                # 1: the house
+map 0 $name-in
+press select
+wait 6
+shot $name-room.png
+press triangle
+wait 40
+shot $name-in.png
+press circle
+wait 6
+press circle
+wait 20
+hold down
+wait 60
+hold none
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+include port/tests/minimap/state.play                # 2: the town again
+map 0 $name-again
+press select
+wait 6
+press triangle
+wait 40
+shot $name-again.png
+stop

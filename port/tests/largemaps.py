@@ -9,9 +9,14 @@ of a room is looked at in minimap.py.
     rooms_plan      all rooms of many maps: every one with a door has a place, none covers another, and there is room for the ways
     rooms_seen      only the rooms the party has been in, and nothing of all rooms while there is one
     rooms_choose    from room to room: the frame is around the one that is chosen, close up it is the same room; larger, smaller and back
+    houses          a town's houses are rooms of it: the same rooms, doors, items and town with the party outside, in a house, and outside
+                    again; in a house the leader is in it, on the small map too, and it is the room that is shown first
+    houses_seen     without whole rooms a house is there once the party has been in it
+    cellar          down from a house into its cellar and up again: the game leaves the house over the town meanwhile
     rooms_select    it holds the game, which then goes on as if nothing had been
     world_place     Filgaia and Elw: the leader's arrow is where the party stands, and the map shows there what the game's picture shows
-    world_round     once round the world, and it is the same picture; Elw stops at its edges
+    world_edge      one sheet: it stops at its first and its last tile, with arrows where it goes on; after that triangle brings it back
+                    to the party, the same picture as before
     world_towns     yellow the places that the game's own map would show, grey the others, and those only with whole rooms
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
@@ -36,6 +41,8 @@ PLAYS = '../largemaps/'
 LINE = 14                                           # mappage.h: the line at the bottom
 YELLOW, GREY = b'\xff\xc8\x30', b'\xb0\xa8\x90'
 WORLDS = {0: dict(toMap=0, toX=1640, toZ=1180), 1: dict(toMap=1, toX=925, toZ=922)}
+HOUSES = 64                                         # mapview.h, VIEW_RECTS: the first number of a house
+TOWNS = (4, 0), (14, 0), (2, 0), (7, 1), (9, 0), (21, 0)    # maps, and which of their houses, the largest first
 KNOWN = 0x4FF000                                    # eight of the towns
 
 
@@ -93,15 +100,30 @@ def world_place():
     return 'the leader and the tiles are at their places in both worlds: %s alike' % ', '.join(said)
 
 
-def world_round():
-    pictures, places, _, _ = world('round', 0)
-    size, left, _ = places['small']
-    assert size == 1 and places['round'][:2] == (1, left), 'not once round: %s, then %s' % (places['small'], places['round'])
-    assert pictures['small'] == pictures['round'], 'another picture after once round the world'
-    pictures, places, _, _ = world('edge', 1, by=3)
-    size, left, _ = places['moved']
-    assert left + len(pictures['moved'][0]) // 3 == 110 * size, 'Elw goes on beyond its edge: from %d at %d' % (left, size)
-    return 'the same picture after 256 tiles; Elw ends after its 110'
+def sides(rows, w, h, by):
+    """at which sides of the page there is an arrow: by the dots of its tip and of the middle of its base"""
+    tip, base = 5 * by, 10 * by - 1
+    places = dict(left=((tip, h // 2), (base, h // 2)), right=((w - 1 - tip, h // 2), (w - 1 - base, h // 2)),
+                  up=((w // 2, tip), (w // 2, base)), down=((w // 2, h - 1 - tip), (w // 2, h - 1 - base)))
+    return ' '.join(side for side, ends in places.items() if all(rows[z][x * 3:x * 3 + 3] == b'\xF8\xF8\xF8' for x, z in ends))
+
+
+def world_edge():
+    """one sheet: it stops at its own edges, with arrows where it goes on, and triangle brings it back to the party"""
+    said = []
+    for number, by, wide in (0, 1, 256), (0, 3, 256), (1, 3, 110):
+        title = 'edge-%d-%d' % (number, by)
+        pictures, places, _, _ = world(title, number, by=by)
+        large = pictures['large']
+        size, w, h = places['large'][0], len(large[0]) // 3, len(large) - LINE * by
+        assert places['first'] == (size, 0, 0), '%s: it goes on before its first tile: %s' % (title, places['first'])
+        assert places['last'] == (size, wide * size - w, wide * size - h), '%s: %s is not its last corner' % (title, places['last'])
+        for name in 'again', 'party':
+            assert places[name] == places['large'] and pictures[name] == large, '%s: %s is another picture' % (title, name)
+        ends = {name: sides(pictures[name], w, h, by) for name in ('first', 'last')}
+        assert ends == {'first': 'right down', 'last': 'left up'}, '%s: arrows %s' % (title, ends)
+        said.append('%d tiles at %d x' % (wide, by))
+    return 'the world ends after its %s; triangle shows the same picture as before' % ', '.join(said)
 
 
 def rooms(title, number, *options, by=1, also=(-1, 0), more=1):
@@ -130,7 +152,7 @@ def rooms_plan():
         assert sum(int(n) for n in re.findall(r'chosen, .* (\d+) drawn', log)) == len(plan), 'map %d: not all are drawn' % number
         return len(plan)
 
-    numbers = 6, 18, 28, 37, 41, 42, 46, 49, 56, 61, 63, 67
+    numbers = 2, 4, 6, 7, 8, 9, 11, 12, 13, 14, 16, 18, 28, 37, 41, 42, 46, 49, 56, 61, 63, 67
     return '%s rooms on maps %s' % (', '.join(map(str, minimap.POOL.map(one, numbers))), ', '.join(map(str, numbers)))
 
 
@@ -207,6 +229,92 @@ def rooms_choose():
     return 'the frame, the room close up (map and how alike: %s), larger, smaller and back' % ', '.join(said)
 
 
+def dump(path):
+    """what "map" has written: the lines of doors, hidden items and rooms, which stay the same"""
+    text = path.read_text('latin1')
+    return [line for line in text.splitlines() if re.match('door|hidden|room|fastdraw|chest|open|count', line)]
+
+
+def house(title, number, size):
+    """the size-th house of a town, the largest first, and the door to it in the town: room, x, z"""
+    run(title, 'rooms', '--map-rooms=whole', alsoX=-1, alsoZ=0, more=0, **minimap.entrance(number))
+    lines = dump(OUT / (title + '.txt'))
+    every = {int(m[0]): m[1:] for m in (tuple(map(int, re.findall(r'\d+', line)[:5])) for line in lines if line.startswith('room'))}
+    found = []
+    for line in lines:
+        m = re.match(r'door (\d+) (\d+) .* to -1 (\d+) (\d+)$', line)
+        if m:
+            x, z, to_x, to_z = map(int, m.groups())
+            for room, (x0, z0, x1, z1) in every.items():
+                if room >= HOUSES and x0 * 16 <= to_x < x1 * 16 and z0 * 16 <= to_z < z1 * 16 and x < every[0][2] * 16 and z < every[0][3] * 16:
+                    found.append(((x1 - x0) * (z1 - z0), room, x, z))
+    return sorted(found, reverse=True)[size][1:]
+
+
+def houses():
+    """a town's houses are rooms of it, wherever the party is: from outside, in a house, and outside again"""
+    def one(job):
+        number, size = job
+        title = 'houses-%d' % number
+        room, x, z = house(title + '-first', number, size)
+        log = run(title, 'houses', '--small-map=upperright', '--map-rooms=whole', '--map-chests=hidden', '--resolution=3', toMap=number,
+                  toX=x, toZ=z + 24, toDir=0)
+        steps = minimap.states(log)
+        assert [step['area'] >= 0 for step in steps] == [False, True, False], 'map %d: not in and out: %s' % (number, [s['area'] for s in steps])
+        assert steps[1]['area'] == room - HOUSES, 'map %d: in house %d, not %d' % (number, steps[1]['area'], room - HOUSES)
+        fits = [minimap.check(take(OUT / ('%s-%d.png' % (title, step))), steps[step], 3) for step in (0, 1, 2)]
+        shown = [int(n) for n in re.findall(r'map: shows room (\d+)', log)]
+        assert shown[0] == shown[-1] == steps[0]['room'] and room in shown, 'map %d: rooms %s shown, the house is %d' % (number, shown, room)
+        first, second, third = (dump(OUT / ('%s-%s.txt' % (title, name))) for name in ('out', 'in', 'again'))
+        assert first == second == third, 'map %d: other doors, items or rooms from inside: %s' % (number, sorted(set(first) ^ set(second))[:4])
+        plans = [re.findall(r'rooms: (\d+ at .* tiles)', part.split('chosen')[0]) for part in log.split(' ways, ')[1:]]
+        assert len(plans) == 3 and plans[0] == plans[1] == plans[2], 'map %d: another plan from inside: %s' % (number, plans)
+        # the town as it is outside, also under the house: where the game shows the house now, but for the ways that cross it
+        out, inside = minimap.read(OUT / (title + '-out.png')), minimap.read(OUT / (title + '-in.png'))
+        views = {name: tuple(map(int, re.findall(r'chosen, at (\d+) dots, from (-?\d+) (-?\d+)', log[:log.index('%s-%s.png' % (title, name))])[-1]))
+                 for name in ('out', 'in')}
+        townX, townZ = map(int, re.search(r'rooms: 0 at (\d+) (\d+),', log).groups())
+        size, wrong, count = views['in'][0], 0, 0
+        for dz in range(steps[1]['z0'] * size, steps[1]['z1'] * size):
+            for dx in range(steps[1]['x0'] * size, steps[1]['x1'] * size):
+                (xa, za), (xb, zb) = ((townX * size - left + dx, townZ * size - top + dz) for _, left, top in (views['out'], views['in']))
+                count += 1
+                wrong += max(abs(a - b) for a, b in zip(out[za][xa * 3:xa * 3 + 3], inside[zb][xb * 3:xb * 3 + 3])) > 16    # its light changes
+        assert count > 500 and wrong < count * 0.25, 'map %d: the town is another one under the house: %d of %d dots' % (number, wrong, count)
+        return '%d: %.2f, %d%%' % (number, min(fits), wrong * 100 // count)
+
+    return 'the same with the party in a house as from outside, on maps %s of the dots under the house another colour (a way)' % (
+        ', '.join(minimap.POOL.map(one, TOWNS)))
+
+
+def houses_seen():
+    """a house is there once the party has been in it, and stays; it is not taken for a part of the town"""
+    room, x, z = house('entered-first', 14, 0)
+    log = run('entered', 'houses', toMap=14, toX=x, toZ=z + 24, toDir=0)
+    opened = re.split(r'picture .*-(?:out|in|again)\.png', log)[:3]
+    plans = [sorted(set(int(n) for n in re.findall(r'rooms: (\d+) at', part))) for part in opened]
+    assert plans == [[], [0, room], [0, room]], 'the rooms outside, inside and outside again: %s, the house is %d' % (plans, room)
+    return 'the town alone before the party goes in, both in it and afterwards'
+
+
+def cellar():
+    """from a house down into its cellar, a room of the map, while the house stays over the town, and up again"""
+    title = 'cellar'
+    room, x, z = house(title + '-first', 14, 0)
+    log = run(title, 'cellar', '--small-map=upperright', '--map-rooms=whole', '--map-chests=hidden', '--map-trail', '--resolution=3', toMap=14,
+              toX=x, toZ=z + 24, toDir=0, downX=304, downZ=156)
+    steps = minimap.states(log)
+    assert [(step['room'], step['area']) for step in steps] == [(0, room - HOUSES), (1, room - HOUSES), (0, room - HOUSES)], 'not down and up'
+    shown = [int(n) for n in re.findall(r'map: shows room (\d+)', log)]
+    assert shown == [1, 1, room], 'the rooms shown in the cellar and in the house %d: %s' % (room, shown)
+    first, second = (dump(OUT / ('%s-%s.txt' % (title, name))) for name in ('cellar', 'again'))
+    assert first == second == dump(OUT / (title + '-first.txt')), 'other doors, items or rooms from the cellar'
+    doors = [tuple(map(int, m)) for m in re.findall(r'^door (\d+) (\d+) .* to -1 (\d+) (\d+)', '\n'.join(first), re.M)]
+    up = [door for door in doors if 480 <= door[0] < 800 and door[1] >= 1616]
+    assert len(up) == 1 and 320 <= up[0][2] < 640 and 1168 <= up[0][3] < 1584, 'the stairs do not lead to the house: %s' % up
+    return 'the cellar is shown, then the house, and the stairs lead from one to the other'
+
+
 def rooms_select():
     return minimap.given_back('rooms', rooms=1, **minimap.entrance(37))
 
@@ -232,8 +340,7 @@ def world_towns():
             names = [(m[0], *map(int, m[1:])) for m in re.findall(r'map: (.*) at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', part)]
             for name, x0, z0, _, _, x1, z1 in names:
                 for other, _, _, x, z, _, _ in names:
-                    for x, z in ((x + i * 256 * size, z + j * 256 * size) for i in (-1, 0, 1) for j in (-1, 0, 1)):
-                        assert not (x0 - 3 < x < x1 + 3 and z0 - 3 < z < z1 + 3), 'at %d dots %s covers the place of %s' % (size, name, other)
+                    assert not (x0 - 3 < x < x1 + 3 and z0 - 3 < z < z1 + 3), 'at %d dots %s covers the place of %s' % (size, name, other)
             counts['sizes'] = counts.get('sizes', set()) | ({size} if names else set())
     return '%d places, with whole rooms %d; no name lies over a place, at %s dots for a tile' % (
         counts['seen'], counts['whole'], ', '.join(map(str, sorted(counts['sizes']))))
@@ -269,7 +376,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, rooms_select, world_place, world_round, world_towns, world_trail, world_item, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_trail, world_item, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

@@ -213,7 +213,8 @@ def doors():
             log = run(title, 'place', *BOTH, doors=1, large=0, x1=x, z1=z, **entrance(number))
             found = states(log)
             before, after = take(OUT / (title + '-0.png')), take(OUT / (title + '-1.png'))
-            if (found[1]['map'], found[1]['room']) != (found[0]['map'], found[0]['room']) and not found[1]['running'] & 0x60000107:
+            there, here = ([step[name] for name in ('map', 'room', 'area')] for step in found[:2])
+            if here != there and here[0] == number and not found[1]['running'] & 0x60000107:
                 check(before, found[0])
                 return check(after, found[1])
         return None                                 # locked, or behind something in the way
@@ -574,6 +575,8 @@ def treasures(ram, number, listing):
         show, hide, anim, alt, _, _, kind, _, item, low, high = word('<4h4BhHH', definition)
         if word('<H', scriptsAt + kind * 2)[0] < 2:
             continue
+        if number in ADLEHYDE and body[1] // 16 in range(70, 98) and body[2] // 16 in range(80, 96):
+            continue                                # in one of the three houses that nothing leads to
         own, adds, money, given = listing.get(kind, (False, False, False, []))
         isChest = low & 0x4000 and (alt > 0 or item >= 0)
         isEmpty = item == -1 and not given
@@ -612,6 +615,7 @@ def treasures(ram, number, listing):
 # where they are in the game's records, as include/main/game_state.h and fld_actor.h have them
 LISTED = dict(kindScripts=64, baseEntry=0x1E)
 MALDUKE = 67, 69, 71, 72
+ADLEHYDE = 4, 23, 27, 29, 30, 31, 32, 33, 117        # the town, and later in the story
 
 
 def treasure():
