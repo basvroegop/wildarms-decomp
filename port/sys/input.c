@@ -76,6 +76,8 @@ void Input_SetHeld( unsigned buttons )
 // Both sticks pressed, or F1 (window.c), ask for the port's menu; one way of the two alone does nothing.
 #define MENU_BUTTONS    ( BUTTON_L3 | BUTTON_R3 )
 
+#define DIRECTIONS      ( BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT )
+
 static unsigned ignored;                // held since Input_IgnoreHeld
 
 void Input_IgnoreHeld( void )
@@ -118,8 +120,12 @@ unsigned Input_Buttons( int port )
     }
     asking = ( held & MENU_BUTTONS ) == MENU_BUTTONS;
     ignored &= held;
+    if ( ignored & DIRECTIONS ) {
+        ignored |= DIRECTIONS;              // a stick that is held passes from one direction to the next
+    }
     if ( forwardSpeed ) {
         Forward_Look( held & ~ignored );
     }
-    return MiniMap_Look( held & ~ignored & GAME_BUTTONS );
+    held = MiniMap_Look( held & ~ignored & GAME_BUTTONS );
+    return Pause_IsWaiting() ? 0 : held;
 }

@@ -112,7 +112,14 @@ extern volatile int setMenuOpen;                    // the menu or the large map
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can
-void SetMenu_HoldGame( int on );                    // the port has a screen of its own: the game's time and the disc's sound stand still
+void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
+
+/* ===== Holding the game for them (pause.c) ===== */
+
+int  Pause_IsReady( void );                         // the leader stands: a screen may open. If not, ask again at the next frame
+void Pause_NextFrame( void );
+int  Pause_IsWaiting( void );                       // the game is to get no buttons
+void Pause_Hold( int on );                          // the game's time and the disc's sound stand still
 
 /* ===== Faults (crash.c) ===== */
 

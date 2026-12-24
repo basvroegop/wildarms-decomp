@@ -1,0 +1,80 @@
+# dash.play -- the large map or the settings menu while the leader dashes, or slides on ice: they come to a stand first
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D
+#     screen=0..2 (none: the buttons are let go; the map; the menu) charge=FRAMES before that letgo=0,1 (while it is open)
+#     length: what is shown last is how far the leader came from there
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+let fading : screenFade:2
+until fading == 0 max 600
+wait 30
+let v : frameTimer:4
+let dash : fldPlayer+0x58:2
+let held : padHeld:4
+hold left+cross
+wait charge
+let from = leaderX + leaderZ
+let at = v
+if screen == 0
+    hold none
+end
+if screen == 1
+    hold left+cross+select 4
+    hold left+cross
+end
+if screen == 2
+    hold left+cross+l3+r3 4
+    hold left+cross
+end
+wait 80
+let way = leaderX + leaderZ - from
+if screen != 0
+    let opened = v - at
+    if letgo != 0
+        hold none
+    end
+    wait 10
+    if v - at != opened
+        fail the game goes on
+    end
+    if dash != 0
+        fail the leader dashes in it
+    end
+    if letgo != 0
+        press circle 4
+    end
+    if letgo == 0
+        hold left+cross+circle 4
+        hold left+cross
+    end
+    let from = leaderX + leaderZ
+    loop 60
+        wait 1
+        if dash != 0
+            fail the leader dashes afterwards
+        end
+    end
+    let slid = leaderX + leaderZ - from
+    if v - at < opened + 40
+        fail the game does not go on
+    end
+    if letgo == 0
+        hold left+up+cross                           # a stick on its way from one side to the next
+        wait 20
+        if leaderX + leaderZ - from != slid
+            fail a held stick counts
+        end
+    end
+    hold none
+    wait 5
+    hold left
+    wait 30
+    if leaderX + leaderZ - from == slid
+        fail the leader does not walk any more
+    end
+    show way slid opened
+end
+if screen == 0
+    show way
+end
+stop

@@ -72,6 +72,7 @@ typedef struct {
     viewMark_t      marks[VIEW_MARKS];      // all of the map: the chests that are closed, and the people
 } mapView_t;
 
+int  MapView_IsLeaderSliding( void );       // it does, and the leader dashes or has not come to a stand after it
 int  MapView_IsShown( void );               // whether the party walks about, and nothing hides the field
 // Whether a new game or a loaded save is on its way; the data of that save, at the first moment of it, or NULL
 const unsigned char *MapView_StartedWith( int *isStarting );

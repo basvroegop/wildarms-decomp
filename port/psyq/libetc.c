@@ -124,6 +124,7 @@ int VSync( int mode )
     // The game has done its work for a frame and waits: the moment for the port's own maps and menu.
     MiniMap_Frame( !running && !Film_IsPlaying() );
     SetMenu_Look( !running && !Film_IsPlaying() );
+    Pause_NextFrame();
     // at least one vertical blank, and at least mode of them since the last call
     do {
         WaitVBlank();

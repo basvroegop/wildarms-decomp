@@ -530,7 +530,7 @@ static void OpenSettings( void )
 {
     if ( settingsEvery && !playButtons && !SettingsRandom( settingsEvery ) ) {
         settingsFrames = 5 + SettingsRandom( 40 );
-        SetMenu_Ask();
+        SetMenu_AskNow();                   // the script goes on with the game, which must not get other buttons than without
     }
 }
 
