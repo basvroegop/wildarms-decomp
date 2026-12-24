@@ -1,0 +1,19 @@
+# compare.play -- one place in the three looks (mapdraw.h), small and large, with all of the room
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+let look = 0
+loop 3
+    maplook look 1
+    wait 4
+    shot $name-small$look.png
+    press select
+    wait 6
+    shot $name-large$look.png
+    press select
+    wait 6
+    let look = look + 1
+end
+stop

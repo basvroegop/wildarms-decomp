@@ -21,6 +21,7 @@
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
 int                 largeMap;                   // 1: Select opens it
+int                 mapLook, mapAll;            // to compare, from a test only (play.c): another look (mapdraw.h), and all of the room
 
 static mapView_t    view;
 
@@ -101,8 +102,8 @@ static void DrawSmall( const unsigned char *tiles )
     int                 by = fineBy, size = SMALL_TILE * by;
     int                 allW = ( part->x1 - part->x0 ) * size, allH = ( part->z1 - part->z0 ) * size;
     mapDrawing_t        to = {
-        .dots = next->dots, .size = size, .mark = 3 * by, .line = by > 1 ? by / 2 : 1, .look = LOOK_TILES,
-        .seen = tiles, .seenCols = view.layers[0].cols
+        .dots = next->dots, .size = size, .mark = 3 * by, .line = by > 1 ? by / 2 : 1, .look = mapLook,
+        .seen = mapAll ? NULL : tiles, .seenCols = view.layers[0].cols
     };
 
     next->by = by;
@@ -209,11 +210,11 @@ static viewRoom_t SeenPart( const unsigned char *tiles )
 static void RunLarge( const unsigned char *tiles )
 {
     static unsigned     *behind, *canvas, *dots;
-    const viewRoom_t    seenPart = SeenPart( tiles ), *part = &seenPart;
+    const viewRoom_t    seenPart = mapAll ? view.bounds : SeenPart( tiles ), *part = &seenPart;
     int                 cols = part->x1 - part->x0, rows = part->z1 - part->z0, tile = LARGE_TILE;
     int                 w, h, more, by, allW, allH, left, top, x, y;
     unsigned            held = 0, last;
-    mapDrawing_t        to = { .look = LOOK_TILES, .seen = tiles, .seenCols = view.layers[0].cols };
+    mapDrawing_t        to = { .look = mapLook, .seen = mapAll ? NULL : tiles, .seenCols = view.layers[0].cols };
 
     if ( !behind ) {
         behind = malloc( PICTURE_DOTS * sizeof( *behind ) );
