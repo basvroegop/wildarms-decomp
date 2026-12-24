@@ -37,7 +37,7 @@
 #define ITEM_ICONS      900             // the resource of an animation that is an item's icon: it has no pictures
 #define PLENTY          0x4000          // dots: farther than anything
 
-extern int      wideBy, sidesRunning;       // port/sys/stage.c
+extern int      wideBy, tallBy, sidesRunning;       // port/sys/stage.c
 extern unsigned sidesTook;
 extern unsigned Clock_Microseconds( void );
 extern unsigned randomSeed;                 // port/psyq/libc.c
@@ -91,8 +91,12 @@ typedef enum {
     DEEP
 } way_t;
 
+static s32 rise;                        // so many rows of the field further down than the console's the picture begins
+
 #define MASK_COLS       26              // of the tiles that a flight shows
 #define MASK_ROWS       22
+
+#define RISE_MOST       40              // rows: the strip, and what "Screen" may move the picture
 
 static u8 flightMask[MASK_ROWS * MASK_COLS];
 
@@ -118,8 +122,8 @@ static void MaskTiles( const fldLayer_t *rec, s32 left, s32 right )
     fldMap.flightMask = flightMask;
 }
 
-// The column of the game's picture where a point of a layer lies, both from the middle of the view. Gfx_SetView first.
-static s32 Project( s32 x, s32 y )
+// The place in the game's picture where a point of a layer lies, both from the middle of the view. Gfx_SetView first.
+static DVECTOR ProjectBoth( s32 x, s32 y )
 {
     SVECTOR v;
     DVECTOR xy;
@@ -130,7 +134,12 @@ static s32 Project( s32 x, s32 y )
     gte_ldv0( &v );
     gte_rtps();
     gte_stsxy( &xy );
-    return xy.vx;
+    return xy;
+}
+
+static s32 Project( s32 x, s32 y )
+{
+    return ProjectBoth( x, y ).vx;
 }
 
 // DEEP: how far on the tiles of a strip are taken from, for the view that is set. The game draws viewW dots of them, which
@@ -208,6 +217,9 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 l
         Fld_DrawLayerGlow( rec, buf, i );
     } else {
         Fld_DrawLayer( rec, buf, i );
+    }
+    if ( tallBy ) {
+        Strips_DrawLayer( rec, i, buf, rise );
     }
     layerTileStarts[i + 1][buf] = layerTileCounts[i][buf];
     layerUpperStarts[i + 1][buf] = layerUpperCounts[i][buf];
@@ -371,6 +383,7 @@ static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 rig
     ClearOTagR( ot[4], 10 );
     Gfx_SetView( &fldView );
     Fld_AddLayers( ot, buf );
+    Strips_Link( ot, 0 );
     Fld_RunDrawActors( ot[1], buf );
     Fld_Frame( ot, buf );
     DrawEffects( ot, buf, way, by );
@@ -411,6 +424,43 @@ static s32 OnScreen( s32 x, way_t way )
     return way == FLAT || ABS( x ) == PLENTY ? x : Project( x - viewW / 2, 0 );
 }
 
+// How many rows of the field the picture begins further down than the console's 240, so that it stays within the room: near its upper and
+// lower end. The console shows the rows from the ninth on, so there the picture may lie eight rows off.
+static s32 RiseFor( way_t way )
+{
+    s32 scroll = gameState.player->layer->scrollY, first, end;
+
+    first = scrollBounds[1] - scroll - viewH / 2;
+    end = scrollBounds[3] - scroll - viewH / 2;
+    if ( way == DEEP ) {
+        first = ProjectBoth( 0, first ).vy;
+        end = ProjectBoth( 0, end ).vy;
+    } else {
+        first += gameSettings.screenY + SCREEN_CENTRE_Y;
+        end += gameSettings.screenY + SCREEN_CENTRE_Y;
+    }
+    if ( end - first < PICTURE_H ) {
+        return 0;
+    }
+    return Clamp( Clamp( 0, first, end - PICTURE_H ), -RISE_MOST, RISE_MOST );
+}
+
+// The rows of tiles above and below the game's own picture, into its own list.
+static void DrawStrips( u_long **ot, s32 buf )
+{
+    fldLayer_t  *rec;
+    s32         i;
+
+    for ( rec = fldLayers, i = 0; i < fldLayerCount; i++, rec++ ) {
+        if ( rec->bright != 0 && ( rec->flags & LAYERF_DRAWN ) == LAYERF_DRAWN && !( rec->flags & LAYERF_WINDOWS ) ) {
+            Gfx_SetView( rec->view );
+            Strips_DrawLayer( rec, i, buf, rise );
+        }
+    }
+    PutBack();
+    Strips_Link( ot, 1 );
+}
+
 static void DrawField( u_long **ot, s32 buf )
 {
     way_t   way = worldMode || Gfx_IsViewMoved( &fldView ) || viewZoom != 0 ? DEEP : FLAT;
@@ -437,15 +487,21 @@ static void DrawField( u_long **ot, s32 buf )
     }
     left = Clamp( roomLeft - shift, -wideBy, -shift );
     right = Clamp( roomRight - shift, PICTURE_W - shift, PICTURE_W + wideBy );
-    Wide_SetScene( WIDE_FIELD, left, right, shift );
-    if ( viewClip.state != VIEWCLIP_OFF ) {
-        return;
+    rise = 0;
+    if ( tallBy && !worldMode ) {
+        Gfx_SetView( &fldView );
+        rise = RiseFor( way );
+        PutBack();
     }
-    if ( left < -shift ) {
+    Wide_SetScene( WIDE_FIELD, left, right, shift, rise );
+    if ( left < -shift && viewClip.state == VIEWCLIP_OFF ) {
         DrawSide( ot, buf, way, -SIDE_BY, left, -shift );
     }
-    if ( right > PICTURE_W - shift ) {
+    if ( right > PICTURE_W - shift && viewClip.state == VIEWCLIP_OFF ) {
         DrawSide( ot, buf, way, SIDE_BY, PICTURE_W - shift, right );
+    }
+    if ( tallBy ) {
+        DrawStrips( ot, buf );          // last, for putting the game's memory back would take them out of its list
     }
 }
 
@@ -457,7 +513,7 @@ void Sides_Frame( u_long **ot, s32 buf )
     Wide_SetScreenList( rootOts[buf], SCREEN_ENTRIES );
     if ( runFlags & RUNF_BATTLE ) {
         if ( btlLoadState == -1 ) {
-            Wide_SetScene( WIDE_BATTLE, -PLENTY, PLENTY, 0 );
+            Wide_SetScene( WIDE_BATTLE, -PLENTY, PLENTY, 0, 0 );
         }
     } else if ( AnyLayer() ) {
         DrawField( ot, buf );

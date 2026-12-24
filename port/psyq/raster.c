@@ -250,9 +250,9 @@ static void TakeFromStage( paint_t *p, const corner_t *c, int count, int outside
     if ( draw.part == DRAW_STAGE && p->texture == TEX_15BIT && p->pageX < 320 ) {
         box_t box = TextureBox( p, c, count, outside );
 
-        if ( box.x1 < 320 && box.y1 < STAGE_H ) {
+        if ( box.x1 < 320 && box.y1 < PICTURES_H ) {
             p->pageX += draw.stageX;
-            p->pageY += draw.stageY;
+            p->pageY += Stage_Down( Stage_Second( box.y0, box.y1 ) ) - draw.stageRise;
         }
     }
 }

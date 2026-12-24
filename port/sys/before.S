@@ -15,13 +15,14 @@
 #endif
 
 #define STACK_SIZE      0x20000
+#define STRIP_TILES     1200            // MOST in port/game/strips.c
 
         .text
 
 // Fld_AddLayers( ot, buf ): the first drawing of a frame, when the game's work for it is done. Before it Sides_Frame, with the
 // same arguments and a stack of its own.
 FUNCTION( __wrap_Fld_AddLayers )
-        cmpl    $0, NAME( wideBy )
+        cmpl    $0, NAME( stageOn )
         je      1f
         cmpl    $0, NAME( sidesRunning )
         jne     1f
@@ -104,6 +105,9 @@ gameEsp:
         .space  16
 stack:  .space  STACK_SIZE              // below 16 MB, like the game's: primitives may lie on it
 stackEnd:
+        .globl  NAME( stripTiles )      // primitives as well: port/game/strips.c
+NAME( stripTiles ):
+        .space  STRIP_TILES * 40
 
 #ifndef _WIN32
         .section .note.GNU-stack, "", @progbits

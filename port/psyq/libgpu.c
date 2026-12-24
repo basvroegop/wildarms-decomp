@@ -447,16 +447,16 @@ static void DrawCommand( const u_long *word, int length )
     if ( code == 0x02 ) {
         setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15, word[2] >> 16 & 0x1FF );
         Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
-    } else if ( code >= 0x20 && code < 0x80 && Rush_IsBlind() && draw.clipX1 < 320 && draw.clipY1 < STAGE_H ) {
+    } else if ( code >= 0x20 && code < 0x80 && Rush_IsBlind() && draw.clipX1 < 320 && draw.clipY1 < PICTURES_H ) {
         return;                                 // a picture that nobody will see
     } else if ( code >= 0x20 && code < 0x80 ) {
         if ( ( code & 4 ) && !( code >= 0x40 && code < 0x60 ) && ( buttonSymbols || keptVram ) ) {
             LookAtTexture( word );
         }
-        if ( keptVram ) {
+        if ( keptVram && !Strips_Has( word ) ) {
             Raster_DrawIn( keptVram, word, length );
         }
-        if ( wideBy ) {
+        if ( stageOn ) {
             Wide_Draw( word, length );
         } else {
             Raster_Draw( word, length );
@@ -528,7 +528,7 @@ static void DrawList( void )
 
     packets = commands = tags = 0;
     for ( ;; ) {
-        if ( wideBy ) {
+        if ( stageOn ) {
             Wide_Tag( tag );
         }
         DrawPacket( tag );
@@ -609,7 +609,7 @@ static void ShowDisplay( void )
     area.y = display.disp.y;
     area.w = display.disp.w;
     area.h = display.disp.h < lines ? display.disp.h : lines;
-    area.more = 0;
+    area.more = area.staged = 0;
     area.rgb24 = display.isrgb24;
     area.on = displayOn;
     Screen_SetDisplay( &area );
