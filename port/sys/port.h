@@ -196,6 +196,9 @@ void Program_StartLoaded( unsigned entry ) __attribute__(( noreturn ));     // o
 int  Program_IsEntry( unsigned entry );             // whether a program starts there, not an overlay
 const char *Program_Name( void );                   // the one that runs: "boot", "opening", "main"
 int  Program_Count( void );                         // how many have been started
+// Memory for port/game/ and port/psyq/, empty, until the next program starts: for what is so large that it would push their variables
+// past 16 MB. No primitive may lie in it (port/README.md, 3). Ask once, and keep it in a static pointer: that is NULL again then.
+void *Program_Memory( unsigned size );
 int  Program_IsPlayed( void );                      // "main", and not as the demonstration that the title shows
 
 /* ===== The disc (disc.c) ===== */
@@ -576,6 +579,7 @@ void Port_DrawingTook( unsigned microseconds );     // for the frame that comes 
 void Port_FrameDrawn( void );                       // counts a frame; ends the run after --frames
 void Port_LogTimes( void );
 void Port_CallOnStack( void (*function)( void ), void *top );
+extern char gameStack[], gameStackEnd[];
 
 // Runs a function of the port on a stack of its own (program.c). The game reads some variables it has never set, for
 // example how often the sprites of some spells play (the effects that set an entry's flags to 4 and not its arg). They hold what

@@ -16,8 +16,6 @@
 #include <string.h>
 #include "port.h"
 
-#define GAME_STACK_SIZE     0x80000
-
 #define BOOT_PROGRAM        "\\EXE\\SCUS_946.08;1"
 #define OPENING_PROGRAM     "\\EXE\\OPENING.EXE;1"
 #define GAME_PROGRAM        "\\EXE\\WILDARMS.EXE;1"
@@ -28,9 +26,6 @@
 // of its own.
 #define READ_BLANKS         120
 #define RESET_BLANKS        900
-
-// Below 16 MB (port/README.md, 3); context.S switches to it.
-static unsigned char    gameStack[GAME_STACK_SIZE] __attribute__(( aligned( 16 ) ));
 
 static jmp_buf          nextProgram;
 static unsigned         programEntry;       // of the program that is about to start
@@ -53,6 +48,33 @@ static void KeepVariables( void )
     memcpy( startData, __start_program_data, size );
 }
 
+static void             *taken[8];          // by Program_Memory
+static int              takenCount;
+
+static unsigned         wantedSize;
+
+static void Take( void )
+{
+    void *memory = takenCount < sizeof( taken ) / sizeof( *taken ) ? calloc( 1, wantedSize ) : NULL;
+
+    if ( !memory ) {
+        Port_Stop( "no memory for %u bytes, after %d other blocks", wantedSize, takenCount );
+    }
+    taken[takenCount++] = memory;
+}
+
+void *Program_Memory( unsigned size )
+{
+    wantedSize = size;
+    Port_Apart( Take );
+    return taken[takenCount - 1];
+}
+
+void Port_BadTag( const void *address )
+{
+    Port_Stop( "a primitive or a list at %p cannot be in a list: a tag has 24 bits, so it has to lie below 16 MB (port/README.md, 3)", address );
+}
+
 static void RenewVariables( void )
 {
     // the sound's thread may be in the sequencer, whose variables these are
@@ -60,6 +82,9 @@ static void RenewVariables( void )
     Sound_SetTick( NULL );
     memcpy( __start_program_data, startData, __stop_program_data - __start_program_data );
     memset( __start_program_bss, 0, __stop_program_bss - __start_program_bss );
+    while ( takenCount > 0 ) {
+        free( taken[--takenCount] );            // what pointed there is nothing again
+    }
     Sound_Unlock();
 }
 
@@ -254,7 +279,7 @@ void Program_RunAll( void )
     Log_Always( "program %d: %s", programCount, programName );
     RenewVariables();
     ClearVariables( from, to );
-    Port_CallOnStack( RunProgram, gameStack + sizeof( gameStack ) );
+    Port_CallOnStack( RunProgram, gameStackEnd );
 }
 
 void Port_Apart( void (*function)( void ) )

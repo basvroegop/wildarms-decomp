@@ -110,7 +110,7 @@ static void AddWays( mapFacts_t *of, s32 script )
 
 static void ReadMap( s32 map )
 {
-    static u8           data[MAP_DATA_BYTES] __attribute__( ( aligned( 4 ) ) );
+    static u8           *data;
     static actorSpawn_t spawns[SPAWNS];
     static actorKind_t  kinds[KINDS];
     static houseDoor_t  doors[SPAWNS];
@@ -119,6 +119,9 @@ static void ReadMap( s32 map )
     u32                 left = 0;
     s32                 count = 0, i, pass;
 
+    if ( !data ) {
+        data = Program_Memory( MAP_DATA_BYTES );
+    }
     memset( of, 0, sizeof( *of ) );
     of->isRead = 1;
     if ( !LoadMap( map, data, spawns, kinds ) ) {

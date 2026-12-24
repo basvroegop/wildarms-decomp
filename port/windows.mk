@@ -7,6 +7,7 @@ OUT      := build/port/windows
 PROGRAM  := $(OUT)/wildarms.exe
 TARGET   := i686-w64-mingw32
 OBJCOPY  := $(TARGET)-objcopy
+NM       := $(TARGET)-nm
 MODFLAGS := -w
 LEAD     := _
 SDL      := /opt/sdl2-windows
@@ -29,17 +30,16 @@ $(OUT)/resource.o: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manife
 
 # At a fixed place, as on Linux: the 24 bits of a primitive's tag have to reach the program (port/README.md, 3), so no
 # address space layout randomization. "Large address aware" gives a 32-bit program the addresses from 0x80000000.
-WINDOWS_LDFLAGS := -static -mwindows -Wl,--image-base,0x400000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -Wl,--disable-reloc-section \
+WINDOWS_LDFLAGS := -T port/layout.ld -static -mwindows -Wl,--image-base,0x400000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -Wl,--disable-reloc-section \
     -Wl,--no-insert-timestamp -Wl,-Map=$(OUT)/wildarms.map \
     $(WRAPPED:%=-Wl,--wrap=%)
 
 .DEFAULT_GOAL := all
 .SECONDEXPANSION:
-$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $(OUT)/modules.o $(OUT)/resource.o
+$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $(OUT)/modules.o $(OUT)/resource.o port/layout.ld port/Makefile port/windows.mk
 	@$(TARGET)-objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$3 !~ /^0*$$/ ) || ( /\(sec  0\)/ && !/ 0x0+ / ) { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
-	@printf '%s\n' $^ > $(OUT)/objects.txt
+	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) -o $@ @$(OUT)/objects.txt $(WINDOWS_LDFLAGS) -lm -lole32 -luuid -lwinmm
-	@$(TARGET)-nm $@ | awk '$$3 == "_gameStack" { at = $$1 } \
-	    END { if ( at == "" || at > "00f80000" ) { print "the game'"'"'s stack does not lie below 16 MB:", at; exit 1 } }'
+	@$(CHECK_LAYOUT)

@@ -120,5 +120,6 @@ void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another
 
 // for port/game/, from port/sys/disc.c: a part of a file of the disc; 0 when it does not have that
 int  Disc_ReadPart( const char *file, int offset, void *to, int size );
+void *Program_Memory( unsigned size );       // port/sys/program.c: for a large buffer; it is not asked for twice
 
 #endif

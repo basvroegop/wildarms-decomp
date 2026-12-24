@@ -4,7 +4,7 @@ include port/tests/load.play
 include port/tests/largemaps/toworld.play
 let at = vsyncs
 press select
-wait 60
+wait 200                                             # by then a slow machine has read all of the maps as well
 shot $name-0.png
 press cross
 wait 6

@@ -16,8 +16,14 @@ so everybody builds their own.
 2. **The PlayStation's memory map is kept where the game uses it.** 2 MB at 0x80000000 and the scratchpad at 0x1F800000
    are mapped at those addresses (`MAP_FIXED_NOREPLACE`): the game loads its files at fixed places (0x8014F000,
    0x80164000, 0x8017C000, 0x801A3000, 0x801B0000).
-3. **Primitive tags keep 24 bits of an address.** The program is linked below 16 MB and above 2 MB, and the game runs
-   on a stack inside that range; below 2 MB a tag means 0x80000000 and up. So `addPrim` and `DrawOTag` work unchanged.
+3. **Primitive tags keep 24 bits of an address.** Whatever can be in a list lies above 2 MB and below 16 MB; below 2 MB a tag means
+   0x80000000 and up. So `addPrim` and `DrawOTag` work unchanged. `port/layout.ld` puts all variables of the game's C, of `port/game/`
+   and of `port/psyq/` first, right behind the code, and then the stacks that they run on; what `port/sys/` has, which is never in a list,
+   follows and may go on past 16 MB. Three things keep it so:
+   - linking fails, on Linux and for Windows, when one of those variables or a stack ends above 12 MB, and names it. There is no list of
+     names to keep up: a new variable of theirs is in those sections, or linking fails for that. Now they end at 6.3 MB (Windows: 6.5).
+   - a large buffer of theirs is not a variable: `Program_Memory` (`program.c`) gives it, until the next program starts. No primitive may lie in it;
+   - `setaddr`, with which the SDK's macros write a tag, looks at the address (`port/include/libgpu.h`), and stops the program right there.
 4. **The API is replaced, not the hardware.** `port/psyq/` implements the library functions (libgpu, libgte, libcd,
    libsnd, ...) natively. No register, DMA or CPU model. The GTE functions are plain integer functions with the
    chip's rounding and limits, because game logic reads their results. Video memory stays a 1024 x 512 image: the
@@ -193,7 +199,7 @@ on Linux.
 | Linux | Windows |
 |---|---|
 | `mmap` at 0x80000000, 0x1F800000 and 0xBFC00000 | `VirtualAlloc` there, in a program marked "large address aware": a test program got all three in 2000 starts out of 2000 on Windows 11 |
-| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `windows.mk` checks that the game's stack is below 16 MB |
+| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `port/layout.ld` and its check are the same too (decision 3) |
 | the game's own stack (`context.S`) | the same, and the thread block (`fs:`) is told where it is, or Windows ends the program at the first fault |
 | `SIGSEGV`, `SIGTRAP`: accesses through NULL, breakpoints of tests, the report of a crash | a vectored exception handler, which gives the same functions the same registers |
 | pthreads, `clock_nanosleep`, a clock that stops in sleep | Windows' own locks, a high resolution timer, the unbiased interrupt time |
@@ -206,7 +212,7 @@ on Linux.
 **One limit.** Windows gives no memory below 64 KB, so a use of a NULL pointer is caught as on Linux. Between that and the program other
 things of Windows may lie; a pointer of the game that is wrong in just that way would hit those. None is known.
 
-**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts, from the logos and the film
+**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts of now eighteen, from the logos and the film
 through maps, menus and a save to battles, give the same video memory, main memory, sound, card and log as on Linux, to the last
 bit. With SDL's screen and sound that show nothing: 60 pictures a second, all evenly; saves, settings and folders with letters of
 any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
@@ -380,7 +386,7 @@ there are three kinds:
 | what stands for the hardware and the player's machine, `port/sys/`: video memory, the sound chip, the drive, the clocks, the cards, buttons, the window, the log, the scripted player | nothing: they go on, as on the console. The new program's `ResetCallback`, `CdInit`, `SsInit` and `ResetGraph` bring the chips to a known state; the sound's tick is taken away before |
 
 The second and third kind need no list to keep up: the Makefile puts every variable of those folders in two sections,
-`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program, and linking fails when a
+`program_data` and `program_bss`, `RenewVariables` puts back what they held before the first program and frees what `Program_Memory` gave, and linking fails when a
 variable lies elsewhere. Files that several programs share (`cd_file.c`, `snd_driver.c`, ...) are compiled once for each,
 so they share no variables.
 
@@ -1109,7 +1115,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
-| `windows.py` | the program for Windows against the one for Linux, to the last bit; it says what to copy to the PC |
+| `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -1167,8 +1173,9 @@ Ideas for after that, all optional: `WISHLIST.md`.
 ## Layout
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2); `port/pk` runs a command in it. `Dockerfile.test` adds a
-  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows.
-- `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), and `game.h`, included
+  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`.
+- `port/layout.ld`: where the variables lie (decision 3).
+- `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
