@@ -553,6 +553,7 @@ void SetMenu_Look( int safe )
     }
     Log_Print( LOG_SYS, "settings: the menu opens" );
     ChooseFrame();
+    Clock_SetSpeed( 1 );
     Clock_Hold( 1 );
     Stream_Hold( 1 );
     Input_IgnoreHeld();

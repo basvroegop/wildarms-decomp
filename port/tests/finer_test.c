@@ -18,6 +18,11 @@ unsigned short  vram[VRAM_ROWS][VRAM_W];
 drawState_t     draw;
 int             noDither, clockFast = 1;
 
+int Clock_Speed( void )
+{
+    return 1;
+}
+
 void Log_Always( const char *format, ... )
 {
 }

@@ -1,0 +1,16 @@
+# beat.play -- a save, and then a line for every EACH frames with the vertical blanks the game has counted, without an end:
+#              slot=N,each=N[,fight=1: in a battle that stands still with its menu open]
+include port/tests/load.play
+let blanks : frameTimer:4
+let played : gameState:4
+wait 60
+if fight == 1
+    battle 40 3
+    menu max 2500
+    wait 100
+end
+say there
+loop 1000000
+    wait each
+    show blanks played
+end

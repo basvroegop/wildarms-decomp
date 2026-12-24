@@ -20,8 +20,9 @@ Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = tria
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or choose Settings in the game's own Options window: full
 screen, picture size, picture shape, resolution, smooth movement, dithering, button symbols, volume, the way into
-a battle, the 255 item fix, the start (with or without the film), the keyboard. They are kept in settings.txt beside the saves; delete that file to have
-everything as it came. The menu does not open over a film or while a save is read or written.
+a battle, the 255 item fix, fast forward, the start (with or without the film), the keyboard.
+They are kept in settings.txt beside the saves; delete that file to have everything as it came. The menu does not open
+over a film or while a save is read or written.
 Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
 the world map and every place that is wide enough. Small rooms, films and the title have nothing there and keep black
 sides. The game itself goes on exactly as in 4:3, so somebody far at the side may stand still until you come nearer.
@@ -34,6 +35,10 @@ themselves stay where they are: on a Nintendo controller B, the lower one, is cr
 Into a battle: "Quick" is a short fade to black instead of the picture that breaks up.
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
+Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you push the
+right stick to any side (keyboard: Tab), and the music plays on as it was. Settings can choose another button or key,
+and one press for on and the next for off. Two small triangles in a corner show it. Films and the title keep their
+speed. The time played in your saves counts along: ten minutes at 3 x are half an hour.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game".

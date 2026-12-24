@@ -1,0 +1,22 @@
+# tune.play -- a tune from its start, and fast forward from second to second:
+#              slot=N,id=ID,on=FRAMES,off=FRAMES,times=N,rest=FRAMES,fight=0|1 (1: in a battle that stands
+#              still with its menu open)
+include port/tests/load.play
+if fight == 1
+    battle 40 3
+    menu max 2500
+    wait 100
+end
+music 0x20000
+wait 180
+music id
+say the tune
+wait 30
+loop times
+    hold rstick
+    wait on
+    hold none
+    wait off
+end
+wait rest
+stop

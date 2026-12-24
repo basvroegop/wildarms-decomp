@@ -59,6 +59,20 @@ static const choice_t wipes[] = {
 static const choice_t itemFixes[] = {
     { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
 };
+static const choice_t speeds[] = {
+    { "off", "Off", "--fast-forward=off" }, { "2", "2 x", "--fast-forward=2" }, { "3", "3 x", "--fast-forward=3" },
+    { "4", "4 x", "--fast-forward=4" }, {}
+};
+static const choice_t forwardButtons[] = {
+    { "rstick", "Right stick", "--forward-button=rstick" }, { "r3", "Press right stick", "--forward-button=r3" },
+    { "l3", "Press left stick", "--forward-button=l3" }, {}
+};
+static const choice_t forwardKeys[] = {
+    { "tab", "Tab", "--forward-key=tab" }, { "f", "F", "--forward-key=f" }, { "rctrl", "Right Ctrl", "--forward-key=rctrl" }, {}
+};
+static const choice_t forwardWays[] = {
+    { "hold", "While held", "--forward-hold" }, { "switch", "On and off", "--forward-switch" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -87,6 +101,14 @@ static const setting_t settings[] = {
       .help = { "Quick: a short fade to black, not the", "picture that breaks up." } },
     { .name = "itemfix", .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
       .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
+    { .name = "forward", .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
+      .help = { "Speeds up the game, not the music.", "Off: its button does nothing." } },
+    { .name = "forwardbutton", .label = "Forward button", .value = &forwardButton, .choices = forwardButtons,
+      .help = { "On a controller: the right stick", "pushed to a side, or a stick pressed." } },
+    { .name = "forwardkey", .label = "Forward key", .value = &forwardKey, .choices = forwardKeys,
+      .help = { "On the keyboard.", "" } },
+    { .name = "forwardway", .label = "Forward works", .value = &forwardSwitch, .choices = forwardWays,
+      .help = { "As long as you hold the button, or", "from one press to the next." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,

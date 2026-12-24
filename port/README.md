@@ -78,6 +78,9 @@ the opening film, the title. Options, most of them for tests:
 | `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | a short fade to black into a battle instead of the picture that breaks up (`--no-quick-battle`), see "Into a battle" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
+| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
+| `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `rstick` (the default), `r3` or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
+| `--forward-switch` | from one press to the next instead of as long as it is held (`--forward-hold`) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -97,6 +100,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
+| fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right stick pushed to any side, or one of the sticks pressed |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
@@ -208,6 +212,10 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | Into a battle | `battle = original` or `quick` | original |
 | 255 item fix | `itemfix = off` or `on` | off: the trick works |
+| Fast forward | `forward = off`, `2`, `3` or `4` | off: its button does nothing |
+| Forward button | `forwardbutton = rstick`, `r3` or `l3` | rstick: the right stick pushed to any side |
+| Forward key | `forwardkey = tab`, `f` or `rctrl` | tab |
+| Forward works | `forwardway = hold` or `switch` | hold |
 | Start of the game | `start = intro` or `saves` | intro |
 | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | All defaults | | press it twice |
@@ -608,6 +616,53 @@ twice (the second member sees a count of 0 and cannot choose it), and once a com
 
 With the fix off the game's own function is called as before.
 
+## Fast forward
+
+The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
+
+**The button.** The game's "Controller Config." can give a meaning to every button from L2 to Select, so only what the console's first controller did not
+have is free: the sticks. The right one pushed to any side is the default: it needs no strength, stays pushed with one thumb while the
+other hand walks, and cannot be mistaken for the menu's L3 + R3. Pressing one of the sticks is the other choice; then
+both together still open the menu, and that press never counts for fast forward. The keys are Tab, F or the right Ctrl. Like
+all keys they do not count while a controller plays (why: "Build and run"). A "press the button
+you want" is not needed for so few.
+
+**How.** Only the vertical blanks come faster. While it is on, the game's clock stands still as with `--fast`, and waiting for a blank takes a half, a third or
+a quarter of the real time. So every frame has just the blanks it waits for. A machine that is too slow for the speed goes as
+fast as it can: what it is behind is dropped, not made up for. When the button is let go the real clock takes over with
+the next blank, at the same number.
+
+| | at 2 to 4 x |
+|---|---|
+| music, voices of the disc | as always: they go by the samples made |
+| sound effects | as always, but the game holds a sound for so many blanks, so long ones end sooner; fades of the music are shorter |
+| pictures | the first of each real blank is shown, 60 a second; the others are drawn all the same |
+| resolution | does not go down by itself meanwhile |
+| the time played, in the save | the game counts blanks, so an hour at 4 x counts as four; so does the time until its screen saver. Left as it is: it is the time as the game lived it |
+| the settings menu | the game stands still as always. What was switched on goes on afterwards; a button that was held has to be let go first |
+| another window, Steam's overlay, a controller that goes | ends it, also when it was switched on |
+| the machine sleeps | goes on where it was, without a burst |
+
+**The sign,** two small triangles in the upper right corner, is only in the picture for the screen (and in `--shot`), never in video memory.
+
+**At normal speed only.** These places keep time with the sound; the button does nothing there (`Program_IsPlayed`):
+- the logos, the films and the title, which waits for the end of its track: the programs SCUS_946.08 and OPENING.EXE as a whole;
+- the demonstration that the title starts.
+
+What was looked at in the game itself, and goes faster:
+- a script's wait -18 (`fld_script.c`): only until a track of the disc has *started*, a few frames;
+- `Snd_StepXa`: ends a track, or begins it again, by the disc's place, which goes by the samples; it looks once a frame;
+- `Snd_Tick`: fades, and how long an effect is held, by blanks: shorter, as in the table;
+- `Snd_GetMusic` (`fld_player.c`) only compares numbers. Nothing else in main, the battle overlays or the maps' programs asks for a sound's progress.
+
+**The same game.** A script at 4 x ends with the same memory, video memory and calls of the libraries as at 1 x, frame for frame, also by
+the real clock. Only the sound driver's lists differ (`voiceSlots`, `voiceSfx`, `voiceFrames`, `sndTracks`): which voices the music leaves
+free, and whether a track still plays, goes by the sound's clock. With `--fast` a blank at 4 x makes a quarter of its samples, so such a run is
+repeatable too.
+
+**What it costs.** The pictures that are never shown are drawn: which one will be shown is known only when it is complete, and the finer picture is built on what
+was drawn before.
+
 ## Sound
 
 | file | what it is |
@@ -625,10 +680,7 @@ own samples. `Sound_Lock` keeps the threads apart.
 
 The game's own part, `Snd_Tick` (fades, the sound test), runs from its vertical blank as before.
 
-**For fast forward** (`WISHLIST.md`): make the blanks of `port/sys/clock.c` faster and leave `sound.c` alone; samples, ticks and sectors
-then keep their pace. What does follow the game: fades and how long a script holds a sound get shorter. The only thing
-main waits for is the *start* of a track (the script's wait -18), which takes a few frames. The title screen waits for the *end*
-of its track, and films keep time with theirs: normal speed there.
+Fast forward makes the game's vertical blanks faster and leaves all this alone; see there.
 
 **How sure it is.** `port/pk port/tests/sound.py` checks in half a minute (its top says what each run is):
 - `--sound-twins` runs the library's MIPS code in the interpreter of `port/sys/mips.c` for the same calls and ticks, and compares
@@ -674,7 +726,7 @@ is due four blanks after the one before it. About one in 250 stays a blank short
 machine leaves pictures out instead of falling behind. `deck.py desk_film` measures it with lumps of 20, 100 and 300 ms.
 With `--log=cd` every picture shown is a line with its sector and the disc's, and the end of a film gives the most and the least
 distance, in which those lumps show as well.
-For fast forward the title's wait and the film should play at normal speed: the film's count takes 60 blanks for a second.
+The film's count takes 60 blanks for a second; fast forward does not touch the films and the title.
 
 **What it costs.** About 1 ms a picture (2 ms in the ending) and 5 at most; 19 was the most on a processor shared with five programs
 that never rest. There are 66 for each.
@@ -714,6 +766,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; two sheets to look at; half a minute; its scripts are in `quick/` |
+| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
@@ -786,7 +839,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the scripted player (`play.c`), the
   one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".

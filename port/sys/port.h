@@ -163,6 +163,7 @@ void Program_StartLoaded( unsigned entry ) __attribute__(( noreturn ));     // o
 int  Program_IsEntry( unsigned entry );             // whether a program starts there, not an overlay
 const char *Program_Name( void );                   // the one that runs: "boot", "opening", "main"
 int  Program_Count( void );                         // how many have been started
+int  Program_IsPlayed( void );                      // "main", and not as the demonstration that the title shows
 
 /* ===== The disc (disc.c) ===== */
 
@@ -189,8 +190,19 @@ void Clock_Hold( int on );                          // the game's time stands st
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one; more than 1: fast forward
+int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with
+
+/* ===== Fast forward (forward.c) ===== */
+
+extern int  forwardSpeed, forwardButton, forwardKey, forwardSwitch;     // settings
+
+void Forward_Look( unsigned held );                 // the buttons now, on the game's thread
+int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
+void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
+void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
 
 /* ===== Input (input.c) ===== */
 
@@ -211,6 +223,12 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 #define BUTTON_CIRCLE       0x2000
 #define BUTTON_CROSS        0x4000
 #define BUTTON_SQUARE       0x8000
+// more that the game never sees, for fast forward
+#define BUTTON_RSTICK       0x10000                 // the right stick pushed to any side
+#define BUTTON_TAB          0x20000                 // keys
+#define BUTTON_F            0x40000
+#define BUTTON_RCTRL        0x80000
+#define GAME_BUTTONS        ( 0xFFFF & ~( BUTTON_L3 | BUTTON_R3 ) )
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
