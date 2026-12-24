@@ -159,6 +159,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
 | 5 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | not begun |
 | 6 | 60 pictures a second in battles | not begun; the largest of these |
+| | RetroAchievements | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | after 6, with a study first; see below |
 
@@ -229,6 +230,15 @@ before one is written over. Beside the saves of the memory card, never in place 
   is the same one, and in leaving out what jumps (a cut of the camera, a new effect, numbers and windows).
 - Its price: what one sees is one picture of the battle later (1/30 second), and twice the drawing. On the Deck a battle at 3 times the resolution takes about 10 of
   the 16.7 milliseconds there are, a Guardian at its worst 27. So it has to give way by itself when there is no time.
+
+**RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
+PlayStation's own addresses, so the conditions made for the original could work as they are. All of the following is still to be found out:
+- Whether there is a set for this disc (the US release), and whether its conditions look at anything that is different here: the stack, addresses of functions, the
+  sound driver's words. Each address it uses is to be compared with a run of the original.
+- Whether they allow a port. It is made for emulators; a program that is not known to them may be refused, or may not count for the strict mode ("hardcore").
+- What that mode forbids: save states and slowing down for certain, perhaps fast forward, the maps that give secrets away and the 255 item fix. Those would have to be off then.
+- Their library in C (rcheevos) does the conditions; needed besides are a line to their server, a way to log in that keeps no password, and a message in the picture when one is earned.
+- Off by default: without it the port never uses the network.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
