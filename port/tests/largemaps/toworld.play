@@ -1,0 +1,13 @@
+# toworld.play -- to be included after load.play: the party stands on the world map and has the Magic Map
+#     toMap=0|1 toX=N toZ=N known=BITS (of the 15 places of the spell Teleport, 0x1000 the first)
+let vsyncs : frameTimer:4
+let fading : screenFade:2
+until fading == 0 max 600
+wait 60
+let toDir = 0
+include port/tests/goto.play
+wait 60
+poke gameState+0x174:1 = 0x14                        # the first item
+poke gameState+0x274:1 = 1
+poke gameFlags+56:4 = known
+wait 30

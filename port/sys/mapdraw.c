@@ -382,6 +382,7 @@ static int IsShown( const mapDrawing_t *to, int x, int z )
 #define OPEN_COLOUR     0xFFC0A8D0u
 #define HIDDEN_COLOUR   0xFF40E0F8u
 #define PERSON_COLOUR   0xFF48F060u
+#define UNKNOWN_COLOUR  0xFFB0A890u
 #define TRAIL_COLOUR    0xFFF8F8F8u
 #define DARK            0xFF101018u
 #define LEADER_COLOUR   0xFFF83020u
@@ -526,24 +527,30 @@ static const unsigned *TileDots( const mapView_t *view, int x, int z )
     return to;
 }
 
+static int FirstTile( int dot, int size )
+{
+    return ( dot - ( dot < 0 ? size - 1 : 0 ) ) / size;
+}
+
 static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
-    int x, z, i, j, size = to->size;
+    int x, z, i, j, size = to->size, cols = part->x1 - part->x0, rows = part->z1 - part->z0;
 
     if ( !KeepFor( to, view, part ) ) {
         return;
     }
-    for ( z = to->top / size; z * size < to->top + to->h; z++ ) {
-        for ( x = to->left / size; x * size < to->left + to->w; x++ ) {
+    for ( z = FirstTile( to->top, size ); z * size < to->top + to->h; z++ ) {
+        for ( x = FirstTile( to->left, size ); x * size < to->left + to->w; x++ ) {
             const unsigned  *dots;
             int             isSeen;
+            int             tileX = part->x0 + ( to->round ? Wrap( x, cols ) : x );
+            int             tileZ = part->z0 + ( to->round ? Wrap( z, rows ) : z );
 
-            if ( x < 0 || z < 0 || x >= part->x1 - part->x0 || z >= part->z1 - part->z0
-                 || !IsShown( to, part->x0 + x, part->z0 + z ) ) {
+            if ( tileX < part->x0 || tileZ < part->z0 || tileX >= part->x1 || tileZ >= part->z1 || !IsShown( to, tileX, tileZ ) ) {
                 continue;
             }
-            isSeen = IsSeen( to, part->x0 + x, part->z0 + z );
-            dots = TileDots( view, part->x0 + x, part->z0 + z );
+            isSeen = IsSeen( to, tileX, tileZ );
+            dots = TileDots( view, tileX, tileZ );
             for ( j = 0; j < size; j++ ) {
                 for ( i = 0; i < size; i++, dots++ ) {
                     int         toX = x * size + i - to->left, toZ = z * size + j - to->top;
@@ -607,38 +614,42 @@ static void Mix( const mapDrawing_t *to, int x, int z, unsigned colour, int part
     *dot = OPAQUE | mixed;
 }
 
-// A dot for each of the party's last steps, the older the fainter.
-static void DrawTrail( const mapDrawing_t *to, const viewRoom_t *part )
+void MapDraw_Step( const mapDrawing_t *to, int x, int z, int size, int ago )
 {
-    const trail_t   *trail = to->trail;
-    int             isSmall = to->size < to->mark, size = isSmall ? ( to->mark + 1 ) / 2 : to->mark / 3, i, x, z, left, top;
+    int strength = 256 - ago * 160 / TRAIL_LONG, reach = size + 2 * to->line, i, j;
 
-    for ( i = 0; i < trail->count; i++ ) {
-        const trailStep_t   *step = &trail->steps[i];
-        int                 strength = 256 - ( trail->last - step->number ) * 160 / TRAIL_LONG;
+    for ( j = -to->line; j < size + to->line; j++ ) {
+        for ( i = -to->line; i < size + to->line; i++ ) {
+            int fromX = 2 * i + 1 - size, fromZ = 2 * j + 1 - size, far = fromX * fromX + fromZ * fromZ;
 
-        if ( ( isSmall && !step->isMain ) || !IsInside( part, step->x, step->z )
-             || !IsSeen( to, step->x / TILE, step->z / TILE ) ) {
-            continue;
-        }
-        left = ( step->x - part->x0 * TILE ) * to->size / TILE - to->left - size / 2;
-        top = ( step->z - part->z0 * TILE ) * to->size / TILE - to->top - size / 2;
-        for ( z = -to->line; z < size + to->line; z++ ) {
-            for ( x = -to->line; x < size + to->line; x++ ) {
-                int fromX = 2 * x + 1 - size, fromZ = 2 * z + 1 - size, far = fromX * fromX + fromZ * fromZ;
-                int reach = size + 2 * to->line;
-
-                if ( far < reach * reach ) {
-                    Mix( to, left + x, top + z, far <= size * size ? TRAIL_COLOUR : DARK, strength );
-                }
+            if ( far < reach * reach ) {
+                Mix( to, x - size / 2 + i, z - size / 2 + j, far <= size * size ? TRAIL_COLOUR : DARK, strength );
             }
         }
     }
 }
 
+// A dot for each of the party's last steps, the older the fainter.
+static void DrawTrail( const mapDrawing_t *to, const viewRoom_t *part )
+{
+    const trail_t   *trail = to->trail;
+    int             isSmall = to->size < to->mark, size = isSmall ? ( to->mark + 1 ) / 2 : to->mark / 3, i;
+
+    for ( i = 0; i < trail->count; i++ ) {
+        const trailStep_t   *step = &trail->steps[i];
+
+        if ( ( isSmall && !step->isMain ) || !IsInside( part, step->x, step->z )
+             || !IsSeen( to, step->x / TILE, step->z / TILE ) ) {
+            continue;
+        }
+        MapDraw_Step( to, ( step->x - part->x0 * TILE ) * to->size / TILE - to->left, ( step->z - part->z0 * TILE ) * to->size / TILE - to->top,
+                      size, trail->last - step->number );
+    }
+}
+
 // A dot of a mark of size x size dots, x and z from its upper left corner: 0 where the mark has none, DARK for its edge. A closed chest
 // is a box with a lid, an open one the same without its upper side and with nothing in it, a hidden item a diamond, somebody a
-// round dot. As with the doors, a dark edge keeps them apart from what is behind.
+// round dot, a town a square. As with the doors, a dark edge keeps them apart from what is behind.
 static unsigned MarkDot( markKind_t kind, int x, int z, int size, int line )
 {
     int fromX = abs( 2 * x + 1 - size ), fromZ = abs( 2 * z + 1 - size );       // from the middle, in halves
@@ -654,6 +665,10 @@ static unsigned MarkDot( markKind_t kind, int x, int z, int size, int line )
         return fromX + fromZ <= size ? HIDDEN_COLOUR : fromX + fromZ <= size + 2 * line ? DARK : 0;
     case MARK_PERSON:
         return far < size * size ? PERSON_COLOUR : far < reach * reach ? DARK : 0;
+    case MARK_TOWN:
+        return isInside ? DOOR_COLOUR : DARK;
+    case MARK_UNKNOWN_TOWN:
+        return isInside ? UNKNOWN_COLOUR : DARK;
     }
     return 0;
 }
@@ -692,12 +707,10 @@ static void DrawMark( const mapDrawing_t *to, const viewRoom_t *part, const view
 }
 
 // An arrow head that points where the leader looks.
-static void DrawLeader( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+void MapDraw_Leader( const mapDrawing_t *to, int x, int z, int direction )
 {
     static const short  sine[8] = { 0, 181, 256, 181, 0, -181, -256, -181 };
-    int                 sin = sine[view->direction], cos = sine[( view->direction + 2 ) & 7];
-    int                 x = ( view->leaderX - part->x0 * TILE ) * to->size / TILE - to->left;
-    int                 z = ( view->leaderZ - part->z0 * TILE ) * to->size / TILE - to->top;
+    int                 sin = sine[direction], cos = sine[( direction + 2 ) & 7];
     int                 reach = to->mark * 2, i, j;
 
     for ( j = -reach; j <= reach; j++ ) {
@@ -745,6 +758,7 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
         DrawMark( to, part, &view->marks[i] );
     }
     if ( to->mark && IsInside( part, view->leaderX, view->leaderZ ) ) {
-        DrawLeader( to, view, part );
+        MapDraw_Leader( to, ( view->leaderX - part->x0 * TILE ) * to->size / TILE - to->left,
+                        ( view->leaderZ - part->z0 * TILE ) * to->size / TILE - to->top, view->direction );
     }
 }

@@ -1,0 +1,65 @@
+# item.play -- which map of the world the game opens: from the item in its menu, and by Select, which it has itself on the world map
+#     slot=N name=PATH large=0|1 and toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+let at = vsyncs
+press select
+wait 90
+say with Select: screens
+show screens
+if large == 0
+    shot $name-game.png
+    press circle
+    wait 60
+else
+    if vsyncs > at + 20
+        fail Select does not open the large map
+    end
+    press circle
+    wait 30
+end
+if screens != 0
+    fail a screen of the game is still open
+end
+press triangle
+until running & 4
+wait 30
+press cross                                          # "Item"
+wait 30
+press cross                                          # the first one, twice: use it
+wait 12
+press cross
+wait 90
+let at = vsyncs
+wait 30
+if large == 0
+    if screens != 1
+        fail the item does not open the map of the game
+    end
+    press circle
+    wait 60
+else
+    if vsyncs > at + 2
+        fail the item does not open the large map
+    end
+    press circle
+    wait 30
+end
+if screens != 0 or running & 4
+    fail the game does not go on
+end
+# without the item there is none
+let slot = 0
+loop 256
+    if gameState+0x174+slot:1 == 0x14
+        poke gameState+0x274+slot:1 = 0
+    end
+    let slot = slot + 1
+end
+let at = vsyncs
+press select
+wait 60
+if screens != 0 or vsyncs < at + 50
+    fail a map without the Magic Map
+end
+stop

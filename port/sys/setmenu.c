@@ -252,27 +252,56 @@ void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const ch
 }
 
 // A button symbol of the set in force (buttons.c).
-static void DrawSymbol( int x, int y, int symbol )
+static void ReadSymbol( int symbol, buttonPicture_t picture, unsigned short colours[16] )
 {
-    buttonPicture_t picture;
-    unsigned short  colours[16];
-    int             set = Buttons_Set(), fromX, fromY, i, j;
+    int set = Buttons_Set(), fromX, fromY, j;
 
     if ( set != SYMBOLS_PLAYSTATION ) {
         Buttons_Draw( set, symbol, picture );
         ButtonArt_Colours( colours );
-    } else {
-        Buttons_Place( symbol, &fromX, &fromY );
-        for ( j = 0; j < BUTTON_H; j++ ) {
-            memcpy( picture[j], &buttonDots[fromY + j][fromX], ButtonArt_Width( symbol ) );
-        }
-        memcpy( colours, buttonColours, sizeof( colours ) );
+        return;
     }
+    Buttons_Place( symbol, &fromX, &fromY );
+    for ( j = 0; j < BUTTON_H; j++ ) {
+        memcpy( picture[j], &buttonDots[fromY + j][fromX], ButtonArt_Width( symbol ) );
+    }
+    memcpy( colours, buttonColours, 16 * sizeof( *colours ) );
+}
+
+static void DrawSymbol( int x, int y, int symbol )
+{
+    buttonPicture_t picture;
+    unsigned short  colours[16];
+    int             i, j;
+
+    ReadSymbol( symbol, picture, colours );
     for ( j = 0; j < BUTTON_H; j++ ) {
         for ( i = 0; i < ButtonArt_Width( symbol ); i++ ) {
             ColourDot( x + i, y + j, colours[picture[j][i]], PUT );
         }
     }
+}
+
+int SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol )
+{
+    buttonPicture_t picture;
+    unsigned short  colours[16];
+    int             i, j;
+
+    if ( !LoadArt() ) {
+        return 0;
+    }
+    ReadSymbol( symbol, picture, colours );
+    for ( j = 0; j < BUTTON_H * by; j++ ) {
+        for ( i = 0; i < ButtonArt_Width( symbol ) * by; i++ ) {
+            unsigned colour = colours[picture[j / by][i / by]];
+
+            if ( colour && x + i >= 0 && y + j >= 0 && x + i < w && y + j < h ) {
+                dots[( y + j ) * w + x + i] = Colour24( colour );
+            }
+        }
+    }
+    return ButtonArt_Width( symbol ) * by;
 }
 
 // Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.

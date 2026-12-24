@@ -142,7 +142,7 @@ static const setting_t settings[] = {
     { .name = "smallmap", .label = "Small map", .value = &smallMap, .choices = smallMaps,
       .help = { "The room you are in, in a corner of the", "picture." } },
     { .name = "largemap", .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "Select shows the room, unless you have", "given it a use in the game's options." } },
+      .help = { "Select shows the room you are in, or", "the world, if you have the Magic Map." } },
     { .name = "maplook", .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
     { .name = "maprooms", .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,

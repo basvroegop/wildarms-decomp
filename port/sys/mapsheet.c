@@ -19,7 +19,7 @@ static struct { const char *name; int size; } wanted;
 static void Write( void )
 {
     static const char *const looks[LOOKS + 1] = { "tiles", "flat", "mixed", "plain" };   // the last: as dark as it is, without marks
-    static const char *const marks[] = { "chest", "open", "hidden", "person" };     // markKind_t
+    static const char *const marks[] = { "chest", "open", "hidden", "person", "town", "unknown" };     // markKind_t
     static mapView_t other;
     char    path[300], contents[40];
     FILE    *file;

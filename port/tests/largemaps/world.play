@@ -1,0 +1,40 @@
+# world.play -- the map of the world: opened, made larger and smaller, moved about, once round the world
+#     slot=N name=PATH and toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+shot $name-field.png
+show gameState+0x410@+36@+12:4 gameState+0x410@+36@+16:4 leaderX leaderZ gameState+0x408@+24:s2 gameState+0x408@+26:s2 viewW:s2 viewH:s2
+let at = vsyncs
+press select
+wait 6
+shot $name-open.png
+loop 3
+    press r1
+end
+wait 2
+shot $name-large.png
+loop 4
+    press l1
+end
+wait 2
+shot $name-small.png
+hold right 43                                        # with a size of a dot for a tile that is all but 12 tiles of the world
+wait 6
+hold right 4
+wait 6
+shot $name-round.png
+press r1
+hold right+down
+wait 50
+hold none
+wait 2
+shot $name-moved.png
+if vsyncs > at + 14
+    fail the game goes on behind the map
+end
+press circle
+wait 20
+if vsyncs < at + 20
+    fail the game does not go on
+end
+stop

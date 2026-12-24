@@ -85,7 +85,7 @@ the game's picture at the entrance (65, 68, 76, 94, 109, 118, 121, 122 and 126 h
 |---|---|
 | 79 of the 118 | good: the map shows the place as the player sees it |
 | 20, 45, 55, 59 | usable. 20: the ways under the trees do not show. 45: a dark cave where the party has a small light, and the map shows all that was in the picture. 55: a stray block of tiles in two rooms. 59: forest rooms that look alike |
-| 0, 1 | the world: drawn right, but the game has its Magic Map, so there is none |
+| 0, 1 | the world: drawn right; it has a map of its own on Select since the second round, and no small one |
 | 33 of 74 to 108 | scenes of the story, where nobody walks about: no map is wanted, and the conditions of the small map leave most of it out |
 
 - *Platforms that move* (19 and others) are not on a map: they are actors. In some maps a room is only the picture behind another one
@@ -115,7 +115,7 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 **Left as it was**: a door has its mark as soon as it has been in the picture; the dark cave of 45 shows all that was in the picture; when Select has a
 meaning in "Controller Config." there is no button for the large map (a key or the other stick could be a setting later).
 
-**Not done, and small**: a different number of tiles in the small map; the world map.
+**Not done, and small**: a different number of tiles in the small map; a small map of the world.
 
 ## Dual screen
 
@@ -152,7 +152,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | **done** (2026-12-24): "Chest counter", "Chest contents" |
 | 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | not begun |
-| 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | not begun |
+| 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | **done** (2026-12-24): in place of the game's Magic Map when the large map is on |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
@@ -174,10 +174,13 @@ In the order of building; each is an option and off by default, as all of the ab
   - Places of more than one map: only Malduke has chests on several (67 or its later version 120: 14, 69: 6, 71: 4, 72: 1). `placeNames` cannot tell which maps belong together.
   - Items that only a script gives: 129 actors with `item` -1 whose script gives something (people, guilds, runes, tools, and about 15 places with a Fast Draw). Nothing in the data tells
     a place to look at from somebody to talk to, so they have no mark. For the user: should the places with a Fast Draw be marked?
-- *The world* (user, 2026-12-24). The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
+- *The world* (user, 2026-12-24): done, see `README.md`. The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
   `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
   Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.
   The trail needs longer steps here. The world goes round at its edges.
+  - Filgaia has 256 x 256 tiles and 50 places with 47 different spots (some gates belong together), Elw 110 x 110 with 5. Elw does not go round.
+  - The game opens its Magic Map by Select already, on the world map only, for who has the item: the port's comes in the same way.
+  - Not on it: where the vehicles stand, and the battles' regions.
 
 **Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
 rows for its buttons go from the settings menu then; the speed stays there.

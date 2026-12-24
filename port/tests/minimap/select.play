@@ -1,6 +1,10 @@
 # select.play -- the large map holds the game and gives it back as it was; what the game sees of Select.
 #     slot=N name=PATH opens=0..2 (how often the map is opened)
+#     toMap=-1, or the world: 0, with toworld.play's names
 include port/tests/load.play
+if toMap >= 0
+    include port/tests/largemaps/toworld.play
+end
 let fading : screenFade:2
 until fading == 0 max 600                            # the field comes up slowly
 let vsyncs : frameTimer:4
@@ -26,8 +30,8 @@ loop opens
     end
 end
 # the same moment of the game, with the map opened or without
-let last = 2000
-until vsyncs >= last max 3000
+let last = 3500
+until vsyncs >= last max 5000
 hold left
 let last = last + 60
 until vsyncs >= last max 200

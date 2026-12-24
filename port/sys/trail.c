@@ -5,7 +5,8 @@
 //
 // Battles, menus and talks do not move the leader, so the line goes on after them; where a script lets them walk, it goes along. A jump
 // leaves a gap: only places where the party has been have a dot. In another room, or in and out of a house, it begins anew, at the door
-// that they came through.
+// that they came through. On the world map, where a tile is a much longer way and the map much smaller, all distances are WORLD_STEP times
+// as long.
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -16,6 +17,7 @@
 #define APART           28                      // of two steps that are marked on the small map
 #define TO_AND_FRO      8                       // a step over one of so many last ones makes the others no older
 #define JUMP            40                      // more than that in one picture is not walking
+#define WORLD_STEP      4
 #define AT_DOOR         24                      // so near to a door has gone through it,
 #define FROM_DOOR       56                      // and so far from one, at most, the party stands after it
 
@@ -45,20 +47,21 @@ static void Remove( int at )
     memmove( &trail.steps[at], &trail.steps[at + 1], ( --trail.count - at ) * sizeof( trail.steps[0] ) );
 }
 
-static void Add( int x, int z )
+// longer: how many times as far apart the steps are
+static void Add( int x, int z, int longer )
 {
     trailStep_t step = { x, z, trail.last + 1, 1 };
     int         found = 0, i;
 
     for ( i = trail.count - 1; i >= 0; i-- ) {
         if ( trail.steps[i].isMain ) {          // the last one keeps its mark, the others of this place lose theirs
-            if ( IsNear( trail.steps[i].x - x, trail.steps[i].z - z, APART ) ) {
+            if ( IsNear( trail.steps[i].x - x, trail.steps[i].z - z, APART * longer ) ) {
                 step.isMain &= found;
                 trail.steps[i].isMain = !found;
             }
             found = 1;
         }
-        if ( IsNear( trail.steps[i].x - x, trail.steps[i].z - z, SAME ) ) {
+        if ( IsNear( trail.steps[i].x - x, trail.steps[i].z - z, SAME * longer ) ) {
             step.isMain |= trail.steps[i].isMain;
             if ( trail.last - trail.steps[i].number < TO_AND_FRO ) {
                 step.number = trail.last;
@@ -96,6 +99,7 @@ static const viewDoor_t *DoorAt( const mapView_t *view, int x, int z, int far )
 void Trail_Follow( const viewPlace_t *place, const mapView_t *seen )
 {
     const trailStep_t *last = trail.count ? &trail.steps[trail.count - 1] : NULL;
+    int longer = place->room < 0 ? WORLD_STEP : 1;
 
     if ( !hasBefore || place->map != before.map || place->room != before.room || place->area != before.area ) {
         int byDoor = hasBefore && ( before.room < 0 || ( seen->map == before.map && DoorAt( seen, before.x, before.z, AT_DOOR ) ) );
@@ -109,8 +113,8 @@ void Trail_Follow( const viewPlace_t *place, const mapView_t *seen )
     }
     before = *place;
     hasBefore = 1;
-    if ( !last || !IsNear( place->x - last->x, place->z - last->z, STEP ) ) {
-        Add( place->x, place->z );
+    if ( !last || !IsNear( place->x - last->x, place->z - last->z, STEP * longer ) ) {
+        Add( place->x, place->z, longer );
     }
 }
 

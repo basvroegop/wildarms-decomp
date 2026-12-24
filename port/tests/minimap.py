@@ -26,6 +26,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     kept        what has been seen is there again when the save is loaded, also from the other card, and not without the file beside the card
     kept_files  a file that is damaged, or cannot be written, harms nothing; the card is the same as without maps
     gone        none in a menu, on the way into a battle, in one, at the choice of a save, on the world map; Select opens nothing there
+                (what it opens on the world map: largemaps.py)
     same_...    with all of it on, in every look, the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
     dash        opened in the middle of a dash, or a slide on ice, it waits until the leader has come to a stand; the settings menu too
@@ -1023,7 +1024,7 @@ def gone():
 
     off1, on1, off2, on2 = POOL.map(one, [(play, on) for play in ('gone', 'world') for on in (0, 1)])
     off, on = {**off1, **off2}, {**on1, **on2}
-    assert set(on) == {'walk', 'menu', 'menuselect', 'walk2', 'wipe', 'battle', 'battleselect', 'saves', 'world', 'worldselect'}, set(on)
+    assert set(on) == {'walk', 'menu', 'menuselect', 'walk2', 'wipe', 'battle', 'battleselect', 'saves', 'world'}, set(on)
     for name in on:
         same = on[name] == off[name]
         assert same == (not name.startswith('walk')), '%s: %s' % (name, 'no map' if same else 'something is there')
@@ -1065,10 +1066,11 @@ def same_battle():
     return same('battle')
 
 
-def select():
+def given_back(name, toMap=-1, **names):
+    """select.play with the large map opened never, once and twice"""
     def one(job):
-        opens, title = job[1], 'select-%d-%d' % job
-        log = run(title, 'select', *BOTH, opens=opens)
+        opens, title = job[1], name + '-%d-%d' % job
+        log = run(title, 'select', *BOTH, opens=opens, toMap=toMap, **names)
         assert log.count('map: room') == opens, 'opened %d times, not %d' % (log.count('map: room'), opens)
         paths = OUT / (title + '.ram'), OUT / (title + '.vram.png')
         found = [path.read_bytes() for path in paths]
@@ -1091,6 +1093,10 @@ def select():
     assert not odd, 'other words differ: %s' % odd
     return 'opened once and twice, with scrolling: afterwards the same game%s' % (
         '; %d words of the sound driver, for the music plays on' % len(differ[0]) if differ[0] else '')
+
+
+def select():
+    return given_back('select')
 
 
 def dash():

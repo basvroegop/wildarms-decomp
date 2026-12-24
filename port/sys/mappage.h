@@ -1,0 +1,47 @@
+// mappage.h -- a screen of the port's own over the game's picture, for the large map, all rooms and the world (mappage.c)
+#ifndef MAPPAGE_H
+#define MAPPAGE_H
+
+#include "mapdraw.h"
+
+#define PAGE_LINE       14                      // of the console's dots: the line at the bottom that names the buttons
+
+typedef struct {
+    unsigned    *dots;                          // what is drawn on, w x h
+    int         w, h;                           // dots, of which by make one of the console's
+    int         by;
+    unsigned    held, pressed;                  // the buttons: now, and those that were not held a frame ago
+    int         frames;                         // that the page has been open
+} mapPage_t;
+
+typedef enum {
+    PAGE_STAYS,
+    PAGE_CLOSES,
+    PAGE_TO_GAME                                // it closes too, and the game is to see the buttons
+} pageEnd_t;
+
+int  MapPage_Open( mapPage_t *page );           // holds the game; 0 when the screen shows nothing that a page could lie over
+void MapPage_Clear( mapPage_t *page );          // the game's picture, dark
+pageEnd_t MapPage_Show( mapPage_t *page );      // to the screen, for one frame, and what the player did
+void MapPage_Close( pageEnd_t end );            // the game goes on
+
+// The game's letters, or a button of the set in force (its number as in buttons.c), from x, y on; where the next thing goes.
+int  MapPage_Write( mapPage_t *page, int x, int y, const char *text );
+int  MapPage_Button( mapPage_t *page, int x, int y, int symbol );
+void MapPage_Line( mapPage_t *page );           // a dark strip at the bottom to write on, from MapPage_LineTop on
+int  MapPage_LineTop( const mapPage_t *page );
+void MapPage_Arrows( mapPage_t *page, int h, int left, int right, int up, int down );     // at the edges of its upper h dots: there is more
+int  MapPage_Counters( mapPage_t *page, int x );            // of the chests, at the top; where they end
+
+unsigned MapPage_Half( unsigned a, unsigned b );
+unsigned MapPage_Over( unsigned dot, unsigned behind );     // a dot of a map over what is behind it
+
+// The counters that are to be there, of two at most: the chests, and what is hidden when that is marked too.
+typedef struct {
+    markKind_t  kind;
+    char        text[12];                       // "1/29"
+} counter_t;
+
+int MapPage_ReadCounters( counter_t counters[2] );
+
+#endif
