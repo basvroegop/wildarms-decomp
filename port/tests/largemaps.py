@@ -22,10 +22,13 @@ of a room is looked at in minimap.py.
                     maps, one after the other, put together by place; with the flags of the save, all clear, all set and at random. Every
                     treasure of the game is in one place. Two minutes, and needs "make maps" (build/maps/)
     world_chest     a chest is opened: one more on that map and in its place
+    world_untold    the line at the bottom names no place that the party has not been to, but with whole rooms
+    world_arrows    those at the edges cover no name and no number
     world_switch    Cross shows and hides the numbers and is remembered; without treasures it closes the page as ever
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
+    world_early     "Have world map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
     world_select    it holds the game, which then goes on as if nothing had been
 
 What it writes goes to build/port/minimap/large/ (never into git).
@@ -33,7 +36,8 @@ What it writes goes to build/port/minimap/large/ (never into git).
 import os
 import random
 import re
-import struct
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -41,6 +45,7 @@ sys.path[:0] = ['port/tests', 'port/tools']
 import forward                                      # noqa: E402
 import minimap                                      # noqa: E402
 import resolution                                   # noqa: E402
+from deck import CARD, PROGRAM                      # noqa: E402
 from minimap import ARROW, TOP, alike, arrow, bright, take       # noqa: E402
 
 OUT = Path('build/port/minimap/large')
@@ -54,7 +59,7 @@ KNOWN = 0x4FF000                                    # eight of the towns
 
 
 def run(title, play, *options, **names):
-    return minimap.run(title, PLAYS + play, '--large-map=select', *options, **names)
+    return minimap.run(title, PLAYS + play, '--large-map=on', *options, **names)
 
 
 def world(title, number, *options, by=1, known=KNOWN):
@@ -418,7 +423,7 @@ def world_counts():
         lines += ['press select\nwait 60\ndump $name.ram\npress circle\nwait 10\nstop\n']
         play.write_text(''.join(lines))
         names = dict(name=OUT / title, slot=minimap.FIELD, known=KNOWN, **WORLDS[world_number])
-        log = forward.run(title, '--skip-intro', '--large-map=select', '--map-rooms=whole', '--map-chests=hidden',
+        log = forward.run(title, '--skip-intro', '--large-map=on', '--map-rooms=whole', '--map-chests=hidden',
                           '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), program=minimap.PROGRAM, card=minimap.CARD)
         play.unlink()
         path = OUT / (title + '.ram')
@@ -462,6 +467,66 @@ def world_chest():
     return 'on its map %d and then %d of %d, in its place %d and then %d of %d' % (*found[0][:1], *found[1], old[0], old[0] + 1, old[1])
 
 
+def world_untold():
+    """The line at the bottom, for the two places without a mark: with "Rooms on maps" on seen only one that the party has been to"""
+    def one(job):
+        title, rooms, visited = job
+        play = OUT / ('untold-%s.play' % title)
+        lines = ['include port/tests/load.play\n']
+        if visited is not None:
+            to = minimap.entrance(visited)
+            lines += ['let world%s = to%s\n' % (a, a) for a in 'XZ']
+            lines += ['let %s = %s\n' % pair for pair in to.items() if pair[0].startswith('to')]
+            lines += ['let toDir = 0\n'] * ('toDir' not in to) + ['include port/tests/goto.play\nwait 90\n', 'let toMap = 0\n']
+            lines += ['let to%s = world%s\n' % (a, a) for a in 'XZ']
+        lines += ['include port/tests/largemaps/toworld.play\npress select\nwait 60\npress circle\nwait 10\nstop\n']
+        play.write_text(''.join(lines))
+        names = dict(name=OUT / 'untold', slot=minimap.FIELD, known=KNOWN, **WORLDS[0])
+        log = forward.run('untold-' + title, '--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=' + rooms,
+                          '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), program=minimap.PROGRAM, card=minimap.CARD)
+        play.unlink()
+        assert 'without a mark' in log, title + ': nothing was read'
+        return set(re.findall('map: (.*) is told at the bottom', log)), set(re.findall(r'map: (.*?)(?: \d+/\d+)? at -?\d+ -?\d+, its mark', log))
+
+    jobs = ('seen', 'seen', None), ('malduke', 'seen', 67), ('gate', 'seen', 58), ('whole', 'whole', None)
+    (seen, names), (malduke, _), (gate, _), (whole, every) = minimap.POOL.map(one, jobs)
+    assert not seen, 'told without having been there: %s' % seen
+    assert malduke == {'Malduke'} and gate == {'Gate Generator'}, 'after a visit: %s, %s' % (malduke, gate)
+    assert whole == set(WITHOUT_MARK), 'with whole rooms: %s' % whole
+    return 'none by itself, each after a visit, both with whole rooms; names on the map %d and %d' % (len(names), len(every))
+
+
+def world_arrows():
+    """At each edge with more behind it is an arrow, and none lies on a name or a number"""
+    by, count, beside = 3, 0, 0
+    for options in ('--aspect=4:3',), ('--aspect=16:10',):
+        pictures, places, _, log = world('arrows', 0, '--map-rooms=whole', '--map-chests', *options, by=by)
+        parts = re.split(r'the world at (\d+) dots', log)
+        labels = {int(size): [tuple(map(int, m)) for m in re.findall(r'at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', part)]
+                  for part, size in zip(parts[::2], parts[1::2]) if 'its mark at' in part}
+        for name, rows in pictures.items():
+            if name == 'field':
+                continue
+            size, left, top = places[name]
+            w, h = len(rows[0]) // 3, len(rows) - 2 * LINE * by
+            boxes = [(x0 - left, z0 - top, x1 - left, z1 - top) for x0, z0, x, z, x1, z1 in labels.get(size, ()) if 0 <= x - left < w and 0 <= z - top < h]
+            edge, deep = 5 * by, 5 * by
+            for there, toX, toY in (left > 0, -1, 0), (left + w < 256 * size, 1, 0), (top > 0, 0, -1), (top + h < 256 * size, 0, 1):
+                tip = edge if toX + toY < 0 else (w if toX else h) - 1 - edge
+                found = []
+                for at in range(deep, (h if toX else w) - deep):
+                    dots = [(tip - toX * j, at + k) if toX else (at + k, tip - toY * j) for j in range(deep) for k in (-j, 0, j)]
+                    if all(rows[y][x * 3:x * 3 + 3] == b'\xf8\xf8\xf8' for x, y in dots):
+                        found.append((at, min(x for x, _ in dots), min(y for _, y in dots), max(x for x, _ in dots), max(y for _, y in dots)))
+                assert len(found) == there, '%s %s: %d arrows to %d %d' % (options[0], name, len(found), toX, toY)
+                for at, x0, y0, x1, y1 in found:
+                    assert not any(x0 < b[2] and b[0] <= x1 and y0 < b[3] and b[1] <= y1 for b in boxes), '%s: an arrow on a name' % name
+                    count += 1
+                    beside += at != (h if toX else w) // 2
+    assert beside, 'no name was at the middle of an edge: this shows nothing'
+    return '%d arrows, %d of them beside the middle, where a name was' % (count, beside)
+
+
 def world_switch():
     def one(job):
         title, closes, options = job
@@ -500,8 +565,42 @@ def world_trail():
 
 def world_item():
     for large in 0, 1:
-        minimap.run('item-%d' % large, PLAYS + 'item', '--large-map=' + ('off', 'select')[large], large=large, known=KNOWN, **WORLDS[0])
+        minimap.run('item-%d' % large, PLAYS + 'item', '--large-map=' + ('off', 'on')[large], large=large, known=KNOWN, **WORLDS[0])
     return 'by Select and from the menu; the game\'s own when the large map is off'
+
+
+def world_early():
+    """the option opens the map without the item, and that is all it does: the same items and flags, and the same card afterwards"""
+    places = {name: at for at, name in forward.quickbattle.symbols()}
+    items, flags, script = places['gameState'] + 0x174, places['gameFlags'], places['scriptBlock']
+
+    def one(job):
+        item, option, presses = job
+        title, opens = 'early-%d%d%d' % job, int(presses and (item or option))
+        card = OUT / (title + '.mcd')
+        shutil.copy(CARD, card)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--headless', '--fast', '--skip-intro', '--log=sys', '--card1=%s' % card,
+                               '--card2=none', '--large-map=on', '--%searly-world-map' % ('' if option else 'no-'),
+                               '--play=%s,%s' % ('port/tests/largemaps/early.play', ','.join('%s=%s' % pair for pair in dict(
+                                   WORLDS[0], name=OUT / title, slot=1, to=3, item=item, opens=opens, presses=presses).items()))],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        log = done.stdout.decode('latin1')
+        (OUT / (title + '.log')).write_text(log)
+        assert done.returncode == 0, '%s: %s' % (title, re.findall(r'STOP.*|play: .*', log)[-1:])
+        assert log.count('map: the world, ') == opens, '%s: %d maps' % (title, log.count('map: the world, '))
+        path = OUT / (title + '.ram')
+        memory = path.read_bytes()
+        path.unlink()
+        return [memory[at - 0x80000000:at - 0x80000000 + size] for at, size in ((items, 0x200), (flags, 0x80), (script, 0x200))], card.read_bytes()
+
+    jobs = [(item, option, presses) for item in (0, 1) for option in (0, 1) for presses in (0, 1)]
+    found = dict(zip(jobs, minimap.POOL.map(one, jobs)))
+    before = Path(CARD).read_bytes()
+    for item in 0, 1:
+        kinds = [found[item, option, presses] for option in (0, 1) for presses in (0, 1)]
+        assert all(kind[0] == kinds[0][0] for kind in kinds), 'other items or flags'
+        assert all(kind[1] == kinds[0][1] for kind in kinds) and kinds[0][1] != before, 'another card'
+    return 'without the item only with the option, with it always; items, flags and the card saved afterwards are the same'
 
 
 def world_select():
@@ -513,7 +612,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_switch, world_trail, world_item, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, world_switch, world_trail, world_item, world_early, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

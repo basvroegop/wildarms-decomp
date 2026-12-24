@@ -39,6 +39,7 @@ static label_t      labels[VIEW_MARKS];
 static int          labelCount;
 static box_t        taken[VIEW_MARKS + 1];      // the leader and the marks
 static int          takenCount;
+static int          drawnX, drawnZ;             // where the map began in the last picture
 static int          detail, markSize, lineSize, reach;
 
 static int Overlap( const box_t *a, const box_t *b )
@@ -351,6 +352,8 @@ void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpac
 {
     int i;
 
+    drawnX = x;
+    drawnZ = z;
     for ( i = 0; i < labelCount; i++ ) {
         label_t *label = &labels[i];
 
@@ -379,4 +382,19 @@ void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpac
             SetMenu_WriteIn( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, label->letters, label->text );
         }
     }
+}
+
+int MapLabels_Covers( int x0, int y0, int x1, int y1 )
+{
+    box_t   part = { x0 - drawnX, y0 - drawnZ, x1 - drawnX, y1 - drawnZ };
+    int     i;
+
+    for ( i = 0; i < labelCount; i++ ) {
+        box_t mark = Around( labels[i].x, labels[i].z, markSize / 2 + lineSize );
+
+        if ( labels[i].isShown && ( Overlap( &part, &labels[i].box ) || Overlap( &part, &mark ) ) ) {
+            return 1;
+        }
+    }
+    return 0;
 }

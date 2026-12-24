@@ -1,0 +1,64 @@
+# early.play -- the map of the world with the Magic Map or without it, and then a save, at the seal the party came from
+#     slot=N (a save in front of a seal) to=M name=PATH item=0|1 opens=0|1 (whether the button is to open a map) presses=0|1 and toMap, toX, toZ
+include port/tests/load.play
+let vsyncs : frameTimer:4
+let fading : screenFade:2
+until fading == 0 max 600
+wait 60
+let sealMap = map
+let sealX = gameState+0x408@+4:s4
+let sealZ = gameState+0x408@+8:s4
+let toDir = 0
+include port/tests/goto.play
+wait 60
+let place = 0
+loop 256
+    if gameState+0x174+place:1 == 0x14
+        poke gameState+0x274+place:1 = 0
+    end
+    let place = place + 1
+end
+if item == 1
+    poke gameState+0x174:1 = 0x14                    # the first item
+    poke gameState+0x274:1 = 1
+end
+random 5
+until vsyncs & 1 max 10
+let last = vsyncs + 150
+wait 5
+if presses == 1
+    let at = vsyncs
+    press select
+    wait 20
+    if opens == 1
+        if vsyncs > at + 14
+            fail no map
+        end
+        shot $name-world.png
+        loop 3
+            press l1
+        end
+        wait 10
+        shot $name-whole.png
+        press circle
+    else
+        if vsyncs < at + 20
+            fail a map without the Magic Map
+        end
+    end
+end
+until vsyncs >= last max 400
+wait 10
+dump $name.ram
+# back, and saved
+let toMap = sealMap
+let toX = sealX
+let toZ = sealZ
+let toDir = 12                                       # up, where the seal is
+random 6
+include port/tests/goto.play
+until fading == 0 max 600
+let last = last + 900
+until vsyncs >= last max 1200
+include port/tests/seal.play
+stop

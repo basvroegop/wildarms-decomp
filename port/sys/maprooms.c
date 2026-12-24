@@ -407,8 +407,7 @@ static void WriteLines( mapPage_t *page )
         x = MapPage_Button( page, x, y, SYMBOL_R1 );
         x = MapPage_Write( page, x, y, "Zoom" ) + 10 * by;
     }
-    x = MapPage_Button( page, x, y, SYMBOL_SELECT );
-    MapPage_Write( page, x, y, "Close" );
+    MapPage_CloseButton( page, x, y );
     if ( mapContents ) {
         ListContents( text, letters < CONTENTS_MOST ? letters : CONTENTS_MOST - 1 );
         MapPage_Write( page, 8 * by, y - PAGE_LINE * by, text );
@@ -439,7 +438,7 @@ static void Draw( mapPage_t *page )
     WriteLines( page );
     MapPage_Counters( page, MARGIN * page->by );
     MapPage_Arrows( page, Bottom( page ), left > 0, left + page->w < wide * sizes[at],
-                    top > 0, top + Bottom( page ) < high * sizes[at] );
+                    top > 0, top + Bottom( page ) < high * sizes[at], NULL );
 }
 
 /* ===== The player ===== */
@@ -514,6 +513,7 @@ pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *of, const mapDrawing_
                high, sizes[at], (int)( Clock_Microseconds() - began ) );
     LogRooms();
     for ( ;; ) {
+        page->uses = BUTTON_CIRCLE | BUTTON_TRIANGLE | BUTTON_CROSS | ( sizeCount > 1 ? BUTTON_L1 | BUTTON_R1 : 0 );
         began = Clock_Microseconds();
         count = DrawSome( page->by );
         if ( count || isNew ) {

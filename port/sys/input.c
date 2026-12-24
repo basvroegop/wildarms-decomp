@@ -79,8 +79,6 @@ void Input_SetHeld( unsigned buttons )
 }
 
 // Both sticks pressed, or F1 (window.c), ask for the port's menu; one way of the two alone does nothing.
-#define MENU_BUTTONS    ( BUTTON_L3 | BUTTON_R3 )
-
 #define DIRECTIONS      ( BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT )
 
 static unsigned ignored;                // held since Input_IgnoreHeld
@@ -120,19 +118,19 @@ unsigned Input_Buttons( int port )
     if ( ( held & ( BUTTON_UP | BUTTON_DOWN ) ) == ( BUTTON_UP | BUTTON_DOWN ) ) {
         held &= ~( BUTTON_UP | BUTTON_DOWN );
     }
-    if ( ( held & MENU_BUTTONS ) == MENU_BUTTONS && !asking ) {
+    if ( ( held & BOTH_STICKS ) == BOTH_STICKS && !asking ) {
         SetMenu_Ask();
     }
-    asking = ( held & MENU_BUTTONS ) == MENU_BUTTONS;
+    asking = ( held & BOTH_STICKS ) == BOTH_STICKS;
     ignored &= held;
     if ( ignored & DIRECTIONS ) {
         ignored |= DIRECTIONS;              // a stick that is held passes from one direction to the next
     }
-    given = Forward_Look( held & ~ignored );
+    given = Forward_Look( StartLine_Look( held & ~ignored ) );
     pressedInDark = rushing ? ~0u : pressedInDark & held;
     if ( pressedInDark & DIRECTIONS ) {
         pressedInDark |= DIRECTIONS;
     }
-    given = MiniMap_Look( given & ~pressedInDark & GAME_BUTTONS );
-    return Pause_IsWaiting() ? 0 : given;
+    given = MiniMap_Look( given & ~pressedInDark );
+    return Pause_IsWaiting() ? 0 : setMenuOpen ? given : given & GAME_BUTTONS;      // the port's own screens have a use for the others
 }

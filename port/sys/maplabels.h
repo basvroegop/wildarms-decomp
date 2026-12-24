@@ -21,5 +21,6 @@ void MapLabels_Arrange( const labelSpace_t *space );        // finds a place in 
 void MapLabels_Place( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part, const labelSpace_t *space, int by );
 // Onto a picture of w x h dots, where the whole part's map begins at x, z; only for the marks in what is shown of it.
 void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpace_t *shown );
+int  MapLabels_Covers( int x0, int y0, int x1, int y1 );    // whether a label or its mark lies in this part of that picture
 
 #endif

@@ -1,5 +1,5 @@
 // minimap.c -- two maps for the player, both options that are off at first: a small one in a corner while the party walks about, and a
-// large one of the same room on Select (largemap.c)
+// large one of the same room on a button, at first Select (largemap.c)
 //
 // There are three looks to choose from, and chests, hidden items and people are marked when the player wants that. Both maps are drawn
 // over the picture on its way to the screen: neither the console's memory nor its video memory has them. What they show is read from
@@ -7,8 +7,8 @@
 //
 // They show no more than the player has seen: a tile appears when it has been in the picture. That is kept with the save (seen.c).
 // Or they show whole rooms, when the player wants that: then the rest is see-through, with all that is marked in it.
-// On the world map there is no small one, and Select opens that of the world (mapworld.c) for a party that has the Magic Map: as the game
-// itself does with its own.
+// On the world map there is no small one, and the button opens that of the world (mapworld.c) for a party that has the Magic Map. The game
+// itself opens its own there with Select, and then that of the port comes too.
 //
 // A counter tells how many of the place's chests are open: below or above the small map, over the large one. And the large one can
 // tell what is in them (maplabels.c).
@@ -16,19 +16,22 @@
 // The game is one picture ahead of the screen: when it waits for the screen, it has put together the picture that appears after the
 // next one. So the small map of now waits for its picture too.
 //
-// The large one holds the game as the settings menu does (pause.c, mappage.c). The field has no use for Select. When the player has given it
-// one in the game's "Controller Config.", that one counts and there is no large map. Pressed with Start or a shoulder button it is
-// the game's as well: the six together are its way back to the title.
+// The large one holds the game as the settings menu does (pause.c, mappage.c). Its button, and one that hides the small one and shows it
+// again, are rows of the game's "Controller Config." (port/game/controller.c). The game does not get them, but only where they do something: in
+// a menu or a battle such a button is what it always was. Two exceptions. One that a save has as the only one of an action stays the
+// game's (as in forward.c). And pressed with others of the six that lead back to the title it is the game's too.
 #include <string.h>
 #include "port.h"
 #include "largemap.h"
 #include "mapdraw.h"
+#include "../include/controller.h"
 #include "mappage.h"
 #include "seen.h"
 #include "trail.h"
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
-int                 largeMap;                   // 1: Select opens it
+int                 largeMap;                   // 1: its button opens it
+int                 mapButtons[2][2] = { { NUMBER_SELECT } };       // to open the large one, to switch the small one
 int                 mapLook;                    // as mapdraw.h has them
 int                 mapRooms;                   // 1: all of a room, 0: what has been seen of it
 int                 mapChests;                  // MAPCHESTS_OFF to MAPCHESTS_HIDDEN
@@ -36,6 +39,7 @@ int                 mapPeople;                  // 1: they are marked
 int                 mapCount, mapContents;      // 1: how many chests there are, and what is in them
 int                 mapPlaces = 1;              // 1: how many there are in each place of the world, when chests are marked
 int                 mapTrail;                   // 1: the party's last steps are on them
+int                 worldMapEarly;              // 1: the world's also without the Magic Map. The party still has none
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
 
 int                 mapAsked;                   // the game was about to show its own Magic Map, and this one comes instead (before.S)
@@ -231,27 +235,70 @@ void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by )
 
 /* ===== The large map ===== */
 
-#define BACK_TO_TITLE   ( BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )    // with Select
-
-static int          mayOpen, asked;             // Select would open it now; it has been pressed
+static int          asked;                      // its button has been pressed
 static int          isOpening;                  // it waits until the leader stands (pause.c)
-static int          isOpen;
 
+/* ===== The buttons ===== */
+
+enum { ROW_LARGE, ROW_SMALL, ROWS };            // of mapButtons
+
+static int          works[ROWS];                // pressed now it would do something
+static int          isHidden;                   // the small one, by its button. The setting stays: it says where the map is
+
+static unsigned ButtonsOf( int row )
+{
+    return Input_ButtonOf( mapButtons[row][0] ) | Input_ButtonOf( mapButtons[row][1] );
+}
+
+unsigned MiniMap_Buttons( void )
+{
+    return ButtonsOf( ROW_LARGE );
+}
+
+static void Use( int row )
+{
+    if ( row == ROW_LARGE ) {
+        asked = 1;
+    } else {
+        isHidden = !isHidden;
+        Log_Print( LOG_SYS, "map: the small one is %s", isHidden ? "hidden" : "there" );
+    }
+}
+
+// A stick pressed counts when it is let go: until then it may become the press of both, for the settings menu.
 unsigned MiniMap_Look( unsigned held )
 {
-    static int  wasHeld, mine;
+    static int  wasHeld[ROWS], isMine[ROWS], waits[ROWS];
+    unsigned    kept = 0, needed, buttons, now, others;
+    int         row;
 
-    if ( isOpen ) {
+    if ( setMenuOpen || !Program_IsPlayed() ) {
         return held;
     }
-    if ( !( held & BUTTON_SELECT ) || held & BACK_TO_TITLE ) {
-        mine = 0;
-        isOpening &= !( held & BACK_TO_TITLE );
-    } else if ( !wasHeld && largeMap && mayOpen ) {
-        mine = asked = 1;
+    needed = Controller_Needs( ( ButtonsOf( ROW_LARGE ) | ButtonsOf( ROW_SMALL ) | Forward_Taken() ) & GAME_BUTTONS );
+    for ( row = 0; row < ROWS; row++ ) {
+        buttons = ButtonsOf( row ) & ~needed;
+        now = held & buttons;
+        others = held & TO_TITLE & ~buttons;
+        if ( row == ROW_LARGE && others ) {
+            isOpening = 0;
+        }
+        if ( !now || others || ( held & BOTH_STICKS ) == BOTH_STICKS ) {
+            if ( waits[row] && !now && !others && works[row] ) {
+                Use( row );
+            }
+            isMine[row] = waits[row] = 0;
+        } else if ( !wasHeld[row] && works[row] ) {
+            isMine[row] = 1;
+            waits[row] = ( now & BOTH_STICKS ) != 0;
+            if ( !waits[row] ) {
+                Use( row );
+            }
+        }
+        wasHeld[row] = now != 0;
+        kept |= isMine[row] ? buttons : 0;
     }
-    wasHeld = ( held & BUTTON_SELECT ) != 0;
-    return mine ? held & ~BUTTON_SELECT : held;
+    return held & ~kept;
 }
 
 /* ===== At each picture of the game ===== */
@@ -269,14 +316,12 @@ static void RunLarge( void )
     }
     Log_Print( LOG_SYS, "map: room %d of map %d", view.room, view.map );
     mapAsked = 0;
-    isOpen = 1;
     if ( view.world ) {
         MapWorld_Run( &view );
     } else {
         how = Drawing();
         LargeMap_Run( &view, &how );
     }
-    isOpen = 0;
     Log_Print( LOG_SYS, "map: the game goes on" );
 }
 
@@ -285,13 +330,14 @@ static void Frame( void )
     static int          wasStarting;
     const unsigned char *save;
     viewPlace_t         place;
+    static int          lastSmallMap;
     int                 isStarting, isWanted = asked || isOpening;
     small_t             *old = ready;
 
     ready = next;
     next = old;
     next->w = 0;
-    mayOpen = asked = isOpening = 0;
+    works[ROW_LARGE] = works[ROW_SMALL] = asked = isOpening = 0;
     mapAsked -= mapAsked > 0;
     if ( !Program_IsPlayed() ) {
         return;
@@ -305,6 +351,10 @@ static void Frame( void )
         }
     }
     wasStarting = isStarting;
+    if ( smallMap != lastSmallMap || !ButtonsOf( ROW_SMALL ) ) {        // who sets it, or could not get it back, is to see it
+        isHidden = 0;
+    }
+    lastSmallMap = smallMap;
     if ( !( smallMap || largeMap ) ) {
         return;
     }
@@ -318,24 +368,24 @@ static void Frame( void )
         return;
     }
     MapView_Read( &view );
-    mayOpen = largeMap && MapView_IsSelectFree();
     if ( view.world ) {
-        mayOpen &= MapView_HasMagicMap();
+        works[ROW_LARGE] = largeMap && ( worldMapEarly || MapView_HasMagicMap() );
     } else {
         seen = Seen_Map( view.map, view.layers[0].cols, view.layers[0].rows );
         if ( !seen ) {
-            mayOpen = 0;
             return;
         }
+        works[ROW_LARGE] = largeMap;
+        works[ROW_SMALL] = smallMap != SMALLMAP_OFF;
         NoteSeen();
         NoteStart();
         Trail_BeginAtDoor( &view );
-        if ( smallMap ) {
+        if ( smallMap && !isHidden ) {
             DrawSmall();
         }
         mapAsked = 0;
     }
-    if ( ( ( isWanted && mayOpen ) || mapAsked ) && !Card_IsBusy() && !Screen_ShowsFilm() ) {
+    if ( ( ( isWanted && works[ROW_LARGE] ) || mapAsked ) && !Card_IsBusy() && !Screen_ShowsFilm() ) {
         RunLarge();
     }
 }

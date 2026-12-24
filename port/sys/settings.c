@@ -89,7 +89,10 @@ static const choice_t smallMaps[] = {
     { "lowerleft", "Lower left", "--small-map=lowerleft" }, {}
 };
 static const choice_t largeMaps[] = {
-    { "off", "Off", "--large-map=off" }, { "select", "On Select", "--large-map=select" }, {}
+    { "off", "Off", "--large-map=off" }, { "on", "On", "--large-map=on", "select", "--large-map=select" }, {}     // it had no other button
+};
+static const choice_t worldMaps[] = {
+    { "off", "Off", "--no-early-world-map" }, { "on", "On", "--early-world-map" }, {}
 };
 static const choice_t mapLooks[] = {
     { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
@@ -143,9 +146,11 @@ static const setting_t settings[] = {
     { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
     { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner of", "the picture." } },
+      .help = { "The room you are in, in a corner of", "the picture. A button can hide it." } },
     { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "Select: a room, triangle: all of them,", "the world, if you have the Magic Map." } },
+      .help = { "A room, all of them, or the world. Its", "button: Options, Controller Config." } },
+    { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Have world map", .value = &worldMapEarly, .choices = worldMaps,
+      .help = { "Have world map before acquiring it,", "on the large map's button." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
     { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
@@ -170,7 +175,11 @@ static const setting_t settings[] = {
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first four are rows of the game's "Controller Config." (port/game/controller.c).
+    // From here on none has a line in the menu. The first eight are rows of the game's "Controller Config." (port/game/controller.c).
+    { .name = "largemapbutton", .value = &mapButtons[0][0], .choices = buttonNames, .option = "--large-map-button=" },
+    { .name = "largemapbutton2", .value = &mapButtons[0][1], .choices = buttonNames, .option = "--large-map-button2=" },
+    { .name = "smallmapbutton", .value = &mapButtons[1][0], .choices = buttonNames, .option = "--small-map-button=" },
+    { .name = "smallmapbutton2", .value = &mapButtons[1][1], .choices = buttonNames, .option = "--small-map-button2=" },
     { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
     { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
     { .name = "forwardswitch", .value = &forwardButtons[1][0], .choices = buttonNames, .option = "--forward-switch=" },
@@ -252,7 +261,12 @@ static int FindWord( int i, const char *word )
     if ( !settings[i].choices ) {
         return ParseNumber( word, settings[i].most );
     }
-    for ( value = Settings_Most( i ); value >= 0 && strcasecmp( settings[i].choices[value].word, word ); value-- ) {
+    for ( value = Settings_Most( i ); value >= 0; value-- ) {
+        const choice_t *c = &settings[i].choices[value];
+
+        if ( !strcasecmp( c->word, word ) || ( c->oldWord && !strcasecmp( c->oldWord, word ) ) ) {
+            break;
+        }
     }
     return value;
 }
@@ -277,7 +291,12 @@ int Settings_TakeOption( const char *argument )
 
         value = -1;
         if ( !s->option ) {
-            for ( value = Settings_Most( i ); value >= 0 && strcmp( argument, s->choices[value].option ); value-- ) {
+            for ( value = Settings_Most( i ); value >= 0; value-- ) {
+                const choice_t *c = &s->choices[value];
+
+                if ( !strcmp( argument, c->option ) || ( c->oldOption && !strcmp( argument, c->oldOption ) ) ) {
+                    break;
+                }
             }
         } else if ( !strncmp( argument, s->option, strlen( s->option ) ) ) {
             value = FindWord( i, argument + strlen( s->option ) );

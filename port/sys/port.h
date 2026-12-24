@@ -76,6 +76,7 @@ typedef struct {
     const char  *word;                              // in the file
     const char  *text;                              // in the menu, at most 17 letters
     const char  *option;                            // on the command line
+    const char  *oldWord, *oldOption;               // what they were once, still understood
 } choice_t;
 
 // An option: either a list of choices, the last one empty, whose places are the values 0, 1, ... or a number from 0 to most.
@@ -122,6 +123,7 @@ void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const ch
 void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int letters, const char *text );  // in another colour:
 enum { LETTERS_WHITE = 1, LETTERS_DONE = 4 };       // the game's numbers for them
 int  SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol );    // of a button (SYMBOL_ below); its width
+int  SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number );    // of any (Input_ButtonOf)
 
 /* ===== Holding the game for them (pause.c) ===== */
 
@@ -232,6 +234,7 @@ extern int  forwardSpeed;                           // a setting: 0 off, 1 to 3 
 extern int  forwardButtons[2][2];                   // settings too: two buttons to hold, and two that switch it (Input_ButtonOf)
 
 unsigned Forward_Look( unsigned held );             // the buttons now, on the game's thread; without those it keeps from the game
+unsigned Forward_Taken( void );                     // those it keeps from the game, held or not
 int  Forward_FoundButton( void );                   // while "Controller Config." is open: a button the game does not know, or 0
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 int  Forward_IsOn( void );
@@ -257,7 +260,7 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 #define BUTTON_CIRCLE       0x2000
 #define BUTTON_CROSS        0x4000
 #define BUTTON_SQUARE       0x8000
-// more that the game never sees, for fast forward
+// more that the game never sees, for fast forward and the maps
 #define BUTTON_RSTICK       0x10000                 // the right stick pushed to any side
 #define BUTTON_BACK1        0x20000                 // on the back of a controller, held in the hands: right above,
 #define BUTTON_BACK2        0x40000                 // left above,
@@ -268,7 +271,9 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 #define BUTTON_TAB          0x800000                // keys
 #define BUTTON_F            0x1000000
 #define BUTTON_RCTRL        0x2000000
-#define GAME_BUTTONS        ( 0xFFFF & ~( BUTTON_L3 | BUTTON_R3 ) )
+#define BOTH_STICKS         ( BUTTON_L3 | BUTTON_R3 )   // together they open the settings menu
+#define GAME_BUTTONS        ( 0xFFFF & ~BOTH_STICKS )
+#define TO_TITLE            ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )    // the game's way there
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
@@ -277,8 +282,10 @@ void Input_IgnoreHeld( void );                      // what is held now does not
 void Input_HeedHeld( void );                        // and this takes it back
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
 // The buttons by numbers from 1 on: up to 12 those of the game's "Controller Config." (L3 and R3 are 10 and 11), then the ones above.
+#define NUMBER_SELECT       9
 #define NUMBER_L3           10
 #define NUMBER_R3           11
+#define NUMBER_START        12
 #define NUMBER_RSTICK       13
 #define NUMBERS             22
 unsigned Input_ButtonOf( int number );              // 0 for 0
@@ -496,17 +503,25 @@ enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_R
 enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also what lies hidden in pots and crates
 
 extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
+extern int  worldMapEarly;                          // setting
 extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapTrail;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
 void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
 void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
-unsigned MiniMap_Look( unsigned held );             // the buttons now; without Select when that opens the large map
+unsigned MiniMap_Look( unsigned held );             // the buttons now; without the one that opens the large map or switches the small one
+unsigned MiniMap_Buttons( void );                   // those of the large map
+extern int  mapButtons[2][2];                       // settings: two for the large map, two for the small one (Input_ButtonOf)
 void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
 void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
 int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
 void MapSheet_Write( const char *name, int size );
+
+/* ===== "Settings" on the title and where a save is chosen (startline.c) ===== */
+
+unsigned StartLine_Look( unsigned held );           // the buttons now; without the one that opens the settings there
+void StartLine_Draw( unsigned *dots, int row, int w, int h, int more, int by );
 
 /* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */
 

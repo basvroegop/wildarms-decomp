@@ -3,12 +3,14 @@ include port/tests/names.play
 until cardState == 1 and screens == 1 max 2000
 press l3+r3
 wait 5
-press up
-press up
+loop 3                                              # past "Back" and "Quit game"
+    press up
+end
 press cross
 shot build/port/settings/defaults-sure.png
 press cross
 shot build/port/settings/defaults-done.png
+press down
 press down
 press cross                                         # "Back"
 wait 20

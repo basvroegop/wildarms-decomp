@@ -1,0 +1,101 @@
+# buttons.play -- the maps on other buttons than Select:  slot=N name=PATH kind=0 (L2, R2), 1 (a stick, one on the back), 2 (Start,
+#     the touchpad); the same by the command line
+include port/tests/load.play
+let fading : screenFade:2
+until fading == 0 max 600
+let vsyncs : frameTimer:4
+let held : padHeld:4
+wait 60
+if kind == 2                                         # "Role" has another button beside Start, or that would be the game's
+    let i = 0
+    loop 32
+        if padActionMasks+i:4 == 0x800
+            poke padActionMasks+i+4:4 = 4
+        end
+        let i = i + 8
+    end
+end
+shot $name-there.png
+include small.play
+wait 4
+if held != 0
+    fail the game gets the button of the small map
+end
+wait 10
+shot $name-hidden.png
+include small.play
+wait 10
+shot $name-again.png
+# the large one: there, with its button's picture, and away by it
+let at = vsyncs
+include big.play
+wait 20
+if vsyncs > at + 14
+    fail the large map has not opened
+end
+shot $name-large.png
+include big.play
+wait 12
+if vsyncs < at + 8
+    fail its button does not close it
+end
+if held != 0
+    fail the game gets the button that closed the map
+end
+let at = vsyncs
+press select                                         # it is nobody's now
+wait 20
+if vsyncs < at + 20
+    fail Select opens it as well
+end
+# Select closes it all the same
+include big.play
+wait 10
+press select
+wait 10
+let at = vsyncs
+wait 10
+if vsyncs < at + 9
+    fail Select does not close it
+end
+# both sticks still open the settings, and no map
+press l3+r3
+wait 16
+shot $name-settings.png
+press circle
+wait 20
+let at = vsyncs
+wait 10
+if vsyncs < at + 9
+    fail something is open after the settings
+end
+# in a menu they are the game's
+press triangle
+until running & 4
+wait 24
+if kind == 0
+    hold l2
+    wait 4
+    if held !& 1
+        fail the game does not get L2 in its menu
+    end
+    hold none
+    wait 4
+    hold r2
+    wait 4
+    if held !& 2
+        fail the game does not get R2 in its menu
+    end
+    hold none
+end
+wait 4
+mash circle 12 until running !& 4 max 300
+wait 30
+# the way to the title, over the map as well
+include big.play
+wait 16
+hold l1+l2
+wait 3
+hold select+start+l1+l2+r1+r2
+program opening max 600
+stop

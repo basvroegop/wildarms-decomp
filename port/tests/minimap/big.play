@@ -1,0 +1,10 @@
+# big.play -- to be included: presses the large map's button of buttons.play, by kind
+if kind == 0
+    press l2
+end
+if kind == 1
+    press l3
+end
+if kind == 2
+    press start
+end

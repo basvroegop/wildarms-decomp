@@ -104,7 +104,6 @@ int  MapView_IsShown( void );               // whether the party walks about, an
 const unsigned char *MapView_StartedWith( int *isStarting );
 int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the card, without its header: is it of this moment?
 int  MapView_ReadPlace( viewPlace_t *place );   // also in a talk or a menu; 0 in a battle and between two maps
-int  MapView_IsSelectFree( void );          // the player has given Select no meaning in the game
 void MapView_Read( mapView_t *view );       // only while it does
 void MapView_Count( viewCount_t *chests, viewCount_t *hidden );     // of the place the party is in: port/game/treasure.c
 void MapView_ReadContents( const viewMark_t *mark, char *text, int size );  // what is in a chest or hidden, "" when nothing says it

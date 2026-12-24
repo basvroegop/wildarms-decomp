@@ -1,4 +1,4 @@
-// largemap.c -- the large map of a room: the one the party is in, on Select (minimap.c), or one chosen from all of them (maprooms.c)
+// largemap.c -- the large map of a room: the one the party is in, on its button (minimap.c), or one chosen from all of them (maprooms.c)
 //
 // It shows the part of the room that has been seen, or all of it: how far the rest goes is not told either. A small room gets more dots
 // for a tile, a large one fewer; one for which even the fewest are too many is moved about with the cross.
@@ -85,8 +85,7 @@ static void WriteLine( mapPage_t *page, int isPartys )
     MapPage_Line( page );
     x = MapPage_Button( page, x, y, isPartys ? SYMBOL_TRIANGLE : SYMBOL_CIRCLE );
     x = MapPage_Write( page, x, y, "All rooms" ) + 14 * by;
-    x = MapPage_Button( page, x, y, SYMBOL_SELECT );
-    MapPage_Write( page, x, y, "Close" );
+    MapPage_CloseButton( page, x, y );
 }
 
 // The leader is in the middle; of a room the party is not in, its own middle is.
@@ -134,6 +133,7 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
         space = LabelSpace( page, &to, allW, allH, hasMore );
         MapLabels_Place( &whole, view, &part, &space, by );
     }
+    page->uses = BUTTON_CIRCLE | BUTTON_CROSS | ( hasMore ? BUTTON_TRIANGLE : 0 );
     do {
         MapDraw( &to, view, &part );
         MapPage_Clear( page );
@@ -146,7 +146,8 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
             WriteLine( page, isPartys );
         }
         MapPage_Counters( page, MARGIN * by );
-        MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH );
+        MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH,
+                        mapContents ? MapLabels_Covers : NULL );
         if ( isNew ) {
             Log_Print( LOG_SYS, "map: shows room %d, %d x %d tiles at %d dots, in %d us", view->room, cols, rows, to.size,
                        (int)( Clock_Microseconds() - began ) );

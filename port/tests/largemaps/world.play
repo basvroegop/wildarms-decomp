@@ -24,10 +24,10 @@ end
 wait 2
 shot $name-again.png                                 # as large as before, and at the same place
 hold left+up
-wait 300
+wait 720
 shot $name-first.png                                 # the world's first corner
 hold right+down
-wait 400
+wait 720
 hold none
 wait 2
 shot $name-last.png

@@ -111,8 +111,7 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 6. Chests and people can be marked, both off at first.
 7. A trail of the last steps, off at first: for after a battle, when one no longer knows where one came from.
 
-**Left as it was**: a door has its mark as soon as it has been in the picture; the dark cave of 45 shows all that was in the picture; when Select has a
-meaning in "Controller Config." there is no button for the large map (a key or the other stick could be a setting later).
+**Left as it was**: a door has its mark as soon as it has been in the picture; the dark cave of 45 shows all that was in the picture.
 
 **Not done, and small**: a different number of tiles in the small map; a small map of the world.
 
@@ -193,6 +192,17 @@ In the order of building; each is an option and off by default, as all of the ab
 **Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
 tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
+**The maps' buttons in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". The rows "Large map" (Select at first) and "Small map" (hides it and brings
+it back; none at first), two places each.
+
+**The settings where a save is chosen** (user, 2026-12-24): done, see `README.md`, "The settings menu". A line at the bottom, on triangle; on the title as well.
+
+**"Quit game"** (user, 2026-12-24): done. At the end of the page "Settings" and of the whole menu, pressed twice.
+
+**"Have world map before acquiring it"** (user, 2026-12-24): done, "Have world map" on the page "Map", off by default. The map of the world on the large map's button without the Magic Map.
+
+**The world map moves at one speed** (user, 2026-12-24): done. It no longer gets faster when the direction is held.
+
 **The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load".
 Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen" when they are there:
 
@@ -200,9 +210,9 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 |---|---|
 | "Screen" (now only the position of the picture) | full screen, picture size and shape, resolution, smooth corners, dithering, 60 pictures a second, the strips; the position stays as its last line |
 | "Sound" (stereo or mono) | the volume |
-| "Controller" | fast forward's buttons (rows of the original's "Controller Config.", the first line), the symbols, the keyboard beside the controller |
+| "Controller" | the buttons of fast forward and of the maps (rows of the original's "Controller Config.", the first line), the symbols, the keyboard beside the controller |
 | "Map", new, between "Screen" and "Icon" (user) | all about the maps |
-| "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start |
+| "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start, "Quit game" |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
 What the original has behind an entry is a line of the port's page; it opens as it was. The Options window is full with eleven lines: a twelfth ("Save states") needs them closer together, or a place on the page "Settings".

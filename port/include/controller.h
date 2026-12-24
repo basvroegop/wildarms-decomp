@@ -1,5 +1,5 @@
-// controller.h -- what "Controller Config." with fast forward's rows (port/game/controller.c) and fast forward itself
-// (port/sys/forward.c) need of each other. Buttons are numbers here, as in that screen, or bits as in port.h
+// controller.h -- what "Controller Config." with the port's rows (port/game/controller.c) and what those rows are for (port/sys/forward.c,
+// minimap.c) need of each other. Buttons are numbers here, as in that screen, or bits as in port.h
 #ifndef PORT_CONTROLLER_H
 #define PORT_CONTROLLER_H
 
@@ -11,5 +11,6 @@ void ButtonArt_Colours( unsigned short *to );
 int  Forward_FoundButton( void );
 int  Settings_Default( const int *value );
 extern int  forwardSpeed, forwardButtons[2][2];
+extern int  largeMap, smallMap, mapButtons[2][2];
 
 #endif
