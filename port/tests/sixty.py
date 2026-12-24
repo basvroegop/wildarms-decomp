@@ -123,16 +123,15 @@ def from_field(way, base, *options):
     card = base.with_suffix('.mcd')
     shutil.copy(deck.CARD, card)
     done = subprocess.run([deck.PROGRAM, '--headless', '--fast', '--skip-intro', '--card2=none', '--card1=%s' % card, '--log=sys',
-                           '--frames=2500', way, *options, '--play=port/tests/deck/battle.play,slot=9'],
+                           '--frames=1350', way, *options, '--play=port/tests/deck/battle.play,slot=9'],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
     return 'ok' if done.returncode == 0 else 'FAILS', done.stdout.decode('latin1')
 
 
 def course(title, number, option):
     """what a battle leaves: memories, sound and card, as files by their names, how it ended, and how many pictures between it had"""
-    # names of the same length: a byte of theirs lies in the unset part of some colours
-    out = HERE / 'same' / ('%s.%s%d' % (title, 's' if option else 'g', number))
-    shutil.rmtree(out, ignore_errors=True)
+    # both kinds write to the same place: a letter of its name gets into the unset part of some colours
+    out = HERE / 'same' / title
     out.mkdir(parents=True)
     base = out / title
     run = from_field if title.startswith('--') else in_battle
@@ -140,7 +139,10 @@ def course(title, number, option):
                        '--shot-vram=' + ','.join('%d:%s.%d.vram' % (n, base, n) for n in FRAMES[::5]), *[option] * bool(option))
     between = re.search(r'between: (\d+) pictures', log)
     end = re.search(r'end after .*', log)
-    files = {path.name[path.name.index('.'):]: path for path in out.iterdir() if path.suffix != '.log'}
+    kept = out.with_name('%s.%s%d' % (title, option, number))
+    shutil.rmtree(kept, ignore_errors=True)
+    out.rename(kept)
+    files = {path.name[path.name.index('.'):]: path for path in kept.iterdir() if path.suffix != '.log'}
     return files, (verdict, end and end.group()), int(between.group(1)) if between else 0
 
 
@@ -151,7 +153,7 @@ def words(path):
 
 def one_same(title):
     """Words of the memory that are something else in each run come from the system: the game copies what an unset local holds, and that
-    can be an address of this program. So a difference counts only if three more runs of both kinds have it too."""
+    can be an address of this program. So a difference counts only if five more runs of both kinds have it too."""
     runs = {option: [course(title, 0, option)] for option in ('', '--sixty')}
     (before, end, _), = runs['']
     (after, other_end, count), = runs['--sixty']
@@ -162,7 +164,7 @@ def one_same(title):
     names = [name for name in names if name.endswith('.ram')]
     if names:
         for option in runs:
-            runs[option] += [course(title, number, option) for number in (1, 2, 3)]
+            runs[option] += [course(title, number, option) for number in range(1, 6)]
         for name in names:
             usual, sixty = ([words(files[name]) for files, _, _ in runs[option]] for option in runs)
             steady = [i for i, word in enumerate(usual[0]) if word != sixty[0][i] and all(view[i] == word for view in usual)

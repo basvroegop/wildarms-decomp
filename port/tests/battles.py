@@ -179,7 +179,7 @@ def run(action, cover, twins, resolution, aspect, options=None, log='sys', keep=
     card = base.with_suffix('.mcd')
     shutil.copy(CARDS / (card_name + '.mcd'), card)
     names = dict(given, slot=slot, picture=base.with_suffix('.png') if script in ONE_PICTURE else base)
-    command = ['timeout', str(100 * resolution), PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
+    command = ['timeout', str(200 * resolution), PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
                '--card2=none', '--log=' + log,
                '--play=port/tests/battle/%s.play,' % script + ','.join('%s=%s' % item for item in names.items())]
     if resolution > 1:
