@@ -168,7 +168,10 @@ def single_actions():
     return result
 
 
-def run(action, cover, twins, resolution, aspect, log, options=(), keep=False):
+OPTIONS = []                                        # more of them, from widescreen.py
+
+
+def run(action, cover, twins, resolution, aspect, options=None, log='sys', keep=False):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
     for old in OUT.glob(title + '.*'):
@@ -183,7 +186,7 @@ def run(action, cover, twins, resolution, aspect, log, options=(), keep=False):
         command.insert(3, '--resolution=%d' % resolution)
     if aspect:
         command[3:3] = ['--aspect=' + aspect] if ':' in aspect else ['--aspect=screen', '--screen=' + aspect]
-    command += [option.replace('NAME', str(base)) for option in options]
+    command[3:3] = [option.replace('NAME', str(base)) for option in (OPTIONS if options is None else options)]
     if twins:
         command.insert(3, '--twins=%d' % twins)
     if cover:
@@ -241,7 +244,7 @@ def main():
         subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
     with ThreadPoolExecutor(8) as pool:
         lines = []
-        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect, args.log, args.option), chosen):
+        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect, args.option, args.log), chosen):
             print(line, flush=True)
             lines.append(line)
     if args.twins:

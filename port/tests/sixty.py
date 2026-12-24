@@ -98,7 +98,7 @@ def course(action, resolution, aspect, *options):
     title = action[0]
     dumps = ','.join('%d:NAME.%d.ram' % (n, n) for n in FRAMES)
     screens = ','.join('%d:NAME.%d.vram' % (n, n) for n in FRAMES[::5])
-    verdict = battles.run(action, False, None, resolution, aspect, 'sys',
+    verdict = battles.run(action, False, None, resolution, aspect,
                           ('--wav=NAME.wav', '--dump=' + dumps, '--shot-vram=' + screens, *options), keep=True)
     log = (out / (title + '.log')).read_text()
     result = {path.name: digest(path) for path in out.glob(title + '.*') if path.suffix != '.log'}
@@ -220,7 +220,7 @@ def timing(names):
     battles.OUT = HERE
     for action in chosen(names or ('attack_0', 'arm_0', 'spell_26', 'guardian_00', 'high_12', 'encounter_300')):
         for options in (), ('--sixty',):
-            battles.run(action, False, None, 3, '16:10', 'sys', options)
+            battles.run(action, False, None, 3, '16:10', options)
             log = (HERE / (action[0] + '.log')).read_text()
             print(action[0], *options, *re.findall(r'(?:drawing|between): .*', log), sep='; ')
 

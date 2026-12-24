@@ -158,8 +158,8 @@ In the order of building; each is an option and off by default, as all of the ab
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
-| 4 | No black strips above and below in battles | not begun |
-| 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
+| 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
+| 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
 | 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun, waits for the 60 pictures a second |
 | 7 | 60 pictures a second in battles | begun; before the save states (user, 2026-12-24, in the evening); the largest of these |
@@ -167,6 +167,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
+| last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; not begun; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -192,8 +193,8 @@ In the order of building; each is an option and off by default, as all of the ab
 **Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
 tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
-**The maps' buttons in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". The rows "Large map" (Select at first) and "Small map" (hides it and brings
-it back; none at first), two places each.
+**The maps' button in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". One row for both maps, "Map", with two places, Select at first: it opens the
+large one, and with that off it hides the small one and brings it back. (First there was a row for each.)
 
 **The settings where a save is chosen** (user, 2026-12-24): done, see `README.md`, "The settings menu". A line at the bottom, on triangle; on the title as well.
 
@@ -217,18 +218,12 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
 What the original has behind an entry is a line of the port's page; it opens as it was. The Options window is full with eleven lines: a twelfth ("Save states") needs them closer together, or a place on the page "Settings".
 
-**The black strips.** The game leaves 8 of the 240 lines free above and 8 below (`Gfx_UpdateDrawArea`, `src/main/gfx_screen.c`), everywhere and not only in battles: a television
-hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
-the menus and messages do at the edge, and what the field can show there (it draws 14 rows of tiles, 224 lines). Where nothing can be drawn, showing only the 224 lines, a little
-larger, is the other way.
+**The black strips.** Done (2026-12-24), see `README.md`, "The black strips above and below". There is something to draw there in every battle and in every room, so nothing had to be made
+larger. Films, the title, the choice of a save and the like have nothing there and are as they were.
 
-**The windows in a wide picture** (user, 2026-12-24). They stand where they did at 4:3, so with room left beside them. Wanted: each as far from the edge of the picture as it
-is from the edge of the 4:3 one. It goes by the shape of the picture, not by the resolution; at 4:3 nothing changes.
-- In a battle: the monsters' window (`battleMenuWindows[8]`) to the left, the party's (`[0]`) to the right. The ring of icons and the messages stay in the middle.
-- Then the others of the battle (items, skills, status, formation, Force) and the main menu's (`mainMenuWindows`), each by the side it stands on; one as wide as the screen, or in the
-  middle, stays. Two that belong together move together.
-- To find out: how a window slides in and out (it has to come from the new edge), what is drawn beside it with places of its own (cursor, numbers, shadow), and whether game code
-  reads a window's place for something else.
+**The windows in a wide picture** (user, 2026-12-24). Done (2026-12-24), see `README.md`, "A wider picture". Each is as far from the edge of the picture as it is from the edge of the
+4:3 one: in a battle the monsters', the status and the equipment to the left, the party's to the right; in the main menu the party's with Equip and Auto Battle to the left, the icons to the
+right. It goes by the shape of the picture; at 4:3 nothing changes.
 
 **Save states** (user, 2026-12-24). An entry "Save states" of its own, right under "Settings" at the end of the game's menu, and in the port's menu (F1, both sticks pressed), so that it
 can be reached in a battle and on the title too. A list of places, each with a small picture, where it was, the time played and the date; keep, take up, throw away, and a question
@@ -297,3 +292,8 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
 - *A real one* therefore needs a 64-bit port. Android needs that too, and with it the wish for two screens. To study: types of our own for the addresses in the game's data, or
   letting a compiler do it for all of the game's code (built for a 32-bit machine such as WebAssembly's, and that turned into C).
 - *A quick one* could be the Windows program with Wine in one package; Wine runs on Apple's processors through Rosetta, which Apple is going to phase out.
+
+**Bars for the enemies' HP** (user, 2026-12-24). A setting, off by default. The original never tells how much an enemy has left. The game knows it: `hp` and `maxHp` of each unit
+(`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
+picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
+ends before it is at nothing.

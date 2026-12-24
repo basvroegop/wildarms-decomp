@@ -43,6 +43,7 @@ typedef struct {
 
 int  Between_Middle( const unsigned long *word, middle_t *to );     // how many; 0: it has none, and stays where it is
 int  Between_Corners( const unsigned long *word, middle_t *to );    // those of one that stays, as they are
+void Between_Piece( const unsigned long *word, const double eye[3][3] );    // a triangle of the ground that the port has made
 void Between_Report( void );                    // --log=mid: how many shapes were found again
 
 #endif

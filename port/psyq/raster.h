@@ -18,6 +18,7 @@ typedef struct {
     unsigned    mask;                               // E6: bit 0 sets bit 15 of every dot, bit 1 keeps dots that have it
     drawPart_t  part;
     int         stageX, stageY;                     // DRAW_STAGE and DRAW_MIDDLE: this is in ofsX and ofsY for the place on the stage
+    int         stageRise;                          // so many rows of stageY are less than usual
 } drawState_t;
 
 extern drawState_t draw;                        // libgpu.c

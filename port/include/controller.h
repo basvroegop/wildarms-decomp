@@ -11,6 +11,6 @@ void ButtonArt_Colours( unsigned short *to );
 int  Forward_FoundButton( void );
 int  Settings_Default( const int *value );
 extern int  forwardSpeed, forwardButtons[2][2];
-extern int  largeMap, smallMap, mapButtons[2][2];
+extern int  largeMap, smallMap, mapButtons[2];
 
 #endif

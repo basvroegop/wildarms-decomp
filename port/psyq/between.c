@@ -289,9 +289,10 @@ static int PutWay( double place, unsigned short *fraction )
     return ( fixed >> 16 ) - 1024;
 }
 
-static void PutPlace( const double eye[3], middle_t *to )
+// least: nothing is nearer than that; the console's unit has half the distance to the screen.
+static void PutPlace( const double eye[3], double least, middle_t *to )
 {
-    double  h = ( screen.h + screenBefore.h ) / 2.0, z = eye[2] > h / 2 ? eye[2] : h / 2 > 1 ? h / 2 : 1;
+    double  h = ( screen.h + screenBefore.h ) / 2.0, z = eye[2] > least ? eye[2] : least > 1 ? least : 1;
     int     x = PutWay( ( screen.x + screenBefore.x ) / 131072.0 + eye[0] * h / z, &to->x );
     int     y = PutWay( ( screen.y + screenBefore.y ) / 131072.0 + eye[1] * h / z, &to->y );
 
@@ -337,13 +338,62 @@ static int Along( const unsigned long *word, int count, const int *at, middle_t 
     return count;
 }
 
+// Pieces of the ground, of the port's own making (port/game/ground.c): they stand still in the world. One after the other in memory.
+#define PIECES          1200
+
+static struct {
+    const unsigned long *word;
+    double              eye[3][3];
+} pieces[PIECES];
+static int pieceCount;
+
+void Between_Piece( const unsigned long *word, const double eye[3][3] )
+{
+    if ( betweenOn && pieceCount < PIECES ) {
+        pieces[pieceCount].word = word;
+        memcpy( pieces[pieceCount++].eye, eye, sizeof( pieces[0].eye ) );
+    }
+}
+
+static int PieceMiddle( const unsigned long *word, int count, const int *at, middle_t *to )
+{
+    int first = 0, last = pieceCount - 1, i, j;
+
+    while ( first < last ) {
+        int middle = ( first + last ) / 2;
+
+        if ( pieces[middle].word < word ) {
+            first = middle + 1;
+        } else {
+            last = middle;
+        }
+    }
+    if ( first >= pieceCount || pieces[first].word != word || !back.isKnown ) {
+        return 0;
+    }
+    for ( i = 0; i < count; i++ ) {
+        const double    *now = pieces[first].eye[i];
+        double          eye[3];
+
+        for ( j = 0; j < 3; j++ ) {
+            eye[j] = ( now[j] + back.move[j] + back.turn[j][0] * now[0] + back.turn[j][1] * now[1] + back.turn[j][2] * now[2] ) / 2;
+        }
+        to[i].at = at[i];
+        PutPlace( eye, 1, &to[i] );
+    }
+    return count;
+}
+
 int Between_Middle( const unsigned long *word, middle_t *to )
 {
     int             at[PLACES], count = CornerWords( word, at ), i, j, isNew = 0, moves;
     const vertex_t  *c[PLACES];
 
-    if ( (unsigned)word - RAM_BASE >= RAM_SIZE || count == 0 ) {
+    if ( count == 0 ) {
         return 0;
+    }
+    if ( (unsigned)word - RAM_BASE >= RAM_SIZE ) {
+        return count == 3 ? PieceMiddle( word, count, at, to ) : 0;
     }
     for ( i = 0; i < count; i++ ) {
         c[i] = CornerIn( &word[at[i]] );
@@ -367,7 +417,7 @@ int Between_Middle( const unsigned long *word, middle_t *to )
             moves |= before - c[i]->now[j] > 0.5 || before - c[i]->now[j] < -0.5;
         }
         to[i].at = at[i];
-        PutPlace( eye, &to[i] );
+        PutPlace( eye, ( screen.h + screenBefore.h ) / 4.0, &to[i] );
     }
     return moves ? count : 0;                   // what stands still stays on its dots
 }
@@ -713,6 +763,6 @@ void Between_ListDrawn( void )
     }
     isRemembered = cornerCount > 0;
     picture++;
-    vectors = 0;
+    vectors = pieceCount = 0;
     screenBefore = screen;
 }

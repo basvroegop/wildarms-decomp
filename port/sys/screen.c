@@ -322,12 +322,11 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     free( data );
     free( dots );
-    if ( from->more ) {
-        int left, right, shift;
+    if ( from->staged ) {
+        const stageRange_t *range = Stage_Range( from->y >= VRAM_H + STAGE_STEP );
 
-        Stage_Range( from->y - VRAM_H + from->h / 2, &left, &right, &shift );
-        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d", path, w, h, left + from->more / 2,
-                    right + from->more / 2 - 1, from->more / 2 - shift );
+        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d, %d rows up", path, w, h, range->left + from->more / 2,
+                    range->right + from->more / 2 - 1, from->more / 2 - range->shift, range->rise );
     } else {
         Log_Always( "picture %s: %d x %d", path, w, h );
     }

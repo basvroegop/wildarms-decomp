@@ -99,13 +99,13 @@ void Middle_BeginList( void )
     middleTakes = 1;
 }
 
-// The first row of the picture that is drawn, or of the one before it, as the window shows them: the console's, or the stage's with a
-// wider picture.
+// The first row of the picture that is drawn, or of the one before it, as the window shows them: the console's, or the stage's when
+// more is shown than the console has.
 static int FirstRow( int before )
 {
-    int row = before ? SECOND_TOP - top : top;
+    int second = before ? top == 0 : top != 0, row = second ? SECOND_TOP : 0;
 
-    return wideBy ? VRAM_H + row : row;
+    return stageOn ? row + Stage_Down( second ) : row;
 }
 
 void Middle_Take( const unsigned long *word, int length )
@@ -114,7 +114,7 @@ void Middle_Take( const unsigned long *word, int length )
     int     i, down = MIDDLE_TOP - FirstRow( 0 ), right = 0;
 
     if ( draw.part != DRAW_STAGE ) {
-        if ( draw.part != DRAW_USUAL || wideBy || draw.clipX1 >= PICTURE_W ) {
+        if ( draw.part != DRAW_USUAL || stageOn || draw.clipX1 >= PICTURE_W ) {
             return;                             // a texture
         }
         right = STAGE_X;
@@ -166,19 +166,19 @@ void Middle_TakePicture( int y0, int y1, int *pageX, int *pageY )
     if ( y0 >= top && y1 < top + PICTURE_H ) {
         *pageX += STAGE_X;
         *pageY += MIDDLE_TOP - top;
-    } else if ( wideBy && y1 < STAGE_H ) {
+    } else if ( stageOn && y1 < PICTURES_H ) {
         *pageX += STAGE_X;
-        *pageY += VRAM_H;
+        *pageY += Stage_Down( Stage_Second( y0, y1 ) );
     }
 }
 
 static void DrawBackground( void )
 {
-    int x, y;
+    int x, y, last = background.y0 <= top && background.y1 >= top + SECOND_TOP - 1 ? top + PICTURE_H - 1 : background.y1;
 
     for ( y = 0; y < PICTURE_H; y++ ) {
         unsigned short *row = vram[MIDDLE_TOP + y];
-        unsigned short colour = top + y >= background.y0 && top + y <= background.y1 ? background.colour : 0;
+        unsigned short colour = top + y >= background.y0 && top + y <= last ? background.colour : 0;
 
         for ( x = STAGE_X - wideBy; x < STAGE_X + PICTURE_W + wideBy; x++ ) {
             row[x] = colour;
@@ -246,7 +246,7 @@ void Middle_Draw( void )
         nextRest = REST;
     }
     if ( isTest ) {
-        middleRows_t rows = { FirstRow( 1 ), MIDDLE_TOP, FirstRow( 0 ), wideBy ? STAGE_X : 0 };
+        middleRows_t rows = { FirstRow( 1 ), MIDDLE_TOP, FirstRow( 0 ), stageOn ? STAGE_X : 0 };
 
         MiddleTest_Look( &rows );
     }

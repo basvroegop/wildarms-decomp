@@ -1,43 +1,24 @@
-# buttons.play -- the maps on other buttons than Select:  slot=N name=PATH kind=0 (L2, R2), 1 (a stick, one on the back), 2 (Start,
-#     the touchpad); the same by the command line
+# buttons.play -- the large map on two other buttons than Select:  slot=N name=PATH kind=0 (L2, R2), 1 (a stick, one on the back),
+#     2 (Start, the touchpad); the same by the command line
 include port/tests/load.play
 let fading : screenFade:2
 until fading == 0 max 600
 let vsyncs : frameTimer:4
 let held : padHeld:4
 wait 60
-if kind == 2                                         # "Role" has another button beside Start, or that would be the game's
-    let i = 0
-    loop 32
-        if padActionMasks+i:4 == 0x800
-            poke padActionMasks+i+4:4 = 4
-        end
-        let i = i + 8
-    end
-end
-shot $name-there.png
-include small.play
-wait 4
-if held != 0
-    fail the game gets the button of the small map
-end
-wait 10
-shot $name-hidden.png
-include small.play
-wait 10
-shot $name-again.png
-# the large one: there, with its button's picture, and away by it
+include role.play
+# there, with its button's picture, and away by the other
 let at = vsyncs
-include big.play
+include first.play
 wait 20
 if vsyncs > at + 14
     fail the large map has not opened
 end
 shot $name-large.png
-include big.play
+include second.play
 wait 12
 if vsyncs < at + 8
-    fail its button does not close it
+    fail the other button does not close it
 end
 if held != 0
     fail the game gets the button that closed the map
@@ -49,7 +30,7 @@ if vsyncs < at + 20
     fail Select opens it as well
 end
 # Select closes it all the same
-include big.play
+include second.play
 wait 10
 press select
 wait 10
@@ -69,30 +50,9 @@ wait 10
 if vsyncs < at + 9
     fail something is open after the settings
 end
-# in a menu they are the game's
-press triangle
-until running & 4
-wait 24
-if kind == 0
-    hold l2
-    wait 4
-    if held !& 1
-        fail the game does not get L2 in its menu
-    end
-    hold none
-    wait 4
-    hold r2
-    wait 4
-    if held !& 2
-        fail the game does not get R2 in its menu
-    end
-    hold none
-end
-wait 4
-mash circle 12 until running !& 4 max 300
-wait 30
+include ingame.play
 # the way to the title, over the map as well
-include big.play
+include first.play
 wait 16
 hold l1+l2
 wait 3
