@@ -25,6 +25,8 @@
 
 /* ===== The options ===== */
 
+int                     quickWipe, itemFix;
+
 // Each list of choices is in the order of the variable's values: 0, 1, ...
 static const choice_t screens[] = {
     { "window", "Window", "--no-fullscreen" }, { "full", "Full screen", "--fullscreen" }, {}
@@ -51,6 +53,12 @@ static const choice_t symbols[] = {
     { "deck", "Steam Deck", "--buttons=deck" }, { "nintendo", "Nintendo", "--buttons=nintendo" },
     { "keyboard", "Keyboard", "--buttons=keyboard" }, { "auto", "Automatic", "--buttons=auto" }, {}
 };
+static const choice_t wipes[] = {
+    { "original", "As the original", "--no-quick-battle" }, { "quick", "Quick", "--quick-battle" }, {}
+};
+static const choice_t itemFixes[] = {
+    { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -75,6 +83,10 @@ static const setting_t settings[] = {
       .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
     { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
+    { .name = "battle", .label = "Into a battle", .value = &quickWipe, .choices = wipes,
+      .help = { "Quick: a short fade to black, not the", "picture that breaks up." } },
+    { .name = "itemfix", .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
+      .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,

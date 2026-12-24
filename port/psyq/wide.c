@@ -29,6 +29,7 @@ static unsigned screenFrom, screenTo;           // where the list of the screen 
 static int      onScreen;                       // the packets that come now belong to it
 static int      sidesDrawn;
 int             wipeRunning;                    // Btl_DrawWipe has run in this frame (port/sys/before.S)
+int             wipeQuick;                      // the setting quickWipe as it was when the wipe began: it can change in the middle
 
 /* ===== The sides of the field ===== */
 
@@ -101,6 +102,8 @@ void Wide_BeginFrame( void )
     if ( wipeRunning ) {
         wipeRunning = 0;
         Wide_SetScene( WIDE_WIPE, -PICTURE_W, 2 * PICTURE_W, 0 );
+    } else {
+        wipeQuick = quickWipe;
     }
     if ( wideBy ) {
         Stage_SetRange( Top(), scene.left, scene.right, scene.shift );

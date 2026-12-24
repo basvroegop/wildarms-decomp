@@ -1,4 +1,5 @@
-// before.S -- the port's own work in the middle of a frame of the game, for a wider picture (port/game/sides.c)
+// before.S -- the port's own work in the middle of a frame of the game: for a wider picture (port/game/sides.c), a quick way into
+// a battle (quickwipe.c) and the fix of a fault (itemfix.c)
 //
 // The linker leads the game's calls of a few functions here (WRAPPED in port/Makefile), and here they go on to the function
 // itself. Nothing is put on the game's stack on the way: some functions of the game read what earlier calls have left there.
@@ -61,8 +62,17 @@ FUNCTION( __wrap_Snd_PlayPanned )
 // The frames in which the picture of the field breaks up into tiles, before a battle: wide.c does the same with the sides.
 FUNCTION( __wrap_Btl_DrawWipe )
         movl    $1, NAME( wipeRunning )
+        cmpl    $0, NAME( wipeQuick )
+        jne     NAME( QuickWipe_Draw )
         jmp     NAME( __real_Btl_DrawWipe )
         END( __wrap_Btl_DrawWipe )
+
+// The use of an item in a battle.
+FUNCTION( __wrap_Btl_UseItem )
+        cmpl    $0, NAME( itemFix )
+        jne     NAME( ItemFix_UseItem )
+        jmp     NAME( __real_Btl_UseItem )
+        END( __wrap_Btl_UseItem )
 
         .bss
         .balign 16

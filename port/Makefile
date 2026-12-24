@@ -23,7 +23,7 @@ MODFLAGS :=
 LEAD    :=
 HOST_C  := $(wildcard port/sys/*.c)
 # functions of the game that the port has something to do before, or instead (port/sys/before.S)
-WRAPPED := Fld_AddLayers Snd_Play Snd_PlayPanned Btl_DrawWipe
+WRAPPED := Fld_AddLayers Snd_Play Snd_PlayPanned Btl_DrawWipe Btl_UseItem
 # make -C port WINDOWS=1: a program for Windows, in build/port/windows (port/README.md, "For Windows")
 ifdef WINDOWS
 include port/windows.mk

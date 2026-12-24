@@ -1,0 +1,86 @@
+// quickwipe.c -- the way into a battle as a short fade to black, instead of the picture that breaks up (option "Into a battle")
+//
+// The game starts its wipe (Btl_StartWipe, src/main/fld_encounter.c), calls Btl_DrawWipe in every frame, and enters the battle
+// when the wipe has gone dark, 48 frames later. With the option these calls come here (port/sys/before.S). The picture the
+// wipe takes apart is drawn whole, a step darker every frame; when it is black the game's own wipe runs to its end in one
+// go, without being seen. So nothing of the game has to know: the wipe is over as it always is, the random numbers it takes
+// have been taken, and the battle that begins is the one that would have begun without the option.
+//
+// Both kinds of wipe, the tiles and the whirl of special battles, become the same fade.
+#include "common.h"
+#include "main/main.h"
+
+#define FRAMES          8               // the last one is black
+#define SCREEN_LIST     3               // the entry of the list the wipe goes into
+#define PICTURE_W       320
+#define PICTURE_H       240
+
+extern void __real_Btl_DrawWipe( u_long *ot, s32 buf );
+
+// A texture page holds 256 x 256 dots, so the picture, which lies from row 240 on, comes in four parts.
+static const RECT parts[4] = {
+    { 0, 0, 256, 16 }, { 256, 0, PICTURE_W - 256, 16 }, { 0, 16, 256, PICTURE_H - 16 }, { 256, 16, PICTURE_W - 256, PICTURE_H - 16 }
+};
+
+static s32      frame;                  // of the fade, 0: there is none
+static SPRT     sprites[4];
+static DR_MODE  modes[4];
+static TILE     black;
+static DR_AREA  area;
+
+static void DrawPicture( u_long *ot, s32 light )
+{
+    s32 i;
+
+    for ( i = 0; i < 4; i++ ) {
+        const RECT  *part = &parts[i];
+        SPRT        *p = &sprites[i];
+        s32         row = part->y + PICTURE_H;
+
+        SetSprt( p );
+        setRGB0( p, light, light, light );
+        setXY0( p, part->x, part->y );
+        setWH( p, part->w, part->h );
+        setUV0( p, 0, row & 0xFF );
+        addPrim( ot, p );
+        SetDrawMode( &modes[i], 0, 0, GetTPage( 2, 0, part->x, row & 0x100 ), &noTexWindow );
+        addPrim( ot, &modes[i] );
+    }
+}
+
+// In place of Btl_DrawWipe, with its arguments. While the wipe runs the game shows the upper of its two pictures and draws into
+// it; it has the lower one as the picture to take apart.
+void QuickWipe_Draw( u_long *ot, s32 buf )
+{
+    RECT    whole;
+    u_long  unseen[SCREEN_LIST + 1];
+
+    if ( btlLoadState == -1 ) {         // the battle is there: it clears both pictures
+        frame = 0;
+        __real_Btl_DrawWipe( ot, buf );
+        return;
+    }
+    setRECT( &whole, 0, 0, PICTURE_W, PICTURE_H );
+    if ( frame == 0 && buf == 1 ) {     // the last picture of the field is the upper one. The wipe takes the one before it
+        MoveImage( &whole, 0, PICTURE_H );
+    }
+    if ( frame < FRAMES ) {
+        frame++;
+    }
+    ot += SCREEN_LIST;                  // what is added last is drawn first
+    if ( frame < FRAMES ) {
+        DrawPicture( ot, 128 - 128 * frame / FRAMES );
+    } else {
+        while ( Btl_IsWipeRunning() ) {
+            buf ^= 1;                   // as from frame to frame, beginning with what it was in the first one
+            __real_Btl_DrawWipe( unseen, buf );
+        }
+    }
+    SetTile( &black );                  // black dots of the picture are holes in it
+    setRGB0( &black, 0, 0, 0 );
+    setXY0( &black, 0, 0 );
+    setWH( &black, PICTURE_W, PICTURE_H );
+    addPrim( ot, &black );
+    SetDrawArea( &area, &whole );       // the game's is the other picture's in every second frame
+    addPrim( ot, &area );
+}
