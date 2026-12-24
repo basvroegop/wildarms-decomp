@@ -108,7 +108,7 @@ def places():
     list(POOL.map(lambda pair: one(*pair), [(name, more) for name in SETS for more in kinds]))
     count = 0
     for name in SETS[1:]:
-        for picture, area in ('0', CONTROLLER), ('1', CONTROLLER), ('2', []), ('3', []), ('title', TITLE), ('dark', []):
+        for picture, area in ('0', CONTROLLER), ('1', CONTROLLER), ('2', []), ('3', []), ('title', TITLE), ('dark', TITLE[1:]):
             for more, left in ('', 0), ('wide', 0 if picture in ('title', 'dark') else 53):
                 dots = others('place-%s%s-%s.png' % (name, more, picture), 'place-playstation%s-%s.png' % (more, picture))
                 assert bool(dots) == bool(area), '%s%s %s: %d dots differ' % (name, more, picture, len(dots))

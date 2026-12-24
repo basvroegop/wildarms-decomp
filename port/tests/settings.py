@@ -26,6 +26,7 @@ NAME picks checks by the start of their names; without one, all of them.
 These need a desktop, which the image wildarms-test has (port/tests/deck.py):
 
     desk_keys       F1, F10, F11 and Alt+Enter, and that the file keeps them; the menu with the keyboard beside a controller
+    desk_quit       "Quit game" from the full screen
     desk_window     the window follows the menu: full screen, whole numbers
 
 What it writes goes to build/port/settings/ (never into git): the logs, the pictures, and sheet.png with the ways in and
@@ -580,6 +581,40 @@ def desk_keys():
     return 'F1 opens and closes it, F10, F11 and Alt+Enter are kept, all is there at the next start'
 
 
+def desk_quit():
+    """ "Quit game" with the keyboard, in the full screen, while the music plays"""
+    home = OUT / 'desk_quit'
+    shutil.rmtree(home, ignore_errors=True)
+    home.mkdir()
+    desk = deck.Desktop(43)
+    game = deck.Game('desk_quit', '--skip-intro', screen=None, hz=60,
+                     env=dict(desk.env, SDL_VIDEODRIVER='x11', XDG_DATA_HOME=str(home.resolve())))
+
+    def key(name, text=None):
+        begin = time.monotonic()
+        desk.do('xdotool', 'key', '--delay', '60', name)
+        return game.wait(text, begin, 4) if text else time.sleep(0.3)
+
+    try:
+        game.wait('window:')
+        time.sleep(3)
+        key('F11')
+        time.sleep(1.5)
+        assert 'FULLSCREEN' in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE'), 'no full screen'
+        key('F1', 'the menu opens')
+        for name in 'Up', 'Up', 'z':
+            key(name)
+        assert game.program.poll() is None, 'asked only once'
+        desk.do('xdotool', 'key', '--delay', '60', 'z')
+        took, log = game.end(0)
+        assert 'the player quits' in log and 'screen = full' in (home / 'wildarms/settings.txt').read_text(), 'not all is kept'
+        assert took < 1, 'it takes %.1f s' % took
+    finally:
+        game.stop()
+        desk.close()
+    return 'from the full screen in %.2f s, exit code 0' % took
+
+
 def desk_window():
     folder = Path('/tmp/desk_window')
     shutil.rmtree(folder, ignore_errors=True)
@@ -621,7 +656,7 @@ def desk_window():
 
 CHECKS = (file_read, file_write, file_place, file_order, same_field, same_talk, same_walk, same_menus, same_battle,
           same_save, same_title, closing, quit, entry, pages, frame, busy, startline, dithering, volume, start)
-ALONE = (clock, desk_keys, desk_window)             # these measure time
+ALONE = (clock, desk_keys, desk_quit, desk_window)             # these measure time
 
 
 def main():
