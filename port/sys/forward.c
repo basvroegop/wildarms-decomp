@@ -60,7 +60,7 @@ int Forward_Speed( void )
     return on ? forwardSpeed + 1 : 1;
 }
 
-/* ===== The sign: two triangles in the upper right corner, white with a dark edge ===== */
+/* ===== The sign: two triangles in the upper right corner, white with a dark edge. In the left one, when the small map has the right ===== */
 
 #define SIGN_W          13                              // of the console's dots, with the edge
 #define SIGN_H          11
@@ -82,7 +82,7 @@ static int IsWhite( int x, int y )
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 {
     int across = by * ( w - more > 320 ? 2 : 1 ), down = by * ( h > 256 ? 2 : 1 );
-    int y = row / down - MARGIN, left = w * by / across - MARGIN - SIGN_W, x, i, j;
+    int y = row / down - MARGIN, left = smallMap == SMALLMAP_UPPER_RIGHT ? MARGIN : w * by / across - MARGIN - SIGN_W, x, i, j;
 
     if ( y < 0 || y >= SIGN_H || left < 0 ) {
         return;

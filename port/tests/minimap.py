@@ -10,6 +10,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     doors       through the ways out: afterwards it is the map of the other room, with the same three checks
     unseen      a tile that has not been in the picture is not on the map
     shapes      4:3, 16:9 and 21:9 at 1 x and 4 x: at 4 x the same map, finer; in every corner; the picture around it is untouched
+    sign        that of fast forward and the small map are never in the same corner
     looks       the three looks: only the ground is as light in the dark one as it is in the first, and that ground is the flat one's
     islands     ground that no door leads to on foot stays on the flat map once the party has stood there
     people      a dot for each person, where he stands in memory and where he goes; none for anything hidden, or not seen yet
@@ -276,6 +277,35 @@ def shapes():
         assert min(near) >= reach[2] and far[0] <= reach[0] and far[1] <= reach[1], '%s %d x %s: it reaches from %s to %s' % (
             kind, by, corner, near, far)
     return ', '.join(text) + '; nothing else of the pictures differs'
+
+
+def sign():
+    """with the sign of fast forward: it differs from the picture without in the corner that the map does not have"""
+    kinds = {'4:3': (1, ()), '16:9': (4, ('--aspect=16:9', '--resolution=4'))}
+
+    def one(job):
+        kind, corner, held = job
+        title = 'sign-%s-%s-%d' % (kind.replace(':', 'x'), corner, held)
+        more = ('--fast-forward=2', '--forward-button=rstick', '--press=1:rstick*1000000') if held else ()
+        run(title, 'place', '--small-map=' + corner, *kinds[kind][1], *more, doors=0, large=0, **entrance(37))
+        clear(title)
+        return take(OUT / (title + '-0.png'))
+
+    corners = 'off', 'upperright', 'upperleft', 'lowerright'
+    jobs = [(kind, corner, held) for kind in kinds for corner in corners for held in (0, 1)]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    for kind, (by, _) in kinds.items():
+        for corner in corners:
+            plain, signed = found[kind, corner, 0], found[kind, corner, 1]
+            w = len(plain[0]) // 3
+            places = [(x, z) for z, (a, b) in enumerate(zip(plain, signed)) if a != b for x in range(w) if a[x * 3:x * 3 + 3] != b[x * 3:x * 3 + 3]]
+            assert places, '%s, %s: no sign' % (kind, corner)
+            xs, zs = [p[0] for p in places], [p[1] for p in places]
+            if corner == 'upperright':
+                xs = [w - 1 - x for x in xs]
+            assert w - 21 * by <= min(xs) and max(xs) < w - 5 * by and 5 * by <= min(zs) and max(zs) < 18 * by, (
+                '%s, %s: the sign is at %d..%d' % (kind, corner, min(xs), max(xs)))
+    return 'in the upper right corner, and in the left one when the small map is there; the map is the same with it'
 
 
 FLOOR, EDGE = b'\x50\x70\xa8', b'\xf0\xf0\xf8'     # mapdraw.c
@@ -753,7 +783,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, looks, islands, people, chests, trail, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
+    for one in marks, doors, unseen, shapes, sign, looks, islands, people, chests, trail, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1
