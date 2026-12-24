@@ -163,6 +163,9 @@ In the order of building; each is an option and off by default, as all of the ab
 - *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
   than one map, and whether a chest that is open can always be told by its flag.
 - *What is in them* tells what the player does not know yet; so it is a choice of its own.
+- *Things to be blown up or thrown that hold an item* (user, 2026-12-24) are to be marked as treasure too, with a mark of their own, as one more choice of "Chests on maps": off, chests, chests and hidden
+  items. The game says it of each actor: `actorDef_t.item` is not negative and `breakKind` is not 0, or `ACTF_LIFTABLE`. To find out: which come back when one returns (no flag remembers them), for those
+  are not to be counted as treasure; and items that only a script gives (looking at a shelf, a jar), which no actor tells: see whether the scripts can be read for them, as `make maps` does.
 - *The world* (user, 2026-12-24). The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
   `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
   Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.
