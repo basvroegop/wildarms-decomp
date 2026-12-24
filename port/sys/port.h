@@ -418,6 +418,40 @@ extern volatile int screenW, screenH;               // what the picture has to f
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
+/* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */
+
+// the setting, in this order, and what Buttons_Set gives (never the last one)
+enum { SYMBOLS_PLAYSTATION, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOLS_KEYBOARD, SYMBOLS_AUTOMATIC };
+
+// the pictures of a set: L2, R2, L1, R1, triangle, circle, cross, square, SELECT and START, as the game has them
+#define BUTTON_SYMBOLS      10
+#define SYMBOL_FACES        4                       // the first of the four
+#define SYMBOL_START        9
+#define BUTTON_W            40                      // the widest
+#define BUTTON_H            12
+#define TITLE_W             224                     // the title's line with START
+#define TITLE_ROWS          16
+
+typedef unsigned char   buttonPicture_t[BUTTON_H][BUTTON_W];    // numbers of the sixteen colours, 0 is a hole
+typedef unsigned char   titlePicture_t[TITLE_ROWS][TITLE_W];
+
+extern int  buttonSymbols;                          // the setting
+// NULL as long as no symbol of the port's is on the screen. Then vram has what is shown, and this the console's video memory.
+extern unsigned short (*keptVram)[VRAM_W];
+
+int  Buttons_Set( void );                           // the set in force
+void Buttons_SetPad( int set );                     // from the window's thread: what "Automatic" is now
+void Buttons_SetKey( unsigned button, char letter );    // the same: what is printed on the button's key
+void Buttons_Draw( int set, int symbol, buttonPicture_t picture );
+void Buttons_Place( int symbol, int *x, int *y );    // of the game's picture in the second sheet of SY0.BIN
+void Buttons_BeginFrame( void );
+void Buttons_LookAt( int x0, int y0, int x1, int y1 );  // this part of video memory is about to be drawn with
+
+int  ButtonArt_Width( int symbol );
+void ButtonArt_Colours( unsigned short *to );       // sixteen, as in video memory
+void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture );      // key: another letter on it, or 0
+void ButtonArt_DrawTitle( int set, titlePicture_t game, titlePicture_t to );        // from the game's line
+
 /* ===== Frames (main.c), and the game's stack (context.S) ===== */
 
 extern int  frameCount;                             // frames drawn (DrawOTag)

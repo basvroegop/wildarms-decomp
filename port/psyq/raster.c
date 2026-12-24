@@ -30,6 +30,8 @@
 #define MODE_DITHER     0x200           // command E1
 #define MODE_PAGE       0x9FF           // what a textured polygon brings itself
 
+static unsigned short   (*memory)[VRAM_W] = vram;       // where the textures are, and where the dots go
+
 /* ===== A row of dots ===== */
 
 // Draws count dots from x to the right. value holds the running values at the first dot, step what a dot adds. texture,
@@ -39,7 +41,7 @@ INLINE void Row( const paint_t *p, int x, int y, int count, const unsigned *valu
                  int gouraud, int block )
 {
     static unsigned short colours[VRAM_W], from[VRAM_W];
-    unsigned short  *dot = &vram[y][x], *start = dot, *end = dot + count;
+    unsigned short  *dot = &memory[y][x], *start = dot, *end = dot + count;
     const int       *dither = ditherTable[y & 3];
     unsigned        red = value[RED], green = value[GREEN], blue = value[BLUE];
     unsigned        u = value[TEX_U], v = value[TEX_V];
@@ -146,6 +148,7 @@ static void SetPaint( paint_t *p, int code, unsigned clut )
     static unsigned short   wrapped[256];
     int                     depth = draw.mode >> 7 & 3;
 
+    p->memory = memory;
     p->texture = !( code & CODE_TEXTURE ) ? TEX_NONE : depth == 0 ? TEX_4BIT : depth == 1 ? TEX_8BIT : TEX_15BIT;
     p->raw = ( code & CODE_TEXTURE ) && ( code & CODE_RAW );
     p->semi = ( code & CODE_SEMI ) != 0;
@@ -155,7 +158,7 @@ static void SetPaint( paint_t *p, int code, unsigned clut )
     p->pageY = ( draw.mode >> 4 & 1 ) * 256;
     if ( p->texture == TEX_4BIT || p->texture == TEX_8BIT ) {
         int x = ( clut & 0x3F ) * 16, i;
-        const unsigned short *line = vram[clut >> 6 & 0x1FF];
+        const unsigned short *line = memory[clut >> 6 & 0x1FF];
 
         p->clut = &line[x];
         if ( p->texture == TEX_8BIT && x + 256 > VRAM_W ) {     // goes on at the left
@@ -595,4 +598,15 @@ void Raster_Draw( const unsigned long *word, int length )
     } else {
         Rectangle( word );
     }
+}
+
+void Raster_DrawIn( unsigned short (*other)[VRAM_W], const unsigned long *word, int length )
+{
+    drawState_t before = draw;
+
+    draw.part = DRAW_CONSOLE;
+    memory = other;
+    Raster_Draw( word, length );
+    memory = vram;
+    draw = before;
 }

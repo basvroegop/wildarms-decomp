@@ -1,0 +1,37 @@
+# controller.play -- "Controller Config." with all ten buttons on it, and away again:  slot=N name=TEXT
+# Pictures: $name-0.png as it opens, $name-1.png with a button more for each action, $name-2.png as it closes, $name-3.png the field
+include open.play
+shot $name-0.png
+loop 2                                          # from "Exit" to "Dash", and into the second column
+    press up
+end
+press right
+press l2
+press up
+press select
+press up
+press r2
+press up
+press l1
+press up
+press r1
+press up
+press circle
+wait 10
+shot $name-1.png
+shot-vram $name-1.vram.png
+dump $name-1.dump
+press circle                                    # the same again takes it away
+press down
+press r1
+loop 6
+    press down
+end
+press circle                                    # leaves everything as it was
+wait 3
+shot $name-2.png
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+shot $name-3.png
+dump $name.ram
+stop

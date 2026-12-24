@@ -11,7 +11,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
 | Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
-| Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | open |
+| Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; not tried with real controllers yet |
 | Quick battle transition | user, 2026-12-23 | open |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | open; the sound allows for it since step 5 |
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | open; the cause is known |
@@ -38,12 +38,12 @@ choice of a button ("press the button you want"), and pages (the menu scrolls fr
 
 ## Button symbols
 
-A choice of which symbols the game shows: PlayStation (as now), ABXY as on Xbox and the Steam Deck, ABXY as Nintendo has them,
-perhaps the keyboard. "Automatic", by the controller that is connected, can be one of the choices.
+Done. The game shows buttons in two places, "Controller Config." and the title; its texts name none. How it works and which letter
+stands where: `README.md`, "Button symbols".
 
-- The symbols are pictures (`buttonGlyphs`, "Controller Config."); own drawings are needed for the other sets. To be found out:
-  where else the game shows or names buttons, in its texts for example.
-- To decide then, for Nintendo: only the symbols, or A and B swapped as well, so that A on the right says yes.
+- What could still be done, for Nintendo's controllers: swapping A and B (and X and Y), so that A on the right says yes, as games on
+  their own console have it. Now only the symbols follow, and B, the lower one, says yes. It takes a setting and one place in
+  `port/sys/window.c` (`padButtons`), and the letters in `buttonart.c` then have to follow.
 
 ## Fast forward
 

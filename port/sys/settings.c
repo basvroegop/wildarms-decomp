@@ -46,6 +46,11 @@ static const choice_t corners[] = {
 static const choice_t ditherings[] = {
     { "on", "On", "--dither" }, { "off", "Off", "--no-dither" }, {}
 };
+static const choice_t symbols[] = {
+    { "playstation", "PlayStation", "--buttons=playstation" }, { "xbox", "Xbox", "--buttons=xbox" },
+    { "deck", "Steam Deck", "--buttons=deck" }, { "nintendo", "Nintendo", "--buttons=nintendo" },
+    { "keyboard", "Keyboard", "--buttons=keyboard" }, { "auto", "Automatic", "--buttons=auto" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -66,6 +71,8 @@ static const setting_t settings[] = {
       .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
     { .name = "dithering", .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
+    { .name = "buttons", .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
+      .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
     { .name = "volume", .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,

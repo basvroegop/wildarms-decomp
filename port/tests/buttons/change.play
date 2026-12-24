@@ -1,0 +1,29 @@
+# change.play -- another set from the port's menu while the symbols are on the screen:  slot=N name=TEXT row=N, the menu's line;
+# times=N, how often it is pressed on.  Pictures: $name-before.png, $name-menu.png, $name-after.png, and $name-back.png
+include open.play
+shot $name-before.png
+press l3+r3
+wait 8
+loop row
+    press down
+end
+loop times
+    press right
+end
+shot $name-menu.png
+press circle
+wait 8
+shot $name-after.png
+shot-vram $name-after.vram.png
+press l3+r3
+wait 8
+loop row
+    press down
+end
+loop times
+    press left
+end
+press circle
+wait 8
+shot $name-back.png
+stop

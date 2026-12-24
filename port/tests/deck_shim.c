@@ -8,7 +8,8 @@
 //     SHIM_HZ=N              a screen of N pictures a second: SDL_RenderPresent returns when the screen has taken the picture
 //     SHIM_DRAW=none         drawing costs nothing, as with a graphics card, to see what the program itself needs
 //     SHIM_PICTURES=FILE     a line for each picture that the window gets: when, its size, its brightness
-//     SHIM_CONTROL=FIFO      takes lines while the program runs: plug, unplug, button N 0|1, axis N VALUE
+//     SHIM_CONTROL=FIFO      takes lines while the program runs: plug [VENDOR PRODUCT NAME, the two numbers in hex],
+//                            unplug, button N 0|1, axis N VALUE
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -176,20 +177,34 @@ static int NoClear( SDL_Renderer *renderer )
 
 /* ===== The controller ===== */
 
+static SDL_Joystick *Rest( int device )
+{
+    SDL_Joystick *pad = SDL( JoystickOpen )( device );
+
+    SDL( JoystickSetVirtualAxis )( pad, 4, -32768 );                    // the triggers
+    SDL( JoystickSetVirtualAxis )( pad, 5, -32768 );
+    return pad;
+}
+
 static void *Control( void *path )
 {
     FILE            *fifo = fopen( path, "r" );
-    char            line[100];
+    char            line[200], name[100];
     SDL_Joystick    *pad = NULL;
     int             device = -1, n, value;
+    unsigned        vendor, product;
 
     while ( fifo && fgets( line, sizeof( line ), fifo ) ) {
         SDL( LockJoysticks )();
         if ( !strcmp( line, "plug\n" ) ) {
             device = SDL( JoystickAttachVirtual )( SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 15, 0 );
-            pad = SDL( JoystickOpen )( device );
-            SDL( JoystickSetVirtualAxis )( pad, 4, -32768 );            // the triggers at rest
-            SDL( JoystickSetVirtualAxis )( pad, 5, -32768 );
+            pad = Rest( device );
+        } else if ( sscanf( line, "plug %x %x %99[^\n]", &vendor, &product, name ) == 3 ) {
+            SDL_VirtualJoystickDesc kind = { .version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION, .type = SDL_JOYSTICK_TYPE_GAMECONTROLLER,
+                                             .naxes = 6, .nbuttons = 15, .vendor_id = vendor, .product_id = product, .name = name };
+
+            device = SDL( JoystickAttachVirtualEx )( &kind );
+            pad = Rest( device );
         } else if ( !strcmp( line, "unplug\n" ) ) {
             SDL( JoystickDetachVirtual )( device );
             SDL( JoystickClose )( pad );

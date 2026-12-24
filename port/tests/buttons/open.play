@@ -1,0 +1,14 @@
+# open.play -- to be included: a save, and the screen "Controller Config." of the options:  slot=N
+include port/tests/load.play
+wait 60
+press triangle
+until running & 4
+wait 24
+loop 5                                          # to the ring's last entry
+    press down
+    wait 6
+end
+press cross
+wait 24
+press cross
+wait 40

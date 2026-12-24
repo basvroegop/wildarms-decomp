@@ -3,6 +3,9 @@
 // Video memory is a 1024 x 512 image of 16-bit dots (port/sys/screen.c, which also shows it). Copies to, from and
 // within it are done at once. DrawOTag walks the list, checks every packet, keeps the drawing state (area, offset,
 // texture page and window) and hands the primitives to raster.c.
+//
+// While button symbols of the port's own are on the screen there is a second video memory, keptVram (port/sys/buttons.c):
+// everything that changes the first changes that one too, and the game reads that one.
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -101,7 +104,16 @@ static int CheckRect( const char *function, const RECT *r )
     return 1;
 }
 
-#define DOT( x, y )     vram[( y ) & ( VRAM_H - 1 )][( x ) & ( VRAM_W - 1 )]
+#define DOT_IN( memory, x, y )  ( memory )[( y ) & ( VRAM_H - 1 )][( x ) & ( VRAM_W - 1 )]
+
+// Puts a dot into both video memories, or the one there is.
+#define PUT_DOT( x, y, dot )                            \
+    do {                                                \
+        DOT_IN( vram, x, y ) = ( dot );                 \
+        if ( keptVram ) {                               \
+            DOT_IN( keptVram, x, y ) = ( dot );         \
+        }                                               \
+    } while ( 0 )
 
 // The finer picture gets what was just written into video memory.
 static void Follow( const RECT *r )
@@ -120,7 +132,7 @@ static void Fill( const RECT *r, int red, int green, int blue )
 
     for ( y = 0; y < r->h; y++ ) {
         for ( x = 0; x < r->w; x++ ) {
-            DOT( r->x + x, r->y + y ) = colour;
+            PUT_DOT( r->x + x, r->y + y, colour );
         }
     }
     Follow( r );
@@ -145,7 +157,8 @@ int LoadImage( RECT *rect, u_long *p )
     if ( !sidesRunning && CheckRect( "LoadImage", rect ) ) {
         for ( y = 0; y < rect->h; y++ ) {
             for ( x = 0; x < rect->w; x++ ) {
-                DOT( rect->x + x, rect->y + y ) = *from++;
+                PUT_DOT( rect->x + x, rect->y + y, *from );
+                from++;
             }
         }
         Follow( rect );
@@ -163,17 +176,31 @@ int StoreImage( RECT *rect, u_long *p )
     if ( CheckRect( "StoreImage", rect ) ) {
         for ( y = 0; y < rect->h; y++ ) {
             for ( x = 0; x < rect->w; x++ ) {
-                *to++ = DOT( rect->x + x, rect->y + y );
+                *to++ = DOT_IN( keptVram ? keptVram : vram, rect->x + x, rect->y + y );
             }
         }
     }
     return 0;
 }
 
-int MoveImage( RECT *rect, int x, int y )
+static inline __attribute__(( always_inline )) void Copy( u_short (*memory)[VRAM_W], const RECT *from, int x, int y )
 {
     static u_short  line[VRAM_W];
-    int             i, j, moved = 0;
+    int             i, j;
+
+    for ( j = 0; j < from->h; j++ ) {
+        for ( i = 0; i < from->w && i < VRAM_W; i++ ) {
+            line[i] = DOT_IN( memory, from->x + i, from->y + j );
+        }
+        for ( i = 0; i < from->w && i < VRAM_W; i++ ) {
+            DOT_IN( memory, x + i, y + j ) = line[i];
+        }
+    }
+}
+
+int MoveImage( RECT *rect, int x, int y )
+{
+    int             moved = 0;
     RECT            to;
 
     Log_Print( LOG_GPU, "MoveImage( %d, %d, %d x %d, %d, %d )", rect->x, rect->y, rect->w, rect->h, x, y );
@@ -183,13 +210,9 @@ int MoveImage( RECT *rect, int x, int y )
         if ( !moved && fineBy > 1 && IsInside( rect ) && IsInside( &to ) ) {
             moved = Fine_Move( rect->x, rect->y, rect->w, rect->h, x, y );
         }
-        for ( j = 0; j < rect->h; j++ ) {
-            for ( i = 0; i < rect->w && i < VRAM_W; i++ ) {
-                line[i] = DOT( rect->x + i, rect->y + j );
-            }
-            for ( i = 0; i < rect->w && i < VRAM_W; i++ ) {
-                DOT( x + i, y + j ) = line[i];
-            }
+        Copy( vram, rect, x, y );
+        if ( keptVram ) {
+            Copy( keptVram, rect, x, y );
         }
         if ( !moved ) {
             Follow( &to );
@@ -368,6 +391,54 @@ static int CommandLength( const u_long *word, int left )
     return code >= 0xE1 && code <= 0xE6 ? 1 : 0;
 }
 
+// The part of a texture page a primitive draws with, the last texels included, one way: from and to as the corners say. The
+// texture window has steps of 8 texels.
+static void Within( int *from, int *to, int step, int place )
+{
+    if ( step ) {
+        *from = ( place & step ) * 8;
+        *to = *from | ( ~( step * 8 ) & 0xFF );
+    } else if ( *to > 255 ) {
+        *from = 0;
+        *to = 255;
+    }
+}
+
+// Before a primitive with a texture is drawn: buttons.c may have another picture for it.
+static void LookAtTexture( const u_long *word )
+{
+    int code = *word >> 24, mode = draw.mode, u0, v0, u1, v1, x, wide, i;
+
+    if ( code < 0x40 ) {
+        int count = code & 8 ? 4 : 3, step = code & 0x10 ? 3 : 2;
+
+        u0 = v0 = 255;
+        u1 = v1 = 0;
+        for ( i = 0; i < count; i++ ) {
+            int u = word[2 + i * step] & 0xFF, v = word[2 + i * step] >> 8 & 0xFF;
+
+            u0 = u < u0 ? u : u0;
+            v0 = v < v0 ? v : v0;
+            u1 = u > u1 ? u : u1;
+            v1 = v > v1 ? v : v1;
+        }
+        mode = word[2 + step] >> 16;
+    } else {
+        int size = code >> 3 & 3, w = size == 0 ? word[3] & 0x3FF : size == 1 ? 1 : size == 2 ? 8 : 16;
+
+        u0 = word[2] & 0xFF;
+        v0 = word[2] >> 8 & 0xFF;
+        u1 = u0 + w - 1;
+        v1 = v0 + ( size == 0 ? word[3] >> 16 & 0x1FF : w ) - 1;
+    }
+    Within( &u0, &u1, draw.window & 0x1F, draw.window >> 10 );
+    Within( &v0, &v1, draw.window >> 5 & 0x1F, draw.window >> 15 );
+    wide = ( mode >> 7 & 3 ) == 0 ? 4 : ( mode >> 7 & 3 ) == 1 ? 2 : 1;        // texels in a word
+    x = ( mode & 0xF ) * 64;
+    i = ( mode >> 4 & 1 ) * 256;
+    Buttons_LookAt( x + u0 / wide, i + v0, x + u1 / wide, i + v1 );
+}
+
 static void DrawCommand( const u_long *word, int length )
 {
     int     code = *word >> 24;
@@ -377,6 +448,12 @@ static void DrawCommand( const u_long *word, int length )
         setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15, word[2] >> 16 & 0x1FF );
         Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
     } else if ( code >= 0x20 && code < 0x80 ) {
+        if ( ( code & 4 ) && !( code >= 0x40 && code < 0x60 ) && ( buttonSymbols || keptVram ) ) {
+            LookAtTexture( word );
+        }
+        if ( keptVram ) {
+            Raster_DrawIn( keptVram, word, length );
+        }
         if ( wideBy ) {
             Wide_Draw( word, length );
         } else {
@@ -471,6 +548,7 @@ static void DrawFrame( void )
     unsigned start = Clock_Microseconds() - sidesTook, took;     // the sides are part of the drawing
 
     sidesTook = 0;
+    Buttons_BeginFrame();
     Fine_Follow();
     if ( Stage_Follow() ) {
         ShowDisplay();

@@ -1,0 +1,9 @@
+# stay.play -- "Controller Config." stays open, with a picture every ten frames, $name-NUMBER.png:  slot=N name=TEXT
+include open.play
+let number = 0
+loop 100
+    wait 10
+    shot $name-$number.png
+    let number = number + 1
+end
+stop

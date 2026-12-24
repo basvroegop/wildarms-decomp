@@ -1,0 +1,25 @@
+# screen.play -- a screen that a map's script opens, with some presses:  slot=N,toMap=N,toX=N,toZ=N,toDir=N,where=ADDRESS,name=TEXT
+# where: the offset (from 0x80100000) of the command "OpenMenu" in the map's scripts (reports/mapdata.md). Pictures: $name-0.png to $name-4.png
+include port/tests/load.play
+wait 60
+random 5
+include port/tests/goto.play
+wait 30
+script 0x80100000 + where
+wait 90
+shot $name-0.png
+press cross
+wait 40
+shot $name-1.png
+press down
+press cross
+wait 40
+shot $name-2.png
+press r1
+press square
+wait 20
+shot $name-3.png
+press circle
+wait 40
+shot $name-4.png
+stop

@@ -1,0 +1,19 @@
+# title.play -- the title with its line complete:  name=TEXT  (with --intro)
+include port/tests/start/title.play
+until bright >= 128 max 400
+press start
+wait 4
+until lit == 128 max 30
+loop 40                                         # it glows and goes out in turn
+    wait 1
+end
+shot $name-dark.png
+wait 32
+shot $name-title.png
+press start
+wait 20
+press cross
+program main max 900
+wait 60
+dump $name.ram
+stop
