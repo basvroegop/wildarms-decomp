@@ -91,6 +91,9 @@ static int HasChanged( void )
 static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *to )
 {
     ReadRow( from, by, row, to );
+    if ( from == &area ) {
+        MiniMap_DrawSmall( to, row, from->w, from->h, by );
+    }
     if ( from == &area && Clock_Speed() > 1 ) {
         Forward_DrawSign( to, row, from->w, from->h, from->more, by );
     }
@@ -132,6 +135,7 @@ void Screen_SetDisplay( const displayArea_t *shown )
     area.w = area.w < 0 ? 0 : area.w > PICTURE_MAX_W ? PICTURE_MAX_W : area.w;
     area.h = area.h < 0 ? 0 : area.h > PICTURE_MAX_H ? PICTURE_MAX_H : area.h;
     Stage_Display( &area );
+    MiniMap_NextPicture();
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
         ShowInWindow( 0 );

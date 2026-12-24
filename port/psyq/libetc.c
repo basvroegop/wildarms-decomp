@@ -121,7 +121,8 @@ int VSync( int mode )
     }
     frameBlanks = mode > 1 ? mode : 1;
     Port_Apart( EndFrame );
-    // The game has done its work for a frame and waits: the moment for the port's own menu.
+    // The game has done its work for a frame and waits: the moment for the port's own maps and menu.
+    MiniMap_Frame( !running && !Film_IsPlaying() );
     SetMenu_Look( !running && !Film_IsPlaying() );
     // at least one vertical blank, and at least mode of them since the last call
     do {

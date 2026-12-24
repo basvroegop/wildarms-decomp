@@ -73,6 +73,14 @@ static const choice_t forwardKeys[] = {
 static const choice_t forwardWays[] = {
     { "hold", "While held", "--forward-hold" }, { "switch", "On and off", "--forward-switch" }, {}
 };
+static const choice_t smallMaps[] = {
+    { "off", "Off", "--small-map=off" }, { "upperright", "Upper right", "--small-map=upperright" },
+    { "upperleft", "Upper left", "--small-map=upperleft" }, { "lowerright", "Lower right", "--small-map=lowerright" },
+    { "lowerleft", "Lower left", "--small-map=lowerleft" }, {}
+};
+static const choice_t largeMaps[] = {
+    { "off", "Off", "--large-map=off" }, { "select", "On Select", "--large-map=select" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -109,6 +117,10 @@ static const setting_t settings[] = {
       .help = { "On the keyboard.", "" } },
     { .name = "forwardway", .label = "Forward works", .value = &forwardSwitch, .choices = forwardWays,
       .help = { "As long as you hold the button, or", "from one press to the next." } },
+    { .name = "smallmap", .label = "Small map", .value = &smallMap, .choices = smallMaps,
+      .help = { "The room you are in, in a corner: as", "much of it as you have seen." } },
+    { .name = "largemap", .label = "Large map", .value = &largeMap, .choices = largeMaps,
+      .help = { "Select shows the room, unless you have", "given it a use in the game's options." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,

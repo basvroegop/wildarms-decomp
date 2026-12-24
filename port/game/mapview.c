@@ -2,7 +2,7 @@
 //
 // It only reads. Everything is in the console's memory already: the tables that the game itself walks by.
 //
-// A room is one of the map's 64 rectangles: the game's camera stops at its edges, so it is what the player takes for a room.
+// A room is one of the map's rectangles: the game's camera stops at its edges, so it is what the player takes for a room.
 // A house in a town is an "area": when the party goes in, the game puts its tiles over the town's. Then the house is the room.
 //
 // Doors are not marked as such. Most are actors without a picture that lie on the ground, and the script that starts when
@@ -13,6 +13,8 @@
 #include "../include/mapview.h"
 
 #define MIN( a, b )     ( ( a ) < ( b ) ? ( a ) : ( b ) )
+#define ACTION_SELECT   8                           // of padActionMasks: read by menus and the tools for finding faults only
+#define PAD_SELECT      0x100
 
 /* ===== Reading scripts ===== */
 
@@ -295,13 +297,33 @@ void MapView_ReadLayers( mapView_t *view, int room )
     ReadLayer( &view->layers[1], 1, &fldMap.rects[room] );
 }
 
+// Only while the party walks about: no menu, script, battle, fade or part of a scene, and the picture shows the field as it is.
 int MapView_IsShown( void )
 {
     return !( runFlags & ( RUNF_TEXTBOX | RUNF_SCRIPT | RUNF_MENU | RUNF_FIELD_HELD | RUNF_WIPE | RUNF_SCREEN | RUNF_BATTLE
                            | RUNF_DEBUG_VIEW ) )
            && startState == 0 && mapChange == 0 && gameState.leader != NULL && gameState.player != NULL
            && fldMap.rects != NULL && fldLayers[0].cells != NULL && ( gameState.leader->body.flags & BODYF_IN_VIEW )
-           && !Gfx_IsFading();
+           && viewClip.state == VIEWCLIP_OFF && !Gfx_IsFading();
+}
+
+// A new game, or a save has been loaded: what was seen before is not of this one.
+int MapView_IsStarting( void )
+{
+    return startState != 0;
+}
+
+// The field has no use for Select, but "Controller Config." can give it one.
+int MapView_IsSelectFree( void )
+{
+    s32 i;
+
+    for ( i = 0; i < sizeof( padActionMasks ) / sizeof( *padActionMasks ); i++ ) {
+        if ( i != ACTION_SELECT && ( ( padActionMasks[i][0] | padActionMasks[i][1] ) & PAD_SELECT ) ) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 void MapView_Read( mapView_t *view )

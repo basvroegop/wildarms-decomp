@@ -1,73 +1,340 @@
-// minimap.c -- study
-#include <stdio.h>
+// minimap.c -- two maps for the player, both options that are off at first: a small one in a corner while the party walks about, and a
+// large one of the same room on Select
+//
+// Both are drawn over the picture on its way to the screen: neither the console's memory nor its video memory has them. What
+// they show is read from the game (port/game/mapview.c) and drawn by mapdraw.c, in the game's own tiles.
+//
+// They show no more than the player has seen: a tile appears when it has been in the picture. That is kept per map, as long as
+// the program runs and until a save is loaded or a new game begins. (Beside the memory cards it would last: port/WISHLIST.md.)
+// There is none on the world map, for which the game has its own Magic Map.
+//
+// The game is one picture ahead of the screen: when it waits for the screen, it has put together the picture that appears after the
+// next one. So the small map of now waits for its picture too.
+//
+// The large one holds the game as the settings menu does (setmenu.c). The field has no use for Select. When the player has given it
+// one in the game's "Controller Config.", that one counts and there is no large map. Pressed with Start or a shoulder button it is
+// the game's as well: the six together are its way back to the title.
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
 #include "mapdraw.h"
 
+int                 smallMap;                   // 0: none, then the corners as in settings.c
+int                 largeMap;                   // 1: Select opens it
+
 static mapView_t    view;
 
-static struct { const char *name; int size; } wanted;
+/* ===== What the player has seen ===== */
 
-static void Write( void )
+#define MAPS            128
+
+static struct {
+    unsigned char   *tiles;                     // a bit for each tile
+    int             cols, rows;
+} seen[MAPS];
+
+static void ForgetSeen( void )
 {
-    static const char *const looks[LOOKS] = { "tiles", "flat", "mixed" };
-    static mapView_t other;
-    char    path[300];
-    FILE    *file;
-    int     i, look;
-    unsigned written = 0;
+    int i;
 
-    MapView_Read( &view );
-    snprintf( path, sizeof( path ), "%s.txt", wanted.name );
-    file = fopen( path, "w" );
-    fprintf( file, "map %d room %d area %d world %d leader %d %d %d height %d shown %d\n", view.map, view.room, view.area,
-             view.world, view.leaderX, view.leaderZ, view.direction, view.height, MapView_IsShown() );
-    for ( i = 0; i < view.doorCount; i++ ) {
-        viewDoor_t *d = &view.doors[i];
-
-        fprintf( file, "door %d %d %d %d height %d to %d %d %d area %d\n", d->x, d->z, d->w, d->h, d->height, d->map, d->toX,
-                 d->toZ, d->area );
+    for ( i = 0; i < MAPS; i++ ) {
+        free( seen[i].tiles );
+        seen[i].tiles = NULL;
     }
-    other = view;
-    for ( i = 0; i < VIEW_ROOMS; i++ ) {
-        viewRoom_t *r = &view.rooms[i];
-
-        if ( r->x1 <= r->x0 || r->z1 <= r->z0 ) {
-            continue;
-        }
-        MapView_ReadLayers( &other, i );
-        fprintf( file, "room %d %d %d %d %d layer %d %d %d moves %d order %d %d\n", i, r->x0, r->z0, r->x1, r->z1, other.layers[1].isDrawn,
-                 other.layers[1].shiftX, other.layers[1].shiftZ, other.layers[1].moves, other.layers[0].order, other.layers[1].order );
-        for ( look = 0; look < LOOKS; look++ ) {
-            int             tiles = ( r->x1 - r->x0 ) * ( r->z1 - r->z0 );
-            int             size = tiles * wanted.size * wanted.size <= 1024 * 1024 ? wanted.size : tiles * 25 <= 1024 * 1024 ? 5 : 3;
-            int             w = ( r->x1 - r->x0 ) * size, h = ( r->z1 - r->z0 ) * size;
-            const int       most = 1024 * 1024;         // dots of one picture
-            mapDrawing_t    to = { NULL, w, h, size, 0, 0, size > 5 ? size * 2 / 3 : 3, size > 8 ? size / 8 : 1, look, NULL };
-
-            if ( w <= 0 || h <= 0 || w > most / h ) {
-                Port_Stop( "map: room %d of map %d cannot be %d x %d dots", i, view.map, w, h );
-            }
-            to.dots = calloc( w * h, 4 );
-            if ( !to.dots ) {
-                Port_Stop( "map: no memory" );
-            }
-            MapDraw( &to, &other, r );
-            snprintf( path, sizeof( path ), "%s-r%02d-%s.png", wanted.name, i, looks[look] );
-            written += Screen_WritePicture( path, to.dots, w, h );
-            if ( written > 40 << 20 ) {
-                Port_Stop( "map: the pictures of map %d are more than 40 MB", view.map );
-            }
-            free( to.dots );
-        }
-    }
-    fclose( file );
 }
 
-void MiniMap_Write( const char *name, int size )
+// The tiles in the picture now. A wider one shows more at the sides, as far as the room goes.
+static const unsigned char *NoteSeen( void )
 {
-    wanted.name = name;
-    wanted.size = size;
-    Port_Apart( Write );
+    int             cols = view.layers[0].cols, rows = view.layers[0].rows, x, z;
+    int             x0 = view.seen.x0 - wideBy / 16, x1 = view.seen.x1 + wideBy / 16, z0 = view.seen.z0, z1 = view.seen.z1;
+    unsigned char   *tiles;
+
+    if ( view.map < 0 || view.map >= MAPS || cols <= 0 || rows <= 0 || cols > 1024 || rows > 1024 ) {
+        return NULL;
+    }
+    if ( !seen[view.map].tiles || seen[view.map].cols != cols || seen[view.map].rows != rows ) {
+        free( seen[view.map].tiles );
+        seen[view.map].tiles = calloc( 1, ( cols * rows + 7 ) / 8 );
+        seen[view.map].cols = cols;
+        seen[view.map].rows = rows;
+    }
+    tiles = seen[view.map].tiles;
+    x0 = x0 > view.bounds.x0 ? x0 : view.bounds.x0;
+    z0 = z0 > view.bounds.z0 ? z0 : view.bounds.z0;
+    x1 = x1 < view.bounds.x1 ? x1 : view.bounds.x1;
+    z1 = z1 < view.bounds.z1 ? z1 : view.bounds.z1;
+    for ( z = z0; tiles && z < z1; z++ ) {
+        for ( x = x0; x < x1; x++ ) {
+            tiles[( z * cols + x ) >> 3] |= 1 << ( ( z * cols + x ) & 7 );
+        }
+    }
+    return tiles;
+}
+
+/* ===== The small map ===== */
+
+#define SMALL_W         80                      // of the console's dots, at most: a room that is smaller has a smaller map
+#define SMALL_H         60
+#define SMALL_TILE      2
+#define SMALL_MARGIN    7
+
+typedef struct {
+    int         w, h, by;                       // of the console's dots, by times as many each; w 0: there is none
+    unsigned    dots[SMALL_W * FINE_MOST * SMALL_H * FINE_MOST];
+} small_t;
+
+static small_t      smalls[3];
+static small_t      *next = &smalls[0], *ready = &smalls[1], *shown = &smalls[2];   // of the game's picture, of the one before, on the screen
+
+// Where a map of size dots begins that shows so many of the room's: the leader in the middle, but never beyond the room.
+static int First( int leader, int dots, int all )
+{
+    int first = leader - dots / 2;
+
+    return first > all - dots ? all - dots : first < 0 ? 0 : first;
+}
+
+static void DrawSmall( const unsigned char *tiles )
+{
+    const viewRoom_t    *part = &view.bounds;
+    int                 by = fineBy, size = SMALL_TILE * by;
+    int                 allW = ( part->x1 - part->x0 ) * size, allH = ( part->z1 - part->z0 ) * size;
+    mapDrawing_t        to = {
+        .dots = next->dots, .size = size, .mark = 3 * by, .line = by > 1 ? by / 2 : 1, .look = LOOK_TILES,
+        .seen = tiles, .seenCols = view.layers[0].cols
+    };
+
+    next->by = by;
+    next->w = ( allW < SMALL_W * by ? allW : SMALL_W * by ) / by;
+    next->h = ( allH < SMALL_H * by ? allH : SMALL_H * by ) / by;
+    to.w = next->w * by;
+    to.h = next->h * by;
+    to.left = First( ( view.leaderX - part->x0 * 16 ) * size / 16, to.w, allW );
+    to.top = First( ( view.leaderZ - part->z0 * 16 ) * size / 16, to.h, allH );
+    MapDraw( &to, &view, part );
+}
+
+void MiniMap_NextPicture( void )
+{
+    small_t *old = shown;
+
+    shown = ready;
+    ready = old;
+    ready->w = 0;
+}
+
+// Into one row of a picture for the screen, of w x h of the console's dots, by times as many across and down.
+void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by )
+{
+    int left, top, x, y;
+
+    if ( !shown->w || shown->by != by || !smallMap || w < 320 || h > 256 ) {
+        return;
+    }
+    left = smallMap == SMALLMAP_UPPER_LEFT || smallMap == SMALLMAP_LOWER_LEFT ? SMALL_MARGIN : w - SMALL_MARGIN - shown->w;
+    top = smallMap == SMALLMAP_UPPER_LEFT || smallMap == SMALLMAP_UPPER_RIGHT ? SMALL_MARGIN : h - SMALL_MARGIN - shown->h;
+    y = row - top * by;
+    if ( y < -by || y >= ( shown->h + 1 ) * by ) {
+        return;
+    }
+    for ( x = -by; x < ( shown->w + 1 ) * by; x++ ) {
+        unsigned    *to = &dots[left * by + x], dot;
+
+        if ( x < 0 || y < 0 || x >= shown->w * by || y >= shown->h * by ) {
+            *to = 0x181820;                             // the edge
+            continue;
+        }
+        dot = shown->dots[y * shown->w * by + x];
+        *to = dot >> 24 >= 128 ? dot & 0xFFFFFF : *to >> 2 & 0x3F3F3F;     // where nothing has been seen, the game's picture, dark
+    }
+}
+
+/* ===== The large map ===== */
+
+#define LARGE_MARGIN    16                      // of the console's dots, on every side
+#define LARGE_TILE      8                       // for a small room; a larger one gets fewer, but no less than
+#define LARGE_LEAST     3                       // these: then the map moves
+#define MOVE_BY         3                       // in a frame
+
+#define BACK_TO_TITLE   ( BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )    // with Select
+
+static int          mayOpen, asked;             // Select would open it now; it has been pressed
+static int          isOpen;
+
+// Small triangles at the edge of the canvas on whose side the map goes on.
+static void DrawArrows( unsigned *canvas, int w, int h, int by, int left, int right, int up, int down )
+{
+    int i, j;
+
+    for ( j = 0; j < 5 * by; j++ ) {
+        for ( i = -j; i <= j; i++ ) {
+            if ( left ) {
+                canvas[( h / 2 + i ) * w + 5 * by + j] = 0xF8F8F8;
+            }
+            if ( right ) {
+                canvas[( h / 2 + i ) * w + w - 1 - 5 * by - j] = 0xF8F8F8;
+            }
+            if ( up ) {
+                canvas[( 5 * by + j ) * w + w / 2 + i] = 0xF8F8F8;
+            }
+            if ( down ) {
+                canvas[( h - 1 - 5 * by - j ) * w + w / 2 + i] = 0xF8F8F8;
+            }
+        }
+    }
+}
+
+// The part of the room that has been seen: how far the rest goes is not told either.
+static viewRoom_t SeenPart( const unsigned char *tiles )
+{
+    const viewRoom_t    *room = &view.bounds;
+    viewRoom_t          part = { room->x1, room->z1, room->x0, room->z0 };
+    int                 x, z, at;
+
+    for ( z = room->z0; z < room->z1; z++ ) {
+        for ( x = room->x0; x < room->x1; x++ ) {
+            at = z * view.layers[0].cols + x;
+            if ( tiles[at >> 3] >> ( at & 7 ) & 1 ) {
+                part.x0 = x < part.x0 ? x : part.x0;
+                part.z0 = z < part.z0 ? z : part.z0;
+                part.x1 = x >= part.x1 ? x + 1 : part.x1;
+                part.z1 = z >= part.z1 ? z + 1 : part.z1;
+            }
+        }
+    }
+    return part;
+}
+
+static void RunLarge( const unsigned char *tiles )
+{
+    static unsigned     *behind, *canvas, *dots;
+    const viewRoom_t    seenPart = SeenPart( tiles ), *part = &seenPart;
+    int                 cols = part->x1 - part->x0, rows = part->z1 - part->z0, tile = LARGE_TILE;
+    int                 w, h, more, by, allW, allH, left, top, x, y;
+    unsigned            held = 0, last;
+    mapDrawing_t        to = { .look = LOOK_TILES, .seen = tiles, .seenCols = view.layers[0].cols };
+
+    if ( !behind ) {
+        behind = malloc( PICTURE_DOTS * sizeof( *behind ) );
+        canvas = malloc( PICTURE_DOTS * sizeof( *canvas ) );
+        dots = malloc( PICTURE_DOTS * sizeof( *dots ) );
+    }
+    if ( !behind || !canvas || !dots || !Screen_Read( behind, &w, &h, &more, &by ) || w < 320 || h > 256 || cols <= 0 || rows <= 0 ) {
+        return;
+    }
+    while ( tile > LARGE_LEAST && ( cols * tile > w - 2 * LARGE_MARGIN || rows * tile > h - 2 * LARGE_MARGIN ) ) {
+        tile--;
+    }
+    allW = cols * tile * by;
+    allH = rows * tile * by;
+    to.dots = dots;
+    to.size = tile * by;
+    to.w = allW < ( w - 2 * LARGE_MARGIN ) * by ? allW : ( w - 2 * LARGE_MARGIN ) * by;
+    to.h = allH < ( h - 2 * LARGE_MARGIN ) * by ? allH : ( h - 2 * LARGE_MARGIN ) * by;
+    to.mark = ( tile > 5 ? 6 : 4 ) * by;
+    to.line = by;
+    to.left = First( ( view.leaderX - part->x0 * 16 ) * to.size / 16, to.w, allW );
+    to.top = First( ( view.leaderZ - part->z0 * 16 ) * to.size / 16, to.h, allH );
+    left = ( w * by - to.w ) / 2;
+    top = ( h * by - to.h ) / 2;
+    for ( x = 0; x < w * by * h * by; x++ ) {
+        behind[x] = behind[x] >> 2 & 0x3F3F3F;
+    }
+    SetMenu_HoldGame( 1 );
+    for ( last = ~0u; ; last = held ) {
+        MapDraw( &to, &view, part );
+        memcpy( canvas, behind, w * by * h * by * sizeof( *canvas ) );
+        for ( y = 0; y < to.h; y++ ) {
+            for ( x = 0; x < to.w; x++ ) {
+                unsigned dot = dots[y * to.w + x];
+
+                canvas[( top + y ) * w * by + left + x] = dot >> 24 >= 128 ? dot & 0xFFFFFF : 0x101018;
+            }
+        }
+        DrawArrows( canvas, w * by, h * by, by, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH );
+        Screen_ShowInstead( canvas, w, h, more, by );
+        Port_FrameDrawn();
+        Clock_WaitVBlank();
+        Sound_VBlank();
+        held = Input_Buttons( 0 );
+        if ( held & BACK_TO_TITLE ) {
+            Input_HeedHeld();                           // Select was pressed with them: the game is to see all of it
+            break;
+        }
+        if ( held & ~last & ( BUTTON_SELECT | BUTTON_CIRCLE | BUTTON_CROSS ) || SetMenu_IsAsked() ) {
+            Input_IgnoreHeld();                         // what closed it is not for the game
+            break;
+        }
+        to.left += ( ( held & BUTTON_RIGHT ) != 0 ) * MOVE_BY * by - ( ( held & BUTTON_LEFT ) != 0 ) * MOVE_BY * by;
+        to.top += ( ( held & BUTTON_DOWN ) != 0 ) * MOVE_BY * by - ( ( held & BUTTON_UP ) != 0 ) * MOVE_BY * by;
+        to.left = First( to.left + to.w / 2, to.w, allW );
+        to.top = First( to.top + to.h / 2, to.h, allH );
+    }
+    Screen_ShowInstead( NULL, 0, 0, 0, 1 );
+    SetMenu_HoldGame( 0 );
+}
+
+unsigned MiniMap_Look( unsigned held )
+{
+    static int  wasHeld, mine;
+
+    if ( isOpen ) {
+        return held;
+    }
+    if ( !( held & BUTTON_SELECT ) || held & BACK_TO_TITLE ) {
+        mine = 0;
+    } else if ( !wasHeld && largeMap && mayOpen ) {
+        mine = asked = 1;
+    }
+    wasHeld = ( held & BUTTON_SELECT ) != 0;
+    return mine ? held & ~BUTTON_SELECT : held;
+}
+
+/* ===== At each picture of the game ===== */
+
+static int          isSafe;
+
+static void Frame( void )
+{
+    const unsigned char *tiles;
+    int                 isWanted = asked;
+    small_t             *old = ready;
+
+    ready = next;
+    next = old;
+    next->w = 0;
+    mayOpen = asked = 0;
+    if ( !( smallMap || largeMap ) || !Program_IsPlayed() ) {
+        return;
+    }
+    if ( MapView_IsStarting() ) {
+        ForgetSeen();
+    }
+    if ( !isSafe || !MapView_IsShown() ) {
+        MapDraw_Forget();
+        return;
+    }
+    MapView_Read( &view );
+    tiles = NoteSeen();
+    if ( view.world || !tiles ) {
+        return;
+    }
+    if ( smallMap ) {
+        DrawSmall( tiles );
+    }
+    mayOpen = largeMap && MapView_IsSelectFree();
+    if ( isWanted && mayOpen && !Card_IsBusy() && !Screen_ShowsFilm() ) {
+        Log_Print( LOG_SYS, "map: room %d of map %d", view.room, view.map );
+        isOpen = 1;
+        RunLarge( tiles );
+        isOpen = 0;
+        Log_Print( LOG_SYS, "map: the game goes on" );
+    }
+}
+
+void MiniMap_Frame( int safe )
+{
+    isSafe = safe;
+    Port_Apart( Frame );
 }

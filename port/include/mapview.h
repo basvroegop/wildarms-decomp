@@ -1,5 +1,5 @@
 // mapview.h -- what a map of the place the party is in is drawn from (port/game/mapview.c reads it out of the game,
-// port/sys/minimap.c draws it). Plain numbers only: port/sys/ does not see the game's headers.
+// port/sys/mapdraw.c draws it). Plain numbers only: port/sys/ does not see the game's headers.
 #ifndef PORT_MAPVIEW_H
 #define PORT_MAPVIEW_H
 
@@ -54,6 +54,8 @@ typedef struct {
 } mapView_t;
 
 int  MapView_IsShown( void );               // whether the party walks about, and nothing hides the field
+int  MapView_IsStarting( void );            // a new game or a loaded save is on its way
+int  MapView_IsSelectFree( void );          // the player has given Select no meaning in the game
 void MapView_Read( mapView_t *view );       // only while it does
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
 

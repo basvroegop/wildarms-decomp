@@ -5,6 +5,7 @@
 //   LOOK_TILES  the game's own tiles, made smaller: what the player sees anyway, so it gives no secret away
 //   LOOK_FLAT   only the ground one can walk on, as flat shapes with an edge; it is found by walking from all doors at once
 //   LOOK_MIXED  the tiles, and what one cannot walk on darker
+// The game uses the first (minimap.c); the other two are there to compare (mapsheet.c, port/README.md).
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -313,9 +314,10 @@ static unsigned Darker( unsigned colour, int of256 )
     return ( colour & OPAQUE ) | rb | g;
 }
 
-static int IsSeen( const mapDrawing_t *to, const viewRoom_t *part, int x, int z )
+// x and z in tiles of the map
+static int IsSeen( const mapDrawing_t *to, int x, int z )
 {
-    int at = ( z - part->z0 ) * ( part->x1 - part->x0 ) + x - part->x0;
+    int at = z * to->seenCols + x;
 
     return !to->seen || to->seen[at >> 3] >> ( at & 7 ) & 1;
 }
@@ -335,7 +337,7 @@ static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
             int mapX = to->left + x, mapZ = to->top + z, edge = 0;
 
             if ( !IsGround( mapX, mapZ, to->size )
-                 || !IsSeen( to, part, part->x0 + mapX / to->size, part->z0 + mapZ / to->size ) ) {
+                 || !IsSeen( to, part->x0 + mapX / to->size, part->z0 + mapZ / to->size ) ) {
                 continue;
             }
             for ( j = -thick; j <= thick && !edge; j++ ) {
@@ -348,31 +350,134 @@ static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
     }
 }
 
-static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+// The game's tiles at the size asked for, each kept: there are few kinds in a room, and each comes many times. What a tile looks
+// like hangs on its two cells and on what the room makes of the layers.
+#define KEPT_DOTS       ( 1 << 20 )
+
+static struct {
+    const void  *cells;                         // whose they are, what follows too
+    int         map, room, size;
+    int         light;                          // so much lighter, in 256ths
+    int         count;                          // of the places
+} kept;
+
+static unsigned         keptDots[KEPT_DOTS];
+static unsigned         keptCells[KEPT_DOTS];   // of each place, 0: nothing is there yet
+
+static unsigned CellsAt( const mapView_t *view, int x, int z )
+{
+    const viewLayer_t *over = &view->layers[1];
+
+    return ( CellAt( &view->layers[0], x, z ) | ( over->isDrawn && !over->moves ? CellAt( over, x, z ) : 0 ) << 16 ) ^ 0x80000000u;
+}
+
+// How much lighter a place has to be: its bright dots, looked at in some of its tiles, come near a middle light.
+#define LOOKED_AT       400                     // tiles
+#define DARK_DOT        12                      // what is nearly black does not count, it is nothing
+#define LIGHT_WANTED    88
+#define LIGHTER_MOST    640                     // 2.5 times
+
+static int FindLight( const mapView_t *view, const viewRoom_t *part )
 {
     static unsigned dots[TILE][TILE];
-    int             x, z, i, j, size = to->size;
+    int             w = part->x1 - part->x0, tiles = w * ( part->z1 - part->z0 ), step = tiles / LOOKED_AT + 1, at, i;
+    unsigned        sum = 0, count = 0;
 
+    step += step % 2 == 0 || w % step == 0;             // not always the same columns
+    for ( at = 0; at < tiles; at += step ) {
+        PaintTile( view, part->x0 + at % w, part->z0 + at / w, dots );
+        for ( i = 0; i < TILE * TILE; i += 5 ) {
+            unsigned    dot = dots[i / TILE][i % TILE];
+            int         light = ( ( dot >> 16 & 255 ) * 2 + ( dot >> 8 & 255 ) * 5 + ( dot & 255 ) ) >> 3;
+
+            if ( light > DARK_DOT ) {
+                sum += light;
+                count++;
+            }
+        }
+    }
+    at = sum ? LIGHT_WANTED * 256 / ( sum / count ) : 256;
+    return at < 256 ? 256 : at > LIGHTER_MOST ? LIGHTER_MOST : at;
+}
+
+static unsigned Lighter( unsigned colour, int by )
+{
+    unsigned    lighter = colour & OPAQUE;
+    int         shift;
+
+    for ( shift = 0; shift < 24; shift += 8 ) {
+        int c = ( colour >> shift & 255 ) * by >> 8;
+
+        lighter |= (unsigned)( c > 255 ? 255 : c ) << shift;
+    }
+    return lighter;
+}
+
+static void KeepFor( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
+    if ( kept.cells == view->layers[0].cells && kept.map == view->map && kept.room == view->room && kept.size == to->size ) {
+        return;
+    }
+    kept.cells = view->layers[0].cells;
+    kept.map = view->map;
+    kept.room = view->room;
+    kept.size = to->size;
+    kept.light = to->plain ? 256 : FindLight( view, part );
+    kept.count = KEPT_DOTS / ( to->size * to->size );
+    memset( keptCells, 0, kept.count * sizeof( *keptCells ) );
+}
+
+void MapDraw_Forget( void )
+{
+    kept.cells = NULL;
+}
+
+// The tile's size x size dots.
+static const unsigned *TileDots( const mapView_t *view, int x, int z )
+{
+    static unsigned dots[TILE][TILE];
+    unsigned        cells = CellsAt( view, x, z );
+    int             place = ( cells * 2654435761u >> 8 ) % kept.count, size = kept.size, i, j;
+    unsigned        *to = &keptDots[place * size * size];
+
+    if ( keptCells[place] == cells ) {
+        return to;
+    }
+    keptCells[place] = cells;
+    PaintTile( view, x, z, dots );
+    for ( j = 0; j < size; j++ ) {
+        for ( i = 0; i < size; i++ ) {
+            int x0 = i * TILE / size, z0 = j * TILE / size, x1 = ( i + 1 ) * TILE / size, z1 = ( j + 1 ) * TILE / size;
+
+            to[j * size + i] = Lighter( Middle( dots, x0, z0, x1 > x0 ? x1 : x0 + 1, z1 > z0 ? z1 : z0 + 1 ), kept.light );
+        }
+    }
+    return to;
+}
+
+static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
+    int x, z, i, j, size = to->size;
+
+    KeepFor( to, view, part );
     for ( z = to->top / size; z * size < to->top + to->h; z++ ) {
         for ( x = to->left / size; x * size < to->left + to->w; x++ ) {
+            const unsigned *dots;
+
             if ( x < 0 || z < 0 || x >= part->x1 - part->x0 || z >= part->z1 - part->z0
-                 || !IsSeen( to, part, part->x0 + x, part->z0 + z ) ) {
+                 || !IsSeen( to, part->x0 + x, part->z0 + z ) ) {
                 continue;
             }
-            PaintTile( view, part->x0 + x, part->z0 + z, dots );
+            dots = TileDots( view, part->x0 + x, part->z0 + z );
             for ( j = 0; j < size; j++ ) {
-                for ( i = 0; i < size; i++ ) {
-                    int         toX = x * size + i - to->left, toZ = z * size + j - to->top;
-                    unsigned    colour;
+                for ( i = 0; i < size; i++, dots++ ) {
+                    int toX = x * size + i - to->left, toZ = z * size + j - to->top;
 
                     if ( toX < 0 || toZ < 0 || toX >= to->w || toZ >= to->h ) {
                         continue;
                     }
-                    colour = Middle( dots, i * TILE / size, j * TILE / size, ( i + 1 ) * TILE / size, ( j + 1 ) * TILE / size );
-                    if ( to->look == LOOK_MIXED && !IsGround( x * size + i, z * size + j, size ) ) {
-                        colour = Darker( colour, 96 );
-                    }
-                    to->dots[toZ * to->w + toX] = colour;
+                    to->dots[toZ * to->w + toX] = to->look == LOOK_MIXED && !IsGround( x * size + i, z * size + j, size )
+                                                ? Darker( *dots, 96 ) : *dots;
                 }
             }
         }
@@ -386,9 +491,18 @@ static void Dot( const mapDrawing_t *to, int x, int z, unsigned colour )
     }
 }
 
+// Nearly every way out is a strip that one steps over. A square in the middle of a floor is a pit, a switch or a place that sends one
+// elsewhere: what the player finds out by stepping on it.
+static int IsMarked( const viewDoor_t *door )
+{
+    int longer = door->w > door->h ? door->w : door->h, shorter = door->w + door->h - longer;
+
+    return longer >= TILE && longer >= 2 * shorter;
+}
+
 static void DrawDoor( const mapDrawing_t *to, const viewRoom_t *part, const viewDoor_t *door )
 {
-    int least = to->mark, w = door->w * to->size / TILE, h = door->h * to->size / TILE, x, z, i, j;
+    int least = to->mark / 2 > 0 ? to->mark / 2 : 1, w = door->w * to->size / TILE, h = door->h * to->size / TILE, x, z, i, j;
 
     w = w < least ? least : w;
     h = h < least ? least : h;
@@ -430,7 +544,7 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
 
     memset( to->dots, 0, to->w * to->h * sizeof( *to->dots ) );
     if ( part->x0 < 0 || part->z0 < 0 || part->x1 <= part->x0 || part->z1 <= part->z0 || part->x1 - part->x0 > MOST
-         || part->z1 - part->z0 > MOST || to->size < 1 || to->size > TILE ) {
+         || part->z1 - part->z0 > MOST || to->size < 1 || to->size > MAP_SIZE_MOST || view->layers[0].cells == NULL ) {
         return;
     }
     if ( to->look != LOOK_TILES ) {
@@ -441,14 +555,14 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
     } else {
         DrawTiles( to, view, part );
     }
-    for ( i = 0; i < view->doorCount; i++ ) {
+    for ( i = 0; i < view->doorCount && to->mark; i++ ) {
         const viewDoor_t *door = &view->doors[i];
 
-        if ( IsInside( part, door->x, door->z ) && IsSeen( to, part, door->x / TILE, door->z / TILE ) ) {
+        if ( IsMarked( door ) && IsInside( part, door->x, door->z ) && IsSeen( to, door->x / TILE, door->z / TILE ) ) {
             DrawDoor( to, part, door );
         }
     }
-    if ( IsInside( part, view->leaderX, view->leaderZ ) ) {
+    if ( to->mark && IsInside( part, view->leaderX, view->leaderZ ) ) {
         DrawLeader( to, view, part );
     }
 }

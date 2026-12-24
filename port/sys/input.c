@@ -83,6 +83,11 @@ void Input_IgnoreHeld( void )
     ignored = ~0u;
 }
 
+void Input_HeedHeld( void )
+{
+    ignored = 0;
+}
+
 unsigned Input_Buttons( int port )
 {
     static int  asking;
@@ -115,5 +120,5 @@ unsigned Input_Buttons( int port )
     if ( forwardSpeed ) {
         Forward_Look( held & ~ignored );
     }
-    return held & ~ignored & GAME_BUTTONS;
+    return MiniMap_Look( held & ~ignored & GAME_BUTTONS );
 }

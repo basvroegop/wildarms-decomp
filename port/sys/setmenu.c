@@ -540,6 +540,26 @@ void SetMenu_Ask( void )
     wantedAt = Clock_VBlanks();
 }
 
+int SetMenu_IsAsked( void )
+{
+    return wanted;
+}
+
+void SetMenu_HoldGame( int on )
+{
+    if ( on ) {
+        Clock_SetSpeed( 1 );
+        Clock_Hold( 1 );
+        Stream_Hold( 1 );
+        Input_IgnoreHeld();
+        setMenuOpen = 1;
+    } else {
+        setMenuOpen = 0;
+        Stream_Hold( 0 );
+        Clock_Hold( 0 );
+    }
+}
+
 void SetMenu_Look( int safe )
 {
     if ( !wanted ) {
@@ -553,16 +573,10 @@ void SetMenu_Look( int safe )
     }
     Log_Print( LOG_SYS, "settings: the menu opens" );
     ChooseFrame();
-    Clock_SetSpeed( 1 );
-    Clock_Hold( 1 );
-    Stream_Hold( 1 );
-    Input_IgnoreHeld();
-    setMenuOpen = 1;
+    SetMenu_HoldGame( 1 );
     Run();
-    setMenuOpen = 0;
     Input_IgnoreHeld();                                 // what closed the menu is not for the game
     Screen_ShowInstead( NULL, 0, 0, 0, 1 );
-    Stream_Hold( 0 );
-    Clock_Hold( 0 );
+    SetMenu_HoldGame( 0 );
     Log_Print( LOG_SYS, "settings: the game goes on" );
 }

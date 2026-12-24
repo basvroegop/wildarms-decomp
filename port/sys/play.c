@@ -974,7 +974,7 @@ static int Step( const char *text )
     if ( !strcmp( word, "map" ) ) {
         TakeValue( p, &value );
         Expand( strchr( p, ' ' ), other, sizeof( other ) );
-        MiniMap_Write( other, value );
+        MapSheet_Write( other, value );
         return 1;
     }
     if ( !strcmp( word, "say" ) ) {

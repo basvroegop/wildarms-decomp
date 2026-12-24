@@ -107,10 +107,12 @@ void Settings_VBlank( void );
 extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
 extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
 
-extern volatile int setMenuOpen;                    // the menu is on the screen and the game stands still
+extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
 
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
+int  SetMenu_IsAsked( void );                       // it opens as soon as it can
+void SetMenu_HoldGame( int on );                    // the port has a screen of its own: the game's time and the disc's sound stand still
 
 /* ===== Faults (crash.c) ===== */
 
@@ -234,6 +236,7 @@ int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRA
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
 unsigned Input_Buttons( int port );
 void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
+void Input_HeedHeld( void );                        // and this takes it back
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
@@ -441,7 +444,17 @@ extern volatile int screenW, screenH;               // what the picture has to f
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
-void MiniMap_Write( const char *name, int size );
+/* ===== The maps for the player (minimap.c), and the tool that draws every room (mapsheet.c) ===== */
+
+enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_RIGHT, SMALLMAP_LOWER_LEFT };
+
+extern int  smallMap, largeMap;                     // settings
+
+void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
+void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
+void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
+unsigned MiniMap_Look( unsigned held );             // the buttons now; without Select when that opens the large map
+void MapSheet_Write( const char *name, int size );
 
 /* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */
 
