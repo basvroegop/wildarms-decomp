@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""quickbattle.py -- the options "Into a battle" and "255 item fix"; eight runs at a time, well under a minute
+"""quickbattle.py -- the options "Into a battle" and "255 item fix"; eight runs at a time, about a minute
 
-    port/pk port/tests/quickbattle.py [NAME...]
+    port/pk port/tests/quickbattle.py [NAME...] [--all]
 
 NAME picks checks by the start of their names; without one, all of them.
 
@@ -14,6 +14,7 @@ NAME picks checks by the start of their names; without one, all of them.
                 steps, and from then on every picture is that of the original at the same frame, also with "Preemptive Strike!!!",
                 "Ambushed!!!" and at 16:9 and 4 x. A battle that a script has begun shows its scene. What is held on the field
                 chooses nothing in the menu. With the console's clock: how long it is dark
+    groups      the same end of the scene with every tenth group of monsters (with --all: all 420)
     change      the setting changes in the middle of a wipe: that one ends as it began
     trick       the "255 item trick", played with the buttons: 255 without the fix, and with it the right numbers
     last        the last one of an item: the menu does not give it away twice. When two use it all the same, both are healed, and
@@ -260,6 +261,24 @@ def scene():
         ', '.join(text), ' and '.join(dark), shown(done['plain', 1][1], 'menu')[0])
 
 
+def groups():
+    def one(encounter):
+        found = []
+        for quick in (0, 1):
+            title = 'group-%d-%d' % (encounter, quick)
+            log = run(title, PLAYS + 'scene.play', *([QUICK] if quick else []), seed=encounter + 1, encounter=encounter, script=0,
+                      held=0, **{'from': 215, 'to': 215})
+            assert ('rush: ' in log) == bool(quick), title + ': the scene'
+            found.append((shown(log, 'stands'), shown(log, 'menu'), read(OUT / (title + '-215.png'))))
+            for path in OUT.glob(title + '*'):
+                path.unlink()
+        assert found[0][0] and found[0] == found[1], 'group %d: another battle, %s and %s' % (encounter, found[0][:2], found[1][:2])
+
+    numbers = range(0, 420, 1 if '--all' in sys.argv else 10)
+    list(POOL.map(one, numbers))
+    return '%d of them stand there as in the original, at the same frame' % len(numbers)
+
+
 def change():
     row = settings.ROWS.index('battle')
     text = []
@@ -379,11 +398,11 @@ def before():
 
 
 def main():
-    names = sys.argv[1:]
+    names = [name for name in sys.argv[1:] if name != '--all']
     OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = OUT
     failed = done = 0
-    for check in fade, battle, scene, change, trick, last, mystic, steal, before:
+    for check in fade, battle, scene, groups, change, trick, last, mystic, steal, before:
         if names and not any(check.__name__.startswith(name) for name in names):
             continue
         done += 1
