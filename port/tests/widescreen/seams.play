@@ -1,0 +1,22 @@
+# seams.play -- twelve pictures on the way from a place, for widescreen.py:  slot=N name=PATH toMap=N toX=X toZ=Z toDir=D
+#     effect=N starts an effect of the map there (0: those it starts itself)
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+if effect != 0
+    effect effect
+end
+wait 90
+let n = 0
+loop 12
+    shot $name-$n.png
+    let n = n + 1
+    if n <= 6
+        hold left
+    end
+    if n > 6
+        hold right
+    end
+    wait 25
+end
+stop

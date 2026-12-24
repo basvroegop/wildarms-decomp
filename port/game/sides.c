@@ -25,8 +25,6 @@
 #include "gte.h"
 #include "sides.h"
 
-#define ABS( x )        ( ( x ) < 0 ? -( x ) : ( x ) )
-
 // What such a drawing writes of the console's memory: the variables of the game and of the map's program, and the block of
 // addresses between the two at the start. The rest is code, tables and the files of the map. port/tests/widescreen.py compares
 // all of the memory.
@@ -261,8 +259,7 @@ static void DrawEffects( u_long **ot, s32 buf, way_t way, s32 by )
         view->trans.vz += m->m[2][0] * by >> 12;
         gameSettings.screenX += by;
     }
-    Fld_RunMapProgram( ot, buf );
-    Backdrops_GoOn( buf, by > 0 ? 1 : -1 );
+    Backdrops_Run( ot, buf, by, way == DEEP ? &usual.trans : NULL );
     if ( way == DEEP ) {
         gameSettings.screenX -= by;
         *view = usual;

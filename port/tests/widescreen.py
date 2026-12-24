@@ -11,6 +11,8 @@ NAME picks checks by the start of their names; without one, all of them.
                 wide one, dot for dot
     maps        the same at every entrance of every map; and there are no holes at the sides
     effects     the same with every effect of the maps' own programs, and every script that starts some
+    seams       on the way over both worlds, on foot and in the vehicles, and with the maps' effects: no cloud, snow or light ends where
+                the console's picture ends
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
     centred     films, the title, the choice of a save: as they were, with black sides
@@ -285,7 +287,7 @@ def maps():
                    for where, direction in sorted(entrances().items())], 150)
 
 
-def effects():
+def effect_jobs():
     """The effects of the maps' own programs (port/game/backdrops.c), in the widest room of their map: each one started by itself,
     each script that starts some, and one of each map with a nearer view. Of a map that has only rooms as wide as the original
     picture there is nothing to see at the sides. Some do not run without the scene they belong to: they end alike at 4:3."""
@@ -316,7 +318,92 @@ def effects():
                 scripts.add(start)
         # an address as the port's scripts have numbers: with a sign
         jobs += [('script_%d_%s' % (number, at), CARD_OF_PLACES, 0, place, dict(script=0x80100000 + int(at, 16) - 2**32)) for at in sorted(scripts)]
-    return places(jobs, 150)
+    return jobs
+
+
+def effects():
+    return places(effect_jobs(), 150)
+
+
+# ===== Seams =====
+
+NEAR = 40                                           # columns to compare with, on each side
+SEAM = 0.05
+
+
+def cuts(rows):
+    """for each column the share of the rows in which the picture has a step there, and none right beside it"""
+    size, counts = len(rows[0]) // 3, [0] * (len(rows[0]) // 3)
+    for row in rows[16:]:
+        light = [sum(row[x:x + 3]) for x in range(0, len(row), 3)]
+        steps = [abs(a - b) for a, b in zip(light, light[1:])]
+        for x in range(1, size - 2):
+            if steps[x] >= 24 and steps[x] > 3 * (steps[x - 1] + steps[x + 1]):
+                counts[x + 1] += 1
+    return [count / (len(rows) - 16) for count in counts]
+
+
+def seam(shots):
+    """What lies over the ground must not end where the console's picture ends. Walls and trees have edges as well, but on the way the
+    ground moves and that column does not. So: how much more often than in the columns near it the picture has a step there,
+    on the average of all pictures; the larger one of both sides."""
+    most = 0
+    for side in 0, 320:
+        there, near = [], []
+        for rows, (left, right, start) in shots:
+            at = start + side
+            if left + 8 < at < right - 8:
+                found = cuts(rows)
+                there.append(found[at])
+                near.append([found[x] for x in range(max(left + 2, at - NEAR), min(right - 2, at + NEAR)) if abs(x - at) > 1])
+        if len(there) >= 4:
+            usual = [sum(column) / len(column) for column in zip(*near)] if len(set(map(len, near))) == 1 else [sum(map(sum, near)) / sum(map(len, near))]
+            most = max(most, sum(there) / len(there) - max(usual))
+    return most
+
+
+def seams():
+    """on foot over both worlds, in the vehicles, and on every map with an effect of its own in a room that is wide enough"""
+    def pictures_of(title, log):
+        shots = []
+        for path, *columns in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+)", log):
+            shots.append((read(Path(path + '.png')), tuple(map(int, columns))))
+        return shots
+
+    def one(job):
+        title, aspect, place, effect = job
+        base = OUT / title
+        card, slot = (WORLD, 6) if effect < 0 else (CARD_OF_PLACES, 0)
+        copy = base.with_suffix('.mcd')
+        shutil.copy(card, copy)
+        if effect < 0:
+            play = ['port/tests/vehicle.play,slot=6,kind=%d,folder=%s,save=%s' % (-1 - effect, OUT, title),
+                    '--shot=' + ','.join('%d:%s-%d.png' % (n, base, n) for n in range(900, 2100, 50))]
+        else:
+            play = ['port/tests/widescreen/seams.play,slot=%d,name=%s,effect=%d,' % (slot, base, effect) +
+                    ','.join('%s=%s' % pair for pair in zip(('toMap', 'toX', 'toZ', 'toDir'), place))]
+        done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none',
+                               '--card1=%s' % copy, '--play=' + play[0], *play[1:], *KINDS[aspect]],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        shots = pictures_of(title, done.stdout.decode('latin1'))
+        value = seam(shots) if done.returncode == 0 else None
+        for path in OUT.glob(title + '-*.png') if value is None or value <= SEAM else ():
+            path.unlink()                               # those of a seam stay, to look at
+        return title, value
+
+    worlds = [(at, x, z, d) for (at, x, z), d in sorted(entrances().items()) if at < 2]
+    jobs = [('seam_%d_%d_%d-%s' % (*place[:3], aspect.replace(':', '')), aspect, place, 0)
+            for i, place in enumerate(worlds) for aspect in (('16:10', '16:9', '21:9')[i % 3],)]
+    jobs += [('seam_ride_%d-%s' % (kind, aspect.replace(':', '')), aspect, None, -1 - kind) for kind in range(3) for aspect in ('16:10', '21:9')]
+    jobs += [('seam_%s' % name, '21:9', place, more['effect']) for name, _, _, place, more in effect_jobs() if name.startswith('effect_')]
+    found = list(POOL.map(one, jobs))
+    ran = [(value, title) for title, value in found if value is not None]
+    wrong = sorted((pair for pair in ran if pair[0] > SEAM), reverse=True)
+    assert len(ran) > 0.8 * len(jobs), 'only %d of %d ran' % (len(ran), len(jobs))
+    assert not wrong, '%d of %d stop at the old edge: %s' % (len(wrong), len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in wrong[:40]))
+    return '%d ways, most: %s; did not run: %s' % (len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in sorted(ran, reverse=True)[:6]),
+                                                   ' '.join(title for title, value in found if value is None) or 'none')
 
 
 # ===== Battles =====
@@ -508,7 +595,7 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, effects, fights, centred, sheet)
+          saves, maps, effects, seams, fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 
