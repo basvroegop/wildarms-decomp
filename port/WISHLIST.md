@@ -148,6 +148,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: an open chest has a mark of its own | not begun |
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | not begun |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | not begun |
+| 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | not begun |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
@@ -162,6 +163,10 @@ In the order of building; each is an option and off by default, as all of the ab
 - *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
   than one map, and whether a chest that is open can always be told by its flag.
 - *What is in them* tells what the player does not know yet; so it is a choice of its own.
+- *The world* (user, 2026-12-24). The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
+  `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
+  Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.
+  The trail needs longer steps here. The world goes round at its edges.
 
 **Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
 rows for its buttons go from the settings menu then; the speed stays there.
