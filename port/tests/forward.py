@@ -361,7 +361,8 @@ def pull(far, axis=5):
 
 
 def push(game, on):
-    return game.tell(pull(30000 if on else 0))
+    """the button it has by itself: the right stick pressed"""
+    return game.tell('button 8 %d' % on)
 
 
 def rates():
@@ -448,7 +449,7 @@ def expect(game, want, what, wait=0.12):
 
 
 def buttons():
-    game = beat('buttons-hold', '--fast-forward=3')
+    game = beat('buttons-hold', '--fast-forward=3', '--forward-button=r2')
     try:
         for line, want in ((pull(7000), 1), (pull(30000), 3), (pull(7000), 3), (pull(5000), 1), (pull(30000, 4), 1), (pull(0, 4), 1),
                            ('axis 2 30000', 1), ('axis 2 0', 1), (pull(32767), 3)):
@@ -506,7 +507,8 @@ def buttons():
 
 def trigger():
     """who gets a controller's R2: (options, what the play is told)"""
-    kinds = {'off': ((), 1, 0), 'on': (('--fast-forward=2',), 0, 1), 'switched': (('--fast-forward=2', '--forward-switch'), 0, 1),
+    kinds = {'off': ((), 1, 0), 'usual': (('--fast-forward=2',), 1, 0),
+             'on': (('--fast-forward=2', '--forward-button=r2'), 0, 1), 'switched': (('--fast-forward=2', '--forward-button=r2', '--forward-switch'), 0, 1),
              'stick': (('--fast-forward=2', '--forward-button=rstick'), 1, 0), 'l3': (('--fast-forward=4', '--forward-button=l3'), 1, 0)}
 
     def one(kind):

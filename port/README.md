@@ -79,7 +79,7 @@ the opening film, the title. Options, most of them for tests:
 | `--quick-battle` | a short fade to black into a battle instead of the picture that breaks up (`--no-quick-battle`), see "Into a battle" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
-| `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `r2` (the right trigger, the default), `rstick`, `r3` or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
+| `--forward-button=B`, `--forward-key=KEY` | its button on a controller, `r3` (the right stick pressed, the default), `r2` (the right trigger), `rstick` (the right stick pushed) or `l3`, and its key, `tab` (the default), `f` or `rctrl` |
 | `--forward-switch` | from one press to the next instead of as long as it is held (`--forward-hold`) |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=select` | Select opens a map of the room (`--large-map=off`, the default) |
@@ -104,7 +104,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
-| fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right trigger (R2), or the right stick pushed to any side, or one of the sticks pressed |
+| fast forward, when it is on in the settings | Tab, or F or the right Ctrl | the right stick pressed (R3), or the right trigger (R2), or the right stick pushed to any side, or the left one pressed |
 | the large map, when it is on in the settings | Backspace (Select) | Back (Select) |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
@@ -221,7 +221,7 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Into a battle | `battle = original` or `quick` | original |
 | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button does nothing |
-| Forward button | `forwardbutton = r2`, `rstick`, `r3` or `l3` | r2: the right trigger |
+| Forward button | `forwardbutton = r3`, `r2`, `rstick` or `l3` | r3: the right stick pressed |
 | Forward key | `forwardkey = tab`, `f` or `rctrl` | tab |
 | Forward works | `forwardway = hold` or `switch` | hold |
 | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
@@ -643,11 +643,11 @@ With the fix off the game's own function is called as before.
 
 The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
 
-**The button.** On a controller the right trigger, R2 (decided by the user, 2026-12-24). The other choices are the right stick pushed to any side and one
-of the sticks pressed; both sticks together still open the menu, and that press never counts for fast forward. The keys are Tab, F or the
+**The button.** On a controller the right stick pressed, R3 (decided by the user after a first evening with R2, 2026-12-24). The other choices are the
+right trigger, the right stick pushed to any side and the left one pressed. A settings file that names a button keeps it. Both sticks together still open the menu, and that press never counts for fast forward. The keys are Tab, F or the
 right Ctrl. Like all keys they do not count while a controller plays (why: "Build and run").
 
-R2 is a button of the game as well, the sticks are not. What the original does with it, and what is lost while it means fast forward:
+R2 is a button of the game as well, the sticks are not. So it is no longer the first choice. What the original does with it, and what is lost for who chooses it:
 
 | | R2 in the original | while it is fast forward's |
 |---|---|---|
@@ -658,7 +658,7 @@ R2 is a button of the game as well, the sticks are not. What the original does w
 | "Controller Config." | can be given a meaning, such as Dash; that is kept in the save | that meaning is lost, and R2 cannot be chosen there |
 
 The game gets R2 as ever while fast forward is off or has another button, and in the logos, films and the title. Fast forward is a matter of
-the controller only: the key that stands for R2 (2) always goes to the game. Who misses the page down, or has R2 in use, chooses the right stick.
+the controller only: the key that stands for R2 (2) always goes to the game.
 
 **How.** Only the vertical blanks come faster. While it is on, the game's clock stands still as with `--fast`, and waiting for a blank takes a half, a third or
 a quarter of the real time. So every frame has just the blanks it waits for. A machine that is too slow for the speed goes as

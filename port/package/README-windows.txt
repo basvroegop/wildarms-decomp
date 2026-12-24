@@ -38,9 +38,8 @@ Into a battle: "Quick" is a short fade to black instead of the picture that brea
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
 Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold
-the right trigger, R2 (keyboard: Tab), and the music plays on as it was. R2 then no longer turns a page down in lists,
-nor does what you gave it in "Controller Config."; if you miss that, choose the right stick, pushed to any side, in
-Settings. Another key, or one press for on and the next for off, is there too. Two small triangles in a corner show
+the right stick pressed (R3; keyboard: Tab), and the music plays on as it was. In Settings you can take the left stick, the right one
+pushed to any side, or the right trigger, R2, which then no longer turns a page down in lists. Another key, or one press for on and the next for off, is there too. Two small triangles in a corner show
 it. Films and the title keep their speed. The time played in your saves counts along: ten minutes at 3 x are half an
 hour.
 Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map" opens
