@@ -13,6 +13,8 @@ NAME picks checks by the start of their names; without one, all of them.
     effects     the same with every effect of the maps' own programs, and every script that starts some
     seams       on the way over both worlds, on foot and in the vehicles, and with the maps' effects: no cloud, snow or light ends where
                 the console's picture ends
+    doors       into the places of both worlds and out again: no black bar beside the old edge while the view comes nearer, the
+                picture fades and the new map appears
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
     centred     films, the title, the choice of a save: as they were, with black sides
@@ -406,6 +408,54 @@ def seams():
                                                    ' '.join(title for title, value in found if value is None) or 'none')
 
 
+# ===== In at a door and out again =====
+
+def bars(rows, columns):
+    """The columns beside the game's own picture that are black from top to bottom where that picture's edge is not. Beyond the last
+    tile of a room it is black as well, so one of them has to touch the edge."""
+    left, right, start = columns
+    found = []
+    for beside, edge in (range(left, start), start + 1), (range(start + 320, right), start + 318):
+        lit = [row for row in rows[20:220] if any(row[3 * edge:3 * edge + 3])]
+        if len(lit) >= 150:
+            black = [x for x in beside if sum(not any(row[3 * x:3 * x + 3]) for row in lit) > 0.95 * len(lit)]
+            found += black if start - 1 in black or start + 320 in black else []
+    return found
+
+
+def doors():
+    """Every place of both worlds: the view comes nearer, cross, the fade, the new map, and back. A picture every few frames."""
+    def one(job):
+        title, aspect, (at, x, z) = job
+        base = OUT / title
+        copy = base.with_suffix('.mcd')
+        shutil.copy(CARD_OF_PLACES, copy)
+        done = subprocess.run(['timeout', '200', PROGRAM, '--skip-intro', '--headless', '--fast', '--card2=none', '--card1=%s' % copy,
+                               '--play=port/tests/widescreen/doors.play,slot=0,name=%s,toMap=%d,toX=%d,toZ=%d,toDir=0' % (base, at, x, z),
+                               *KINDS[aspect]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        log = done.stdout.decode('latin1')
+        inside = [int(n) for n in re.findall(r'play: map *= *(\d+)', log)]
+        wrong = []
+        for path, *columns in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+)", log):
+            path = Path(path + '.png')
+            if bars(read(path), tuple(map(int, columns))):
+                wrong.append(path.stem)                 # it stays, to look at
+            else:
+                path.unlink()
+        return done.returncode, wrong, inside and inside[0] != at, len(inside) > 1 and inside[0] != at and inside[1] == at
+
+    places = sorted(place for place in entrances() if place[0] < 2)
+    found = list(POOL.map(one, [('door_%d_%d_%d-%s' % (*place, aspect.replace(':', '')), aspect, place)
+                                for i, place in enumerate(places) for aspect in (('16:10', '16:9', '21:9')[i % 3],)]))
+    entered, left = sum(bool(inside) for _, _, inside, _ in found), sum(bool(out) for *_, out in found)
+    wrong = [name for _, names, _, _ in found for name in names]
+    assert not any(code for code, *_ in found), '%d did not run' % sum(code != 0 for code, *_ in found)
+    assert entered > len(found) / 2 and left > 4, 'only %d of %d entered, %d left' % (entered, len(found), left)
+    assert not wrong, '%d pictures have a black bar beside the old edge: %s' % (len(wrong), ' '.join(wrong[:12]))
+    return '%d places of both worlds, %d entered and %d left again: no black bar beside the old edge' % (len(found), entered, left)
+
+
 # ===== Battles =====
 
 def fights():
@@ -595,7 +645,7 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, effects, seams, fights, centred, sheet)
+          saves, maps, effects, seams, doors, fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

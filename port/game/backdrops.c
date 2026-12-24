@@ -296,7 +296,7 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
     s32         before[32];                 // where the animations are in the game's picture
     fldAnim_t   *known[32];
 
-    if ( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) {
+    if ( fldMap.exec == NULL || ( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
         return;
     }
     mapIface.runFlags = runFlags;
@@ -309,7 +309,7 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
         known[i] = rec->id != 0 && rec->anim != NULL && !( rec->anim->flags & 0x1000 ) ? rec->anim : NULL;
         before[i] = known[i] != NULL ? known[i]->pos.vx : 0;
     }
-    for ( rec = progRecs, i = 0; i < 32 && fldMap.exec != NULL; i++, rec++ ) {
+    for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
         const swarm_t   *swarm = SwarmOf( map, ABS( rec->id ) );
         VECTOR          moved = view->trans;
         s32             x, isOnGround;

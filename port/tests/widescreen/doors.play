@@ -1,0 +1,30 @@
+# doors.play -- into a place of the world map and out again, for widescreen.py:  slot=N name=PATH toMap=N toX=X toZ=Z
+#     The place itself is one step up from there. The view comes nearer while the leader stands on the place; cross goes in, and back is down in most of them.
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 60
+hold up
+wait 25
+hold none
+let n = 0
+loop 10
+    shot $name-$n.png
+    let n = n + 1
+    wait 6
+end
+press cross
+loop 40
+    shot $name-$n.png
+    let n = n + 1
+    wait 4
+end
+show map
+hold down
+loop 60
+    shot $name-$n.png
+    let n = n + 1
+    wait 4
+end
+show map
+stop

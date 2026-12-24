@@ -85,7 +85,7 @@ static void PutBack( void )
 // SIDE_BY further to the side on the screen. For rooms seen from straight above, nearly all of the field.
 // DEEP: the world map, and views that are turned, moved or nearer, where a move of the camera is not one on the screen. The
 // camera stays, so the figures and effects keep their places, which may lie beside the picture now. Only the tiles are taken from
-// SIDE_BY further on, and put there in the view's own space.
+// further on (TilesFrom), and put there in the view's own space.
 typedef enum {
     FLAT,
     DEEP
@@ -118,6 +118,40 @@ static void MaskTiles( const fldLayer_t *rec, s32 left, s32 right )
     fldMap.flightMask = flightMask;
 }
 
+// The column of the game's picture where a point of a layer lies, both from the middle of the view. Gfx_SetView first.
+static s32 Project( s32 x, s32 y )
+{
+    SVECTOR v;
+    DVECTOR xy;
+
+    v.vx = x;
+    v.vy = y;
+    v.vz = 0;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &xy );
+    return xy.vx;
+}
+
+// DEEP: how far on the tiles of a strip are taken from, for the view that is set. The game draws viewW dots of them, which
+// is wider than its picture when the view is nearer (at a place of the world map more than twice as wide). A strip that began
+// SIDE_BY further on then would begin beside the picture's edge and leave a black bar. So it begins earlier: at the edge or
+// within the game's picture, both at the top and at the bottom of a view that leans.
+static s32 TilesFrom( s32 by )
+{
+    s32 step = by < 0 ? -16 : 16, inner = by < 0 ? viewW / 2 : -viewW / 2;
+    s32 edge = by < 0 ? 0 : PICTURE_W, i;
+
+    for ( i = ( ABS( by ) < viewW - 16 ? ABS( by ) : viewW - 16 ) / 16; i > 1; i-- ) {
+        s32 top = Project( i * step + inner, -viewH / 2 ), bottom = Project( i * step + inner, viewH / 2 );
+
+        if ( by < 0 ? top >= edge && bottom >= edge : top <= edge && bottom <= edge ) {
+            break;
+        }
+    }
+    return i * step;
+}
+
 // What Fld_UpdateLayers does for a layer that has to be drawn anew, without the steps of its brightness.
 static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 left, s32 right )
 {
@@ -131,6 +165,10 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 l
     }
     if ( y < 0 ) {
         y = rec->rows * 16 + y % ( rec->rows * 16 );
+    }
+    Gfx_SetView( rec->view );
+    if ( way == DEEP ) {
+        by = TilesFrom( by );
     }
     x += by + rec->srcX;
     if ( worldMode ) {
@@ -150,7 +188,6 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf, way_t way, s32 by, s32 l
     rec->fineX = x & 0xF;
     rec->fineY = ( rec->srcY + y ) & 0xF;
     rec->grid->dirty = 1;
-    Gfx_SetView( rec->view );
     if ( way == DEEP ) {
         m->t[0] += m->m[0][0] * by >> 12;
         m->t[1] += m->m[1][0] * by >> 12;
@@ -270,15 +307,11 @@ static void DrawEffects( u_long **ot, s32 buf, way_t way, s32 by )
 // The columns from left to right - 1 of the picture.
 static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 right )
 {
-    s32 i, tiles = by;
-
-    if ( way == DEEP && viewW - 16 < SIDE_BY ) {
-        tiles = by < 0 ? 16 - viewW : viewW - 16;       // of a nearer view fewer are drawn: these have to go on where those end
-    }
+    s32 i;
 
     sidesRunning = 1;
     windowsOn = 0;
-    DrawLayers( buf, way, tiles, left, right );
+    DrawLayers( buf, way, by, left, right );
     if ( way == FLAT ) {
         for ( i = 0; i < fldLayerCount; i++ ) {
             fldLayers[i].scrollX += by;
@@ -332,18 +365,7 @@ static s32 Clamp( s32 x, s32 least, s32 most )
 // The column of the screen where a column of the room lies (both from the left edge of the console's picture).
 static s32 OnScreen( s32 x, way_t way )
 {
-    SVECTOR v;
-    DVECTOR xy;
-
-    if ( way == FLAT || ABS( x ) == PLENTY ) {
-        return x;
-    }
-    v.vx = x - viewW / 2;
-    v.vy = v.vz = 0;
-    gte_ldv0( &v );
-    gte_rtps();
-    gte_stsxy( &xy );
-    return xy.vx;
+    return way == FLAT || ABS( x ) == PLENTY ? x : Project( x - viewW / 2, 0 );
 }
 
 static void DrawField( u_long **ot, s32 buf )
