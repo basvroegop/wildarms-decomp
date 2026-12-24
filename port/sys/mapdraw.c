@@ -180,7 +180,8 @@ static void FindGround( const mapView_t *view, const viewRoom_t *part, int fromL
         WalkFrom( view, part, view->doors[i].x, view->doors[i].z, view->doors[i].height );
     }
     for ( i = 0; i < view->markCount; i++ ) {           // and an island with a chest or somebody on it
-        if ( view->marks[i].kind != MARK_HIDDEN && ( view->marks[i].height % 2 == 0 || HasDoorAt( view, part, view->marks[i].height ) ) ) {
+        if ( view->marks[i].kind != MARK_HIDDEN && view->marks[i].kind != MARK_FASTDRAW
+             && ( view->marks[i].height % 2 == 0 || HasDoorAt( view, part, view->marks[i].height ) ) ) {
             WalkFrom( view, part, view->marks[i].x, view->marks[i].z, view->marks[i].height );
         }
     }
@@ -648,13 +649,14 @@ static void DrawTrail( const mapDrawing_t *to, const viewRoom_t *part )
 }
 
 // A dot of a mark of size x size dots, x and z from its upper left corner: 0 where the mark has none, DARK for its edge. A closed chest
-// is a box with a lid, an open one the same without its upper side and with nothing in it, a hidden item a diamond, somebody a
-// round dot, a town a square. As with the doors, a dark edge keeps them apart from what is behind.
+// is a box with a lid, an open one the same without its upper side and with nothing in it, a hidden item a diamond, a place
+// with a Fast Draw two crossed blades of the same colour, somebody a round dot, a town a square. As with the doors, a dark edge keeps them apart from what is behind.
 static unsigned MarkDot( markKind_t kind, int x, int z, int size, int line )
 {
     int fromX = abs( 2 * x + 1 - size ), fromZ = abs( 2 * z + 1 - size );       // from the middle, in halves
     int far = fromX * fromX + fromZ * fromZ, reach = size + 2 * line, side = size / 3;
     int isInside = x >= 0 && z >= 0 && x < size && z < size;
+    int blade = abs( fromX - fromZ ), broad = size / 3;             // from the middle of the nearer of the two
 
     switch ( kind ) {
     case MARK_CHEST:
@@ -663,6 +665,8 @@ static unsigned MarkDot( markKind_t kind, int x, int z, int size, int line )
         return isInside && ( x < side || x >= size - side || z >= size - side ) ? OPEN_COLOUR : DARK;
     case MARK_HIDDEN:
         return fromX + fromZ <= size ? HIDDEN_COLOUR : fromX + fromZ <= size + 2 * line ? DARK : 0;
+    case MARK_FASTDRAW:
+        return isInside && blade <= broad ? HIDDEN_COLOUR : blade <= broad + 2 * line ? DARK : 0;
     case MARK_PERSON:
         return far < size * size ? PERSON_COLOUR : far < reach * reach ? DARK : 0;
     case MARK_TOWN:
@@ -690,7 +694,7 @@ void MapDraw_Mark( unsigned *dots, int w, int h, markKind_t kind, int x, int z, 
 
 int MapDraw_MarkPlace( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark, int *x, int *z )
 {
-    int isWanted = mark->kind == MARK_PERSON ? to->people : mark->kind == MARK_HIDDEN ? to->hidden : to->chests;
+    int isWanted = mark->kind == MARK_PERSON ? to->people : mark->kind == MARK_HIDDEN || mark->kind == MARK_FASTDRAW ? to->hidden : to->chests;
 
     *x = ( mark->x - part->x0 * TILE ) * to->size / TILE - to->left;
     *z = ( mark->z - part->z0 * TILE ) * to->size / TILE - to->top;

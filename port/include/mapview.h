@@ -47,7 +47,7 @@ typedef struct {
 } viewPlace_t;
 
 // a thing or somebody in the room
-typedef enum { MARK_CHEST, MARK_OPEN_CHEST, MARK_HIDDEN, MARK_PERSON, MARK_TOWN, MARK_UNKNOWN_TOWN } markKind_t;
+typedef enum { MARK_CHEST, MARK_OPEN_CHEST, MARK_HIDDEN, MARK_FASTDRAW, MARK_PERSON, MARK_TOWN, MARK_UNKNOWN_TOWN } markKind_t;
 // hidden: an item in a pot, a crate, on a shelf; a town: a place on the world map that has a name
 
 typedef struct {

@@ -86,7 +86,7 @@ the opening film, the title. Options, most of them for tests:
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
 | `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
-| `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves |
+| `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves and the places with a Fast Draw |
 | `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
 | `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
@@ -756,6 +756,7 @@ all maps, and why it is as it is, is in `WISHLIST.md`.
 | doors | actors without a picture that react to a touch and whose script has a `GoTo` on any of its ways |
 | chests | actors that the game treats as chests (`ACTF_CHEST`); open ones by their flag (`actorDef_t.showFlag`), see below |
 | hidden items | other actors with an item: in pots and crates, on shelves, lying about |
+| Fast Draws | a list of the places where one is to be found (`drawPlaces` in `port/game/treasure.c`), see below |
 | people | actors with a picture that turn to where they go, and those among the people's pictures that never move; animals are among them |
 
 Nothing says how many rectangles a map has: the table ends where the map's next one begins. What lies behind it, read as a room, can be
@@ -781,6 +782,7 @@ buffer and does not know where that is shown, so a second screen can have it too
 - the leader, a red arrow, and the doors, yellow bars: always;
 - a chest that is still closed, a pink box with a lid; an open one, or one that never had anything in it, a grey box without its upper side;
 - a hidden item that is still there, a blue diamond (the third choice of "Chests on maps"); one that has been taken has no mark;
+- a place where the party can still learn a Fast Draw, two crossed blades of the same blue (with the hidden items);
 - a person or an animal, a green dot. In all maps 716 actors count as such. One of them, in map 71, is a tile; dogs, monsters that
   stand about and the horse of map 2 are among them, chickens that can be lifted are not;
 - the trail, white dots with a dark edge: see below.
@@ -801,6 +803,14 @@ when it is emptied. So the port knows of every chest of a map whether it is open
 - some hidden items have a number that is an amount of money, for the script adds it to the purse.
 
 An actor without a script gives nothing, and is neither marked nor counted (the chests of map 3 in a version of the place that has none).
+
+**The places with a Fast Draw** come with the hidden items. Only scripts give Fast Draws, and nothing in the data tells a place to be found from somebody to talk to. So all scripts that give one were
+read, and the places are in a list: 20 on twelve maps, for nine Fast Draws. They are statues with a challenge, stones with a song, lamps to be lit, and spots where something happens to who has done the
+right thing there. The mark is its own, not the diamond: often there is something to be done first, or Jack has to be in front, and who sees a diamond looks for a pot.
+- It goes when the party has the Fast Draw, as a hint or mastered (`gameState.fastDraws`): that is right for any save. The songs and the lamps go one by one as well, by the flags their scripts set.
+- A Fast Draw counts once with the hidden items, however many places it takes; "Chest contents" writes its name.
+- Without a mark: the gust of wind in the Mountain Pass, which lies across the only way, the scenes in the Dragon Shrine and the Demon's Lab, the swordsman of Adlehyde who wants an item for his, and
+  the pickpocket of Port Timney. The one of Gemini's Corpse is in a chest.
 
 **The counter** ("Chest counter") says how many of the chests are open: on the small map in a strip at its edge, on the large one above it. With hidden items on the map they have a number of their own.
 - It is of all rooms of the map, seen or not. In all of the game's places the chests are on one map, but for Malduke, which has them on four (25 chests); there the four are
@@ -977,7 +987,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and every button, whose R2 is when, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
-| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest and hidden item with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
+| `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, Select; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | the map of the world on Select: the leader and the tiles are where they are in the game's picture, once round, the known places, by Select and by the item, and the game goes on as if nothing had been |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |

@@ -172,8 +172,8 @@ In the order of building; each is an option and off by default, as all of the ab
   - Empty chests stand only in the Memory Temple (four) and the Abyss (one). The other maps with such a kind do not place it.
   - Hidden items: about 141 actors without a picture (pots, shelves), 62 to be broken, 20 lying about; 123 different flags. Only an animal of Surf Village (Light Shroom) comes back.
   - Places of more than one map: only Malduke has chests on several (67 or its later version 120: 14, 69: 6, 71: 4, 72: 1). `placeNames` cannot tell which maps belong together.
-  - Items that only a script gives: 129 actors with `item` -1 whose script gives something (people, guilds, runes, tools, and about 15 places with a Fast Draw). Nothing in the data tells
-    a place to look at from somebody to talk to, so they have no mark. For the user: should the places with a Fast Draw be marked?
+  - Items that only a script gives: 129 actors with `item` -1 whose script gives something (people, guilds, runes, tools, places with a Fast Draw). Nothing in the data tells
+    a place to look at from somebody to talk to. The places with a Fast Draw are marked by a list made by hand (user, 2026-12-24), the others have no mark.
 - *The world* (user, 2026-12-24): done, see `README.md`. The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
   `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
   Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.

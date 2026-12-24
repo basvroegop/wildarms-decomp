@@ -148,7 +148,7 @@ static const setting_t settings[] = {
     { .name = "maprooms", .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
       .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
     { .name = "mapchests", .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
-      .help = { "Pink: closed, grey: open or empty.", "Blue: items in pots and on shelves." } },
+      .help = { "Pink: closed, grey: open or empty.", "Blue: in pots; x: a Fast Draw." } },
     { .name = "mapcount", .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
       .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
     { .name = "mapcontents", .label = "Chest contents", .value = &mapContents, .choices = chestContents,

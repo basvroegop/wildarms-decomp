@@ -523,11 +523,18 @@ def scripts(number):
         for line in text:
             number = re.match(r'Let var\[0\] = (\d+)(?:  ; (.*))?$', line)
             last = int(number[1]) if number else last
-            m = re.match(r'Let (item|arm|\w*[dD]raw|tool)\.add\((var\[0\]|\d+)\)', line)
+            m = re.match(r'Let (item|arm|\w*[dD]raw|tool)\.add\((var\[0\]|\d+)\)', re.sub(r'\((\d+) \+ 16\)', r'\1', line))
             if m and (m[2] != 'var[0]' or last is not None):
                 names.append((m[1], last if m[2] == 'var[0]' else int(m[2])))
         found[kind] = 'Let var[0] = var[12]' in text, bool(adds), any('Let gella = (gella + var[0])' in line for line in text), names
     return found
+
+
+# Who gives a Fast Draw and has no mark: three scenes that nobody can miss and two people. {(map, kind)}
+NO_PLACES = {(38, 28), (54, 66), (57, 122), (9, 64), (30, 124), (31, 124), (32, 124), (33, 124)}
+LAMPS = {(45, 48): 0x200, (45, 49): 0x201}          # one that is lit does nothing more
+FASTDRAWS = 0x3A4                                   # in gameState: 16 times a number and a cost; 0xFF: none
+FASTDRAW = 10000                                    # behind the numbers of the flags
 
 
 def names_of(ram, table, count, before=0):
@@ -545,7 +552,8 @@ def flag_of(ram, places, flag):
 
 
 def treasures(ram, number, listing):
-    """from the console's memory and the listing: {kind of mark: [(actor, x, z, contents)]}, and the flags to count {chest or hidden: set}"""
+    """from the console's memory and the listing: {kind of mark: [(actor, x, z, contents)]}, and the flags to count {chest or hidden: set},
+    a Fast Draw as FASTDRAW and its number"""
     places = {name: at for at, name in forward.quickbattle.symbols()}
 
     def word(form, at):
@@ -555,7 +563,8 @@ def treasures(ram, number, listing):
     others = dict(arm=names_of(ram, 'armNames', 8, 1), tool=names_of(ram, 'toolNames', 12))
     draws = names_of(ram, 'fastDrawNames', 16, 1)
     scriptsAt = word('<I', places['fldMap'] + LISTED['kindScripts'])[0]
-    marks, flags = {'chest': [], 'open': [], 'hidden': []}, {'chests': set(), 'hidden': set()}
+    known = {n % 16 for n in ram[(places['gameState'] & 0x1FFFFF) + FASTDRAWS:][:32:2] if n != 0xFF}
+    marks, flags = {'chest': [], 'open': [], 'hidden': [], 'fastdraw': []}, {'chests': set(), 'hidden': set()}
     for i in range(word('<i', places['actorCount'])[0]):
         at = places['fldActors'] + i * 0xA0
         definition, body = word('<I', at + 4)[0], word('<Iii', at + 0x3C)
@@ -572,6 +581,10 @@ def treasures(ram, number, listing):
         flag = show if isChest and show >= 0 else hide
         if flag >= 0 and (isHidden or isChest and not isEmpty):
             flags['chests' if isChest else 'hidden'].add(flag)
+        draw = next((n for what, n in given if what.lower().endswith('draw')), None)
+        isPlace = draw is not None and not isChest and (number, kind) not in NO_PLACES
+        if isPlace:
+            flags['hidden'].add(FASTDRAW + draw)
         if not body[0] & 2 or body[0] & 0x60000080 or isChest and anim < 0:
             continue
         done = flag >= 0 and flag_of(ram, places, flag)
@@ -584,12 +597,15 @@ def treasures(ram, number, listing):
             text = items[n] if what == 'item' else others[what][n] if what in others else draws[n & 15]
         else:
             text = b''
-        if isChest:
+        if isPlace:
+            if draw not in known and not ((number, kind) in LAMPS and flag_of(ram, places, LAMPS[number, kind])):
+                marks['fastdraw'].append((i, body[1] + dx, body[2] + dz, draws[draw]))
+        elif isChest:
             isOpen = done or isEmpty or show < 0 and alt > 0 and word('<h', at + LISTED['baseEntry'])[0] == alt % 100
             marks['open' if isOpen else 'chest'].append((i, body[1] + dx, body[2] + dz, b'' if isOpen else text))
         elif isHidden and not done:
             marks['hidden'].append((i, body[1] + dx, body[2] + dz, text))
-    done = {flag for some in flags.values() for flag in some if flag_of(ram, places, flag)}
+    done = {flag for some in flags.values() for flag in some if (flag - FASTDRAW in known if flag >= FASTDRAW else flag_of(ram, places, flag))}
     return marks, flags, done
 
 
@@ -609,6 +625,8 @@ def treasure():
         for kind in range(4):                       # as they are, clear, set, at random; all in one moment of the game
             if kind:
                 lines += ['poke gameFlags+%d:4 = %d\n' % (i * 4, (0, 0xFFFFFFFF, chance.getrandbits(32))[kind - 1]) for i in range(40)]
+                lines += ['poke gameState+%d:1 = %d\n' % (FASTDRAWS + n * 2, (255, n + 16 * (n % 2), chance.choice((255, n, n + 16)))[kind - 1])
+                          for n in range(16)]
             lines += ['map 0 %s-%d\ndump %s-%d.ram\n' % (OUT / title, kind, OUT / title, kind)]
         play.write_text(''.join(lines) + 'stop\n')
         forward.run(title, '--skip-intro', '--play=%s,slot=%d%s' % (play, FIELD, ''.join(',%s=%s' % pair for pair in entrance(number).items())),
@@ -621,13 +639,13 @@ def treasure():
             path.with_suffix('.txt').unlink()
         return number, found
 
-    sums, all_flags, unnamed = dict(chest=0, open=0, hidden=0), {}, []
+    sums, all_flags, unnamed = dict(chest=0, open=0, hidden=0, fastdraw=0), {}, []
     for number, kinds in POOL.map(one, numbers):
         if ' world 0 ' not in kinds[0][1]:          # there is no map of it
             continue
         for kind, ((marks, flags, done), said) in enumerate(kinds):
             read_marks = {name: [] for name in marks}
-            for m in re.finditer(r'^(chest|open|hidden) (-?\d+) (-?\d+) height \d+ actor (\d+): (.*)$', said, re.M):
+            for m in re.finditer(r'^(chest|open|hidden|fastdraw) (-?\d+) (-?\d+) height \d+ actor (\d+): (.*)$', said, re.M):
                 read_marks[m[1]].append((int(m[4]), int(m[2]), int(m[3]), m[5].encode('latin1')))
             for name in marks:
                 assert read_marks[name] == marks[name], 'map %d, flags %d: %s are %s, not %s' % (
@@ -649,9 +667,9 @@ def treasure():
             assert text[number][1::2] == [len(whole['chests']), len(whole['hidden'])], 'Malduke, on map %d: %s' % (number, text[number])
     assert {number for number, _ in unnamed} <= {59}, 'nothing says what is in %s' % unnamed      # opened with a key: a scene, no item
     every = {name: len(set().union(*(flags[name] for flags in all_flags.values()))) for name in ('chests', 'hidden')}
-    return '%d maps, the same four times over; with every flag clear %d closed chests, %d empty ones and %d hidden items (some on ' \
-           'several maps); %d and %d different flags are counted; Malduke has %d chests on four maps' % (
-               len(all_flags), sums['chest'], sums['open'], sums['hidden'], every['chests'], every['hidden'], text.get(67, (0, 0))[1])
+    return '%d maps, the same four times over; with every flag clear %d closed chests, %d empty ones, %d hidden items and %d places with ' \
+           'a Fast Draw (some on several maps); %d and %d different flags are counted; Malduke has %d chests on four maps' % (
+               len(all_flags), sums['chest'], sums['open'], sums['hidden'], sums['fastdraw'], every['chests'], every['hidden'], text.get(67, (0, 0))[1])
 
 
 def half(a, b):
@@ -784,7 +802,7 @@ def contents():
         for step in 0, 2:
             (OUT / ('%s-%d.png' % (title, step))).unlink(missing_ok=True)       # the large map stays, to be looked at
         state = states(log)[0]
-        inside = [m for m in re.findall(r'^(?:chest|hidden) (\d+) (\d+) height \d+ actor \d+: (.+)$', (OUT / (title + '.txt')).read_text('latin1'), re.M)
+        inside = [m for m in re.findall(r'^(?:chest|hidden|fastdraw) (\d+) (\d+) height \d+ actor \d+: (.+)$', (OUT / (title + '.txt')).read_text('latin1'), re.M)
                   if state['x0'] * 16 <= int(m[0]) < state['x1'] * 16 and state['z0'] * 16 <= int(m[1]) < state['z1'] * 16]
         found = [(m[0], *map(int, m[1:])) for m in re.findall(r'map: (.*) at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', log)]
         assert 'map: room' in log, title + ': the map did not open'

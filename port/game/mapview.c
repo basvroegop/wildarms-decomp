@@ -115,6 +115,10 @@ static void AddMarks( mapView_t *view )
         if ( Treasure_IsHidden( actor ) ) {         // most have no picture: they lie in a pot or on a shelf that has one
             AddMark( view, i, MARK_HIDDEN );
         }
+        if ( Treasure_HasFastDraw( actor ) ) {
+            AddMark( view, i, MARK_FASTDRAW );
+            continue;
+        }
         if ( actor->def->anim < 0 ) {
             continue;                               // a place that starts a script
         }
