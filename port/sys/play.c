@@ -34,9 +34,9 @@
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     random SEED                  sets the game's rand
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
-//                                  moment without a button, and closes again, with another resolution and shape; the script
-//                                  stands still with the game, so a run has to end the same with it and without;
-//                                  settings 0: no more, and both as they were
+//                                  moment without a button, and closes again, with another resolution, shape and
+//                                  set of button symbols; the script stands still with the game, so a run has to end the
+//                                  same with it and without; settings 0: no more, and all as they were
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
@@ -500,7 +500,7 @@ int Play_Load( const char *argument )
 
 static int          settingsEvery, settingsFrames;  // the settings command: frames it stays open
 static unsigned     settingsSeed;
-static int          settingsResolution, settingsAspect;     // what they were before
+static int          settingsResolution, settingsAspect, settingsSymbols;     // what they were before
 
 static int SettingsRandom( int n )
 {
@@ -518,6 +518,7 @@ static int InSettings( void )
     if ( --settingsFrames == 0 ) {
         resolution = SettingsRandom( FINE_MOST );
         aspect = SettingsRandom( 3 );
+        buttonSymbols = SettingsRandom( SYMBOLS_AUTOMATIC + 1 );
         SetMenu_Ask();                      // the same buttons close it
     }
     return 1;
@@ -997,9 +998,11 @@ static int Step( const char *text )
         if ( value && !settingsEvery ) {
             settingsResolution = resolution;
             settingsAspect = aspect;
+            settingsSymbols = buttonSymbols;
         } else if ( !value && settingsEvery ) {
             resolution = settingsResolution;
             aspect = settingsAspect;
+            buttonSymbols = settingsSymbols;
         }
         settingsEvery = value;
         settingsSeed = seed * 7919;
