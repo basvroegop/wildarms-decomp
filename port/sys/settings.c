@@ -140,7 +140,7 @@ static const setting_t settings[] = {
     { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
     { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner of the", "picture." } },
+      .help = { "The room you are in, in a corner of", "the picture." } },
     { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
       .help = { "Select: this room, triangle: all rooms;", "the world, if you have the Magic Map." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
