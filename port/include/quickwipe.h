@@ -3,5 +3,6 @@
 #define PORT_QUICKWIPE_H
 
 int  QuickWipe_StandsReady( void );         // everybody is in their place, and the battle's first round begins; or there is no battle
+int  QuickWipe_IsFading( void );            // the field is on its way to black
 
 #endif

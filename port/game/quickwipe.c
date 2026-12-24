@@ -60,6 +60,11 @@ s32 QuickWipe_StandsReady( void )
     return !( runFlags & RUNF_BATTLE ) || ( btlLoadState == -1 && btlCtx->state >= BTL_STATE_ENCOUNTER );
 }
 
+s32 QuickWipe_IsFading( void )
+{
+    return frame > 0 && frame < FRAMES;
+}
+
 // In place of Btl_DrawWipe, with its arguments. While the wipe runs the game shows the upper of its two pictures and draws into
 // it; it has the lower one as the picture to take apart.
 void QuickWipe_Draw( u_long *ot, s32 buf )

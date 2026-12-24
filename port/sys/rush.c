@@ -8,7 +8,9 @@
 // music has a clock of its own and plays on as if nothing had happened.
 //
 // The last two frames are drawn, one for each of the game's two pictures, and then the screen becomes light in some more: the
-// player can give commands meanwhile. Buttons that are held when it begins, or are pressed in the dark, count again
+// player can give commands meanwhile. A battle has 30 pictures a second, so half of these steps are shown with a picture that was there
+// already (Screen_VBlank), and fast forward waits until it is light (HostVBlank, libetc.c): else two or three steps were
+// left, and it looked like none. Buttons that are held when it begins, or are pressed in the dark, count again
 // when they have been let go: they were meant for the field.
 #include "port.h"
 #include "../include/quickwipe.h"
@@ -21,8 +23,9 @@ int             rushing;
 
 static int      drawn;                          // of the last frames
 static int      since;                          // the vertical blank it began at
-static unsigned sinceTime;                      // and the time in microseconds
+static unsigned sinceTime;                      // and the time in microseconds; later that at which it became light
 static int      light = LIGHT_STEPS;
+static int      shown;                          // pictures of these steps that went to the window
 
 void Rush_Begin( void )
 {
@@ -30,7 +33,7 @@ void Rush_Begin( void )
         return;
     }
     rushing = 1;
-    drawn = light = 0;
+    drawn = light = shown = 0;
     since = Clock_VBlanks();
     sinceTime = Clock_Microseconds();
 }
@@ -45,6 +48,7 @@ void Rush_NextFrame( void )
     }
     rushing = 0;
     Log_Print( LOG_SYS, "rush: %d vertical blanks in %u ms", blanks, ( Clock_Microseconds() - sinceTime ) / 1000 );
+    sinceTime = Clock_Microseconds();
 }
 
 int Rush_IsBlind( void )
@@ -54,12 +58,22 @@ int Rush_IsBlind( void )
 
 void Rush_VBlank( void )
 {
-    light += !rushing && light < LIGHT_STEPS;
+    if ( rushing || light == LIGHT_STEPS ) {
+        return;
+    }
+    if ( ++light == LIGHT_STEPS ) {
+        Log_Print( LOG_SYS, "rush: light again, %d steps before it in the window, %u ms", shown, ( Clock_Microseconds() - sinceTime ) / 1000 );
+    }
 }
 
 int Rush_IsLight( void )
 {
     return light == LIGHT_STEPS;
+}
+
+void Rush_Shown( void )
+{
+    shown += !rushing && light < LIGHT_STEPS;
 }
 
 // A row of the picture on its way to the screen.

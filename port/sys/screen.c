@@ -127,6 +127,7 @@ static void ShowInWindow( int repetition )
         ReadShownRow( &area, by, row, &dots[row * area.w * by] );
     }
     Window_Show( area.w, area.h, area.more, by );
+    Rush_Shown();
     last = area;
     lastSpeed = Clock_Speed();
     wasLight = Rush_IsLight();
@@ -147,10 +148,15 @@ void Screen_SetDisplay( const displayArea_t *shown )
     }
 }
 
-// a vertical blank passes: what was drawn or loaded into the shown buffer appears
-void Screen_VBlank( void )
+// a vertical blank passes: what was drawn or loaded into the shown buffer appears. While the screen becomes light each one has a
+// step of its own; the game's next picture brings it along when that one comes now.
+void Screen_VBlank( int nextComes )
 {
-    if ( windowOpen && !shownSinceVBlank ) {
+    static int  wasLight = 1;
+    int         isStep = !Rush_IsLight() || !wasLight;
+
+    wasLight = Rush_IsLight();
+    if ( windowOpen && ( isStep ? !nextComes : !shownSinceVBlank ) ) {
         ShowInWindow( 1 );
     }
     shownSinceVBlank = 0;

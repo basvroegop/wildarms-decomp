@@ -116,7 +116,7 @@ static void WaitForButtons( int blanks )
     for ( ; blanks > 0 && Input_Buttons( 0 ); blanks-- ) {
         Screen_SetDisplay( &dark );
         Clock_WaitVBlank();
-        Screen_VBlank();
+        Screen_VBlank( 0 );
         Port_FrameDrawn();
     }
 }

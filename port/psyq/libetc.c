@@ -3,6 +3,7 @@
 #include <libetc.h>
 #include "port.h"
 #include "interrupt.h"
+#include "../include/quickwipe.h"
 #include "film.h"
 
 static void (*vsyncCallback)( void );
@@ -69,14 +70,17 @@ int VSyncCallback( void (*f)() )
     return before;
 }
 
+static int wantedVBlank;                    // the one the game waits for: then it shows its next picture
+
 static void HostVBlank( void )
 {
     int speed = Forward_Speed();                // it has to hear of every one
 
-    Clock_SetSpeed( rushing ? RUSH_SPEED : speed );
+    // The fades around the hidden start of a battle are too short to be shown at twice the speed or more
+    Clock_SetSpeed( rushing ? RUSH_SPEED : QuickWipe_IsFading() || !Rush_IsLight() ? 1 : speed );
     Clock_WaitVBlank();
     Rush_VBlank();
-    Screen_VBlank();
+    Screen_VBlank( Clock_VBlanks() >= wantedVBlank );
     Card_VBlank();
     Settings_VBlank();
 }
@@ -130,9 +134,10 @@ int VSync( int mode )
     Pause_NextFrame();
     Port_Apart( Rush_NextFrame );
     // at least one vertical blank, and at least mode of them since the last call
+    wantedVBlank = lastVSync + mode;
     do {
         WaitVBlank();
-    } while ( Clock_VBlanks() < lastVSync + mode );
+    } while ( Clock_VBlanks() < wantedVBlank );
     lastVSync = Clock_VBlanks();
     lastLine = Clock_Lines();
     Port_Apart( BeginFrame );

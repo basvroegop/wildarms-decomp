@@ -127,6 +127,7 @@ extern int  rushing;                                // the game runs as fast as 
 void Rush_Begin( void );
 void Rush_NextFrame( void );
 void Rush_VBlank( void );
+void Rush_Shown( void );                            // a picture has gone to the window
 int  Rush_IsBlind( void );                          // nothing need be drawn into the game's picture
 int  Rush_IsLight( void );                          // the screen is as usual; else Rush_Shade makes it darker
 void Rush_Shade( unsigned *dots, int count );
@@ -438,7 +439,7 @@ typedef struct displayArea_s {
 } displayArea_t;
 
 void Screen_SetDisplay( const displayArea_t *shown );
-void Screen_VBlank( void );
+void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
 // more: as in displayArea_t.

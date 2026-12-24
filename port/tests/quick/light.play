@@ -1,0 +1,16 @@
+# light.play -- into a battle with a window and the real clock: slot=N   forward=1: fast forward is on when the battle comes
+#
+# The program's log says when its speed changes, and how many steps of the fade-in went to the window.
+include port/tests/load.play
+wait 60
+random 7
+if forward == 1
+    press r3
+    wait 20
+end
+battle 1 1
+until running & 0x04000000 max 200
+say the wipe begins
+until running !& 0x04000000 max 200
+wait 420
+stop

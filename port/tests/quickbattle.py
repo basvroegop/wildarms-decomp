@@ -14,6 +14,8 @@ NAME picks checks by the start of their names; without one, all of them.
                 steps, and from then on every picture is that of the original at the same frame, also with "Preemptive Strike!!!",
                 "Ambushed!!!" and at 16:9 and 4 x. A battle that a script has begun shows its scene. What is held on the field
                 chooses nothing in the menu. With the console's clock: how long it is dark
+    light       in a window, by the real clock: seven steps between black and the battle, each a picture of its own, also with fast
+                forward on, which waits for both fades
     groups      the same end of the scene with every tenth group of monsters (with --all: all 420)
     change      the setting changes in the middle of a wipe: that one ends as it began
     trick       the "255 item trick", played with the buttons: 255 without the fix, and with it the right numbers
@@ -61,13 +63,13 @@ CODE_END = 0xC7000                                  # the functions lie below it
 CLOCKS = {'layerTilePrims', 'voiceFrames', 'voiceSlots', 'voiceSfx', 'frameTimer'}
 
 
-def run(title, play, *options, card=CARD, slot=FIELD, limit=60, fast=True, **names):
+def run(title, play, *options, card=CARD, slot=FIELD, limit=60, fast=True, env=None, **names):
     copy = OUT / (title + '.mcd')
     shutil.copy(card, copy)
     names = dict(names, slot=slot, name=OUT / title)
-    done = subprocess.run(['timeout', str(limit), PROGRAM, '--headless', '--skip-intro', '--log=sys', '--card2=none',
+    done = subprocess.run(['timeout', str(limit), PROGRAM, *([] if env else ['--headless']), '--skip-intro', '--log=sys', '--card2=none',
                            '--card1=%s' % copy, '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())),
-                           *(['--fast'] if fast else []), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                           *(['--fast'] if fast else []), *options], env=dict(os.environ, **(env or {})), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     copy.unlink()
     log = done.stdout.decode('latin1')
     (OUT / (title + '.log')).write_text(log)
@@ -261,6 +263,22 @@ def scene():
         ', '.join(text), ' and '.join(dark), shown(done['plain', 1][1], 'menu')[0])
 
 
+def light():
+    env = dict(DISPLAY=':9', SDL_VIDEODRIVER='dummy', SDL_RENDER_DRIVER='software', SDL_AUDIODRIVER='dummy')
+    took = []
+    for forward in (0, 1):                          # one by one: they go by the clock
+        log = run('light-%d' % forward, PLAYS + 'light.play', '--window', QUICK, '--fast-forward=4', '--forward-switch', '--aspect=16:10',
+                  '--resolution=3', fast=False, env=env, forward=forward)
+        steps = int(re.search(r'light again, (\d+) steps before it in the window, (\d+) ms', log)[1])
+        took.append(int(re.search(r'steps before it in the window, (\d+) ms', log)[1]))
+        assert steps == 7, 'fast forward %d: %d steps' % (forward, steps)
+        assert 100 < took[-1] < 200, 'fast forward %d: %d ms' % (forward, took[-1])
+        speeds = re.findall(r'(?:speed: (\d+) x|(wipe begins))', log)
+        at = speeds.index(('', 'wipe begins'))
+        assert forward == 0 or (speeds[at - 1][0] == '1' and '4' in [one for one, _ in speeds[at:]]), 'the speeds: %s' % speeds
+    return '7 steps in %d ms, with fast forward in %d ms' % tuple(took)
+
+
 def groups():
     def one(encounter):
         found = []
@@ -402,7 +420,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = OUT
     failed = done = 0
-    for check in fade, battle, scene, groups, change, trick, last, mystic, steal, before:
+    for check in fade, battle, scene, light, groups, change, trick, last, mystic, steal, before:
         if names and not any(check.__name__.startswith(name) for name in names):
             continue
         done += 1

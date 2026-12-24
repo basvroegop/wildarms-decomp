@@ -614,8 +614,9 @@ Nintendo's layout on as well, A is on the right for the port too, but as Xbox's 
 
 The original breaks the picture of the field up into tiles, or whirls it round before special battles; both take 48 frames. "Quick"
 makes both a fade to black of 8 frames (`port/game/quickwipe.c`): seven pictures, each an eighth darker, and a black one. The next picture shows
-everybody in their place, becomes light in 8 vertical blanks, and the menu opens meanwhile. Battles that begin without a wipe in the original
-still do.
+everybody in their place, becomes light in 8 vertical blanks, and the menu opens meanwhile. Each of these has a step and a picture of its own, though a
+battle has only 30 pictures a second, and fast forward goes on after them: at its speed two steps would be left. Battles that begin without a wipe
+in the original still do.
 
 **The scene at the start** (the camera sweeps in, the party walks to its places, the monsters grow) is not shown. Vertical blanks (60 a
 second) from the encounter to the menu, in five battles:
