@@ -517,6 +517,26 @@ the leader walks to the edge of the picture as in the original, only further fro
 - The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
 - At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
 
+## Button symbols
+
+Where the game shows or names a button. Looked for in the source, in every script and text of the 127 maps (`make maps`), in all
+pictures of the maps and of `SY0`, `SY1`, `PC0`, `PC1`, `UT0` to `UT2` and `OP0.BIN`, and in the texture places of the primitives
+while the menus, shops, card screens, editors, battles and mini games ran:
+
+| place | how it is drawn | with another set of symbols |
+|---|---|---|
+| Options, "Controller Config." | ten pictures of `SY0.BIN`'s second sheet: four faces of 16 x 12 dots, L1 to R2 of 32 x 12, START and SELECT of 40 x 12 (`buttonGlyphs`, `src/main/menu_controller.c`), with sixteen colours that nothing else uses | all ten are others, and the colours |
+| the title's line with START | one picture of 224 x 16 dots in `OP0.BIN` (`promptImage`, `src/opening/title_main.c`), drawn as 128 tiles and once more as its shadow | another word for START; the line is in the middle again |
+
+Nowhere else:
+
+- **Texts.** Where a script or a menu tells what to press, it names the action as "Controller Config." does (Accept, Cancel, Tools,
+  Dash), never a button; the player can put the actions on other buttons there. No text has a sign or a code that draws a symbol.
+- **Pictures without a user.** The same sheet has "LR" between two arrows. No code draws it.
+- **Shops, name entry, the save screen, the icon and window editors, battles, mini games** have arrows, cursors and words such as OK,
+  and no button.
+- **The icon of the entry "Controller"** in the options is a small controller of no particular make.
+
 ## Sound
 
 | file | what it is |
