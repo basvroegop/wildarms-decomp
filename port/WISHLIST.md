@@ -232,13 +232,19 @@ before one is written over. Beside the saves of the memory card, never in place 
   the 16.7 milliseconds there are, a Guardian at its worst 27. So it has to give way by itself when there is no time.
 
 **RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
-PlayStation's own addresses, so the conditions made for the original could work as they are. All of the following is still to be found out:
-- Whether there is a set for this disc (the US release), and whether its conditions look at anything that is different here: the stack, addresses of functions, the
-  sound driver's words. Each address it uses is to be compared with a run of the original.
-- Whether they allow a port. It is made for emulators; a program that is not known to them may be refused, or may not count for the strict mode ("hardcore").
-- What that mode forbids: save states and slowing down for certain, perhaps fast forward, the maps that give secrets away and the 255 item fix. Those would have to be off then.
-- Their library in C (rcheevos) does the conditions; needed besides are a line to their server, a way to log in that keeps no password, and a message in the picture when one is earned.
-- Off by default: without it the port never uses the network.
+PlayStation's own addresses, so the conditions made for the original could work as they are. Ports are welcome without asking, in their casual mode only
+(https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24). Their rules:
+- Never hardcore, and no leaderboards: `rc_client_set_hardcore_enabled( client, 0 )` right after `rc_client_create`, as the library has it on by itself. What only that mode forbids
+  (save states, fast forward, the maps) can therefore stay.
+- The set of the original game as it is, by the library's own conditions (rcheevos, `rc_client`); none of them written into the port. The game is known by the hash of the player's
+  disc, never by a number in our code.
+- A `User-Agent` of our own, the same with every request (`Name/1.0.0 (Linux)`). The owner of the project can tell them what it is; until then the player sees "Unknown Emulator".
+- The password is only for the first time; after that the name and their token are kept, and the token goes into no log.
+- Players bring faults of achievements to this project, not to them.
+
+To find out: whether there is a set for the US disc, and whether its conditions look at anything that is different here (the stack, addresses of functions, the sound driver's
+words): each address it uses is to be compared with a run of the original. How the disc's hash is made from the .cue the player has. What to use for the network, on Linux and on Windows.
+Which of our options change memory that conditions look at. The page for it in the menu: log in, the list, a message when one is earned. Off by default: without it the port never uses the network.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
