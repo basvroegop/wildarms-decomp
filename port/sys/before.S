@@ -46,6 +46,16 @@ FUNCTION( __wrap_Fld_AddLayers )
 1:      jmp     NAME( __real_Fld_AddLayers )
         END( __wrap_Fld_AddLayers )
 
+// Fld_RunAnim( anim, .. ): beside the game's picture there are figures that it has never drawn: Sides_FirstPicture.
+FUNCTION( __wrap_Fld_RunAnim )
+        cmpl    $0, NAME( sidesRunning )
+        je      NAME( __real_Fld_RunAnim )
+        pushl   4(%esp)
+        call    NAME( Sides_FirstPicture )
+        addl    $4, %esp
+        jmp     NAME( __real_Fld_RunAnim )
+        END( __wrap_Fld_RunAnim )
+
 // No sound while the game draws what lies beside its picture: it makes it when it draws the picture itself.
 FUNCTION( __wrap_Snd_Play )
         cmpl    $0, NAME( sidesRunning )

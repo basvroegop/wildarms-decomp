@@ -34,6 +34,7 @@
 #define SCRATCH_SIZE    0x400
 
 #define SCREEN_ENTRIES  3               // of the last table: windows, text, fades. The other entries are of the field
+#define ITEM_ICONS      900             // the resource of an animation that is an item's icon: it has no pictures
 #define PLENTY          0x4000          // dots: farther than anything
 
 extern int      wideBy, sidesRunning;       // port/sys/stage.c
@@ -288,6 +289,19 @@ static void PlaceFigures( s32 by, s32 extra )
     gameState.player->anim.pos.vx -= by * ( gameState.player->anim.flags & 0x2 ? scaleX : 1 );
     leaderShadow.pos.vx -= by * scaleX;
     liftShadow.pos.vx -= by * scaleX;
+}
+
+// Before every Fld_RunAnim of a strip (port/sys/before.S). An animation that has never been drawn stands before its first picture
+// (frame -1), and the first drawing takes it there. But while a menu is open the game holds the animations (it adds one to
+// "hold"), and Fld_RunAnim draws the picture they stand at: here number -1, whatever lies before the list, with any number of parts,
+// which then overwrite the memory behind quadLists. On the console a figure is drawn as soon as it is seen, and no new one can
+// come into view behind a menu. Beside its picture there are such figures.
+void Sides_FirstPicture( fldAnim_t *anim )
+{
+    if ( anim->frame < 0 && anim->hold != 0 && anim->entry >= 0 && anim->resId != ITEM_ICONS ) {
+        anim->frame = 0;
+        anim->hold += anim->frames[anim->entries[anim->entry].first].hold;
+    }
 }
 
 static s32 stripAt;                     // the strip's primitives lie this much further to the left than on the screen

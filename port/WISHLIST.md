@@ -150,12 +150,14 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: an open chest has a mark of its own | not begun |
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | not begun |
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | not begun |
+| 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | not begun |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | not begun; small |
 | 4 | No black strips above and below in battles | not begun |
 | 5 | 60 pictures a second in battles | not begun; the largest of these |
 | | An installer that builds the game from the player's own disc | when everything else is done |
+| | A build for the Mac | after 5, with a study first; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -163,6 +165,13 @@ In the order of building; each is an option and off by default, as all of the ab
 - *The number of chests.* All actors of a map are known at once, also those of other rooms, so a number for the map can be had. To find out: chests that a script brings, dungeons of more
   than one map, and whether a chest that is open can always be told by its flag.
 - *What is in them* tells what the player does not know yet; so it is a choice of its own.
+- *Things to be blown up or thrown that hold an item* (user, 2026-12-24) are to be marked as treasure too, with a mark of their own, as one more choice of "Chests on maps": off, chests, chests and hidden
+  items. The game says it of each actor: `actorDef_t.item` is not negative and `breakKind` is not 0, or `ACTF_LIFTABLE`. To find out: which come back when one returns (no flag remembers them), for those
+  are not to be counted as treasure; and items that only a script gives (looking at a shelf, a jar), which no actor tells: see whether the scripts can be read for them, as `make maps` does.
+- *The world* (user, 2026-12-24). The game's own Magic Map is a picture of 128 x 128 dots in a small window, with a dot for each of the 15 places the party knows (`Menu_DrawMagicMap`,
+  `teleportPlaces`, `FLAG_TELEPORT`). The large map drawn from the world's tiles takes its place when it is on; off, the game's comes as ever, and it opens under the same conditions.
+  Names: `placeNames`, of the places the game holds for known, and of others once the party has been there (`seen.c` knows those maps); all of them when the whole map is shown from the start.
+  The trail needs longer steps here. The world goes round at its edges.
 
 **Fast forward in "Controller Config."** (`src/main/menu_controller.c`) Two rows more under "Dash": fast forward while held, and on and off; like the others with two places each. The
 rows for its buttons go from the settings menu then; the speed stays there.
@@ -199,3 +208,11 @@ larger, is the other way.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
+
+**The Mac** (user, 2026-12-24; to be tried on an Apple M2 with macOS 26). Not a matter of compiling once more:
+- macOS runs no 32-bit programs, and ours is one because the files of the disc hold addresses of 4 bytes (`README.md`, "Decisions").
+- A program for Apple's own processors gets no memory below 4 GB (to be verified), where the game wants the console's at 0x80000000. So an address of the game has to be
+  translated at each use, not only be kept in 4 bytes.
+- *A real one* therefore needs a 64-bit port. Android needs that too, and with it the wish for two screens. To study: types of our own for the addresses in the game's data, or
+  letting a compiler do it for all of the game's code (built for a 32-bit machine such as WebAssembly's, and that turned into C).
+- *A quick one* could be the Windows program with Wine in one package; Wine runs on Apple's processors through Rosetta, which Apple is going to phase out.
