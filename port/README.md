@@ -646,6 +646,8 @@ second) from the encounter to the menu, in five battles:
   and "Ambushed!!!". The music has a clock of its own and begins as it does without this. In the play time the scene still counts.
 - A battle that a script of the map begins (`RUNF_SCRIPT`: bosses, events) shows its scene, for there somebody may speak or move first; the field fades to
   black in 8 frames, and the scene comes out of the dark by itself.
+- How long the picture of the field stands still for it (2026-12-24): 60 to 100 ms on the Ryzen, 110 on a Steam Deck at 1 x and 140 at 3 x and 16:10. It was
+  320 to 400 there when the kept picture still went to the window at every vertical blank: at 3 x that is most of the work.
 - What is held on the field when the battle begins, or pressed before it can be seen, counts again when it has been let go. Else the direction one walked in, or the
   dash button, would choose something in the menu. Fast forward's button goes on.
 
