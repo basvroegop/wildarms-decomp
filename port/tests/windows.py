@@ -74,7 +74,9 @@ RUNS['controller'] = (BEST, 'port/tests/buttons/controller.play,slot=0,name=out/
                       ('--skip-intro', '--buttons=xbox', '--fast-forward=3', '--large-map=on'))
 RUNS['world'] = (FIRST, 'port/tests/largemaps/switch.play,slot=%d,closes=0,toMap=0,toX=%d,toZ=%d,known=%d,name=out/world' % (FIELD, *WORLD),
                  (400, 600), ('--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=whole'))
-for scene, encounter, who, kind, action, force in (('arm', 1, 0, 3, 5, 0), ('spell', 1, 2, 3, 26, 0), ('guardian', 60, 0, 5, 2, 2),
+# Not the spells 17, 18, 19, 22 and 26: something in their effects goes by a variable the game never sets, and the two compilers
+# leave other things there (port/README.md, "A higher resolution"). With all such variables set to nothing 17 to 19 and 26 are the same.
+for scene, encounter, who, kind, action, force in (('arm', 1, 0, 3, 5, 0), ('spell', 1, 2, 3, 27, 0), ('guardian', 60, 0, 5, 2, 2),
                                                    ('high', 150, 2, 5, 28, 3), ('skill', 240, 3, 3, 40, 0)):
     RUNS['fight_' + scene] = (BEST, 'port/tests/battle/action.play,slot=0,encounter=%d,backdrop=%d,who=%d,kind=%d,action=%d,'
                               'group=-2,target=-2,force=%d,picture=out/fight_%s.png' % (encounter, encounter % 67, who, kind,

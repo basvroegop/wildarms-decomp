@@ -21,7 +21,8 @@ so everybody builds their own.
    and of `port/psyq/` first, right behind the code, and then the stacks that they run on; what `port/sys/` has, which is never in a list,
    follows and may go on past 16 MB. Three things keep it so:
    - linking fails, on Linux and for Windows, when one of those variables or a stack ends above 12 MB, and names it. There is no list of
-     names to keep up: a new variable of theirs is in those sections, or linking fails for that. Now they end at 6.3 MB (Windows: 6.5).
+     names to keep up: a new variable of theirs is in those sections, or linking fails for that. The variables now end at 5.7 MB
+     (Windows: 5.9); the stacks lie at 8 MB and end at 8.6 in both;
    - a large buffer of theirs is not a variable: `Program_Memory` (`program.c`) gives it, from a block behind everything else, until the next program starts. No primitive may lie in it;
    - `setaddr`, with which the SDK's macros write a tag, looks at the address (`port/include/libgpu.h`), and stops the program right there.
 4. **The API is replaced, not the hardware.** `port/psyq/` implements the library functions (libgpu, libgte, libcd,
@@ -512,7 +513,10 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
   before this, 11 of 1195 pictures of battles differ at 1 x, by a few sprites of an effect. That is this fault and not the drawing:
   the old program differs from itself there when it is only put at another address, and with the unused stack filled with zeros
   in both, one of them is left. The new program gives the same 1195 pictures each time.
-  So none of our addresses may be another one in each run: large buffers lie at a fixed place too (`Program_Memory`). One of the pictures still comes in two
+  So none of our addresses may be another one in each run: large buffers lie at a fixed place too (`Program_Memory`), and the game's stack
+  lies at 8 MB in every version of the program, for Linux and for Windows (`port/layout.ld`). What the two compilers leave on it still differs: of 23
+  spells tried, 18 and 26 have some sprites more or fewer on Windows (2026-12-24). With every unset variable of the game's C set to nothing
+  (`-ftrivial-auto-var-init=zero`, tried in both and not kept) those two are the same as well, so that is this fault and nothing of Windows. One of the pictures still comes in two
   versions from run to run, `high_16` (2026-12-24, with older programs as well): some address of the system must still get there.
 
 ## A wider picture
