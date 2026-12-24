@@ -1,0 +1,30 @@
+# signs.play -- pictures with the sign, and right after it:  slot=N,name=TEXT (the pictures: $name-field.png, ...)
+include port/tests/load.play
+wait 120
+hold rstick
+wait 30
+shot $name-field.png
+shot-vram $name-vram-on.png
+hold none
+wait 2
+shot $name-field-after.png
+press triangle
+wait 60
+hold rstick
+wait 20
+shot $name-menu.png
+press l3+r3                                         # the settings menu over it: no sign
+wait 20
+shot $name-settings.png
+press circle
+wait 30
+press circle
+wait 60
+battle 40 3
+menu max 2500
+hold rstick
+wait 30
+shot $name-battle.png
+hold none
+wait 5
+stop

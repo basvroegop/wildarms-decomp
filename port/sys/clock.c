@@ -104,6 +104,7 @@ void Clock_SetSpeed( int to )
         skippedVBlanks = Clock_HostVBlanks() - forwardVBlank;
     }
     speed = to;
+    Log_Print( LOG_SYS, "speed: %d x", speed );
 }
 
 unsigned Clock_Microseconds( void )
