@@ -137,6 +137,7 @@ static int Blocks( int factor, int number )
     for ( i = 0; i < 300; i++ ) {
         FlatThing();
     }
+    Fine_Settle();
     for ( y = 0; y < 240 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
         for ( x = 0; x < 320 * factor; x++ ) {
@@ -198,6 +199,7 @@ static int Seams( int factor, int number, int kind )
             Raster_Draw( word, 0 );
         }
     }
+    Fine_Settle();
     for ( y = 0; y < 240 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
         for ( x = 0; x < 320 * factor; x++ ) {
@@ -232,6 +234,7 @@ static int Place( int factor, int number )
         word[i] = PLACE( x, y );
     }
     Raster_Draw( word, 0 );
+    Fine_Settle();
     for ( y = factor; y < 239 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
         for ( x = factor; x < 319 * factor; x++ ) {

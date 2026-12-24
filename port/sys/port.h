@@ -416,9 +416,16 @@ void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and 
 // Places are the console's dots, the last ones included.
 void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
 void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
-int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything there is finer than the console's dots
+int  Fine_Flat( int x0, int y0, int x1, int y1 );   // before drawing blocks; whether they are to be drawn in the finer one too
+int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything was drawn there since it was loaded
 int  Fine_Move( int x, int y, int w, int h, int toX, int toY );
+void Fine_Settle( void );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
+
+// rows.c
+typedef void ( *rowsWork_t )( const void *on, int from, int to );       // rows from to to - 1
+
+void Rows_Do( rowsWork_t todo, const void *on, int rows );
 
 /* ===== The wider picture (stage.c; port/psyq/wide.c says what is drawn there) ===== */
 
