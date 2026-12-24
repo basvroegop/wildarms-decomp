@@ -1,6 +1,6 @@
 # place.play -- a place and a short walk from there, for widescreen.py:  slot=N frames=F name=PATH, and toMap=N toX=X toZ=Z
 # toDir=D for an entrance of a map; toMap=-1 stays where the save is. effect=N starts an effect of the map there, script=ADDRESS
-# a script (0: none); zoom=N brings the view N nearer. Pictures $name-a.png and -b.png, and both memories
+# a script (0: none); zoom=N brings the view N nearer; menu=1 opens the menu for the first picture. Pictures $name-a.png and -b.png, and both memories
 include port/tests/load.play
 wait 10
 if toMap >= 0
@@ -17,7 +17,14 @@ if script != 0
 end
 wait 60
 show map leaderX leaderZ fldLayers+0xC:4 fldLayers+0x10:4 fldLayers+0x60+0x4F:1
+if menu == 1
+    press triangle
+    wait 30
+end
 shot $name-a.png
+if menu == 1
+    mash circle 10 until running !& 4 max 200
+end
 explore frames slot + 1
 shot $name-b.png
 shot-vram $name-vram.png
