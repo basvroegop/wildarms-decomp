@@ -272,6 +272,7 @@ int  Card_Write( int slot, int sector, int count, const void *data );   // to me
 int  Card_Save( int slot );                         // now; 0 when the disk refuses, and the card is as it was before
 void Card_SaveSoon( int slot );                     // in half a second, unless more is written to the card
 void Card_VBlank( void );                           // a vertical blank passes: does that
+const char *Card_Path( int slot );
 int  Card_IsBusy( void );                           // something is on its way to the file
 int  Card_KeepOld( int slot );                      // before it is formatted: a copy of the file, if it holds anything
 
@@ -455,6 +456,9 @@ void MiniMap_Frame( int safe );                     // the game waits for the sc
 void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
 void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
 unsigned MiniMap_Look( unsigned held );             // the buttons now; without Select when that opens the large map
+void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
+void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
+int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
 void MapSheet_Write( const char *name, int size );
 
 /* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */

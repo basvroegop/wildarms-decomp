@@ -14,6 +14,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     islands     ground that no door leads to on foot stays on the flat map once the party has stood there
     people      a dot for each person, where he stands in memory and where he goes; none for anything hidden, or not seen yet
     chests      a box for each closed chest; one that is opened loses it; without the options neither are there
+    kept        what has been seen is there again when the save is loaded, also from the other card, and not without the file beside the card
+    kept_files  a file that is damaged, or cannot be written, harms nothing; the card is the same as without maps
     gone        none in a menu, on the way into a battle, in one, at the choice of a save, on the world map; Select opens nothing there
     same_...    with all of it on, in every look, the game is the same: memory, video memory, log and sound, in the field, menus, a battle, on the way
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
@@ -24,7 +26,9 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
 What it writes goes to build/port/minimap/test/ (never into git).
 """
 import os
+import random
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -437,6 +441,147 @@ def chests():
     return '%d of them, %d when one has been opened; none without the option' % (len(marks[0]), len(marks[2]))
 
 
+def kept_run(title, card, *options, card2='none', **names):
+    """a play that leaves its card and what is beside it"""
+    names = dict(dict(slot=3, walk=0, cancel=0, save=0), **names)
+    done = subprocess.run(['timeout', '200', PROGRAM, '--headless', '--fast', '--skip-intro', '--log=sys', '--card1=%s' % card, '--card2=%s' % card2,
+                           '--play=%skept.play,name=%s%s' % (PLAYS, OUT / title, ''.join(',%s=%s' % pair for pair in names.items())), *options],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log = done.stdout.decode('latin1')
+    (OUT / (title + '.log')).write_text(log)
+    assert done.returncode == 0, '%s: exit %d, %s' % (title, done.returncode, re.findall(r'STOP.*|play: .*', log)[-1:])
+    return log
+
+
+def grounds(title):
+    """where the large flat map has ground, at both places of kept.play; the picture behind is too dark to have these colours"""
+    found = []
+    for number in '01':
+        rows = take(OUT / ('%s-%s.png' % (title, number)))
+        found.append({(x, z) for z, row in enumerate(rows) for x in range(len(row) // 3) if row[x * 3:x * 3 + 3] in (FLOOR, EDGE, ARROW)})
+    for path in OUT.glob(title + '-choice.png'):
+        path.unlink()
+    return found
+
+
+def beside(card):
+    return card.with_name(card.name + '.maps')
+
+
+def kept_card(title, maps=None):
+    card = OUT / (title + '.mcd')
+    beside(card).unlink(missing_ok=True)
+    shutil.copy(OUT / 'kept.mcd', card)
+    if maps is not None:
+        beside(card).write_bytes(maps)
+    return card
+
+
+FLAT = '--large-map=select', '--map-look=flat'
+SEAL = dict(slot=1, walk=1, save=1, to=3)           # a save in front of a seal, and the one it goes over
+
+
+def kept():
+    """a save is loaded, some of two maps is seen, it is saved: a new start of the program has the same maps"""
+    card = OUT / 'kept.mcd'
+    shutil.copy(CARD, card)
+    beside(card).unlink(missing_ok=True)
+    kept_run('kept-save', card, *FLAT, **SEAL)
+    seen, maps = grounds('kept-save'), beside(card).read_bytes()
+
+    def one(job):
+        title, options, more, copy = job
+        first = kept_card(title, None if copy == 'none' else maps)
+        second = 'none'
+        if copy == 'other':                         # the save comes from a card without the file, the other card's knows it
+            second = first
+            first = kept_card(title + '-1')
+        log = kept_run(title, first, *options, card2=second, **more)
+        return log, grounds(title) if options else None, first
+
+    jobs = [('kept-load', FLAT, {}, ''), ('kept-cancel', FLAT, dict(cancel=1), ''), ('kept-other', FLAT, {}, 'other'),
+            ('kept-new', FLAT, {}, 'none'), ('kept-older', FLAT, dict(slot=1), ''),
+            ('kept-off', ('--large-map=off',), dict(SEAL, slot=3, to=7, walk=0), '')]
+    found = {job[0]: result for job, result in zip(jobs, POOL.map(one, jobs))}
+    for title in 'kept-load', 'kept-cancel', 'kept-other':
+        assert found[title][1] == seen, '%s: another map than before the save: %s dots of ground, not %s' % (
+            title, [len(part) for part in found[title][1]], [len(part) for part in seen])
+    for title in 'kept-new', 'kept-older':
+        assert all(a != b and len(a) for a, b in zip(found[title][1], seen)), title + ': it does not begin empty'
+    # with the maps off the save that is made has what the loaded one had
+    log = kept_run('kept-after', found['kept-off'][2], *FLAT, slot=7)
+    assert grounds('kept-after') == seen, 'a save made with the maps off has lost them'
+    assert re.search(r'maps: .* 2 saves, 1 of them new', found['kept-off'][0]), 'not two saves in the file'
+    return 'the same two maps after a new start, after a way to the choice of a save and back, from another card and after a save ' \
+           'with the maps off; empty without the file and for an older save; %d bytes for a save' % (len(maps) - 24)
+
+
+def kept_files():
+    """files of maps that are damaged, foreign, or cannot be read or written; and the card itself never changes by them"""
+    card = OUT / 'kept.mcd'
+    shutil.copy(CARD, card)
+    beside(card).unlink(missing_ok=True)
+    kept_run('kept-save', card, *FLAT, **SEAL)
+    grounds('kept-save')
+    good = beside(card).read_bytes()
+
+    def summed(data):
+        total = 2166136261
+        for byte in data:
+            total = (total ^ byte) * 16777619 & 0xFFFFFFFF
+        return data + struct.pack('<I', total)
+
+    assert summed(good[:-4]) == good, 'the sum at the end is another one'
+    head, body = good[:20], good[20:-4]             # the length is part of the head
+    chance = random.Random(1)
+    wrong = {'empty': b'', 'cut': good[:-9], 'changed': good[:40] + bytes([good[40] ^ 1]) + good[41:], 'foreign': b'\x89PNG' * 400,
+             'newer': b'WAMAPS2\n' + good[8:], 'nothing': summed(good[:8]), 'long': summed(good[:16] + b'\xff\xff\xff\x7f' + body)}
+    odd = {'odd%d' % i: summed(head + bytes(chance.randrange(256) if chance.random() < 0.3 else byte for byte in body)) for i in range(16)}
+
+    def load(item):
+        name, data = item
+        title = 'kept-' + name
+        log = kept_run(title, kept_card(title, data), *FLAT)
+        assert min(map(len, grounds(title))) > 100, title + ': no map'
+        return 'maps begin empty' in log or 'they begin empty' in log
+
+    told = dict(zip(wrong, POOL.map(load, wrong.items())))
+    assert [name for name in wrong if not told[name]] == ['nothing', 'long'], 'the log says so for %s' % told
+    list(POOL.map(load, odd.items()))
+
+    # over a damaged one a good one is written; where none can be, the save is made all the same. The small map takes none of the
+    # game's time, so the card has to be the same as without any
+    def save(job):
+        name, options = job
+        title = 'kept-' + name
+        at = OUT / title
+        shutil.rmtree(at, ignore_errors=True)
+        at.mkdir()
+        copy = at / 'card.mcd'
+        shutil.copy(CARD, copy)
+        if name == 'over':
+            beside(copy).write_bytes(good[:-9])
+        elif name == 'folder':
+            beside(copy).mkdir()
+        log = kept_run(title, copy, *options, **SEAL)
+        grounds(title)
+        left, data = sorted(path.name for path in at.iterdir()), copy.read_bytes()
+        whole = beside(copy).is_file() and beside(copy).read_bytes()
+        shutil.rmtree(at)
+        return data, left, log, whole
+
+    small = '--small-map=upperright', '--map-look=flat'
+    plain, over, folder = POOL.map(save, (('plain', ()), ('over', small), ('folder', small)))
+    assert plain[0] == over[0] == folder[0], 'the card is another one'
+    assert plain[0] != CARD.read_bytes(), 'nothing was saved'
+    assert plain[1] == ['card.mcd'], 'beside a card without maps there is %s' % plain[1]
+    assert over[1] == folder[1] == ['card.mcd', 'card.mcd.maps'], '%s, %s' % (over[1], folder[1])
+    assert over[3] == summed(over[3][:-4]), 'the damaged one is still there'
+    assert 'cannot be written' in folder[2], 'nobody has said that it cannot be written'
+    return '%d damaged ones begin empty or with a part, the next save writes a good one; where that cannot be, the game saves all the ' \
+           'same; the card is the same to the byte as without maps, and has no file beside it then' % (len(wrong) + len(odd))
+
+
 def gone():
     def one(job):
         play, on = job
@@ -535,7 +680,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, looks, islands, people, chests, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
+    for one in marks, doors, unseen, shapes, looks, islands, people, chests, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

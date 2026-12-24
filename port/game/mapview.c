@@ -376,10 +376,24 @@ int MapView_IsShown( void )
            && viewClip.state == VIEWCLIP_OFF && !Gfx_IsFading();
 }
 
-// A new game, or a save has been loaded: what was seen before is not of this one.
-int MapView_IsStarting( void )
+// The step startState has reached when the choice has been made: a menu for loading that the player leaves again does not come to it.
+#define START_CHOSEN    3
+
+// The buffer has the save before the game puts it in place (Game_RestoreSave).
+const unsigned char *MapView_StartedWith( int *isStarting )
 {
-    return startState != 0;
+    *isStarting = startState >= START_CHOSEN;
+    return *isStarting && startChoice == START_LOAD ? (const unsigned char *)workBuffer : NULL;
+}
+
+// Where UT0.OVR's Card_Save puts them (saveData_t).
+#define SAVED_FLAGS     0x1938
+#define SAVED_SCRIPT    0x19D8
+
+int MapView_IsSaveOfNow( const unsigned char *data )
+{
+    return !memcmp( data + SAVED_FLAGS, gameFlags, sizeof( gameFlags ) )
+           && !memcmp( data + SAVED_SCRIPT, &scriptBlock, sizeof( scriptBlock ) );
 }
 
 // The field has no use for Select, but "Controller Config." can give it one.

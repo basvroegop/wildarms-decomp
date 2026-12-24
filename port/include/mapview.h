@@ -67,7 +67,9 @@ typedef struct {
 } mapView_t;
 
 int  MapView_IsShown( void );               // whether the party walks about, and nothing hides the field
-int  MapView_IsStarting( void );            // a new game or a loaded save is on its way
+// Whether a new game or a loaded save is on its way; the data of that save, at the first moment of it, or NULL
+const unsigned char *MapView_StartedWith( int *isStarting );
+int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the card, without its header: is it of this moment?
 int  MapView_IsSelectFree( void );          // the player has given Select no meaning in the game
 void MapView_Read( mapView_t *view );       // only while it does
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them

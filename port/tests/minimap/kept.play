@@ -1,0 +1,67 @@
+# kept.play -- what the map has of two places, "home" where the save was made and "other", and what becomes of it
+#     slot=N name=PATH walk=0|1 (looks round at both first) cancel=0|1 (first to the choice of a save, and back) save=0|1 to=M (the leader looks up, at a seal)
+include port/tests/load.play
+wait 60
+let homeMap = map
+let homeX = leaderX
+let homeZ = leaderZ
+if cancel == 1
+    press triangle
+    until running & 4
+    wait 24
+    loop 5
+        press down
+        wait 6
+    end
+    press cross
+    wait 24
+    loop 8
+        press down
+        wait 6
+    end
+    press cross
+    until screens == 1 max 600
+    until cardState == 1 max 1000
+    wait 30
+    shot $name-choice.png
+    mash circle 20 until running !& 0x20000004 and screens == 0 max 900
+    wait 90
+end
+let place = 0
+loop 2
+    let toMap = homeMap
+    let toX = homeX
+    let toZ = homeZ
+    let toDir = 0
+    if place == 1
+        let toMap = 14
+        let toX = 1016
+        let toZ = 900
+        let toDir = 0
+    end
+    include port/tests/goto.play
+    wait 90
+    if walk == 1
+        hold left 60
+        hold right 60
+        hold down 60
+        hold up 60
+        include port/tests/goto.play
+        wait 90
+    end
+    press select
+    wait 6
+    shot $name-$place.png
+    press select
+    wait 6
+    let place = place + 1
+end
+if save == 1
+    let toMap = homeMap
+    let toX = homeX
+    let toZ = homeZ
+    let toDir = 0
+    include port/tests/goto.play
+    include port/tests/seal.play
+end
+stop

@@ -48,6 +48,12 @@ int Card_Choose( int slot, const char *path )
     return 1;
 }
 
+// NULL when there is none in the slot.
+const char *Card_Path( int slot )
+{
+    return cards[slot].present ? cards[slot].path : NULL;
+}
+
 /* ===== The files ===== */
 
 static int SameFile( const struct stat *a, const struct stat *b )
@@ -261,6 +267,7 @@ int Card_Save( int slot )
     if ( !cards[slot].changed ) {
         return cards[slot].present;
     }
+    Seen_BeforeCard( slot, cards[slot].data );
     if ( !SaveImage( slot ) ) {
         Forget( slot );
         return 0;

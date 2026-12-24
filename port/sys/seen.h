@@ -1,0 +1,19 @@
+// seen.h -- what of each map the player has seen (seen.c)
+#ifndef SEEN_H
+#define SEEN_H
+
+#include "mapdraw.h"
+
+#define SEEN_STARTS     32
+
+typedef struct {
+    unsigned char   *tiles;                 // a bit for each tile, cols to a row; NULL: the party has not been there
+    int             cols, rows;
+    int             startCount;
+    mapStart_t      starts[SEEN_STARTS];    // see NoteStart in minimap.c
+} seenMap_t;
+
+seenMap_t *Seen_Map( int map, int cols, int rows );     // begins one; NULL when there cannot be one of that size
+void Seen_Forget( void );                               // all of it: a new game
+
+#endif
