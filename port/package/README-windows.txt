@@ -34,8 +34,8 @@ Steam Deck or Nintendo, the keys of the keyboard, or, with "Automatic", those of
 Nintendo controllers go by their letters: A, on the right, is cross (yes), B, below, is circle (no), X is square and Y is
 triangle. All others go by the places. When Steam stands in between (Steam Input) the game cannot see that it is a
 Nintendo controller: then B, below, says yes; "Nintendo", chosen by hand, shows it so.
-Into a battle: "Quick" is a short fade to black, and then everybody stands ready: without the picture that breaks up,
-  and without the scene at the start of a battle. Battles that belong to the story keep that scene.
+Into a battle: "Quick" lets the field fade over into the battle, where everybody stands ready: without the picture that
+  breaks up, and without the scene at the start of a battle. Battles that belong to the story fade to black and keep that scene.
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
 Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold

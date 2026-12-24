@@ -13,6 +13,8 @@ static displayArea_t    area;
 static int              shownSinceVBlank;       // whether the window has this vertical blank's picture
 static const unsigned   *instead;               // Screen_ShowInstead: a picture of the port's own
 static displayArea_t    insteadArea;            // its size
+static unsigned         *kept;                  // Screen_Keep
+static int              keptWidth, keptHeight;  // in dots of the window's picture
 static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 1 };
 
 /* ===== Pictures ===== */
@@ -94,11 +96,28 @@ static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *
     if ( from == &area ) {
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
     }
-    if ( from == &area && Clock_Speed() > 1 && !rushing ) {
+    if ( from == &area && ( Rush_IsLight() ? Clock_Speed() > 1 : Forward_IsOn() ) ) {
         Forward_DrawSign( to, row, from->w, from->h, from->more, by );
     }
     if ( from == &area && !Rush_IsLight() ) {
-        Rush_Shade( to, from->w * by );
+        Rush_Fade( to, from->w * by, kept ? &kept[row * keptHeight / ( from->h * by ) * keptWidth] : NULL, keptWidth );
+    }
+}
+
+// Keeps the picture that is on the screen now, for Rush_Fade.
+void Screen_Keep( void )
+{
+    int by = Detail( &area ), row;
+
+    Stage_Settle();
+    keptWidth = area.w * by;
+    keptHeight = area.h * by;
+    kept = realloc( kept, ( keptWidth * keptHeight + 1 ) * sizeof( *kept ) );
+    if ( !kept ) {
+        Port_Stop( "no memory for a picture" );
+    }
+    for ( row = 0; row < keptHeight; row++ ) {
+        ReadShownRow( &area, by, row, &kept[row * keptWidth] );
     }
 }
 
@@ -127,6 +146,7 @@ static void ShowInWindow( int repetition )
         ReadShownRow( &area, by, row, &dots[row * area.w * by] );
     }
     Window_Show( area.w, area.h, area.more, by );
+    Rush_Shown();
     last = area;
     lastSpeed = Clock_Speed();
     wasLight = Rush_IsLight();
@@ -147,10 +167,15 @@ void Screen_SetDisplay( const displayArea_t *shown )
     }
 }
 
-// a vertical blank passes: what was drawn or loaded into the shown buffer appears
-void Screen_VBlank( void )
+// a vertical blank passes: what was drawn or loaded into the shown buffer appears. While the screen becomes light each one has a
+// step of its own; the game's next picture brings it along when that one comes now.
+void Screen_VBlank( int nextComes )
 {
-    if ( windowOpen && !shownSinceVBlank ) {
+    static int  wasLight = 1;
+    int         isStep = !Rush_IsLight() || !wasLight;
+
+    wasLight = Rush_IsLight();
+    if ( windowOpen && ( isStep ? !nextComes : !shownSinceVBlank ) ) {
         ShowInWindow( 1 );
     }
     shownSinceVBlank = 0;

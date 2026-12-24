@@ -1,9 +1,12 @@
 # change.play -- the setting changes in the middle of a wipe, in the port's menu: slot=N at=N, after so many frames of it; row=N, the
-# menu's line; on=1 or 0: quick, or the original's; name=TEXT.  $name-menu.png is the menu.
+# menu's line; on=1 or 0: quick, or the original's; script=1: as if a script of the map had begun it; name=TEXT.  $name-menu.png is the menu.
 include port/tests/load.play
 wait 60
 random 7
 battle 1 1
+if script == 1
+    poke runFlags:4 = runFlags:4 + 2
+end
 until running & 0x04000000 max 100
 say the wipe begins
 wait at

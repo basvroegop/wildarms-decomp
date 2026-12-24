@@ -12,7 +12,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; Nintendo's own controllers go by their letters; not tried with real controllers yet |
-| Quick battle transition | user, 2026-12-23 | **done** (2026-12-24): a fade to black of 8 frames, in the settings menu |
+| Quick battle transition | user, 2026-12-23 | **done** (2026-12-24): the field fades over into the battle in 8 frames; in the settings menu |
 | Fast forward, with the music at its normal speed | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first; on the right stick pressed (user, 2026-12-24; at first on R2) |
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
@@ -131,6 +131,7 @@ not jarring.
 
 - Where: `Btl_DrawWipe` and `Btl_IsWipeRunning` (`src/main/fld_encounter.c`), which `Btl_Enter` waits for. Loading takes no
   noticeable time, so the fade alone sets the length: start with about 8 frames (0.13 seconds) and let the user judge it.
+- Since then (user, 2026-12-24): no black in between, the field fades over into the battle.
 - To decide then: whether it also replaces the whirl of the special battles (wipe mode 1).
 - Its switch goes into the settings menu.
 
