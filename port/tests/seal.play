@@ -1,0 +1,26 @@
+# seal.play -- to be included: saves to slot `to` (0 to 14) of card 1 at the seal in front of the leader
+wait 60
+mash cross 30 until running & 0x20000000 max 900     # the seal's light, the question, the save screen
+until screens == 1
+wait 5
+until cardState == 1 max 2000                        # the cards are read
+press cross
+until cardState == 2
+loop saveSlot:s2
+    press left
+end
+loop to
+    press right
+end
+press cross
+until cardState == 3
+press left                                           # "OK to Save?": the cursor starts on No
+press cross
+until cardState == 4
+until cardState == 2 max 600                         # saved
+wait 10
+let there = to * 48
+if cardSaves+there:s2 != 1
+    fail nothing was saved
+end
+say saved to slot $to

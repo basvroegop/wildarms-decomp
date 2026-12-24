@@ -1,0 +1,40 @@
+# select.play -- the large map holds the game and gives it back as it was; what the game sees of Select.
+#     slot=N name=PATH opens=0..2 (how often the map is opened)
+include port/tests/load.play
+let fading : screenFade:2
+until fading == 0 max 600                            # the field comes up slowly
+let vsyncs : frameTimer:4
+let held : padHeld:4
+wait 60
+loop opens
+    let at = vsyncs
+    press select 10
+    wait 20
+    if vsyncs > at + 14
+        fail the game goes on behind the map
+    end
+    hold right
+    wait 20
+    hold none
+    wait 2
+    press circle 12
+    loop 8
+        wait 1
+        if held != 0
+            fail the game sees the buttons of the map
+        end
+    end
+end
+# the same moment of the game, with the map opened or without
+let last = 2000
+until vsyncs >= last max 3000
+hold left
+let last = last + 60
+until vsyncs >= last max 200
+hold none
+let last = last + 60
+until vsyncs >= last max 200
+show map leaderX leaderZ vsyncs running
+dump $name.ram
+shot-vram $name.vram.png
+stop

@@ -1,0 +1,14 @@
+# islands.play -- two places that no door leads to on foot, one after the other: what the small map shows at each
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D x=X z=Z
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+let step = 0
+include port/tests/minimap/state.play
+poke gameState+0x408@+4:4 = x                        # the leader, as if the Grapple had brought him there
+poke gameState+0x408@+8:4 = z
+wait 60
+include port/tests/minimap/state.play
+show gameState+0x408@+38:s2
+stop

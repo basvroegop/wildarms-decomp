@@ -1,0 +1,53 @@
+# bound.play -- when Select has a meaning in the game, and with other buttons
+#     slot=N name=PATH
+include port/tests/load.play
+let held : padHeld:4
+let vsyncs : frameTimer:4
+wait 60
+# the action of "Controller Config."'s sixth row gets Select as its second button
+let before = padActionMasks+0x4C:4
+poke padActionMasks+0x4C:4 = 0x100
+wait 4
+let at = vsyncs
+hold select
+wait 6
+if held !& 0x100
+    fail the game does not see Select though the player has given it a use
+end
+wait 20
+if vsyncs < at + 20
+    fail the map has opened all the same
+end
+hold none
+poke padActionMasks+0x4C:4 = before
+wait 10
+# with a shoulder button first it is the game's
+hold l1
+wait 4
+hold l1+select
+wait 6
+if held !& 0x100
+    fail the game does not see Select beside L1
+end
+hold none
+wait 10
+# alone it is the map's
+let at = vsyncs
+hold select
+wait 6
+if held & 0x100
+    fail the game sees the Select that opens the map
+end
+wait 30
+if vsyncs > at + 12
+    fail the map has not opened
+end
+# the way back to the title, Select a moment earlier than the rest
+hold none
+press circle
+wait 10
+hold select
+wait 3
+hold select+start+l1+l2+r1+r2
+program opening max 600
+stop

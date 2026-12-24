@@ -1,0 +1,30 @@
+# actors.play -- chests and people: twice what the small map shows and the memory of that moment; then the chest at x, z is opened
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D open=0|1 x=X z=Z (of the chest)
+include port/tests/load.play
+wait 10
+if open == 1
+    poke gameFlags+25:1 = 0                          # flags 200 to 215: the chests of that row, which the save has open
+    poke gameFlags+26:1 = 0
+end
+include port/tests/goto.play
+wait 90
+let step = 0
+include port/tests/minimap/state.play
+dump $name-0.ram
+wait 150
+include port/tests/minimap/state.play
+dump $name-1.ram
+if open == 1
+    go x z max 1500
+    hold up 8
+    wait 4
+    press cross
+    wait 40
+    mash cross 10 until running !& 0x60000107 max 900
+    wait 30
+    walk toX toZ max 100                             # the arrow is out of the way
+    wait 10
+    include port/tests/minimap/state.play
+    dump $name-2.ram
+end
+stop

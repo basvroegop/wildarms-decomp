@@ -1,0 +1,57 @@
+# trail.play -- the party's last steps: a walk with a turn, a battle, to and fro, a jump, and a door
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D (a place from which one gets to a door upwards)
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+show leaderX leaderZ
+loop 10
+    hold up 5
+    show leaderX leaderZ
+end
+loop 8
+    hold right 5
+    show leaderX leaderZ
+end
+wait 20
+let step = 0
+include port/tests/minimap/state.play                # 0: after the walk
+battle 20
+menu
+fight
+until running !& 0x60000107 and changing == 0 max 900
+wait 90
+include port/tests/minimap/state.play                # 1: after the battle
+press triangle
+wait 60
+mash circle 12 until running !& 0x60000107 max 300
+wait 30
+include port/tests/minimap/state.play                # 2: after the menu
+loop 12
+    hold left 20
+    hold right 20
+end
+wait 20
+include port/tests/minimap/state.play                # 3: after going to and fro
+let far = leaderZ - 96
+poke gameState+0x408@+8:4 = far                      # as if a spell or a script had put them there
+wait 10
+include port/tests/minimap/state.play                # 4: after the jump
+walk toX far max 300
+wait 10
+include port/tests/minimap/state.play                # 5: some steps later
+let old = currentRect:4
+loop 60
+    if old == currentRect:4
+        hold up 10
+    end
+end
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+include port/tests/minimap/state.play                # 6: through a door
+loop 6
+    hold up 5
+end
+wait 10
+include port/tests/minimap/state.play                # 7: and on
+stop

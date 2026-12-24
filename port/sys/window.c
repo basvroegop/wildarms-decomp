@@ -269,6 +269,7 @@ static void DrawPicture( const picture_t *p )
 
 #define STICK_REST      12000           // of 32767: how far the stick has to go to count
 #define TRIGGER_REST    8000
+#define TRIGGER_LET_GO  6000            // the right one: a finger on it is not to switch fast forward on and off
 #define PUSHED          20000           // the right stick, as a button; it is let go below:
 #define NOT_PUSHED      12000
 #define MAX_PADS        4
@@ -286,8 +287,8 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
 };
 
 // By place, as on the console: the lowest of the four buttons is the cross. SDL's names are the letters of an Xbox
-// controller, and Window_Init tells it to keep to their places on every other one. (By itself it goes by the printed letters
-// on Nintendo's, where A and B, and X and Y, are the other way round.) buttonart.c has the letters for these places.
+// controller, and Window_Init tells it to keep to their places on every other one. (By itself it does so on most, but not on all.)
+// Nintendo's own controllers are the exception, see ByLetter. buttonart.c has the letters for both.
 static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_A] = BUTTON_CROSS,
     [SDL_CONTROLLER_BUTTON_B] = BUTTON_CIRCLE,
@@ -305,6 +306,23 @@ static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = BUTTON_RIGHT,
 };
 
+// On Nintendo's console A, on the right, says yes, and B, below, goes back; X is above and Y on the left. Whoever has such a controller is
+// used to that, so there the letters count: A is the cross, B the circle, X the square and Y the triangle, as on an Xbox controller.
+static unsigned ByLetter( int button )
+{
+    switch ( button ) {
+    case SDL_CONTROLLER_BUTTON_A:                       // the place below: B
+        return BUTTON_CIRCLE;
+    case SDL_CONTROLLER_BUTTON_B:                       // right: A
+        return BUTTON_CROSS;
+    case SDL_CONTROLLER_BUTTON_X:                       // left: Y
+        return BUTTON_TRIANGLE;
+    case SDL_CONTROLLER_BUTTON_Y:                       // above: X
+        return BUTTON_SQUARE;
+    }
+    return padButtons[button];
+}
+
 static unsigned     keysHeld, menuKeyHeld;
 static struct {
     SDL_GameController  *handle;
@@ -312,6 +330,7 @@ static struct {
     unsigned            buttons, triggers;
     int                 stickX, stickY, rightX, rightY;
     unsigned            pushed;         // BUTTON_RSTICK
+    int                 symbols;        // those that suit it
 } pads[MAX_PADS];
 static int          playing;            // the controller that was used last
 
@@ -348,8 +367,8 @@ static void SendButtons( void )
         held |= keysHeld;
     }
     held |= menuKeyHeld;
-    if ( ( held & 0xFFFF ) != last ) {
-        last = held & 0xFFFF;
+    if ( ( ( held & 0xFFFF ) | ( held & BUTTON_RTRIGGER ? BUTTON_R2 : 0 ) ) != last ) {
+        last = ( held & 0xFFFF ) | ( held & BUTTON_RTRIGGER ? BUTTON_R2 : 0 );
         Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
     Input_SetHeld( held );
@@ -384,13 +403,13 @@ static int SymbolsOf( SDL_GameController *pad )
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
-        return SYMBOLS_NINTENDO;
+        return SYMBOLS_NINTENDO_OWN;
     default:
         if ( sdl.GameControllerGetVendor( pad ) == VALVE
              && ( sdl.GameControllerGetProduct( pad ) == DECK_CONTROLS || ( onDeck && !strcmp( onDeck, "1" ) ) ) ) {
             return SYMBOLS_DECK;
         }
-        return HasNintendoLetters( pad ) ? SYMBOLS_NINTENDO : SYMBOLS_XBOX;
+        return HasNintendoLetters( pad ) ? SYMBOLS_NINTENDO_OWN : SYMBOLS_XBOX;
     }
 }
 
@@ -401,7 +420,7 @@ static void TellSymbols( void )
     for ( i = 0; i < MAX_PADS && !pads[playing].handle; i++ ) {
         playing = ( playing + 1 ) % MAX_PADS;
     }
-    Buttons_SetPad( pads[playing].handle ? SymbolsOf( pads[playing].handle ) : SYMBOLS_KEYBOARD );
+    Buttons_SetPad( pads[playing].handle ? pads[playing].symbols : SYMBOLS_KEYBOARD );
 }
 
 static void PlaysWith( int pad )
@@ -457,6 +476,7 @@ static void AddPad( int device )
     memset( &pads[i], 0, sizeof( pads[i] ) );
     pads[i].handle = handle;
     pads[i].id = sdl.JoystickInstanceID( sdl.GameControllerGetJoystick( handle ) );
+    pads[i].symbols = SymbolsOf( handle );
     Log_Print( LOG_PAD, "controller: %s", sdl.GameControllerName( handle ) );
     playing = i;
     TellSymbols();
@@ -477,14 +497,16 @@ static void RemovePad( SDL_JoystickID id )
 
 static void OnPadButton( const SDL_ControllerButtonEvent *event )
 {
-    int i = FindPad( event->which );
+    int         i = FindPad( event->which );
+    unsigned    button;
 
     if ( i >= 0 && event->button < SDL_CONTROLLER_BUTTON_MAX ) {
+        button = pads[i].symbols == SYMBOLS_NINTENDO_OWN ? ByLetter( event->button ) : padButtons[event->button];
         if ( event->state == SDL_PRESSED ) {
-            pads[i].buttons |= padButtons[event->button];
+            pads[i].buttons |= button;
             PlaysWith( i );
         } else {
-            pads[i].buttons &= ~padButtons[event->button];
+            pads[i].buttons &= ~button;
         }
     }
 }
@@ -522,7 +544,8 @@ static void OnPadAxis( const SDL_ControllerAxisEvent *event )
         pads[i].triggers = ( pads[i].triggers & ~BUTTON_L2 ) | ( event->value > TRIGGER_REST ? BUTTON_L2 : 0 );
         break;
     case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:
-        pads[i].triggers = ( pads[i].triggers & ~BUTTON_R2 ) | ( event->value > TRIGGER_REST ? BUTTON_R2 : 0 );
+        pads[i].triggers = event->value > ( pads[i].triggers & BUTTON_RTRIGGER ? TRIGGER_LET_GO : TRIGGER_REST )
+                           ? pads[i].triggers | BUTTON_RTRIGGER : pads[i].triggers & ~BUTTON_RTRIGGER;
         break;
     }
 }

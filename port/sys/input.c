@@ -11,7 +11,7 @@
 static const char *const buttonNames[] = {
     "select", "l3", "r3", "start", "up", "right", "down", "left",
     "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square",
-    "rstick", "tab", "f", "rctrl"
+    "rstick", "tab", "f", "rctrl", "rtrigger"
 };
 #define NAMES           ( sizeof( buttonNames ) / sizeof( buttonNames[0] ) )
 
@@ -83,6 +83,11 @@ void Input_IgnoreHeld( void )
     ignored = ~0u;
 }
 
+void Input_HeedHeld( void )
+{
+    ignored = 0;
+}
+
 unsigned Input_Buttons( int port )
 {
     static int  asking;
@@ -100,6 +105,7 @@ unsigned Input_Buttons( int port )
             held |= presses[i].buttons;
         }
     }
+    held = Forward_TakeTrigger( held );
     // the cross of a controller cannot be pressed on two sides
     if ( ( held & ( BUTTON_LEFT | BUTTON_RIGHT ) ) == ( BUTTON_LEFT | BUTTON_RIGHT ) ) {
         held &= ~( BUTTON_LEFT | BUTTON_RIGHT );
@@ -115,5 +121,5 @@ unsigned Input_Buttons( int port )
     if ( forwardSpeed ) {
         Forward_Look( held & ~ignored );
     }
-    return held & ~ignored & GAME_BUTTONS;
+    return MiniMap_Look( held & ~ignored & GAME_BUTTONS );
 }

@@ -13,7 +13,7 @@ music id
 say the tune
 wait 30
 loop times
-    hold rstick
+    hold rtrigger
     wait on
     hold none
     wait off

@@ -283,7 +283,7 @@ def before():
             for path in [*files, card]:
                 path.unlink()
             (OUT / (title + '.ram')).unlink(missing_ok=True)
-            return data, [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
+            return data, [re.sub(r'0x[0-9a-fA-F]{5,}', '', line) for line in log.splitlines()
                           if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
 
         runs = list(POOL.map(one, [(program, number) for number in range(4) for program in (old, PROGRAM)]))
@@ -295,13 +295,14 @@ def before():
                 assert all(data[i] == olds[0][0][i] for data, _ in runs), scene + ': another video memory'
                 continue
             # places of the program itself are others at each start and in each program: jumps where a function of the libraries
-            # begins, its own code, on the stack, and that stack
+            # begins, its own code, on the stack, that stack, and its memory (20 MB from 0x400000 on)
             views = [memoryview(data[i]).cast('I') for data, _ in olds + news]
             differ = [at for at, word in enumerate(views[0]) if any(view[at] != word for view in views)]
             steady = [at for at in differ if len({view[at] for view in views[:4]}) == 1 and len({view[at] for view in views[4:]}) == 1]
             steady = [at for at in steady if at * 4 >= CODE_END or owner(places, at * 4)[1]]
-            steady = [at for at in steady if not all(0x400000 < view[at] & 0xFFFFFF < 0x600000 or 0x400000 < view[at] < 0x1000000
-                                                     for view in views)]
+            steady = [at for at in steady if not all(0x400000 < view[at] & 0xFFFFFF < 0x600000 or 0x400000 < view[at] < 0x2000000
+                                                     or (view[at] & 0xFF == 0xB8 and 0x400000 < view[at] >> 8 < 0x600000)
+                                                     for view in views)]             # B8: the first byte of such a jump
             assert not steady, '%s: %d words differ: %s' % (scene, len(steady), ', '.join(
                 '0x%X %s, 0x%X and 0x%X' % (at * 4, owner(places, at * 4)[0], views[0][at], views[-1][at]) for at in steady[:4]))
             count = max(count, len(differ))

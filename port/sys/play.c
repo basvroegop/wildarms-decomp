@@ -37,6 +37,8 @@
 //                                  moment without a button, and closes again, with another resolution, shape and
 //                                  set of button symbols; the script stands still with the game, so a run has to end the
 //                                  same with it and without; settings 0: no more, and all as they were
+//     map SIZE NAME                writes a map of every room here, SIZE dots for a tile (mapsheet.c)
+//     maplook LOOK ALL             the player's maps in another look (mapdraw.h: 0 to 2); ALL 1: also what has not been seen
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
@@ -969,6 +971,20 @@ static int Step( const char *text )
     if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
         Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );
         Screen_WriteShot( other, word[0] == 'd' ? SHOT_RAM : p[0] == '-' ? SHOT_VRAM : SHOT_SCREEN );
+        return 1;
+    }
+    if ( !strcmp( word, "map" ) ) {
+        TakeValue( p, &value );
+        Expand( strchr( p, ' ' ), other, sizeof( other ) );
+        MapSheet_Write( other, value );
+        return 1;
+    }
+    if ( !strcmp( word, "maplook" ) ) {
+        long all;
+
+        TakeValue( TakeValue( p, &value ), &all );
+        mapLook = value;
+        mapAll = all;
         return 1;
     }
     if ( !strcmp( word, "say" ) ) {

@@ -24,12 +24,17 @@ static int      keysChanged;                        // counts that
 
 int Buttons_Set( void )
 {
-    return buttonSymbols == SYMBOLS_AUTOMATIC ? __atomic_load_n( &padSet, __ATOMIC_RELAXED ) : buttonSymbols;
+    int pad = __atomic_load_n( &padSet, __ATOMIC_RELAXED );
+
+    return buttonSymbols == SYMBOLS_AUTOMATIC || ( buttonSymbols == SYMBOLS_NINTENDO && pad == SYMBOLS_NINTENDO_OWN ) ? pad : buttonSymbols;
 }
 
 void Buttons_SetPad( int set )
 {
-    static const char *const names[] = { "PlayStation", "Xbox", "Steam Deck", "Nintendo", "keyboard" };
+    static const char *const names[] = {
+        [SYMBOLS_PLAYSTATION] = "PlayStation", [SYMBOLS_XBOX] = "Xbox", [SYMBOLS_DECK] = "Steam Deck", [SYMBOLS_NINTENDO_OWN] = "Nintendo",
+        [SYMBOLS_KEYBOARD] = "keyboard"
+    };
 
     if ( __atomic_exchange_n( &padSet, set, __ATOMIC_RELAXED ) != set ) {
         Log_Print( LOG_PAD, "button symbols that suit: %s", names[set] );

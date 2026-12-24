@@ -64,14 +64,35 @@ static const choice_t speeds[] = {
     { "4", "4 x", "--fast-forward=4" }, {}
 };
 static const choice_t forwardButtons[] = {
-    { "rstick", "Right stick", "--forward-button=rstick" }, { "r3", "Press right stick", "--forward-button=r3" },
-    { "l3", "Press left stick", "--forward-button=l3" }, {}
+    { "r2", "Right trigger", "--forward-button=r2" }, { "rstick", "Right stick", "--forward-button=rstick" },
+    { "r3", "Press right stick", "--forward-button=r3" }, { "l3", "Press left stick", "--forward-button=l3" }, {}
 };
 static const choice_t forwardKeys[] = {
     { "tab", "Tab", "--forward-key=tab" }, { "f", "F", "--forward-key=f" }, { "rctrl", "Right Ctrl", "--forward-key=rctrl" }, {}
 };
 static const choice_t forwardWays[] = {
     { "hold", "While held", "--forward-hold" }, { "switch", "On and off", "--forward-switch" }, {}
+};
+static const choice_t smallMaps[] = {
+    { "off", "Off", "--small-map=off" }, { "upperright", "Upper right", "--small-map=upperright" },
+    { "upperleft", "Upper left", "--small-map=upperleft" }, { "lowerright", "Lower right", "--small-map=lowerright" },
+    { "lowerleft", "Lower left", "--small-map=lowerleft" }, {}
+};
+static const choice_t largeMaps[] = {
+    { "off", "Off", "--large-map=off" }, { "select", "On Select", "--large-map=select" }, {}
+};
+static const choice_t mapLooks[] = {
+    { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
+    { "dark", "Rest darkened", "--map-look=dark" }, {}
+};
+static const choice_t chestMarks[] = {
+    { "off", "Off", "--no-map-chests" }, { "on", "On", "--map-chests" }, {}
+};
+static const choice_t peopleMarks[] = {
+    { "off", "Off", "--no-map-people" }, { "on", "On", "--map-people" }, {}
+};
+static const choice_t trails[] = {
+    { "off", "Off", "--no-map-trail" }, { "on", "On", "--map-trail" }, {}
 };
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
@@ -104,11 +125,23 @@ static const setting_t settings[] = {
     { .name = "forward", .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
       .help = { "Speeds up the game, not the music.", "Off: its button does nothing." } },
     { .name = "forwardbutton", .label = "Forward button", .value = &forwardButton, .choices = forwardButtons,
-      .help = { "On a controller: the right stick", "pushed to a side, or a stick pressed." } },
+      .help = { "R2 then no longer turns a page down in", "lists. The right stick is always free." } },
     { .name = "forwardkey", .label = "Forward key", .value = &forwardKey, .choices = forwardKeys,
       .help = { "On the keyboard.", "" } },
     { .name = "forwardway", .label = "Forward works", .value = &forwardSwitch, .choices = forwardWays,
       .help = { "As long as you hold the button, or", "from one press to the next." } },
+    { .name = "smallmap", .label = "Small map", .value = &smallMap, .choices = smallMaps,
+      .help = { "The room you are in, in a corner: as", "much of it as you have seen." } },
+    { .name = "largemap", .label = "Large map", .value = &largeMap, .choices = largeMaps,
+      .help = { "Select shows the room, unless you have", "given it a use in the game's options." } },
+    { .name = "maplook", .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
+      .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
+    { .name = "mapchests", .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
+      .help = { "A pink box for a chest that you have", "seen and not opened yet." } },
+    { .name = "mappeople", .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
+      .help = { "A green dot for a person or an animal,", "in the part that you have seen." } },
+    { .name = "maptrail", .label = "Trail on maps", .value = &mapTrail, .choices = trails,
+      .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,

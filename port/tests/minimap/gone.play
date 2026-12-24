@@ -1,0 +1,28 @@
+# gone.play -- where there is no map: pictures named after what the game does, and "walk", where there is one
+#     slot=N name=PATH
+include port/tests/load.play
+let fading : screenFade:2
+until fading == 0 max 600                            # the field comes up slowly
+wait 60
+shot $name-walk.png
+press triangle
+wait 30
+shot $name-menu.png
+press select                                         # and no large one
+wait 10
+shot $name-menuselect.png
+press circle
+wait 60
+shot $name-walk2.png
+wait 10
+battle 20
+until running & 0x04000000 max 200
+wait 10
+shot $name-wipe.png
+until running !& 0x04000000 max 400
+wait 200
+shot $name-battle.png
+press select
+wait 10
+shot $name-battleselect.png
+stop

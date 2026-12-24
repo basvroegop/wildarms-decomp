@@ -1,0 +1,84 @@
+// mapview.h -- what a map of the place the party is in is drawn from (port/game/mapview.c reads it out of the game,
+// port/sys/mapdraw.c draws it). Plain numbers only: port/sys/ does not see the game's headers.
+#ifndef PORT_MAPVIEW_H
+#define PORT_MAPVIEW_H
+
+#define VIEW_DOORS      128
+#define VIEW_ROOMS      64
+#define VIEW_MARKS      128
+#define VIEW_TILES      256                 // no room is larger, across or down
+
+// one picture of 16 x 16 dots in video memory, as the game has it (fldTile_t)
+typedef struct {
+    unsigned char   u, v;
+    unsigned short  clut, tpage;
+    unsigned short  upper;                  // bits 0-11 the picture over it, 0x1000: only that one
+} viewPicture_t;
+
+// one of the two layers of tiles. The tile at x, z of the map is cells[( z + shiftZ ) % rows * cols + ( x + shiftX ) % cols]
+typedef struct {
+    int                     isDrawn;        // this room has it
+    int                     order;          // the greater one lies over the other
+    int                     moves;          // it does not keep its place against the ground: a sky, a far background
+    int                     cols, rows, shiftX, shiftZ;
+    const unsigned short    *cells;
+    const viewPicture_t     *pictures;
+    const unsigned          *attrs;         // a word for each picture, count of them for each height
+    int                     count;
+} viewLayer_t;
+
+typedef struct {
+    int     x0, z0, x1, z1;                 // in tiles, the last ones not included
+} viewRoom_t;
+
+// a place that leads elsewhere
+typedef struct {
+    int     x, z, w, h;                     // in dots: its middle and its size
+    int     height;                         // the leader's has to be the same
+    int     map;                            // where to: a map, or -1 for this one
+    int     toX, toZ;                       // the leader's place there, in dots; 0, 0: only into a house or out of it
+    int     area;                           // the house, or -1
+} viewDoor_t;
+
+// where the leader is
+typedef struct {
+    int     map, room, area;                // as in mapView_t; on the world map the room is -1
+    int     x, z;
+} viewPlace_t;
+
+// a thing or somebody in the room
+typedef enum { MARK_CHEST, MARK_PERSON } markKind_t;
+
+typedef struct {
+    int             x, z;                   // in dots, the middle
+    int             height;
+    markKind_t      kind;
+} viewMark_t;
+
+typedef struct {
+    int             map, room, area;        // the room is a number of rooms[]; area: the house he is in, or -1
+    int             world;                  // the world map: it goes round
+    viewRoom_t      bounds;                 // of the room, or of the house
+    viewRoom_t      seen;                   // the tiles that are on the screen now
+    int             leaderX, leaderZ;       // in dots, the middle of the leader
+    int             direction;              // 0 to 7, from north with the clock
+    int             height;                 // / 2 the layer that is walked on, % 2 which of its attributes count
+    int             leaderStands;           // not in the middle of a jump or a fall
+    viewLayer_t     layers[2];
+    viewRoom_t      rooms[VIEW_ROOMS];      // all of the map; where there is none, x0 == x1
+    int             doorCount;
+    viewDoor_t      doors[VIEW_DOORS];      // all of the map
+    int             markCount;
+    viewMark_t      marks[VIEW_MARKS];      // all of the map: the chests that are closed, and the people
+} mapView_t;
+
+int  MapView_IsShown( void );               // whether the party walks about, and nothing hides the field
+// Whether a new game or a loaded save is on its way; the data of that save, at the first moment of it, or NULL
+const unsigned char *MapView_StartedWith( int *isStarting );
+int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the card, without its header: is it of this moment?
+int  MapView_ReadPlace( viewPlace_t *place );   // also in a talk or a menu; 0 in a battle and between two maps
+int  MapView_IsSelectFree( void );          // the player has given Select no meaning in the game
+void MapView_Read( mapView_t *view );       // only while it does
+void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
+
+#endif

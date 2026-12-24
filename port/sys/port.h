@@ -107,10 +107,12 @@ void Settings_VBlank( void );
 extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
 extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
 
-extern volatile int setMenuOpen;                    // the menu is on the screen and the game stands still
+extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
 
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
+int  SetMenu_IsAsked( void );                       // it opens as soon as it can
+void SetMenu_HoldGame( int on );                    // the port has a screen of its own: the game's time and the disc's sound stand still
 
 /* ===== Faults (crash.c) ===== */
 
@@ -200,6 +202,7 @@ unsigned Clock_Microseconds( void );                // the host's time, to measu
 extern int  forwardSpeed, forwardButton, forwardKey, forwardSwitch;     // settings
 
 void Forward_Look( unsigned held );                 // the buttons now, on the game's thread
+unsigned Forward_TakeTrigger( unsigned held );      // them with a controller's R2 as fast forward's button, or as the game's
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
@@ -228,12 +231,14 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 #define BUTTON_TAB          0x20000                 // keys
 #define BUTTON_F            0x40000
 #define BUTTON_RCTRL        0x80000
+#define BUTTON_RTRIGGER     0x100000                // a controller's R2: the game's, unless fast forward has it (Forward_TakeTrigger)
 #define GAME_BUTTONS        ( 0xFFFF & ~( BUTTON_L3 | BUTTON_R3 ) )
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
 unsigned Input_Buttons( int port );
 void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
+void Input_HeedHeld( void );                        // and this takes it back
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
@@ -269,6 +274,7 @@ int  Card_Write( int slot, int sector, int count, const void *data );   // to me
 int  Card_Save( int slot );                         // now; 0 when the disk refuses, and the card is as it was before
 void Card_SaveSoon( int slot );                     // in half a second, unless more is written to the card
 void Card_VBlank( void );                           // a vertical blank passes: does that
+const char *Card_Path( int slot );
 int  Card_IsBusy( void );                           // something is on its way to the file
 int  Card_KeepOld( int slot );                      // before it is formatted: a copy of the file, if it holds anything
 
@@ -426,6 +432,7 @@ typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;
 int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE,...; 0 when it is wrong
 void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
 void Screen_WriteShot( const char *path, shot_t what );     // writes one now
+unsigned Screen_WritePicture( const char *path, const unsigned *dots, int w, int h );   // any other, 0xRRGGBB, packed; its bytes
 
 extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 
@@ -440,10 +447,27 @@ extern volatile int screenW, screenH;               // what the picture has to f
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
+/* ===== The maps for the player (minimap.c), and the tool that draws every room (mapsheet.c) ===== */
+
+enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_RIGHT, SMALLMAP_LOWER_LEFT };
+
+extern int  smallMap, largeMap, mapLook, mapChests, mapPeople, mapTrail;     // settings
+extern int  mapAll;                                 // no setting: for tests
+
+void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
+void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
+void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
+unsigned MiniMap_Look( unsigned held );             // the buttons now; without Select when that opens the large map
+void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
+void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
+int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
+void MapSheet_Write( const char *name, int size );
+
 /* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */
 
-// the setting, in this order, and what Buttons_Set gives (never the last one)
-enum { SYMBOLS_PLAYSTATION, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOLS_KEYBOARD, SYMBOLS_AUTOMATIC };
+// the setting, in this order, and what Buttons_Set gives (never SYMBOLS_AUTOMATIC). Nintendo's own controllers go by the letters and
+// not by the places (window.c), so for them the letters are on other buttons than when Nintendo's symbols are chosen for another one.
+enum { SYMBOLS_PLAYSTATION, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOLS_KEYBOARD, SYMBOLS_AUTOMATIC, SYMBOLS_NINTENDO_OWN };
 
 // the pictures of a set: L2, R2, L1, R1, triangle, circle, cross, square, SELECT and START, as the game has them
 #define BUTTON_SYMBOLS      10

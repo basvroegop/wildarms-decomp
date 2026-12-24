@@ -4,8 +4,11 @@
 // nothing of it: the music plays on as it was, and a sound effect sounds as it always does.
 //
 // Four settings: how fast (0: not at all), with which button of a controller, with which key, and whether it is on as long as
-// one holds that or from one press to the next. The buttons are ones the game has no use for: its own "Controller Config." can
-// give a meaning to every other. input.c asks here at each look at the buttons, on the game's thread.
+// one holds that or from one press to the next. input.c asks here at each look at the buttons, on the game's thread.
+//
+// The game has no use for the sticks and for these keys, but it has one for R2, the first choice on a controller: it turns a page down
+// in a list, and its own "Controller Config." can give it more. As long as fast forward is on in the settings and R2 is its button,
+// the game does not get it (Forward_TakeTrigger); else it is the game's as ever. The key that stands for R2 always is.
 //
 // Only WILDARMS.EXE goes faster, the game itself. The films, the title that waits for the end of its music, the logos and the
 // demonstration keep their own time (Program_IsPlayed).
@@ -15,7 +18,7 @@ int                     forwardSpeed;                   // 0: off, 1: twice, 2: 
 int                     forwardButton, forwardKey;
 int                     forwardSwitch;                  // a press turns it on, the next one off
 
-static const unsigned   buttons[] = { BUTTON_RSTICK, BUTTON_R3, BUTTON_L3 };
+static const unsigned   buttons[] = { BUTTON_RTRIGGER, BUTTON_RSTICK, BUTTON_R3, BUTTON_L3 };
 static const unsigned   keys[] = { BUTTON_TAB, BUTTON_F, BUTTON_RCTRL };
 
 #define BOTH_STICKS     ( BUTTON_L3 | BUTTON_R3 )       // these open the settings menu
@@ -28,6 +31,17 @@ static int              ended;                          // Forward_End
 void Forward_End( void )
 {
     __atomic_store_n( &ended, 1, __ATOMIC_SEQ_CST );
+}
+
+#define TO_TITLE        ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 )    // with R2: the game's way back to it
+
+unsigned Forward_TakeTrigger( unsigned held )
+{
+    if ( !( held & BUTTON_RTRIGGER ) || ( forwardSpeed && buttons[forwardButton] == BUTTON_RTRIGGER && Program_IsPlayed()
+                                          && ( held & TO_TITLE ) != TO_TITLE ) ) {
+        return held;
+    }
+    return ( held & ~BUTTON_RTRIGGER ) | BUTTON_R2;
 }
 
 void Forward_Look( unsigned held )
@@ -60,7 +74,7 @@ int Forward_Speed( void )
     return on ? forwardSpeed + 1 : 1;
 }
 
-/* ===== The sign: two triangles in the upper right corner, white with a dark edge ===== */
+/* ===== The sign: two triangles in the upper right corner, white with a dark edge. In the left one, when the small map has the right ===== */
 
 #define SIGN_W          13                              // of the console's dots, with the edge
 #define SIGN_H          11
@@ -82,7 +96,7 @@ static int IsWhite( int x, int y )
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 {
     int across = by * ( w - more > 320 ? 2 : 1 ), down = by * ( h > 256 ? 2 : 1 );
-    int y = row / down - MARGIN, left = w * by / across - MARGIN - SIGN_W, x, i, j;
+    int y = row / down - MARGIN, left = smallMap == SMALLMAP_UPPER_RIGHT ? MARGIN : w * by / across - MARGIN - SIGN_W, x, i, j;
 
     if ( y < 0 || y >= SIGN_H || left < 0 ) {
         return;

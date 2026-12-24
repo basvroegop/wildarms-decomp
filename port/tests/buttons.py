@@ -12,6 +12,8 @@ NAME picks checks by the start of their names; without one, all of them.
                 picture they are there too
     change      another set from the settings menu while the symbols are on the screen, and back again
     pads        "Automatic" with a window: controllers of all makes, one after the other, while the symbols are on the screen
+    letters     Nintendo's controllers go by the letters, all others by the places, whatever symbols are chosen: what each of the
+                four buttons gives, and the symbols in "Controller Config.", the settings menu and the title that go with it
 
 What it writes goes to build/port/buttons/ (never into git); sheet.png has both places with every set, and the settings menu.
 """
@@ -176,10 +178,111 @@ def pads():
         game.stop()
     files = dict(zip(('PlayStation', 'Xbox', 'Steam Deck', 'Nintendo', 'keyboard'), SETS))
     for name, picture in seen:
+        if name == 'Nintendo':                              # with the letters on other buttons: see letters
+            continue
         wrong = [dot for dot in others(picture + '.png', 'place-%s-0.png' % files[name])
                  if any(x0 <= dot[0] < x1 and y0 <= dot[1] < y1 for x0, y0, x1, y1 in CONTROLLER)]
         assert not wrong, '%s, %s: other symbols on the screen, at %s' % (picture, name, wrong[:3])
     return ', '.join(name for name, _ in seen)
+
+
+# how the rows of "Controller Config." look with Nintendo's own controller, by the rows with Nintendo's symbols on another one, where
+# the letters go by the places: Menu X, Tools Y, Accept B, Cancel A, Role, Dash B
+BY_LETTER = 1, 0, 3, 2, 4, 3
+PRO = 'plug 057e 2009 Nintendo Switch Pro Controller'
+LETTERS = [('pro-auto', PRO, 'auto', True), ('pro-nintendo', PRO, 'nintendo', True), ('pro-xbox', PRO, 'xbox', True),
+           ('other-nintendo', 'plug 1234 5678 Some controller', 'nintendo', False),     # as an Xbox one, with SDL's usual order
+           ('deck-nintendo', 'plug 28de 1205 Steam Deck Controller', 'nintendo', False),
+           ('sony-nintendo', 'plug 054c 0ce6 DualSense', 'nintendo', False)]
+
+
+def white(picture, x0, y0, x1, y1):
+    """the letters' dots in a part of a picture"""
+    rows = read(OUT / picture)[y0:y1]
+    return [(x, y) for y, row in enumerate(rows) for x in range(x1 - x0) if min(row[(x0 + x) * 3:(x0 + x) * 3 + 3]) >= 200]
+
+
+def letters():
+    def one(case):
+        title, plug, symbols, by_letter = case
+        name = 'letters-' + title
+        copy = OUT / (name + '.mcd')
+        shutil.copy(BEST, copy)
+        game = deck.Game(name, '--buttons=' + symbols, play=PLAYS + 'stay.play,slot=0,name=%s' % (OUT / name), card=copy)
+
+        def picture():
+            """the first whole one from now on"""
+            time.sleep(0.4)
+            start = time.monotonic()
+            game.wait('picture build', start)
+            return re.search(r'letters-[\w-]+', [line for _, line in game.lines if 'picture build' in line][-1])[0] + '.png'
+
+        try:
+            game.wait(name + '-0.png')
+            game.tell(plug)
+            game.wait('controller: ' + plug.split(' ', 3)[3], limit=5)
+            config = picture()
+            for number in 7, 8:                             # both sticks: the settings menu
+                game.tell('button %d 1' % number)
+            game.wait('settings: the menu opens', limit=5)
+            for number in 7, 8:
+                game.tell('button %d 0' % number)
+            game.wait('controller: buttons 0000', time.monotonic() - 0.05, limit=2)
+            time.sleep(0.15)                                # what is held as the menu opens does not count
+            for _ in range(settings.ROWS.index('buttons')):         # the line that shows the four of them
+                game.wait('controller: buttons 0040', game.tell('button 12 1'), limit=2)
+                time.sleep(0.05)
+                game.wait('controller: buttons 0000', game.tell('button 12 0'), limit=2)
+                time.sleep(0.05)
+            menu = picture()
+            #      below   right   left    above
+            codes = ('2000', '4000', '1000', '8000') if by_letter else ('4000', '2000', '8000', '1000')
+            for number in 2, 3, 1, 0:
+                last = game.wait('controller: buttons ' + codes[number], game.tell('button %d 1' % number), limit=2)
+                game.wait('controller: buttons 0000', game.tell('button %d 0' % number), limit=2)
+                if codes[number] == '2000':                 # the circle, which goes back, and only that
+                    game.wait('settings: the game goes on', last, limit=2)
+                else:
+                    time.sleep(0.2)
+                    gone = any('settings: the game goes on' in line for _, line in game.lines)
+                    assert gone == (number == 0 and not by_letter), 'button %d closes the menu' % number
+            game.end()
+        finally:
+            game.stop()
+        if symbols == 'nintendo' or symbols == 'auto':
+            for row in range(6):
+                area, usual = CONTROLLER[row], CONTROLLER[BY_LETTER[row] if by_letter else row]
+                assert white(config, *area) == white('place-nintendo-0.png', *usual), '%s: row %d of %s' % (title, row, config)
+        else:
+            wrong = [dot for dot in others(config, 'place-%s-0.png' % symbols)
+                     if any(x0 <= dot[0] < x1 and y0 <= dot[1] < y1 for x0, y0, x1, y1 in CONTROLLER)]
+            assert not wrong, '%s: other symbols, at %s' % (config, wrong[:3])
+        faces = [white(menu, 174 + 18 * i, 8, 174 + 18 * i + 14, 26) for i in range(4)]
+        return title, faces
+
+    def title_screen():
+        copy = OUT / 'letters-title.mcd'
+        shutil.copy(BEST, copy)
+        game = deck.Game('letters-title', '--buttons=auto', '--intro', '--play=%stitle.play,name=%s' % (PLAYS, OUT / 'letters'),
+                         card=copy)
+        try:
+            game.tell(PRO)
+            game.wait('letters-title.png', limit=120)
+            time.sleep(0.2)
+            game.end()
+        finally:
+            game.stop()
+        assert not others('letters-title.png', 'place-nintendo-title.png'), 'the title has another symbol'
+
+    first = POOL.submit(title_screen)
+    faces = dict(POOL.map(one, LETTERS))
+    first.result()
+    place = faces['other-nintendo']                          # triangle, circle, cross, square: X A B Y
+    assert all(place) and len(set(map(tuple, place))) == 4, 'the four symbols of the settings menu are not found'
+    for title, _, symbols, by_letter in LETTERS:
+        if symbols != 'xbox':
+            assert faces[title] == ([place[3], place[2], place[1], place[0]] if by_letter else place), title + ': the settings menu'
+    return ', '.join(title for title, *_ in LETTERS) + ' and the title'
 
 
 def sheet():
@@ -197,9 +300,9 @@ def main():
     deck.SHIM = OUT / 'deck_shim.so'
     subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'],
                    check=True)
-    checks = (same_controller, same_prompt, same_menus, same_battle, same_save, places, change, pads)
+    checks = (same_controller, same_prompt, same_menus, same_battle, same_save, places, change, pads, letters)
     failed = done = 0
-    for check in checks:                                    # places first makes the pictures the last two compare with
+    for check in checks:                                    # places first makes the pictures the last three compare with
         if names and not any(check.__name__.startswith(name) for name in names):
             continue
         done += 1

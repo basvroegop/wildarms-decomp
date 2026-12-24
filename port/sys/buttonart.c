@@ -185,7 +185,7 @@ typedef struct {
 
 #define PAD_WORD        "Wk"
 
-// In the order of BUTTON_SYMBOLS (port.h). Which place a button has: port/sys/window.c, padButtons.
+// In the order of BUTTON_SYMBOLS (port.h). Which place a button has: port/sys/window.c, padButtons and ByLetter.
 static const symbolArt_t sets[][BUTTON_SYMBOLS] = {
     [SYMBOLS_XBOX] = {
         { PLATE, "LT", PAD_WORD }, { PLATE, "RT", PAD_WORD }, { PLATE, "LB", PAD_WORD }, { PLATE, "RB", PAD_WORD },
@@ -197,9 +197,14 @@ static const symbolArt_t sets[][BUTTON_SYMBOLS] = {
         { BALL, "Y", "Wk" }, { BALL, "B", "Wk" }, { BALL, "A", "Wk" }, { BALL, "X", "Wk" },
         { PILL, "VIEW", PAD_WORD }, { PILL, "MENU", PAD_WORD }
     },
-    [SYMBOLS_NINTENDO] = {
+    [SYMBOLS_NINTENDO] = {                      // by the places, for a controller of another make
         { PLATE, "ZL", PAD_WORD }, { PLATE, "ZR", PAD_WORD }, { PLATE, "L", PAD_WORD }, { PLATE, "R", PAD_WORD },
         { BALL, "X", "Wk" }, { BALL, "A", "Wk" }, { BALL, "B", "Wk" }, { BALL, "Y", "Wk" },
+        { BALL, "-", PAD_WORD }, { BALL, "+", PAD_WORD }
+    },
+    [SYMBOLS_NINTENDO_OWN] = {                  // A says yes, as on their own console
+        { PLATE, "ZL", PAD_WORD }, { PLATE, "ZR", PAD_WORD }, { PLATE, "L", PAD_WORD }, { PLATE, "R", PAD_WORD },
+        { BALL, "Y", "Wk" }, { BALL, "B", "Wk" }, { BALL, "A", "Wk" }, { BALL, "X", "Wk" },
         { BALL, "-", PAD_WORD }, { BALL, "+", PAD_WORD }
     },
     [SYMBOLS_KEYBOARD] = {
@@ -422,7 +427,7 @@ static int TitleWidth( const char *word )
 void ButtonArt_DrawTitle( int set, titlePicture_t game, titlePicture_t to )
 {
     static const char *const    words[] = { [SYMBOLS_XBOX] = "MENU", [SYMBOLS_DECK] = "MENU", [SYMBOLS_NINTENDO] = "+",
-                                            [SYMBOLS_KEYBOARD] = "SPACE" };
+                                            [SYMBOLS_NINTENDO_OWN] = "+", [SYMBOLS_KEYBOARD] = "SPACE" };
     const char                  *word = words[set];
     int                         last = TITLE_W - LAST_FROM, wide = TitleWidth( word );
     int                         gap = ( TITLE_W - FIRST_W - wide - last ) / 2, at, x, y;

@@ -1,0 +1,38 @@
+# trigger.play -- whether the game sees a controller's R2 (rtrigger):  slot=N,game=0|1 (what is expected)
+include port/tests/load.play
+let held : padHeld:4
+wait 60
+hold rtrigger
+wait 6
+if game == 1
+    if held !& 2
+        fail the game does not get R2
+    end
+else
+    if held & 2
+        fail the game gets R2 while it is the button of fast forward
+    end
+end
+hold none
+wait 10
+hold r2                                              # the key that stands for it
+wait 6
+if held !& 2
+    fail the game does not get the key
+end
+hold none
+wait 10
+press l3+r3                                          # over the settings menu it is neither's
+wait 20
+hold rtrigger
+wait 20
+hold none
+wait 4
+press circle
+wait 20
+hold rtrigger
+wait 6
+hold rtrigger+start+select+l1+l2+r1 40               # with the other five it leads to the title
+program opening max 300
+wait 30
+stop

@@ -15,7 +15,7 @@ Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = tria
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or choose Settings in the game's own Options window: full
 screen, picture size, picture shape, resolution, smooth movement, dithering, button symbols, volume, the way into
-a battle, the 255 item fix, fast forward, the start (with or without the film), the keyboard.
+a battle, the 255 item fix, fast forward, the maps, the start (with or without the film), the keyboard.
 They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
 open over a film or while a save is read or written.
 Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
@@ -25,15 +25,26 @@ Resolution: 1 x is the original's picture. 2 x to 4 x draw battles and the view 
 people and letters stay as they are. Smooth movement keeps slowly moving models from trembling, from 2 x on. On a machine
 that is too slow the resolution goes down a step by itself; the game keeps its speed.
 Button symbols: the game shows buttons in "Controller Config." and on the title. They can be those of PlayStation, Xbox,
-Steam Deck or Nintendo, the keys of the keyboard, or, with "Automatic", those of the controller you use. The buttons
-themselves stay where they are: on a Nintendo controller B, the lower one, is cross (yes).
+Steam Deck or Nintendo, the keys of the keyboard, or, with "Automatic", those of the controller you use.
+Nintendo controllers go by their letters: A, on the right, is cross (yes), B, below, is circle (no), X is square and Y is
+triangle. All others go by the places. When Steam stands in between (Steam Input) the game cannot see that it is a
+Nintendo controller: then B, below, says yes; "Nintendo", chosen by hand, shows it so.
 Into a battle: "Quick" is a short fade to black instead of the picture that breaks up.
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
-Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you push the
-right stick to any side (keyboard: Tab), and the music plays on as it was. Settings can choose another button or key,
-and one press for on and the next for off. Two small triangles in a corner show it. Films and the title keep their
-speed. The time played in your saves counts along: ten minutes at 3 x are half an hour.
+Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold
+the right trigger, R2 (keyboard: Tab), and the music plays on as it was. R2 then no longer turns a page down in lists,
+nor does what you gave it in "Controller Config."; if you miss that, choose the right stick, pushed to any side, in
+Settings. Another key, or one press for on and the next for off, is there too. Two small triangles in a corner show
+it. Films and the title keep their speed. The time played in your saves counts along: ten minutes at 3 x are half an
+hour.
+Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map" opens
+one of the room with Select (keyboard: Backspace); the direction pad moves it, Select closes it. If "Controller Config."
+has given Select a use of its own, that one counts. "Look of the maps": the game's own picture made small, only the
+ground you can walk on, or the picture with the rest darkened; the last two can lack ground that you have not stood on yet.
+The maps can also mark chests you have not opened (pink), people (green) and your last steps (dots), each if you want.
+They show what you have seen, and that is kept when you save: in card1.mcd.maps beside your card. It is a file of this
+port only. Your saves do not need it: without it the maps begin empty again. To take the maps along, copy both files.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game", or "./wildarms --skip-intro" in a terminal.
