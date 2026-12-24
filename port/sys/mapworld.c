@@ -215,8 +215,7 @@ static void WriteLine( mapPage_t *page )
     x = MapPage_Write( page, x, y, "Zoom" ) + 10 * by;
     x = MapPage_Button( page, x, y, SYMBOL_TRIANGLE );
     x = MapPage_Write( page, x, y, "Party" ) + 10 * by;
-    x = MapPage_Button( page, x, y, SYMBOL_SELECT );
-    MapPage_Write( page, x, y, "Close" );
+    MapPage_CloseButton( page, x, y );
 }
 
 /* ===== The page ===== */
@@ -298,6 +297,7 @@ void MapWorld_Run( const mapView_t *view )
     at = sizes[0] * 2 < page.by * 3;            // the whole of it when that is not too small
     middleX = view->leaderX;
     middleZ = view->leaderZ;
+    page.uses = BUTTON_CIRCLE | BUTTON_CROSS | BUTTON_TRIANGLE | BUTTON_L1 | BUTTON_R1;
     do {
         Update( view, &page );
         end = MapPage_Show( &page );

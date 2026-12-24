@@ -57,7 +57,7 @@ OUT = Path('build/port/minimap/test')
 PLAYS = 'port/tests/minimap/'
 POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 1)))
 MAPS = 9, 14, 18, 36, 37, 42, 52, 63                # towns, a castle, caves, towers
-BOTH = '--small-map=upperright', '--large-map=select'
+BOTH = '--small-map=upperright', '--large-map=on'
 ARROW = b'\xf8\x30\x20'
 MARGIN, SMALL, TILE = 7, (80, 60), 2                # minimap.c, in the console's dots
 TOP = 8                                             # the field begins that far down in the picture
@@ -801,7 +801,7 @@ def contents():
     def one(job):
         number, where, by, closed = job
         title = 'contents-%d' % number
-        log = run(title, 'rooms', '--large-map=select', *WHOLE, '--resolution=%d' % by, large=1, closed=closed, look=0,
+        log = run(title, 'rooms', '--large-map=on', *WHOLE, '--resolution=%d' % by, large=1, closed=closed, look=0,
                   **dict(entrance(number), **where))
         for step in 0, 2:
             (OUT / ('%s-%d.png' % (title, step))).unlink(missing_ok=True)       # the large map stays, to be looked at
@@ -932,7 +932,7 @@ def kept_card(title, maps=None):
     return card
 
 
-FLAT = '--large-map=select', '--map-look=flat'
+FLAT = '--large-map=on', '--map-look=flat'
 SEAL = dict(slot=1, walk=1, save=1, to=3)           # a save in front of a seal, and the one it goes over
 
 

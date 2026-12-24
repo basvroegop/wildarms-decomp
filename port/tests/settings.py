@@ -12,10 +12,14 @@ NAME picks checks by the start of their names; without one, all of them.
     same_...        the same play with the menu opening every second or so and without it: the same memory at the end,
                     in the field, a dialogue, on the way through doors, in the menus, a battle, a save, from the title on
     closing         the button that closes the menu, or was held when it opened, does not reach the game
+    quit            "Quit game", over the title, at the saves, in the field and in a battle: asked twice, and then as the window's close box:
+                    exit code 0, what was changed in the settings file, the card as it was
     entry           the way in from the game's own Options window
     pages           the pages behind its other entries, and the way on from them to the game's own page and back
     frame           the menu has the windows that the player has drawn in the game's own editor
     busy            no menu over a film; over the logos, the title and the choice of a save there is one
+    startline       the title and the choice of a save say what opens it there, and that button does; what is chosen stays; not in the
+                    game's own Options, "Load"; the title's secret sequence of buttons works as ever
     dithering, volume, start    what these options do
     clock           by the real clock, with a window: the game loses no time, and its pictures come evenly again
 
@@ -53,14 +57,18 @@ DEFAULTS = dict(screen=0, size=0, aspect=0, resolution=0, smooth=0, dithering=0,
                 smallmap=0, largemap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0,
                 battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
-DEFAULTS.update(forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)     # numbers of buttons; these have no line there
+# numbers of buttons; these have no line there
+DEFAULTS.update(largemapbutton=9, largemapbutton2=0, smallmapbutton=0, smallmapbutton2=0,
+                forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
-             smallmap=('upperright', 1), largemap=('select', 1), maplook=('flat', 1),
+             smallmap=('upperright', 1), largemap=('on', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapcontents=('on', 1),
              mappeople=('on', 1), maptrail=('on', 1),
              battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
-             forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))                # a word of the file and its value
+             largemapbutton=('touchpad', 19), largemapbutton2=('r1', 4), smallmapbutton=('back1', 14), smallmapbutton2=('rctrl', 22),
+             forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))
+# each: a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
 
@@ -116,6 +124,7 @@ def file_read():
                   'volume = 99999999999999999999\ndithering = off\n', dict(quiet, dithering=1), 9),
         'long': ('volume = ' + '4' * 5000 + '\n' + 'x' * 5000 + ' = 1\nvolume = 5', dict(quiet, volume=5), 2),
         'before': ('mapchests = on           # off, on\nmappeople = on\n', dict(quiet, mapchests=1, mappeople=1), 0),  # it had two choices
+        'select': ('largemap = select        # off, select\n', dict(quiet, largemap=1), 0),     # and this one another word
         'empty': ('', quiet, 0),
         'zeros': ('volume = 4\n' + '\0' * 100, quiet, 1),
         'huge': ('volume = 4\n' + 'a' * 70000, quiet, 1),
@@ -239,7 +248,9 @@ def file_order():
                    smooth='--smooth', dithering='--dither', buttons='--buttons=playstation', volume='--volume=9',
                    battle='--no-quick-battle', itemfix='--no-item-fix', forward='--fast-forward=off',
                    forwardhold='--forward-hold=r3', forwardhold2='--forward-hold2=tab', forwardswitch='--forward-switch=none',
-                   forwardswitch2='--forward-switch2=none',
+                   forwardswitch2='--forward-switch2=none', largemapbutton='--large-map-button=select',
+                   largemapbutton2='--large-map-button2=none', smallmapbutton='--small-map-button=none',
+                   smallmapbutton2='--small-map-button2=none',
                    smallmap='--small-map=off', largemap='--large-map=off', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count',
                    mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard')
@@ -263,6 +274,7 @@ def file_order():
 VOICES = ((0x80104A70, 0x18), (0x80104F10, 0x60), (0x800F7EB8, 0x30))       # voiceSlots, voiceSfx, voiceFrames
 
 
+QUITS = 'saves', 'title', 'field', 'battle'          # the numbers in quit.play
 SCENES = ('', 'field', 'battle', 'menus', 'walk', 'save', 'title', 'talk')   # the numbers in same.play
 
 
@@ -329,6 +341,20 @@ def closing():
     return 'circle, F1, "Back" and other buttons held on: the game sees none of them, and the next press again'
 
 
+def quit():
+    def one(place):
+        path = OUT / ('quit-%s.txt' % place)
+        path.write_text('volume = 4\n')
+        log = run('quit-' + place, settings=path, card=True, intro=place == 'title',
+                  play='quit.play,place=%d,slot=%d,name=%s/quit-%s' % (QUITS.index(place), SLOT, OUT, place))
+        assert 'the player quits' in log and 'goes on' not in log.split('last time')[1], place + ': not that way'
+        assert re.match('volume = 5 ', path.read_text()), place + ': the settings are not kept'
+        assert (OUT / ('quit-%s.mcd' % place)).read_bytes() == Path(CARD).read_bytes(), place + ': another card'
+
+    list(POOL.map(one, QUITS))
+    return ', '.join(QUITS) + ': asked twice, and out with what was changed kept'
+
+
 def entry():
     log = run('entry', play='entry.play,slot=%d' % SLOT, card=True)
     opened = re.findall(r'the menu opens, page (.*)', log)
@@ -366,6 +392,15 @@ def busy():
     assert log.count('the menu opens') == 3, 'opened %d times' % log.count('the menu opens')
     return 'asked %d times during the film and not opened; over the logos, the title and the saves it is' % (
         film.count('not now'))
+
+
+def startline():
+    log = run('startline', play='startline.play,slot=%d,name=%s/startline' % (SLOT, OUT), card=True, intro=True)
+    assert log.count('the menu opens') == 3, 'opened %d times' % log.count('the menu opens')
+
+    code = run('startline-code', play='startcode.play', intro=True)
+    assert 'the menu opens' not in code
+    return 'on the title and at the saves, there and back; not in its own Options; the secret sequence works'
 
 
 # ===== What the options do =====
@@ -585,7 +620,7 @@ def desk_window():
 
 
 CHECKS = (file_read, file_write, file_place, file_order, same_field, same_talk, same_walk, same_menus, same_battle,
-          same_save, same_title, closing, entry, pages, frame, busy, dithering, volume, start)
+          same_save, same_title, closing, quit, entry, pages, frame, busy, startline, dithering, volume, start)
 ALONE = (clock, desk_keys, desk_window)             # these measure time
 
 

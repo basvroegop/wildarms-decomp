@@ -1,0 +1,45 @@
+# quit.play -- "Quit game", the second row from below, with a change on the way:  place=0..3 slot=N name=PATH
+let saves = 0
+let title = 1
+let field = 2
+let battle = 3
+include port/tests/names.play
+if place == title
+    include port/tests/start/title.play
+else
+    if place == saves
+        until cardState == 1 and screens == 1 max 2000
+    else
+        include port/tests/load.play
+        wait 60
+    end
+end
+if place == battle
+    battle 1 1
+    menu
+end
+wait 20
+press l3+r3
+wait 16
+press r1                                            # "Sound", and its first row, the volume
+wait 4
+press right
+wait 4
+loop 6                                              # to the first row,
+    press up
+end
+press up                                            # round to "Back"
+press up
+wait 4
+shot $name-row.png
+press cross
+wait 4
+shot $name-sure.png
+press down                                          # another row: it has to be asked twice again
+press up
+press cross
+wait 4
+say the last time
+press cross
+wait 10
+fail the program still runs

@@ -12,6 +12,7 @@ typedef struct {
     int         by;
     unsigned    held, pressed;                  // the buttons: now, and those that were not held a frame ago
     int         frames;                         // that the page has been open
+    unsigned    uses;                           // the buttons that do something on it; one of the map's among them does not close it
 } mapPage_t;
 
 typedef enum {
@@ -29,6 +30,7 @@ void MapPage_Close( pageEnd_t end );            // the game goes on
 // The game's letters, or a button of the set in force (its number as in buttons.c), from x, y on; where the next thing goes.
 int  MapPage_Write( mapPage_t *page, int x, int y, const char *text );
 int  MapPage_Button( mapPage_t *page, int x, int y, int symbol );
+void MapPage_CloseButton( mapPage_t *page, int x, int y );  // the last on the line: the one that closes it, and "Close"
 void MapPage_Line( mapPage_t *page );           // a dark strip at the bottom to write on, from MapPage_LineTop on
 int  MapPage_LineTop( const mapPage_t *page );
 void MapPage_Arrows( mapPage_t *page, int h, int left, int right, int up, int down );     // at the edges of its upper h dots: there is more

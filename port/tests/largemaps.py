@@ -47,7 +47,7 @@ KNOWN = 0x4FF000                                    # eight of the towns
 
 
 def run(title, play, *options, **names):
-    return minimap.run(title, PLAYS + play, '--large-map=select', *options, **names)
+    return minimap.run(title, PLAYS + play, '--large-map=on', *options, **names)
 
 
 def world(title, number, *options, by=1, known=KNOWN):
@@ -363,7 +363,7 @@ def world_trail():
 
 def world_item():
     for large in 0, 1:
-        minimap.run('item-%d' % large, PLAYS + 'item', '--large-map=' + ('off', 'select')[large], large=large, known=KNOWN, **WORLDS[0])
+        minimap.run('item-%d' % large, PLAYS + 'item', '--large-map=' + ('off', 'on')[large], large=large, known=KNOWN, **WORLDS[0])
     return 'by Select and from the menu; the game\'s own when the large map is off'
 
 

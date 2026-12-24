@@ -95,6 +95,7 @@ static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *
     ReadRow( from, by, row, to );
     if ( from == &area ) {
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
+        StartLine_Draw( to, row, from->w, from->h, from->more, by );
     }
     if ( from == &area && ( Rush_IsLight() ? Clock_Speed() > 1 : Forward_IsOn() ) ) {
         Forward_DrawSign( to, row, from->w, from->h, from->more, by );

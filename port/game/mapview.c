@@ -17,8 +17,6 @@
 #include "treasure.h"
 
 #define MIN( a, b )     ( ( a ) < ( b ) ? ( a ) : ( b ) )
-#define ACTION_SELECT   8                           // of padActionMasks: read by menus and the tools for finding faults only
-#define PAD_SELECT      0x100
 
 /* ===== The map ===== */
 
@@ -561,19 +559,6 @@ int MapView_IsSaveOfNow( const unsigned char *data )
 {
     return !memcmp( data + SAVED_FLAGS, gameFlags, sizeof( gameFlags ) )
            && !memcmp( data + SAVED_SCRIPT, &scriptBlock, sizeof( scriptBlock ) );
-}
-
-// The field has no use for Select, but "Controller Config." can give it one.
-int MapView_IsSelectFree( void )
-{
-    s32 i;
-
-    for ( i = 0; i < sizeof( padActionMasks ) / sizeof( *padActionMasks ); i++ ) {
-        if ( i != ACTION_SELECT && ( ( padActionMasks[i][0] | padActionMasks[i][1] ) & PAD_SELECT ) ) {
-            return 0;
-        }
-    }
-    return 1;
 }
 
 int MapView_ReadPlace( viewPlace_t *place )
