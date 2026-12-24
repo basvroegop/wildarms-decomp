@@ -49,9 +49,10 @@ static const choice_t ditherings[] = {
     { "on", "On", "--dither" }, { "off", "Off", "--no-dither" }, {}
 };
 static const choice_t symbols[] = {
-    { "playstation", "PlayStation", "--buttons=playstation" }, { "xbox", "Xbox", "--buttons=xbox" },
-    { "deck", "Steam Deck", "--buttons=deck" }, { "nintendo", "Nintendo", "--buttons=nintendo" },
-    { "keyboard", "Keyboard", "--buttons=keyboard" }, { "auto", "Automatic", "--buttons=auto" }, {}
+    { "playstation", "PlayStation", "--buttons=playstation" }, { "ps5", "PlayStation 5", "--buttons=ps5" },
+    { "xbox", "Xbox", "--buttons=xbox" }, { "deck", "Steam Deck", "--buttons=deck" },
+    { "nintendo", "Nintendo", "--buttons=nintendo" }, { "keyboard", "Keyboard", "--buttons=keyboard" },
+    { "auto", "Automatic", "--buttons=auto" }, {}
 };
 static const choice_t wipes[] = {
     { "original", "As the original", "--no-quick-battle" }, { "quick", "Quick", "--quick-battle" }, {}

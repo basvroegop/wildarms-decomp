@@ -496,7 +496,7 @@ void MapSheet_Write( const char *name, int size );
 
 // the setting, in this order, and what Buttons_Set gives (never SYMBOLS_AUTOMATIC). Nintendo's own controllers go by the letters and
 // not by the places (window.c), so for them the letters are on other buttons than when Nintendo's symbols are chosen for another one.
-enum { SYMBOLS_PLAYSTATION, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOLS_KEYBOARD, SYMBOLS_AUTOMATIC, SYMBOLS_NINTENDO_OWN };
+enum { SYMBOLS_PLAYSTATION, SYMBOLS_PS5, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NINTENDO, SYMBOLS_KEYBOARD, SYMBOLS_AUTOMATIC, SYMBOLS_NINTENDO_OWN };
 
 // the pictures of a set: L2, R2, L1, R1, triangle, circle, cross, square, SELECT and START, as the game has them
 #define BUTTON_SYMBOLS      10

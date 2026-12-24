@@ -32,7 +32,7 @@ int Buttons_Set( void )
 void Buttons_SetPad( int set )
 {
     static const char *const names[] = {
-        [SYMBOLS_PLAYSTATION] = "PlayStation", [SYMBOLS_XBOX] = "Xbox", [SYMBOLS_DECK] = "Steam Deck", [SYMBOLS_NINTENDO_OWN] = "Nintendo",
+        [SYMBOLS_PLAYSTATION] = "PlayStation", [SYMBOLS_PS5] = "PlayStation 5", [SYMBOLS_XBOX] = "Xbox", [SYMBOLS_DECK] = "Steam Deck", [SYMBOLS_NINTENDO_OWN] = "Nintendo",
         [SYMBOLS_KEYBOARD] = "keyboard"
     };
 

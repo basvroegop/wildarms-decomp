@@ -35,7 +35,7 @@ from resolution import BEST, SCENES, blocks, read   # noqa: E402
 
 OUT = Path('build/port/buttons')
 PLAYS = 'port/tests/buttons/'
-SETS = 'playstation', 'xbox', 'deck', 'nintendo', 'keyboard'
+SETS = 'playstation', 'ps5', 'xbox', 'deck', 'nintendo', 'keyboard'
 KINDS = {**{name: ('--buttons=' + name,) for name in (*SETS[1:], 'auto')},
          'xbox at 16:9, 4 x': ('--buttons=xbox', '--aspect=16:9', '--resolution=4')}
 POOL = ThreadPoolExecutor(8)
@@ -129,19 +129,19 @@ def change():
         run(title, 'change.play,row=%d,times=%d' % (row, times))
         return title
 
-    titles = list(POOL.map(one, range(1, 5)))
+    titles = list(POOL.map(one, range(1, len(SETS))))
     for times, title in enumerate(titles, 1):
         for picture, name in ('before', 'playstation'), ('after', SETS[times]), ('back', 'playstation'):
             wrong = others('%s-%s.png' % (title, picture), 'place-%s-0.png' % name)
             # the options' own windows behind it, with their moving parts, are at another moment
             wrong = [dot for dot in wrong if any(x0 <= dot[0] < x1 and y0 <= dot[1] < y1 for x0, y0, x1, y1 in CONTROLLER)]
             assert not wrong, '%s: %s is not as with %s from the start, at %s' % (title, picture, name, wrong[:3])
-    return 'all four sets, and back'
+    return 'all %d sets, and back' % (len(SETS) - 1)
 
 
 # ===== The controllers =====
 
-PADS = [('plug 054c 0ce6 DualSense', 'PlayStation'), ('plug 057e 2009 Nintendo Switch Pro Controller', 'Nintendo'),
+PADS = [('plug 054c 0ce6 DualSense', 'PlayStation 5'), ('plug 057e 2009 Nintendo Switch Pro Controller', 'Nintendo'),
         ('plug 045e 028e Xbox 360 Controller', 'Xbox'), ('plug 28de 1205 Steam Deck Controller', 'Steam Deck'),
         ('plug 28de 11ff Steam Virtual Gamepad', 'Steam Deck'), ('plug 054c 09cc DualShock 4', 'PlayStation'),
         ('plug 1234 5678 Some controller', 'Xbox')]
@@ -176,7 +176,7 @@ def pads():
         game.end()
     finally:
         game.stop()
-    files = dict(zip(('PlayStation', 'Xbox', 'Steam Deck', 'Nintendo', 'keyboard'), SETS))
+    files = dict(zip(('PlayStation', 'PlayStation 5', 'Xbox', 'Steam Deck', 'Nintendo', 'keyboard'), SETS))
     for name, picture in seen:
         if name == 'Nintendo':                              # with the letters on other buttons: see letters
             continue
@@ -287,10 +287,10 @@ def letters():
 
 def sheet():
     names = ['place-%s-%s.png' % (name, picture) for picture in ('0', '1') for name in SETS]
-    names += ['change-%d-menu.png' % n for n in range(1, 5)] + ['place-xboxwide-1.png']
-    compare.sheet(OUT / 'sheet.png', 5, *[OUT / name for name in names if (OUT / name).exists()])
+    names += ['change-%d-menu.png' % n for n in range(1, len(SETS))] + ['place-ps5wide-1.png']
+    compare.sheet(OUT / 'sheet.png', len(SETS), *[OUT / name for name in names if (OUT / name).exists()])
     names = ['place-%s-title.png' % name for name in SETS]
-    compare.sheet(OUT / 'titles.png', 2, *[OUT / name for name in names if (OUT / name).exists()])
+    compare.sheet(OUT / 'titles.png', 3, *[OUT / name for name in names if (OUT / name).exists()])
 
 
 def main():

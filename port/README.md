@@ -75,7 +75,7 @@ the opening film, the title. Options, most of them for tests:
 | `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
-| `--buttons=SET` | `playstation` (the default), `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
+| `--buttons=SET` | `playstation` (the default), `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while its button says so, see "Fast forward" |
@@ -220,7 +220,7 @@ circle, F1 or both sticks close. An option works at once, except the start of th
 | Resolution | `resolution = 1` to `4` | 1: as the original |
 | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | Dithering | `dithering = on` or `off` | on |
-| Button symbols | `buttons = playstation`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
+| Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | Into a battle | `battle = original` or `quick` | original |
 | 255 item fix | `itemfix = off` or `on` | off: the trick works |
@@ -584,6 +584,7 @@ controllers go by the letters:
 
 | | cross (below) | circle (right) | square (left) | triangle (above) | L1, R1 | L2, R2 | Select, Start |
 |---|---|---|---|---|---|---|---|
+| PlayStation 5 | the four shapes, in white | | | | L1, R1 | L2, R2 | CREATE, OPTIONS |
 | Xbox | A | B | X | Y | LB, RB | LT, RT | VIEW, MENU |
 | Steam Deck | A | B | X | Y | L1, R1 | L2, R2 | VIEW, MENU |
 | Nintendo, on another make's controller | B | A | Y | X | L, R | ZL, ZR | -, + |
@@ -593,7 +594,7 @@ controllers go by the letters:
 The drawings are the port's own: rows of characters in `port/sys/buttonart.c`. The keyboard's letters are those printed on the
 player's keys (on a French keyboard cross is W); the keys stay where they are.
 
-**Automatic** goes by the controller that was used last, as SDL knows it: PlayStation 3, 4 and 5; Switch Pro, Joy-Cons and others that
+**Automatic** goes by the controller that was used last, as SDL knows it: PlayStation 3 and 4; PlayStation 5 (a DualSense); Switch Pro, Joy-Cons and others that
 SDL lists with Nintendo's letters; the Steam Deck's own; every other one gets Xbox's. Without a controller: the keyboard's.
 It changes when a controller comes, goes or takes over, also while the symbols are on the screen.
 
@@ -614,7 +615,7 @@ symbols it never exists.
 
 **What to know.** Behind the open settings menu the old symbols stay until it closes; the menu shows the chosen set in its title meanwhile.
 Steam can stand between a controller and the game: then every controller is an Xbox one to SDL (on a Deck: the Deck's), and "Automatic" cannot
-know better: a Nintendo controller then goes by the places, B says yes, and "Nintendo" chosen by hand shows just that. With Steam's option to use
+know better. For a DualSense choose "PlayStation 5" by hand then; a Nintendo controller then goes by the places, B says yes, and "Nintendo" chosen by hand shows just that. With Steam's option to use
 Nintendo's layout on as well, A is on the right for the port too, but as Xbox's A: choose Xbox's symbols then, whose letters are right.
 
 ## Into a battle

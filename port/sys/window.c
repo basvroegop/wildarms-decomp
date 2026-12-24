@@ -397,8 +397,9 @@ static int SymbolsOf( SDL_GameController *pad )
     switch ( sdl.GameControllerGetType( pad ) ) {
     case SDL_CONTROLLER_TYPE_PS3:
     case SDL_CONTROLLER_TYPE_PS4:
-    case SDL_CONTROLLER_TYPE_PS5:
         return SYMBOLS_PLAYSTATION;
+    case SDL_CONTROLLER_TYPE_PS5:                       // a DualSense that Steam does not turn into an Xbox controller
+        return SYMBOLS_PS5;
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
     case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
