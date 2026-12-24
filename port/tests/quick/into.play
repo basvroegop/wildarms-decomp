@@ -9,11 +9,11 @@ wait 60
 random 7
 poke fldEncounter+16:1 = wipe
 battle 1 1
-shot $name-0.png
-until running & 0x04000000 max 100
 if script == 1
     poke runFlags:4 = runFlags:4 + 2
 end
+shot $name-0.png
+until running & 0x04000000 max 100
 say the wipe begins
 let n = 1
 let after = 0

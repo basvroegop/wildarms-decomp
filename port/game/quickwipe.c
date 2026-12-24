@@ -80,8 +80,7 @@ void QuickWipe_Draw( u_long *ot, s32 buf )
     }
     if ( frame == 0 && !( runFlags & RUNF_SCRIPT ) ) {
         Rush_Begin();                   // the screen keeps the picture it shows
-        frame = FRAMES - 1;
-        buf ^= 1;                       // as if the frames before had been there
+        frame = FRAMES - 2;             // an even number of frames sooner: the battle then uses the same of the two pictures in turn
     }
     setRECT( &whole, 0, 0, PICTURE_W, PICTURE_H );
     if ( frame == 0 && buf == 1 ) {     // the last picture of the field is the upper one. The wipe takes the one before it

@@ -4,10 +4,10 @@ include port/tests/load.play
 wait 60
 random 7
 battle 1 1
-until running & 0x04000000 max 100
 if script == 1
     poke runFlags:4 = runFlags:4 + 2
 end
+until running & 0x04000000 max 100
 say the wipe begins
 wait at
 say the menu

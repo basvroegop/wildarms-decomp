@@ -648,7 +648,7 @@ second) from the encounter to the menu, in five battles:
   all, and the game's.
 - The game's own wipe runs to its end in one go, into a list that is never drawn. So it has taken the same
   random numbers and leaves the same variables behind. The encounter, the sound and the start of the music come before it and are not touched.
-- **What differs:** the battle comes 47 frames sooner, so the clocks (the play time, the frame counter), and with them the voices that still
+- **What differs:** the battle comes 46 frames sooner, so the clocks (the play time, the frame counter), and with them the voices that still
   sound, are at another moment. 220 frames into the battle nothing else in the console's memory differs, but for the field's old
   lists for drawing; whole fights on Auto Battle last as long to the frame.
 - A change in the settings menu in the middle of a wipe counts from the next one on.

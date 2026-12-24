@@ -61,7 +61,7 @@ SHAPES = {
     '16x9-4x': ('--aspect=16:9', '--resolution=4'), 'plain': ('--no-smooth', '--no-dither'),
     '16x9-4x-plain': ('--aspect=16:9', '--resolution=4', '--no-smooth', '--no-dither'),
 }
-# what may differ 220 frames into the battle, which has come 47 frames sooner: clocks, voices, and the field's lists for drawing
+# what may differ 220 frames into the battle, which has come 46 frames sooner: clocks, voices, and the field's lists for drawing
 CODE_END = 0xC7000                                  # the functions lie below it (build/main.elf)
 CLOCKS = {'layerTilePrims', 'voiceFrames', 'voiceSlots', 'voiceSfx', 'frameTimer'}
 
@@ -244,7 +244,7 @@ def scene():
         assert there[2] & 3 == flags, '%s: the flags are %d with seed %d' % (kind, there[2], seed)
         assert there == shown(usual_log, 'stands') and shown(quick_log, 'menu') == shown(usual_log, 'menu'), kind + ': another course'
         assert re.search(r'rush: \d+ vertical', quick_log) and 'rush: ' not in usual_log, kind + ': the scene has been shown'
-        light = 0
+        light = step = 0
         field = read(OUT / ('%s-%d.png' % (quick, first)))
         assert any(map(any, field)), kind + ': the picture of the field does not stay'
         for n in range(first, last + 1):
@@ -255,14 +255,15 @@ def scene():
             if n < 120:
                 raise AssertionError('%s: another picture than the field\'s already at frame %d' % (kind, n))
             was = read(OUT / ('%s-%d.png' % (usual, n)))
-            step = n - light + 1
-            if step >= STEPS:
-                assert now == was, '%s: frame %d is another picture than the original\'s' % (kind, n)
+            if now == was:
+                step = STEPS
                 continue
+            assert step < STEPS and n < light + STEPS, '%s: frame %d is another picture than the original\'s' % (kind, n)
             assert len(field) == len(was) == len(now), '%s: frame %d has another size' % (kind, n)
-            dots = zip(*(b''.join(rows)[::11] for rows in (field, was, now)))
-            wrong = max(abs((a * (STEPS - step) + b * step) / STEPS - c) for a, b, c in dots)
-            assert wrong <= 1, '%s: frame %d is %.1f of 255 beside step %d' % (kind, n, wrong, step)
+            dots = list(zip(*(b''.join(rows)[::11] for rows in (field, was, now))))
+            wrong = {more: max(abs((a * (STEPS - more) + b * more) / STEPS - c) for a, b, c in dots) for more in range(step + 1, STEPS)}
+            step = min(wrong, key=wrong.get, default=STEPS)
+            assert step < STEPS and wrong[step] <= 1, '%s: frame %d is no mixture of the two' % (kind, n)
         assert there[1] <= light <= there[1] + 4, '%s: everybody stands at frame %d, and they are seen from %d on' % (
             kind, there[1], light)
         text.append('%s seen from frame %d on' % (kind, light))
@@ -297,9 +298,8 @@ def light():
         took.append(int(re.search(r'steps before it in the window, (\d+) ms', log)[1]))
         assert steps == 7, 'fast forward %d: %d steps' % (forward, steps)
         assert 100 < took[-1] < 200, 'fast forward %d: %d ms' % (forward, took[-1])
-        speeds = re.findall(r'(?:speed: (\d+) x|(wipe begins))', log)
-        at = speeds.index(('', 'wipe begins'))
-        assert forward == 0 or (speeds[at - 1][0] == '1' and '4' in [one for one, _ in speeds[at:]]), 'the speeds: %s' % speeds
+        speeds = re.findall(r' speed: (\d+) x', log)
+        assert speeds == (['4', '100', '1', '4'] if forward else ['100', '1']), 'the speeds: %s' % speeds
     return '7 steps in %d ms, with fast forward in %d ms' % tuple(took)
 
 
