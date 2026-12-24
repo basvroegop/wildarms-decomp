@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""widescreen.py -- the option "Picture shape": more at the sides, and the same game; about a quarter of an hour
+"""widescreen.py -- the options "Picture shape" and "Black strips": more of the game to be seen, and the same game; about 40 minutes
 
     port/pk port/tests/widescreen.py [NAME...] [--all]
 
@@ -19,6 +19,13 @@ NAME picks checks by the start of their names; without one, all of them.
     pan         a scene in which the view goes over the world without the leader and shakes: no figure is cut at the old edge
     fights      a battle of each kind at 21:9: it goes as at 4:3, its picture lies in the middle of the wide one, and there
                 is no hole beside it
+    filled_...  the option "Black strips", at 4:3, 16:10, 16:9 and 21:9 in turn:
+      maps      every entrance of every map: the same game, its picture in the full one, dot for dot; and the rows above and below it are
+                those that the original shows there from a few steps further up or down
+      effects   the same game with every effect of the maps' own programs
+      seams     on the way up and down with each of these effects: nothing ends where the original's picture ends
+      doors     into the places of both worlds and out again: no black bar at the old edges
+      fights    a battle before every backdrop and one of each kind: the same battle, its picture in the full one, no holes above and below
     centred     films, the title, the choice of a save: as they were, with black sides
     slow        a machine on which drawing takes too long: the resolution goes down, the game keeps its pace
     speed       what drawing costs in the field, over the world and in battles: 4:3, 16:9 and 21:9 at 3 x; with --all every
@@ -50,6 +57,11 @@ OUT = Path('build/port/widescreen')
 WIDEST = '--aspect=screen', '--screen=3440x1440'
 KINDS = {'16:10': ('--aspect=16:10',), '16:9': ('--aspect=16:9',), '21:9': WIDEST,
          '16:9 at 4 x': ('--aspect=16:9', '--resolution=4')}
+FILL = '--fill-strips'
+FILLED = {'4:3': (FILL,), '16:10': (FILL, '--aspect=16:10'), '16:9': (FILL, '--aspect=16:9'), '21:9': (FILL, *WIDEST)}
+FILLED_KINDS = {'filled': (FILL,), 'filled, 16:10 at 3 x': (FILL, '--aspect=16:10', '--resolution=3')}
+STRIP = 8                                           # rows
+HIGH = 240
 ALL = '--all' in sys.argv                           # speed measures everything
 SIDE = 126                                          # dots on each side at 21:9
 POOL = ThreadPoolExecutor(8)
@@ -57,7 +69,7 @@ BLACK = b'\0\0\0'
 
 
 def same(scene):
-    return resolution.same(scene, KINDS)
+    return resolution.same(scene, {**KINDS, **FILLED_KINDS})
 
 
 def same_field():
@@ -145,7 +157,7 @@ def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0
         return None, 'exit %d %s' % (done.returncode, ''.join(re.findall(r'STOP.*|play: \w+\.play:\d+: .*', log)[-1:]))
     files = [Path('%s%s' % (base, end)) for end in ('-a.png', '-b.png', '-vram.png', '.ram')]
     a, b, video, memory = [path.read_bytes() for path in files]
-    filled = re.findall(r"picture \S+-[ab]\.png: \d+ x \d+(?:, columns (\d+) to (\d+), the game's from (-?\d+))?", log)
+    filled = re.findall(r"picture \S+-[ab]\.png: \d+ x \d+(?:, columns (\d+) to (\d+), the game's from (-?\d+), (-?\d+) rows up)?", log)
     shots = [(read(path), tuple(int(n or 0) for n in columns)) for path, columns in zip(files, filled)]
     for path in files:
         path.unlink()
@@ -168,7 +180,7 @@ def blocks(rows, x, y):
 def suspects(usual, wide, edges):
     """squares beside the usual picture that are black, though that is lit at its edge in the same row: (x, y) from its left
     edge; and the number of all squares there"""
-    left, right, start = edges
+    left, right, start, _ = edges
     there, black = 0, []
     for beside, edge in ((range(-BLOCK, left - start - 1, -BLOCK), 0), (range(320, right - start - BLOCK + 2, BLOCK), 320 - BLOCK)):
         for y in range(16, len(wide) - BLOCK, BLOCK):
@@ -216,26 +228,35 @@ def holes(name, usual, wide, lines, extra):
 CARD_OF_PLACES = battles.CARDS / (battles.BEST[0] + '.mcd')
 
 
+def both(job, frames, options):
+    """a place without the options and with them. The game has to be the same; words of the memory that differ between two runs
+    without them do not count, as in resolution.py. Gives the pictures of both, and what visit says of the first"""
+    name, card, slot, place, *extra = job
+    extra = extra[0] if extra else {}
+    usual, state = visit(name + '-0', card, slot, place, frames, **extra)
+    wide, other = visit(name + '-1', card, slot, place, frames, *options, **extra)
+    if usual is None:
+        assert wide is None, name + ': ends only without ' + ' '.join(options)
+        return None, None, state
+    assert wide is not None, '%s: %s' % (name, other)
+    assert state[0] == other[0], name + ': another video memory'
+    assert state[2] == other[2], name + ': another log'
+    places = {i // 4 for i in range(len(state[1])) if state[1][i] != other[1][i]} if state[1] != other[1] else set()
+    for _ in range(3):
+        if places:
+            _, again = visit(name + '-2', card, slot, place, frames, **extra)
+            places -= {i for i in places if again[1][i * 4:i * 4 + 4] != state[1][i * 4:i * 4 + 4]}
+    assert not places, '%s: %d words of memory differ, the first at 0x%X' % (name, len(places), min(places) * 4)
+    return usual, wide, state
+
+
 def places(jobs, frames):
-    """jobs: (name, card, slot, place[, what else visit takes]). Each at 4:3 and at 21:9. As in resolution.py, words of the
-    memory that differ between two runs at 4:3 do not count."""
+    """jobs: (name, card, slot, place[, what else visit takes]). Each at 4:3 and at 21:9."""
     def one(job):
-        name, card, slot, place, *extra = job
-        extra = extra[0] if extra else {}
-        usual, state = visit(name + '-0', card, slot, place, frames, **extra)
-        wide, other = visit(name + '-1', card, slot, place, frames, *WIDEST, **extra)
+        name, *_, extra = job if len(job) > 4 else (*job, {})
+        usual, wide, state = both(job, frames, WIDEST)
         if usual is None:
-            assert wide is None, name + ': ends only at 21:9'
             return name, state, 0, 0, 0, 0
-        assert wide is not None, '%s: %s' % (name, other)
-        assert state[0] == other[0], name + ': another video memory'
-        assert state[2] == other[2], name + ': another log'
-        places = {i // 4 for i in range(len(state[1])) if state[1][i] != other[1][i]} if state[1] != other[1] else set()
-        for _ in range(3):
-            if places:
-                _, again = visit(name + '-2', card, slot, place, frames, **extra)
-                places -= {i for i in places if again[1][i * 4:i * 4 + 4] != state[1][i * 4:i * 4 + 4]}
-        assert not places, '%s: %d words of memory differ, the first at 0x%X' % (name, len(places), min(places) * 4)
         found = [lies_in(*pair) for pair in zip([rows for rows, _ in wide], [rows for rows, _ in usual])]
         black, there, unknown = holes(name, usual[0][0], wide[0], state[2], extra) \
             if wide[0][1][1] and not {'zoom', 'menu'} & set(extra) else (0, 1, 0)
@@ -298,7 +319,7 @@ def menu():
                    for where, direction in sorted(entrances().items())], 30)
 
 
-def effect_jobs():
+def effect_jobs(narrowest=22):
     """The effects of the maps' own programs (port/game/backdrops.c), in the widest room of their map: each one started by itself,
     each script that starts some, and one of each map with a nearer view. Of a map that has only rooms as wide as the original
     picture there is nothing to see at the sides. Some do not run without the scene they belong to: they end alike at 4:3."""
@@ -311,7 +332,7 @@ def effect_jobs():
             rooms.append((int(right) if more_x else int(right) - x, x, z, int(down) if more_z else int(down) - z))
         source = [path for path in Path('src/cdstg%03d' % number).glob('map_[0-9]*.c')]
         handlers = re.search(r'mapHandlers\[.*?\] = \{(.*?)\n\};', source[0].read_text(), re.S) if source else None
-        if not handlers or not rooms or max(rooms)[0] < 22:
+        if not handlers or not rooms or max(rooms)[0] < narrowest:
             continue
         wide, x, z, high = max(rooms)
         place = [(at, *to, d) for (at, *to), d in sorted(ways.items())
@@ -355,16 +376,21 @@ def cuts(rows):
     return [count / (len(rows) - 16) for count in counts]
 
 
-def seam(shots):
+def upright(rows):
+    """the picture turned: its columns as rows"""
+    return [b''.join(row[x:x + 3] for row in rows) for x in range(0, len(rows[0]), 3)]
+
+
+def seam(shots, edges=(0, 320), margin=8):
     """What lies over the ground must not end where the console's picture ends. Walls and trees have edges as well, but on the way the
     ground moves and that column does not. So: how much more often than in the columns near it the picture has a step there,
     on the average of all pictures; the larger one of both sides."""
     most = 0
-    for side in 0, 320:
+    for side in edges:
         there, near = [], []
         for rows, (left, right, start) in shots:
             at = start + side
-            if left + 8 < at < right - 8:
+            if left + margin < at < right - margin:
                 found = cuts(rows)
                 there.append(found[at])
                 near.append([found[x] for x in range(max(left + 2, at - NEAR), min(right - 2, at + NEAR)) if abs(x - at) > 1])
@@ -374,14 +400,14 @@ def seam(shots):
     return most
 
 
+def pictures_of(log):
+    """the pictures that the log names: (path, rows, (left, right, start, rise))"""
+    return [(Path(path + '.png'), read(Path(path + '.png')), tuple(map(int, columns))) for path, *columns in
+            re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+), (-?\d+) rows up", log)]
+
+
 def seams():
     """on foot over both worlds, in the vehicles, and on every map with an effect of its own in a room that is wide enough"""
-    def pictures_of(title, log):
-        shots = []
-        for path, *columns in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+)", log):
-            shots.append((read(Path(path + '.png')), tuple(map(int, columns))))
-        return shots
-
     def one(job):
         title, aspect, place, effect = job
         base = OUT / title
@@ -392,13 +418,13 @@ def seams():
             play = ['port/tests/vehicle.play,slot=6,kind=%d,folder=%s,save=%s' % (-1 - effect, OUT, title),
                     '--shot=' + ','.join('%d:%s-%d.png' % (n, base, n) for n in range(900, 2100, 50))]
         else:
-            play = ['port/tests/widescreen/seams.play,slot=%d,name=%s,effect=%d,' % (slot, base, effect) +
+            play = ['port/tests/widescreen/seams.play,slot=%d,name=%s,way=0,effect=%d,' % (slot, base, effect) +
                     ','.join('%s=%s' % pair for pair in zip(('toMap', 'toX', 'toZ', 'toDir'), place))]
         done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none',
                                '--card1=%s' % copy, '--play=' + play[0], *play[1:], *KINDS[aspect]],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         copy.unlink()
-        shots = pictures_of(title, done.stdout.decode('latin1'))
+        shots = [(rows, columns[:3]) for _, rows, columns in pictures_of(done.stdout.decode('latin1'))]
         value = seam(shots) if done.returncode == 0 else None
         for path in OUT.glob(title + '-*.png') if value is None or value <= SEAM else ():
             path.unlink()                               # those of a seam stay, to look at
@@ -433,37 +459,166 @@ def bars(rows, columns):
     return found
 
 
-def doors():
+def dark_rows(rows, start, rise):
+    """the rows above and below the game's own picture that are black all the way where its first or last row is not"""
+    found = []
+    for beside, edge in (range(0, STRIP - rise), STRIP - rise + 1), (range(HIGH - STRIP - rise, HIGH), HIGH - STRIP - rise - 2):
+        lit = [x for x in range(start * 3, start * 3 + 960, 3) if any(rows[edge][x:x + 3])]
+        if len(lit) >= 200:
+            found += [y for y in beside if sum(not any(rows[y][x:x + 3]) for x in lit) > 0.95 * len(lit)]
+    return found
+
+
+def doors(kinds=(('16:10', KINDS['16:10']), ('16:9', KINDS['16:9']), ('21:9', KINDS['21:9'])), prefix='door', isFilled=False):
     """Every place of both worlds: the view comes nearer, cross, the fade, the new map, and back. A picture every few frames."""
     def one(job):
-        title, aspect, (at, x, z) = job
+        title, options, (at, x, z) = job
         base = OUT / title
         copy = base.with_suffix('.mcd')
         shutil.copy(CARD_OF_PLACES, copy)
         done = subprocess.run(['timeout', '200', PROGRAM, '--skip-intro', '--headless', '--fast', '--card2=none', '--card1=%s' % copy,
                                '--play=port/tests/widescreen/doors.play,slot=0,name=%s,toMap=%d,toX=%d,toZ=%d,toDir=0' % (base, at, x, z),
-                               *KINDS[aspect]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                               *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         copy.unlink()
         log = done.stdout.decode('latin1')
         inside = [int(n) for n in re.findall(r'play: map *= *(\d+)', log)]
         wrong = []
-        for path, *columns in re.findall(r"picture (\S+)\.png: \d+ x \d+, columns (\d+) to (\d+), the game's from (-?\d+)", log):
-            path = Path(path + '.png')
-            if bars(read(path), tuple(map(int, columns))):
+        for path, rows, (*columns, rise) in pictures_of(log):
+            if bars(rows, columns) or isFilled and dark_rows(rows, columns[2], rise):
                 wrong.append(path.stem)                 # it stays, to look at
             else:
                 path.unlink()
         return done.returncode, wrong, inside and inside[0] != at, len(inside) > 1 and inside[0] != at and inside[1] == at
 
     places = sorted(place for place in entrances() if place[0] < 2)
-    found = list(POOL.map(one, [('door_%d_%d_%d-%s' % (*place, aspect.replace(':', '')), aspect, place)
-                                for i, place in enumerate(places) for aspect in (('16:10', '16:9', '21:9')[i % 3],)]))
+    found = list(POOL.map(one, [('%s_%d_%d_%d-%s' % (prefix, *place, aspect.replace(':', '')), options, place)
+                                for i, place in enumerate(places) for aspect, options in (kinds[i % len(kinds)],)]))
     entered, left = sum(bool(inside) for _, _, inside, _ in found), sum(bool(out) for *_, out in found)
     wrong = [name for _, names, _, _ in found for name in names]
     assert not any(code for code, *_ in found), '%d did not run' % sum(code != 0 for code, *_ in found)
     assert entered > len(found) / 2 and left > 4, 'only %d of %d entered, %d left' % (entered, len(found), left)
-    assert not wrong, '%d pictures have a black bar beside the old edge: %s' % (len(wrong), ' '.join(wrong[:12]))
-    return '%d places of both worlds, %d entered and %d left again: no black bar beside the old edge' % (len(found), entered, left)
+    assert not wrong, '%d pictures have a black bar at the old edge: %s' % (len(wrong), ' '.join(wrong[:12]))
+    return '%d places of both worlds, %d entered and %d left again: no black bar at the old edge' % (len(found), entered, left)
+
+
+# ===== The strips above and below =====
+
+SHAPES = list(FILLED)
+
+
+def middle(full, usual, at, rise):
+    """How many dots of the rows that the original shows are others in the full picture, where they lie "at" dots from its left edge. The field
+    lies "rise" rows further up there; the windows and the letters do not: a dot may be the one of either."""
+    count = 0
+    for y in range(max(STRIP, STRIP - rise), min(HIGH, HIGH - rise) - STRIP):
+        mine = full[y][at * 3:at * 3 + 960]
+        moved, still = usual[y + rise], usual[y]
+        if mine != moved and mine != still:
+            count += sum(mine[i:i + 3] != moved[i:i + 3] and mine[i:i + 3] != still[i:i + 3] for i in range(0, 960, 3))
+    return count
+
+
+def truth(name, card, slot, place, full, lines):
+    """The rows of the full picture that the original has not, beside what it shows there from a few steps further up or down. Gives the squares
+    that are something else, all that were compared, and those for which there was no such place."""
+    at, x, z, scroll_x, scroll_y, uneven = scroll(lines)
+    rows, (_, _, start, rise) = full
+    beyond = [y for y in range(HIGH) if not STRIP <= y + rise < HIGH - STRIP]
+    left = {y: scroll_y + y + rise for y in beyond}         # in the map, from the first row of a picture on
+    wrong = compared = 0
+    for step in (-48, 48, -100, 100, -160, 160) if not uneven else ():
+        if not left:
+            break
+        shots, state = visit('%s-from%d' % (name, step), card, slot, (at, x, z + step, place[3]), 0)
+        moved = scroll(state[2]) if shots else None
+        if not moved or moved[0] != at or moved[3] != scroll_x or moved[4] == scroll_y:
+            continue
+        for y, row in list(left.items()):
+            there = row - moved[4]
+            if STRIP <= there < HIGH - STRIP and there < len(shots[0][0]):
+                mine, others = rows[y][start * 3:start * 3 + 960], shots[0][0][there]
+                for part in range(0, 960, 24):
+                    compared += 1
+                    wrong += sum(max(abs(a - b) for a, b in zip(mine[i:i + 3], others[i:i + 3])) > 24 for i in range(part, part + 24, 3)) > 4
+                del left[y]
+    return wrong, compared, len(left) * 40
+
+
+def filled(jobs, frames, looks_there):
+    def one(number, job):
+        name, card, slot, place, *extra = job
+        shape = SHAPES[number % 4]
+        usual, full, state = both((name, card, slot, place, *extra), frames, FILLED[shape])
+        if usual is None:
+            return name, state, 0, 0, 1, 0
+        others = 0
+        for (rows, _), (seen, (_, _, start, rise)) in zip(usual, full):
+            assert len(rows) in (HIGH, HIGH - STRIP) and len(seen) == HIGH, '%s: %d and %d rows' % (name, len(rows), len(seen))
+            others = max(others, middle(seen, rows, start, rise))
+        return (name, None, others, *(truth(name, card, slot, place, full[0], state[2]) if looks_there else (0, 1, 0)))
+
+    done, wrong = [], []
+    for future in [POOL.submit(one, *pair) for pair in enumerate(jobs)]:
+        try:
+            done.append(future.result())
+        except AssertionError as error:
+            wrong.append(str(error))
+    assert not wrong, '%d of %d: %s' % (len(wrong), len(jobs), '; '.join(wrong[:20]))
+    ended = [name for name, end, *_ in done if end]
+    other = sorted(((count, name) for name, _, count, *_ in done), reverse=True)
+    # Others are right in two cases: a window over a field that lies further to the side, and what covers the whole screen and does not move
+    # with the ground, as the dark of a cave does. In most places there is neither.
+    assert other[len(other) // 4][0] < 320 * 224 // 100, 'other dots: ' + ', '.join('%s %d' % pair[::-1] for pair in other[:20])
+    strange = sorted(((bad / max(count, 1), name) for name, _, _, bad, count, _ in done), reverse=True)
+    if looks_there:
+        assert sum(count for *_, count, _ in done) > 3 * sum(unknown for *_, unknown in done), 'too few could be compared'
+        assert strange[0][0] < 0.35 and strange[len(strange) // 20][0] < 0.1, 'something else above or below: ' + ', '.join('%s %.2f' % pair[::-1] for pair in strange[:30])
+    return '%d places are the same in both memories and the log%s; other dots in the picture in %d (most: %s)%s' % (
+        len(done) - len(ended), ' (%d end alike: %s)' % (len(ended), ' '.join(ended)) if ended else '', sum(count > 0 for count, _ in other),
+        ', '.join('%s %d' % pair[::-1] for pair in other[:4]),
+        '; above and below it is what is seen from there (another square: %s; not comparable: %d of %d places)' % (
+            ', '.join('%s %.0f%%' % (name, 100 * part) for part, name in strange[:4]), sum(unknown > 0 for *_, unknown in done), len(done)) if looks_there else '')
+
+
+def filled_maps():
+    return filled([('fill_%d_%d_%d' % where, CARD_OF_PLACES, 0, (*where, direction))
+                   for where, direction in sorted(entrances().items())], 150, True)
+
+
+def filled_seams():
+    """The same as seams, turned: on the way up and down no effect of a map ends at the first or the last row of the original's picture."""
+    def one(job):
+        number, (name, card, slot, place, more) = job
+        base = OUT / ('high_' + name)
+        copy = base.with_suffix('.mcd')
+        shutil.copy(card, copy)
+        done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none', '--card1=%s' % copy,
+                               '--play=port/tests/widescreen/seams.play,slot=%d,name=%s,way=1,effect=%d,' % (slot, base, more['effect']) +
+                               ','.join('%s=%s' % pair for pair in zip(('toMap', 'toX', 'toZ', 'toDir'), place)), *FILLED[SHAPES[number % 4]]],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        shots = [(path, upright([row[start * 3:start * 3 + 960] for row in rows]), rise)
+                 for path, rows, (_, _, start, rise) in pictures_of(done.stdout.decode('latin1'))]
+        value = seam([(turned, (0, HIGH - 1, -rise)) for _, turned, rise in shots], (STRIP, HIGH - STRIP), 2) if done.returncode == 0 else None
+        for path, *_ in shots if value is None or value <= SEAM else ():
+            path.unlink()                               # those of a seam stay, to look at
+        return 'high_' + name, value
+
+    jobs = [job for job in effect_jobs(0) if job[0].startswith('effect_')]
+    found = list(POOL.map(one, enumerate(jobs)))
+    ran = sorted(((value, title) for title, value in found if value is not None), reverse=True)
+    wrong = [pair for pair in ran if pair[0] > SEAM]
+    assert len(ran) > 0.8 * len(jobs), 'only %d of %d ran' % (len(ran), len(jobs))
+    assert not wrong, '%d of %d stop at the old edge: %s' % (len(wrong), len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in wrong[:40]))
+    return '%d ways, most: %s' % (len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in ran[:6]))
+
+
+def filled_effects():
+    return filled([('fill_' + job[0], *job[1:]) for job in effect_jobs(0)], 100, False)
+
+
+def filled_doors():
+    return doors(tuple(FILLED.items()), 'high_door', True)
 
 
 # ===== The view goes over the world by itself =====
@@ -512,16 +667,22 @@ def pan():
 
 # ===== Battles =====
 
-def fights():
+def fights(aspect='3440x1440', options=(), folder='wide', look=None, always='scene|guardian'):
     """Holes: the usual picture is not dark at its edge, and the wide one black at its own edge in the same row. (In the dark, and
-    where an effect dims the picture, black says nothing.)"""
+    where an effect dims the picture, black says nothing.) The game's windows stay in the middle here, to compare the rest."""
     chosen = [action for i, action in enumerate(battles.actions() + battles.scenes())
-              if re.match('scene|guardian', action[0]) or i % 9 == 0]
+              if re.match(always, action[0]) or i % 9 == 0]
+    kinds = ('usual', None, []), (folder, aspect, ['--windows-in-middle', *options])
     results = {}
-    for name, aspect in ('usual', None), ('wide', '3440x1440'):
+
+    def run(action, kind):
+        return battles.run(action, None, None, 1, kind[1])
+
+    for kind in kinds:
+        name, _, battles.OPTIONS = kind
         battles.OUT = OUT / name
         battles.OUT.mkdir(exist_ok=True)
-        lines = list(POOL.map(lambda action: battles.run(action, None, None, 1, aspect), chosen))
+        lines = list(POOL.map(run, chosen, [kind] * len(chosen)))
         bad = [line for line in lines if 'FAILS' in line]
         assert not bad, '%s: %s' % (name, bad[0])
         logs = {}
@@ -530,13 +691,12 @@ def fights():
                                if not re.search('drawing: |picture[: ]|memory |disc/', line)]
             path.unlink()
         results[name] = lines, logs
-    assert results['usual'] == results['wide'], 'other battles: ' + ' '.join(
-        name for name, log in results['usual'][1].items() if log != results['wide'][1].get(name))[:300]
+    assert results['usual'] == results[folder], 'other battles: ' + ' '.join(
+        name for name, log in results['usual'][1].items() if log != results[folder][1].get(name))[:300]
 
-    def look(path):
-        usual, wide = read(path), read(OUT / 'wide' / path.name)
-        size = len(usual[0])
-        if len(wide[0]) == size:
+    def beside(path):
+        usual, wide = read(path), read(OUT / folder / path.name)
+        if len(wide[0]) == len(usual[0]):
             return path.name, -1, 0
         other = differ(wide, usual, SIDE)
         holes = there = 0
@@ -546,6 +706,7 @@ def fights():
                 holes += max(here) >= 64 and far == BLACK
         return path.name, other, holes / there if there > 60 else 0
 
+    look = look or beside
     looks = list(POOL.map(look, sorted((OUT / 'usual').glob('*.png'))))
     # A few effects take values that the game has never set, so one run in ten has another picture, at 4:3 as well (high_13). Such
     # a battle has to give the same one in some of the next runs.
@@ -553,24 +714,45 @@ def fights():
     for i, (name, other, _) in enumerate(looks):
         action = [action for action in chosen if action[0] == name.split('.')[0]]
         for _ in range(8 if other > 0 else 0):
-            for folder, aspect in ('usual', None), ('wide', '3440x1440'):
-                battles.OUT = OUT / folder
-                battles.run(action[0], None, None, 1, aspect)
+            for kind in kinds:
+                battles.OUT, battles.OPTIONS = OUT / kind[0], kind[2]
+                run(action[0], kind)
             looks[i] = look(OUT / 'usual' / name)
             if not looks[i][1]:
                 chance.append(name)
                 break
-    for name in 'usual', 'wide':
-        shutil.rmtree(OUT / name)
+    battles.OPTIONS = []
     wide = [found for found in looks if found[1] >= 0]
     moved = [name for name, other, _ in wide if other]
     holes = sorted(((part, name) for name, _, part in wide), reverse=True)
+    many = [pair for pair in holes if pair[0] > 0.25]
+    if not moved and len(many) < len(wide) / 50:
+        for name, *_ in kinds:
+            shutil.rmtree(OUT / name)                       # otherwise they stay, to look at
     assert len(wide) > len(looks) / 2 and not moved, '%d of %d pictures: other dots in the middle: %s' % (
         len(moved), len(wide), ' '.join(moved[:8]))
-    many = [pair for pair in holes if pair[0] > 0.25]
     assert len(many) < len(wide) / 50, 'holes at the edges: ' + ', '.join('%s %.0f%%' % (name, 100 * part) for part, name in many[:12])
     return '%d battles go the same; %d pictures with the usual one in the middle, dot for dot%s; nothing at an edge where the usual ' \
            'picture has something: %s' % (len(chosen), len(wide), ' (%s in another run)' % ' '.join(chance) if chance else '', ', '.join('%s %.0f%%' % (n, 100 * p) for p, n in holes[:4]))
+
+
+def filled_fights():
+    """The same with the strips above and below, at 16:10: the rows that the original shows are in their place."""
+    def above(path):
+        usual, full = read(path), read(OUT / 'filled' / path.name)
+        if len(usual) > HIGH or len(full) != HIGH:
+            return path.name, -1, 0
+        start = (len(full[0]) - len(usual[0])) // 6
+        other = differ(full[STRIP:HIGH - STRIP], usual[STRIP:HIGH - STRIP], start)
+        lit = black = 0
+        for edge, far in (STRIP, 0), (HIGH - STRIP - 1, HIGH - 1):
+            for x in range(0, len(usual[0]), 3):
+                if max(usual[edge][x:x + 3]) >= 64:
+                    lit += 1
+                    black += full[far][start * 3 + x:start * 3 + x + 3] == BLACK
+        return path.name, other, black / lit if lit > 60 else 0
+
+    return fights('16:10', [FILL], 'filled', above, 'scene|guardian|encounter_')
 
 
 # ===== What stays as it was =====
@@ -699,7 +881,8 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, menu, effects, seams, doors, pan, fights, centred, sheet)
+          saves, maps, menu, effects, seams, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
+          filled_fights, centred, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 
