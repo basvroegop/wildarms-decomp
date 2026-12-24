@@ -225,8 +225,8 @@ def letters():
             game.wait('controller: ' + plug.split(' ', 3)[3], limit=5)
             config = picture()
             for number in 7, 8:                             # both sticks: the settings menu
-                game.tell('button %d 1' % number)
-            game.wait('settings: the menu opens', limit=5)
+                asked = game.tell('button %d 1' % number)
+            game.wait('settings: the menu opens', asked, limit=5)       # not the page the script has opened
             for number in 7, 8:
                 game.tell('button %d 0' % number)
             game.wait('controller: buttons 0000', time.monotonic() - 0.05, limit=2)
@@ -246,7 +246,7 @@ def letters():
                     game.wait('settings: the game goes on', last, limit=2)
                 else:
                     time.sleep(0.2)
-                    gone = any('settings: the game goes on' in line for _, line in game.lines)
+                    gone = any(when > asked and 'settings: the game goes on' in line for when, line in game.lines)
                     assert gone == (number == 0 and not by_letter), 'button %d closes the menu' % number
             game.end()
         finally:

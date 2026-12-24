@@ -8,7 +8,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 
 | wish | asked by | state |
 |---|---|---|
-| Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options, Settings; not tried on a Deck yet |
+| Settings menu in the game | user, 2026-12-23 | **done** (2026-12-23): F1, both sticks, or Options |
 | Resolution | user, 2026-12-23 | **done** (2026-12-23): 2, 3 or 4 times the dots, in the settings menu |
 | Aspect ratio (widescreen) | user, 2026-12-23 | **done** (2026-12-23): 16:10, 16:9 or as the screen, in the settings menu; small rooms, films and the title keep black sides |
 | Button symbols: PlayStation, ABXY, Nintendo, ... | user, 2026-12-23 | **done** (2026-12-24): also the Steam Deck's, the keyboard's and "Automatic", in the settings menu; Nintendo's own controllers go by their letters; not tried with real controllers yet |
@@ -25,8 +25,8 @@ Done. One place in the game itself for the port's settings, now with what the po
 dithering, volume, the start, the keyboard. What it does and how an option is added: `README.md`, "The settings menu".
 
 Every other wish of this list puts its options there: a variable where the work is done and an entry in the table of
-`port/sys/settings.c`. What the table cannot do yet, because nothing needed it: an option that only shows with another one's value, a
-choice of a button ("press the button you want"), and pages (the menu scrolls from eight lines on).
+`port/sys/settings.c`, with the part it belongs to (below, "The settings in their places"). What the table cannot do yet, because
+nothing needed it: an option that only shows with another one's value.
 
 ## Resolution and aspect ratio
 
@@ -153,7 +153,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | **done** (2026-12-24): triangle on the large map |
 | 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | **done** (2026-12-24): in place of the game's Magic Map when the large map is on |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
-| 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
+| 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
 | 4 | No black strips above and below in battles | not begun |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | not begun |
@@ -185,17 +185,19 @@ In the order of building; each is an option and off by default, as all of the ab
 **Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". Two rows under "Dash" with two places each. Not tried with real buttons on the back: whether a controller
 tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
-**The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load". Proposed:
+**The settings in their places.** The game's Options window has "Controller", "MVS", "Sound", "Screen Svr", "Cursor", "Screen", "Icon", "Window" and "Load".
+Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen" when they are there:
 
 | in the game | what it gets |
 |---|---|
 | "Screen" (now only the position of the picture) | full screen, picture size and shape, resolution, smooth corners, dithering, 60 pictures a second, the strips; the position stays as its last line |
 | "Sound" (stereo or mono) | the volume |
-| "Controller" | fast forward's buttons, the symbols, the keyboard beside the controller |
+| "Controller" | fast forward's buttons (rows of the original's "Controller Config.", the first line), the symbols, the keyboard beside the controller |
 | "Map", new, between "Screen" and "Icon" (user) | all about the maps |
 | "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
+What the original has behind an entry is a line of the port's page; it opens as it was. The Options window is full with eleven lines: a twelfth ("Save states") needs them closer together, or a place on the page "Settings".
 
 **The black strips.** The game leaves 8 of the 240 lines free above and 8 below (`Gfx_UpdateDrawArea`, `src/main/gfx_screen.c`), everywhere and not only in battles: a television
 hid them. In a battle there should be something to draw there, as at the sides of a wider picture. To find out: whether the backdrops reach that far, what
