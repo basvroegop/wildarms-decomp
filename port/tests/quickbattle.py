@@ -10,6 +10,10 @@ NAME picks checks by the start of their names; without one, all of them.
                 at 1 x and 4 x, without smooth movement, without dithering; at the sides as in the middle
     battle      the battle that follows is the same: the console's memory but for clocks, voices and lists for drawing; and whole
                 fights on Auto Battle go the same way, with an end in the same frame
+    scene       the start of the battle, which the quick way does not show: the screen is black from the fade on, becomes light in eight
+                steps, and from then on every picture is that of the original at the same frame, also with "Preemptive Strike!!!",
+                "Ambushed!!!" and at 16:9 and 4 x. A battle that a script has begun shows its scene. What is held on the field
+                chooses nothing in the menu. With the console's clock: how long it is dark
     change      the setting changes in the middle of a wipe: that one ends as it began
     trick       the "255 item trick", played with the buttons: 255 without the fix, and with it the right numbers
     last        the last one of an item: the menu does not give it away twice. When two use it all the same, both are healed, and
@@ -44,24 +48,25 @@ POOL = ThreadPoolExecutor(8)
 QUICK, FIX = '--quick-battle', '--item-fix'
 FRAMES, ORIGINAL = 8, 48                            # of the two ways, the last one black
 AROUND = 2                                          # frames from the game's wish for a battle to the first of them, and after the last
-BLACK_UNTIL = 20                                    # the battle begins to fade in a little later
+BLACK_UNTIL = 20
+STRIKE, AMBUSH = 2, 4                                # random numbers with which a battle begins that way
 SHAPES = {
     '4x3': (), '16x9': ('--aspect=16:9',), '21x9': ('--aspect=screen', '--screen=3440x1440'), '4x': ('--resolution=4',),
     '16x9-4x': ('--aspect=16:9', '--resolution=4'), 'plain': ('--no-smooth', '--no-dither'),
     '16x9-4x-plain': ('--aspect=16:9', '--resolution=4', '--no-smooth', '--no-dither'),
 }
-# what may differ 120 frames into the battle, which has come 40 frames sooner: clocks, voices, and the field's lists for drawing
+# what may differ 220 frames into the battle, which has come 40 frames sooner: clocks, voices, and the field's lists for drawing
 CODE_END = 0xC7000                                  # the functions lie below it (build/main.elf)
 CLOCKS = {'layerTilePrims', 'voiceFrames', 'voiceSlots', 'voiceSfx', 'frameTimer'}
 
 
-def run(title, play, *options, card=CARD, slot=FIELD, limit=60, **names):
+def run(title, play, *options, card=CARD, slot=FIELD, limit=60, fast=True, **names):
     copy = OUT / (title + '.mcd')
     shutil.copy(card, copy)
     names = dict(names, slot=slot, name=OUT / title)
-    done = subprocess.run(['timeout', str(limit), PROGRAM, '--headless', '--fast', '--skip-intro', '--log=sys', '--card2=none',
+    done = subprocess.run(['timeout', str(limit), PROGRAM, '--headless', '--skip-intro', '--log=sys', '--card2=none',
                            '--card1=%s' % copy, '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())),
-                           *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                           *(['--fast'] if fast else []), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     copy.unlink()
     log = done.stdout.decode('latin1')
     (OUT / (title + '.log')).write_text(log)
@@ -192,6 +197,69 @@ def battle():
         len(differ), len(fights), ', '.join(re.sub(r'.*battle: ', '', lines[-1]) for lines, _ in logs[::2]))
 
 
+def shown(log, name):
+    """the values of a line of the script that begins with this one"""
+    line = re.search(r'play: %s = .*' % name, log)
+    return [int(value) for value in re.findall(r'= *(\d+) \(', line[0])] if line else None
+
+
+def scene():
+    first, last = 0, 215
+    wide = SHAPES['16x9-4x']
+    # seed, the flags of the battle: the party first, and a surprise (BTLF_*)
+    kinds = [('plain', 7, 0, ()), ('strike', STRIKE, 3, ()), ('ambush', AMBUSH, 2, ()), ('wide', 7, 0, wide)]
+    text = []
+
+    def one(job):
+        (kind, seed, _, options), quick = job
+        title = 'scene-%s-%s' % (kind, 'quick' if quick else 'usual')
+        log = run(title, PLAYS + 'scene.play', *options, *([QUICK] if quick else []), seed=seed, encounter=60, script=0, held=0,
+                  **{'from': first if quick else 120, 'to': last})
+        return title, log
+
+    jobs = [(kind, quick) for kind in kinds for quick in (0, 1)]
+    done = dict(zip([(kind[0], quick) for kind, quick in jobs], POOL.map(one, jobs)))
+    for kind, seed, flags, _ in kinds:
+        (usual, usual_log), (quick, quick_log) = done[kind, 0], done[kind, 1]
+        there = shown(quick_log, 'stands')
+        assert there[2] & 3 == flags, '%s: the flags are %d with seed %d' % (kind, there[2], seed)
+        assert there == shown(usual_log, 'stands') and shown(quick_log, 'menu') == shown(usual_log, 'menu'), kind + ': another course'
+        assert re.search(r'rush: \d+ vertical', quick_log) and 'rush: ' not in usual_log, kind + ': the scene has been shown'
+        light = 0
+        for n in range(first, last + 1):
+            now = read(OUT / ('%s-%d.png' % (quick, n)))
+            if not light and not any(map(any, now)):
+                continue
+            light = light or n
+            if n < 120:
+                raise AssertionError('%s: light already at frame %d' % (kind, n))
+            was = read(OUT / ('%s-%d.png' % (usual, n)))
+            if now != was:
+                assert n < light + 8, '%s: frame %d is another picture than the original\'s' % (kind, n)
+                assert sum(map(sum, now)) < sum(map(sum, was)), '%s: frame %d is not darker' % (kind, n)
+        assert there[1] <= light <= there[1] + 4, '%s: everybody stands at frame %d, and it is light from %d on' % (kind, there[1], light)
+        text.append('%s light at frame %d' % (kind, light))
+    compare.sheet(OUT / 'scene.png', 6, *[OUT / ('scene-%s-quick-%d.png' % (kind, n)) for kind in ('plain', 'strike', 'ambush')
+                                          for n in (100, 142, 145, 150, 160, last)])
+
+    log = run('scene-script', PLAYS + 'scene.play', QUICK, seed=7, encounter=60, script=1, held=0, **{'from': 60, 'to': 60})
+    assert 'rush: ' not in log and any(map(any, read(OUT / 'scene-script-60.png'))), 'the scene of a script\'s battle is not shown'
+    chosen = [read(OUT / ('%s-chosen.png' % (run(title, PLAYS + 'scene.play', QUICK, seed=7, encounter=60, script=0, held=held,
+                                                 **{'from': last, 'to': last}) and title)))
+              for held, title in enumerate(('scene-free', 'scene-held'))]
+    assert chosen[0] == chosen[1], 'the buttons held on the field have chosen something'
+
+    dark = []
+    for title, options in ('clock', ()), ('clock-wide', SHAPES['16x9-4x']):
+        log = run('scene-' + title, PLAYS + 'scene.play', QUICK, *options, seed=7, encounter=60, script=0, held=0, fast=False,
+                  **{'from': last, 'to': last})
+        blanks, took = map(int, re.search(r'rush: (\d+) vertical blanks in (\d+) ms', log).groups())
+        assert took < 1000, '%s: dark for %d ms' % (title, took)
+        dark.append('%d blanks in %d ms' % (blanks, took))
+    return '%s; dark for %s (4 x at 16:9), menu %d blanks after the wipe in the game\'s time' % (
+        ', '.join(text), ' and '.join(dark), shown(done['plain', 1][1], 'menu')[0])
+
+
 def change():
     row = settings.ROWS.index('battle')
     text = []
@@ -315,7 +383,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = OUT
     failed = done = 0
-    for check in fade, battle, change, trick, last, mystic, steal, before:
+    for check in fade, battle, scene, change, trick, last, mystic, steal, before:
         if names and not any(check.__name__.startswith(name) for name in names):
             continue
         done += 1

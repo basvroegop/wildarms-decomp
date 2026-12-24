@@ -4,7 +4,7 @@
 // to its places, the monsters grow: four seconds in which the game also reads its files and sets the battle up. Nothing of that
 // is left out. The game goes through all of its frames, so the battle that then stands there is the one that would have stood
 // there without the option, random numbers and all. Only its vertical blanks come as quickly as it asks for them (clock.c),
-// what it would draw into its picture is not drawn (libgpu.c), and the sounds it would make are not made (before.S). The
+// what it would draw into its picture is not drawn (libgpu.c), and the sounds it makes are silent (SsUtKeyOn, libsnd.c). The
 // music has a clock of its own and plays on as if nothing had happened.
 //
 // The last two frames are drawn, one for each of the game's two pictures, and then the screen becomes light in some more: the
@@ -17,7 +17,7 @@
 #define DRAWN           2                       // frames
 #define LIGHT_STEPS     8                       // vertical blanks
 
-int             rushing;                        // before.S looks at it too
+int             rushing;
 
 static int      drawn;                          // of the last frames
 static int      since;                          // the vertical blank it began at

@@ -2,7 +2,7 @@
 # pictures=N, how many   middle=N, one more so many frames into it, or 0   name=TEXT
 #
 # $name-0.png is the field before it, $name-1.png and so on follow, $name-middle.png; $name-battle.png and $name.ram are of the battle,
-# 120 frames after the end of the wipe.
+# 220 frames after the end of the wipe, when the menu is open.
 include port/tests/load.play
 wait 60
 random 7
@@ -24,7 +24,7 @@ loop 300
         say the wipe is over
         let after = 1
     end
-    if after == 121
+    if after == 221
         shot $name-battle.png
         dump $name.ram
         stop

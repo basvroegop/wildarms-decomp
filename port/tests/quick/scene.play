@@ -1,0 +1,46 @@
+# scene.play -- the start of a battle, after the wipe: slot=N seed=N encounter=N   script=1: as if a script of the map had begun it
+# held=1: up and cross are held from the field on, let go when the menu has long been open, and then up is pressed once
+# from=N to=N: a picture of every frame between those, counted from the end of the wipe: $name-N.png
+#
+# Says "stands" when the first round begins, "menu" when the party can give commands, and shows the flags of the battle.
+include port/tests/load.play
+wait 60
+random seed
+battle encounter 1
+if held == 1
+    hold up+cross
+end
+until running & 0x04000000 max 100
+if script == 1
+    poke runFlags:4 = runFlags:4 + 2
+end
+until running !& 0x04000000 max 100
+say the wipe is over
+let start = frameTimer:4
+let stands = 0
+let menu = 0
+let n = 0
+loop 1000
+    if n >= from and n <= to
+        shot $name-$n.png
+    end
+    if stands == 0 and running & 0x40000000 and btlLoadState:s2 == -1 and btlCtx@+2:2 >= 6
+        let stands = frameTimer:4 - start
+        let flags = btlCtx@+56:4
+        show stands n flags
+    end
+    if menu == 0 and stands != 0 and running & 4
+        let menu = frameTimer:4 - start
+        show menu n
+    end
+    if n == to
+        hold none
+        wait 10
+        press up
+        wait 20
+        shot $name-chosen.png
+        stop
+    end
+    let n = n + 1
+    wait 1
+end

@@ -47,21 +47,16 @@ FUNCTION( __wrap_Fld_AddLayers )
         END( __wrap_Fld_AddLayers )
 
 // No sound while the game draws what lies beside its picture: it makes it when it draws the picture itself.
-// And none in a stretch of the game that is not shown (rush.c).
 FUNCTION( __wrap_Snd_Play )
         cmpl    $0, NAME( sidesRunning )
-        jne     1f
-        cmpl    $0, NAME( rushing )
         je      NAME( __real_Snd_Play )
-1:      ret
+        ret
         END( __wrap_Snd_Play )
 
 FUNCTION( __wrap_Snd_PlayPanned )
         cmpl    $0, NAME( sidesRunning )
-        jne     1f
-        cmpl    $0, NAME( rushing )
         je      NAME( __real_Snd_PlayPanned )
-1:      ret
+        ret
         END( __wrap_Snd_PlayPanned )
 
 // The frames in which the picture of the field breaks up into tiles, before a battle: wide.c does the same with the sides.

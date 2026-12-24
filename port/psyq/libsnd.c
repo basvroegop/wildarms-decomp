@@ -801,6 +801,9 @@ short SsUtKeyOn( short id, short program, short tone, short note, short fine, sh
     const VagAtr    *attributes;
     int             number = -1, pan = PAN_MIDDLE;
 
+    if ( rushing ) {
+        left = right = 0;                       // a scene that is not shown: the voice is taken, and silent
+    }
     if ( right < left ) {
         pan = right * 64 / left;
     } else if ( left < right ) {
