@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""largemaps.py -- the map of the world on Select; half a minute
+"""largemaps.py -- all rooms of a map, and the map of the world, on Select; a minute
 
     port/pk port/tests/largemaps.py [NAME...]
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=6 runs so many games at a time (else one). The large map
 of a room is looked at in minimap.py.
 
+    rooms_plan      all rooms of many maps: every one with a door has a place, none covers another, and there is room for the ways
+    rooms_seen      only the rooms the party has been in, and nothing of all rooms while there is one
+    rooms_choose    from room to room: the frame is around the one that is chosen, close up it is the same room; larger, smaller and back
+    rooms_select    it holds the game, which then goes on as if nothing had been
     world_place     Filgaia and Elw: the leader's arrow is where the party stands, and the map shows there what the game's picture shows
     world_round     once round the world, and it is the same picture; Elw stops at its edges
     world_towns     yellow the places that the game's own map would show, grey the others, and those only with whole rooms
@@ -100,6 +104,113 @@ def world_round():
     return 'the same picture after 256 tiles; Elw ends after its 110'
 
 
+def rooms(title, number, *options, by=1, also=(-1, 0), more=1):
+    """rooms.play's log, and of the first plan in it {room: (x, z, w, h)}"""
+    log = run(title, 'rooms', '--resolution=%d' % by, *options, alsoX=also[0], alsoZ=also[1], more=more,
+              **minimap.entrance(number))
+    plan = log[:log.find('chosen')]
+    return log, {int(m[0]): tuple(map(int, m[1:])) for m in re.findall(r'rooms: (\d+) at (\d+) (\d+), (\d+) x (\d+) tiles', plan)}
+
+
+def rooms_plan():
+    def one(number):
+        title = 'plan-%d' % number
+        log, plan = rooms(title, number, '--map-rooms=whole', more=0)
+        text = (OUT / (title + '.txt')).read_text('latin1')
+        every = {int(m[0]): tuple(map(int, m[1:])) for m in re.findall(r'^room (\d+) (\d+) (\d+) (\d+) (\d+)', text, re.M)}
+        doors = [tuple(map(int, m)) for m in re.findall(r'^door (\d+) (\d+) .* to -1 (\d+) (\d+)', text, re.M)]
+        within = lambda x, z: next((n for n, (x0, z0, x1, z1) in sorted(every.items()) if x0 * 16 <= x < x1 * 16 and z0 * 16 <= z < z1 * 16), None)
+        wanted = {within(*door[i:i + 2]) for door in doors for i in (0, 2) if door[i] or door[i + 1]} - {None}
+        assert wanted <= set(plan), 'map %d: no place for %s' % (number, wanted - set(plan))
+        for room, (x, z, w, h) in plan.items():
+            assert (w, h) == (every[room][2] - every[room][0], every[room][3] - every[room][1]), 'map %d: room %d is not whole' % (number, room)
+            for other, (x1, z1, w1, h1) in plan.items():
+                assert room == other or x >= x1 + w1 + 4 or x1 >= x + w + 4 or z >= z1 + h1 + 4 or z1 >= z + h + 4, 'map %d: %d and %d' % (
+                    number, room, other)
+        assert sum(int(n) for n in re.findall(r'chosen, .* (\d+) drawn', log)) == len(plan), 'map %d: not all are drawn' % number
+        return len(plan)
+
+    numbers = 6, 18, 28, 37, 41, 42, 46, 49, 56, 61, 63, 67
+    return '%s rooms on maps %s' % (', '.join(map(str, minimap.POOL.map(one, numbers))), ', '.join(map(str, numbers)))
+
+
+def rooms_seen():
+    log, _ = rooms('seen-1', 37, more=0)
+    assert 'map: room' in log and 'rooms:' not in log, 'all rooms, with only one that has been seen'
+    first = int(re.search(r'map: room (\d+)', log)[1])
+    log, plan = rooms('seen-2', 37, also=(672, 484), more=0)              # where a door of the map leads
+    assert len(plan) == 2 and first in plan, 'rooms %s, seen %d and one more' % (sorted(plan), first)
+    return 'none with one room, two after another one has been seen'
+
+
+def corners(rows, x0, z0, x1, z1):
+    """the colours of the corners of a frame, as far as they are in the picture, and of the dots beside them"""
+    w, h, on, off = len(rows[0]) // 3, len(rows), [], []
+    for x, out_x in (x0, x0 - 1), (x1 - 1, x1):
+        for z in z0, z1 - 1:
+            if 0 <= out_x < w and 0 <= x < w and 0 <= z < h:
+                on.append(rows[z][x * 3:x * 3 + 3])
+                off.append(rows[z][out_x * 3:out_x * 3 + 3])
+    return on, off
+
+
+def rooms_choose():
+    said = []
+    for number, by in (18, 1), (41, 3), (37, 4):
+        title = 'choose-%d' % number
+        log, plan = rooms(title, number, '--map-rooms=whole', by=by)
+        pictures = {path.stem[len(title) + 1:]: take(path) for path in OUT.glob(title + '-*.png')}
+        states, state, shown = {}, None, None
+        for line in log.splitlines():
+            found = re.search(r'rooms: (\d+) chosen, at (\d+) dots, from (-?\d+) (-?\d+)', line)
+            state = tuple(map(int, found.groups())) if found else state
+            found = re.search(r'map: shows room (\d+), (\d+) x (\d+) tiles at (\d+) dots', line)
+            shown = tuple(map(int, found.groups())) if found else shown
+            found = re.search(r'picture .*-(\w+)\.png', line)
+            if found:
+                states[found[1]] = state, shown
+        own = states['room'][1][0]
+        assert states['all'][0][0] == own, 'map %d: room %d is chosen first, the party is in %d' % (number, states['all'][0][0], own)
+        for name in 'all', 'chosen', 'larger', 'smaller':
+            room, size, left, top = states[name][0]
+            x, z, w, h = plan[room]
+            x0, z0 = x * size - left - 2 * by, z * size - top - 2 * by
+            on, off = corners(pictures[name], x0, z0, x0 + w * size + 4 * by, z0 + h * size + 4 * by)
+            white = b'\xf8' * 3                      # a way can lead over a corner
+            assert on.count(white) >= max(len(on) - 1, 1) and white not in off, 'map %d, %s: no white frame around room %d: %s, beside it %s' % (number, name, room, on, off)
+        room, size, left, top = states['chosen'][0]
+        assert room != own and states['close'][1][0] == room, 'map %d: room %d chosen, %d shown close up' % (number, room, states['close'][1][0])
+        assert states['smaller'][0][1] < states['larger'][0][1] and states['larger'][0][1] > size, 'map %d: no other sizes' % number
+        assert states['back'][1][0] == own and pictures['back'] == pictures['room'], 'map %d: not back at the party\'s room' % number
+        # each tile of the chosen room as it is close up
+        _, cols, lines, tile = states['close'][1]
+        rows, close = pictures['larger'], pictures['close']
+        _, size, left, top = states['larger'][0]
+        x, z, _, _ = plan[room]
+        w, h = len(close[0]) // 3, len(close)
+        if cols * tile <= w - 32 * by and lines * tile <= h - 32 * by:
+            x1, z1 = (w - cols * tile) // 2, (h - lines * tile) // 2
+
+            def fit(by_x, by_z):
+                pairs = []
+                for tz in range(2, lines - 2):
+                    for tx in range(2, cols - 2):
+                        a, b = (x + tx + by_x) * size - left, (z + tz + by_z) * size - top
+                        if 0 <= a < w - size and 20 * by <= b < h - 32 * by - size:
+                            pairs.append((bright(rows, a, b, a + size, b + size),
+                                          bright(close, x1 + tx * tile, z1 + tz * tile, x1 + (tx + 1) * tile, z1 + (tz + 1) * tile)))
+                return alike(pairs) if len(pairs) > 100 else 0
+
+            best, beside = fit(0, 0), max(fit(*way) for way in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            assert best > 0.5 and best > beside + 0.1, 'map %d: room %d is another one close up: %.2f, beside it %.2f' % (number, room, best, beside)
+            said.append('%d: %.2f' % (number, best))
+    return 'the frame, the room close up (map and how alike: %s), larger, smaller and back' % ', '.join(said)
+
+
+def rooms_select():
+    return minimap.given_back('rooms', rooms=1, **minimap.entrance(37))
+
+
 def squares(rows, colour):
     """how many marks of a colour, by the dots of a mark"""
     return sum(row[x:x + 3] == colour for row in rows for x in range(0, len(row), 3)) / 15 ** 2
@@ -116,7 +227,16 @@ def world_towns():
         assert shown == known and grey == 0 if title == 'seen' else grey > ( shown - known ) * 0.75, '%s: %.1f grey ones, %d places' % (
             title, grey, shown)
         counts[title] = shown
-    return '%(seen)d places, with whole rooms %(whole)d' % counts
+        parts = re.split(r'the world at (\d+) dots', log)
+        for part, size in zip(parts[::2], map(int, parts[1::2])):       # at each size: no name lies over a place, its own or another
+            names = [(m[0], *map(int, m[1:])) for m in re.findall(r'map: (.*) at (-?\d+) (-?\d+), its mark at (-?\d+) (-?\d+), to (-?\d+) (-?\d+)', part)]
+            for name, x0, z0, _, _, x1, z1 in names:
+                for other, _, _, x, z, _, _ in names:
+                    for x, z in ((x + i * 256 * size, z + j * 256 * size) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                        assert not (x0 - 3 < x < x1 + 3 and z0 - 3 < z < z1 + 3), 'at %d dots %s covers the place of %s' % (size, name, other)
+            counts['sizes'] = counts.get('sizes', set()) | ({size} if names else set())
+    return '%d places, with whole rooms %d; no name lies over a place, at %s dots for a tile' % (
+        counts['seen'], counts['whole'], ', '.join(map(str, sorted(counts['sizes']))))
 
 
 def world_trail():
@@ -149,7 +269,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in world_place, world_round, world_towns, world_trail, world_item, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, rooms_select, world_place, world_round, world_towns, world_trail, world_item, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

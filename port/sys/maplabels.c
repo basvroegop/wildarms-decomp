@@ -145,13 +145,26 @@ static int Width( const label_t *label )
     return ( strlen( label->text ) * MENU_LETTER_STEP + 1 + 2 * BORDER ) * detail;
 }
 
+static int Costs( label_t *label )
+{
+    if ( label->isPlaced ) {
+        label->cost = abs( Nearest( label->x, label->box.x0, label->box.x1 ) - label->x )
+                      + abs( Nearest( label->z, label->box.z0, label->box.z1 ) - label->z ) + Crossings( label, &label->box ) * CROSSING * detail;
+    }
+    return label->cost;
+}
+
 static void Place( label_t *label, const labelSpace_t *space )
 {
     int w = Width( label ), h = ( MENU_LETTER_H + 1 ) * detail;
     int far = reach * detail, step = GRID * detail, best = far, x, z;
 
-    label->isPlaced = 0;
+    // Where it was, if it can stay there: only a better place is looked for then, and most of them are passed over at once.
+    label->isPlaced = label->box.x1 > label->box.x0 && IsFree( label, &label->box );
     label->cost = 2 * far;                      // of none
+    if ( Costs( label ) < best ) {
+        best = label->cost;
+    }
     for ( z = label->z - h / 2 - far / step * step; z <= label->z + far; z += step ) {
         for ( x = label->x - w - far / step * step; x <= label->x + far; x += step ) {
             box_t   box = { x, z, x + w, z + h };
@@ -169,15 +182,6 @@ static void Place( label_t *label, const labelSpace_t *space )
             }
         }
     }
-}
-
-static int Costs( label_t *label )
-{
-    if ( label->isPlaced ) {
-        label->cost = abs( Nearest( label->x, label->box.x0, label->box.x1 ) - label->x )
-                      + abs( Nearest( label->z, label->box.z0, label->box.z1 ) - label->z ) + Crossings( label, &label->box ) * CROSSING * detail;
-    }
-    return label->cost;
 }
 
 // Whether they can be in each other's way.

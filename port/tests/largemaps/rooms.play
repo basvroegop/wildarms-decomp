@@ -1,0 +1,60 @@
+# rooms.play -- the large map of a room, all rooms from there, another one, that one close up, and back
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D
+#     alsoX=X alsoZ=Z: first there, on the same map; alsoX=-1: not
+#     more=0: only all rooms, without pictures
+include port/tests/load.play
+wait 10
+if alsoX >= 0
+    let thenX = toX
+    let thenZ = toZ
+    let toX = alsoX
+    let toZ = alsoZ
+    include port/tests/goto.play
+    wait 120
+    let toX = thenX
+    let toZ = thenZ
+end
+include port/tests/goto.play
+wait 90
+map 0 $name
+let vsyncs : frameTimer:4
+let at = vsyncs
+press select
+wait 20
+if more == 1
+    shot $name-room.png
+end
+press triangle
+wait 40
+if more == 0
+    stop
+end
+shot $name-all.png
+press right
+wait 6
+shot $name-chosen.png
+press cross
+wait 6
+shot $name-close.png
+press circle
+wait 6
+press r1
+wait 40
+shot $name-larger.png
+loop 4
+    press l1
+end
+wait 40
+shot $name-smaller.png
+press circle
+wait 6
+shot $name-back.png
+if vsyncs > at + 14
+    fail the game goes on behind the map
+end
+press circle
+wait 20
+if vsyncs < at + 20
+    fail the game does not go on
+end
+stop

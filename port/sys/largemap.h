@@ -1,13 +1,22 @@
-// largemap.h -- the maps that lie over the whole picture and hold the game: of a room (largemap.c), of the world (mapworld.c)
+// largemap.h -- the maps that lie over the whole picture and hold the game: of a room (largemap.c), of all rooms (maprooms.c), of the
+// world (mapworld.c)
 #ifndef LARGEMAP_H
 #define LARGEMAP_H
 
 #include "mapdraw.h"
+#include "mappage.h"
 
 // how: the look, what is marked, and what has been seen of the map; the rest is worked out here
 void LargeMap_Run( const mapView_t *view, const mapDrawing_t *how );
 void MapWorld_Run( const mapView_t *view );
 
+// The two that LargeMap_Run goes to and fro between, on a page that is open. They end when the player leaves them: PAGE_BACK, PAGE_ON.
+pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how, int isPartys );   // view->bounds
+pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how );
+int  MapRooms_HasMore( const mapView_t *view, const mapDrawing_t *how );        // there is another room to show than the party's
+
+// The part of a room that is shown: all of it, or what has been seen; that can be nothing, x1 <= x0.
+viewRoom_t LargeMap_PartOf( const viewRoom_t *room, const mapDrawing_t *how );
 // Where a map of size dots begins that shows so many of all: the middle in its middle, but never beyond the edges.
 int  LargeMap_First( int middle, int dots, int all );
 

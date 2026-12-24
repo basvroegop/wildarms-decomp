@@ -17,7 +17,8 @@ typedef struct {
 typedef enum {
     PAGE_STAYS,
     PAGE_CLOSES,
-    PAGE_TO_GAME                                // it closes too, and the game is to see the buttons
+    PAGE_TO_GAME,                               // it closes too, and the game is to see the buttons
+    PAGE_BACK, PAGE_ON                          // from one map to another (largemap.c)
 } pageEnd_t;
 
 int  MapPage_Open( mapPage_t *page );           // holds the game; 0 when the screen shows nothing that a page could lie over
@@ -31,6 +32,7 @@ int  MapPage_Button( mapPage_t *page, int x, int y, int symbol );
 void MapPage_Line( mapPage_t *page );           // a dark strip at the bottom to write on, from MapPage_LineTop on
 int  MapPage_LineTop( const mapPage_t *page );
 void MapPage_Arrows( mapPage_t *page, int h, int left, int right, int up, int down );     // at the edges of its upper h dots: there is more
+void MapPage_PutDot( mapPage_t *page, int x, int y, unsigned colour );
 int  MapPage_Counters( mapPage_t *page, int x );            // of the chests, at the top; where they end
 
 unsigned MapPage_Half( unsigned a, unsigned b );

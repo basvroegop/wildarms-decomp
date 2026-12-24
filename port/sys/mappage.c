@@ -57,6 +57,13 @@ void MapPage_Line( mapPage_t *page )
     }
 }
 
+void MapPage_PutDot( mapPage_t *page, int x, int y, unsigned colour )
+{
+    if ( x >= 0 && y >= 0 && x < page->w && y < page->h ) {
+        page->dots[y * page->w + x] = colour;
+    }
+}
+
 // Small triangles at the edge on whose side there is more.
 void MapPage_Arrows( mapPage_t *page, int h, int left, int right, int up, int down )
 {

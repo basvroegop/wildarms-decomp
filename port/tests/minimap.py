@@ -1084,12 +1084,13 @@ def same_battle():
     return same('battle')
 
 
-def given_back(name, toMap=-1, **names):
-    """select.play with the large map opened never, once and twice"""
+def given_back(name, toMap=-1, rooms=0, **names):
+    """select.play with the large map opened never, once and twice; rooms: and all rooms from there"""
     def one(job):
         opens, title = job[1], name + '-%d-%d' % job
-        log = run(title, 'select', *BOTH, opens=opens, toMap=toMap, **names)
+        log = run(title, 'select', *BOTH, *(['--map-rooms=whole'] if rooms else []), opens=opens, toMap=toMap, rooms=rooms, **names)
         assert log.count('map: room') == opens, 'opened %d times, not %d' % (log.count('map: room'), opens)
+        assert not rooms or len(re.findall('rooms: .* ways', log)) == opens, 'all rooms: not %d times' % opens
         paths = OUT / (title + '.ram'), OUT / (title + '.vram.png')
         found = [path.read_bytes() for path in paths]
         for path in paths:

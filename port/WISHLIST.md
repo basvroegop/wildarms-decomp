@@ -95,7 +95,7 @@ the game's picture at the entrance (65, 68, 76, 94, 109, 118, 121, 122 and 126 h
 - *Hidden ways* do not show: tiles show no more than the game's picture, and a door has a mark only when it is a strip on the ground. 2258 of those
   marks were counted; of 745 different places around one, all but 84 have a dark opening, and those of the 84 that were looked at are ways out one can see.
 - *A whole dungeon as one map* cannot be had: the rooms do not lie as they join. Put together by their doors they fit in 4 of the 49 maps with five rooms or more,
-  nearly in 4, and not in 41. So the large map is of one room.
+  nearly in 4, and not in 41. So the large map is of one room, and all rooms are a plan with lines between them (second round).
 - *Chests and people* are known (actors), and are marked when the player asks for it. Save points are only known by a script that opens the save screen.
 
 **The look.** Compared small and large, at 1 x and 4 x: the game's tiles, made lighter where a place is dark, are the best at both sizes, and one
@@ -107,7 +107,7 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 1. The look: the player chooses. The game's picture is the default, the ground alone and the rest darkened are the others.
 2. Only what has been seen.
 3. It is kept with the save, in a file beside the memory card.
-4. The large map shows the room one is in.
+4. The large map shows the room one is in; since the second round all rooms are one press further.
 5. The small map is offered in the upper right corner first, and the corner can be chosen; with that one the sign of fast forward goes to the upper left.
 6. Chests and people can be marked, both off at first.
 7. A trail of the last steps, off at first: for after a battle, when one no longer knows where one came from.
@@ -151,7 +151,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 2 | Maps: an open chest has a mark of its own | **done** (2026-12-24), empty ones too |
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | **done** (2026-12-24): "Chest counter", "Chest contents" |
 | 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
-| 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | not begun |
+| 2 | The large map shows all rooms of a dungeon; one is chosen with the cross or the stick and then shown close up | **done** (2026-12-24): triangle on the large map |
 | 2 | The world on Select: over the whole screen, to zoom and to move about in, with the names of places and the trail | **done** (2026-12-24): in place of the game's Magic Map when the large map is on |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | not begun |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | not begun |
@@ -164,8 +164,9 @@ In the order of building; each is an option and off by default, as all of the ab
 | | A build for the Mac | after 6, with a study first; see below |
 
 **The maps, second round.**
-- *All rooms of a dungeon.* They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
+- *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
   with lines from door to door; the room one is in stands out. The cross or the stick goes from room to room, the button that says yes shows one close up, as the large map does now.
+  Select still shows the room first. Not done: the trail is only in the room the party is in, and a way does not say that its door is locked.
 - *Chests, hidden items, their number and contents*: done, see `README.md`, "Maps for the player". What was found out about all 127 maps (static, from the data and the scripts):
   - Chests: 479 with an item and 25 with money, each with a flag for when it is open; 24 more vanish when they are emptied; 5 have no flag, of which 3 (Ghost Ship) are full
     again at each visit and 2 (map 23) have no script. Many are on several maps, versions of one place: 373 different flags on the 116 maps that are drawn.

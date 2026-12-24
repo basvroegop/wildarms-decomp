@@ -8,7 +8,6 @@
 // or when the party has been on a map of that name (seen.c). The others are there only with "Rooms on maps" on whole, in grey.
 //
 // Nothing is drawn again as long as nothing changes. The names find their places once for each size.
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -304,7 +303,7 @@ static void Update( const mapView_t *view, mapPage_t *page )
 {
     static mapDrawing_t shown;
     mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by, .round = isRound };
-    int64_t             began = Clock_Microseconds();
+    unsigned            began = Clock_Microseconds();
 
     to.w = page->w;
     to.h = page->h - PAGE_LINE * page->by;
