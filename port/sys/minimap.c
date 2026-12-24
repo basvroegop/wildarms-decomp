@@ -19,11 +19,13 @@
 #include "port.h"
 #include "mapdraw.h"
 #include "seen.h"
+#include "trail.h"
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
 int                 largeMap;                   // 1: Select opens it
 int                 mapLook;                    // as mapdraw.h has them
 int                 mapChests, mapPeople;       // 1: they are marked
+int                 mapTrail;                   // 1: the party's last steps are on them
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
 
 static mapView_t    view;
@@ -76,7 +78,7 @@ static mapDrawing_t Drawing( void )
 {
     return (mapDrawing_t){
         .look = mapLook, .seen = mapAll ? NULL : seen->tiles, .seenCols = view.layers[0].cols, .chests = mapChests, .people = mapPeople,
-        .starts = seen->starts, .startCount = seen->startCount
+        .trail = mapTrail ? Trail_Get() : NULL, .starts = seen->starts, .startCount = seen->startCount
     };
 }
 
@@ -308,6 +310,7 @@ static void Frame( void )
 {
     static int          wasStarting;
     const unsigned char *save;
+    viewPlace_t         place;
     int                 isStarting, isWanted = asked;
     small_t             *old = ready;
 
@@ -321,6 +324,7 @@ static void Frame( void )
     save = MapView_StartedWith( &isStarting );          // also with the maps off: the next save is to keep what this one has
     if ( isStarting && !wasStarting ) {
         Seen_Forget();
+        Trail_Forget();
         if ( save ) {
             Seen_Load( save );
         }
@@ -328,6 +332,11 @@ static void Frame( void )
     wasStarting = isStarting;
     if ( !( smallMap || largeMap ) ) {
         return;
+    }
+    if ( !mapTrail ) {
+        Trail_Forget();
+    } else if ( isSafe && MapView_ReadPlace( &place ) ) {
+        Trail_Follow( &place, &view );
     }
     if ( !isSafe || !MapView_IsShown() ) {
         MapDraw_Forget();
@@ -340,6 +349,7 @@ static void Frame( void )
     }
     NoteSeen();
     NoteStart();
+    Trail_BeginAtDoor( &view );
     if ( smallMap ) {
         DrawSmall();
     }

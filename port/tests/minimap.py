@@ -14,6 +14,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     islands     ground that no door leads to on foot stays on the flat map once the party has stood there
     people      a dot for each person, where he stands in memory and where he goes; none for anything hidden, or not seen yet
     chests      a box for each closed chest; one that is opened loses it; without the options neither are there
+    trail       the last steps: along the way that was walked and up to the player, after a battle, a menu and to and fro as well; none
+                across a jump; in a new room from the door on
     kept        what has been seen is there again when the save is loaded, also from the other card, and not without the file beside the card
     kept_files  a file that is damaged, or cannot be written, harms nothing; the card is the same as without maps
     gone        none in a menu, on the way into a battle, in one, at the choice of a save, on the world map; Select opens nothing there
@@ -441,6 +443,77 @@ def chests():
     return '%d of them, %d when one has been opened; none without the option' % (len(marks[0]), len(marks[2]))
 
 
+def trail_dots(rows, plain, state, least=40):
+    """from two pictures of the small map that differ by the trail only: the middles of its dots, in the room"""
+    size, left, top = TILE * 4, len(rows[0]) // 3 - (MARGIN + SMALL[0]) * 4, MARGIN * 4
+    dots = {(x, z) for z in range(top, top + SMALL[1] * 4) for x in range(left, len(rows[0]) // 3 - MARGIN * 4)
+            if rows[z][x * 3:x * 3 + 3] != plain[z][x * 3:x * 3 + 3]}
+    to, found = on_map(state, rows, 4), []
+    zero = to(state['x'] + state['centreX'], state['z'] + state['centreZ'])
+    while dots:
+        todo, spot = [dots.pop()], []
+        while todo:
+            x, z = todo.pop()
+            spot.append((x, z))
+            for near in (x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1):
+                if near in dots:
+                    dots.remove(near)
+                    todo.append(near)
+        if len(spot) > least:                       # else what is left of one under a mark
+            xs, zs = [p[0] for p in spot], [p[1] for p in spot]
+            found.append(((((min(xs) + max(xs) + 1) / 2 - zero[0]) * 16 / size + state['x']),
+                          ((min(zs) + max(zs) + 1) / 2 - zero[1]) * 16 / size + state['z']))
+    return found
+
+
+def trail():
+    """map 37: a corridor upwards from a way out, and a door at its end"""
+    names = dict(toMap=37, toX=256, toZ=496, toDir=0)
+    looks = 'tiles', 'flat', 'dark'
+
+    def one(job):
+        look, option = job
+        title = 'trail-%s%s' % (look, option)
+        log = run(title, 'trail', '--small-map=upperright', '--resolution=4', '--map-look=' + look, option, **names)
+        path = [tuple(map(int, pair)) for pair in re.findall(r'play: leaderX = (\d+) \(\S+\) leaderZ= (\d+)', log)]
+        return [take(OUT / ('%s-%d.png' % (title, step))) for step in range(8)], states(log), path
+
+    jobs = [(look, option) for look in looks for option in ('--map-trail', '--no-map-trail')]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    counts = []
+    for look in looks:
+        (rows, state, path), (plain, same_state, _) = found[look, '--map-trail'], found[look, '--no-map-trail']
+        assert state == same_state, 'the party is elsewhere with a trail'
+        dots = [trail_dots(rows[i], plain[i], state[i]) for i in range(8)]
+
+        def away(places, spot):
+            return min((max(abs(x - spot[0]), abs(z - spot[1])) for x, z in places), default=999)
+
+        def here(step):
+            return state[step]['x'], state[step]['z']
+
+        assert len(dots[0]) >= 4 and all(away(path, dot) < 10 for dot in dots[0]), '%s: dots at %s, and the way was %s' % (look, dots[0], path)
+        assert away(dots[0], path[0]) < 44, look + ': the beginning of the way is not there'
+        assert away(dots[0], here(0)) < 34, look + ': it does not end at the player'
+        for step, what in (1, 'a battle'), (2, 'a menu'):
+            assert here(step) == here(0) and dots[step] == dots[0], '%s: after %s it is another one: %s, not %s' % (look, what, dots[step], dots[0])
+        assert away(dots[3], path[0]) < 44 and len(dots[3]) <= len(dots[0]) + 1, '%s: %d dots after going to and fro, %d before' % (
+            look, len(dots[3]), len(dots[0]))
+        low, high = here(3)[1], here(4)[1]          # up by six tiles at once
+        assert low - high == 96, 'no jump'
+        for step in 4, 5:
+            assert not [dot for dot in dots[step] if high + 20 < dot[1] < low - 20], look + ': a line across a jump'
+            assert away(dots[step], path[0]) < 44, look + ': what was before the jump is gone'
+        assert [dot for dot in dots[5] if abs(dot[1] - high) < 10], '%s: no steps after the jump: %s, the player at %s' % (look, dots[5], here(5))
+        assert state[6]['room'] != state[5]['room'], 'not through the door'
+        door = here(6)[0], 1012                     # GoTo of the door behind leads there
+        dots[7] = trail_dots(rows[7], plain[7], state[7], 8)        # the first one is half under the door's bar
+        assert dots[7] and max(z for _, z in dots[7]) > here(6)[1] and all(away([(door[0], z) for z in range(here(7)[1], 1030)], dot) < 14
+                                                                          for dot in dots[7]), '%s: after a door: %s' % (look, dots[7])
+        counts.append([len(some) for some in dots])
+    return 'the same in every look; so many dots after a walk, a battle, a menu, going to and fro, a jump, some steps, a door, some steps: %s' % counts[0]
+
+
 def kept_run(title, card, *options, card2='none', **names):
     """a play that leaves its card and what is beside it"""
     names = dict(dict(slot=3, walk=0, cancel=0, save=0), **names)
@@ -605,7 +678,7 @@ def same(scene):
         wav = OUT / (title + '.wav')
         looks = ('tiles', 'flat', 'dark')[number // 2 % 3]
         found = forward.look(title, scene, '--wav=%s' % wav, *(
-            (*BOTH, '--map-chests', '--map-people', '--map-look=' + looks) if number % 2 else ()))
+            (*BOTH, '--map-chests', '--map-people', '--map-trail', '--map-look=' + looks) if number % 2 else ()))
         sound = wav.read_bytes()
         wav.unlink()
         return found, sound
@@ -680,7 +753,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    for one in marks, doors, unseen, shapes, looks, islands, people, chests, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
+    for one in marks, doors, unseen, shapes, looks, islands, people, chests, trail, kept, kept_files, gone, same_field, same_walk, same_menus, same_battle, select, bound, before:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

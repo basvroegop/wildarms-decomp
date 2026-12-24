@@ -3,6 +3,7 @@
 #define MAPDRAW_H
 
 #include "../include/mapview.h"
+#include "trail.h"
 
 typedef enum { LOOK_TILES, LOOK_FLAT, LOOK_MIXED, LOOKS } mapLook_t;
 
@@ -25,6 +26,7 @@ typedef struct {
     const unsigned char *seen;                  // a bit for each tile of the map, seenCols to a row; NULL: all of it is shown
     int                 seenCols;
     int                 chests, people;         // whether they are marked
+    const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them
     int                 startCount;
 } mapDrawing_t;

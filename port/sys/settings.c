@@ -91,6 +91,9 @@ static const choice_t chestMarks[] = {
 static const choice_t peopleMarks[] = {
     { "off", "Off", "--no-map-people" }, { "on", "On", "--map-people" }, {}
 };
+static const choice_t trails[] = {
+    { "off", "Off", "--no-map-trail" }, { "on", "On", "--map-trail" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -137,6 +140,8 @@ static const setting_t settings[] = {
       .help = { "A pink box for a chest that you have", "seen and not opened yet." } },
     { .name = "mappeople", .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
       .help = { "A green dot for a person or an animal,", "in the part that you have seen." } },
+    { .name = "maptrail", .label = "Trail on maps", .value = &mapTrail, .choices = trails,
+      .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
     { .name = "start", .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     { .name = "keyboard", .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,

@@ -449,7 +449,7 @@ void Window_Run( void ) __attribute__(( noreturn ));        // on the program's 
 
 enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_RIGHT, SMALLMAP_LOWER_LEFT };
 
-extern int  smallMap, largeMap, mapLook, mapChests, mapPeople;      // settings
+extern int  smallMap, largeMap, mapLook, mapChests, mapPeople, mapTrail;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map

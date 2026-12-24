@@ -409,6 +409,31 @@ int MapView_IsSelectFree( void )
     return 1;
 }
 
+static s32 AreaNow( void )
+{
+    return areaGlow > 0 && nextArea >= 0 ? nextArea : currentArea;
+}
+
+int MapView_ReadPlace( viewPlace_t *place )
+{
+    const fldBody_t *body;
+
+    if ( ( runFlags & ( RUNF_WIPE | RUNF_BATTLE | RUNF_SCREEN | RUNF_DEBUG_VIEW ) ) || startState != 0 || mapChange != 0
+         || gameState.leader == NULL || gameState.player == NULL || fldMap.rects == NULL ) {
+        return 0;
+    }
+    body = &gameState.leader->body;
+    if ( !( body->flags & BODYF_IN_VIEW ) ) {
+        return 0;
+    }
+    place->map = gameState.map;
+    place->room = worldMode ? -1 : currentRect;
+    place->area = AreaNow();
+    place->x = body->x + body->centreX;
+    place->z = body->z + body->centreZ;
+    return 1;
+}
+
 void MapView_Read( mapView_t *view )
 {
     fldBody_t   *body = &gameState.leader->body;
@@ -416,7 +441,7 @@ void MapView_Read( mapView_t *view )
 
     view->map = gameState.map;
     view->room = currentRect;
-    view->area = areaGlow > 0 && nextArea >= 0 ? nextArea : currentArea;
+    view->area = AreaNow();
     view->world = worldMode;
     ReadRooms( view );
     view->bounds = view->rooms[currentRect];
