@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""forward.py -- fast forward: the game faster, the music as it was; about two minutes
+"""forward.py -- fast forward: the game faster, the music as it was; some minutes, for much of it goes by the real clock
 
     port/pk port/tests/forward.py [NAME...]
 
