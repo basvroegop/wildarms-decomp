@@ -12,6 +12,7 @@
 s32 Sides_Edge( s32 side );
 // strips.c: the rows of tiles above and below the picture
 void Strips_DrawLayer( fldLayer_t *rec, s32 i, s32 buf, s32 rise );
+void Strips_TakeQuads( s32 n, s32 buf );    // the figures of quadLists[n]
 void Strips_Link( u_long **ot, s32 isGames );
 void *Strips_New( u_long *entry );      // a primitive more, of 10 words at most, linked into that entry. NULL: there is no room
 
