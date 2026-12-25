@@ -11,6 +11,7 @@ port/psyq/libcard.c      open files and lists of a card. The cards are the runni
 port/psyq/libpress.c     of a film
 port/psyq/middle.c       a picture between two of the game's; the next one comes by itself (Middle_Forget)
 port/psyq/raster.c       used within the drawing of one primitive
+port/game/enemies.c      how tall a battle's monsters are, measured again when a state is taken up (Enemies_Forget)
 port/game/fighter.c      the scripted player's
 port/game/ground.c       used within the drawing of one face
 port/game/mapplaces.c    what the disc has of other maps, read when it is asked for

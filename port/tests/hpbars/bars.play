@@ -1,0 +1,26 @@
+# bars.play -- a battle, and its menu with so much HP left:  slot encounter backdrop hp0 hp1 hp2 (-1: as it is) name
+# From here on the script is ended by the pictures and dumps that hpbars.py asks for at frames.
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+if hp0 >= 0
+    health 3 hp0
+end
+if hp1 >= 0
+    try health 4 hp1
+end
+if hp2 >= 0
+    try health 5 hp2
+end
+wait 50
+shot $name-menu.png
+dump $name-menu.ram
+press cross                                         # "Fight": Rudy's window
+wait 10
+press cross                                         # "Attack": the arrow at the one to hit
+wait 10
+shot $name-pick.png
+dump $name-pick.ram
+stop

@@ -145,6 +145,7 @@ static void Ready( const displayArea_t *from )
 static void PutOver( const displayArea_t *from, int by, int row, unsigned *to )
 {
     if ( from == &area ) {
+        HpBars_Draw( to, row, from->w, from->h, from->more, by, from->y >= MIDDLE_TOP );
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
         StartLine_Draw( to, row, from->w, from->h, from->more, by );
     }
@@ -314,6 +315,7 @@ void Screen_SetDisplay( const displayArea_t *shown )
         Port_Apart( LogDots );
     }
     MiniMap_NextPicture();
+    HpBars_NextPicture();
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
         if ( middleLate ) {

@@ -89,6 +89,7 @@ the opening film, the title. Options, most of them for tests:
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
 | `--buttons=SET` | `playstation` (the default), `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
+| `--enemy-hp=KIND` | `off` (the default), `analyzed` or `always`: a bar over each enemy in a battle with the HP it has left, see "Bars for the enemies' HP" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while one of its buttons says so, see "Fast forward" |
 | `--forward-hold=B`, `--forward-hold2=B` | the two buttons to hold for it: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
@@ -156,7 +157,7 @@ What keeps the saves safe (`port/sys/card.c`):
   damaged card that the player lets the game format is kept as `<image>.old`.
 
 **`card1.mcd.maps`** beside a card is no card: the port keeps there what the player has seen of each map, for its own maps (see "Maps for the
-player"). The card is the same with and without it, and may be copied, swapped or deleted without it: then the maps begin empty.
+player"), and which kinds of enemy Analyze has told the HP of (see "Bars for the enemies' HP"). The card is the same with and without it, and may be copied, swapped or deleted without it: then the maps begin empty.
 
 A crash names the function and its callers. A function that has no native version stops the program with its name.
 
@@ -409,6 +410,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Locations on map | `worldonmap = whole` or `explored` | whole |
 | | Items on world map | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
 | Settings | Battle transition | `battle = original` or `quick` | original |
+| | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Boot | `start = intro` or `saves` | intro |
@@ -1043,6 +1045,40 @@ A few battles do not always look the same from one run to the next, with one cor
 446 to 450), `draw_15`, `high_13` and `auto_3_001_3`, of 299 looked at. In `draw_11` the game's own list has these pieces or not. Probably that is such a variable too, with an address in it that the
 system picks; it was not looked for. `cores.py battles` names such battles.
 
+## Bars for the enemies' HP
+
+`--enemy-hp=analyzed` or `always`, or "Enemy HP bars" in the settings menu; off at first. A small bar over each enemy in a battle shows how much of its HP is left: green, yellow
+from half down, red from a quarter. `port/sys/hpbars.c` draws, `port/game/enemies.c` reads the game's memory for it. Neither writes there.
+
+**Drawn over the picture, on its way to the screen**, as the small map is: neither the console's memory nor its video memory has it. So the game is the same with it and without, and the bar is
+as sharp as the resolution allows. It is 4 of the console's dots high, with its dark edge.
+
+- *Where:* over the head. Its feet are no place for it: those of the large ones are behind the window with their names, and many hover. In the middle it is where the game puts the numbers of a hit
+  (`btlObj_t.anchor`). How tall a monster is the game knows only roughly, so `ShapeOf` takes the highest corner of the model near that middle, once, when the monster stands there. So a tail or a lance beside
+  it does not count, and the bar does not go up and down with each breath. What is too tall for the picture has it at the upper edge, and beside the picture there is none.
+- *How long:* 26, 38 or 50 dots, by the size of the model, and always 50 for a boss. It stays the same near and far, for it has to be read.
+- *What lies over it:* the windows, the ring of commands, messages, the numbers of a hit and the arrow at the one that is chosen. All others, also a fighter in front, are behind it. A white flash or a scene that goes dark
+  takes the bar along (`screenFade`).
+- *When:* from the moment the enemies stand there until nobody is left, the party runs away or is beaten (`IsFighting`). In the scenes of Guardians and spells it stays with the enemies: where they are out of
+  sight, so is the bar.
+- *60 fps:* the picture between two has it halfway.
+
+**It does not tell a blow before the game does.** The game takes the HP off one picture after the number begins to appear, and a number needs up to eight pictures to be whole. So the bar goes by the HP of
+eight pictures ago (`BEHIND`) and glides to it in about half a second, while the number is still there. An enemy that is beaten keeps an empty bar until it falls. A bar that is not quite full, or not quite
+empty, always shows at least a dot of that.
+
+**After Analyze:** only the kinds of enemy whose HP the spell has told the player at some time, whoever's bar it is: the others of that kind have one from the same moment on. The original keeps no list of them, so
+the port does (`seen.c`), beside what has been seen of the maps: for each save, in the same file beside the card, and in the save states. It is noted whatever the setting is, at the moment the message with the HP comes
+(`Enemies_Analyzed`; also for the item that casts the spell). An older port reads the file and leaves that part out.
+
+- *A kind* is the number a monster has in the game's own table of names. All of one number have the same HP everywhere. Some bosses have several numbers for one name, a later and stronger one each (Zeikfried, Boomerang, Alhazad ..).
+- *Bosses:* Analyze tells nothing about them. The original writes "?????" for the HP of everyone with the flag `MONF_BOSS`: the kinds from 175 on and a few more, such as Zombie. So they have no bar with this
+  choice, only with "Always".
+
+**Bosses that hide something.** What the data and the code have: a second shape is always a battle of its own, with HP of its own, and so with a full bar. No battle ends while the bar of the one that decides it has something left; but two
+that stand beside the main one (Boomerang and Luceid) leave together with it, with what they have. Some can hardly be hurt: Raguragula takes nearly everything as healing, Doomsday and Angol Moa have a defence of 999. The bar
+shows what the game counts for the unit that stands there, for these too, and makes nothing up: it just hardly moves.
+
 ## The "255 item trick"
 
 A command of the battle menu remembers the item and its place in the list. Whoever swaps two items later in the same turn changes the
@@ -1667,6 +1703,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
+| `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; a minute with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
@@ -1747,13 +1784,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
-  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `treasure.c`, the chests and hidden items of a map, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP (`hpbars.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).

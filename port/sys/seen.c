@@ -1,4 +1,5 @@
-// seen.c -- what of each map the player has seen, for the maps of minimap.c, and how that lasts from one day to the next
+// seen.c -- what the player has seen of each map, for the maps of minimap.c, and how that lasts from one day to the next. And the
+// monsters whose HP the spell Analyze has told, for the bars of hpbars.c: they are kept the same way
 //
 // It belongs to a save, and the save stays as the game makes it. So it goes into a file of the port's own beside the memory card:
 // card1.mcd.maps beside card1.mcd, with a part for each save. A part is found by a sum over the save's own data. That sum is the
@@ -15,6 +16,8 @@
 // The file: "WAMAPS1\n", then for each save its sum (8 bytes), the length of the rest and the rest, and at the end a sum over all of
 // it (4 bytes). The rest is, for each map: its number, how many starts, columns and rows, the starts, and the tiles row by row as
 // lengths of runs, unseen ones first. Numbers are written seven bits to a byte.
+// The analyzed monsters come after the last map: where a map would have its number there is ANALYZED, then how many, and their numbers. A
+// port from before them stops there, and has the maps.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -29,14 +32,18 @@
 #include "seen.h"
 
 #define MAPS            128
+#define ANALYZED        MAPS                    // in the file, in place of the number of a map
+#define KINDS           256                     // of monsters
 #define SIDE_MOST       1024                    // tiles; the largest of the game's maps has 256
 
 static seenMap_t        seen[MAPS];
+static unsigned char    analyzed[KINDS / 8];    // a bit for each
 
 void Seen_Forget( void )
 {
     int i;
 
+    memset( analyzed, 0, sizeof( analyzed ) );
     for ( i = 0; i < MAPS; i++ ) {
         free( seen[i].tiles );
         memset( &seen[i], 0, sizeof( seen[i] ) );
@@ -63,6 +70,18 @@ seenMap_t *Seen_Map( int map, int cols, int rows )
 int Seen_HasBeenOn( int map )
 {
     return map >= 0 && map < MAPS && seen[map].tiles != NULL;
+}
+
+void Seen_NoteAnalyzed( int kind )
+{
+    if ( kind >= 0 && kind < KINDS ) {
+        analyzed[kind >> 3] |= 1 << ( kind & 7 );
+    }
+}
+
+int Seen_HasAnalyzed( int kind )
+{
+    return kind >= 0 && kind < KINDS && ( analyzed[kind >> 3] >> ( kind & 7 ) & 1 );
 }
 
 /* ===== As bytes ===== */
@@ -151,6 +170,18 @@ static void Pack( bytes_t *to )
             PutNumber( to, run );
         }
     }
+    for ( i = 0, all = 0; i < KINDS; i++ ) {
+        all += Seen_HasAnalyzed( i );
+    }
+    if ( all ) {
+        PutNumber( to, ANALYZED );
+        PutNumber( to, all );
+        for ( i = 0; i < KINDS; i++ ) {
+            if ( Seen_HasAnalyzed( i ) ) {
+                PutNumber( to, i );
+            }
+        }
+    }
 }
 
 // What cannot be right ends it: what came before is kept.
@@ -158,10 +189,22 @@ static void Unpack( reader_t *from )
 {
     Seen_Forget();
     while ( from->at < from->end && !from->wrong ) {
-        unsigned    number = TakeNumber( from, MAPS - 1 ), starts = TakeNumber( from, SEEN_STARTS ), k, at, run, all;
-        unsigned    cols = TakeNumber( from, SIDE_MOST ), rows = TakeNumber( from, SIDE_MOST );
-        seenMap_t   *map = from->wrong ? NULL : Seen_Map( number, cols, rows );
+        unsigned    number = TakeNumber( from, ANALYZED ), starts, cols, rows, k, at, run, all;
+        seenMap_t   *map;
 
+        if ( number == ANALYZED ) {
+            for ( k = TakeNumber( from, KINDS ); k > 0; k-- ) {
+                number = TakeNumber( from, KINDS - 1 );
+                if ( !from->wrong ) {
+                    Seen_NoteAnalyzed( number );
+                }
+            }
+            continue;
+        }
+        starts = TakeNumber( from, SEEN_STARTS );
+        cols = TakeNumber( from, SIDE_MOST );
+        rows = TakeNumber( from, SIDE_MOST );
+        map = from->wrong ? NULL : Seen_Map( number, cols, rows );
         if ( !map ) {
             return;
         }

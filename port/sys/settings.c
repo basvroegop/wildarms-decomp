@@ -64,6 +64,9 @@ static const choice_t symbols[] = {
 static const choice_t wipes[] = {
     { "original", "Original", "--no-quick-battle" }, { "quick", "Fast", "--quick-battle" }, {}
 };
+static const choice_t hpBars[] = {
+    { "off", "Off", "--enemy-hp=off" }, { "analyzed", "After Analyze", "--enemy-hp=analyzed" }, { "always", "Always", "--enemy-hp=always" }, {}
+};
 static const choice_t itemFixes[] = {
     { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
 };
@@ -191,6 +194,8 @@ static const setting_t settings[] = {
       .help = { "Show remaining items at each location", "on world map." } },
     { .name = "battle", .page = PAGE_SETTINGS, .label = "Battle transition", .value = &quickWipe, .choices = wipes,
       .help = { "Fast: the field fades into the battle,", "where everybody is ready." } },
+    { .name = "enemyhp", .page = PAGE_SETTINGS, .label = "Enemy HP bars", .value = &enemyBars, .choices = hpBars,
+      .help = { "A bar at each enemy with what is left.", "Or only once Analyze has told its HP." } },
     { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
       .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
     { .name = "forward", .page = PAGE_SETTINGS, .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
