@@ -4,6 +4,7 @@
 #include <string.h>
 #include <pthread.h>
 #include "port.h"
+#include "mods.h"
 #include "state.h"
 #include "statefile.h"
 #include "../psyq/middle.h"
@@ -167,6 +168,11 @@ static void Usage( void )
         "                   settings.txt beside the memory cards, and none without a window)\n"
         "  --states=FOLDER  where the save states of that menu are (default: the folder states beside the memory cards, and\n"
         "                   none without a window)\n"
+        "  --mods=FOLDER    where the mods are: patches (PPF, IPS, xdelta) and files for the disc (default: the folder mods beside\n"
+        "                   the memory cards, and none without a window). Which are on is in mods.txt beside the settings\n"
+        "  --mod=NAME       this one of that folder is on in this run; more than one: in this order. mods.txt is left alone\n"
+        "  --no-mods        none is on in this run\n"
+        "  --check-mods     only says of every mod in the folder what it is and whether it can be used\n"
         "These win over the file of the settings:\n"
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
@@ -247,7 +253,7 @@ static int ParseSize( const char *text )
 int main( int argc, char **argv )
 {
     const char  *disc = NULL;
-    int         i, wantWindow = Window_Possible(), packaged = Package_IsPackaged(), soundTwins = 0;
+    int         i, wantWindow = Window_Possible(), packaged = Package_IsPackaged(), soundTwins = 0, checkMods = 0;
 
     if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
         return Window_Message( argv[2] );       // from Package_SayStop
@@ -277,6 +283,10 @@ int main( int argc, char **argv )
             wantWindow = 1;
         } else if ( !strcmp( a, "--headless" ) ) {
             wantWindow = 0;
+        } else if ( !strcmp( a, "--no-mods" ) ) {
+            Mods_ChooseNone();
+        } else if ( !strcmp( a, "--check-mods" ) ) {
+            checkMods = 1;
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
@@ -302,6 +312,8 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--film-twins=", 13 ) && FilmTwins_Choose( a + 13 ) )
                     && !( !strncmp( a, "--achievements-server=", 22 ) && Achievements_ChooseServer( a + 22 ) )
                     && !( !strncmp( a, "--states=", 9 ) && StateFiles_Choose( a + 9 ) )
+                    && !( !strncmp( a, "--mods=", 7 ) && Mods_ChooseFolder( a + 7 ) )
+                    && !( !strncmp( a, "--mod=", 6 ) && Mods_ChooseOne( a + 6 ) )
                     && !( !strncmp( a, "--state-test=", 13 ) && StateTest_Choose( a + 13 ) )
                     && !( !strncmp( a, "--state-record=", 15 ) && StateTest_ChooseRecord( a + 15 ) )
                     && !( !strncmp( a, "--state-replay=", 15 ) && StateTest_ChooseReplay( a + 15 ) )
@@ -312,11 +324,17 @@ int main( int argc, char **argv )
     }
 
     Crash_Init();
+    if ( checkMods ) {
+        Mods_Init( 1 );
+        Disc_Open( disc ? disc : Package_FindDisc() );
+        return Mods_Print() ? 1 : 0;
+    }
     if ( packaged && wantWindow ) {
         Package_Start();
     }
     Settings_Load( wantWindow );
     StateFiles_Init( wantWindow );
+    Mods_Init( wantWindow );
     if ( soundTwins && !skipIntro ) {
         fprintf( stderr, "--sound-twins needs --skip-intro: it runs the library that is in WILDARMS.EXE\n" );
         return 2;
@@ -326,6 +344,7 @@ int main( int argc, char **argv )
     }
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );
+    Mods_Start();
     Module_Init();
     Card_Open();
     Sound_Init();

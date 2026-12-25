@@ -143,7 +143,7 @@ static int PressChoice( void )
         isPicked = 0;
         return STATES_STAY;
     }
-    if ( choice == GO_ON ) {
+    if ( choice == GO_ON && ( sure || !file->otherMods ) ) {
         wrong = StateFile_Read( file->number, &body );
         if ( wrong ) {
             Say( "It cannot be taken up:", wrong );
@@ -154,7 +154,7 @@ static int PressChoice( void )
         return STATES_DONE;
     }
     sure = !sure;
-    if ( sure ) {
+    if ( sure ) {                               // the question comes, or it has been answered
         return STATES_STAY;
     }
     if ( choice == WRITE_OVER ) {
@@ -261,6 +261,9 @@ static void DrawHelp( void )
     if ( said[0] ) {
         one = said[0];
         two = said[1];
+    } else if ( isPicked && choice == GO_ON && files[row - 1].otherMods && CanDo( GO_ON ) ) {
+        one = "Other mods were on then. Some of the";
+        two = "game stays as it was with those.";
     } else if ( isPicked ) {
         one = choices[choice][0];
         two = choices[choice][1];

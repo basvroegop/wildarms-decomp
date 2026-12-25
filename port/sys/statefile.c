@@ -10,6 +10,11 @@
 //
 // A state belongs to a disc: the head has a sum over that one's description of itself. And to the port's own version, but that is for
 // state.c to say, part by part.
+//
+// With mods (mods.c) the head says 2 for its version, and stateMods_t comes after it. What the game has loaded is in its memory and so in the state: with
+// other mods than then, or without, that stays as it was until the game loads it anew. That does no harm, so such a state can be taken up, but the
+// player is told. One thing would: at its start the game notes in its memory where on the disc every file is. A state for which
+// the files are in other places than now is refused.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -24,10 +29,13 @@
 #include "port.h"
 #include "pack.h"
 #include "state.h"
+#include "disc.h"
+#include "mods.h"
 #include "statefile.h"
 
 #define MARK            "WASTATE\n"
 #define VERSION         1
+#define VERSION_MODS    2                       // the head has more behind it
 #define MOST_BODY       0x4000000               // bytes; one has about 0x3A0000
 #define DESCRIPTION     16                      // the sector of the disc's
 
@@ -42,6 +50,13 @@ typedef struct {
     unsigned    restSum;                        // of the picture and the packed body
     unsigned    headSum;                        // of all before this
 } stateHead_t;
+
+typedef struct {
+    unsigned    mods;                           // Mods_Sum
+    unsigned    layout;                         // Disc_LayoutSum
+    char        names[240];                     // for who looks for the reason of something
+    unsigned    ownSum;                         // of all before this
+} stateMods_t;
 
 static char     folder[PATH_MAX - 40];
 static int      isChosen;
@@ -82,7 +97,7 @@ static unsigned DiscSum( void )
     unsigned char   sector[SECTOR_BYTES];
 
     if ( !sum ) {
-        Disc_ReadSector( DESCRIPTION, sector );
+        Disc_ReadImage( DESCRIPTION * RAW_BYTES + RAW_HEAD, sector, sizeof( sector ) );      // the disc's own, whatever mods there are
         sum = Port_Sum( 0, sector, sizeof( sector ) );
     }
     return sum;
@@ -113,36 +128,46 @@ static int ReadAll( int fd, void *to, unsigned size )
 static const char   damaged[] = "This file is damaged.";
 
 // The head and the picture; the file goes on with the packed body. NULL, or what is wrong. A picture is the caller's to free, also then.
-static const char *ReadHead( int fd, stateHead_t *head, unsigned char **picture )
+static const char *ReadHead( int fd, stateHead_t *head, stateMods_t *mods, unsigned char **picture )
 {
     struct stat file;
+    unsigned    more;
 
     *picture = NULL;
+    memset( mods, 0, sizeof( *mods ) );
     if ( !ReadAll( fd, head, sizeof( *head ) ) ) {
         return errno ? strerror( errno ) : damaged;
     }
     if ( memcmp( head->mark, MARK, 8 ) ) {
         return "This file is not a save state.";
     }
-    if ( head->version != VERSION ) {
+    if ( head->version != VERSION && head->version != VERSION_MODS ) {
         return "It is from a newer port than this.";
     }
+    more = head->version == VERSION_MODS ? sizeof( *mods ) : 0;
     if ( head->size != sizeof( *head ) || head->headSum != Port_Sum( 0, head, offsetof( stateHead_t, headSum ) )
          || head->pictureW > PICTURE_MOST_W || head->pictureH > PICTURE_MOST_H || !head->body || head->body > MOST_BODY
          || head->packed > Pack_Most( head->body ) || fstat( fd, &file )
-         || file.st_size != sizeof( *head ) + head->pictureW * head->pictureH * 3 + head->packed ) {
+         || file.st_size != sizeof( *head ) + more + head->pictureW * head->pictureH * 3 + head->packed ) {
+        return damaged;
+    }
+    if ( more && ( !ReadAll( fd, mods, more ) || mods->ownSum != Port_Sum( 0, mods, offsetof( stateMods_t, ownSum ) ) ) ) {
         return damaged;
     }
     *picture = malloc( head->pictureW * head->pictureH * 3 + 1 );
     if ( !*picture || !ReadAll( fd, *picture, head->pictureW * head->pictureH * 3 ) ) {
         return damaged;
     }
-    return head->disc != DiscSum() ? "It belongs to another disc." : NULL;
+    if ( head->disc != DiscSum() ) {
+        return "It belongs to another disc.";
+    }
+    return ( more ? mods->layout : Disc_LayoutSum( Disc_Original() ) ) != Disc_LayoutSum( NULL ) ? "Its mods had the files elsewhere." : NULL;
 }
 
 void StateFile_Look( int number, stateFile_t *to )
 {
     stateHead_t head;
+    stateMods_t mods;
     int         fd = *folder ? open( PathOf( number ), O_RDONLY | O_NONBLOCK | O_CLOEXEC ) : -1;
 
     free( to->picture );
@@ -155,7 +180,8 @@ void StateFile_Look( int number, stateFile_t *to )
         return;
     }
     to->number = number;
-    to->wrong = ReadHead( fd, &head, &to->picture );
+    to->wrong = ReadHead( fd, &head, &mods, &to->picture );
+    to->otherMods = mods.mods != Mods_Sum();
     close( fd );
     if ( to->wrong ) {
         Log_Always( "state: %s: %s", PathOf( number ), to->wrong );
@@ -174,11 +200,16 @@ const char *StateFile_Read( int number, stateBody_t *to )
     unsigned char   *picture, *packed = NULL;
     const char      *wrong;
     stateHead_t     head;
+    stateMods_t     mods;
 
     if ( fd < 0 ) {
         return strerror( errno );
     }
-    wrong = ReadHead( fd, &head, &picture );
+    wrong = ReadHead( fd, &head, &mods, &picture );
+    if ( !wrong && mods.mods != Mods_Sum() ) {
+        mods.names[sizeof( mods.names ) - 1] = 0;
+        Log_Always( "state: %s was made with %s%s", PathOf( number ), *mods.names ? "other mods: " : "no mods", mods.names );
+    }
     if ( !wrong ) {
         packed = malloc( head.packed );
         to->data = realloc( to->data, head.body );
@@ -220,9 +251,10 @@ const char *StateFiles_Folder( void )
 
 const char *StateFile_Write( int number, const stateBody_t *body, const unsigned char *picture, int w, int h )
 {
-    unsigned        pictureSize = w * h * 3, began = Clock_Microseconds();
-    unsigned char   *file = malloc( sizeof( stateHead_t ) + pictureSize + Pack_Most( body->size ) );
-    unsigned char   *packed = file + sizeof( stateHead_t ) + pictureSize;
+    unsigned        more = Mods_Sum() ? sizeof( stateMods_t ) : 0;
+    unsigned        pictureSize = w * h * 3, pictureAt = sizeof( stateHead_t ) + more, began = Clock_Microseconds();
+    unsigned char   *file = malloc( pictureAt + pictureSize + Pack_Most( body->size ) );
+    unsigned char   *packed = file + pictureAt + pictureSize;
     stateHead_t     *head = (stateHead_t *)file;
     char            target[PATH_MAX];
     int             inFolder, done;
@@ -232,7 +264,16 @@ const char *StateFile_Write( int number, const stateBody_t *body, const unsigned
     }
     memset( head, 0, sizeof( *head ) );
     memcpy( head->mark, MARK, 8 );
-    head->version = VERSION;
+    head->version = more ? VERSION_MODS : VERSION;
+    if ( more ) {
+        stateMods_t *mods = (stateMods_t *)( head + 1 );
+
+        memset( mods, 0, sizeof( *mods ) );
+        mods->mods = Mods_Sum();
+        mods->layout = Disc_LayoutSum( NULL );
+        Mods_NamesInForce( mods->names, sizeof( mods->names ) );
+        mods->ownSum = Port_Sum( 0, mods, offsetof( stateMods_t, ownSum ) );
+    }
     head->size = sizeof( *head );
     head->disc = DiscSum();
     head->keptAt = time( NULL );
@@ -240,9 +281,9 @@ const char *StateFile_Write( int number, const stateBody_t *body, const unsigned
     head->pictureW = w;
     head->pictureH = h;
     head->body = body->size;
-    memcpy( file + sizeof( *head ), picture, pictureSize );
+    memcpy( file + pictureAt, picture, pictureSize );
     head->packed = Pack( body->data, body->size, packed );
-    head->restSum = Port_Sum( 0, file + sizeof( *head ), pictureSize + head->packed );
+    head->restSum = Port_Sum( 0, file + pictureAt, pictureSize + head->packed );
     head->headSum = Port_Sum( 0, head, offsetof( stateHead_t, headSum ) );
 
     Package_MakeFolders( PathOf( number ) );

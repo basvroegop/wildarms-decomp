@@ -148,6 +148,7 @@ int VSync( int mode )
     State_Look( __builtin_frame_address( 0 ) );
     MiniMap_Frame( !running && !Film_IsPlaying() );
     SetMenu_Look( !running && !Film_IsPlaying() );
+    Mods_Frame();
     Pause_NextFrame();
     Port_Apart( Rush_NextFrame );
     mode = State_Frame( mode );

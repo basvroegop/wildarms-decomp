@@ -1,5 +1,5 @@
-# The build image with a desktop to try the window on: a virtual screen's window manager, keys, a sound server.
+# The build image with a desktop to try the window on: a virtual screen's window manager, keys, a sound server. And xdelta3, to make patches as others do.
 #     docker build -t wildarms-test -f port/docker/Dockerfile.test port/docker
 FROM wildarms-port
 RUN apt-get update && apt-get install -y --no-install-recommends openbox xdotool x11-utils wmctrl pulseaudio pulseaudio-utils \
-    libpulse0:i386 libglib2.0-bin desktop-file-utils && rm -rf /var/lib/apt/lists/*
+    libpulse0:i386 libglib2.0-bin desktop-file-utils xdelta3 && rm -rf /var/lib/apt/lists/*

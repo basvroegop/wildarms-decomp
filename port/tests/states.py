@@ -420,7 +420,8 @@ def cases(good):
         yield 'head-%d' % at, flipped(at), 'newer port' if 8 <= at < 12 else damaged
     for at in HEAD_BYTES + 5, len(good) // 2, len(good) - 5:
         yield 'body-%d' % at, flipped(at), damaged
-    yield 'newer', changed(good, VERSION=2), 'It is from a newer port than this.'
+    yield 'newer', changed(good, VERSION=3), 'It is from a newer port than this.'
+    yield 'no-mods', changed(good, VERSION=2), damaged            # 2 is one that was made with mods (mods.py tries those)
     yield 'disc', changed(good, DISC=1), 'It belongs to another disc.'
     yield 'huge', changed(good, BODY=0xFFFFFFF0), damaged
     yield 'wrong-size', changed(good, BODY=struct.unpack_from(HEAD, good)[BODY] + 8), damaged

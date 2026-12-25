@@ -74,22 +74,23 @@ static uint32_t FirstSector( void *track )
     return 0;
 }
 
+static char     discSum[33];
+
 static const char *DiscSum( void )
 {
-    static char         sum[33];
     rc_hash_iterator_t  way;
 
-    if ( !*sum ) {
+    if ( !*discSum ) {
         rc_hash_initialize_iterator( &way, "disc.cue", NULL, 0 );
         way.callbacks.cdreader = (rc_hash_cdreader_t){ .open_track = OpenTrack, .read_sector = ReadSector, .close_track = CloseTrack,
                                                        .first_track_sector = FirstSector };
-        if ( !rc_hash_generate( sum, RC_CONSOLE_PLAYSTATION, &way ) ) {
-            *sum = 0;
+        if ( !rc_hash_generate( discSum, RC_CONSOLE_PLAYSTATION, &way ) ) {
+            *discSum = 0;
         }
         rc_hash_destroy_iterator( &way );
-        Log_Print( LOG_SYS, "achievements: the disc's sum is %s", *sum ? sum : "not to be had" );
+        Log_Print( LOG_SYS, "achievements: the disc's sum is %s", *discSum ? discSum : "not to be had" );
     }
-    return sum;
+    return discSum;
 }
 
 /* ===== The player's name and key ===== */
@@ -384,6 +385,24 @@ static void AskForGame( void )
         return;
     }
     rc_client_begin_load_game( client, DiscSum(), OnGame, NULL );
+}
+
+// The sum is that of the disc as the game reads it, so through the mods: the server judges a changed game as it does for everybody.
+void Achievements_NewDisc( void )
+{
+    char before[sizeof( discSum )];
+
+    strcpy( before, discSum );
+    *discSum = 0;
+    if ( !client || ( !rc_client_get_user_info( client ) && state != ACHIEVE_IN ) ) {
+        return;                                             // the login that is on its way asks for the game afterwards
+    }
+    if ( !strcmp( before, DiscSum() ) ) {
+        Achievements_TakeUp( NULL, 0 );
+    } else {
+        rc_client_unload_game( client );
+        AskForGame();
+    }
 }
 
 static void OnLogin( int result, const char *why, rc_client_t *of, void *unused )
