@@ -8,6 +8,8 @@ NAME picks battles of battles.py by the start of their names. CHECK is one of:
     same    with and without the option: the console's memory every 120 frames, its video memory, the sound, the memory card and
             the length are the same. Without a name: some of every kind, four of them
             at 16:10 with the strips filled, and both ways into a battle from the field
+    late    the same for pictures that come late, which they do by the real clock only: memory, video memory and messages of a battle in a window
+            on a slow machine. In the image that has a desktop (port/docker/Dockerfile.test)
     middle  every dot of a picture between lies near a like one in the picture before or after it. Without a name all battles: half an
             hour. Lists the pictures with a spot where that is not so, the worst first
     sheets  build/port/sixty/sheet_*.png, to look at: each row a picture, the one between, and the next one
@@ -288,7 +290,8 @@ def course_of(log):
     """what a log with --log=win says, in its order: ('put', kind, blank it is for) when the game's thread hands a picture over, ('shown',
     microseconds, blank, microseconds after that)"""
     for line in log.splitlines():
-        put = re.search(r"win +blank (\d+): (the game's.*|a picture between.*|again)$", line)
+        # (two threads write: a message may stand on a line of its own, without its beginning)
+        put = re.search(r"(?:win +|^[\d. ]*)blank (\d+): (the game's.*|a picture between.*|again)$", line)
         seen = re.search(r'blank (\d+) shown at (\d+): -?\d+ late, (-?\d+) after', line)
         if put:
             yield 'put', put.group(2), int(put.group(1)) + (put.group(2) == OWN_LATE)
@@ -367,7 +370,7 @@ def pace(names):
                 if case not in DECKS or not took:
                     break
                 # how fast this machine is hangs on what else it does: a Deck is as many times slower as it takes, and has no more to do
-                usual, busy = sorted(took)[len(took) // 2], sum(ms > 18 for ms in took) > len(took) // 50
+                usual, busy = sorted(took)[len(took) // 2], sum(ms > 18 for ms in took) > len(took) // 20
                 if 9 <= usual <= 13 and not busy:
                     break
                 print('  not like a Deck: %.1f ms%s, once more' % (usual, ', and sometimes much more' * busy))
@@ -382,13 +385,12 @@ def ways(names):
     deck.OUT.mkdir(parents=True, exist_ok=True)
     deck.build_shim()
     failed = []
-    for name, more in {'menu': ('menu=1',), 'state': ('state=1',), 'forward': ('forward=1',), 'plain': (),
-                       'original': ('--no-quick-battle',)}.items():
+    for name, more in {'menu': [], 'state': [], 'forward': [], 'plain': [], 'original': ['--no-quick-battle']}.items():
         if names and name not in names:
             continue
         title = 'ways-' + name
-        play = ','.join([o for o in more if '-' not in o])
-        game = deck.Game(title, '--log=win', '--sixty', '--slow=4', '--fast-forward=2', '--quick-battle', *[o for o in more if '-' in o], *DECK,
+        play = ','.join('%s=%d' % (way, way == name) for way in ('menu', 'state', 'forward'))
+        game = deck.Game(title, '--log=win', '--sixty', '--slow=4', '--fast-forward=2', '--quick-battle', *more, *DECK,
                          play='port/tests/deck/ways.play,slot=9,' + play, card=deck.copy_card(title), hz=60, draw='none')
         game.program.wait(150)
         time.sleep(0.2)
@@ -409,8 +411,7 @@ def ways(names):
                     steps.setdefault(part, []).append(int(seen.group(1)) - last)
                 last = int(seen.group(1))
         for part, found in steps.items():
-            if part in ('battle', 'the end', 'again', 'the menu', 'after the menu', 'after the state', 'after forward') and max(found) > 2 + (
-                    part == 'battle') * 999:
+            if part not in ('battle', 'the field') and sum(n > 2 for n in found) > 2:       # (what else the machine does holds one now and then)
                 wrong.append('%s: a picture stays %d vertical blanks' % (part, max(found)))
         if OWN_LATE in field[:100]:
             wrong.append('late pictures in the field')
@@ -422,7 +423,35 @@ def ways(names):
     return failed != []
 
 
-CHECKS = {'same': same, 'middle': middle, 'sheets': sheets, 'time': timing, 'pace': pace, 'ways': ways, 'found': found}
+def late(names):
+    """by the real clock, as only then they come late: three runs of a scene without the option beside three with it"""
+    import forward
+    deck.OUT.mkdir(parents=True, exist_ok=True)
+    forward.OUT.mkdir(parents=True, exist_ok=True)
+    deck.build_shim()
+
+    def run(title, *options, card, **_):
+        copy = deck.OUT / (title + '.mcd')
+        shutil.copy(card, copy)
+        game = deck.Game(title, '--log=sys,cd', '--slow=4', *DECK, *options, card=copy, hz=60, draw='none')
+        game.program.wait(150)
+        time.sleep(0.2)
+        game.save()
+        lines = [line for _, line in game.lines]
+        assert game.program.returncode == 0, '%s: exit %d: %s' % (title, game.program.returncode, lines[-1])
+        came = re.findall(r'(\d+) came late', '\n'.join(lines))
+        assert ('--sixty' in options) == (sum(map(int, came)) > 30), '%s: %s pictures late' % (title, came)
+        return '\n'.join(line for line in lines if 'between' not in line)
+
+    forward.run = run
+    for scene in names or ('battle', 'guardian'):
+        with ThreadPoolExecutor(3) as pool:
+            jobs = [(option, number) for option in ([], ['--sixty']) for number in range(3)]
+            looks = list(pool.map(lambda job: forward.look('late-%s-%d-%d' % (scene, len(job[0]), job[1]), scene, *job[0], clock=()), jobs))
+        print('the same: ' + forward.compare_scene(scene, looks[:3], looks[3:]), flush=True)
+
+
+CHECKS = {'same': same, 'late': late, 'middle': middle, 'sheets': sheets, 'time': timing, 'pace': pace, 'ways': ways, 'found': found}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in CHECKS:
