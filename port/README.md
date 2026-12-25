@@ -471,8 +471,8 @@ has what it reads and writes, and waits for the steps that make what it reads, a
 
 | 2026-12-25 | the download | in all | of that the build | memory of all programs at most | disk at most |
 |---|---|---|---|---|---|
-| Linux, bare container, 6 processors of a Ryzen 7 7800X3D | 49 MB | 42 to 46 s | 30 s | 1.06 GB | 640 MB |
-| Windows 11 on the same PC, 6 at a time, its virus scanner on | 54 MB | 66 to 84 s | 46 to 65 s | 1.65 GB | 720 MB |
+| Linux, bare container, 6 processors of a Ryzen 7 7800X3D | 49 MB | 42 to 49 s | 33 s | 1.06 GB | 640 MB |
+| Windows 11 on the same PC, 6 at a time, its virus scanner on | 54 MB | 66 to 84 s | 46 to 65 s | 1.65 GB | 710 MB |
 | Mac, Apple's processor / Intel | 45 / 50 MB | built on Linux only, not run | | | |
 
 The game itself takes 5 to 6 MB with SDL2 beside it, and the disc image if it is copied. `room.txt` asks for 900 MB while it builds. A Steam Deck and a Mac have not been measured.
