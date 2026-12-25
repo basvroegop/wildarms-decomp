@@ -2,12 +2,17 @@
 //
 // clang writes its assembly for wasm32; this makes of it what the port needs, and at the end the pieces that hold everything together.
 //
-//   wasmtool ir <module> < in.ll > out.ll     the game's C before clang optimises it
+//   wasmtool ir <module> <in.ll> <out.ll>          the game's C before clang optimises it
 //   wasmtool asm game <wrapped> <module> <in.s> <out.s> <out.calls>
 //   wasmtool asm psyq - - <in.s> <out.s> <out.calls>
 //   wasmtool asm own - - <in.s> <out.s> <out.calls>
-//   wasmtool link <module>... < list of .calls    assembly: bridges, functions that are missing, the table of the modules
-//   wasmtool layout < game.map                         stops when the game's variables or its stack do not lie below 16 MB
+//   wasmtool link <list of .calls> <out.s> <bridges.txt> <module>...    assembly: bridges, functions that are missing, the table of the modules
+//   wasmtool layout <game.map>                     stops when the game's variables or its stack do not lie below 16 MB
+//   wasmtool wat <in.wat> <out.wat>                the whole program as text, before wasm2c: what that one cannot do yet
+//   wasmtool parts <after.h> <folder> <count>      the C that wasm2c has made, with our after.h in it
+//   wasmtool names <game-impl.h> <names.inc>       the names of all functions, for what is said of a fault
+//
+// It reads and writes files by their names, and needs nothing beside it: the installer runs it on machines that have no shell (port/setup/).
 //
 // For the game's C ("game", port/game/ too, as a part of main):
 // - a global of the module becomes the number that is its address on the console, and its definition goes away;
@@ -31,6 +36,7 @@
 //   and a bridge from such a function gives that;
 // - a local table with values gets them at every call. Btl_PartyAttack keeps a pointer to its own table, and reads it at a later call.
 #include <ctype.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,6 +57,63 @@ static int          wrappedCount;
 
 static function_t   *functions;
 static int          functionCount;
+
+/* ===== A text that grows ===== */
+
+typedef struct {
+    char    *text;
+    size_t  size, room;
+} text_t;
+
+static text_t   out;                                // what "ir" and "link" write
+
+static void AddBytes( text_t *to, const char *bytes, size_t size )
+{
+    if ( to->size + size > to->room ) {
+        to->room = ( to->size + size ) * 2 + 65536;
+        to->text = realloc( to->text, to->room );
+        if ( !to->text ) {
+            Die( "no memory" );
+        }
+    }
+    memcpy( to->text + to->size, bytes, size );
+    to->size += size;
+}
+
+static void Add( text_t *to, const char *fmt, ... ) __attribute__(( format( printf, 2, 3 ) ));
+
+static void Add( text_t *to, const char *fmt, ... )
+{
+    static char buffer[1 << 16];
+    va_list     ap;
+    int         size;
+
+    va_start( ap, fmt );
+    size = vsnprintf( buffer, sizeof( buffer ), fmt, ap );
+    va_end( ap );
+    if ( size < (int)sizeof( buffer ) ) {
+        AddBytes( to, buffer, size );
+    } else {                                        // a line of a large table
+        char *large = malloc( size + 1 );
+
+        va_start( ap, fmt );
+        vsnprintf( large, size + 1, fmt, ap );
+        va_end( ap );
+        AddBytes( to, large, size );
+        free( large );
+    }
+}
+
+// first may be NULL
+static void WriteFile( const char *path, const text_t *first, const text_t *text )
+{
+    FILE *file = fopen( path, "wb" );
+
+    if ( !file || ( first && fwrite( first->text, 1, first->size, file ) != first->size ) || fwrite( text->text, 1, text->size, file ) != text->size
+         || fclose( file ) ) {
+        Die( "cannot write %s", path );
+    }
+}
 
 static char *Copy( const char *text )
 {
@@ -166,9 +229,9 @@ static int WriteLastCall( const char *line )
     const char *call = strstr( line, "call void %" );           // through a pointer: what it gives is not known, so it is taken for a number
 
     if ( call ) {
-        printf( "  %%lastResult = call i32 %s\n  store i32 %%lastResult, ptr @lastResult\n", call + 10 );
+        Add( &out, "  %%lastResult = call i32 %s\n  store i32 %%lastResult, ptr @lastResult\n", call + 10 );
     } else if ( StartsWith( line, "  %" ) && strstr( line, " = call i32 @" ) ) {
-        printf( "%s\n  store i32 %.*s, ptr @lastResult\n", line, (int)strcspn( line + 2, " " ), line + 2 );
+        Add( &out, "%s\n  store i32 %.*s, ptr @lastResult\n", line, (int)strcspn( line + 2, " " ), line + 2 );
     } else {
         return 0;
     }
@@ -202,27 +265,17 @@ static int WriteVariable( const char *line )
     for ( n = 0; type[n] && ( depth || ( type[n] != ' ' && type[n] != ',' ) ); n++ ) {
         depth += ( strchr( "[{<(", type[n] ) != NULL ) - ( strchr( "]}>)", type[n] ) != NULL );
     }
-    printf( "@%s = external global %.*s, align 1\n", name, n, type );
+    Add( &out, "@%s = external global %.*s, align 1\n", name, n, type );
     return 1;
 }
 
-static void RewriteIr( void )
+static void RewriteIr( const char *from, const char *to )
 {
-    size_t  size = 0, room = 1 << 20;
-    char    *text = malloc( room ), *line, *next;
+    char    *text = ReadFile( from, NULL ), *line, *next;
     char    **said = malloc( 10000 * sizeof( char * ) );
     int     i, saidCount = 0, isIn = 0, isVoid = 0, isLastUsed = 0, keptCount = 0;
-    char    *kept;
-    size_t  keptSize;
-    FILE    *keep = open_memstream( &kept, &keptSize );         // the static variables
+    text_t  kept = {};                                          // the static variables
 
-    while ( ( i = fread( text + size, 1, room - size - 1, stdin ) ) > 0 ) {
-        size += i;
-        if ( size == room - 1 ) {
-            text = realloc( text, room *= 2 );
-        }
-    }
-    text[size] = 0;
     FindUnknown( text );
     for ( line = text; *line; line = next ) {
         char *at, *call = NULL;
@@ -233,7 +286,7 @@ static void RewriteIr( void )
             continue;
         }
         if ( *line == '@' && strstr( line, " = internal global " ) ) {
-            fprintf( keep, "%sptr %.*s", keptCount++ ? ", " : "", (int)strcspn( line, " " ), line );
+            Add( &kept, "%sptr %.*s", keptCount++ ? ", " : "", (int)strcspn( line, " " ), line );
         }
         if ( StartsWith( line, "define " ) ) {
             static const char *const promises[] = { " signext", " zeroext" };
@@ -260,7 +313,7 @@ static void RewriteIr( void )
             int  k;
 
             ReadArguments( strchr( call, '(' ) + 1, given, letters );
-            printf( "%.*s@\"%s$%s_%s\"%s\n", (int)( call - line ), line, unknown[i].name, letters, strcmp( unknown[i].result, "void" ) ? "i" : "", strchr( call, '(' ) );
+            Add( &out, "%.*s@\"%s$%s_%s\"%s\n", (int)( call - line ), line, unknown[i].name, letters, strcmp( unknown[i].result, "void" ) ? "i" : "", strchr( call, '(' ) );
             snprintf( declared, sizeof( declared ), "declare %s @\"%s$%s_%s\"(%s)", unknown[i].result, unknown[i].name, letters,
                       strcmp( unknown[i].result, "void" ) ? "i" : "", given );
             for ( k = 0; k < saidCount && strcmp( said[k], declared ); k++ ) {
@@ -269,23 +322,23 @@ static void RewriteIr( void )
                 said[saidCount++] = Copy( declared );
             }
         } else if ( isIn && strstr( line, "call void @llvm.memcpy" ) && strstr( line, " @__const." ) && ( at = strstr( line, ", i1 false)" ) ) ) {
-            printf( "%.*s, i1 true)%s\n", (int)( at - line ), line, at + 11 );         // volatile: it happens whether something reads it or not
+            Add( &out, "%.*s, i1 true)%s\n", (int)( at - line ), line, at + 11 );         // volatile: it happens whether something reads it or not
         } else if ( isIn && isVoid && IsAtTheEnd( next ) && WriteLastCall( line ) ) {
             isLastUsed = 1;
         } else {
-            printf( "%s\n", line );
+            Add( &out, "%s\n", line );
         }
     }
     if ( isLastUsed ) {
-        printf( "@lastResult = external global i32\n" );
+        Add( &out, "@lastResult = external global i32\n" );
     }
     for ( i = 0; i < saidCount; i++ ) {
-        printf( "%s\n", said[i] );
+        Add( &out, "%s\n", said[i] );
     }
-    fclose( keep );
     if ( keptCount ) {
-        printf( "@llvm.compiler.used = appending global [%d x ptr] [%s], section \"llvm.metadata\"\n", keptCount, kept );
+        Add( &out, "@llvm.compiler.used = appending global [%d x ptr] [%.*s], section \"llvm.metadata\"\n", keptCount, (int)kept.size, kept.text );
     }
+    WriteFile( to, NULL, &out );
 }
 
 /* ===== One file ===== */
@@ -403,7 +456,7 @@ static void ReadFunctions( const char *text )
 }
 
 // A call. calls: where it is noted how a function of another file is called.
-static void WriteCall( FILE *f, FILE *types, FILE *calls, char *name, int isInMain )
+static void WriteCall( text_t *f, text_t *types, text_t *calls, char *name, int isInMain )
 {
     function_t  *to = FindFunction( name );
     symbol_t    *s;
@@ -417,32 +470,32 @@ static void WriteCall( FILE *f, FILE *types, FILE *calls, char *name, int isInMa
     }
     s = InModule( name );
     if ( s && !s->isFunc ) {                            // in memory: a function of another overlay
-        fprintf( f, "\ti32.const\t%d\n\tcall_indirect\t__indirect_function_table, %s\n", (int)s->addr, to->shape );
+        Add( f, "\ti32.const\t%d\n\tcall_indirect\t__indirect_function_table, %s\n", (int)s->addr, to->shape );
         return;
     }
     if ( kind != KIND_GAME || to->isHere ) {
-        fprintf( f, "\tcall\t%s\n", Named( name ) );
+        Add( f, "\tcall\t%s\n", Named( name ) );
         return;
     }
     if ( !strcmp( name, "setjmp" ) || !strcmp( name, "longjmp" ) ) {
         native = strcmp( name, "setjmp" ) ? "Host_LongJump" : "Host_SetJump";      // port/wasm/outside/jumps.h
-        fprintf( types, "\t.functype\t%s %s\n\t.import_module\t%s, env\n\t.import_name\t%s, %s\n", native, to->shape, native, native, native );
-        fprintf( f, "\tcall\t%s\n", native );
+        Add( types, "\t.functype\t%s %s\n\t.import_module\t%s, env\n\t.import_name\t%s, %s\n", native, to->shape, native, native, native );
+        Add( f, "\tcall\t%s\n", native );
         return;
     }
     if ( isInMain && !strcmp( name, "VSync" ) ) {       // port/sys/program.c wants to know when it is the main loop that waits
-        fprintf( types, "\t.functype\tProgram_CallsVSync () -> ()\n" );
-        fprintf( f, "\tcall\tProgram_CallsVSync\n" );
+        Add( types, "\t.functype\tProgram_CallsVSync () -> ()\n" );
+        Add( f, "\tcall\tProgram_CallsVSync\n" );
     }
     native = strncmp( name, "__real_", 7 ) ? Named( name ) : name + 7;
-    fprintf( types, "\t.functype\t%s%s$%s %s\n", IsWrapped( name ) ? "__wrap_" : "", native, ShortShape( to->shape ), to->shape );
-    fprintf( f, "\tcall\t%s%s$%s\n", IsWrapped( name ) ? "__wrap_" : "", native, ShortShape( to->shape ) );
-    fprintf( calls, "calls %s%s %s\n", IsWrapped( name ) ? "__wrap_" : "", native, to->shape );
+    Add( types, "\t.functype\t%s%s$%s %s\n", IsWrapped( name ) ? "__wrap_" : "", native, ShortShape( to->shape ), to->shape );
+    Add( f, "\tcall\t%s%s$%s\n", IsWrapped( name ) ? "__wrap_" : "", native, ShortShape( to->shape ) );
+    Add( calls, "calls %s%s %s\n", IsWrapped( name ) ? "__wrap_" : "", native, to->shape );
 }
 
 // What an instruction works on, or a word of a table: names of the game become numbers. A constant is signed, the place that an access adds to its
 // address is not.
-static void WriteOperands( FILE *f, const char *line, int isSigned )
+static void WriteOperands( text_t *f, const char *line, int isSigned )
 {
     char name[NAME_MOST];
 
@@ -451,13 +504,13 @@ static void WriteOperands( FILE *f, const char *line, int isSigned )
         symbol_t    *s;
 
         if ( *p == '#' || *p == '"' ) {
-            fputs( p, f );
+            AddBytes( f, p, strlen( p ) );
             break;
         }
         if ( !IsNameChar( *p ) || isdigit( *p ) || *p == '.' ) {
             // a number, or a label of the compiler's: as it is
             do {
-                fputc( *p++, f );
+                AddBytes( f, p++, 1 );
             } while ( IsNameChar( p[-1] ) && IsNameChar( *p ) );
             line = p;
             continue;
@@ -467,18 +520,18 @@ static void WriteOperands( FILE *f, const char *line, int isSigned )
         if ( s ) {
             unsigned addr = s->addr + ( *p == '+' || *p == '-' ? strtol( p, (char **)&p, 10 ) : 0 );
 
-            fprintf( f, isSigned ? "%d" : "%u", addr );
+            Add( f, isSigned ? "%d" : "%u", addr );
         } else {
-            fputs( FindFunction( name ) ? Named( name ) : name, f );
+            Add( f, "%s", FindFunction( name ) ? Named( name ) : name );
         }
         line = p;
     }
-    fputc( '\n', f );
+    AddBytes( f, "\n", 1 );
 }
 
 // The game's own static variables are parts of a save state (modtool.c, WriteStateParts). Those that nothing reads are not in the 32-bit
 // program, for GCC leaves them out: then the list of all parts (port/stateparts.txt) does not have them, and they are none here either.
-static void WriteStatePart( FILE *f, const char *in, const char *symbol, unsigned size )
+static void WriteStatePart( text_t *f, const char *in, const char *symbol, unsigned size )
 {
     static char *list;
     const char  *unit = strrchr( in, '/' ) + 1;
@@ -490,9 +543,9 @@ static void WriteStatePart( FILE *f, const char *in, const char *symbol, unsigne
         return;
     }
 
-    fprintf( f, "\t.section\t.rodata.%s.partName,\"S\",@\n\t.type\t%s.partName,@object\n%s.partName:\n\t.asciz\t\"%s/%.*s:%s\"\n\t.size\t%s.partName, . - %s.partName\n",
+    Add( f, "\t.section\t.rodata.%s.partName,\"S\",@\n\t.type\t%s.partName,@object\n%s.partName:\n\t.asciz\t\"%s/%.*s:%s\"\n\t.size\t%s.partName, . - %s.partName\n",
              symbol, symbol, symbol, module.name, (int)strcspn( unit, "." ), unit, symbol, symbol, symbol );
-    fprintf( f, "\t.section\tstate_parts,\"R\",@\n\t.p2align\t2, 0x0\n\t.type\t%s.part,@object\n%s.part:\n\t.int32\t%s.partName\n\t.int32\t%s\n\t.int32\t%u\n\t.int32\t1\n\t.int32\t1\n"
+    Add( f, "\t.section\tstate_parts,\"R\",@\n\t.p2align\t2, 0x0\n\t.type\t%s.part,@object\n%s.part:\n\t.int32\t%s.partName\n\t.int32\t%s\n\t.int32\t%u\n\t.int32\t1\n\t.int32\t1\n"
              "\t.size\t%s.part, 20\n\t.no_dead_strip\t%s.part\n", symbol, symbol, symbol, symbol, size, symbol, symbol );
 }
 
@@ -511,19 +564,14 @@ static int IsAboutVariable( const char *line, char *name )
     return 0;
 }
 
-static void RewriteAsm( const char *in, const char *out, const char *callsPath )
+static void RewriteAsm( const char *in, const char *to, const char *callsPath )
 {
     char        *text = ReadFile( in, NULL ), *line, *next;
     char        name[NAME_MOST], leavingOut[NAME_MOST] = "", label[NAME_MOST] = "";
-    char        *body, *typesText;
-    size_t      bodySize, typesSize;
-    FILE        *file = fopen( out, "w" ), *calls = fopen( callsPath, "w" ), *f = open_memstream( &body, &bodySize );
-    FILE        *types = open_memstream( &typesText, &typesSize );      // of the functions called: they have to come first
+    text_t      body = {}, noted = {}, called = {};                     // called: the types of the functions called, which have to come first
+    text_t      *f = &body, *types = &called, *calls = &noted;
     int         isGameFile = kind == KIND_GAME && strstr( in, "/src/" ) != NULL, changes = 0, isInMain = 0, i;
 
-    if ( !file || !calls ) {
-        Die( "cannot write %s", out );
-    }
     ReadFunctions( text );
     for ( line = text; *line; line = next ) {
         next = strchr( line, '\n' );
@@ -551,14 +599,14 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
             changes = !strncmp( line + 10, ".data", 5 ) || !strncmp( line + 10, ".bss", 4 );
             // the variables of the game's C and of the libraries, which port/sys/program.c makes new when a program starts
             if ( kind != KIND_OWN && !strncmp( line + 10, ".data", 5 ) ) {
-                fprintf( f, "\t.section\tprogram_data,\"\",@\n" );
+                Add( f, "\t.section\tprogram_data,\"\",@\n" );
                 continue;
             }
             if ( kind != KIND_OWN && !strncmp( line + 10, ".bss", 4 ) && strncmp( line + 10, ".bss.program_", 13 ) ) {
-                fprintf( f, "\t.section\t.bss.program_bss,\"\",@\n" );
+                Add( f, "\t.section\t.bss.program_bss,\"\",@\n" );
                 continue;
             }
-            fprintf( f, "%s\n", line );
+            Add( f, "%s\n", line );
             continue;
         }
         if ( !strncmp( line, "\tcall\t", 6 ) ) {
@@ -571,7 +619,7 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
             symbol_t    *s = InModule( name );
 
             if ( ( !s || s->isFunc ) && ( kind != KIND_GAME || !strchr( name, '$' ) ) ) {
-                fprintf( f, "\t.functype\t%s%s\n", Named( name ), p );
+                Add( f, "\t.functype\t%s%s\n", Named( name ), p );
             }
             continue;
         }
@@ -584,14 +632,14 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
             if ( s && !s->isFunc ) {
                 continue;                           // the size of one that the file only uses
             }
-            fprintf( f, "%.*s%s%s\n", (int)( at - line ), line, FindFunction( name ) ? Named( name ) : name, p );
+            Add( f, "%.*s%s%s\n", (int)( at - line ), line, FindFunction( name ) ? Named( name ) : name, p );
             if ( !strncmp( line, "\t.size\t", 7 ) && isGameFile && !FindFunction( name ) && changes && !strcmp( name, label ) ) {
                 WriteStatePart( f, in, name, strtoul( p + 1, NULL, 0 ) );
             }
             continue;
         }
         if ( !strncmp( line, "\t.asci", 6 ) || !strncmp( line, "\t.file", 6 ) || !strncmp( line, "\t.ident", 7 ) || *line == '#' ) {
-            fprintf( f, "%s\n", line );
+            Add( f, "%s\n", line );
             continue;
         }
         if ( IsNameChar( *line ) ) {                    // a label
@@ -600,7 +648,7 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
             if ( *p == ':' ) {
                 strcpy( label, name );
                 isInMain = FindFunction( name ) ? !strcmp( Named( name ), "main_main" ) : isInMain;
-                fprintf( f, "%s%s\n", FindFunction( name ) ? Named( name ) : name, p );
+                Add( f, "%s%s\n", FindFunction( name ) ? Named( name ) : name, p );
                 continue;
             }
         }
@@ -608,30 +656,25 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
             int n = 1 + strcspn( line + 1, "\t" );
 
             if ( line[n] ) {
-                fprintf( f, "%.*s", n + 1, line );
+                Add( f, "%.*s", n + 1, line );
                 WriteOperands( f, line + n + 1, n > 6 && !strncmp( line + n - 6, ".const", 6 ) );
                 continue;
             }
         }
-        fprintf( f, "%s\n", line );
+        Add( f, "%s\n", line );
     }
     for ( i = 0; i < functionCount; i++ ) {
-        const function_t *to = &functions[i];
+        const function_t *function = &functions[i];
 
-        if ( to->isHere && !to->isStatic ) {
-            const char *native = Named( to->name ), *shape = ShortShape( to->shape );
+        if ( function->isHere && !function->isStatic ) {
+            const char *native = Named( function->name ), *shape = ShortShape( function->shape );
 
-            fprintf( f, "\t.globl\t%s$%s\n\t.type\t%s$%s,@function\n\t.set\t%s$%s, %s\n", native, shape, native, shape, native, shape, native );
-            fprintf( calls, "has %s %s\n", native, to->shape );
+            Add( f, "\t.globl\t%s$%s\n\t.type\t%s$%s,@function\n\t.set\t%s$%s, %s\n", native, shape, native, shape, native, shape, native );
+            Add( calls, "has %s %s\n", native, function->shape );
         }
     }
-    fclose( f );
-    fclose( types );
-    fwrite( typesText, 1, typesSize, file );
-    fwrite( body, 1, bodySize, file );
-    if ( fclose( file ) || fclose( calls ) ) {
-        Die( "cannot write %s", out );
-    }
+    WriteFile( to, types, f );
+    WriteFile( callsPath, NULL, calls );
 }
 
 /* ===== What holds the files together ===== */
@@ -642,6 +685,8 @@ typedef struct {
 
 static shaped_t *has, *calls;
 static int      hasCount, callCount;
+static text_t   said;                               // what does not fit
+static int      bridgeCount;
 
 static int CompareShaped( const void *a, const void *b )
 {
@@ -664,19 +709,28 @@ static const char *ShapeOf( const char *name )
     return found ? found->shape : NULL;
 }
 
-static void ReadCalls( void )
+// list: a file with the names of all files that "asm" has noted calls in
+static void ReadCalls( const char *list )
 {
-    char path[1024];
+    char *path = ReadFile( list, NULL ), *next;
 
     has = malloc( 100000 * sizeof( *has ) );
     calls = malloc( 1000000 * sizeof( *calls ) );
-    while ( scanf( "%1023s", path ) == 1 ) {
-        char *line, *text = ReadFile( path, NULL );
+    for ( ; *path; path = next ) {
+        char *line, *nextLine;
 
-        for ( line = strtok( text, "\n" ); line; line = strtok( NULL, "\n" ) ) {
+        next = path + strcspn( path, "\r\n" );
+        while ( *next == '\r' || *next == '\n' ) {
+            *next++ = 0;
+        }
+        for ( line = ReadFile( path, NULL ); *line; line = nextLine ) {
             char        *name = strchr( line, ' ' ) + 1, *shape = strchr( name, ' ' ) + 1;
             shaped_t    *to = *line == 'h' ? &has[hasCount++] : &calls[callCount++];
 
+            nextLine = shape + strcspn( shape, "\n" );
+            if ( *nextLine ) {
+                *nextLine++ = 0;
+            }
             shape[-1] = 0;
             to->name = name;
             to->shape = shape;
@@ -691,12 +745,12 @@ static void ReadCalls( void )
 
 static void WriteText( const char *label, const char *text )
 {
-    printf( "\t.section\t.rodata.%s,\"S\",@\n\t.type\t%s,@object\n%s:\n\t.asciz\t\"%s\"\n\t.size\t%s, . - %s\n", label, label, label, text, label, label );
+    Add( &out, "\t.section\t.rodata.%s,\"S\",@\n\t.type\t%s,@object\n%s:\n\t.asciz\t\"%s\"\n\t.size\t%s, . - %s\n", label, label, label, text, label, label );
 }
 
 static void BeginFunction( const char *name, const char *shape )
 {
-    printf( "\t.section\t.text.%s,\"\",@\n\t.globl\t%s\n\t.type\t%s,@function\n%s:\n\t.functype\t%s %s\n", name, name, name, name, name, shape );
+    Add( &out, "\t.section\t.text.%s,\"\",@\n\t.globl\t%s\n\t.type\t%s,@function\n%s:\n\t.functype\t%s %s\n", name, name, name, name, name, shape );
 }
 
 // a function that is called as "shape" says and is as "real" says. Only for those with numbers of 32 bits, as all of the game's are.
@@ -711,31 +765,32 @@ static void WriteBridge( const char *name, const char *shape, const char *real )
         Die( "%s is %s and called as %s", name, real, shape );
     }
     snprintf( bridge, sizeof( bridge ), "%s$%s", name, from );
-    printf( "\t.functype\t%s %s\n", name, real );
+    Add( &out, "\t.functype\t%s %s\n", name, real );
     BeginFunction( bridge, shape );
     takes = strcspn( to, "_" );
     gives = strcspn( from, "_" );
     if ( !to[takes + 1] && from[gives + 1] ) {
-        printf( "\ti32.const\t0\n\ti32.const\t0\n\ti32.store\tlastResult\n" );
+        Add( &out, "\ti32.const\t0\n\ti32.const\t0\n\ti32.store\tlastResult\n" );
     }
     for ( i = 0; i < takes; i++ ) {
-        printf( i < gives ? "\tlocal.get\t%d\n" : "\ti32.const\t0\n", i );
+        Add( &out, i < gives ? "\tlocal.get\t%d\n" : "\ti32.const\t0\n", i );
     }
-    printf( "\tcall\t%s\n", name );
+    Add( &out, "\tcall\t%s\n", name );
     if ( to[takes + 1] && !from[gives + 1] ) {
-        printf( "\tdrop\n" );
+        Add( &out, "\tdrop\n" );
     } else if ( !to[takes + 1] && from[gives + 1] ) {
-        printf( "\ti32.const\t0\n\ti32.load\tlastResult\n" );
+        Add( &out, "\ti32.const\t0\n\ti32.load\tlastResult\n" );
     }
-    printf( "\tend_function\n" );
-    fprintf( stderr, "%s is %s and called as %s\n", name, to, from );
+    Add( &out, "\tend_function\n" );
+    Add( &said, "%s is %s and called as %s\n", name, to, from );
+    bridgeCount++;
 }
 
 static void WriteBridges( void )
 {
     int i;
 
-    printf( "\t.functype\tPort_MissingFunction (i32) -> ()\n" );
+    Add( &out, "\t.functype\tPort_MissingFunction (i32) -> ()\n" );
     for ( i = 0; i < callCount; i++ ) {
         const char *real;
 
@@ -751,8 +806,9 @@ static void WriteBridges( void )
             snprintf( name, sizeof( name ), "%s$%s", calls[i].name, ShortShape( calls[i].shape ) );
             WriteText( calls[i].name, calls[i].name + 4 );
             BeginFunction( name, calls[i].shape );
-            printf( "\ti32.const\t%s\n\tcall\tPort_MissingFunction\n\tunreachable\n\tend_function\n", calls[i].name );
-            fprintf( stderr, "the library function %s is missing\n", calls[i].name + 4 );
+            Add( &out, "\ti32.const\t%s\n\tcall\tPort_MissingFunction\n\tunreachable\n\tend_function\n", calls[i].name );
+            Add( &said, "the library function %s is missing\n", calls[i].name + 4 );
+            printf( "the library function %s is missing\n", calls[i].name + 4 );
         } else if ( !real ) {                           // of the C library
             WriteBridge( calls[i].name, calls[i].shape, calls[i].shape );
         }
@@ -779,7 +835,7 @@ static void WriteTable( module_t *main, int count, char **names )
                 WriteText( label, m.syms[j].name );
             }
         }
-        printf( "\t.section\t.rodata.%s_functions,\"\",@\n\t.p2align\t2, 0x0\n\t.type\t%s_functions,@object\n%s_functions:\n", names[i], names[i], names[i] );
+        Add( &out, "\t.section\t.rodata.%s_functions,\"\",@\n\t.p2align\t2, 0x0\n\t.type\t%s_functions,@object\n%s_functions:\n", names[i], names[i], names[i] );
         for ( j = 0; j < m.count; j++ ) {
             symbol_t    n = m.syms[j];
             const char  *native, *shape;
@@ -793,16 +849,16 @@ static void WriteTable( module_t *main, int count, char **names )
             native = ShapeOf( label ) ? label : native;         // what comes before a function comes before calls through pointers too
             shape = ShapeOf( native );
             if ( shape ) {
-                printf( "\t.functype\t%s %s\n", native, shape );
+                Add( &out, "\t.functype\t%s %s\n", native, shape );
             }
-            printf( "\t.int32\t%u\n\t.int32\t%s\n\t.int32\t.Lname.%s.%s\n", n.addr, shape ? native : "0", names[i], m.syms[j].name );
+            Add( &out, "\t.int32\t%u\n\t.int32\t%s\n\t.int32\t.Lname.%s.%s\n", n.addr, shape ? native : "0", names[i], m.syms[j].name );
         }
-        printf( "\t.int32\t0\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_functions, . - %s_functions\n", names[i], names[i] );
-        printf( "\t.section\t.rodata.%s_ranges,\"\",@\n\t.p2align\t2, 0x0\n\t.type\t%s_ranges,@object\n%s_ranges:\n", names[i], names[i], names[i] );
+        Add( &out, "\t.int32\t0\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_functions, . - %s_functions\n", names[i], names[i] );
+        Add( &out, "\t.section\t.rodata.%s_ranges,\"\",@\n\t.p2align\t2, 0x0\n\t.type\t%s_ranges,@object\n%s_ranges:\n", names[i], names[i], names[i] );
         for ( j = 0; j < m.rangeCount; j++ ) {
-            printf( "\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%d\n", m.ranges[j].from, m.ranges[j].to, m.ranges[j].kind );
+            Add( &out, "\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%d\n", m.ranges[j].from, m.ranges[j].to, m.ranges[j].kind );
         }
-        printf( "\t.int32\t%u\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_ranges, . - %s_ranges\n", m.end, names[i], names[i] );
+        Add( &out, "\t.int32\t%u\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_ranges, . - %s_ranges\n", m.end, names[i], names[i] );
         free( m.syms );
     }
     for ( i = 0; i < count; i++ ) {
@@ -817,7 +873,7 @@ static void WriteTable( module_t *main, int count, char **names )
         snprintf( whole, sizeof( whole ), "%s;1", file );
         WriteText( label, whole );
     }
-    printf( "\t.section\t.rodata.portModules,\"\",@\n\t.p2align\t2, 0x0\n\t.globl\tportModules\n\t.type\tportModules,@object\nportModules:\n" );
+    Add( &out, "\t.section\t.rodata.portModules,\"\",@\n\t.p2align\t2, 0x0\n\t.globl\tportModules\n\t.type\tportModules,@object\nportModules:\n" );
     for ( i = 0; i < count; i++ ) {
         const char  *file;
         unsigned    offset, base;
@@ -825,29 +881,30 @@ static void WriteTable( module_t *main, int count, char **names )
 
         LoadModule( &m, names[i] );
         DiscPlace( names[i], &file, &offset, &base );
-        printf( "\t.int32\t.Lmodule.%s\n\t.int32\t.Lfile.%s\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%s_functions\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%s_ranges\n",
+        Add( &out, "\t.int32\t.Lmodule.%s\n\t.int32\t.Lfile.%s\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%s_functions\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%s_ranges\n",
                 names[i], names[i], offset, base, names[i], IsProgram( names[i] ) ? m.entry : 0, m.clearFrom, m.clearTo, names[i] );
         free( m.syms );
     }
-    printf( "\t.zero\t36\n\t.size\tportModules, . - portModules\n" );
+    Add( &out, "\t.zero\t36\n\t.size\tportModules, . - portModules\n" );
 }
 
 /* ===== Where the linker has put it ===== */
 
-static void CheckLayout( void )
+static void CheckLayout( const char *map )
 {
-    char        line[4096], *name;
+    char        *line, *next;
     unsigned    stackEnd = 0;
 
-    while ( fgets( line, sizeof( line ), stdin ) ) {
-        name = line + strlen( line );
-        while ( name > line && ( name[-1] == '\n' || name[-1] == ' ' ) ) {
-            *--name = 0;
+    for ( line = ReadFile( map, NULL ); line; line = next ) {
+        const char *name;
+
+        next = strchr( line, '\n' );
+        if ( next ) {
+            *next++ = 0;
         }
-        while ( name > line && name[-1] != ' ' ) {
-            name--;
-        }
-        if ( !strcmp( name, "gameStackEnd" ) ) {
+        line[strcspn( line, "\r" )] = 0;
+        name = strrchr( line, ' ' );
+        if ( name && !strcmp( name, " gameStackEnd" ) ) {
             stackEnd = strtoul( line, NULL, 16 );
         }
     }
@@ -855,6 +912,109 @@ static void CheckLayout( void )
         Die( "what can be in a list of primitives ends at 0x%X: it has to lie below 16 MB (port/README.md, 3)", stackEnd );
     }
     printf( "the game's variables and its stack end at %.1f MB\n", stackEnd / 1048576.0 );
+}
+
+/* ===== Before and behind wasm2c ===== */
+
+// what is behind "word" in the line, when it is there and only an offset of 0 or nothing comes after it
+static char *EndsWith( char *line, const char *word )
+{
+    char *at = strstr( line, word );
+
+    return at && ( !at[strlen( word )] || !strcmp( at + strlen( word ), " offset=0" ) ) ? at : NULL;
+}
+
+// Two things of the threads wasm2c cannot do yet: waiting for a word to change becomes a call of ours (port/wasm/outside/threads.c), and the memory is
+// said not to be shared, or each and every access would become one that no compiler may move or join. Those that are atomic in our C are made so again
+// (outside/after.h).
+static void RewriteWat( const char *from, const char *to )
+{
+    char *line, *next, *at;
+
+    for ( line = ReadFile( from, NULL ); *line; line = next ) {
+        next = strchr( line, '\n' );
+        if ( !next ) {
+            Die( "%s does not end with a line", from );
+        }
+        *next++ = 0;
+        line[strcspn( line, "\r" )] = 0;
+        if ( ( at = EndsWith( line, "memory.atomic.wait32" ) ) ) {
+            strcpy( at, "call $Host_Wait" );
+        } else if ( ( at = EndsWith( line, "memory.atomic.notify" ) ) ) {
+            strcpy( at, "call $Host_Wake" );
+        } else if ( strstr( line, "(import \"env\" \"memory\"" ) && ( at = strstr( line, " shared" ) ) ) {
+            memmove( at, at + 7, strlen( at + 7 ) + 1 );
+        } else if ( strstr( line, "memory.atomic.wait" ) || strstr( line, "memory.atomic.notify" ) ) {
+            Die( "\"%s\" would have to be a call of ours, and is not at an offset of 0", line );
+        }
+        AddBytes( &out, line, strlen( line ) );
+        AddBytes( &out, "\n", 1 );
+    }
+    WriteFile( to, NULL, &out );
+}
+
+// Every part of the C that wasm2c has made includes our own way for what is atomic, and that has to have all of it.
+static void FinishParts( const char *afterPath, const char *folder, int count )
+{
+    static const char   header[] = "#include \"game-impl.h\"\n";
+    const char          *after = ReadFile( afterPath, NULL );
+    int                 i, missing = 0;
+
+    for ( i = 0; i < count; i++ ) {
+        char    path[1024], name[NAME_MOST + 16];
+        char    *text, *at;
+        text_t  whole = {};
+
+        snprintf( path, sizeof( path ), "%s/game_%d.c", folder, i );
+        text = ReadFile( path, NULL );
+        at = strstr( text, header );
+        if ( !at ) {
+            Die( "%s does not include game-impl.h as it did", path );
+        }
+        at += strlen( header );
+        AddBytes( &whole, text, at - text );
+        Add( &whole, "#include \"after.h\"\n" );
+        AddBytes( &whole, at, strlen( at ) );
+        WriteFile( path, NULL, &whole );
+        for ( at = text; ( at = strstr( at, "_atomic_" ) ); at++ ) {
+            char *begin = at, one[NAME_MOST];
+
+            while ( begin > text && IsNameChar( begin[-1] ) ) {
+                begin--;
+            }
+            TakeName( begin, one );
+            snprintf( name, sizeof( name ), "define %s(", one );
+            if ( ( !strncmp( one, "i32_atomic_", 11 ) || !strncmp( one, "i64_atomic_", 11 ) ) && !strstr( after, name ) ) {
+                printf( "%s has none of its own for %s (%s)\n", afterPath, one, path );
+                missing++;
+            }
+        }
+        free( text );
+        free( whole.text );
+    }
+    if ( missing ) {
+        Die( "%d uses of something atomic that is not", missing );
+    }
+}
+
+// "u32 w2c_game_malloc(w2c_game*, u32);" as "NAME( malloc )"
+static void WriteNames( const char *from, const char *to )
+{
+    char *line, *next;
+
+    for ( line = ReadFile( from, NULL ); line; line = next ) {
+        char *at, name[NAME_MOST];
+
+        next = strchr( line, '\n' );
+        if ( next ) {
+            *next++ = 0;
+        }
+        at = line + strspn( line, "abcdefghijklmnopqrstuvwxyz0123456789_" );
+        if ( at > line && StartsWith( at, " w2c_game_" ) && StartsWith( TakeName( at + 10, name ), "(w2c_game*" ) && strchr( at, ';' ) ) {
+            Add( &out, "NAME( %s )\n", name );
+        }
+    }
+    WriteFile( to, NULL, &out );
 }
 
 static void LoadGameModule( const char *name )
@@ -885,18 +1045,27 @@ int main( int argc, char **argv )
             LoadGameModule( argv[4] );
         }
         RewriteAsm( argv[5], argv[6], argv[7] );
-    } else if ( argc >= 3 && !strcmp( argv[1], "link" ) ) {
+    } else if ( argc >= 6 && !strcmp( argv[1], "link" ) ) {
         LoadModule( &mainModule, "main" );
-        ReadCalls();
+        ReadCalls( argv[2] );
         WriteBridges();
-        WriteTable( &mainModule, argc - 2, argv + 2 );
-    } else if ( argc == 3 && !strcmp( argv[1], "ir" ) ) {
+        WriteTable( &mainModule, argc - 5, argv + 5 );
+        WriteFile( argv[3], NULL, &out );
+        WriteFile( argv[4], NULL, &said );
+        printf( "%d bridges (%s)\n", bridgeCount, argv[4] );
+    } else if ( argc == 5 && !strcmp( argv[1], "ir" ) ) {
         LoadGameModule( argv[2] );
-        RewriteIr();
-    } else if ( argc == 2 && !strcmp( argv[1], "layout" ) ) {
-        CheckLayout();
+        RewriteIr( argv[3], argv[4] );
+    } else if ( argc == 3 && !strcmp( argv[1], "layout" ) ) {
+        CheckLayout( argv[2] );
+    } else if ( argc == 4 && !strcmp( argv[1], "wat" ) ) {
+        RewriteWat( argv[2], argv[3] );
+    } else if ( argc == 5 && !strcmp( argv[1], "parts" ) ) {
+        FinishParts( argv[2], argv[3], atoi( argv[4] ) );
+    } else if ( argc == 4 && !strcmp( argv[1], "names" ) ) {
+        WriteNames( argv[2], argv[3] );
     } else {
-        Die( "usage: wasmtool ir|asm|link|layout ..." );
+        Die( "usage: wasmtool ir|asm|link|layout|wat|parts|names ..." );
     }
     return 0;
 }

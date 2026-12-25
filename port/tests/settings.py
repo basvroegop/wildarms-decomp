@@ -228,7 +228,7 @@ def file_place():
     path = data / 'a/b/settings.txt'
     change('file_place-new', line_of('size'), 1, path)
     text = path.read_text()
-    assert text.startswith('# Wild Arms') and text.count('\n') == 2 and 'size = whole' in text, text
+    assert text.startswith('# Holmcross') and text.count('\n') == 2 and 'size = whole' in text, text
     assert [p.name for p in path.parent.iterdir()] == ['settings.txt'], 'something is left beside it'
     # nothing changed: no file
     path = data / 'c/settings.txt'
@@ -598,7 +598,7 @@ def desk_keys():
         key('F1', 'the menu opens')
         for name in ['Down'] * line_of('keyboard') + ['Right']:
             key(name)
-        desk.do('wmctrl', '-c', 'Wild Arms')
+        desk.do('wmctrl', '-c', deck.TITLE)
         game.end(0)
         assert 'keyboard = beside' in path.read_text(), 'what was changed when the window closed is lost'
         # and all of it is there the next time

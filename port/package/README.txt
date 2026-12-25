@@ -1,9 +1,9 @@
-Wild Arms, native Linux port: test version, the whole game from the logos on
+Holmcross, a native port of Wild Arms (USA, SCUS-94608) for Linux: test version, the whole game from the logos on
 
 1. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into this folder.
-2. Start "wildarms": it is the program itself and starts full screen.
+2. Start "Holmcross": it is the program itself and starts full screen.
 3. To have it in Steam: run add-to-steam.sh once (in the file manager: double-click, Execute). Or right-click the
-   file "wildarms" and choose "Add to Steam".
+   file "Holmcross" and choose "Add to Steam".
 
 A newer version: unpack it over this folder. The disc image can stay, and your saves are somewhere else:
 ~/.local/share/wildarms/card1.mcd and card2.mcd, the 128 KB format that most emulators use. A file that is no such
@@ -92,7 +92,7 @@ work here, nor one for another disc: the page then says so. Of two that change t
 the memory card know nothing of mods; a save state from before a change says that it was made with others.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
-the title. To go straight to your saves: Settings, "Boot", or "./wildarms --skip-intro" in a terminal.
+the title. To go straight to your saves: Settings, "Boot", or "./Holmcross --skip-intro" in a terminal.
 
 On a Steam Deck: start it from Steam; on the desktop itself, Steam's own layout turns the buttons into keys. The game
 makes 60 pictures a second: set the screen to 60 Hz (button "...", Performance, Refresh Rate or Frame Limit). At 90 Hz
@@ -101,6 +101,6 @@ screen; 4 x is playable too, but shows little more there and asks more of the pr
 fills the Deck's own screen; "Screen Size" fills that one and any other you connect, up to 21:9.
 
 When something goes wrong: ~/.local/share/wildarms/log.txt, and log-previous.txt of the time before. When it does not
-start at all: "./wildarms --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.
+start at all: "./Holmcross --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.
 
 Built from your own disc's data and for your own use: do not pass this folder on.

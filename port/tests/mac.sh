@@ -1,12 +1,12 @@
 #!/bin/bash
-# mac.sh -- "Wild Arms.app" as far as Linux can play it: the program that does everything as on a Mac (make -C port WASM=1 HOST=plain), in an app's folders
+# mac.sh -- "Holmcross.app" as far as Linux can play it: the program that does everything as on a Mac (make -C port WASM=1 HOST=plain), in an app's folders
 #
 #     WILDARMS_IMAGE=wildarms-test64 port/pk port/tests/mac.sh
 # No window is shown: SDL2's own "dummy" screen. It writes to a folder in /tmp.
 program="$PWD/build/port/wasm/plain/wildarms"
 disc="$PWD/disc/Wild Arms (USA).bin"
 place="$(mktemp -d)"
-app="$place/my games/Wild Arms.app/Contents"
+app="$place/my games/Holmcross.app/Contents"
 export HOME="$place/home"
 data="$HOME/Library/Application Support/Wild Arms"
 unset XDG_DATA_HOME WILDARMS_DISC DISPLAY WAYLAND_DISPLAY

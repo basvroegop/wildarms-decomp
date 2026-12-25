@@ -12,6 +12,7 @@
 #define STATES          12
 #define POSITIONS       16                      // most of them that a chance depends on
 #define LITERAL_CODERS  16                      // lc + lp is 4 at most
+#define MOST_OF_PIECE   ( 2 << 20 )             // that one gives
 #define HALF            1024                    // of a chance's 2048
 
 typedef unsigned short  chance_t;               // that a bit is 0
@@ -368,6 +369,42 @@ int Unxz_Part( unxz_t *of, const unsigned char *from, unsigned size, unsigned wa
         }
     }
     return 1;
+}
+
+// For who has the whole stream, as Setup has: one piece more
+int Unxz_Next( unxz_t *of, const unsigned char **at, const unsigned char *end )
+{
+    unsigned before = of->size;
+
+    if ( of->room - of->size < MOST_OF_PIECE ) {
+        unsigned char *more = realloc( of->bytes, of->room + of->room / 2 + 2 * MOST_OF_PIECE );
+
+        if ( !more ) {
+            return -1;
+        }
+        of->bytes = more;
+        of->room += of->room / 2 + 2 * MOST_OF_PIECE;
+    }
+    if ( ( !of->begun && !Heads( of, at, end ) ) || *at == end ) {
+        return -1;
+    }
+    if ( !**at ) {
+        return 0;                                               // behind it are only sizes and sums
+    }
+    return Piece( of, at, end, of->size + MOST_OF_PIECE ) ? (int)( of->size - before ) : -1;
+}
+
+void Unxz_Forget( unxz_t *of, unsigned keep )
+{
+    unsigned gone = of->size > keep ? of->size - keep : 0;
+
+    gone -= ( gone - of->since ) % POSITIONS;                   // chances go by the place in the dictionary
+    if ( gone > of->size || gone <= of->since ) {
+        return;
+    }
+    memmove( of->bytes, of->bytes + gone, of->size - gone );
+    of->size -= gone;
+    of->since = 0;
 }
 
 unsigned char *Unxz_Bytes( unxz_t *of, unsigned *size )

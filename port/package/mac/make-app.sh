@@ -1,5 +1,5 @@
 #!/bin/bash
-# make-app.sh -- makes "Wild Arms.app" on a Mac, from the archive wildarms-mac.tar.gz (port/package/make-mac.sh)
+# make-app.sh -- makes "Holmcross.app" on a Mac, from the archive wildarms-mac.tar.gz (port/package/make-mac.sh)
 #
 #     ./make-app.sh              compiles the program here, for both kinds of Mac; needs Apple's command line tools (clang, make)
 #     ./make-app.sh --ready      takes the program that a PC has compiled and is in the archive; needs nothing
@@ -10,7 +10,7 @@
 from="$PWD"
 here="$(cd "$(dirname "$0")" && pwd)"
 cd "$here" || exit 1
-app="Wild Arms.app"
+app="Holmcross.app"
 ready= disc= sdl=SDL2.framework
 
 whole() { case "$1" in /*) echo "$1" ;; *) echo "$from/$1" ;; esac; }
@@ -48,7 +48,7 @@ fi
 say "$app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
-cp "$program" "$app/Contents/MacOS/wildarms"
+cp "$program" "$app/Contents/MacOS/Holmcross"
 framework="$app/Contents/Frameworks/SDL2.framework"
 if [ -f "$sdl/Versions/A/SDL2" ]; then
     cp -R "$sdl" "$framework"
@@ -76,14 +76,14 @@ plutil -lint "$app/Contents/Info.plist" || stop "a wrong Info.plist"
 codesign --verify "$framework" 2> /dev/null || codesign --force --sign - "$framework" || stop "SDL2 cannot be signed"
 codesign --force --sign - "$app" || stop "the app cannot be signed"
 codesign --verify --deep --strict --verbose=1 "$app" || stop "the signature is not good"
-echo "for: $(lipo -archs "$app/Contents/MacOS/wildarms" 2> /dev/null || file -b "$app/Contents/MacOS/wildarms" | head -1)"
+echo "for: $(lipo -archs "$app/Contents/MacOS/Holmcross" 2> /dev/null || file -b "$app/Contents/MacOS/Holmcross" | head -1)"
 
 say "Does it start?"
 kinds="$(uname -m)"
 [ "$kinds" = arm64 ] && arch -x86_64 /usr/bin/true 2> /dev/null && kinds="arm64 x86_64"
 for kind in $kinds; do
     # no window and no disc: the block of memory, the functions of the inside, its main()
-    if arch -"$kind" "$app/Contents/MacOS/wildarms" --state-parts > "parts-$kind.txt" 2> "start-$kind.log" && cmp -s "parts-$kind.txt" port/package/mac/parts.txt; then
+    if arch -"$kind" "$app/Contents/MacOS/Holmcross" --state-parts > "parts-$kind.txt" 2> "start-$kind.log" && cmp -s "parts-$kind.txt" port/package/mac/parts.txt; then
         echo "$kind: yes"
     else
         head -40 "start-$kind.log"

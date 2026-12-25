@@ -524,7 +524,7 @@ def desk_focus():
         assert [line for _, line in game.lines if ' buttons ' in line][-1].endswith('0000'), 'a button stays pressed'
         game.wait('buttons 4000', game.tell('button 0 1'))
         # the window's own cross
-        desk.do('wmctrl', '-c', 'Wild Arms')
+        desk.do('wmctrl', '-c', TITLE)
         _, log = game.end(0)
         assert 'the window is closed' in log, 'not closed by its cross'
     finally:
@@ -633,8 +633,8 @@ def end_all(number):
 
 def desk_package():
     """the package as a player has it: in a folder with an awkward name, started from elsewhere"""
-    name = 'wildarms-linux64' if bits() == 64 else 'wildarms-linux'
-    package = OUT.parent / (name + '.tar.gz')
+    archive, name, program = ('Holmcross-linux64', 'Holmcross', 'Holmcross') if bits() == 64 else ('wildarms-linux', 'wildarms-linux', 'wildarms')
+    package = OUT.parent / (archive + '.tar.gz')
     place = Path('/tmp/deck/my games $5 `new`')
     folder, home = place / name, Path('/tmp/deck/home')
     shutil.rmtree('/tmp/deck', ignore_errors=True)
@@ -649,7 +649,7 @@ def desk_package():
 
     def start(*options):
         """runs it from another folder"""
-        return subprocess.Popen([folder / 'wildarms', *options], cwd='/', env=env, stdin=subprocess.DEVNULL,
+        return subprocess.Popen([folder / program, *options], cwd='/', env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def log_with(text, what, limit=10.0):
@@ -669,7 +669,7 @@ def desk_package():
 
     def box(what):
         for _ in range(100):
-            if 'Wild Arms' in desk.do('wmctrl', '-l'):
+            if TITLE in desk.do('wmctrl', '-l'):
                 return
             time.sleep(0.05)
         raise AssertionError(what + ': no box')
@@ -723,20 +723,55 @@ def desk_package():
         assert (data / 'log-previous.txt').exists(), 'no log of the time before'
 
         # Steam's entry
-        entry = home / '.local/share/applications/wildarms.desktop'
-        words = subprocess.run(['sh', folder / 'add-to-steam.sh'], cwd='/', env=env, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT).stdout.decode()
-        assert 'in the application menu' in words, words
-        valid = subprocess.run(['desktop-file-validate', entry], stdout=subprocess.PIPE)
-        assert valid.returncode == 0, valid.stdout.decode()
-        (data / 'log.txt').unlink()
-        subprocess.Popen(['gio', 'launch', entry], cwd='/', env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        log_with('program 1: boot', 'the entry')
-        end_all(signal.SIGTERM)
+        applications = home / '.local/share/applications'
+        entry, old = applications / 'holmcross.desktop', applications / 'wildarms.desktop'
+
+        def add(text, *entries):
+            words = subprocess.run(['sh', folder / 'add-to-steam.sh'], cwd='/', env=env, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT).stdout.decode()
+            assert text in words and '0x' not in words, words
+            assert sorted(applications.glob('*')) == sorted(entries), 'entries: %s' % list(applications.glob('*'))
+
+        def starts(entry):
+            valid = subprocess.run(['desktop-file-validate', entry], stdout=subprocess.PIPE)
+            assert valid.returncode == 0, valid.stdout.decode()
+            assert '\nName=Holmcross\n' in entry.read_text(), 'its name'
+            (data / 'log.txt').unlink()
+            subprocess.Popen(['gio', 'launch', entry], cwd='/', env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            log_with('program 1: boot', 'the entry')
+            end_all(signal.SIGTERM)
+
+        add('in the application menu', entry)
+        starts(entry)
+        written = entry.read_text()
+        add('in the application menu', entry)                   # again: the same one
+        assert entry.read_text() == written, 'another entry the second time'
+        # the entry "Wild Arms" of before, for this folder: it becomes this one, and there is no second
+        entry.rename(old)
+        old.write_text(written.replace('Name=Holmcross\n', 'Name=Wild Arms\n').replace('Comment=Wild Arms (USA), a native port\n', '')
+                       .replace('/%s"\n' % program, '/wildarms"\n'))
+        add('in the application menu', old)
+        assert old.read_text() == written, 'the old entry is not as the new one'
+        starts(old)
+        # and for another copy that is still there: left alone
+        other = home / 'Downloads/wildarms-linux'
+        other.mkdir(parents=True)
+        (other / 'wildarms').write_bytes(b'')
+        before = '[Desktop Entry]\nType=Application\nName=Wild Arms\nExec="%s/wildarms"\nPath=%s\nTerminal=false\n' % (other, other)
+        old.write_text(before)
+        add('has an entry for the game already', old)
+        assert old.read_text() == before, 'the entry of another copy has changed'
+        old.unlink()
+        # what Steam has in its library already is not added again
+        steam = home / '.local/share/Steam/userdata/1/config/shortcuts.vdf'
+        steam.parent.mkdir(parents=True)
+        steam.write_bytes(b'\0shortcuts\0\x000\0\1AppName\0Wild Arms\0\1Exe\0"%s/wildarms"\0' % str(other).encode())
+        add('Steam has an entry for the game already', entry)
+        steam.write_bytes(b'\0shortcuts\0\x000\0\1AppName\0Any\0\1Exe\0"%s"\0' % str(folder / program).encode())
+        add('in its library already', entry)
+        steam.unlink()
         (folder / 'game.bin').unlink()
-        words = subprocess.run(['sh', folder / 'add-to-steam.sh'], cwd='/', env=env, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT).stdout.decode()
-        assert 'No disc image found' in words and '0x' not in words, words
+        add('No disc image found', entry)
 
         # the disc away for two seconds, as after sleep, and then for good
         shutil.copy(disc, '/tmp/deck/disc.bin')
@@ -744,7 +779,7 @@ def desk_package():
         shutil.copy(disc, '/tmp/deck/new.bin')
 
         def play():                                             # started here, for the script's sake
-            game = subprocess.Popen([folder / 'wildarms', '--skip-intro', '--card1=%s' % copy_card('desk_package'),
+            game = subprocess.Popen([folder / program, '--skip-intro', '--card1=%s' % copy_card('desk_package'),
                                      '--card2=none', '--play=port/tests/deck/field.play,slot=2'], env=env,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             time.sleep(2)

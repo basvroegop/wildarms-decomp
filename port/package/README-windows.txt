@@ -1,8 +1,9 @@
-Wild Arms: Holmcross Edition, a native port, for Windows 10 and 11: test version, the whole game from the logos on
+Holmcross, a native port of Wild Arms (USA, SCUS-94608) for Windows 10 and 11: test version, the whole game from the
+logos on
 
-1. Unpack the whole zip into a folder of its own, for example "Wild Arms" in your Documents.
-2. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into that folder, beside wildarms.exe.
-3. Start wildarms.exe. It starts full screen; F11 gives a window, Alt+F4 closes the game.
+1. Unpack the whole zip into a folder of its own, for example "Holmcross" in your Documents.
+2. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into that folder, beside Holmcross.exe.
+3. Start Holmcross.exe. It starts full screen; F11 gives a window, Alt+F4 closes the game.
 
 Windows does not know this program. When it says "Windows protected your PC", choose "More info" and "Run anyway".
 Nothing is installed: to remove the game, delete the folder.
@@ -98,7 +99,7 @@ Start skips the film and the demonstration. On the title it goes on to the game:
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Boot".
 
-In Steam: Games, "Add a Non-Steam Game to My Library", Browse, and choose wildarms.exe.
+In Steam: Games, "Add a Non-Steam Game to My Library", Browse, and choose Holmcross.exe.
 
 When something goes wrong: log.txt in the folder of the saves, and log-previous.txt of the time before.
 

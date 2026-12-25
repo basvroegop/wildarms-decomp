@@ -1020,7 +1020,7 @@ def desk_shape():
                 key('Right')
             key('F1')
             time.sleep(1)
-            size = desk.do('xdotool', 'search', '--name', '^Wild Arms$', 'getwindowgeometry')
+            size = desk.do('xdotool', 'search', '--name', '^%s$' % deck.TITLE, 'getwindowgeometry')
             size = tuple(map(int, re.search(r'Geometry: (\d+)x(\d+)', size).groups()))
             assert not window or all(abs(a - b) <= 24 for a, b in zip(size, window)), '%s in %s: a window of %dx%d' % (aspect, screen, *size)
             assert not window or abs(size[0] / size[1] - window[0] / window[1]) < 0.06, 'a window of %dx%d' % size

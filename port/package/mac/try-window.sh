@@ -3,9 +3,9 @@
 #
 # Somebody has to be logged in at the screen, and will see and hear it. Without DISC the app looks for the disc image itself (README.txt).
 cd "$(dirname "$0")" || exit 1
-app="$PWD/Wild Arms.app"
+app="$PWD/Holmcross.app"
 log="$HOME/Library/Application Support/Wild Arms/log.txt"
-program="$app/Contents/MacOS/wildarms"
+program="$app/Contents/MacOS/Holmcross"
 [ -d "$app" ] || { echo "first: ./make-app.sh"; exit 2; }
 disc=()
 [ -n "$1" ] && disc=(--env "WILDARMS_DISC=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")")

@@ -39,9 +39,9 @@ OUTSIDE_O := $(patsubst %,$(HOST_OUT)/%.o,calls jumps main network sdl stop thre
     $(patsubst %,sys/%,nettext $(patsubst %,windows/%,faults http posix shell threads)))
 OUTSIDE_CFLAGS := -Iport/wasm/outside/windows -Iport/sys/windows/include -DSDL_MAIN_HANDLED -D_FILE_OFFSET_BITS=64 -I$(HOST_OUT)
 RESOURCE  := $(HOST_OUT)/resource.res
-# no time in the program: the same source gives the same file, on Linux and on Windows
-export SOURCE_DATE_EPOCH := 0
 endif
+# no time in a program for Windows: the same source gives the same file
+export SOURCE_DATE_EPOCH := 0
 
 # An access outside the block's memory is a fault of the processor, so nothing has to be looked at before one; and one whose result is not used may go.
 HOST_CFLAGS := -std=gnu11 -O2 -fno-strict-aliasing -fwrapv -pthread -I$(LIB_H) -Iport/wasm/outside -Iport/sys -I$(GENERATED) \
@@ -67,10 +67,12 @@ $(HOST_OUT)/%.o: port/wasm/outside/%.c $(OUTSIDE_H) $(PART_C)
 $(HOST_OUT)/windows/crash.o: $(HOST_OUT)/names.inc
 $(HOST_OUT)/names.inc: $(PART_C)
 	@mkdir -p $(@D)
-	@sed -n 's/^[a-z0-9_]* w2c_game_\([A-Za-z0-9_]*\)(w2c_game\*.*);$$/NAME( \1 )/p' $(GENERATED)/game-impl.h > $@
-$(HOST_OUT)/resource.res: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manifest port/sys/windows/wildarms.ico port/sys/places.h
+	@$(WASMTOOL) names $(GENERATED)/game-impl.h $@
+ifdef RESOURCE
+$(RESOURCE): port/sys/windows/wildarms.rc port/sys/windows/wildarms.manifest port/sys/windows/wildarms.ico port/sys/places.h
 	@mkdir -p $(@D)
 	zig rc /i . -- $< $@
+endif
 
 $(PROGRAM): $(PART_O) $(OUTSIDE_O) $(RESOURCE)
 	$(HOST_CC) -o $@ $(PART_O) $(OUTSIDE_O) $(RESOURCE) -lm -pthread $(HOST_LD_$(HOST))
