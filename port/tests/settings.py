@@ -567,7 +567,7 @@ def desk_keys():
         return game.wait(text, begin, 4) if text else time.sleep(0.3)
 
     def is_full():
-        return 'FULLSCREEN' in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE')
+        return 'FULLSCREEN' in desk.do('xprop', '-name', deck.TITLE, '_NET_WM_STATE')
 
     try:
         game.wait('window:')
@@ -631,7 +631,7 @@ def desk_quit():
         time.sleep(3)
         key('F11')
         time.sleep(1.5)
-        assert 'FULLSCREEN' in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE'), 'no full screen'
+        assert 'FULLSCREEN' in desk.do('xprop', '-name', deck.TITLE, '_NET_WM_STATE'), 'no full screen'
         key('F1', 'the menu opens')
         for name in 'Up', 'Up', 'z':
             key(name)
@@ -666,7 +666,7 @@ def desk_window():
             key('Down')
         key('Right')                                        # full screen
         time.sleep(1.5)
-        assert 'FULLSCREEN' in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE'), 'no full screen'
+        assert 'FULLSCREEN' in desk.do('xprop', '-name', deck.TITLE, '_NET_WM_STATE'), 'no full screen'
         fill = border(folder)
         key('Down')
         key('Right')                                        # whole numbers: at once, also in the menu
@@ -675,7 +675,7 @@ def desk_window():
         key('Up')
         key('Left')
         time.sleep(1.5)
-        assert 'FULLSCREEN' not in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE'), 'no window again'
+        assert 'FULLSCREEN' not in desk.do('xprop', '-name', deck.TITLE, '_NET_WM_STATE'), 'no window again'
         game.end()
     finally:
         game.stop()

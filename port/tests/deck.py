@@ -47,6 +47,7 @@ import cards                                        # noqa: E402
 
 OUT = Path('build/port/deck')
 PROGRAM = os.environ.get('PROGRAM', 'build/port/wildarms')
+TITLE = re.search(r'GAME_TITLE +"(.*)"', Path('port/sys/places.h').read_text())[1]     # of the window
 SHIM = OUT / 'deck_shim.so'
 CARD = Path('build/port/cards/wild-arms.14496.mcd')         # full: 15 saves
 SLOT, TO = 1, 3                                     # a save on a seal, and the one it goes over
