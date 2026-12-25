@@ -26,9 +26,11 @@
 extern void __real_Btl_DrawWipe( u_long *ot, s32 buf );
 extern void Rush_Begin( void );         // port/sys/rush.c
 
-// A texture page holds 256 x 256 dots, so the picture, which lies from row 240 on, comes in four parts.
+// A texture page holds 256 x 256 dots, so the picture, which lies from row SCREEN_H on, comes in four parts.
+#define UPPER           ( 256 - SCREEN_H )
 static const RECT parts[4] = {
-    { 0, 0, 256, 16 }, { 256, 0, PICTURE_W - 256, 16 }, { 0, 16, 256, PICTURE_H - 16 }, { 256, 16, PICTURE_W - 256, PICTURE_H - 16 }
+    { 0, 0, 256, UPPER }, { 256, 0, PICTURE_W - 256, UPPER },
+    { 0, UPPER, 256, PICTURE_H - UPPER }, { 256, UPPER, PICTURE_W - 256, PICTURE_H - UPPER }
 };
 
 static s32      frame;                  // of the fade, 0: there is none
@@ -44,7 +46,7 @@ static void DrawPicture( u_long *ot, s32 light )
     for ( i = 0; i < 4; i++ ) {
         const RECT  *part = &parts[i];
         SPRT        *p = &sprites[i];
-        s32         row = part->y + PICTURE_H;
+        s32         row = part->y + SCREEN_H;
 
         SetSprt( p );
         setRGB0( p, light, light, light );
@@ -85,7 +87,9 @@ void QuickWipe_Draw( u_long *ot, s32 buf )
     }
     setRECT( &whole, 0, 0, PICTURE_W, PICTURE_H );
     if ( frame == 0 && buf == 1 ) {     // the last picture of the field is the upper one. The wipe takes the one before it
-        MoveImage( &whole, 0, PICTURE_H );
+        RECT picture = { 0, 0, PICTURE_W, SCREEN_H };
+
+        MoveImage( &picture, 0, SCREEN_H );
     }
     if ( frame <= FRAMES ) {
         frame++;

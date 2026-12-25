@@ -53,8 +53,8 @@ void MapPage_CloseButton( mapPage_t *page, int x, int y )
     int number = NUMBER_SELECT, i;
 
     for ( i = 1; i >= 0; i-- ) {
-        if ( Input_ButtonOf( mapButtons[0][i] ) & ~page->uses ) {
-            number = mapButtons[0][i];
+        if ( Input_ButtonOf( mapButtons[i] ) & ~page->uses ) {
+            number = mapButtons[i];
         }
     }
     x += SetMenu_WriteButton( page->dots, page->w, page->h, x, y, page->by, number ) + 3 * page->by;

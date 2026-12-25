@@ -26,7 +26,7 @@
 
 /* ===== The options ===== */
 
-int                     quickWipe, itemFix;
+int                     quickWipe, itemFix, sixty;
 
 // Each list of choices is in the order of the variable's values: 0, 1, ...
 static const choice_t screens[] = {
@@ -43,11 +43,17 @@ static const choice_t resolutions[] = {
     { "1", "As the original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
     { "4", "4 x", "--resolution=4" }, {}
 };
+static const choice_t strips[] = {
+    { "original", "As the original", "--no-fill-strips" }, { "filled", "Filled", "--fill-strips" }, {}
+};
 static const choice_t corners[] = {
     { "on", "On", "--smooth" }, { "off", "Off", "--no-smooth" }, {}
 };
 static const choice_t ditherings[] = {
     { "on", "On", "--dither" }, { "off", "Off", "--no-dither" }, {}
+};
+static const choice_t rates[] = {
+    { "off", "Off", "--no-sixty" }, { "on", "On", "--sixty" }, {}
 };
 static const choice_t symbols[] = {
     { "playstation", "PlayStation", "--buttons=playstation" }, { "ps5", "PlayStation 5", "--buttons=ps5" },
@@ -133,12 +139,16 @@ static const setting_t settings[] = {
       .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
     { .name = "aspect", .page = PAGE_SCREEN, .label = "Picture shape", .value = &aspect, .choices = aspects,
       .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
+    { .name = "strips", .page = PAGE_SCREEN, .label = "Black strips", .value = &stripsFilled, .choices = strips,
+      .help = { "Above and below the picture. Filled:", "maps and battles reach the edge." } },
     { .name = "resolution", .page = PAGE_SCREEN, .label = "Resolution", .value = &resolution, .choices = resolutions,
       .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
     { .name = "smooth", .page = PAGE_SCREEN, .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
       .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
     { .name = "dithering", .page = PAGE_SCREEN, .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
+    { .name = "sixty", .page = PAGE_SCREEN, .label = "Battles at 60", .value = &sixty, .choices = rates,
+      .help = { "60 pictures a second instead of 30, if", "there is time. The speed is the same." } },
     { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
@@ -146,9 +156,9 @@ static const setting_t settings[] = {
     { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
     { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner of", "the picture. A button can hide it." } },
+      .help = { "The room you are in, in a corner. With", "no large map, the Map button hides it." } },
     { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "A room, all of them, or the world. Its", "button: Options, Controller Config." } },
+      .help = { "A room, all of them, or the world. For", "its button: Map in Controller Config." } },
     { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Have world map", .value = &worldMapEarly, .choices = worldMaps,
       .help = { "Have world map before acquiring it,", "on the large map's button." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
@@ -175,11 +185,11 @@ static const setting_t settings[] = {
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first eight are rows of the game's "Controller Config." (port/game/controller.c).
-    { .name = "largemapbutton", .value = &mapButtons[0][0], .choices = buttonNames, .option = "--large-map-button=" },
-    { .name = "largemapbutton2", .value = &mapButtons[0][1], .choices = buttonNames, .option = "--large-map-button2=" },
-    { .name = "smallmapbutton", .value = &mapButtons[1][0], .choices = buttonNames, .option = "--small-map-button=" },
-    { .name = "smallmapbutton2", .value = &mapButtons[1][1], .choices = buttonNames, .option = "--small-map-button2=" },
+    // From here on none has a line in the menu. The first six are rows of the game's "Controller Config." (port/game/controller.c).
+    { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
+      .oldName = "largemapbutton", .oldOption = "--large-map-button=" },
+    { .name = "mapbutton2", .value = &mapButtons[1], .choices = buttonNames, .option = "--map-button2=",
+      .oldName = "largemapbutton2", .oldOption = "--large-map-button2=" },
     { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
     { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
     { .name = "forwardswitch", .value = &forwardButtons[1][0], .choices = buttonNames, .option = "--forward-switch=" },
@@ -191,6 +201,10 @@ static const setting_t settings[] = {
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
 #define OLD_NAMES       3                       // the last ones
+
+// For a day the small map had buttons of its own, now it shares the large one's. Nobody is told off for them.
+#define IS_GONE( name ) ( !strcasecmp( name, "smallmapbutton" ) || !strcasecmp( name, "smallmapbutton2" ) )
+#define GONE_OPTION     "--small-map-button"
 
 static int              defaults[COUNT];
 static int              filed[COUNT];           // what the file and the command line gave; another value now is to be written
@@ -300,6 +314,8 @@ int Settings_TakeOption( const char *argument )
             }
         } else if ( !strncmp( argument, s->option, strlen( s->option ) ) ) {
             value = FindWord( i, argument + strlen( s->option ) );
+        } else if ( s->oldOption && !strncmp( argument, s->oldOption, strlen( s->oldOption ) ) ) {
+            value = FindWord( i, argument + strlen( s->oldOption ) );
         }
         if ( value >= 0 ) {
             *s->value = filed[i] = value;
@@ -307,7 +323,7 @@ int Settings_TakeOption( const char *argument )
             return 1;
         }
     }
-    return 0;
+    return !strncmp( argument, GONE_OPTION, strlen( GONE_OPTION ) );
 }
 
 /* ===== The file ===== */
@@ -402,9 +418,12 @@ static int FindByName( const char *name )
 {
     int i;
 
-    for ( i = 0; i < COUNT && strcasecmp( settings[i].name, name ); i++ ) {
+    for ( i = 0; i < COUNT; i++ ) {
+        if ( !strcasecmp( settings[i].name, name ) || ( settings[i].oldName && !strcasecmp( settings[i].oldName, name ) ) ) {
+            return i;
+        }
     }
-    return i < COUNT ? i : -1;
+    return -1;
 }
 
 // The next line of a text, from *at on; its length without the end of the line.
@@ -469,11 +488,11 @@ void Settings_Load( int playerFile )
             }
             i = FindByName( name );
             value = i < 0 ? -1 : FindWord( i, word );
-            if ( i < 0 ) {
+            if ( i < 0 && !IS_GONE( name ) ) {
                 Log_Always( "settings: line %d: there is no option \"%s\"; the line is left alone", number, name );
-            } else if ( value < 0 ) {
+            } else if ( i >= 0 && value < 0 ) {
                 Log_Always( "settings: line %d: \"%s\" cannot be \"%s\"; it stays as it was", number, name, word );
-            } else if ( !given[i] ) {
+            } else if ( i >= 0 && !given[i] ) {
                 *settings[i].value = filed[i] = value;
                 found[i] = 1;
             }

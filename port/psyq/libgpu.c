@@ -15,6 +15,8 @@
 #include "wide.h"
 #include "film.h"
 #include "corners.h"
+#include "between.h"
+#include "middle.h"
 #include "state.h"
 
 #define TAG_END         0xFFFFFF
@@ -43,6 +45,9 @@ int ResetGraph( int mode )
 int DrawSync( int mode )
 {
     if ( !sidesRunning ) {
+        if ( mode == 0 ) {
+            Port_Apart( Middle_Draw );          // the game's work for the next picture is done
+        }
         Interrupt_Deliver();
     }
     return 0;                                   // everything is drawn when DrawOTag returns
@@ -449,16 +454,16 @@ static void DrawCommand( const u_long *word, int length )
     if ( code == 0x02 ) {
         setRECT( &r, word[1] & 0x3F0, word[1] >> 16 & 0x1FF, ( ( word[2] & 0x3FF ) + 15 ) & ~15, word[2] >> 16 & 0x1FF );
         Fill( &r, *word & 0xFF, *word >> 8 & 0xFF, *word >> 16 & 0xFF );
-    } else if ( code >= 0x20 && code < 0x80 && Rush_IsBlind() && draw.clipX1 < 320 && draw.clipY1 < STAGE_H ) {
+    } else if ( code >= 0x20 && code < 0x80 && Rush_IsBlind() && draw.clipX1 < 320 && draw.clipY1 < PICTURES_H ) {
         return;                                 // a picture that nobody will see
     } else if ( code >= 0x20 && code < 0x80 ) {
         if ( ( code & 4 ) && !( code >= 0x40 && code < 0x60 ) && ( buttonSymbols || keptVram ) ) {
             LookAtTexture( word );
         }
-        if ( keptVram ) {
+        if ( keptVram && !Strips_Has( word ) ) {
             Raster_DrawIn( keptVram, word, length );
         }
-        if ( wideBy ) {
+        if ( stageOn ) {
             Wide_Draw( word, length );
         } else {
             Raster_Draw( word, length );
@@ -530,7 +535,7 @@ static void DrawList( void )
 
     packets = commands = tags = 0;
     for ( ;; ) {
-        if ( wideBy ) {
+        if ( stageOn ) {
             Wide_Tag( tag );
         }
         DrawPacket( tag );
@@ -558,8 +563,12 @@ static void DrawFrame( void )
         ShowDisplay();
     }
     Corner_NextFrame();
+    Between_NextList( list );
     Wide_BeginFrame();
+    Middle_BeginList();
     DrawList();
+    Middle_EndList( ( Clock_Microseconds() - start ) * drawCost );
+    Between_ListDrawn();
     Wide_EndFrame();
     took = Clock_Microseconds() - start;
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", list, tags, packets, commands );
@@ -593,6 +602,8 @@ DRAWENV *PutDrawEnv( DRAWENV *env )
     if ( env->isbg ) {
         Fill( &env->clip, env->r0, env->g0, env->b0 );
     }
+    Middle_Background( env->isbg, env->clip.x, env->clip.y, env->clip.w, env->clip.h,
+                       env->r0 >> 3 | env->g0 >> 3 << 5 | env->b0 >> 3 << 10 );
     Log_Print( LOG_GPU, "PutDrawEnv( %d, %d, %d x %d, offset %d, %d, clear %d )", env->clip.x, env->clip.y,
                env->clip.w, env->clip.h, env->ofs[0], env->ofs[1], env->isbg );
     return env;
@@ -611,7 +622,7 @@ static void ShowDisplay( void )
     area.y = display.disp.y;
     area.w = display.disp.w;
     area.h = display.disp.h < lines ? display.disp.h : lines;
-    area.more = 0;
+    area.more = area.staged = 0;
     area.rgb24 = display.isrgb24;
     area.on = displayOn;
     Screen_SetDisplay( &area );

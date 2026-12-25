@@ -4,6 +4,7 @@
 #include <string.h>
 #include <pthread.h>
 #include "port.h"
+#include "../psyq/middle.h"
 
 int                     frameCount;
 static int              frameLimit;
@@ -169,6 +170,7 @@ static void Usage( void )
         "  --aspect=W:H                    4:3 (the console's), 16:10, 16:9 or screen: wider shows more at the sides\n"
         "  --resolution=N                  1 (the console's) to 4: so many times the dots across and down\n"
         "  --smooth, --no-smooth           with a higher one, corners of models between whole dots\n"
+        "  --sixty, --no-sixty             battles at 60 pictures a second, or 30 as the original\n"
         "  --buttons=SET                   the button symbols the game shows: playstation (the default), ps5, xbox,\n"
         "                                  deck, nintendo, keyboard, or auto: those of the controller that plays\n"
         "  --volume=N                      0 to 10 (the default)\n"
@@ -182,8 +184,8 @@ static void Usage( void )
         "  --small-map=CORNER              off (the default), upperright, upperleft, lowerright or lowerleft: a map of the\n"
         "                                  room the party walks about in, as much of it as has been seen\n"
         "  --large-map=on, --large-map=off  a button shows it large, and all rooms, and the world's (off is the default)\n"
-        "  --large-map-button=B, --large-map-button2=B   the buttons for that, as for fast forward: select and none\n"
-        "  --small-map-button=B, --small-map-button2=B   and those that hide the small one and bring it back: none\n"
+        "  --map-button=B, --map-button2=B   the buttons for that, as for fast forward: select and none. Without a large map they\n"
+        "                         hide the small one and bring it back\n"
         "  --early-world-map, --no-early-world-map   whether the world's is there before the party has the Magic Map\n"
         "  --map-look=LOOK                 of both: tiles (the game's own picture, small; the default), flat (only the\n"
         "                                  ground one can walk on, as a shape) or dark (the picture, the rest darker)\n"
@@ -195,15 +197,17 @@ static void Usage( void )
         "For tests and for finding faults:\n"
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
-        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,prim or all (all but win, prim)\n"
+        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,mid,prim or all (all but the last three)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
+        "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
         "  --poke=LIST      write values into memory: FRAME:ADDR:SIZE=VALUE,...\n"
         "  --shot=LIST      write what the screen shows as a PNG file: FRAME:FILE,...\n"
         "  --shot-vram=LIST the same for the whole video memory\n"
+        "  --shot-middle=FRAME-FRAME:FILE   with --sixty: write each picture between two of a battle's, with those two beside it\n"
         "  --dump=LIST      write the console's memory to a file: FRAME:FILE,...\n"
         "  --press=LIST     press buttons: FRAME:BUTTON[*FRAMES],... (up down left right cross circle square\n"
         "                   triangle l1 l2 r1 r2 start select; l3 is one half of the menu's l3+r3;\n"
@@ -262,6 +266,8 @@ int main( int argc, char **argv )
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
             soundTwins = 1;
+        } else if ( !strcmp( a, "--windows-in-middle" ) ) {
+            windowsInMiddle = 1;
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
@@ -274,6 +280,7 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
                     && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, SHOT_SCREEN ) )
                     && !( !strncmp( a, "--shot-vram=", 12 ) && Screen_ParseShots( a + 12, SHOT_VRAM ) )
+                    && !( !strncmp( a, "--shot-middle=", 14 ) && MiddleTest_ParseShots( a + 14 ) )
                     && !( !strncmp( a, "--dump=", 7 ) && Screen_ParseShots( a + 7, SHOT_RAM ) )
                     && !( !strncmp( a, "--cover=", 8 ) && Cover_Start( a + 8 ) )
                     && !( !strncmp( a, "--twins=", 8 ) && Twins_Start( a + 8 ) )

@@ -31,10 +31,11 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     select      the large map holds the game, which then goes on as if nothing had been; it sees no button of the map's
     dash        opened in the middle of a dash, or a slide on ice, it waits until the leader has come to a stand; the settings menu too
     bound       Select as the only button of one of the game's actions is the game's, and so it is beside L1; the way back to the title works
-    buttons     the maps on other buttons, any kind: in the field one opens the large map and closes it, and the other hides the small one
-                and brings it back; in a menu both are the game's; the line below shows the button that closes; the way to the title, also
-                with Start for the map; hidden it stays where the setting puts it
-    rows        their rows in "Controller Config.": what is chosen there works and is in the settings file
+    buttons     the large map on other buttons, any kind: in the field both open it and close it; in a menu they are the game's; the line
+                below shows the button that closes; the way to the title, also with Start for the map
+    hide        with the small map only the same buttons hide it and bring it back; it is there again when the large one is switched on;
+                without any map Select is the game's
+    rows        their row in "Controller Config.": what is chosen there works and is in the settings file
     before      only with BEFORE=FILE, the program as it was before these options: with them off all is the same. So:
                 port/pk env BEFORE=FILE port/tests/minimap.py before; JOBS goes in the same way
 
@@ -1155,32 +1156,50 @@ def bound():
 KINDS = ('l2', 'r2'), ('l3', 'back1'), ('start', 'touchpad')
 
 
+def map_buttons(kind):
+    return ['--map-button%s=%s' % pair for pair in zip(('', '2'), KINDS[kind])] if kind < len(KINDS) else []
+
+
 def buttons():
     def one(kind):
-        title = 'buttons-%d' % kind
-        large, small = KINDS[kind]
-        log = run(title, 'buttons', *BOTH, '--large-map-button=' + large, '--small-map-button=' + small, kind=kind)
+        log = run('buttons-%d' % kind, 'buttons', *BOTH, *map_buttons(kind), kind=kind)
         assert log.count('map: room') == 3, 'opened %d times' % log.count('map: room')
-        assert re.findall(r'small one is (\w+)', log) == ['hidden', 'there'], 'the small one: not hidden and back'
+        assert 'the small one is' not in log, 'the small one is hidden, though there is a large one'
         assert log.count('the menu opens') == 1, 'the settings did not open once'
-        there, hidden, again = (read(OUT / ('%s-%s.png' % (title, name))) for name in ('there', 'hidden', 'again'))
-        assert differ(there, hidden) > 1000 and differ(hidden, again) > 1000, 'the same picture with the small one and without'
+
+    list(POOL.map(one, range(len(KINDS))))
+    return ', '.join('%s and %s' % kind for kind in KINDS) + ': both open and close; the game\'s in its menu; the way to the title'
+
+
+def hide():
+    def one(kind):
+        title = 'hide-%d' % kind
+        log = run(title, 'hide', BOTH[0], *map_buttons(kind), kind=kind)
+        assert re.findall(r'small one is (\w+)', log) == ['hidden', 'there', 'hidden'], 'the small one: not hidden and back'
+        assert log.count('map: room') == 1, 'opened %d times' % log.count('map: room')
+        there, hidden, again, back = (read(OUT / ('%s-%s.png' % (title, name))) for name in ('there', 'hidden', 'again', 'back'))
+        for a, b in (there, hidden), (hidden, again), (hidden, back):
+            assert differ(a, b) > 1000, 'the same picture with the small one and without'
 
     def differ(a, b):
         return sum(x != y for one, other in zip(a, b) for x, y in zip(one, other))
 
-    list(POOL.map(one, range(len(KINDS))))
-    return ', '.join('%s and %s' % kind for kind in KINDS) + ': open, close, hide; the game\'s in its menu; the way to the title'
+    list(POOL.map(one, range(len(KINDS) + 1)))
+    # with both off the button is the game's
+    log = run('hide-none', 'none')
+    assert 'map: ' not in log, 'a map without a map'
+    return 'without a large map the same buttons hide the small one and bring it back; there again when the large one is switched on'
 
 
 def rows():
     file = OUT / 'rows.txt'
-    file.write_text('smallmap = upperleft\nlargemap = select\n')
-    run('rows', 'rows', '--settings=%s' % file)
-    want = ['smallmap = upperleft', 'largemap = select', 'largemapbutton = none', 'largemapbutton2 = r3', 'smallmapbutton = back1',
-            'smallmapbutton2 = square', 'forwardhold = none']
+    file.write_text('smallmap = upperleft\nlargemap = select\nlargemapbutton = select\nsmallmapbutton = back1\nvolume = 4\n')
+    log = run('rows', 'rows', '--settings=%s' % file)
+    want = ['smallmap = upperleft', 'largemap = select', 'mapbutton = none', 'smallmapbutton = back1', 'volume = 4', 'mapbutton2 = r3',
+            'forwardhold = square']
     assert forward.lines(file) == want, 'the file: %s' % forward.lines(file)
-    return 'chosen, taken from another row, kept in the file, and they work'
+    assert 'settings: line' not in log, 'a complaint about an old name'
+    return 'chosen, taken from another row, kept in the file, the line of the old name too, and they work'
 
 
 def before():
@@ -1198,7 +1217,8 @@ def main():
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
     checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, rooms, counter, contents, trail, kept,
-              kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, buttons, rows, before]
+              kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, buttons, hide, rows,
+              before]
     for one in checks:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue

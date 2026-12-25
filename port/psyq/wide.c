@@ -1,4 +1,4 @@
-// wide.c -- a picture that is wider than the console's: what is drawn beside the original 320 dots
+// wide.c -- a picture that shows more than the console's: what is drawn beside its 320 dots, and in the rows it leaves black
 //
 // The game knows nothing of it. Its list is drawn into the console's video memory as ever, and every primitive of it once more
 // on the stage (port/sys/stage.c), where the drawing area may reach further to the sides. What that gives depends on what
@@ -6,10 +6,15 @@
 // - In a battle the models, the ground and the sky go on beyond the edge of the picture: the area is simply wider.
 // - On the field the game draws no more tiles and figures than the picture holds. port/game/sides.c lets it draw what lies
 //   beside its picture in lists of their own (Wide_AddSide), and here they are put in their place.
-// - What lies on the screen (windows, letters) stays in the middle, where it is on the console. A plain rectangle over the
-//   whole width of the picture, like a fade, a flash or the bar behind a message, goes over the whole width of this one too.
+// - What lies on the screen (windows, letters) stays in the middle, where it is on the console. The windows that stand at a side
+//   there stand at the side of this picture (port/game/windows.c). A plain rectangle over the whole width, like a fade, a flash or
+//   the bar behind a message, goes over the whole width of this one too.
 // - The wipe before a battle takes the picture of the field apart, in tiles, and the sides in the same way.
 // - Everything else stays in the middle with black beside it.
+//
+// Above and below, the game keeps the first and the last 8 of its 240 rows black: what it draws there is cut off. With the
+// option "Black strips" it is not (WithStrips). The models of a battle, figures and effects go on there by themselves; rows of
+// tiles for the field come from port/game/strips.c.
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -22,10 +27,10 @@
 
 typedef struct {
     int     kind;                               // wideScene_t
-    int     left, right, shift;
+    int     left, right, shift, rise;
 } scene_t;
 
-static scene_t  scene = { WIDE_NOT, 0, PICTURE_W, 0 };
+static scene_t  scene = { WIDE_NOT, 0, PICTURE_W };
 static unsigned screenFrom, screenTo;           // where the list of the screen has its entries
 static int      onScreen;                       // the packets that come now belong to it
 static int      sidesDrawn;
@@ -40,11 +45,26 @@ typedef struct {
     int             by, left, right;
     int             words;
     int             room;
-    unsigned long   *packets;                   // each command with its number of words before it
+    unsigned long   *packets;                   // each command with its number of words before it, and MAPS_OWN
 } side_t;
 
 static side_t   sides[SIDES];
 static int      sideCount;
+
+#define MAPS_OWN        0x100
+#define STAYS           0x200                       // and a sky of small pieces: Backdrops_Stays
+#define WORDS           0xFF
+
+// Whether the program of the map has made this primitive: it lies in the memory that has the program.
+static int IsMapsOwn( const unsigned long *word )
+{
+    return (unsigned)word >= 0x8014F000 && (unsigned)word < 0x80164000;
+}
+
+static int KindOf( const unsigned long *word )
+{
+    return !IsMapsOwn( word ) ? 0 : Backdrops_Stays( word ) ? MAPS_OWN | STAYS : MAPS_OWN;
+}
 
 static void Take( const unsigned long *word, int length )
 {
@@ -57,7 +77,7 @@ static void Take( const unsigned long *word, int length )
             Port_Stop( "no memory for a wider picture" );
         }
     }
-    s->packets[s->words++] = length;
+    s->packets[s->words++] = length | KindOf( word );
     memcpy( &s->packets[s->words], word, length * sizeof( *word ) );
     s->words += length;
 }
@@ -76,12 +96,13 @@ void Wide_AddSide( const unsigned long *list, int by, int left, int right )
 
 /* ===== What the next picture shows ===== */
 
-void Wide_SetScene( int kind, int left, int right, int shift )
+void Wide_SetScene( int kind, int left, int right, int shift, int rise )
 {
     scene.kind = kind;
     scene.left = left < -wideBy ? -wideBy : left;
     scene.right = right > PICTURE_W + wideBy ? PICTURE_W + wideBy : right;
     scene.shift = shift;
+    scene.rise = tallBy ? rise : 0;
 }
 
 void Wide_SetScreenList( const void *table, int entries )
@@ -90,10 +111,15 @@ void Wide_SetScreenList( const void *table, int entries )
     screenTo = screenFrom + entries * sizeof( unsigned long );
 }
 
-// The first row of the picture that is drawn. The game's second one may begin a few rows above it.
+// Which of the two pictures is drawn, and its first row.
+static int IsSecond( void )
+{
+    return Stage_Second( draw.clipY0, draw.clipY1 );
+}
+
 static int Top( void )
 {
-    return ( draw.clipY0 + draw.clipY1 ) / 2 >= PICTURE_H ? PICTURE_H : 0;
+    return IsSecond() ? SECOND_TOP : 0;
 }
 
 void Wide_BeginFrame( void )
@@ -102,19 +128,23 @@ void Wide_BeginFrame( void )
     sidesDrawn = 0;
     if ( wipeRunning ) {
         wipeRunning = 0;
-        Wide_SetScene( WIDE_WIPE, -PICTURE_W, 2 * PICTURE_W, 0 );
+        Wide_SetScene( WIDE_WIPE, -PICTURE_W, 2 * PICTURE_W, 0, 0 );
     } else {
         wipeQuick = quickWipe;
     }
-    if ( wideBy ) {
-        Stage_SetRange( Top(), scene.left, scene.right, scene.shift );
+    if ( stageOn ) {
+        const stageRange_t range = { scene.left, scene.right, scene.shift, scene.rise };
+
+        Stage_SetRange( IsSecond(), &range );
         Stage_Settle();
     }
 }
 
 void Wide_EndFrame( void )
 {
-    Wide_SetScene( WIDE_NOT, 0, PICTURE_W, 0 );
+    Wide_SetScene( WIDE_NOT, 0, PICTURE_W, 0, 0 );
+    Strips_TakeOut();
+    Windows_EndFrame();
     sideCount = 0;
 }
 
@@ -123,25 +153,33 @@ void Wide_Tag( const unsigned long *tag )
 {
     if ( *tag >> 24 == 0 ) {
         onScreen = (unsigned)tag >= screenFrom && (unsigned)tag < screenTo;
+        if ( onScreen ) {
+            Windows_Entry( tag );
+        }
+    } else if ( onScreen ) {
+        Windows_Packet( tag );
     }
 }
 
 /* ===== Drawing on the stage ===== */
 
-// by: the stage's column for the console's column 0. Nothing goes beyond the stage's columns x0 to x1.
-static void OnStage( const unsigned long *word, int length, int by, int x0, int x1 )
+// by: the stage's column for the console's column 0. rise: how many rows further up than on the console. Nothing goes beyond the
+// stage's columns x0 to x1; the rows are those of the draw area.
+static void OnStage( const unsigned long *word, int length, int by, int rise, int x0, int x1 )
 {
     drawState_t usual = draw;
+    int         down = Stage_Down( IsSecond() );
 
     draw.part = DRAW_STAGE;
     draw.stageX = by;
-    draw.stageY = VRAM_H;
+    draw.stageY = down - rise;
+    draw.stageRise = rise;
     draw.ofsX += by;
-    draw.ofsY += VRAM_H;
+    draw.ofsY += down - rise;
     draw.clipX0 = x0;
     draw.clipX1 = x1;
-    draw.clipY0 += VRAM_H;
-    draw.clipY1 += VRAM_H;
+    draw.clipY0 += down;
+    draw.clipY1 += down;
     if ( x0 <= x1 ) {
         Raster_Draw( word, length );
     }
@@ -153,31 +191,62 @@ static int IsWholeWidth( void )
     return draw.clipX0 == 0 && draw.clipX1 == PICTURE_W - 1;
 }
 
+static int Between( int n, int least, int most )
+{
+    return n < least ? least : n > most ? most : n;
+}
+
+// The draw area without the strips the game keeps free, for something that lies rise rows further up. Smaller areas stay as they are,
+// such as a window's for what scrolls in it; one of the field's, round the leader, moves with the field and may reach the edge.
+static void WithStrips( int isField, int rise )
+{
+    int top = Top(), last = top + PICTURE_H - 1;
+
+    if ( tallBy && ( isField || IsWholeWidth() ) ) {
+        draw.clipY0 = draw.clipY0 <= top + STRIP ? top : Between( draw.clipY0 - rise, top, last );
+        draw.clipY1 = draw.clipY1 >= last - STRIP ? last : Between( draw.clipY1 - rise, top, last );
+    }
+}
+
 static int Signed11( unsigned long n )
 {
     return (int)( n << 21 ) >> 21;
 }
 
-static unsigned long WithX( unsigned long place, int x )
+static unsigned long Place( int x, int y )
 {
-    return ( place & 0xFFFF0000 ) | ( ( x - draw.ofsX ) & 0xFFFF );
+    return ( ( y - draw.ofsY ) & 0xFFFF ) << 16 | ( ( x - draw.ofsX ) & 0xFFFF );
 }
 
-// A plain rectangle over the whole width, or more, as one over the width of the wider picture. Others are given back as they are.
+static void Heighten( int top, int *y0, int *y1 )
+{
+    if ( tallBy && *y0 <= top + STRIP && *y1 > top + STRIP ) {
+        *y0 = *y0 < top ? *y0 : top;
+    }
+    if ( tallBy && *y1 >= top + PICTURE_H - STRIP && *y0 < top + PICTURE_H - STRIP ) {
+        *y1 = *y1 > top + PICTURE_H ? *y1 : top + PICTURE_H;
+    }
+}
+
+// A plain rectangle over the whole width, or more, as one over the width of the wider picture; one that reaches the first or the last
+// row the game shows covers the strip there as well. Others are given back as they are.
 static const unsigned long *Stretch( const unsigned long *word, int length )
 {
     static unsigned long    wider[12];
     STATE_OUT( "used at once", wider );
-    int                     code = *word >> 24 & 0xFC, step = code == 0x38 ? 2 : 1, i, x;
+    int                     code = *word >> 24 & 0xFC, step = code == 0x38 ? 2 : 1, top = Top(), i, x, y, y0, y1;
 
     if ( code == 0x60 ) {
         x = Signed11( word[1] ) + draw.ofsX;
         if ( x > 0 || x + (int)( word[2] & 0x3FF ) < PICTURE_W ) {
             return word;
         }
+        y0 = Signed11( word[1] >> 16 ) + draw.ofsY;
+        y1 = y0 + ( word[2] >> 16 & 0x1FF );
+        Heighten( top, &y0, &y1 );
         memcpy( wider, word, length * sizeof( *word ) );
-        wider[1] = WithX( word[1], scene.left );
-        wider[2] = ( word[2] & 0xFFFF0000 ) | ( scene.right - scene.left );
+        wider[1] = Place( scene.left, y0 );
+        wider[2] = ( y1 - y0 ) << 16 | ( scene.right - scene.left );
         return wider;
     }
     if ( code != 0x28 && code != 0x38 ) {
@@ -187,6 +256,11 @@ static const unsigned long *Stretch( const unsigned long *word, int length )
         return word;
     }
     memcpy( wider, word, length * sizeof( *word ) );
+    y0 = Signed11( word[1] >> 16 ) + draw.ofsY;
+    y1 = Signed11( word[1 + 2 * step] >> 16 ) + draw.ofsY;
+    if ( y0 <= y1 ) {
+        Heighten( top, &y0, &y1 );
+    }
     for ( i = 0; i < 4; i++ ) {
         int right = i % 2;
 
@@ -197,9 +271,92 @@ static const unsigned long *Stretch( const unsigned long *word, int length )
         if ( right ? x < PICTURE_W : x > 0 ) {
             return word;
         }
-        wider[1 + i * step] = WithX( word[1 + i * step], right ? scene.right : scene.left );
+        y = i < 2 ? y0 : y1;
+        wider[1 + i * step] = Place( right ? scene.right : scene.left, y );
     }
     return wider;
+}
+
+// The highest and the lowest row of a polygon or a rectangle and its width, in the picture. 0: it is a line.
+static int Extent( const unsigned long *word, int *y0, int *y1, int *w )
+{
+    int code = *word >> 24, step = 1 + ( code >> 2 & 1 ) + ( code >> 4 & 1 ), corners = code & 8 ? 4 : 3, down = draw.ofsY - Top(), i;
+    int x0 = 0x7FFF, x1 = -0x8000;
+
+    if ( code >= 0x40 && code < 0x60 ) {
+        return 0;
+    }
+    if ( code >= 0x60 ) {
+        const unsigned long size = code & 0x18 ? 0 : word[code & 4 ? 3 : 2];
+
+        *y0 = Signed11( word[1] >> 16 ) + down;
+        *y1 = *y0 + ( size >> 16 & 0x1FF );
+        *w = size & 0x3FF;
+        return 1;
+    }
+    *y0 = 0x7FFF;
+    *y1 = -0x8000;
+    for ( i = 0; i < corners; i++ ) {
+        int x = Signed11( word[1 + i * step] ), y = Signed11( word[1 + i * step] >> 16 ) + down;
+
+        *y0 = y < *y0 ? y : *y0;
+        *y1 = y > *y1 ? y : *y1;
+        x0 = x < x0 ? x : x0;
+        x1 = x > x1 ? x : x1;
+    }
+    *w = x1 - x0;
+    return 1;
+}
+
+// A primitive of the field, the game's own or one of a strip at the side. Near the upper and lower end of a room the picture lies
+// a few rows further up or down than the console's (rise). What a map's program lays over the screen (darkness, waves, a sky) has
+// just 240 rows, as the console's picture has, and would end before this one does:
+// - What covers all of them does not move with the ground. It covers this picture just so.
+// - Others are part of something that does, such as a wave of 120 polygons. Those move, and the rows that are left at the end get what the
+//   effect has there without that: its last rows once more.
+// - A sky made of small pieces (STAYS) covers all rows together, and stays as well.
+#define LARGE_H         200
+#define LARGE_W         300
+
+static void InField( const unsigned long *word, int length, int by, int x0, int x1, int kind )
+{
+    static unsigned long    longer[12];
+    STATE_OUT( "used at once", longer );
+    int                     rise = scene.rise, top = Top(), clipY0 = draw.clipY0, clipY1 = draw.clipY1, y0, y1, w, i;
+
+    if ( !tallBy || !kind || !Extent( word, &y0, &y1, &w ) || ( !( kind & STAYS ) && w < LARGE_W && y1 - y0 < LARGE_H ) ) {
+        OnStage( word, length, by, rise, x0, x1 );
+        return;
+    }
+    if ( *word >> 24 < 0x40 && ( ( y0 > 0 && y0 <= STRIP + 1 ) || ( y1 >= PICTURE_H - STRIP && y1 < PICTURE_H ) )
+         && ( w >= LARGE_W || kind & STAYS ) && y1 - y0 >= STRIP ) {
+        // made for the rows the game shows: to the end of those of the picture. (A wave's are lower: there are others above and below)
+        int step = 1 + ( *word >> 26 & 1 ) + ( *word >> 28 & 1 ), corners = *word >> 27 & 1 ? 4 : 3, down = draw.ofsY - top;
+
+        memcpy( longer, word, length * sizeof( *word ) );
+        for ( i = 0; i < corners; i++ ) {
+            int y = Signed11( word[1 + i * step] >> 16 ) + down;
+
+            y = y > 0 && y <= STRIP + 1 && y == y0 ? 0 : y >= PICTURE_H - STRIP && y < PICTURE_H && y == y1 ? PICTURE_H : y;
+            longer[1 + i * step] = ( ( y - down ) & 0xFFFF ) << 16 | ( word[1 + i * step] & 0xFFFF );
+        }
+        word = longer;
+        Extent( word, &y0, &y1, &w );
+    }
+    if ( kind & STAYS || ( y0 >= -2 && y0 <= 0 && y1 >= PICTURE_H && y1 <= PICTURE_H + 2 ) ) {
+        OnStage( word, length, by, 0, x0, x1 );
+        return;
+    }
+    OnStage( word, length, by, rise, x0, x1 );
+    if ( rise > 0 && y1 > PICTURE_H - rise && y1 <= PICTURE_H + 2 ) {
+        draw.clipY0 = top + Between( ( y1 > PICTURE_H ? y1 : PICTURE_H ) - rise, clipY0 - top, PICTURE_H );
+        OnStage( word, length, by, 0, x0, x1 );
+    } else if ( rise < 0 && y0 < -rise && y0 >= -2 ) {
+        draw.clipY1 = top + Between( ( y0 < 0 ? y0 : 0 ) - rise - 1, -1, clipY1 - top );
+        OnStage( word, length, by, 0, x0, x1 );
+    }
+    draw.clipY0 = clipY0;
+    draw.clipY1 = clipY1;
 }
 
 static void DrawSides( void )
@@ -210,7 +367,7 @@ static void DrawSides( void )
         const side_t    *s = &sides[i];
         drawState_t     usual = draw;
 
-        for ( at = 0; at < s->words; at += 1 + s->packets[at] ) {
+        for ( at = 0; at < s->words; at += 1 + ( s->packets[at] & WORDS ) ) {
             const unsigned long *word = &s->packets[at + 1];
 
             switch ( *word >> 24 ) {
@@ -225,7 +382,8 @@ static void DrawSides( void )
                 break;
             default:
                 if ( *word >> 24 >= 0x20 && *word >> 24 < 0x80 ) {
-                    OnStage( word, s->packets[at], STAGE_X + s->by - scene.shift, STAGE_X + s->left, STAGE_X + s->right - 1 );
+                    InField( word, s->packets[at] & WORDS, STAGE_X + s->by - scene.shift, STAGE_X + s->left,
+                             STAGE_X + s->right - 1, s->packets[at] & ~WORDS );
                 }
                 break;
             }
@@ -238,50 +396,65 @@ static void DrawSides( void )
 void Wide_Draw( const unsigned long *word, int length )
 {
     drawState_t before;
-    int         by = STAGE_X, x0, x1;
+    int         by = STAGE_X, rise = 0, isFree = 0, x0, x1, whole;
 
-    // The game's second picture begins at row 232 for what comes after Fld_AddQuadLists' areas, so its rows do not say which it is.
-    if ( draw.clipX1 >= PICTURE_W || draw.clipY1 >= STAGE_H || draw.clipY1 - draw.clipY0 >= PICTURE_H ) {
+    if ( draw.clipX1 >= PICTURE_W || draw.clipY1 >= PICTURES_H || draw.clipY1 - draw.clipY0 >= PICTURE_H ) {
         Raster_Draw( word, length );                // a texture is made, or it is a picture of 640 x 480
-        if ( draw.clipX0 < PICTURE_W && draw.clipY0 < STAGE_H ) {
+        if ( draw.clipX0 < PICTURE_W && draw.clipY0 < PICTURES_H ) {
             Stage_Stale();
         }
         return;
     }
     before = draw;
-    draw.part = DRAW_CONSOLE;
-    Raster_Draw( word, length );
-    before.mode = draw.mode;
-    draw = before;
-
+    if ( !Strips_Has( word ) ) {
+        draw.part = DRAW_CONSOLE;
+        Raster_Draw( word, length );
+        before.mode = draw.mode;
+        draw = before;
+    }
+    if ( scene.kind == WIDE_FIELD && !onScreen ) {
+        by -= scene.shift;
+        rise = scene.rise;
+    } else if ( onScreen && wideBy ) {
+        by += Windows_Shift( word, scene.left, scene.right, &isFree );
+    }
+    whole = IsWholeWidth();
+    WithStrips( scene.kind == WIDE_FIELD && !onScreen, rise );
     if ( !sidesDrawn ) {
         sidesDrawn = 1;
         DrawSides();
     }
-    if ( scene.kind == WIDE_FIELD && !onScreen ) {
-        by -= scene.shift;
-    }
-    if ( scene.kind == WIDE_WIPE ) {
+    if ( scene.kind == WIDE_WIPE && wideBy ) {
         // the tiles take the picture of the field from the video memory. Drawn once more one picture further to each side, they
         // take what lies there on the stage
-        OnStage( word, length, by - PICTURE_W, STAGE_X + scene.left, STAGE_X - 1 );
-        OnStage( word, length, by + PICTURE_W, STAGE_X + PICTURE_W, STAGE_X + scene.right - 1 );
+        OnStage( word, length, by - PICTURE_W, 0, STAGE_X + scene.left, STAGE_X - 1 );
+        OnStage( word, length, by + PICTURE_W, 0, STAGE_X + PICTURE_W, STAGE_X + scene.right - 1 );
+    }
+    if ( scene.kind == WIDE_WIPE && tallBy ) {      // the tiles begin at row 8. The row above them is made of the last one
+        OnStage( word, length, by, PICTURE_H, STAGE_X, STAGE_X + PICTURE_W - 1 );
+        OnStage( word, length, by - PICTURE_W, PICTURE_H, STAGE_X + scene.left, STAGE_X - 1 );
+        OnStage( word, length, by + PICTURE_W, PICTURE_H, STAGE_X + PICTURE_W, STAGE_X + scene.right - 1 );
     }
     x0 = by + draw.clipX0;
     x1 = by + draw.clipX1;
-    if ( scene.kind != WIDE_NOT && IsWholeWidth() ) {
-        if ( scene.kind == WIDE_BATTLE || onScreen ) {
-            const unsigned long *wider = Stretch( word, length );
+    if ( whole && ( onScreen || scene.kind == WIDE_BATTLE ) ) {
+        const unsigned long *wider = Stretch( word, length );
 
-            if ( wider != word || !onScreen ) {
-                x0 = STAGE_X + scene.left;
-                x1 = STAGE_X + scene.right - 1;
-                word = wider;
-            }
+        if ( wider != word || !onScreen || isFree ) {
+            x0 = STAGE_X + scene.left;
+            x1 = STAGE_X + scene.right - 1;
+            word = wider;
         }
     }
-    OnStage( word, length, by, x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0,
-             x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1 );
+    x0 = x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0;
+    x1 = x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1;
+    if ( scene.kind == WIDE_FIELD && !onScreen ) {
+        InField( word, length, by, x0, x1, KindOf( word ) );
+    } else {
+        OnStage( word, length, by, 0, x0, x1 );
+    }
+    before.mode = draw.mode;
+    draw = before;
 }
 
 /* ===== Save states (state.h) ===== */

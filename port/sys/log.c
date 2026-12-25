@@ -5,8 +5,10 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include "port.h"
+#include "../psyq/between.h"
+#include "../psyq/middle.h"
 
-static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "win", "prim" };
+static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "win", "mid", "prim" };
 
 static int kinds;
 
@@ -24,7 +26,7 @@ int Log_SetKinds( const char *list )
         int     i;
 
         if ( len == 3 && !strncmp( list, "all", 3 ) ) {
-            kinds |= ( 1 << LOG_COUNT ) - 1 - ( 1 << LOG_PRIM ) - ( 1 << LOG_WIN );
+            kinds |= ( 1 << LOG_COUNT ) - 1 - ( 1 << LOG_PRIM ) - ( 1 << LOG_WIN ) - ( 1 << LOG_MID );
         } else {
             for ( i = 0; i < LOG_COUNT; i++ ) {
                 if ( strlen( kindNames[i] ) == len && !strncmp( list, kindNames[i], len ) ) {
@@ -123,9 +125,12 @@ void Port_Exit( int code )
         Log_Always( "stub %-24s %6d calls", stubs[i].name, stubs[i].calls );
     }
     Port_LogTimes();
+    Middle_LogTimes();
     Window_LogPictures();
     Settings_Save();
     Sound_Finish();
+    Between_Report();
+    MiddleTest_Report();
     Twins_Report();
     SoundTwins_Report();
     Cover_Write();

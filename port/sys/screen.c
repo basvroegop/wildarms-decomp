@@ -15,7 +15,7 @@ static const unsigned   *instead;               // Screen_ShowInstead: a picture
 static displayArea_t    insteadArea;            // its size
 static unsigned         *kept;                  // Screen_Keep
 static int              keptWidth, keptHeight;  // in dots of the window's picture
-static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 1 };
+static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 0, 1 };
 
 /* ===== Pictures ===== */
 
@@ -31,13 +31,13 @@ static unsigned Colour15( unsigned dot )
 static int Detail( const displayArea_t *from )
 {
     return from == &area && from->on && !from->rgb24 && from->w - from->more <= 320 && from->h <= 256
-           && from->x + from->w <= VRAM_W && from->y + from->h <= ( from->more ? VRAM_ROWS : VRAM_H ) ? fineBy : 1;
+           && from->x + from->w <= VRAM_W && from->y + from->h <= ( from->staged ? VRAM_ROWS : VRAM_H ) ? fineBy : 1;
 }
 
 // One row of the picture as 0xRRGGBB; by is Detail's. With 24-bit colours three bytes in a row make a dot.
 static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
 {
-    const unsigned short    *line = vram[from->more ? from->y + row : ( from->y + row ) & ( VRAM_H - 1 )];
+    const unsigned short    *line = vram[from->staged ? from->y + row : ( from->y + row ) & ( VRAM_H - 1 )];
     int                     i;
 
     if ( from == &allMemory && keptVram ) {
@@ -48,7 +48,7 @@ static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
         return;
     }
     if ( by > 1 ) {
-        static unsigned short dots[STAGE_W * FINE_MOST];
+        static __thread unsigned short dots[STAGE_W * FINE_MOST];     // not on the game's stack: some of its functions read what is left there
 
         Fine_ReadRow( from->x, from->y, row, from->w, dots );
         for ( i = 0; i < from->w * by; i++ ) {
@@ -77,7 +77,7 @@ static int HasChanged( void )
     static unsigned short   last[PICTURE_MAX_H][VRAM_W];
     int                     words = area.rgb24 ? area.w * 3 / 2 : area.w, row, changed = 0;
 
-    if ( area.x + words > VRAM_W || area.y + area.h > ( area.more ? VRAM_ROWS : VRAM_H ) ) {
+    if ( area.x + words > VRAM_W || area.y + area.h > ( area.staged ? VRAM_ROWS : VRAM_H ) ) {
         return 1;                                   // it wraps
     }
     for ( row = 0; row < area.h; row++ ) {
@@ -89,10 +89,36 @@ static int HasChanged( void )
     return changed;
 }
 
-// The same with what the port puts over it for the player, and only on the screen.
-static void ReadShownRow( const displayArea_t *from, int by, int row, unsigned *to )
+typedef struct {
+    const displayArea_t *from;
+    int                 by;
+    unsigned            *dots;
+} reading_t;
+
+static void ReadShare( const void *on, int who, int row, int end )
 {
-    ReadRow( from, by, row, to );
+    const reading_t *r = on;
+
+    (void)who;
+    for ( ; row < end; row++ ) {
+        ReadRow( r->from, r->by, row, &r->dots[row * r->from->w * r->by] );
+    }
+}
+
+static void ReadRows( const displayArea_t *from, int by, unsigned *dots )
+{
+    static reading_t reading;
+
+    reading.from = from;
+    reading.by = by;
+    reading.dots = dots;
+    Fine_Settle();
+    Rows_Do( ReadShare, &reading, from->h * by, 32 );
+}
+
+// What the port puts over a row for the player, only on the screen. In the order of the rows.
+static void PutOver( const displayArea_t *from, int by, int row, unsigned *to )
+{
     if ( from == &area ) {
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
         StartLine_Draw( to, row, from->w, from->h, from->more, by );
@@ -117,8 +143,9 @@ void Screen_Keep( void )
     if ( !kept ) {
         Port_Stop( "no memory for a picture" );
     }
+    ReadRows( &area, by, kept );
     for ( row = 0; row < keptHeight; row++ ) {
-        ReadShownRow( &area, by, row, &kept[row * keptWidth] );
+        PutOver( &area, by, row, &kept[row * keptWidth] );
     }
 }
 
@@ -131,7 +158,7 @@ static void ShowInWindow( int repetition )
     static displayArea_t    last;
     static int              lastBlank, lastSpeed, wasLight = 1;
     int                     changed, by = Detail( &area ), row;
-    unsigned                *dots;
+    unsigned                *dots, began;
 
     if ( Clock_Speed() > 1 && Clock_HostVBlanks() == lastBlank ) {
         return;                                     // the next repetition sees that it has changed
@@ -146,8 +173,13 @@ static void ShowInWindow( int repetition )
         return;
     }
     dots = Window_Buffer();
+    began = Clock_Microseconds();
+    ReadRows( &area, by, dots );
     for ( row = 0; row < area.h * by; row++ ) {
-        ReadShownRow( &area, by, row, &dots[row * area.w * by] );
+        PutOver( &area, by, row, &dots[row * area.w * by] );
+    }
+    if ( !repetition ) {
+        Fine_Drawn( Clock_Microseconds() - began );     // a higher resolution costs time here as well. The others come while the game waits
     }
     Window_Show( area.w, area.h, area.more, by );
     Rush_Shown();
@@ -185,6 +217,18 @@ void Screen_VBlank( int nextComes )
     shownSinceVBlank = 0;
 }
 
+// There is a picture between the one that is shown and the game's next (port/psyq/middle.c). The window gets it at the vertical blank
+// that comes now, and it stays until the game's.
+void Screen_ShowBetween( int x, int down )
+{
+    if ( windowOpen ) {
+        area.x += area.staged ? 0 : x;
+        area.y += down;
+        area.staged = 1;
+        shownSinceVBlank = 0;
+    }
+}
+
 int Screen_ShowsFilm( void )
 {
     return area.on && area.rgb24;
@@ -192,13 +236,9 @@ int Screen_ShowsFilm( void )
 
 int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
 {
-    int row;
-
     Stage_Settle();
     *by = Detail( &area );
-    for ( row = 0; row < area.h * *by; row++ ) {
-        ReadRow( &area, *by, row, &dots[row * area.w * *by] );
-    }
+    ReadRows( &area, *by, dots );
     *w = area.w;
     *h = area.h;
     *more = area.more;
@@ -274,6 +314,7 @@ static void WritePng( const char *path, const displayArea_t *from )
     if ( !file || !data || !dots ) {
         Port_Stop( "cannot write the picture %s", path );
     }
+    Fine_Settle();
     *at++ = 0x78;
     *at++ = 0x01;
     for ( row = 0; row < h; row++ ) {
@@ -286,7 +327,8 @@ static void WritePng( const char *path, const displayArea_t *from )
         *at++ = ~rowBytes >> 8;
         start = at;
         *at++ = 0;                              // the row is not filtered
-        ReadShownRow( from, by, row, dots );
+        ReadRow( from, by, row, dots );
+        PutOver( from, by, row, dots );
         for ( i = 0; i < w; i++ ) {
             *at++ = dots[i] >> 16;
             *at++ = dots[i] >> 8;
@@ -310,12 +352,11 @@ static void WritePng( const char *path, const displayArea_t *from )
     }
     free( data );
     free( dots );
-    if ( from->more ) {
-        int left, right, shift;
+    if ( from->staged ) {
+        const stageRange_t *range = Stage_Range( from->y >= VRAM_H + STAGE_STEP );
 
-        Stage_Range( from->y - VRAM_H + from->h / 2, &left, &right, &shift );
-        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d", path, w, h, left + from->more / 2,
-                    right + from->more / 2 - 1, from->more / 2 - shift );
+        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d, %d rows up", path, w, h, range->left + from->more / 2,
+                    range->right + from->more / 2 - 1, from->more / 2 - range->shift, range->rise );
     } else {
         Log_Always( "picture %s: %d x %d", path, w, h );
     }

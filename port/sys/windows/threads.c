@@ -168,6 +168,25 @@ int pthread_cond_signal( pthread_cond_t *cond )
     return 0;
 }
 
+int pthread_cond_broadcast( pthread_cond_t *cond )
+{
+    WakeAllConditionVariable( (CONDITION_VARIABLE *)cond );
+    return 0;
+}
+
+int pthread_cond_wait( pthread_cond_t *cond, pthread_mutex_t *mutex )
+{
+    return SleepConditionVariableSRW( (CONDITION_VARIABLE *)cond, (SRWLOCK *)mutex, INFINITE, 0 ) ? 0 : EINVAL;
+}
+
+int pthread_num_processors_np( void )
+{
+    SYSTEM_INFO info;
+
+    GetSystemInfo( &info );
+    return info.dwNumberOfProcessors;
+}
+
 int pthread_cond_timedwait( pthread_cond_t *cond, pthread_mutex_t *mutex, const struct timespec *until )
 {
     long long left = Units( until ) - Now( CLOCK_MONOTONIC );

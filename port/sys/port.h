@@ -27,6 +27,7 @@ typedef enum {
     LOG_PAD,
     LOG_CARD,
     LOG_WIN,                // every picture shown in the window, and when
+    LOG_MID,                // the shapes of a battle found again in the next picture
     LOG_PRIM,               // every primitive drawn: a lot
     LOG_COUNT
 } logKind_t;
@@ -89,6 +90,7 @@ typedef struct {
     const choice_t  *choices;
     int             most;
     const char      *option;                        // on the command line: of a number, "--volume=", or of choices that have none
+    const char      *oldName, *oldOption;           // what they were once, still understood
     void            (*apply)( void );               // called on the game's thread after a change; most variables need none
 } setting_t;
 
@@ -108,6 +110,7 @@ void Settings_VBlank( void );
 
 // settings whose work is done in port/game/, where a new program makes every variable new
 extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
+extern int  sixty;                                  // battles at 60 pictures a second (port/psyq/middle.c)
 extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
 
 extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
@@ -226,6 +229,8 @@ void Clock_Hold( int on );                          // the game's time stands st
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+int  Clock_Until( int vblank );                     // the microseconds until that one of the game's; less than 0 when it has been
+unsigned Clock_BlankTime( int hostVBlank );         // in microseconds
 void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
@@ -410,38 +415,64 @@ extern int              fineStride;
 extern int              coarseCorners;              // a setting: corners of polygons on whole dots, as on the console
 
 void Fine_Follow( void );                           // the setting may have changed
+#define BLANK_TIME          16683                   // microseconds from one vertical blank to the next
+
 void Fine_Drawn( unsigned microseconds );           // so long did the drawing take
 void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
 // Places are the console's dots, the last ones included.
 void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
+void Fine_Fill( int x0, int y0, int x1, int y1 );   // before every dot there is drawn: what it held is not needed
 void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
-int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything there is finer than the console's dots
+int  Fine_Flat( int x0, int y0, int x1, int y1 );   // before drawing blocks; whether they are to be drawn in the finer one too
+int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything was drawn there since it was loaded
 int  Fine_Move( int x, int y, int w, int h, int toX, int toY );
+void Fine_Settle( void );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
+
+// rows.c
+#define ROWS_THREADS        4                       // at most, the game's own among them
+
+typedef void ( *rowsWork_t )( const void *on, int who, int from, int to );      // rows from to to - 1; who: 0 to ROWS_THREADS - 1
+
+void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce );
 
 /* ===== The wider picture (stage.c; port/psyq/wide.c says what is drawn there) ===== */
 
 #define WIDE_MOST           128                     // dots more on each side, at most: a screen of 21:9
 #define STAGE_W             ( 320 + 2 * WIDE_MOST )
-#define STAGE_H             480                     // two pictures, as in video memory
 #define STAGE_X             WIDE_MOST               // where the console's column 0 lies on it
+#define SECOND_TOP          232                     // rows from the console's first picture to its second one
+#define PICTURES_H          480                     // the rows of video memory that hold pictures
+#define STAGE_STEP          256                     // rows from the stage's first to its second: 240, and some black ones
+#define STAGE_H             ( 2 * STAGE_STEP )
+#define STRIP               8                       // rows the game leaves black above and below its field (Gfx_UpdateDrawArea)
 
 struct displayArea_s;
 
 extern int  aspect;                                 // the setting: 0 is 4:3, 1 16:10, 2 16:9, 3 as the screen
 extern int  wideBy;                                 // dots more on each side, in force; 0: there is no wider picture
+extern int  windowsInMiddle;                        // for the tests: the game's windows do not go to its sides (windows.c)
+extern int  stripsFilled;                           // the setting: the strips above and below are drawn as well
+extern int  tallBy;                                 // STRIP with it, in force; 0: they are black
+extern int  stageOn;                                // the window shows the stage: one of the two is in force
 
 // The game draws once more, for what lies beside its picture (port/game/sides.c). Its memory is put back afterwards, and
 // nothing else may change: no sounds, no pictures loaded.
 extern int  sidesRunning;
 extern unsigned sidesTook;                              // the microseconds that took, for the next drawing
 
-int  Stage_Follow( void );                          // the setting may have changed; 1: wideBy has
+int  Stage_Follow( void );                          // the settings may have changed; 1: they have
 void Stage_Display( struct displayArea_s *area );   // a picture is about to be shown: the wider one instead
-// What the picture in rows top to top + 239 holds from now on: columns left to right - 1, black beyond them. Column 0 is
-// the console's; the console's own picture lies shift columns further left.
-void Stage_SetRange( int top, int left, int right, int shift );
-void Stage_Range( int top, int *left, int *right, int *shift );
+int  Stage_Second( int y0, int y1 );                // whether these rows of the console's lie in its second picture, or its first: 0
+int  Stage_Down( int second );                      // so many rows further down than in video memory it lies on the stage
+// What the first or second picture holds from now on: columns left to right - 1, black beyond them. Column 0 is
+// the console's; the console's own picture lies shift columns further left and rise rows further up.
+typedef struct {
+    int     left, right, shift, rise;
+} stageRange_t;
+
+void Stage_SetRange( int second, const stageRange_t *range );
+const stageRange_t *Stage_Range( int second );
 // The console's video memory has new dots there; the stage follows before it is next used (Stage_Settle).
 void Stage_Loaded( int x, int y, int w, int h );
 void Stage_Filled( int x, int y, int w, int h, unsigned short colour );
@@ -453,7 +484,9 @@ int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1
 
 #define VRAM_W              1024
 #define VRAM_H              512
-#define VRAM_ROWS           ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c)
+#define MIDDLE_TOP          ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c),
+#define MIDDLE_ROWS         240
+#define VRAM_ROWS           ( MIDDLE_TOP + MIDDLE_ROWS )    // and a picture between two of the game's (port/psyq/middle.c)
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
 #define PICTURE_DOTS        ( STAGE_W * FINE_MOST * 256 * FINE_MOST )   // more than the two above
@@ -467,11 +500,13 @@ typedef struct displayArea_s {
     int     x, y;                                   // in dots of 16 bits
     int     w, h;                                   // in dots of the picture
     int     more;                                   // so many of w are more than the television's 4:3 has
+    int     staged;                                 // it lies on the stage
     int     rgb24;                                  // three bytes a dot
     int     on;                                     // else the screen is black
 } displayArea_t;
 
 void Screen_SetDisplay( const displayArea_t *shown );
+void Screen_ShowBetween( int x, int down );         // the picture that lies so many columns and rows from the shown one, at the next Screen_VBlank
 void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
@@ -495,6 +530,7 @@ int  Window_Message( const char *text );            // a box, before Window_Open
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 unsigned *Window_Buffer( void );                    // where the game's thread puts the next picture, then:
 void Window_Show( int w, int h, int more, int by );
+extern int  windowSkipped;                          // pictures that the screen was too slow for
 extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
@@ -513,9 +549,9 @@ extern int  mapAll;                                 // no setting: for tests
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
 void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
 void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
-unsigned MiniMap_Look( unsigned held );             // the buttons now; without the one that opens the large map or switches the small one
-unsigned MiniMap_Buttons( void );                   // those of the large map
-extern int  mapButtons[2][2];                       // settings: two for the large map, two for the small one (Input_ButtonOf)
+unsigned MiniMap_Look( unsigned held );             // the buttons now; without the one of the maps, where it does something
+unsigned MiniMap_Buttons( void );                   // those of the maps
+extern int  mapButtons[2];                          // settings: they open the large map or, without one, hide the small one (Input_ButtonOf)
 void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
 void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
 int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game

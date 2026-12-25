@@ -4,6 +4,7 @@
 // flag word for each cut, and a division that is a table and two steps of Newton's method instead of an exact one.
 #include "gte.h"
 #include "corners.h"
+#include "between.h"
 #include "state.h"
 
 gteState_t gte;
@@ -80,6 +81,7 @@ void Gte_StorePlace( void *to, int i )
 {
     *(int *)to = *(int *)gte.sxy[i];
     Corner_Note( to, gte.fraction[i][0], gte.fraction[i][1] );
+    Between_Store( to, gte.corner[i] );
 }
 
 /* ===== Loading ===== */
@@ -91,6 +93,7 @@ void Gte_LoadVector( int i, const void *sv )
     gte.v[i][0] = v[0];
     gte.v[i][1] = v[1];
     gte.v[i][2] = v[2];
+    gte.from[i] = sv;
 }
 
 void Gte_LoadColumn( const void *m )
@@ -207,6 +210,11 @@ static void Project( int i, int last )
     gte.sxy[2][0] = Limit( gte.mac0 >> 16, -0x400, 0x3FF, FLAG_SX );
     gte.fraction[2][1] = SetMac0( gte.ofy + gte.ir[1] * scale );
     gte.sxy[2][1] = Limit( gte.mac0 >> 16, -0x400, 0x3FF, FLAG_SY );
+    if ( betweenOn ) {
+        gte.corner[0] = gte.corner[1];
+        gte.corner[1] = gte.corner[2];
+        gte.corner[2] = Between_Corner( i );
+    }
     if ( last ) {
         gte.ir0 = Limit( SetMac0( gte.dqb + gte.dqa * scale ) >> 12, 0, 0x1000, FLAG_IR0 );
     }

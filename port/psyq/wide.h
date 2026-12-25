@@ -1,4 +1,4 @@
-// wide.h -- a picture that is wider than the console's (wide.c), for libgpu.c and port/game/sides.c
+// wide.h -- a picture that shows more than the console's (wide.c), for libgpu.c and port/game's sides.c and strips.c
 #ifndef PORT_WIDE_H
 #define PORT_WIDE_H
 
@@ -10,9 +10,9 @@ typedef enum {
     WIDE_WIPE                   // the wipe before a battle (Btl_DrawWipe)
 } wideScene_t;
 
-// left to right - 1: the columns there is something for; black beyond them. shift: the lists of the world, and with them the sides,
-// lie so many columns further left than on the console.
-void Wide_SetScene( int scene, int left, int right, int shift );
+// left to right - 1: the columns there is something for; black beyond them. shift and rise: the lists of the world, and with them
+// the sides, lie so many columns further left and rows further up than on the console.
+void Wide_SetScene( int scene, int left, int right, int shift, int rise );
 // The ordering table of what lies on the screen and not in the world: windows, letters, fades.
 void Wide_SetScreenList( const void *table, int entries );
 // A list drawn by a camera that stood "by" dots to the right, for the columns from left to right - 1. It is copied.
@@ -23,6 +23,19 @@ void Wide_BeginFrame( void );
 void Wide_Tag( const unsigned long *tag );
 void Wide_Draw( const unsigned long *word, int length );
 void Wide_EndFrame( void );
+
+// port/game/strips.c: the rows of tiles above and below the field that the port has put into the game's list
+int  Strips_Has( const unsigned long *word );
+void Strips_TakeOut( void );
+
+// port/game/backdrops.c: whether this is a piece of a sky that lies on the screen
+int  Backdrops_Stays( const unsigned long *word );
+
+// port/game/windows.c: the game's windows at the sides of a wider picture
+void Windows_Entry( const unsigned long *entry );
+void Windows_Packet( const unsigned long *packet );
+int  Windows_Shift( const unsigned long *word, int left, int right, int *isFree );
+void Windows_EndFrame( void );
 
 void List_Copy( const unsigned long *tag, void (*take)( const unsigned long *word, int length ) );      // libgpu.c
 

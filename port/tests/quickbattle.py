@@ -7,14 +7,15 @@ NAME picks checks by the start of their names; without one, all of them.
 
     fade        the quick way into a battle, instead of the tiles and of the whirl of special battles: the picture of the field stays
                 as it is until the battle's comes. Before the battle of a script it is a step darker each time, and the eighth is
-                black. At 4:3, 16:9 and 21:9, at 1 x and 4 x, without smooth movement, without dithering; at the sides as in the middle
+                black. At 4:3, 16:9 and 21:9, at 1 x and 4 x, without smooth movement, without dithering, without the black
+                strips; at the sides as in the middle
     battle      the battle that follows is the same: the console's memory but for clocks, voices and lists for drawing; and whole
                 fights on Auto Battle go the same way, with an end in the same frame
     scene       the start of the battle, which the quick way does not show: the picture of the field stays and becomes the
                 battle's in eight steps, each the mixture it should be of the field and of the original's picture at the same frame;
                 from then on every picture is the original's, also with "Preemptive Strike!!!",
-                "Ambushed!!!" and at 16:9 and 4 x. A battle that a script has begun shows its scene. What is held on the field
-                chooses nothing in the menu. With the console's clock: how long the field stays
+                "Ambushed!!!", at 16:9 and 4 x and with the strips above and below filled. A battle that a script has begun shows
+                its scene. What is held on the field chooses nothing in the menu. With the console's clock: how long the field stays
     light       in a window, by the real clock: seven steps between the field and the battle, each a picture of its own, also with fast
                 forward on, which waits for the fade
     groups      the same end of the scene with every tenth group of monsters (with --all: all 420)
@@ -59,6 +60,7 @@ STRIKE, AMBUSH = 2, 4                                # random numbers with which
 SHAPES = {
     '4x3': (), '16x9': ('--aspect=16:9',), '21x9': ('--aspect=screen', '--screen=3440x1440'), '4x': ('--resolution=4',),
     '16x9-4x': ('--aspect=16:9', '--resolution=4'), 'plain': ('--no-smooth', '--no-dither'),
+    'filled': ('--fill-strips',), '16x10-3x-filled': ('--aspect=16:10', '--resolution=3', '--fill-strips'),
     '16x9-4x-plain': ('--aspect=16:9', '--resolution=4', '--no-smooth', '--no-dither'),
 }
 # what may differ 220 frames into the battle, which has come 46 frames sooner: clocks, voices, and the field's lists for drawing
@@ -226,7 +228,8 @@ def scene():
     first, last = 0, 215
     wide = SHAPES['16x9-4x']
     # seed, the flags of the battle: the party first, and a surprise (BTLF_*)
-    kinds = [('plain', 7, 0, ()), ('strike', STRIKE, 3, ()), ('ambush', AMBUSH, 2, ()), ('wide', 7, 0, wide)]
+    kinds = [('plain', 7, 0, ()), ('strike', STRIKE, 3, ()), ('ambush', AMBUSH, 2, ()), ('wide', 7, 0, wide),
+             ('filled', 7, 0, SHAPES['16x10-3x-filled'])]
     text = []
 
     def one(job):

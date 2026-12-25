@@ -24,6 +24,7 @@ LEAD    :=
 HOST_C  := $(wildcard port/sys/*.c)
 # functions of the game that the port has something to do before, or instead (port/sys/before.S, or __wrap_X in port/game/)
 WRAPPED := Fld_AddLayers Fld_RunAnim Snd_Play Snd_PlayPanned Btl_DrawWipe Btl_UseItem Menu_EnterScreen \
+           Menu_SetDrawTarget Menu_WinDrawPanels Menu_DrawHelp Btl_DrawTargetCursor Fld_AddQuadLists \
            Menu_OpenController Menu_ControllerInput Menu_DrawController \
            Menu_OptionsWinOpen Menu_OptionsWinUpdate Menu_OptionsWinDraw
 # make -C port WINDOWS=1: a program for Windows, in build/port/windows (port/README.md, "For Windows")
@@ -101,7 +102,7 @@ GAME_O := $(foreach m,$(MODULES),$($(m)_O))
 
 # functions of the game written again for the port, and what the scripted player needs of the game: they are compiled as
 # a part of main, so they see its headers, its globals and its functions
-$(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game/*.h) port/Makefile
+$(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game/*.h port/psyq/*.h) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(CC) $(GAME_CFLAGS) -S -o $(@:.o=.gcc.s) $<

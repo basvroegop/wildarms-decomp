@@ -1,0 +1,67 @@
+# hide.play -- the maps' buttons without the large map: they hide the small one and bring it back:  slot=N name=PATH kind=N as in
+#     buttons.play, 3 for Select as it is without any setting
+include port/tests/load.play
+let fading : screenFade:2
+until fading == 0 max 600
+let vsyncs : frameTimer:4
+let held : padHeld:4
+wait 60
+include role.play
+shot $name-there.png
+let at = vsyncs
+include first.play
+if kind == 3
+    hold select
+end
+wait 4
+if held != 0
+    fail the game gets the button of the map
+end
+hold none
+wait 14
+if vsyncs < at + 14
+    fail the large map opens though it is off
+end
+shot $name-hidden.png
+include second.play
+if kind == 3
+    press select
+end
+wait 14
+shot $name-again.png
+include ingame.play
+# hidden: whoever switches the large map on finds the small one there again, and the button is that one's
+include first.play
+if kind == 3
+    press select
+end
+wait 10
+press l3+r3
+wait 5
+loop 12                                              # to "Large map"
+    press down
+end
+press right
+wait 4
+shot $name-settings.png
+press circle
+wait 30
+shot $name-back.png
+let at = vsyncs
+include first.play
+if kind == 3
+    press select
+end
+wait 20
+if vsyncs > at + 14
+    fail the large map has not opened
+end
+shot $name-large.png
+press circle
+wait 10
+# the way to the title
+hold l1+l2
+wait 3
+hold select+start+l1+l2+r1+r2
+program opening max 600
+stop
