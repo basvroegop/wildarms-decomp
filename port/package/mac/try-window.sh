@@ -22,12 +22,12 @@ shown="$(sed -n 's/.*pictures: \([0-9]*\) shown.*/\1/p' "$log")"
 echo
 if grep -q STOP "$log"; then
     echo "NOT GOOD: it has stopped."
-elif [ "${shown:-0}" -lt 1500 ]; then
-    echo "NOT GOOD: only ${shown:-0} pictures in 40 seconds; some 2300 there should be."
+elif [ "${shown:-0}" -lt 700 ]; then
+    echo "NOT GOOD: only ${shown:-0} pictures in 40 seconds; some 1100 there should be."
 elif ! grep -q 'sound: coreaudio' "$log"; then
     echo "NOT GOOD: no sound."
 else
-    echo "Good. (\"at an uneven pace\" should be few: some dozens on a screen of 60 Hz, more on one of 120.)"
+    echo "Good. (On the PC some 10 pictures of the 1100 come at an uneven pace, more when it is busy with other things.)"
     exit 0
 fi
 echo "The whole log: $log"

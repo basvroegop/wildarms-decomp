@@ -9,9 +9,10 @@ HOST       := x86-64
 GENERATED  := $(WASM_OUT)/c
 LIB_H      := $(WASM_OUT)/include
 
+# Every Mac from macOS 11 on has SSE4.1, and its older libraries have no roundeven(), which is what rounding becomes without.
 HOST_CC_x86-64 := gcc -m64
 HOST_CC_arm64  := aarch64-linux-gnu-gcc
-HOST_CC_mac    := clang -arch arm64 -arch x86_64 -mmacosx-version-min=11.0
+HOST_CC_mac    := clang -arch arm64 -arch x86_64 -Xarch_x86_64 -msse4.1 -mmacosx-version-min=11.0
 HOST_CC_plain  := clang -m64 -DPLAIN_POSIX
 HOST_LD_x86-64 := -ldl -rdynamic
 HOST_LD_arm64  := -ldl -static
@@ -24,7 +25,7 @@ PROGRAM   := $(HOST_OUT)/wildarms
 PARTS     := 24
 PART_C    := $(foreach i,$(shell seq 0 $$(( $(PARTS) - 1 ))),$(GENERATED)/game_$(i).c)
 PART_O    := $(patsubst $(GENERATED)/%.c,$(HOST_OUT)/c/%.o,$(PART_C))
-OUTSIDE_H := $(wildcard port/wasm/outside/*.h) port/sys/net.h port/sys/places.h port/sys/sdl.h
+OUTSIDE_H := port/wasm/host.mk $(wildcard port/wasm/outside/*.h) port/sys/net.h port/sys/places.h port/sys/sdl.h
 # of port/sys/ only these two are outside as well
 OUTSIDE_O := $(patsubst port/wasm/outside/%.c,$(HOST_OUT)/%.o,$(wildcard port/wasm/outside/*.c)) $(HOST_OUT)/sys/http.o $(HOST_OUT)/sys/nettext.o
 

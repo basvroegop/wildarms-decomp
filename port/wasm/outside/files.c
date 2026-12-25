@@ -239,10 +239,13 @@ static ssize_t Move( u32 file, u32 list, u32 count, int isWrite, off_t at )
         pieces[i].iov_base = At( Word( list + i * 8 ) );
         pieces[i].iov_len = Word( list + i * 8 + 4 );
     }
+    if ( count == 0 ) {
+        return 0;
+    }
     if ( count == 1 && at < 0 ) {
         return isWrite ? write( file, pieces[0].iov_base, pieces[0].iov_len ) : read( file, pieces[0].iov_base, pieces[0].iov_len );
     }
-    return at >= 0 ? pread( file, pieces[0].iov_base, count ? pieces[0].iov_len : 0, at ) : isWrite ? writev( file, pieces, count ) : readv( file, pieces, count );
+    return at >= 0 ? pread( file, pieces[0].iov_base, pieces[0].iov_len, at ) : isWrite ? writev( file, pieces, count ) : readv( file, pieces, count );
 }
 
 static u32 Moved( ssize_t size, u32 to )

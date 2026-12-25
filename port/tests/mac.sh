@@ -16,7 +16,7 @@ cp "$program" "$app/MacOS/"
 cp /usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0 "$app/Frameworks/SDL2.framework/Versions/A/SDL2"
 failed=0
 check() { if grep -q -- "$2" "$data/log.txt"; then echo "$1: ok"; else echo "$1: WRONG"; tail -n 20 "$data/log.txt"; failed=1; fi; }
-play() { ( cd / && timeout 20 "$app/MacOS/wildarms" --no-fullscreen --skip-intro 2> /dev/null & sleep 5; kill -TERM $! 2> /dev/null; wait ) 2> /dev/null; }
+play() { ( cd / && timeout -k 5 5 "$app/MacOS/wildarms" --no-fullscreen --skip-intro 2> /dev/null ); }       # which ends it with SIGTERM
 
 play
 check "no disc, and its folder is there" "No disc image found"

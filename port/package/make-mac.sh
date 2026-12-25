@@ -8,7 +8,8 @@ set -e
 cd "$(dirname "$0")/../.."
 if [ "$1" = compile ]; then
     for kind in aarch64 x86_64; do
-        make -C port WASM=1 HOST=mac HOST_CC="zig cc -target $kind-macos.11.0" HOST_OUT="build/port/wasm/mac-$kind" -j"${JOBS:-6}"
+        more=; [ $kind = x86_64 ] && more=-msse4.1                  # see port/wasm/host.mk
+        make -C port WASM=1 HOST=mac HOST_CC="zig cc -target $kind-macos.11.0 $more" HOST_OUT="build/port/wasm/mac-$kind" -j"${JOBS:-6}"
     done
     python3 port/tools/fatmac.py build/port/wasm/mac-ready build/port/wasm/mac-aarch64/wildarms build/port/wasm/mac-x86_64/wildarms
     exit

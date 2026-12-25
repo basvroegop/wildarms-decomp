@@ -14,7 +14,7 @@ rm -rf check; mkdir check; ln -s "$PWD/port" check/; mkdir check/build; ln -s "$
 echo; echo "== The same game as on the PC? ($kind)"
 begin=$(date +%s)
 WILDARMS_DISC="$disc" runs arch -"$kind" "$program" || { echo "a run ends with a fault: check/*.log"; grep -h -A30 STOP ./*.log | head -60; exit 1; }
-echo "$(( $(date +%s) - begin )) seconds for $(grep -h 'port end' ./*.log | awk '{ sum += $(NF - 5) } END { print int( sum / 60 ) }') seconds of the game"
+echo "$(( $(date +%s) - begin )) seconds for $(grep -h 'port end' ./*.log | awk '{ sum += $(NF - 2) } END { print int( sum / 60 ) }') seconds of the game"
 if shasum -a 256 -c "$sums"; then
     echo "All the same."
 else
