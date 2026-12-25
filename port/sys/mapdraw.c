@@ -423,6 +423,7 @@ static struct {
 
 static unsigned         *keptDots;              // made when a map is wanted for the first time
 static unsigned         *keptCells;             // of each place, 0: nothing is there yet
+static unsigned         *keptFor;               // the number of the last picture that needed it
 
 static unsigned CellsAt( const mapView_t *view, int x, int z )
 {
@@ -482,7 +483,10 @@ static int KeepFor( const mapDrawing_t *to, const mapView_t *view, const viewRoo
     if ( !keptCells ) {
         keptCells = malloc( KEPT_DOTS * sizeof( *keptCells ) );
     }
-    if ( !keptDots || !keptCells ) {
+    if ( !keptFor ) {
+        keptFor = calloc( KEPT_DOTS, sizeof( *keptFor ) );
+    }
+    if ( !keptDots || !keptCells || !keptFor ) {
         return 0;
     }
     if ( kept.cells == view->layers[0].cells && kept.map == view->map && kept.room == view->room && kept.size == to->size ) {
@@ -503,18 +507,17 @@ void MapDraw_Forget( void )
     kept.cells = NULL;
 }
 
-// The tile's size x size dots.
-static const unsigned *TileDots( const mapView_t *view, int x, int z )
+static int PlaceOf( unsigned cells )
 {
-    static unsigned dots[TILE][TILE];
-    unsigned        cells = CellsAt( view, x, z );
-    int             place = ( cells * 2654435761u >> 8 ) % kept.count, size = kept.size, i, j;
-    unsigned        *to = &keptDots[place * size * size];
+    return ( cells * 2654435761u >> 8 ) % kept.count;
+}
 
-    if ( keptCells[place] == cells ) {
-        return to;
-    }
-    keptCells[place] = cells;
+// The tile's size x size dots.
+static void MakeDots( const mapView_t *view, int x, int z, unsigned *to )
+{
+    unsigned    dots[TILE][TILE];
+    int         size = kept.size, i, j;
+
     PaintTile( view, x, z, dots );
     for ( j = 0; j < size; j++ ) {
         for ( i = 0; i < size; i++ ) {
@@ -523,7 +526,6 @@ static const unsigned *TileDots( const mapView_t *view, int x, int z )
             to[j * size + i] = Lighter( Middle( dots, x0, z0, x1 > x0 ? x1 : x0 + 1, z1 > z0 ? z1 : z0 + 1 ), kept.light );
         }
     }
-    return to;
 }
 
 static int FirstTile( int dot, int size )
@@ -531,36 +533,110 @@ static int FirstTile( int dot, int size )
     return ( dot - ( dot < 0 ? size - 1 : 0 ) ) / size;
 }
 
+// The tiles go into the picture over several cores (rows.c): first those that are not kept yet are made, then each row of tiles is
+// put into the picture. Two kinds may want the same place among those kept. The second one is made when it is put, by itself.
+#define NEW_MOST        2048                    // tiles of one picture that are made that way; what is more is made when it is put
+#define WORTH_IT        100000                  // dots: a smaller picture is drawn at once, without waking the others
+
+typedef struct {
+    const mapDrawing_t  *to;
+    const mapView_t     *view;
+    const viewRoom_t    *part;
+} tiles_t;
+
+static struct { short x, z; } newTiles[NEW_MOST];
+
+static void MakeSome( const void *on, int who, int from, int to )
+{
+    const mapView_t *view = ( (const tiles_t *)on )->view;
+
+    for ( ; from < to; from++ ) {
+        MakeDots( view, newTiles[from].x, newTiles[from].z,
+                  &keptDots[PlaceOf( CellsAt( view, newTiles[from].x, newTiles[from].z ) ) * kept.size * kept.size] );
+    }
+}
+
+static int IsWanted( const tiles_t *tiles, int x, int z )
+{
+    const viewRoom_t *part = tiles->part;
+
+    return x >= part->x0 && z >= part->z0 && x < part->x1 && z < part->z1 && IsShown( tiles->to, x, z );
+}
+
+// Rows of tiles, from the picture's first one on.
+static void PutSome( const void *on, int who, int from, int end )
+{
+    const tiles_t       *tiles = on;
+    const mapDrawing_t  *to = tiles->to;
+    unsigned            own[MAP_SIZE_MOST * MAP_SIZE_MOST];
+    int                 x, z, i, j, size = to->size, first = FirstTile( to->top, size );
+
+    for ( z = first + from; z < first + end; z++ ) {
+        for ( x = FirstTile( to->left, size ); x * size < to->left + to->w; x++ ) {
+            const unsigned  *dots;
+            unsigned        cells;
+            int             isSeen, tileX = tiles->part->x0 + x, tileZ = tiles->part->z0 + z;
+
+            if ( !IsWanted( tiles, tileX, tileZ ) ) {
+                continue;
+            }
+            isSeen = IsSeen( to, tileX, tileZ );
+            cells = CellsAt( tiles->view, tileX, tileZ );
+            dots = &keptDots[PlaceOf( cells ) * size * size];
+            if ( keptCells[PlaceOf( cells )] != cells ) {
+                MakeDots( tiles->view, tileX, tileZ, own );
+                dots = own;
+            }
+            for ( j = 0; j < size; j++ ) {
+                for ( i = 0; i < size; i++, dots++ ) {
+                    int toX = x * size + i - to->left, toZ = z * size + j - to->top;
+
+                    if ( toX >= 0 && toZ >= 0 && toX < to->w && toZ < to->h ) {
+                        to->dots[toZ * to->w + toX] = Covering( *dots, isSeen );
+                    }
+                }
+            }
+        }
+    }
+}
+
 static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
-    int x, z, i, j, size = to->size;
+    static unsigned number;                     // of the picture
+    tiles_t         tiles = { to, view, part };
+    int             x, z, size = to->size, count = 0, rows, isLarge = to->w * to->h >= WORTH_IT;
 
     if ( !KeepFor( to, view, part ) ) {
         return;
     }
+    number++;
     for ( z = FirstTile( to->top, size ); z * size < to->top + to->h; z++ ) {
         for ( x = FirstTile( to->left, size ); x * size < to->left + to->w; x++ ) {
-            const unsigned  *dots;
-            int             isSeen;
-            int             tileX = part->x0 + x, tileZ = part->z0 + z;
+            unsigned    cells;
+            int         place;
 
-            if ( tileX < part->x0 || tileZ < part->z0 || tileX >= part->x1 || tileZ >= part->z1 || !IsShown( to, tileX, tileZ ) ) {
+            if ( !IsWanted( &tiles, part->x0 + x, part->z0 + z ) ) {
                 continue;
             }
-            isSeen = IsSeen( to, tileX, tileZ );
-            dots = TileDots( view, tileX, tileZ );
-            for ( j = 0; j < size; j++ ) {
-                for ( i = 0; i < size; i++, dots++ ) {
-                    int         toX = x * size + i - to->left, toZ = z * size + j - to->top;
-                    unsigned    dot = *dots;
-
-                    if ( toX < 0 || toZ < 0 || toX >= to->w || toZ >= to->h ) {
-                        continue;
-                    }
-                    to->dots[toZ * to->w + toX] = Covering( dot, isSeen );
-                }
+            cells = CellsAt( view, part->x0 + x, part->z0 + z );
+            place = PlaceOf( cells );
+            if ( keptCells[place] != cells && keptFor[place] != number && count < NEW_MOST ) {
+                keptCells[place] = cells;
+                newTiles[count].x = part->x0 + x;
+                newTiles[count++].z = part->z0 + z;
+            }
+            if ( keptCells[place] == cells ) {
+                keptFor[place] = number;
             }
         }
+    }
+    rows = z - FirstTile( to->top, size );
+    if ( isLarge ) {
+        Rows_Do( MakeSome, &tiles, count, 4 );
+        Rows_Do( PutSome, &tiles, rows, 1 );
+    } else {
+        MakeSome( &tiles, 0, 0, count );
+        PutSome( &tiles, 0, 0, rows );
     }
 }
 
