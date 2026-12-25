@@ -178,7 +178,8 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | port 2 | Battle speed | see below |
 | port 3 | How near the view is, on the field and on the world map | see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
-| port 5 | Android, with two screens | needs the 64-bit program, which is there |
+| port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
+| port 6 | Android, with two screens | needs the 64-bit program, which is there |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
 | installer | It builds the game on the player's machine, from their own disc | begins in the place of the first lane that ends; see below |
 
@@ -294,6 +295,12 @@ newer version without touching saves and settings. How long it takes on a Steam 
 **Bars for the enemies' HP** (user, 2026-12-24 and 25). Done: "Enemy HP bars" with "Off", "After Analyze" and "Always"; see `README.md`. What was found out:
 - The original does tell the HP, once: the spell Analyze does, but not of bosses. So "After Analyze" has none for those.
 - No boss hides anything behind its HP: another shape is another battle. Only Boomerang and Luceid leave with the one beside them, with what they have left.
+
+**What an enemy is weak against** (user, 2026-12-25, after the way Octopath Traveler does it). A row of small marks at each enemy, one for each element it is weak against. An own setting with the same choices as the bars'
+("Off", "After Analyze", "Always"), and each may be on without the other: only the bar, only the marks, or both. So the marks need a place of their own that is right in all three, for monsters of every size.
+- The game knows it: `weakElements` of each unit (`btlUnit_t`; earth, water, fire, wind, thunder, holy, evil), which hit it double (`Btl_ElementFactor`). It can change in a battle by a state; the marks show what holds now.
+- The marks are drawn by us, small and clear at one time the dots as well as at four. Octopath shows a "?" for a weakness that has not been found yet; whether that is good here ("After Analyze", before the spell) is to be asked with a picture.
+- To find out: what Analyze tells of a boss, and with it whether "After Analyze" has marks for those; and how many weaknesses one monster has at most.
 
 **Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
 of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
