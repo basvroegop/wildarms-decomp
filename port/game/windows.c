@@ -70,6 +70,14 @@ static s32 SideOf( const menuPanel_t *panel )
     return MIDDLE;
 }
 
+// How many columns further to the right all of this window is, in a picture from left to right.
+s32 Windows_ShiftOf( const menuPanel_t *panel, s32 left, s32 right )
+{
+    s32 side = windowsInMiddle ? MIDDLE : SideOf( panel );
+
+    return side == MIDDLE ? 0 : side == LEFT ? left : right - 320;
+}
+
 /* ===== In the list ===== */
 
 // An entry of the ordering table for the screen: what the last window has drawn into it comes first.

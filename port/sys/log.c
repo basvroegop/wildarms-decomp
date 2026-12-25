@@ -8,7 +8,7 @@
 #include "../psyq/between.h"
 #include "../psyq/middle.h"
 
-static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "win", "mid", "prim" };
+static const char *const kindNames[LOG_COUNT] = { "sys", "cd", "gpu", "snd", "pad", "card", "win", "mid", "prim", "dots" };
 
 static int kinds;
 
@@ -26,7 +26,7 @@ int Log_SetKinds( const char *list )
         int     i;
 
         if ( len == 3 && !strncmp( list, "all", 3 ) ) {
-            kinds |= ( 1 << LOG_COUNT ) - 1 - ( 1 << LOG_PRIM ) - ( 1 << LOG_WIN ) - ( 1 << LOG_MID );
+            kinds |= ( 1 << LOG_COUNT ) - 1 - ( 1 << LOG_PRIM ) - ( 1 << LOG_WIN ) - ( 1 << LOG_MID ) - ( 1 << LOG_DOTS );
         } else {
             for ( i = 0; i < LOG_COUNT; i++ ) {
                 if ( strlen( kindNames[i] ) == len && !strncmp( list, kindNames[i], len ) ) {

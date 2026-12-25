@@ -1,0 +1,21 @@
+# act.play -- one unit does one thing:  slot encounter backdrop who kind action group target force hp (of the first enemy; -1: as it is) name
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+heal
+if hp >= 0
+    health 3 hp
+end
+wait 50
+shot $name-menu.png
+order who kind action group target force
+turn alone max 2400
+if running & 0x40000000
+    menu
+    wait 50
+    shot $name-after.png
+    dump $name-after.ram
+end
+stop

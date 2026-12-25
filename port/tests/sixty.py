@@ -433,7 +433,7 @@ def late(names):
     def run(title, *options, card, **_):
         copy = deck.OUT / (title + '.mcd')
         shutil.copy(card, copy)
-        game = deck.Game(title, '--log=sys,cd', '--slow=4', *DECK, *options, card=copy, hz=60, draw='none')
+        game = deck.Game(title, '--log=sys,cd', '--slow=4', '--cores=1', *DECK, *options, card=copy, hz=60, draw='none')
         game.program.wait(150)
         time.sleep(0.2)
         game.save()

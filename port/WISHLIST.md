@@ -53,8 +53,7 @@ Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, whe
 - Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; any other can be given in "Controller Config.". What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists.
 - Proposed while R2 was the button, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
   fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
-- What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
-  for the speed at a high resolution).
+- Pictures that are never shown are not drawn any more (user, 2026-12-25), for a real 4 x on a Steam Deck at a high resolution: `README.md`, "Fast forward".
 
 ## Quick battle transition
 
@@ -167,18 +166,19 @@ In the order of building; each is an option and off by default, as all of the ab
 | 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; a player has logged in (2026-12-25, Windows) |
 | 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
+| | Bars for the HP of the enemies in battles, off by default | **done** (2026-12-25): "Enemy HP bars" in the settings menu; see below |
+| | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
 | | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
 
 What is still to come, in this order (user, 2026-12-25). Two lanes run side by side: one for the port, one for the installer, so that it can go to others as soon as the features are what they should be.
 
 | | wish | state |
 |---|---|---|
-| port 1 | More cores, and a fast forward that is as fast as it says | running |
-| port 1 | Bars for the HP of the enemies, off by default | running; see below |
 | port 2 | Battle speed | see below |
 | port 3 | How near the view is, on the field and on the world map | see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
-| port 5 | Android, with two screens | needs the 64-bit program, which is there |
+| port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
+| port 6 | Android, with two screens | needs the 64-bit program, which is there |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
 | installer | It builds the game on the player's machine, from their own disc | the build needs nothing any more that a player lacks but a compiler; next come the lanes of `STUDY-INSTALLER.md` |
 
@@ -288,12 +288,15 @@ newer version without touching saves and settings.
   letting a compiler do it for all of the game's code (built for a 32-bit machine such as WebAssembly's, and that turned into C).
 - *A quick one* could be the Windows program with Wine in one package; Wine runs on Apple's processors through Rosetta, which Apple is going to phase out.
 
-**Bars for the enemies' HP** (user, 2026-12-24). A setting, off by default. The original never tells how much an enemy has left. The game knows it: `hp` and `maxHp` of each unit
-(`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
-picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
-ends before it is at nothing.
-- A second choice in the setting (user, 2026-12-25): "Off", "After Analyze", "Always". With the middle one a bar is there only for the kinds of enemy on which the player has cast Analyze at some time. The port has to
-  remember which kinds those are, per game as it does with what has been seen of the maps (`port/sys/seen.c`), since the original keeps no list of it.
+**Bars for the enemies' HP** (user, 2026-12-24 and 25). Done: "Enemy HP bars" with "Off", "After Analyze" and "Always"; see `README.md`. What was found out:
+- The original does tell the HP, once: the spell Analyze does, but not of bosses. So "After Analyze" has none for those.
+- No boss hides anything behind its HP: another shape is another battle. Only Boomerang and Luceid leave with the one beside them, with what they have left.
+
+**What an enemy is weak against** (user, 2026-12-25, after the way Octopath Traveler does it). A row of small marks at each enemy, one for each element it is weak against. An own setting with the same choices as the bars'
+("Off", "After Analyze", "Always"), and each may be on without the other: only the bar, only the marks, or both. So the marks need a place of their own that is right in all three, for monsters of every size.
+- The game knows it: `weakElements` of each unit (`btlUnit_t`; earth, water, fire, wind, thunder, holy, evil), which hit it double (`Btl_ElementFactor`). It can change in a battle by a state; the marks show what holds now.
+- The marks are drawn by us, small and clear at one time the dots as well as at four. Octopath shows a "?" for a weakness that has not been found yet; whether that is good here ("After Analyze", before the spell) is to be asked with a picture.
+- To find out: what Analyze tells of a boss, and with it whether "After Analyze" has marks for those; and how many weaknesses one monster has at most.
 
 **Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
 of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
@@ -317,6 +320,7 @@ battle: L3 (the left stick pressed) at first, and another one can be chosen besi
 - A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "60 fps" has nothing to do then, and it costs less than that does.
   At 1.5x the pictures come at an uneven pace on a screen of 60: to be looked at, or left out.
 - It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
+- The drawing needs nothing new: `port/sys/laid.c` asks `Clock_Speed()`, and leaves out what the window does not take. That is a whole number of times so far; 1.5x would have to be more than 1 there.
 - L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
 - The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.
 

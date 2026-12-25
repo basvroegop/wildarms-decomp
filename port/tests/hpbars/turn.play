@@ -1,0 +1,23 @@
+# turn.play -- pictures of a turn: $picture.1.png and on
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+heal lasting
+wait 8
+shot $picture-0.png
+order 0 1 0
+order 1 1 0
+order 2 1 0
+turn max 2000 $picture.png
+menu
+wait 8
+shot $picture-after.png
+press cross
+wait 10
+shot $picture-choose1.png
+press cross
+wait 10
+shot $picture-choose2.png
+stop

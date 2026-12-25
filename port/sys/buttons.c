@@ -186,6 +186,9 @@ static void BringBack( sheet_t *s )
 {
     int i, y;
 
+    if ( s->shownSet ) {
+        Laid_Settle();
+    }
     for ( i = 0; i < PLACES && s->shownSet; i++ ) {
         const place_t *p = &s->places[i];
 
@@ -217,6 +220,7 @@ static void Use( sheet_t *s )
         if ( Sum( now, count ) != s->sum ) {
             return;
         }
+        Laid_Settle();
         if ( !keptVram ) {
             memcpy( kept, vram, sizeof( kept ) );
             keptVram = kept;

@@ -103,8 +103,10 @@ def pictures(title, scene):
 def drawing():
     program = '/tmp/finer_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-O2', '-msse2', '-mfpmath=sse', '-mstackrealign', '-fwrapv',
-                    '-fno-strict-aliasing', '-Wall', '-Iport/sys', '-Iport/psyq', '-o', program, 'port/tests/finer_test.c',
-                    'port/psyq/raster.c', 'port/psyq/finer.c', 'port/psyq/corners.c', 'port/sys/fine.c'], check=True)
+                    '-fno-strict-aliasing', '-Wall', '-Wno-parentheses', '-DWORTH_IT=0', '-Iport/sys',
+                    '-Iport/psyq', '-o', program, 'port/tests/finer_test.c',
+                    'port/psyq/raster.c', 'port/psyq/finer.c', 'port/psyq/corners.c', 'port/sys/fine.c', 'port/sys/laid.c',
+                    'port/sys/stage.c'], check=True)
     done = subprocess.run([program, '40'], stdout=subprocess.PIPE)
     text = done.stdout.decode().strip()
     assert done.returncode == 0, text
@@ -135,7 +137,7 @@ def same(scene, kinds=KINDS):
             path.unlink()
         tidy(title)
         lines = [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
-                 if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
+                 if not re.search('resolution: |drawing: |between: |picture[: ]|memory |port battle: |disc/', line)]
         return found, lines
 
     first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate([()] * 4 + list(kinds.values())))

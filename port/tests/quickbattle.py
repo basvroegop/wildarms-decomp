@@ -416,7 +416,7 @@ def before():
                 path.unlink()
             (OUT / (title + '.ram')).unlink(missing_ok=True)
             return data, [re.sub(r'0x[0-9a-fA-F]{5,}', '', line) for line in log.splitlines()
-                          if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
+                          if not re.search('resolution: |rows: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
 
         runs = list(POOL.map(one, [(program, number) for number in range(4) for program in (old, PROGRAM)]))
         olds, news = runs[0::2], runs[1::2]

@@ -1,0 +1,9 @@
+# look.play -- a battle for pictures of the bars
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+wait 8
+shot $picture-menu.png
+stop

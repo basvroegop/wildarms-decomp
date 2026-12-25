@@ -2,7 +2,7 @@
 #ifndef PORT_RASTER_H
 #define PORT_RASTER_H
 
-#include "port.h"
+#include "../sys/port.h"
 
 // Without a wider picture everything is drawn once. With one (wide.c) what goes into the game's picture is drawn once by
 // the console's rules alone, and once more on the stage, which has the finer dots as well. And a picture between two of the game's
@@ -23,11 +23,9 @@ typedef struct {
 
 extern drawState_t draw;                        // libgpu.c
 
+// What goes into a picture is not drawn before somebody looks at it, or changes video memory: port/sys/laid.c.
 // a polygon, line or rectangle: word points at the command (0x20 to 0x7F), length is its number of words
 void Raster_Draw( const unsigned long *word, int length );
-
-// With DRAW_MIDDLE into a finer picture nothing is drawn before this.
-void Raster_DrawLaid( void );
 
 // The same by the console's rules alone, with another video memory in the place of vram; the state stays as it was.
 void Raster_DrawIn( unsigned short (*memory)[VRAM_W], const unsigned long *word, int length );

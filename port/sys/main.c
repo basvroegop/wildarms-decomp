@@ -185,6 +185,8 @@ static void Usage( void )
         "                                  deck, nintendo, keyboard, or auto: those of the controller that plays\n"
         "  --volume=N                      0 to 10 (the default)\n"
         "  --quick-battle, --no-quick-battle   a short fade and everybody stands ready, or the original's way into a battle\n"
+        "  --enemy-hp=KIND                 bars of the enemies' HP: off (the default), analyzed (only of those the spell\n"
+        "                                  Analyze has told of once), or always\n"
         "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
         "  --fast-forward=N                off (the default), 2, 3 or 4: so many times as fast, the music as it was\n"
         "  --forward-hold=B, --forward-hold2=B       the buttons to hold for it, as in the game's Controller Config.: none, a\n"
@@ -210,11 +212,12 @@ static void Usage( void )
         "For tests and for finding faults:\n"
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
-        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,mid,prim or all (all but the last three)\n"
+        "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,mid,prim,dots or all (all but the last four)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
         "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
+        "  --cores=N        N threads draw together, whatever the machine has: 1 to 6\n"
         "  --frames=N       stop after N frames\n"
         "  --watch=LIST     log values in memory as they change: ADDR[:SIZE],... (hexadecimal; 1, 2 or 4 bytes)\n"
         "  --poke=LIST      write values into memory: FRAME:ADDR:SIZE=VALUE,...\n"
@@ -298,6 +301,8 @@ int main( int argc, char **argv )
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
+        } else if ( !strncmp( a, "--cores=", 8 ) && atoi( a + 8 ) > 0 ) {
+            rowsThreads = atoi( a + 8 );
         } else if ( !strncmp( a, "--slow=", 7 ) && atoi( a + 7 ) > 0 ) {
             drawCost = atoi( a + 7 );
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
@@ -349,6 +354,7 @@ int main( int argc, char **argv )
     Mods_Start();
     Module_Init();
     Card_Open();
+    Rows_Threads();             // they begin here, so that every run has them, and its log, at the same moment
     Sound_Init();
     if ( wantWindow ) {
         pthread_t game;

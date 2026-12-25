@@ -59,8 +59,14 @@ static void *Help( void *which )
     return NULL;
 }
 
+int                     rowsThreads;            // for tests: so many, whatever the cores; 0: by the cores
+static int              helpers = -1;           // not started yet
+
 static int Cores( void )
 {
+    if ( rowsThreads ) {
+        return rowsThreads + 1;                 // see StartHelpers
+    }
 #ifdef _WIN32
     return pthread_num_processors_np();
 #else
@@ -81,16 +87,20 @@ static int StartHelpers( void )
     return count;
 }
 
-// Calls todo( on, who, from, to ) for all rows, atOnce at a time, on several threads at once. Only from the game's thread.
-void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce )
+// The game's own among them.
+int Rows_Threads( void )
 {
-    static int helpers = -1;
-
     if ( helpers < 0 ) {
         helpers = StartHelpers();
     }
+    return helpers + 1;
+}
+
+// Calls todo( on, who, from, to ) for all rows, atOnce at a time, on several threads at once. Only from the game's thread.
+void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce )
+{
     nextRow = 0;
-    if ( helpers == 0 || rows <= atOnce ) {
+    if ( Rows_Threads() == 1 || rows <= atOnce ) {
         DoShare( todo, on, 0, rows, atOnce );
         return;
     }

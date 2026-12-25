@@ -221,6 +221,7 @@ void State_KeepIn( stateBody_t *to )
     when_t              *when;
     int                 i;
 
+    Laid_Settle();
     to->size = 0;
     when = AddChunk( to, "when", STATE_IS_PART, 1, sizeof( *when ) );
     memset( when, 0, sizeof( *when ) );
@@ -331,6 +332,7 @@ const char *State_TakeFrom( const stateBody_t *from )
         return wrong;
     }
     when = (const when_t *)( State_FindChunk( from, "when" ) + 1 );
+    Laid_Forget();
     Rush_Cover();                                       // the first pictures lack what only the port draws: they are not seen yet
     Buttons_TakenUp();
     Sound_Lock();
@@ -360,6 +362,7 @@ const char *State_TakeFrom( const stateBody_t *from )
     Corner_Forget();
     Wide_TakenUp();
     MiniMap_TakenUp();
+    HpBars_TakenUp();
     CardFiles_Forget();
     Display_TakenUp();
     State_ForgetLeftovers();

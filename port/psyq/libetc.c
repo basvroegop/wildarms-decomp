@@ -151,6 +151,7 @@ int VSync( int mode )
     // The game has done its work for a frame and waits: the moment for the port's own maps and menu.
     State_Look( __builtin_frame_address( 0 ) );
     MiniMap_Frame( !running && !Film_IsPlaying() );
+    HpBars_Frame();
     SetMenu_Look( !running && !Film_IsPlaying() );
     Mods_Frame();
     Pause_NextFrame();

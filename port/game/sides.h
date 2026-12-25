@@ -27,7 +27,10 @@ extern groundFace_t groundFace;
 
 void Ground_Run( void );                // port/sys/before.S: Ground_Add, not on the game's stack
 
-// windows.c: a note of before.S, whenever the game goes on to another window
+// windows.c
+s32 Windows_ShiftOf( const menuPanel_t *panel, s32 left, s32 right );       // for enemies.c
+
+// the same file: a note of before.S, whenever the game goes on to another window
 typedef struct {
     u_long      *ot;            // the entry
     u_long      front;          // what it pointed at
