@@ -221,6 +221,15 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
     return next - to;
 }
 
+// The game's own tile over the picture (Gfx_RunFades): a Guardian's white flash, or a scene that goes dark.
+void Enemies_Fade( fade_t *to )
+{
+    to->how = screenFade.mode && ( screenFade.abr == 1 || screenFade.abr == 2 ) ? screenFade.abr : 0;
+    to->colour[0] = screenFade.r;
+    to->colour[1] = screenFade.g;
+    to->colour[2] = screenFade.b;
+}
+
 /* ===== The spell Analyze ===== */
 
 #define ANALYZE         20              // in spellNames

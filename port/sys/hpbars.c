@@ -44,6 +44,7 @@ typedef struct {
     bar_t   bars[ENEMIES_MOST];
     cover_t covers[COVERS_MOST];
     int     coverCount;
+    fade_t  fade;
 } picture_t;
 
 static picture_t    pictures[4];
@@ -141,10 +142,11 @@ static void Frame( void )
         }
         bar->part = Follow( &lefts[i], &enemies[i] );
         if ( enemyBars == BARS_ALWAYS || Seen_HasAnalyzed( enemies[i].kind ) ) {
-            PlaceBar( bar, &enemies[i], wideBy ); { static int said[256]; STATE_OUT( "temp", said ); if ( enemies[i].isSeen && !said[enemies[i].kind]++ ) Log_Always( "size %d %.0f boss %d y %.0f body %.0f", enemies[i].kind, enemies[i].size, enemies[i].isBoss, enemies[i].y, enemies[i].bodyY ); }
+            PlaceBar( bar, &enemies[i], wideBy );
         }
     }
     next->coverCount = Enemies_Covers( next->covers, wideBy );
+    Enemies_Fade( &next->fade );
 }
 
 void HpBars_Frame( void )
@@ -189,6 +191,21 @@ static int IsCovered( const picture_t *in, float x, float y )
     return 0;
 }
 
+// A bar goes white or dark with the scene behind it.
+static unsigned Faded( const fade_t *fade, unsigned colour )
+{
+    unsigned    result = 0;
+    int         i;
+
+    for ( i = 0; i < 3; i++ ) {
+        int shift = 16 - 8 * i, part = colour >> shift & 0xFF;
+
+        part += fade->how == 1 ? fade->colour[i] : fade->how == 2 ? -fade->colour[i] : 0;
+        result |= (unsigned)( part < 0 ? 0 : part > 0xFF ? 0xFF : part ) << shift;
+    }
+    return result;
+}
+
 static int Round( float value )
 {
     return (int)( value + 1000.5f ) - 1000;
@@ -206,7 +223,7 @@ static void DrawRow( const picture_t *in, const bar_t *bar, unsigned *dots, int 
         if ( left + x < 0 || left + x >= w || IsCovered( in, (float)( left + x ) / by - beside, (float)row / by ) ) {
             continue;
         }
-        dots[left + x] = isEdge ? EDGE : x - by < filled ? ColourOf( bar, y < 2 * by ) : EMPTY;
+        dots[left + x] = Faded( &in->fade, isEdge ? EDGE : x - by < filled ? ColourOf( bar, y < 2 * by ) : EMPTY );
     }
 }
 

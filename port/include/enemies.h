@@ -20,8 +20,14 @@ typedef struct {
     int     x0, y0, x1, y1;                     // the console's dots. In a wider picture they begin left of 0
 } cover_t;
 
+typedef struct {
+    int     how;                                // 0: none, 1: it is added to the picture (to white), 2: taken off it (to black)
+    int     colour[3];                          // red, green and blue
+} fade_t;
+
 int  Enemies_Read( enemy_t to[ENEMIES_MOST] );  // each at the number of its figure; 0: there is no battle, or its beginning or end runs
 int  Enemies_Covers( cover_t to[COVERS_MOST], int beside );     // the windows that are open, in a picture with so many columns more at each side
+void Enemies_Fade( fade_t *to );                // the flash or the fade that lies over the whole picture
 int  Enemies_Analyzed( void );                  // the kind of monster whose HP the spell Analyze is telling now, or -1
 void Enemies_Forget( void );                    // another game is taken up
 
