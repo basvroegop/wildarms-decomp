@@ -166,6 +166,14 @@ static void Fill( const RECT *r, int red, int green, int blue )
     Tell( Laid_Clear, r );
     Tell( Laid_Change, r );
     for ( y = 0; y < r->h; y++ ) {
+        u_short *row = &DOT_IN( vram, 0, r->y + y );
+
+        if ( IsInside( r ) && !keptVram ) {         // each picture begins with this
+            for ( x = r->x; x < r->x + r->w; x++ ) {
+                row[x] = colour;
+            }
+            continue;
+        }
         for ( x = 0; x < r->w; x++ ) {
             PUT_DOT( r->x + x, r->y + y, colour );
         }
