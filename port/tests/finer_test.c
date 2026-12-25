@@ -13,6 +13,7 @@
 #include "port.h"
 #include "raster.h"
 #include "corners.h"
+#include "middle.h"
 
 unsigned short  vram[VRAM_ROWS][VRAM_W];
 drawState_t     draw;
@@ -44,6 +45,21 @@ int Stage_Second( int y0, int y1 )          // there is no stage here
 int Stage_Down( int second )
 {
     return 0;
+}
+
+int middleTakes;                            // nor a picture between two of the game's
+
+void Middle_Take( const unsigned long *word, int length )
+{
+}
+
+void Middle_TakePicture( int y0, int y1, int *pageX, int *pageY )
+{
+}
+
+void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce )
+{
+    todo( on, 0, 0, rows );
 }
 
 static unsigned seed;
