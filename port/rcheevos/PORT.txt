@@ -1,0 +1,6 @@
+rcheevos 12.5.0, the library of RetroAchievements (https://github.com/RetroAchievements/rcheevos, tag v12.5.0,
+commit 1433173220a7eaede6a9ed7a18e94117be1821e0), under the MIT licence in LICENSE.
+
+The files are as they are there. Left out is what the port has no use for: the tests, the libretro and RAIntegration parts,
+the editor's requests, the validator, and the hashes of anything but discs (port/Makefile, RC_CFLAGS). What uses it:
+port/sys/achieve.c. A newer version: take the same files from its tag, and change this text.
