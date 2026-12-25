@@ -1,0 +1,28 @@
+# dark.play -- a dark room: with a light of 40 x 40 dots and one of 96 x 96 as the game's scripts set them, the large map, and without the dark
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+poke viewClip:2 = 2                                  # VIEWCLIP_HELD, while the room is still black: none of it is seen in the light
+poke viewClip+4:2 = 40
+poke viewClip+6:2 = 40
+poke viewClip+8:2 = 40
+poke viewClip+10:2 = 40
+wait 120                                             # the picture has faded in
+let step = 0
+include port/tests/minimap/state.play
+poke viewClip+4:2 = 96
+poke viewClip+6:2 = 96
+poke viewClip+8:2 = 96
+poke viewClip+10:2 = 96
+wait 30
+include port/tests/minimap/state.play
+press select
+wait 6
+include port/tests/minimap/state.play
+press circle
+wait 10
+poke viewClip:2 = 0
+wait 30
+include port/tests/minimap/state.play
+stop

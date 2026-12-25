@@ -85,7 +85,8 @@ typedef struct {
     int             map, room;              // a number of rooms[], also when it is a house
     int             world;                  // the world map
     viewRoom_t      bounds;                 // of the room
-    viewRoom_t      seen;                   // the tiles that are on the screen now
+    viewRoom_t      seen;                   // the tiles that are on the screen now; in the dark the lit ones
+    int             dark;                   // only a part around the leader is lit
     int             leaderX, leaderZ;       // in dots, the middle of the leader
     int             direction;              // 0 to 7, from north with the clock
     int             height;                 // / 2 the layer that is walked on, % 2 which of its attributes count
@@ -100,6 +101,7 @@ typedef struct {
 
 int  MapView_IsLeaderSliding( void );       // it does, and the leader dashes or has not come to a stand after it
 int  MapView_IsShown( void );               // whether the party walks about, and nothing hides the field
+int  MapView_IsDark( void );                // but only a part around the leader is lit
 // Whether a new game or a loaded save is on its way; the data of that save, at the first moment of it, or NULL
 const unsigned char *MapView_StartedWith( int *isStarting );
 int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the card, without its header: is it of this moment?

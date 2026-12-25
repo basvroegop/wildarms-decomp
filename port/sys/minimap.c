@@ -41,7 +41,9 @@ int                 mapPeople;                  // 1: they are marked
 int                 mapCount, mapContents;      // 1: how many chests there are, and what is in them
 int                 mapPlaces = 1;              // 1: how many there are in each place of the world, when chests are marked
 int                 mapTrail;                   // 1: the party's last steps are on them
+int                 mapDark;                    // 1: they are there also where it is dark and a light shows only what is around the party
 int                 worldMapEarly;              // 1: the world's also without the Magic Map. The party still has none
+int                 mapWorldSeen;               // 1: of the world only what the party has been near
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
 
 int                 mapAsked;                   // the game was about to show its own Magic Map, and this one comes instead (before.S)
@@ -56,7 +58,7 @@ static seenMap_t    *seen;                      // of the map the party is on
 static void NoteSeen( void )
 {
     int cols = view.layers[0].cols, x, z;
-    int x0 = view.seen.x0 - wideBy / 16, x1 = view.seen.x1 + wideBy / 16, z0 = view.seen.z0, z1 = view.seen.z1;
+    int beside = view.dark ? 0 : wideBy / 16, x0 = view.seen.x0 - beside, x1 = view.seen.x1 + beside, z0 = view.seen.z0, z1 = view.seen.z1;
 
     x0 = x0 > view.bounds.x0 ? x0 : view.bounds.x0;
     z0 = z0 > view.bounds.z0 ? z0 : view.bounds.z0;
@@ -309,7 +311,7 @@ static void RunLarge( void )
     Log_Print( LOG_SYS, "map: room %d of map %d", view.room, view.map );
     mapAsked = 0;
     if ( view.world ) {
-        MapWorld_Run( &view );
+        MapWorld_Run( &view, seen );
     } else {
         how = Drawing();
         LargeMap_Run( &view, &how );
@@ -357,18 +359,19 @@ static void Frame( void )
     } else if ( isSafe && MapView_ReadPlace( &place ) ) {
         Trail_Follow( &place, &view );
     }
-    if ( !isSafe || !MapView_IsShown() ) {
+    if ( !isSafe || !MapView_IsShown() || ( MapView_IsDark() && !mapDark ) ) {
         MapDraw_Forget();
         return;
     }
     MapView_Read( &view );
+    seen = Seen_Map( view.map, view.layers[0].cols, view.layers[0].rows );
+    if ( !seen ) {
+        return;
+    }
     if ( view.world ) {
+        MapWorld_Explore( &view, seen );
         opens = largeMap && ( worldMapEarly || MapView_HasMagicMap() );
     } else {
-        seen = Seen_Map( view.map, view.layers[0].cols, view.layers[0].rows );
-        if ( !seen ) {
-            return;
-        }
         opens = largeMap;
         hides = !largeMap && smallMap;
         NoteSeen();
@@ -407,7 +410,7 @@ void MiniMap_TakenUp( void )
 }
 
 STATE_PART( 1, isHidden );
-STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapCount, mapContents, mapPlaces, mapTrail, worldMapEarly, mapAll );
+STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapCount, mapContents, mapPlaces, mapTrail, mapDark, worldMapEarly, mapWorldSeen, mapAll );
 STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
 STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, isSafe );
 STATE_OUT( "asked of the running program", mapAsked, asked, isOpening, opens, hides );

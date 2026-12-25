@@ -532,6 +532,7 @@ typedef enum {
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
     ROW_STATES,                                 // the page of the save states
     ROW_ACHIEVEMENTS,                           // that of the achievements
+    ROW_ACCOUNT,                                // that of who is logged in for them
     ROW_MODS,                                   // that of the mods
     ROW_DEFAULTS,
     ROW_QUIT,
@@ -552,6 +553,7 @@ static const struct {
     [PAGE_SETTINGS] = { "Settings" },
     [PAGE_STATES] = { "Save states" },
     [PAGE_ACHIEVEMENTS] = { "Achievements" },
+    [PAGE_ACCOUNT] = { "RetroAchievements" },
     [PAGE_MODS] = { "Mods" },
 };
 
@@ -604,6 +606,7 @@ static void MakeRows( void )
             }
         }
         if ( part == PAGE_SETTINGS ) {
+            AddRow( ROW_ACCOUNT, part );
             AddRow( ROW_MODS, part );
         }
         if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
@@ -689,8 +692,8 @@ static void OpenPage( void )
 {
     if ( page == PAGE_STATES ) {
         StateMenu_Open();
-    } else if ( page == PAGE_ACHIEVEMENTS ) {
-        AchieveMenu_Open();
+    } else if ( page == PAGE_ACHIEVEMENTS || page == PAGE_ACCOUNT ) {
+        AchieveMenu_Open( page == PAGE_ACHIEVEMENTS );
     } else if ( page == PAGE_MODS ) {
         ModMenu_Open();
     } else {
@@ -742,6 +745,8 @@ static int Press( unsigned pressed )
         OpenWithin( PAGE_STATES );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ACHIEVEMENTS ) {
         OpenWithin( PAGE_ACHIEVEMENTS );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ACCOUNT ) {
+        OpenWithin( PAGE_ACCOUNT );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_MODS ) {
         OpenWithin( PAGE_MODS );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
@@ -783,7 +788,7 @@ static void DrawHeading( int part, int y )
 static void DrawRow( int i, int y )
 {
     static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
-                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements",
+                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements", [ROW_ACCOUNT] = "RetroAchievements",
                                               [ROW_MODS] = "Mods" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
@@ -834,7 +839,8 @@ static void Draw( int frame )
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
     static const char *const    statesHelp[2] = { "Load a moment that you have saved, or", "save this one." };
-    static const char *const    achievementsHelp[2] = { "Of RetroAchievements, on the internet:", "earn them while you play." };
+    static const char *const    achievementsHelp[2] = { "What there is to earn, and what you", "have earned." };
+    static const char *const    accountHelp[2] = { "Achievements, on the internet: on or", "off, and your name there." };
     static const char *const    modsHelp[2] = { "Changes of the game that others have", "made, from the folder \"mods\"." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
@@ -847,7 +853,7 @@ static void Draw( int frame )
         StateMenu_Draw( frame );
         return;
     }
-    if ( page == PAGE_ACHIEVEMENTS ) {
+    if ( page == PAGE_ACHIEVEMENTS || page == PAGE_ACCOUNT ) {
         AchieveMenu_Draw( frame );
         return;
     }
@@ -884,6 +890,7 @@ static void Draw( int frame )
     case ROW_ORIGINAL:  help = pages[page].help; break;
     case ROW_STATES:    help = statesHelp; break;
     case ROW_ACHIEVEMENTS: help = achievementsHelp; break;
+    case ROW_ACCOUNT:   help = accountHelp; break;
     case ROW_MODS:      help = modsHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;

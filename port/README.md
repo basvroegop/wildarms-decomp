@@ -98,9 +98,11 @@ the opening film, the title. Options, most of them for tests:
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
 | `--early-world-map` | the large map shows the world also before the party has the Magic Map (`--no-early-world-map`, the default) |
+| `--world-on-map=explored` | on the map of the world only the land and sea that the party has been near (`--world-on-map=whole`, the default) |
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
 | `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
+| `--map-dark` | both maps also in dark rooms, where a light shows only what is around the party (`--no-map-dark`, the default). What counts as seen there is what the light has shown |
 | `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves and the places with a Fast Draw |
 | `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
 | `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there, and Cross changes it (`--map-places`, the default) |
@@ -316,12 +318,11 @@ The program has 5.5 MB (32 bits: 5.3), and is made from nothing in 40 seconds wi
 
 ## The settings menu
 
-All settings are in one menu, in five parts; before them are the achievements and the save states, which open a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
+All settings are in one menu, in five parts; before them are the list of achievements and the save states, a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
 of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
-| Achievements | | `achievements = off` or `on`, on a page of its own, see "RetroAchievements" | off |
 | Save states | | a page of its own, see "Save states" | |
 | Screen | Screen | `screen = window` or `full` | window; full in a package |
 | | Picture size | `size = fill` or `whole` | fill |
@@ -340,6 +341,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | Map | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
 | | Large map | `largemap = off` or `on` | off: its button is the game's, and Select does nothing in the field, as in the original |
 | | Have world map | `earlyworldmap = off` or `on` | off: only for a party that has the Magic Map |
+| | World on map | `worldonmap = whole` or `explored` | whole |
 | | Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
 | | Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
 | | Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
@@ -348,10 +350,12 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | | People on maps | `mappeople = off` or `on` | off |
 | | Trail on maps | `maptrail = off` or `on` | off |
+| | Maps in the dark | `mapdark = off` or `on` | off: no maps in a room where a candle or a lamp lights only what is near |
 | Settings | Into a battle | `battle = original` or `quick` | original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
+| | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
 | | All defaults | | of all parts, the achievements off too, and every mod off; press it twice |
 | | Quit game | | ends the program; press it twice |
@@ -1098,9 +1102,11 @@ empties them: one state plays the same every time in one program. In another bui
 What the player does in the game counts for their account at retroachievements.org, in that site's casual mode ("softcore") only. Off by default, and then the port never touches the network: no thread, no
 question, no file. A player has logged in at the real server (2026-12-25, on Windows); the tests have a server of their own (`port/tests/achieve.py`).
 
-**What a player sees.** The first line of the settings menu, and an icon in the game's main menu, "Achievements", open a page of its own:
+**What a player sees.** Two pages, apart at the user's wish (2026-12-25):
 
-- on or off; "Log in", with name and password; the list, what is earned at the top, the last first, with the points, how far a count is, and the date; "Log out", pressed twice.
+- "Achievements", an icon in the game's main menu and the first line of the settings menu: the list and nothing else, what is earned at the top, the last first, with the points, how far a count is, and the
+  date. While nobody is logged in it says where that is done.
+- "RetroAchievements", a line of the part "Settings", before "Mods": on or off; "Log in", with name and password; "Log out", pressed twice.
 - Name and password are typed on a real keyboard, or on one that is drawn: the pad goes about, cross takes a letter, square takes the last one back, L1 and R1 lead to capitals and signs, START goes on, circle
   goes back. Ctrl+V pastes. The password is shown as stars, but for the letter typed last.
 - What is earned is said over the picture for five seconds, "Achievement (5)" with its points and below that its title, one after another. The place is always the upper left (the user, 2026-12-25), beside the sign
@@ -1358,7 +1364,7 @@ game saves, just before the card, and read when it loads. So:
 - a card without the file, from another emulator for instance, loads as ever, and the maps begin empty; a file without its card harms nothing;
 - parts that no save on the card has are kept too, the newest 15, for a card may be swapped for an older one and back;
 - a file that is damaged counts for nothing and the next save writes a new one; when it cannot be written the save itself goes on. The log says so;
-- with the maps off nothing is noted, but what a save had is kept through the next one. The world map is not noted.
+- with the maps off nothing is noted, but what a save had is kept through the next one. The world is noted too, with either choice of "World on map".
 
 **When** (`port/sys/minimap.c`). Only while the party walks about: `MapView_IsShown` looks at the game's own state, so there is none in battles
 and on the way into them, menus, scripts, fades, a change of maps, and where a scene shows only a part of the picture. None in the programs
@@ -1423,7 +1429,9 @@ all of the world's land and sea is there from the start, also where nobody can g
 - On the smallest size there is no room for 47 names: only the place nearest to the party has its own.
 - The arrows at the edges stand in the middle, or beside it when a name or a mark is there: they cover nothing that is to be read.
 - With "Chests on maps" on, how many treasures of each place the party has stands beside its name, see below.
-- The world is always drawn as the game has it: "Look of the maps" is for rooms. It is not noted what has been seen of it: the game's own map shows all of it.
+- The world is always drawn as the game has it: "Look of the maps" is for rooms. All of it is there, as on the game's own map; with "World on map" on explored (the user, 2026-12-25) only what the party has been
+  near: as many tiles to each side as the picture shows on foot. That has nothing to do with the names, which "Rooms on maps" rules. What was crossed before the port noted it cannot be known, so the land around
+  every known place counts as explored.
 
 **The treasures of each place** ("Count per place", `port/game/mapplaces.c`). Beside a name on the map of the world is "3/12": as many as the counter of the maps would count there,
 by the same rules and with the same code, in one number; hidden items and Fast Draws are in it only when those are marked. With everything found the name is green. A place without

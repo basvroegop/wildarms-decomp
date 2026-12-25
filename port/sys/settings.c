@@ -100,6 +100,9 @@ static const choice_t largeMaps[] = {
 static const choice_t worldMaps[] = {
     { "off", "Off", "--no-early-world-map" }, { "on", "On", "--early-world-map" }, {}
 };
+static const choice_t worldParts[] = {
+    { "whole", "Whole", "--world-on-map=whole" }, { "explored", "Explored", "--world-on-map=explored" }, {}
+};
 static const choice_t mapLooks[] = {
     { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
     { "dark", "Rest darkened", "--map-look=dark" }, {}
@@ -124,6 +127,9 @@ static const choice_t peopleMarks[] = {
 };
 static const choice_t trails[] = {
     { "off", "Off", "--no-map-trail" }, { "on", "On", "--map-trail" }, {}
+};
+static const choice_t mapsInDark[] = {
+    { "off", "Off", "--no-map-dark" }, { "on", "On", "--map-dark" }, {}
 };
 static const choice_t achieves[] = {
     { "off", "Off", "--no-achievements" }, { "on", "On", "--achievements" }, {}
@@ -164,6 +170,8 @@ static const setting_t settings[] = {
       .help = { "A room, all of them, or the world. For", "its button: Map in Controller Config." } },
     { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Have world map", .value = &worldMapEarly, .choices = worldMaps,
       .help = { "Have world map before acquiring it,", "on the large map's button." } },
+    { .name = "worldonmap", .page = PAGE_MAP, .label = "World on map", .value = &mapWorldSeen, .choices = worldParts,
+      .help = { "All of its land and sea, or only where", "you have been. The names stay." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
       .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
     { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
@@ -180,6 +188,8 @@ static const setting_t settings[] = {
       .help = { "A green dot for a person or an animal.", "" } },
     { .name = "maptrail", .page = PAGE_MAP, .label = "Trail on maps", .value = &mapTrail, .choices = trails,
       .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
+    { .name = "mapdark", .page = PAGE_MAP, .label = "Maps in the dark", .value = &mapDark, .choices = mapsInDark,
+      .help = { "On: also in rooms where a light only", "shows what is around you." } },
     { .name = "battle", .page = PAGE_SETTINGS, .label = "Into a battle", .value = &quickWipe, .choices = wipes,
       .help = { "Quick: the field fades into the", "battle, where everybody is ready." } },
     { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,

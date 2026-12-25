@@ -68,11 +68,12 @@ secrets away. With chests marked, the world shows beside each name how many of t
 that is all of them; Cross (A) hides or shows that. The maps show what you have seen; "Rooms on maps" can show whole
 rooms from the start instead, what is new to you see-through. What you have seen is kept when you save: in
 card1.mcd.maps beside your card. It is a file of this port only. Your saves do not need it: without it the maps begin
-empty again. To take the maps along, copy both files.
-Achievements: off until you switch them on: the first line of the same menu, and an icon in the game's own menu. With an
-account at retroachievements.org what you do in the game counts there, in their casual mode. "Log in" asks for your name
-and password there: type them on a keyboard or choose the letters with the direction pad. Your password is not kept;
-what is kept instead is a key of theirs, in achievements.txt beside the settings: do not show that file to anybody. "Log
+empty again. To take the maps along, copy both files. In dark rooms, where a candle shows only what is around you,
+there are no maps; "Maps in the dark" brings them there too. "World on map" can hide the land where you have not been.
+Achievements: off until you switch them on, at "RetroAchievements" in the Settings. The list is an icon in the game's
+own menu. With an account at retroachievements.org what you do in the game counts there, in their casual mode. "Log in"
+asks for your name and password there: type them on a keyboard or choose the letters with the direction pad. Your
+password is not kept; what is kept instead is a key of theirs, in achievements.txt beside the settings: do not show that file to anybody. "Log
 out" removes it. Without a connection the game plays as ever; what you earn meanwhile is sent later, but only if you do
 not close the game before. With the option off the game never uses the network. Something wrong with an achievement?
 Tell the maker of this port, not them.
