@@ -457,6 +457,15 @@ WASI( path_rename )( UNUSED, u32 folder, u32 path, u32 length, u32 toFolder, u32
     return RESULT( renameat( Folder( folder ), Path( path, length, name ), Folder( toFolder ), Path( toPath, toLength, toName ) ) );
 }
 
+u32 w2c_env_Host_SameFile( struct w2c_env *unused, u32 from, u32 to )
+{
+    if ( dup2( from, to ) < 0 ) {
+        return Wrong();
+    }
+    fcntl( to, F_SETFD, FD_CLOEXEC );
+    return 0;
+}
+
 u32 w2c_env_Host_RealPath( struct w2c_env *unused, u32 path, u32 to, u32 size )
 {
     char *real = realpath( At( path ), NULL );

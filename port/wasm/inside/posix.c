@@ -45,6 +45,17 @@ char *realpath( const char *path, char *to )
     return to;
 }
 
+int dup3( int from, int to, int flags )
+{
+    int wrong = Host_SameFile( from, to );
+
+    if ( wrong ) {
+        errno = wrong;
+        return -1;
+    }
+    return to;
+}
+
 // WASI's library knows no time but UTC,
 struct tm *localtime( const time_t *time )
 {

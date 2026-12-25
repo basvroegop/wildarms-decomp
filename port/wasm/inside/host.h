@@ -16,6 +16,7 @@ int  HOST( Host_ZoneOffset )( long long time );                         // secon
 
 int  HOST( Host_Folder )( char *to, int size );                         // the folder the program was started in; its length, 0: none
 int  HOST( Host_ProgramFile )( char *to, int size );                    // the program itself; the length of the path without a 0 behind it, 0: unknown
+int  HOST( Host_SameFile )( int from, int to );                           // dup2; 0: errno's number is not 0
 int  HOST( Host_RealPath )( const char *path, char *to, int size );     // where links lead; 0: errno's number is not 0
 
 int  HOST( Host_Wait )( volatile int *word, int value, long long nanoseconds );     // as wasm's memory.atomic.wait32 and .notify
