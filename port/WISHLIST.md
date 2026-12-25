@@ -280,4 +280,4 @@ of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the d
   back before the battle goes on, without a jump that one sees. Then the course of the battle and the save states stay the same.
 - Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
 - With "Battles at 60" the pictures between need the same: a thing that moves in the menu as well.
-- The menu on the field, in towns and dungeons, stands still in the same way. Whether people should walk on there too is the user's to say.
+- Only in battles (user, 2026-12-25). The menu on the field, in towns and dungeons, goes on standing still, as in the original.
