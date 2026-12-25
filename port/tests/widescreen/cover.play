@@ -1,0 +1,21 @@
+# The scene of map 77 in which the picture goes to one side and the map's program lays a black cover over the other half, for names.
+# slot, name: of the save and of the pictures
+include port/tests/load.play
+wait 10
+let toMap = 77
+let toX = 1120
+let toZ = 128
+let toDir = 4
+include port/tests/goto.play
+loop 189
+    wait 12
+    press cross
+end
+let n = 100
+loop 24
+    wait 12
+    press cross
+    shot $name-$n.png
+    let n = n + 1
+end
+stop

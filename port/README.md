@@ -594,6 +594,8 @@ the leader walks to the edge of the picture as in the original, only further fro
   Single things that a program moves about (clouds and birds over the world, snowflakes, leaves, bats, sparks) are the same ones at the sides:
   the strip draws those whose place is there, so one that crosses the old edge does it whole. The others were looked at too, each in the widest room of its map, and need nothing. A few do not run outside
   their scene and have not been seen wide: `TiledScroll` of map 89, `RushBand` and `RushPoints` of 76, some of 19.
+  One is no backdrop but a cover: in the funeral of map 77 black comes in from the left, up to half of the picture, for the names on it. It begins at the wide picture's edge
+  and ends where the original's does (`Cover` in `wide.c`; `widescreen.py cover`).
 - Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on. How far depends on how near the view is:
   the strip begins at or within the old edge (else there is a black bar while a place on the world is entered).
 - Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
