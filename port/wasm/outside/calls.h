@@ -21,6 +21,11 @@ static inline wasm_rt_function_ptr_t Calls_Function( const wasm_rt_funcref_table
 
 /* ===== jumps.c ===== */
 
+#ifndef SETJMP                          // windows/before.h
+#define SETJMP( jump )          _setjmp( jump )
+#define LONGJMP( jump, value )  _longjmp( jump, value )
+#endif
+
 jmp_buf *Jumps_At( w2c_game *instance, u32 address );
 int     Jumps_Value( void );
 

@@ -11,6 +11,9 @@
 // lead to one of several maps, the same place at different times of the story. They are asked where they lead now, as the flags are,
 // and that map counts: it is the one that the player would find. Most of those have the same treasures anyway, behind the same flags.
 //
+// The other way round, the six Elw Pyramids are one map: each has a mark, and rooms of its own. What is in them is counted for each. Their
+// teleporters now and then bring the party to the Abyss, whichever it steps on: so that one belongs to none of them.
+//
 // Some maps are behind no door: only a scene brings the party there. Those that have treasures are places without a mark
 // (MapView_CountUnmarked). One of the same name, or with a treasure in common, is the same place.
 #include "common.h"
@@ -36,12 +39,21 @@ typedef u32 maps_t[MAPS / 32];                      // a bit for each
 
 typedef struct {
     s32         isRead;
-    s32         changes;                            // a door of it leads to another map later in the story
+    s32         changes;                            // later in the story a door of it leads to another map, or a chest comes
     treasures_t treasures;
     maps_t      leadsTo, everLeadsTo;               // now, and at any time
 } mapFacts_t;
 
 static mapFacts_t   facts[MAPS];
+
+#define PYRAMIDS        18                          // their map
+#define PYRAMID_COUNT   6
+#define PYRAMID_WIDE    512                         // dots; the rooms with their doors to the world lie side by side
+#define BETWEEN         ( PYRAMID_COUNT + 1 )       // the room that is shown while a teleporter works
+
+// Of each room of the map, by the doors between them.
+static const u8     pyramidOf[] = { 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, BETWEEN };
+static treasures_t  pyramids[PYRAMID_COUNT];        // read with the map
 
 static s32 Has( const maps_t maps, s32 map )
 {
@@ -51,6 +63,18 @@ static s32 Has( const maps_t maps, s32 map )
 static void Add( maps_t maps, s32 map )
 {
     maps[map / 32] |= 1u << map % 32;
+}
+
+s32 MapPlaces_PartAt( s32 map, s32 x, s32 z )
+{
+    s32 room = map == PYRAMIDS ? MapView_RoomAt( x, z ) : -1;
+
+    return room >= 0 && room < sizeof( pyramidOf ) ? pyramidOf[room] : 0;
+}
+
+s32 MapPlaces_PartBehind( s32 map, s32 toX )
+{
+    return map == PYRAMIDS && toX < PYRAMID_COUNT * PYRAMID_WIDE ? toX / PYRAMID_WIDE + 1 : 0;
 }
 
 /* ===== One map ===== */
@@ -143,10 +167,16 @@ static void ReadMap( s32 map )
                 doors[count++] = (houseDoor_t){ x, z, MapView_AreasBehind( def->kind ) };
             }
             if ( pass == 1 ) {
-                if ( !MapView_IsInAreas( x, z, left ) ) {
+                s32 part = MapPlaces_PartAt( map, x, z );
+
+                of->changes |= Treasure_IsLost( map, def );
+                if ( !MapView_IsInAreas( x, z, left ) && !Treasure_IsLost( map, def ) ) {
                     Treasure_Add( &of->treasures, def );
+                    if ( part >= 1 && part <= PYRAMID_COUNT ) {
+                        Treasure_Add( &pyramids[part - 1], def );
+                    }
                 }
-                if ( Script_OfKind( def->kind ) ) {
+                if ( Script_OfKind( def->kind ) && map != PYRAMIDS ) {
                     AddWays( of, Script_OfKind( def->kind ) );
                 }
             }
@@ -248,15 +278,19 @@ int MapView_ReadPlaces( void )
     return isDone;
 }
 
-void MapView_CountPlace( int map, viewTreasure_t *of )
+void MapView_CountPlace( const viewTown_t *town, viewTreasure_t *of )
 {
     static treasures_t  all;
     maps_t              place = { 0 };
 
     memset( &all, 0, sizeof( all ) );
-    Follow( place, map, 0 );
-    Collect( &all, place );
-    of->map = map;
+    if ( town->part ) {
+        all = pyramids[town->part - 1];
+    } else {
+        Follow( place, town->leadsTo, 0 );
+        Collect( &all, place );
+    }
+    of->map = town->leadsTo;
     Treasure_Count( &all, &of->chests, &of->hidden );
 }
 

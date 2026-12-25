@@ -1,4 +1,4 @@
-Wild Arms, native port: first test version for Windows 10 and 11, the whole game from the logos on
+Wild Arms: Holmcross Edition, a native port, for Windows 10 and 11: test version, the whole game from the logos on
 
 1. Unpack the whole zip into a folder of its own, for example "Wild Arms" in your Documents.
 2. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into that folder, beside wildarms.exe.

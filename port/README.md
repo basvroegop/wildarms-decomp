@@ -3,9 +3,9 @@
 The game's own C (`src/`) compiled for x86 Linux, with native versions of the 177 PsyQ library functions it calls. No
 MIPS code is run or translated. The matching decompilation stays what it is: **the port never changes a byte of it**.
 
-You bring your own disc (BIN/CUE) and the PsyQ headers, as for the decompilation. Nothing of the game, the SDK or
-the console goes into this repository or into a published build: a built program holds the game's code and its texts,
-so everybody builds their own.
+You bring your own disc (BIN/CUE); the port builds without the matching build and without Sony's headers. Nothing of the
+game, the SDK or the console goes into this repository or into a published build: a built program holds the game's code
+and its texts, so everybody builds their own.
 
 ## Decisions
 
@@ -48,11 +48,15 @@ so everybody builds their own.
 
 ## Build and run
 
-The port needs a finished matching build: its symbol tables (`build/<module>.elf`) say where the data lives.
-
-    tools/dk make split && tools/dk make -j8
     port/pk make -C port -j8
     port/pk timeout 60 build/port/wildarms --headless --fast --log=all --frames=300
+
+**No matching build is needed.** Where the game's data lives in memory says `port/names.txt`: the names, addresses and sizes of every program and overlay, the C files of each, and which parts of a program
+are no data. It holds nothing of what the game has at those addresses. The list is made from the matching build, so after a change of names, types or files in `src/`, `include/` or `config/`:
+
+    tools/dk make split && tools/dk make -j8       # the matching build
+    port/pk make -C port check-names               # is the list what the matching build gives?
+    port/pk make -C port names                     # writes it anew; then commit it
 
 The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. The game starts as on the console: the logos,
 the opening film, the title. Options, most of them for tests:
@@ -197,7 +201,10 @@ through Steam; those of step 6 and 7 not yet.
 
 ## For Windows
 
-The same program for 32-bit Windows (10 or later, on any 64-bit one), built on Linux with mingw. It takes the same finished matching build:
+**Players get the 64-bit program** (2026-12-25; "The program for Windows" under "64 bits"). The one of this section is the answer key for it, and most of what Windows needs is
+the same files in both.
+
+The same program for 32-bit Windows (10 or later, on any 64-bit one), built on Linux with mingw. It takes the same files:
 
     docker build -t wildarms-windows -f port/docker/Dockerfile.windows port/docker
     WILDARMS_IMAGE=wildarms-windows port/pk make -C port WINDOWS=1 -j8            # build/port/windows/wildarms.exe
@@ -232,9 +239,8 @@ things of Windows may lie; a pointer of the game that is wrong in just that way 
 
 **Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts of now nineteen, from the logos and the film
 through maps, menus and a save to battles, give the same video memory, main memory, sound, card and log as on Linux, to the last
-bit. With SDL's screen and sound that show nothing: 60 pictures a second, all evenly; saves, settings and folders with letters of
-any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
-real sound and a controller on Windows.
+bit. On its screen of 60 Hz (2026-12-25): the full screen, a window, made larger and minimized, keys, sound (WASAPI), 1167 pictures of the logos and the film of which 11 came
+unevenly and 3 not; the boxes; a log for who starts it in the Explorer (until then there was none). Nobody has held a controller at it for a test.
 
 ## 64 bits
 
@@ -246,11 +252,36 @@ all memory is one block that begins at 0; `wasm2c` makes C of it again, in which
     WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 -j8                   # build/port/wasm/x86-64/wildarms
     WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 HOST=arm64 -j8        # build/port/wasm/arm64/wildarms, for Linux
 
-**Linux and Windows keep the 32-bit program**, built as before; it is the answer key for this one. **What there is now** (2026-12-25) is the whole port: the game with all 165 programs and overlays, window, sound,
+**The 32-bit programs for Linux and Windows stay**, built as before: they are the answer key for this one. **What there is now** (2026-12-25) is the whole port: the game with all 165 programs and overlays, window, sound,
 controllers, settings, save states, mods, maps, achievements. A package for Linux, as that of the 32-bit program:
 
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
+
+**With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out.
+
+### The program for Windows
+
+    docker build -t wildarms-zig -f port/docker/Dockerfile.zig port/docker                 # after wildarms-wasm
+    WILDARMS_IMAGE=wildarms-zig port/pk make -C port WASM=1 HOST=windows -j8               # build/port/wasm/windows/wildarms.exe
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-windows64.sh               # build/port/wildarms-windows64.zip
+
+It does all that the 32-bit one does, with the same cards, settings and states in the same folder, and much of it is the same code: `port/sys/windows/` has the threads and clocks, folders, boxes, options,
+WinHTTP and the names of faults for both. In `port/wasm/outside/windows/` is only what is otherwise here:
+
+| | |
+|---|---|
+| `block.c` | the 8 GB of addresses and the console's memory, seen at both of its places: one section, mapped twice into a placeholder. Windows wants to be told which pages are used, so it is told as the inside's heap grows |
+| `files.c` | the inside's files with Windows' own calls: names in any language (the program's code page is UTF-8, by the manifest), a file put in place while a virus scanner holds it, the lock on a folder that the 32-bit program knows too |
+| `crash.c` | a fault: the calls with the inside's names, from a list that the build takes out of the generated C, for Windows has no `dladdr` |
+| `start.c` | where the messages go: a terminal, a file, or the log |
+
+The name of the game's window, of the boxes and in the file's properties is `GAME_TITLE` in `port/sys/places.h`, for every system. The same source gives the same `wildarms.exe`, byte for byte (no time is written into it);
+on Windows itself another one, which plays the same.
+
+**Tested** on Windows 11 (2026-12-25): `windows.py 64`, 19 of 19 the same as on Linux, in every byte of memory; save states of twelve scenes from Linux there and back; achievements against a server of our own, and none asked
+whose certificate is no good; the window, sound, keys and boxes as above (1192 pictures, 12 unevenly, 2 not); from a folder `Spiel für 日本`; four times as fast in fast forward, in the field and in battle, at 1 x and 3 x.
+In Wine: `wasm.py`, `states.py windows`, `achieve.py windows`, `mods.py windows` (`WINDOWS=build/port/wasm/windows/wildarms.exe`). A controller has not been tried by hand.
 
 ### Where the line is
 
@@ -482,8 +513,8 @@ are the game's: the pocket watch from the tools as it is, and the goblet from it
 ## How the data and the overlays work
 
 **Data.** 2 MB at 0x80000000 is the console's RAM. The program loader reads `WILDARMS.EXE` into it, as the BIOS did, so
-all tables, texts and variables are where retail has them. `port/tools/modtool.c` reads the symbol table of each
-matching `build/<module>.elf` and makes every global in the compiled C an absolute address. So nothing is converted,
+all tables, texts and variables are where retail has them. `port/tools/modtool.c` takes the names of each
+module from `port/names.txt` and makes every global in the compiled C an absolute address. So nothing is converted,
 commons shared with the libraries need no care, pointers inside the data are right, and loading an overlay again
 resets its data. String literals and the few `static`s that have no symbol are native.
 
@@ -1409,7 +1440,7 @@ the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still pa
 **What cannot work**
 
 - **Machine code.** The game's code is compiled into the port from C, and the disc's is never run. So a mod that changes code would do nothing, or half of what it should, and is refused, with the name of the file on the disc where that is.
-  `modtool` writes down, from the matching build, which bytes of all 165 programs and overlays are functions, tables of a `switch` and other parts between them; the rest is the game's data. A word that leads to a function may be changed so that it leads to another
+  the build writes down (`makenames.c`, in `port/names.txt`) which bytes of all 165 programs and overlays are functions, tables of a `switch` and other parts between them; the rest is the game's data. A word that leads to a function may be changed so that it leads to another
   one that the game has. One that leads anywhere else is new code. So a mod of numbers, texts, pictures, scripts, sound and films works, and one with new behaviour needs that behaviour written here.
 - **What the port has in itself.** Some 160 short texts of the program are compiled in too, nearly all patterns such as `%4d`. On the screen one sees "OK?", "MISS!", "No" with a number, "O T D E ?" and
   "DEBUG MODE". They stay as they are; a mod that changes nothing else is refused, and otherwise the page says how many bytes do nothing.
@@ -1532,8 +1563,9 @@ right thing there. The mark is its own, not the diamond: often there is somethin
 
 **The counter** ("Chest counter") says how many of the chests are open: on the small map in a strip at its edge, on the large one above it. With hidden items on the map they have a number of their own.
 - It is of all rooms of the map, seen or not. In all of the game's places the chests are on one map, but for Malduke, which has them on four (25 chests); there the four are
-  counted together, and the port reads the data of the other three from the disc. Other maps of one place are the same place at another time, with the same flags.
+  counted together, and the port reads the data of the other three from the disc. The other way round the six Elw Pyramids are one map: there each has a count of its own rooms. Other maps of one place are the same place at another time, with the same flags.
 - It counts flags and not actors. In the Volcannon Trap eight chests share one: who opens one of them has emptied all. They are 21 on the map and 14 in the number.
+- Ten chests of Adlehyde Castle are thanks, each for one of the townspeople brought to safety in the attack on the town. Those that will never come are not counted.
 - What is there again at the next visit has no flag and is marked but not counted: three chests of the Ghost Ship and an animal in Surf Village.
 - A place without chests has no counter.
 
@@ -1637,12 +1669,12 @@ on maps" off there are none, and Cross closes the map as well. It does not hang 
   10 ms on the test PC, over three frames, and 2 ms at each later opening, for some depend on the story (below). Until then the names stand alone. No list of treasures is in the
   port, but for the places with a Fast Draw. How many the party has is looked up in the game's flags each time, so it is right for any save.
 - *What belongs to a place:* what is behind its mark. That is the map its door leads to, and from there each map that a door, a shelf or a person leads on to, up to one that has a
-  mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, each Elw Pyramid all of them and the Abyss, Port Timney its
+  mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, Port Timney its
   harbour. The names of the maps do not tell that, the doors do. No treasure is in two places.
 - *The same place at another time of the story* is a map of its own (Adlehyde has eight), nearly always with the same flags: a treasure counts once. Only the castle of Adlehyde
   gets ten chests more. There the script of the door is followed as the game would now, so the number is that of the castle the player would find, and it grows when the later one
   comes. Nothing announces that beforehand.
-- *Places without a mark.* No door leads to Malduke and the Gate Generator from the world: only scenes bring the party there. They stand on a line of their own at the bottom, under
+- *Places without a mark.* No door leads to Malduke and the Gate Generator from the world: only scenes bring the party there. And the teleporters of any Elw Pyramid now and then lead to the Abyss. They stand on a line of their own at the bottom, under
   the same condition as a name: the party has been there, or "Minimap locations" is on whole. What lies about in the world itself is on that line too, with the blue mark, when hidden
   items are marked.
 - *What it tells.* The number is there where the name is. That a known place has more than the party has seen of it is told, as the counter does on the other maps, whose number is
@@ -1782,7 +1814,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
-| `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
+| `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout. `windows.py 64` does it with the 64-bit programs |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -1841,8 +1873,10 @@ Ideas for after that, all optional: `WISHLIST.md`.
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
   desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs,
-  `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
+  `Dockerfile.zig` zig, for the one for Windows, `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
+- `port/names.txt`: where everything of the game lies in the console's memory ("Build and run").
 - `port/layout.ld`: where the variables lie (decision 3).
+- `port/include/psyq/`: the port's own headers in place of Sony's; its `README.md` says how to compare the two.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
@@ -1857,10 +1891,10 @@ Ideas for after that, all optional: `WISHLIST.md`.
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
-- `port/sys/windows/`: what Windows does differently; see "For Windows".
+- `port/sys/windows/`: what Windows does differently; see "For Windows". Its icon is drawn by `port/tools/makeicon.py`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
-- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: what both know of the matching build); `compare.py`, for pictures and
+- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
-- `port/package/`: the packages for Linux (32 and 64 bits) and Windows: SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
+- `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

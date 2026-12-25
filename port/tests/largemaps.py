@@ -363,7 +363,7 @@ def world_towns():
 PLACES = {
     'Surf Village': [2], 'Curan Abbey': [3, 19, 20, 60], 'Adlehyde': [4, 5, 27, 29, 30, 31, 32, 33, 39, 117], 'Milama Village': [7],
     'Baskar Village': [8], 'Port Timney': [9, 10, 43, 121], 'Saint Centour': [11], 'Ship Graveyard': [12, 26], 'Rosetta Town': [13],
-    'Court Seim': [14], 'Tarjon Village': [15], "Vassim's Lab": [16], 'Ancient Arena': [17], 'Elw Pyramid': [18, 70], 'Isolated Guild': [21, 22],
+    'Court Seim': [14], 'Tarjon Village': [15], "Vassim's Lab": [16], 'Ancient Arena': [17], 'Isolated Guild': [21, 22],
     'Forest Mound': [24], 'Sacred Shrine': [34, 52], 'Berry Cave': [35, 118], 'Memory Temple': [36], "Lolithia's Tomb": [37, 119],
     'Mountain Pass': [38], 'Guardian Shrine': [40], 'Mount Zenom': [41], 'Maze of Death': [42], 'Cage Tower': [44, 122], 'Sand River': [45],
     'Pleasing Garden': [46], 'Ghost Ship': [47], 'Volcannon Trap': [48, 124], 'Tripillar': [49], "Giant's Cradle": [50], 'Epitaph Sea': [51],
@@ -371,7 +371,9 @@ PLACES = {
     "Gemini's Corpse": [61, 126], 'Heaven Corridor': [62], 'Pandemonium': [63], 'Arctica Castle': [64, 123], 'Ka Dingel': [66],
     'Forgotten Ruins': [110], 'Illusion Temple': [111], 'Deserted Island': [112], 'Ancient Altar': [113], 'Snow Ravine': [114],
 }
-WITHOUT_MARK = {'Gate Generator': [58, 65, 68], 'Malduke': [67, 69, 71, 72, 73, 120, 125]}
+WITHOUT_MARK = {'Gate Generator': [58, 65, 68], 'Malduke': [67, 69, 71, 72, 73, 120, 125], 'The Abyss': [70]}
+PYRAMIDS = 18                                       # one map; the flags of the chests in each, by the listing (minimap.py's "pyramids")
+PYRAMID_CHESTS = {1: set(), 2: set(), 3: {0x345}, 4: {0x346, 0x347}, 5: {0x348, 0x349, 0x45A, 0x45B, 0x45C, 0x45D}, 6: set()}
 CASTLES = [6, 116], [28]                            # of Adlehyde, before and after one of these flags
 LATER = 0x3D, 0xFD, 0x198, 0x293
 
@@ -401,6 +403,8 @@ def world_counts():
         return number, flags['chests'], flags['hidden']
 
     maps = {number: sets for number, *sets in minimap.POOL.map(flags_of, numbers)}
+    thanks = {0xCB + kind - 122: flag for (_, kind), flag in minimap.THANKS.items()}      # ten chests that not everybody gets
+    maps[28][0].update(thanks)
     every = {flag for sets in maps.values() for flag in sets[0] | sets[1]}
     chance = random.Random(3)
 
@@ -431,24 +435,32 @@ def world_counts():
         path.unlink()
         drawn = {n % 16 for n in ram[(symbols['gameState'] & 0x1FFFFF) + minimap.FASTDRAWS:][:32:2] if n != 0xFF}
         done = {flag for flag in every if (flag - minimap.FASTDRAW in drawn if flag >= minimap.FASTDRAW else minimap.flag_of(ram, symbols, flag))}
+        lost = {chest for chest, flag in thanks.items() if not minimap.flag_of(ram, symbols, flag)}
         isLater = any(minimap.flag_of(ram, symbols, flag) for flag in LATER)
         said, = said_counts(log)
         for name, numbers in said.items():
+            if name.startswith('Elw Pyramid'):
+                chests = PYRAMID_CHESTS[int(name[-1])]
+                assert numbers == [len(chests & done), len(chests), 0, 0], '%s has %s' % (name, numbers)
+                continue
             own = (WITHOUT_MARK.get(name) or PLACES[name]) + (CASTLES[isLater] if name == 'Adlehyde' else [])
             chests, hidden = (set().union(*(maps[n][i] for n in own if n in maps)) for i in (0, 1))
+            chests -= lost
             wanted = [len(chests & done), len(chests), len(hidden & done), len(hidden)]
             assert numbers == wanted, 'world %d, flags %d: %s has %s, and its maps %s' % (world_number, kind, name, numbers, wanted)
         return set(said)
 
     seen = set().union(*minimap.POOL.map(look, [(n, kind) for n in (0, 1) for kind in range(5)]))
-    placed = {}
+    assert set().union(*PYRAMID_CHESTS.values()) == maps[PYRAMIDS][0]
+    placed = {flag: 'Elw Pyramid' for flag in maps[PYRAMIDS][0]}
     for name, own in {**PLACES, **WITHOUT_MARK}.items():
         for number in own + (CASTLES[0] + CASTLES[1] if name == 'Adlehyde' else []):
             for flag in maps[number][0] | maps[number][1] if number in maps else ():
                 assert placed.setdefault(flag, name) == name, 'flag %#x is of %s and of %s' % (flag, placed[flag], name)
     loose = every - set(placed)
     assert loose == maps[0][1], 'in no place: %s' % sorted(loose)
-    assert set(PLACES) | set(WITHOUT_MARK) == seen, 'not told: %s' % sorted((set(PLACES) | set(WITHOUT_MARK)) - seen)
+    every = set(PLACES) | set(WITHOUT_MARK) | {'Elw Pyramid %d' % n for n in PYRAMID_CHESTS}
+    assert every == seen, 'not told: %s' % sorted(every ^ seen)
     return '%d places of two worlds have what their %d maps have, five times over; %d treasures, each in one place, and %d in the world itself' % (
         len(seen), len(maps), len(placed), len(loose))
 
@@ -468,9 +480,10 @@ def world_chest():
 
 
 def world_untold():
-    """The line at the bottom, for the two places without a mark: with "Minimap locations" on seen only one that the party has been to"""
+    """The line at the bottom, for the places without a mark: with "Minimap locations" on seen only one that the party has been to"""
     def one(job):
-        title, rooms, visited = job
+        title, rooms, visited, *place = job
+        place = dict(WORLDS[0], **(place[0] if place else {}))
         play = OUT / ('untold-%s.play' % title)
         lines = ['include port/tests/load.play\n']
         if visited is not None:
@@ -481,19 +494,25 @@ def world_untold():
             lines += ['let to%s = world%s\n' % (a, a) for a in 'XZ']
         lines += ['include port/tests/largemaps/toworld.play\npress select\nwait 60\npress circle\nwait 10\nstop\n']
         play.write_text(''.join(lines))
-        names = dict(name=OUT / 'untold', slot=minimap.FIELD, known=KNOWN, **WORLDS[0])
+        names = dict(name=OUT / 'untold', slot=minimap.FIELD, known=KNOWN, **place)
         log = forward.run('untold-' + title, '--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=' + rooms,
                           '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), program=minimap.PROGRAM, card=minimap.CARD)
         play.unlink()
         assert 'without a mark' in log, title + ': nothing was read'
-        return set(re.findall('map: (.*) is told at the bottom', log)), set(re.findall(r'map: (.*?)(?: \d+/\d+)? at -?\d+ -?\d+, its mark', log))
+        return (set(re.findall('map: (.*) is told at the bottom', log)), set(re.findall(r'map: (.*?)(?: \d+/\d+)? at -?\d+ -?\d+, its mark', log)),
+                int(re.search(r'places, (\d+) known', log)[1]))
 
-    jobs = ('seen', 'seen', None), ('malduke', 'seen', 67), ('gate', 'seen', 58), ('whole', 'whole', None)
-    (seen, names), (malduke, _), (gate, _), (whole, every) = minimap.POOL.map(one, jobs)
+    jobs = ('seen', 'seen', None), ('malduke', 'seen', 67), ('gate', 'seen', 58), ('pyramid', 'seen', PYRAMIDS), \
+        ('far', 'seen', 21), ('guild', 'seen', 21, dict(toX=448, toZ=2540)), ('whole', 'whole', None)
+    (seen, names, known), (malduke, _, _), (gate, _, _), (pyramid, more, one_more), (_, _, far), (_, near, guild), (whole, every, _) = minimap.POOL.map(one, jobs)
     assert not seen, 'told without having been there: %s' % seen
     assert malduke == {'Malduke'} and gate == {'Gate Generator'}, 'after a visit: %s, %s' % (malduke, gate)
+    assert not pyramid and 'Elw Pyramid' in more - names and one_more == known + 1, 'after one of six pyramids: %s, %d and then %d places' % (
+        more, known, one_more)
+    assert far == known and guild == known + 1 and 'Isolated Guild' in near - names, 'after one of four guilds: %d, far from it %d, beside it %d' % (
+        known, far, guild)
     assert whole == set(WITHOUT_MARK), 'with whole rooms: %s' % whole
-    return 'none by itself, each after a visit, both with whole rooms; names on the map %d and %d' % (len(names), len(every))
+    return 'none by itself, each after a visit, all three with whole rooms; names on the map %d and %d; one pyramid and one guild for a visit to one' % (len(names), len(every))
 
 
 def world_arrows():

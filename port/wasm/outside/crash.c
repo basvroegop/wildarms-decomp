@@ -1,8 +1,7 @@
-// crash.c -- what happened when the 64-bit program faults: the place and the calls that led to it, by name
+// crash.c -- what happened when the 64-bit program faults: the place and the calls that led to it (the end that follows: stop.c)
 #include <dlfcn.h>
 #include <pthread.h>
 #include <signal.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,27 +15,6 @@
 #include "outside.h"
 
 #define CALLS_MOST      40
-#define INSIDE_PREFIX   "w2c_game_"
-
-// wasm2c's names: "w2c_game_Btl_Frame". What C does not allow in one is a number: 0x5F for a _ in front, 0x24 for the $ of a bridge (port/tools/wasmtool.c),
-// and what comes behind that one says nothing.
-static void PrintName( const char *name )
-{
-    unsigned    letter;
-    int         length;
-
-    while ( *name ) {
-        if ( name[0] == '0' && name[1] == 'x' && sscanf( name, "0x%2X%n", &letter, &length ) == 1 && length == 4 ) {
-            if ( letter == '$' ) {
-                return;
-            }
-            name += length;
-        } else {
-            letter = *name++;
-        }
-        fputc( letter, stderr );
-    }
-}
 
 static void PrintPlace( void *place )
 {
@@ -44,7 +22,7 @@ static void PrintPlace( void *place )
 
     if ( dladdr( place, &info ) && info.dli_sname && !strncmp( info.dli_sname, INSIDE_PREFIX, strlen( INSIDE_PREFIX ) ) ) {
         fprintf( stderr, "    " );
-        PrintName( info.dli_sname + strlen( INSIDE_PREFIX ) );
+        Crash_PrintName( info.dli_sname + strlen( INSIDE_PREFIX ) );
         fprintf( stderr, " + 0x%lX\n", (unsigned long)( (char *)place - (char *)info.dli_saddr ) );
     } else if ( place && dladdr( place, &info ) && info.dli_fname ) {
         const char *file = strrchr( info.dli_fname, '/' );              // ours outside, or a library of the system
@@ -107,57 +85,6 @@ void w2c_env_Host_PrintCalls( struct w2c_env *unused )
     Crash_PrintCalls();
 }
 
-static void Report( const char *format, va_list list )
-{
-    static _Atomic int is;
-
-    if ( is++ ) {                                       // a fault in this very report, or another thread with the next one
-        _exit( 3 );
-    }
-    fprintf( stderr, "[%5d] STOP ", running ? *(int *)At( *w2c_game_frameCount( running ) ) : 0 );
-    vfprintf( stderr, format, list );
-    fprintf( stderr, ", in\n" );
-    Crash_PrintCalls();
-}
-
-void Crash_Stop( const char *format, ... )
-{
-    va_list list;
-
-    va_start( list, format );
-    Report( format, list );
-    va_end( list );
-    if ( running ) {
-        w2c_game_Inside_Stopped( running );             // to the player: in a box, with a window
-    }
-    _exit( 3 );
-}
-
-static void StopQuietly( const char *format, ... )
-{
-    va_list list;
-
-    va_start( list, format );
-    Report( format, list );
-    va_end( list );
-    _exit( 3 );
-}
-
-// what wasm2c calls itself
-void wasm_rt_trap( wasm_rt_trap_t trap )
-{
-    static const char *const names[] = {
-        "nothing", "an access outside the memory", "a number that is too large", "a division by 0", "a number that is none", "a place that is never reached"
-    };
-
-    Crash_Stop( "%s", trap < sizeof( names ) / sizeof( *names ) ? names[trap] : "a fault" );
-}
-
-bool wasm_rt_is_initialized( void )
-{
-    return true;
-}
-
 static void OnSignal( int number, siginfo_t *info, void *context )
 {
     u32 address;
@@ -165,7 +92,7 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     signal( number, SIG_DFL );
     faulted = context;
     if ( number == SIGTERM ) {
-        StopQuietly( "%s", strsignal( number ) );       // "timeout" ends a test that hangs: this says where
+        Crash_StopQuietly( "%s", strsignal( number ) );       // "timeout" ends a test that hangs: this says where
     }
     if ( ( number == SIGSEGV || number == SIGBUS ) && Block_Has( info->si_addr, &address ) ) {
         Crash_Stop( "%s at address 0x%08X", strsignal( number ), address );

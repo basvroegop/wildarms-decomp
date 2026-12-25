@@ -81,7 +81,7 @@ static __attribute__(( constructor )) void MakeRooms( void )
 
         pthread_mutex_init( &rooms[i].lock, NULL );
         pthread_condattr_init( &clock );
-#ifdef ON_LINUX
+#ifndef AS_ON_MAC
         pthread_condattr_setclock( &clock, CLOCK_MONOTONIC );
 #endif
         pthread_cond_init( &rooms[i].changed, &clock );
@@ -107,7 +107,7 @@ u32 w2c_env_Host_Wait( struct w2c_env *unused, u32 address, u32 value, u64 nanos
         until.tv_nsec = nanoseconds % 1000000000;
         result = pthread_cond_timedwait_relative_np( &room->changed, &room->lock, &until ) == ETIMEDOUT ? 2 : 0;
 #else
-#ifdef ON_LINUX
+#ifndef AS_ON_MAC
         clock_gettime( CLOCK_MONOTONIC, &until );
 #else
         clock_gettime( CLOCK_REALTIME, &until );        // it can be set back; nobody of ours waits longer than a second without looking again

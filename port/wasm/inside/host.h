@@ -8,9 +8,7 @@
 #define HOST( name )    __attribute__(( import_module( "env" ), import_name( #name ) )) name
 
 // The same wasm, and the C that is made of it, is for every system: what depends on that is asked for while the program runs.
-#define SYSTEM_LINUX    0
-#define SYSTEM_MAC      1
-int  HOST( Host_System )( void );
+int  HOST( Host_System )( void );                                       // system_t of port.h
 int  HOST( Host_Processors )( void );
 int  HOST( Host_ZoneOffset )( long long time );                         // seconds that the clock on the wall is ahead of UTC then
 

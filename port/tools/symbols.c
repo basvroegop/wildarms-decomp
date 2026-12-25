@@ -1,19 +1,24 @@
-// symbols.c -- what the matching build says of each program and overlay: its symbols, its place on the disc, and what in it is no data
+// symbols.c -- reads port/names.txt: the names, addresses and sizes of each program and overlay, and what in it is no data; and knows its place on the disc
 //
-// For modtool.c, which makes the 32-bit program, and wasmtool.c, which makes the 64-bit one.
-#include <elf.h>
+// For modtool.c, which makes the 32-bit program, and wasmtool.c, which makes the 64-bit one. makenames.c writes the list.
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "symbols.h"
 
+const char *const rangeKinds[] = { "", "code", "jumps", "fixed" };
+
+char **psyqNames;
+int  psyqCount;
+
 void Die( const char *fmt, ... )
 {
     va_list ap;
 
     va_start( ap, fmt );
-    fprintf( stderr, "modtool: " );
+    fprintf( stderr, "port/tools: " );
     vfprintf( stderr, fmt, ap );
     fprintf( stderr, "\n" );
     va_end( ap );
@@ -63,49 +68,146 @@ symbol_t *Find( module_t *m, const char *name )
     return bsearch( &key, m->syms, m->count, sizeof( symbol_t ), CompareNames );
 }
 
-// the global symbols of build/<name>.elf
-void LoadModule( module_t *m, const char *name )
+int CompareStrings( const void *a, const void *b )
 {
-    char        path[64];
-    char        *elf;
-    Elf32_Ehdr  *eh;
-    Elf32_Shdr  *sh;
-    int         i, j;
+    return strcmp( *(char *const *)a, *(char *const *)b );
+}
 
-    snprintf( m->name, sizeof( m->name ), "%s", name );
-    snprintf( path, sizeof( path ), "build/%s.elf", name );
-    elf = ReadFile( path, NULL );
-    eh = (Elf32_Ehdr *)elf;
-    sh = (Elf32_Shdr *)( elf + eh->e_shoff );
-    for ( i = 0; i < eh->e_shnum && sh[i].sh_type != SHT_SYMTAB; i++ ) {
+/* ===== The list ===== */
+
+#define MOST_MODULES    200
+
+static module_t known[MOST_MODULES];                // each with what is between its line "module" and the next one
+static int      knownCount;
+static module_t forOverlays;                        // the names that every overlay knows
+
+static symbol_t *AddSymbol( module_t *m )
+{
+    if ( m->count % 1024 == 0 ) {
+        m->syms = realloc( m->syms, ( m->count + 1024 ) * sizeof( symbol_t ) );
     }
-    if ( i == eh->e_shnum ) {
-        Die( "%s has no symbols", path );
+    memset( &m->syms[m->count], 0, sizeof( symbol_t ) );
+    return &m->syms[m->count++];
+}
+
+static void AddRange( module_t *m, unsigned from, unsigned to, int kind )
+{
+    if ( m->rangeCount % 256 == 0 ) {
+        m->ranges = realloc( m->ranges, ( m->rangeCount + 256 ) * sizeof( range_t ) );
     }
-    Elf32_Sym   *sym = (Elf32_Sym *)( elf + sh[i].sh_offset );
-    char        *str = elf + sh[sh[i].sh_link].sh_offset;
-    int         n = sh[i].sh_size / sizeof( Elf32_Sym );
+    m->ranges[m->rangeCount++] = (range_t){ from, to, kind };
+}
 
-    m->syms = calloc( n, sizeof( symbol_t ) );
-    m->count = 0;
-    m->entry = 0;
-    m->elf = elf;
-    for ( j = 0; j < n; j++ ) {
-        symbol_t *s = &m->syms[m->count];
+// the numbers of a line, in base 16; gives what is behind them
+static char *TakeNumbers( char *line, int count, unsigned *to )
+{
+    int i;
 
-        if ( ELF32_ST_BIND( sym[j].st_info ) == STB_LOCAL || sym[j].st_shndx == SHN_UNDEF ) {
+    for ( i = 0; i < count; i++ ) {
+        char *end;
+
+        to[i] = strtoul( line, &end, 16 );
+        if ( end == line ) {
+            Die( "%s: a number is missing before \"%s\"", NAMES_FILE, line );
+        }
+        line = end + ( *end == ' ' );
+    }
+    return line;
+}
+
+// Reads the whole list. Its form is explained at its top (makenames.c writes it).
+static void ReadList( void )
+{
+    char                *line, *text = ReadFile( NAMES_FILE, NULL );
+    module_t            *m = NULL;
+
+    for ( line = strtok( text, "\r\n" ); line; line = strtok( NULL, "\r\n" ) ) {
+        char        *space = strchr( line, ' ' ), *rest = space ? space + 1 : line + strlen( line );
+        unsigned    n[3];
+        int         i;
+
+        if ( *line == '#' ) {
             continue;
         }
-        s->name = str + sym[j].st_name;
-        s->addr = sym[j].st_value;
-        s->size = sym[j].st_size;
-        s->isOwn = sym[j].st_shndx != SHN_ABS;
-        s->isFunc = s->isOwn && ELF32_ST_TYPE( sym[j].st_info ) == STT_FUNC;
-        if ( !strcmp( s->name, "__SN_ENTRY_POINT" ) ) {
-            m->entry = s->addr;
+        if ( space ) {
+            *space = 0;
         }
-        m->count++;
+        if ( !strcmp( line, "library" ) ) {
+            if ( psyqCount % 1024 == 0 ) {
+                psyqNames = realloc( psyqNames, ( psyqCount + 1024 ) * sizeof( char * ) );
+            }
+            psyqNames[psyqCount++] = rest;
+        } else if ( !strcmp( line, "overlays" ) ) {
+            m = &forOverlays;
+        } else if ( !strcmp( line, "module" ) ) {
+            if ( knownCount == MOST_MODULES ) {
+                Die( "%s: too many modules", NAMES_FILE );
+            }
+            m = &known[knownCount++];
+            snprintf( m->name, sizeof( m->name ), "%s", rest );
+        } else if ( !m ) {
+            Die( "%s: \"%s\" belongs to no module", NAMES_FILE, line );
+        } else if ( !strcmp( line, "source" ) ) {
+            continue;                                       // for the makefiles
+        } else if ( !strcmp( line, "entry" ) ) {
+            TakeNumbers( rest, 1, &m->entry );
+        } else if ( !strcmp( line, "clears" ) ) {
+            TakeNumbers( rest, 2, n );
+            m->clearFrom = n[0];
+            m->clearTo = n[1];
+        } else if ( !strcmp( line, "end" ) ) {
+            TakeNumbers( rest, 1, &m->end );
+        } else if ( line[1] == 0 && strchr( "fvaFVA", *line ) ) {
+            char        kind = tolower( *line );
+            const char  *name = TakeNumbers( rest, kind == 'a' ? 1 : 2, n );
+            symbol_t    *s = AddSymbol( m );
+
+            s->name = name;
+            s->addr = n[0];
+            s->size = kind == 'a' ? 0 : n[1];
+            s->isOwn = kind != 'a';
+            s->isFunc = kind == 'f';
+            if ( *line != kind ) {                          // every overlay knows it as well
+                s = AddSymbol( &forOverlays );
+                s->name = name;
+                s->addr = n[0];
+            }
+        } else {
+            for ( i = 1; i < 4 && strcmp( rangeKinds[i], line ); i++ ) {
+            }
+            if ( i == 4 ) {
+                Die( "%s: what is \"%s\"?", NAMES_FILE, line );
+            }
+            TakeNumbers( rest, 2, n );
+            AddRange( m, n[0], n[1], i );
+        }
     }
+    qsort( psyqNames, psyqCount, sizeof( char * ), CompareStrings );
+}
+
+static void NeedList( void )
+{
+    if ( !knownCount ) {
+        ReadList();
+    }
+}
+
+void LoadModule( module_t *m, const char *name )
+{
+    int i, more;
+
+    NeedList();
+    for ( i = 0; i < knownCount && strcmp( known[i].name, name ); i++ ) {
+    }
+    if ( i == knownCount ) {
+        Die( "%s has no module %s", NAMES_FILE, name );
+    }
+    *m = known[i];
+    more = IsProgram( name ) ? 0 : forOverlays.count;
+    m->syms = malloc( ( m->count + more ) * sizeof( symbol_t ) );
+    memcpy( m->syms, known[i].syms, m->count * sizeof( symbol_t ) );
+    memcpy( m->syms + m->count, forOverlays.syms, more * sizeof( symbol_t ) );
+    m->count += more;
     qsort( m->syms, m->count, sizeof( symbol_t ), CompareNames );
 }
 
@@ -132,30 +234,9 @@ void MarkMainFunctions( module_t *m, module_t *main )
     }
 }
 
-char **psyqNames;
-int  psyqCount;
-
-int CompareStrings( const void *a, const void *b )
-{
-    return strcmp( *(char *const *)a, *(char *const *)b );
-}
-
-void LoadPsyqNames( const char *path )
-{
-    char *p = ReadFile( path, NULL );
-
-    psyqNames = malloc( sizeof( char * ) * 4096 );
-    for ( p = strtok( p, " \n" ); p; p = strtok( NULL, " \n" ) ) {
-        if ( psyqCount == 4096 ) {
-            Die( "too many library names" );
-        }
-        psyqNames[psyqCount++] = p;
-    }
-    qsort( psyqNames, psyqCount, sizeof( char * ), CompareStrings );
-}
-
 int IsPsyq( const char *name )
 {
+    NeedList();
     return bsearch( &name, psyqNames, psyqCount, sizeof( char * ), CompareStrings ) != NULL;
 }
 
@@ -195,233 +276,5 @@ void DiscPlace( const char *name, const char **file, unsigned *offset, unsigned 
         *file = "\\\\BIN\\\\CDSTG.BIN", *offset = n * 0x91000, *base = 0x8014F000;
     } else {
         Die( "unknown module %s", name );
-    }
-}
-
-// the instruction at an address of the module
-static unsigned Instruction( const module_t *m, unsigned addr )
-{
-    const Elf32_Ehdr    *eh = (const Elf32_Ehdr *)m->elf;
-    const Elf32_Shdr    *sh = (const Elf32_Shdr *)( m->elf + eh->e_shoff );
-    int                 i;
-
-    for ( i = 0; i < eh->e_shnum; i++ ) {
-        if ( sh[i].sh_type == SHT_PROGBITS && addr >= sh[i].sh_addr && addr + 4 <= sh[i].sh_addr + sh[i].sh_size ) {
-            return *(const unsigned *)( m->elf + sh[i].sh_offset + ( addr - sh[i].sh_addr ) );
-        }
-    }
-    Die( "%s has nothing at 0x%x", m->name, addr );
-    return 0;
-}
-
-// A program's start-up code first clears its variables, from the address it loads into $v0 to the one in $v1, each with
-// lui and addiu.
-void ClearedPart( const module_t *m, unsigned *from, unsigned *to )
-{
-    unsigned code[4], i;
-
-    for ( i = 0; i < 4; i++ ) {
-        code[i] = Instruction( m, m->entry + i * 4 );
-    }
-    if ( code[0] >> 16 != 0x3C02 || code[1] >> 16 != 0x2442 || code[2] >> 16 != 0x3C03 || code[3] >> 16 != 0x2463 ) {
-        Die( "%s: this start-up code is unknown", m->name );
-    }
-    *from = ( code[0] << 16 ) + (short)code[1];
-    *to = ( code[2] << 16 ) + (short)code[3];
-}
-
-/* ===== What a change on the disc would touch (port/sys/modcheck.c) ===== */
-
-// The libraries' own data: port/psyq/ is written anew and does not read it. But the kinds of echo it does (port/psyq/libsnd.c).
-static const struct { const char *module; unsigned from, to; } libraryData[] = {
-    { "main", 0x80020910, 0x80021390 }, { "main", 0x800cadf0, 0x800d2248 },
-    { "main", 0x800d29c0, 0x800d29c8 }, { "boot", 0x8001922c, 0x80019b90 }, { "boot", 0x800326bc, 0x80034784 },
-    { "opening", 0x8014298c, 0x8014339c }, { "opening", 0x8015f570, 0x801767b8 }
-};
-
-// Bytes without a name that are data all the same: the end of the opening's letters.
-static const struct { const char *module; unsigned at; } namelessData[] = { { "opening", 0x80141e64 } };
-
-range_t  ranges[MOST_RANGES];
-int      rangeCount;
-unsigned moduleEnd;                              // the address behind what the file holds of it
-
-static void AddRange( unsigned from, unsigned to, int kind )
-{
-    if ( rangeCount && ranges[rangeCount - 1].kind == kind && ranges[rangeCount - 1].to == from ) {
-        ranges[rangeCount - 1].to = to;
-        return;
-    }
-    if ( rangeCount == MOST_RANGES ) {
-        Die( "too many ranges" );
-    }
-    ranges[rangeCount].from = from;
-    ranges[rangeCount].to = to;
-    ranges[rangeCount++].kind = kind;
-}
-
-static int CompareRanges( const void *a, const void *b )
-{
-    const range_t *x = a, *y = b;
-
-    return x->from < y->from ? -1 : x->from > y->from;
-}
-
-static int IsNoName( const symbol_t *s )
-{
-    const char *end = strstr( s->name, ".NON_MATCHING" );
-
-    return !s->isOwn || end || !strcmp( s->name, "gcc2_compiled." ) || !strcmp( s->name, "__gnu_compiled_c" );
-}
-
-// whether an address is within a function, behind its first instruction: what the tables of a switch hold
-static int IsWithin( const module_t *m, unsigned addr )
-{
-    int low = 0, high = m->count;
-
-    if ( addr % 4 ) {
-        return 0;
-    }
-    while ( low < high ) {
-        int mid = ( low + high ) / 2;
-
-        if ( m->syms[mid].addr <= addr ) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-    }
-    for ( ; low > 0; low-- ) {
-        const symbol_t *s = &m->syms[low - 1];
-
-        if ( s->isOwn && s->isFunc ) {
-            return addr > s->addr && addr < s->addr + s->size;
-        }
-    }
-    return 0;
-}
-
-// The symbols of m are in the order of their addresses. What has no name there is something the compiler has put into the program for
-// itself: tables of a switch, texts within a function, first values of a function's own variables. The port has its own of those.
-void FindRanges( const module_t *m )
-{
-    const Elf32_Ehdr    *eh = (const Elf32_Ehdr *)m->elf;
-    const Elf32_Shdr    *sh = (const Elf32_Shdr *)( m->elf + eh->e_shoff );
-    const char          *names = m->elf + sh[eh->e_shstrndx].sh_offset;
-    int                 i, j, k;
-
-    rangeCount = moduleEnd = 0;
-    for ( i = 0; i < eh->e_shnum; i++ ) {
-        const char  *bytes = m->elf + sh[i].sh_offset;
-        unsigned    from = sh[i].sh_addr, end = from + sh[i].sh_size, at = from;
-        int         isCode = 0, isArray = 0;
-
-        // what fills up a program's file lies behind its variables in the linker's list, and nowhere in memory
-        if ( sh[i].sh_type != SHT_PROGBITS || !( sh[i].sh_flags & SHF_ALLOC ) || !strcmp( names + sh[i].sh_name, ".exe_padding" ) ) {
-            continue;
-        }
-        moduleEnd = end > moduleEnd ? end : moduleEnd;
-        for ( j = 0; j <= m->count; j++ ) {
-            const symbol_t  *s = &m->syms[j];
-            unsigned        next = j < m->count ? s->addr : end;
-
-            if ( j < m->count && ( IsNoName( s ) || s->addr < from || s->addr >= end ) ) {
-                continue;
-            }
-            // from "at" to "next" nothing has a name
-            if ( next > at && isCode && ( j == m->count || s->isFunc ) ) {
-                AddRange( at, next, RANGE_CODE );           // what fills up between two functions
-            } else if ( next > at && at % 4 == 0 && !isArray ) {
-                int isKnown = 0, any = 0;
-
-                for ( k = 0; k < (int)( sizeof( namelessData ) / sizeof( namelessData[0] ) ); k++ ) {
-                    isKnown |= !strcmp( namelessData[k].module, m->name ) && namelessData[k].at == at;
-                }
-                for ( unsigned b = at; b < next; b++ ) {
-                    any |= bytes[b - from];
-                }
-                if ( any && !isKnown ) {
-                    AddRange( at, next, RANGE_FIXED );
-                }
-            }
-            if ( j == m->count ) {
-                break;
-            }
-            if ( s->isFunc ) {
-                unsigned stop = s->addr + s->size;
-
-                if ( !s->size ) {
-                    for ( k = j + 1; k < m->count && ( IsNoName( &m->syms[k] ) || m->syms[k].addr == s->addr ); k++ ) {
-                    }
-                    stop = k < m->count && m->syms[k].addr < end ? m->syms[k].addr : end;
-                }
-                if ( stop > at ) {
-                    AddRange( s->addr > at ? s->addr : at, stop, RANGE_CODE );
-                    at = stop;
-                }
-                isCode = 1;
-                isArray = 0;
-            } else if ( s->addr + s->size >= at ) {
-                // one without a size goes on to the next name
-                for ( k = j + 1; k < m->count && ( IsNoName( &m->syms[k] ) || m->syms[k].addr == s->addr ); k++ ) {
-                }
-                at = s->size ? s->addr + s->size : k < m->count && m->syms[k].addr < end ? m->syms[k].addr : end;
-                isCode = 0;
-                isArray = s->size == 1 || s->size == 2;     // the first of several
-            }
-        }
-        // the tables of a switch, wherever they are
-        for ( at = ( from + 3 ) & ~3, k = 0; at + 4 <= end; at += 4 ) {
-            for ( ; k < rangeCount && ranges[k].to <= at; k++ ) {
-            }
-            const unsigned  *word = (const unsigned *)( bytes + ( at - from ) );
-
-            // two at least: a single number of a table of the game's can look like one
-            if ( IsWithin( m, *word ) && ( ( at >= from + 4 && IsWithin( m, word[-1] ) ) || ( at + 8 <= end && IsWithin( m, word[1] ) ) ) && !( k < rangeCount && ranges[k].kind == RANGE_CODE && ranges[k].from <= at ) ) {
-                int l = k;
-
-                if ( k < rangeCount && ranges[k].from <= at ) {     // out of one without a name
-                    range_t whole = ranges[k];
-
-                    memmove( &ranges[k + 1], &ranges[k], ( rangeCount - k ) * sizeof( ranges[0] ) );
-                    rangeCount++;
-                    ranges[k].to = at;
-                    ranges[k + 1].from = at + 4;
-                    ranges[k + 1].to = whole.to;
-                    l = k + 1;
-                }
-                memmove( &ranges[l + 1], &ranges[l], ( rangeCount - l ) * sizeof( ranges[0] ) );
-                rangeCount++;
-                ranges[l].from = at;
-                ranges[l].to = at + 4;
-                ranges[l].kind = RANGE_JUMPS;
-                if ( rangeCount > MOST_RANGES - 4 ) {
-                    Die( "%s: too many ranges", m->name );
-                }
-            }
-        }
-    }
-    for ( i = 0; i < (int)( sizeof( libraryData ) / sizeof( libraryData[0] ) ); i++ ) {
-        if ( strcmp( libraryData[i].module, m->name ) ) {
-            continue;
-        }
-        for ( j = k = 0; j < rangeCount; j++ ) {
-            if ( ranges[j].from < libraryData[i].from || ranges[j].from >= libraryData[i].to ) {
-                ranges[k++] = ranges[j];
-            }
-        }
-        rangeCount = k;
-        ranges[rangeCount].from = libraryData[i].from;
-        ranges[rangeCount].to = libraryData[i].to;
-        ranges[rangeCount++].kind = RANGE_FIXED;
-    }
-    for ( j = k = 0; j < rangeCount; j++ ) {
-        if ( ranges[j].to > ranges[j].from ) {
-            ranges[k++] = ranges[j];
-        }
-    }
-    qsort( ranges, k, sizeof( ranges[0] ), CompareRanges );
-    for ( j = rangeCount = 0; j < k; j++ ) {
-        AddRange( ranges[j].from, ranges[j].to, ranges[j].kind );       // joins what is one behind the other
     }
 }

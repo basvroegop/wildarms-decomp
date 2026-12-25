@@ -8,7 +8,7 @@ sums="$PWD/port/package/mac/sums.txt"
 disc="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 kind="${2:-$(uname -m)}"
 [ -f "$disc" ] || { echo "no disc image: $1"; exit 2; }
-rm -rf check; mkdir check; ln -s "$PWD/port" check/; mkdir check/build; ln -s "$PWD"/build/*.elf check/build/; cd check || exit 1
+rm -rf check; mkdir check; ln -s "$PWD/port" check/; cd check || exit 1
 
 . port/package/mac/runs.sh
 echo; echo "== The same game as on the PC? ($kind)"

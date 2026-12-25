@@ -215,7 +215,7 @@ void Explore_Start( unsigned newSeed )
         mapChange = Play_Symbol( "mapChange" );
         currentArea = Play_Symbol( "currentArea" );
         if ( !tiles || !gameState || !runFlags || !mapChange || !currentArea ) {
-            Port_Stop( "explore: no memory, or no build/main.elf" );
+            Port_Stop( "explore: no memory, or no port/names.txt" );
         }
     }
     seed = newSeed * 7919 + 1;

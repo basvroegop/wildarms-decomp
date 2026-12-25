@@ -17,6 +17,8 @@ s32  Treasure_IsOpen( const fldActor_t *actor );        // a chest's: also one t
 s32  Treasure_IsHidden( const fldActor_t *actor );      // an item that is not in a chest, and still there
 s32  Treasure_HasFastDraw( const fldActor_t *actor );   // a place where the party can still learn one
 
+s32  Treasure_IsLost( s32 map, const actorDef_t *def ); // it will never be there: a thanks for what the party has not done
+
 void Treasure_Add( treasures_t *to, const actorDef_t *def );    // if it is one, of the map that Script_Use names
 void Treasure_AddDraws( treasures_t *to, s32 map );
 void Treasure_Join( treasures_t *to, const treasures_t *more );

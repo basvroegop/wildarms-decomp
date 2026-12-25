@@ -9,8 +9,10 @@
 or, without a PC, with the image wildarms-wine (port/docker/Dockerfile.wine):
     port/pk port/tests/windows.py wine DIR [OPTION...]
                                                     all three, with the program for Windows in Wine
+With 64 before that word (windows.py 64 wine DIR) it is about the 64-bit program for Windows, and compares it with the 64-bit one for Linux. Those two are made
+of the same C, so there every byte of memory has to be the same, and nothing is left out. Whether that one does what the 32-bit one does is wasm.py's.
 
-Both programs have to be built (port/README.md, "For Windows"). Nothing opens a window: every run is --headless --fast, without
+Both programs have to be built (port/README.md, "For Windows", "64 bits"). Nothing opens a window: every run is --headless --fast, without
 sound but with its sound written to a file. DIR holds the program, the names of the game's variables and memory cards: it
 is not to be passed on, and belongs below build/port/.
 
@@ -34,13 +36,15 @@ import os
 import re
 import shlex
 import shutil
-import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-OUT = Path('build/port/windows/same')               # what the program for Linux does
+IS_64 = len(sys.argv) > 1 and sys.argv[1] == '64'
+HERE, THERE = (('build/port/wasm/x86-64/wildarms', 'build/port/wasm/windows/wildarms.exe') if IS_64
+               else ('build/port/wildarms', 'build/port/windows/wildarms.exe'))
+OUT = Path(THERE).parent / 'same'                   # what the program for Linux does
 CARDS = Path('build/port/cards')
 FIRST, BEST = 'wild-arms.14496.mcd', 'SCEVMC0-SCUS94608.mcd'
 PROGRAM_FROM, PROGRAM_TO = 0x400000, 0x1400000      # where both programs lie
@@ -49,7 +53,6 @@ JUMP = re.compile(rb'\xB8....\xFF\xE0|\x0F\x0B\x0F\x0B\x0F\x0B\x90', re.S)
 UNSET = {0x8012CBE8 + at for at in (24, 28)}        # mainJmpBuf: context.S keeps the limits of the stack there on Windows
 UNSET |= {0x8012DBA8 + i * 64 + at for i in range(12) for at in (48, 52, 56, 60)}   # btlObjViews: Btl_DrawObjs copies a matrix
                                                     # without a place, and only its rotation is used
-MODULES = ('boot', 'opening', 'main', 'ut0')
 FIELD, SEAL = 12, 1                                 # saves of FIRST: on a map with fights, on a seal
 WORLD = 1640, 1180, 0x4FF000                        # largemaps.py: a place on Filgaia, and eight towns that are known
 
@@ -104,36 +107,20 @@ def options(name):
 def run_here(name, more):
     shutil.copy(CARDS / RUNS[name][0], OUT / 'out' / (name + '.mcd'))
     with open(OUT / 'out' / (name + '.log'), 'wb') as log:
-        done = subprocess.run(['timeout', '300', '../../wildarms', *options(name), *more], cwd=OUT, stdout=log, stderr=subprocess.STDOUT)
+        done = subprocess.run(['timeout', '300', os.path.abspath(HERE), *options(name), *more], cwd=OUT, stdout=log, stderr=subprocess.STDOUT)
     return name, done.returncode
-
-
-def names_only(module, folder):
-    """build/MODULE.elf without its code: the scripted player looks up the game's variables in it"""
-    data = Path('build/%s.elf' % module).read_bytes()
-    head = list(struct.unpack_from('<16s2H5I6H', data))
-    sections = [struct.unpack_from('<10I', data, head[6] + i * 40) for i in range(head[12])]
-    symbols = next(s for s in sections if s[1] == 2)
-    names = sections[symbols[6]]
-    at = 52 + 3 * 40
-    table = [(0,) * 10, (0, 2, 0, 0, at, symbols[5], 2, symbols[7], 4, 16), (0, 3, 0, 0, at + symbols[5], names[5], 0, 0, 1, 0)]
-    head[5:7] = 0, 52
-    head[9:14] = 0, 0, 40, 3, 0
-    (folder / ('%s.elf' % module)).write_bytes(
-        struct.pack('<16s2H5I6H', *head) + b''.join(struct.pack('<10I', *section) for section in table)
-        + data[symbols[4]:symbols[4] + symbols[5]] + data[names[4]:names[4] + names[5]])
 
 
 def fill(folder, more):
     shutil.rmtree(OUT, ignore_errors=True)
     for place in (OUT / 'out', folder / 'build/port/start', folder / 'out', folder / 'disc', folder / 'build', folder / 'port'):
         place.mkdir(parents=True, exist_ok=True)
+    Path('build/port/start').mkdir(parents=True, exist_ok=True)     # the first two scripts write there
     for link in ('disc', 'build', 'port'):
         (OUT / link).symlink_to(Path(link).absolute())
-    shutil.copy('build/port/windows/wildarms.exe', folder)
+    shutil.copy(THERE, folder)
     shutil.copytree('port/tests', folder / 'port/tests', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.py', '__pycache__'))
-    for module in MODULES:
-        names_only(module, folder / 'build')
+    shutil.copy('port/names.txt', folder / 'port')
     lines = ['@echo off', 'cd /d "%~dp0"', 'del /q out\\exits.txt 2>nul']
     for name in RUNS:
         shutil.copy(CARDS / RUNS[name][0], folder / 'out' / (name + '.mcd'))
@@ -148,7 +135,7 @@ def fill(folder, more):
 
 def wine(folder):
     """what run.bat does on a PC"""
-    env = dict(os.environ, WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=', WINEPREFIX='/tmp/wine')
+    env = dict(os.environ, WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=', WINEPREFIX='/tmp/wine', WINEARCH='win64')
     subprocess.run(['wineboot', '-i'], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if not (folder / 'disc').is_symlink():
         (folder / 'disc').rmdir()
@@ -184,6 +171,8 @@ def clean(log):
 
 def different_words(here, there, unset):
     """the words of two memories that differ and are no addresses in the programs; and how many are"""
+    if IS_64:
+        return ['%08X' % (0x80000000 + i) for i in range(0, len(here), 4) if here[i:i + 4] != there[i:i + 4]] if here != there else [], 0
     here, there = (array.array('I', JUMP.sub(b'\xB8\0\0\0\0\xFF\xE0', data)) for data in (here, there))
     wrong, native = [], 0
     for i, (a, b) in enumerate(zip(here, there)):
@@ -231,6 +220,8 @@ def compare(folder):
 
 
 if __name__ == '__main__':
+    if IS_64:
+        del sys.argv[1]
     if len(sys.argv) > 2 and sys.argv[1] == 'wine':
         if fill(Path(sys.argv[2]), sys.argv[3:]):
             sys.exit(1)

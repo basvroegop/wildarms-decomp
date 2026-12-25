@@ -62,12 +62,19 @@ static labelSpace_t LabelSpace( const mapPage_t *page, const mapDrawing_t *to, i
     return space;
 }
 
-// The map into the middle of the page.
-static void PutMap( mapPage_t *page, const mapDrawing_t *to )
-{
-    int left = ( page->w - to->w ) / 2, top = ( page->h - to->h ) / 2, x, y;
+typedef struct {
+    mapPage_t           *page;
+    const mapDrawing_t  *to;
+} put_t;
 
-    for ( y = 0; y < to->h; y++ ) {
+// Rows of the map into the middle of the page.
+static void PutRows( const void *on, int who, int from, int end )
+{
+    const mapDrawing_t  *to = ( (const put_t *)on )->to;
+    mapPage_t           *page = ( (const put_t *)on )->page;
+    int                 left = ( page->w - to->w ) / 2, top = ( page->h - to->h ) / 2, x, y;
+
+    for ( y = from; y < end; y++ ) {
         unsigned        *at = &page->dots[( top + y ) * page->w + left];
         const unsigned  *dot = &to->dots[y * to->w];
 
@@ -103,7 +110,7 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
     viewRoom_t      part = LargeMap_PartOf( &view->bounds, how );
     int             cols = part.x1 - part.x0, rows = part.z1 - part.z0, tile = TILE_MOST, by = page->by;
     int             mostW = page->w - 2 * MARGIN * by, mostH = page->h - 2 * MARGIN * by, hasMore = !isPartys || MapRooms_HasMore( view, how );
-    int             allW, allH, isNew = 1;
+    int             allW, allH, isNew = 1, shownLeft = 0, shownTop = 0;
     unsigned        began = Clock_Microseconds();
     mapDrawing_t    to = *how, whole;
     labelSpace_t    space;
@@ -135,19 +142,23 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
     }
     page->uses = BUTTON_CIRCLE | BUTTON_CROSS | ( hasMore ? BUTTON_TRIANGLE : 0 );
     do {
-        MapDraw( &to, view, &part );
-        MapPage_Clear( page );
-        PutMap( page, &to );
-        if ( mapContents ) {
-            space = (labelSpace_t){ to.left, to.top, to.left + to.w, to.top + to.h };
-            MapLabels_Draw( page->dots, page->w, page->h, ( page->w - to.w ) / 2 - to.left, ( page->h - to.h ) / 2 - to.top, &space );
+        if ( isNew || to.left != shownLeft || to.top != shownTop ) {        // else the page has it already
+            MapDraw( &to, view, &part );
+            MapPage_Clear( page );
+            Rows_Do( PutRows, &(put_t){ page, &to }, to.h, 32 );
+            if ( mapContents ) {
+                space = (labelSpace_t){ to.left, to.top, to.left + to.w, to.top + to.h };
+                MapLabels_Draw( page->dots, page->w, page->h, ( page->w - to.w ) / 2 - to.left, ( page->h - to.h ) / 2 - to.top, &space );
+            }
+            if ( hasMore ) {
+                WriteLine( page, isPartys );
+            }
+            MapPage_Counters( page, MARGIN * by );
+            MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0,
+                            to.top + to.h < allH, mapContents ? MapLabels_Covers : NULL );
+            shownLeft = to.left;
+            shownTop = to.top;
         }
-        if ( hasMore ) {
-            WriteLine( page, isPartys );
-        }
-        MapPage_Counters( page, MARGIN * by );
-        MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0, to.top + to.h < allH,
-                        mapContents ? MapLabels_Covers : NULL );
         if ( isNew ) {
             Log_Print( LOG_SYS, "map: shows room %d, %d x %d tiles at %d dots, in %d us", view->room, cols, rows, to.size,
                        (int)( Clock_Microseconds() - began ) );

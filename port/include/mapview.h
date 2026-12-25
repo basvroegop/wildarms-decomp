@@ -66,7 +66,8 @@ typedef struct {
 typedef struct {
     int     x, z;                           // in dots, the middle
     int     map;                            // one that has its name
-    int     leadsTo;                        // the one that the party comes to now
+    int     leadsTo, toX, toZ;              // the one that the party comes to now, and where on it, in dots
+    int     part;                           // of that map, when it is several places (port/game/mapplaces.c), or 0
     int     isKnown;                        // to the player (mapworld.c)
 } viewTown_t;
 
@@ -116,7 +117,7 @@ const char *MapView_PlaceName( int map );   // "" for some
 // What there is in the other maps comes off the disc, a map at a time (port/game/mapplaces.c), and is kept.
 void MapView_BeginPlaces( void );           // for a look at the world of now: a few maps are read again, as the story has them
 int  MapView_ReadPlaces( void );            // the next map; 1 when there are no more
-void MapView_CountPlace( int map, viewTreasure_t *of );     // that a place's door leads to, with all that is behind it
+void MapView_CountPlace( const viewTown_t *town, viewTreasure_t *of );      // what its door leads to, with all that is behind it
 int  MapView_CountUnmarked( viewTreasure_t *places, int most );     // those that no door of the worlds leads to; how many
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
 

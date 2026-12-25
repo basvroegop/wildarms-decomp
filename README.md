@@ -48,3 +48,7 @@ The following are copyrighted, and `.gitignore` keeps them out:
 - build output;
 - SDK headers;
 - BIOS files.
+
+## Licence
+
+MIT, for `port/` and `tools/` only (`LICENSE`). `src/` and `include/` are the game's source put together again, and not ours to license.

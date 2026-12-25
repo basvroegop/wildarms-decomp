@@ -2,14 +2,15 @@
 //
 // The game's data keeps its PlayStation addresses: at run time the files of the disc are loaded where the
 // console loads them, and every global of the game is the absolute address the matching build gives it (the
-// symbol table of build/<module>.elf). Only the functions are native. This tool makes the three things that
+// list port/names.txt). Only the functions are native. This tool makes the three things that
 // needs, for one module (WILDARMS.EXE, an overlay, a map program, ...):
 //
-//   modtool names <psyq names> <module>           a --redefine-syms list for objcopy: an overlay's functions get
+//   modtool names <module>                        a --redefine-syms list for objcopy: an overlay's functions get
 //                                                 the module's name in front, library functions "psx_"
+//   modtool psyq                                  of that list only what is about library functions
 //   modtool asm <module> <in.s> <out.s> [report]  rewrites GCC's assembly: definitions of globals go away and
 //                                                 each global becomes "name = 0x800xxxxx"
-//   modtool table <psyq names> <module>...        the table of functions per module (assembly), from which the
+//   modtool table <module>...                     the table of functions per module (assembly), from which the
 //                                                 disc layer (port/sys/modules.c) patches a jump to the native
 //                                                 function over each MIPS function it reads. With it a list of what
 //                                                 in the module is no data that the port reads: machine code and so on
@@ -28,13 +29,20 @@
 static int          windows;                        // -w
 static const char   *lead = "";                     // what the compiler puts before every C name
 
-static void WriteNames( module_t *m )
+static void WritePsyqNames( void )
 {
     int i;
 
     for ( i = 0; i < psyqCount; i++ ) {
         printf( "%s%s %spsx_%s\n", lead, psyqNames[i], lead, psyqNames[i] );
     }
+}
+
+static void WriteNames( module_t *m )
+{
+    int i;
+
+    WritePsyqNames();
     for ( i = 0; i < m->count; i++ ) {
         symbol_t *s = &m->syms[i];
 
@@ -236,7 +244,6 @@ static void WriteTable( module_t *main, int count, char **names )
     const char  *table = windows ? ".section .rdata,\"dr\"" : ".section .rodata";
     const char  *texts = windows ? ".section .rdata$texts,\"dr\"" : ".section .rodata.str";
     int         i, j;
-    unsigned    entry[count], clearFrom[count], clearTo[count];
 
     printf( "# made by port/tools/modtool.c: the functions of every module and their native versions\n" );
     printf( "\t%s\n", table );
@@ -244,11 +251,7 @@ static void WriteTable( module_t *main, int count, char **names )
         module_t m;
 
         LoadModule( &m, names[i] );
-        entry[i] = clearFrom[i] = clearTo[i] = 0;
-        if ( IsProgram( names[i] ) ) {
-            entry[i] = m.entry;
-            ClearedPart( &m, &clearFrom[i], &clearTo[i] );
-        } else {
+        if ( !IsProgram( names[i] ) ) {
             MarkMainFunctions( &m, main );
         }
         qsort( m.syms, m.count, sizeof( symbol_t ), CompareAddrs );
@@ -272,22 +275,24 @@ static void WriteTable( module_t *main, int count, char **names )
                     texts, s->name, table );
         }
         printf( "\t.long 0, 0, 0\n%s_ranges:\n", names[i] );
-        FindRanges( &m );
-        for ( j = 0; j < rangeCount; j++ ) {
-            printf( "\t.long 0x%x, 0x%x, %d\n", ranges[j].from, ranges[j].to, ranges[j].kind );
+        for ( j = 0; j < m.rangeCount; j++ ) {
+            printf( "\t.long 0x%x, 0x%x, %d\n", m.ranges[j].from, m.ranges[j].to, m.ranges[j].kind );
         }
-        printf( "\t.long 0x%x, 0, 0\n", moduleEnd );
+        printf( "\t.long 0x%x, 0, 0\n", m.end );
         free( m.syms );
     }
     printf( "\t.globl %sportModules\n%sportModules:\n", lead, lead );
     for ( i = 0; i < count; i++ ) {
         const char  *file;
         unsigned    offset, base;
+        module_t    m;
 
+        LoadModule( &m, names[i] );
         DiscPlace( names[i], &file, &offset, &base );
         printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions, 0x%x, 0x%x, 0x%x, %s_ranges\n\t%s\n"
-                "1:\t.string \"%s\"\n2:\t.string \"%s;1\"\n\t%s\n", offset, base, names[i], entry[i],
-                clearFrom[i], clearTo[i], names[i], texts, names[i], file, table );
+                "1:\t.string \"%s\"\n2:\t.string \"%s;1\"\n\t%s\n", offset, base, names[i], IsProgram( names[i] ) ? m.entry : 0,
+                m.clearFrom, m.clearTo, names[i], texts, names[i], file, table );
+        free( m.syms );
     }
     printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0, 0\n%s", windows ? "" : "\t.section .note.GNU-stack,\"\",@progbits\n" );
 }
@@ -412,9 +417,11 @@ int main( int argc, char **argv )
         argc--;
         argv++;
     }
-    if ( argc >= 4 && !strcmp( argv[1], "names" ) ) {
-        LoadPsyqNames( argv[2] );
-        LoadModule( &m, argv[3] );
+    if ( argc == 2 && !strcmp( argv[1], "psyq" ) ) {
+        LoadModule( &m, "main" );
+        WritePsyqNames();
+    } else if ( argc == 3 && !strcmp( argv[1], "names" ) ) {
+        LoadModule( &m, argv[2] );
         WriteNames( &m );
     } else if ( argc >= 5 && !strcmp( argv[1], "asm" ) ) {
         LoadModule( &m, argv[2] );
@@ -423,14 +430,13 @@ int main( int argc, char **argv )
             MarkMainFunctions( &m, &mainModule );
         }
         RewriteAsm( &m, argv[3], argv[4], argc > 5 ? argv[5] : NULL );
-    } else if ( argc >= 4 && !strcmp( argv[1], "table" ) ) {
-        LoadPsyqNames( argv[2] );
+    } else if ( argc >= 3 && !strcmp( argv[1], "table" ) ) {
         LoadModule( &mainModule, "main" );
-        WriteTable( &mainModule, argc - 3, argv + 3 );
+        WriteTable( &mainModule, argc - 2, argv + 2 );
     } else if ( argc >= 4 && !strcmp( argv[1], "states" ) ) {
         return CheckStates( argv[2], argc - 3, argv + 3 );
     } else {
-        Die( "usage: [-w] names|asm|table|states ..." );
+        Die( "usage: [-w] names|psyq|asm|table|states ..." );
     }
     return 0;
 }

@@ -10,12 +10,12 @@
 # ASPECT=16:9 (or 16:10, or 3440x1440 for a screen's) measures a wider picture.
 # OPTIONS="--fill-strips" gives the program any option more. With --sixty among them there is a line for the pictures between of a battle.
 # PROGRAM=build/port/wasm/x86-64/wildarms measures the 64-bit program. SCENES="field guardian" picks some of field, menus, flight, battle, guardian, FACTORS="3" some of the resolutions. Nothing else should run beside it.
-# The pack holds the program, the names of the matching build, and saves: for your own machines only.
+# The pack holds the program, the names of the game's variables, and saves: for your own machines only.
 if [ "$1" = pack ]; then
     cd "$(dirname "$0")/../.." || exit 1
     tar czf build/port/wildarms-speed.tar.gz --transform='s,^port/tests/speed.sh$,speed.sh,;s,^,wildarms-speed/,' \
-        port/tests/speed.sh $(find port/tests -name '*.play') build/port/wildarms build/boot.elf build/opening.elf \
-        build/main.elf build/ut0.elf build/port/cards/SCEVMC0-SCUS94608.mcd build/port/cards/wild-arms.14496.mcd \
+        port/tests/speed.sh $(find port/tests -name '*.play') port/names.txt build/port/wildarms \
+        build/port/cards/SCEVMC0-SCUS94608.mcd build/port/cards/wild-arms.14496.mcd \
         build/port/cards/wild-arms.14504.mcd && ls -l build/port/wildarms-speed.tar.gz
     exit
 fi
