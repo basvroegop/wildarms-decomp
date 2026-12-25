@@ -23,7 +23,7 @@ typedef struct {
     int         level;                          // 0: nobody
 } momentMember_t;
 
-enum { ROOM_NONE, ROOM_ON_TOP, ROOM_IN_BATTLE };   // where a message of the port's (sys/achievemessage.c) lies over no window: nowhere, at the top, below it
+enum { ROOM_NONE, ROOM_ON_FIELD, ROOM_IN_BATTLE };  // whether a message of the port's (sys/achievemessage.c) may lie over the picture: not now, or where the game is
 int  Moment_MessageRoom( void );
 
 const char *Moment_Objection( void );           // why there can be no state of now, or NULL

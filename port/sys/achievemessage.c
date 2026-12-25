@@ -4,9 +4,8 @@
 // They come one after another. The time of one begins with the first picture that has it, so nothing is missed behind the settings menu or in
 // the dark before a battle.
 //
-// Its place is one where nothing else is. In a battle that is below the line with the names of the skills; while the battle's menu is open
-// its windows are everywhere, and the message rests until the turn begins. Elsewhere it is at the top, beside the small map and
-// fast forward's sign, which have the corners.
+// Its place is always the upper left (decided by the user), beside fast forward's sign and the small map when that has this corner. In a battle
+// it may lie over the name of a skill. While the battle's menu is open its windows are everywhere, and the message rests until the turn begins.
 #include <stdio.h>
 #include <string.h>
 #include "port.h"
@@ -23,8 +22,8 @@
 #define BOX_W           ( LINE_LETTERS * MENU_LETTER_STEP + 2 * EDGE )
 #define BOX_H           ( LINES * LINE_STEP + 2 * EDGE )
 #define TOP             18                              // of 240 lines, below the edge that a television hides
-#define TOP_IN_BATTLE   62
 #define SIDE            24                              // room for the sign
+#define SIDE_OF_MAP     94                              // and for the small map (minimap.c)
 
 #define GROUND          0x181828
 #define FRAME           0xA0A0A0
@@ -135,7 +134,7 @@ int AchieveMessage_HasChanged( void )
 // The rows come from the top down.
 void AchieveMessage_Draw( unsigned *dots, int row, int w, int h, int more, int by )
 {
-    int across = by * ( w - more > 320 ? 2 : 1 ), down = by * ( h > 256 ? 2 : 1 ), wide = w * by / across, inBattle, x, y, at;
+    int across = by * ( w - more > 320 ? 2 : 1 ), down = by * ( h > 256 ? 2 : 1 ), x, y, at;
 
     if ( row == 0 ) {
         Step();
@@ -147,13 +146,11 @@ void AchieveMessage_Draw( unsigned *dots, int row, int w, int h, int more, int b
         MakeBox();
         left = BLANKS;
     }
-    inBattle = Moment_MessageRoom() == ROOM_IN_BATTLE;
-    y = row / down - ( ( inBattle ? TOP_IN_BATTLE : TOP ) - ( 240 - h * by / down ) / 2 );
+    y = row / down - ( TOP - ( 240 - h * by / down ) / 2 );
     if ( y < 0 || y >= boxH ) {
         return;
     }
-    at = inBattle ? ( wide - boxW ) / 2 : smallMap == SMALLMAP_UPPER_LEFT ? wide - SIDE - boxW
-       : smallMap == SMALLMAP_UPPER_RIGHT ? SIDE : ( wide - boxW ) / 2;
+    at = smallMap == SMALLMAP_UPPER_LEFT && Moment_MessageRoom() != ROOM_IN_BATTLE ? SIDE_OF_MAP : SIDE;
     for ( x = 0; x < boxW * across; x++ ) {
         dots[at * across + x] = box[y * BOX_W + x / across];
     }

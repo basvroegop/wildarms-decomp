@@ -43,7 +43,7 @@ void Moment_Places( momentPlaces_t *to )
 int Moment_MessageRoom( void )
 {
     if ( !( runFlags & RUNF_BATTLE ) ) {
-        return ROOM_ON_TOP;
+        return ROOM_ON_FIELD;
     }
     return btlLoadState == -1 && btlCtx->state == BTL_STATE_INPUT ? ROOM_NONE : ROOM_IN_BATTLE;
 }

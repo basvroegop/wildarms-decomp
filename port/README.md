@@ -990,8 +990,8 @@ question, no file. A player has logged in at the real server (2026-12-25, on Win
 - on or off; "Log in", with name and password; the list, what is earned at the top, the last first, with the points, how far a count is, and the date; "Log out", pressed twice.
 - Name and password are typed on a real keyboard, or on one that is drawn: the pad goes about, cross takes a letter, square takes the last one back, L1 and R1 lead to capitals and signs, START goes on, circle
   goes back. Ctrl+V pastes. The password is shown as stars, but for the letter typed last.
-- What is earned is said over the picture for five seconds, "Achievement (5)" with its points and below that its title, one after another. The place is the top of the picture, beside the small map and the sign of fast forward. In a battle it is below the line with the
-  skills' names, and while the battle's menu is open the message waits. The same box says how many are earned at the start, that the connection is gone, and that it is back.
+- What is earned is said over the picture for five seconds, "Achievement (5)" with its points and below that its title, one after another. The place is always the upper left (the user, 2026-12-25), beside the sign
+  of fast forward, and beside the small map when that has this corner. In a battle it may lie over a skill's name for that long; while the battle's menu is open the message waits. The same box says how many are earned at the start, that the connection is gone, and that it is back.
 
 **Rules** (https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24 and again on 2026-12-25). Ports are welcome in casual mode without asking. Hardcore is switched off right after
 `rc_client_create`, and nothing in the port turns it on; so there are no leaderboards either. The set is the original game's, found by the sum of the player's own disc. Only the name and their key ("token") are
