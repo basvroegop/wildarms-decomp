@@ -20,6 +20,7 @@ is not to be passed on, and belongs below build/port/.
     quick, special   the quick way into a battle, where our own primitives are in the game's lists, as tiles and as a whirl, the
                      first in a wider picture with more dots
     controller       "Controller Config.", with our rows and buttons
+    speed            a battle that goes faster, and its sign
     world            the large map: the map of the world, with the treasures of all places read off the disc
     sixty            a battle with 60 pictures a second, and the pictures between
     fight_...        battles with one action each: an ARM, spells, a Guardian, monsters' skills, whole Auto Battles
@@ -91,6 +92,7 @@ for plan in (1, 4):
 # Not with the strips filled: in the pieces of the ground (port/game/ground.c) the two compilers round some textures' dots differently
 RUNS['sixty'] = (*RUNS['fight_arm'][:3], ('--skip-intro', '--sixty', '--aspect=16:10', '--resolution=2',
                                           '--shot-middle=380-560:out/sixty-between'))
+RUNS['speed'] = (BEST, RUNS['fight_arm'][1].replace('fight_arm', 'speed'), RUNS['fight_arm'][2], ('--skip-intro', '--battle-speed=2'))
 
 
 def options(name):
