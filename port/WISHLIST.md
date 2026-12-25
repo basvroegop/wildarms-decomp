@@ -275,6 +275,8 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
 (`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
 picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
 ends before it is at nothing.
+- A second choice in the setting (user, 2026-12-25): "Off", "After Analyze", "Always". With the middle one a bar is there only for the kinds of enemy on which the player has cast Analyze at some time. The port has to
+  remember which kinds those are, per game as it does with what has been seen of the maps (`port/sys/seen.c`), since the original keeps no list of it.
 
 **Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
 of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:

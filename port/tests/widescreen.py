@@ -31,6 +31,7 @@ NAME picks checks by the start of their names; without one, all of them.
     slow        a machine on which drawing takes too long: the resolution goes down, the game keeps its pace
     speed       what drawing costs in the field, over the world and in battles: 4:3, 16:9 and 21:9 at 3 x; with --all every
                 shape at every resolution, twelve minutes
+    cover       the black cover of the scene of map 77 begins at the edge, and ends where it does at 4:3
     desk_shape  a window takes the shape, and the full screen is filled; needs the image with a desktop, as deck.py's desk_
 
 saves needs the cards in build/port/cards, maps and effects the listings of `tools/dk make maps`. That the shape changes in mid-game
@@ -867,6 +868,37 @@ def centred():
     return ', '.join(text) + ', as at 4:3 with nothing beside them'
 
 
+def cover():
+    """A scene of map 77: a black cover comes in from the left while the picture moves, up to half of the original's."""
+    def one(name, options):
+        base = OUT / ('cover-' + name.replace(' ', '-').replace(':', '-').replace(',', ''))
+        shutil.copy(CARD_OF_PLACES, base.with_suffix('.mcd'))
+        done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none',
+                               '--card1=%s' % base.with_suffix('.mcd'), '--play=port/tests/widescreen/cover.play,slot=0,name=%s' % base, *options],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        base.with_suffix('.mcd').unlink()
+        assert done.returncode == 0, '%s ends with %d' % (name, done.returncode)
+        found = []
+        shots = pictures_of(done.stdout.decode('latin1')) if options else [(path, read(path), (0, 0, 0, 0))
+                                                                         for path in sorted(OUT.glob(base.name + '-*.png'))]
+        for path, rows, (_, _, start, _) in shots:
+            columns = [any(any(row[at:at + 3]) for row in rows[STRIP:-STRIP * 2]) for at in range(0, len(rows[0]), 3)]
+            found.append((columns.index(True), columns[-1], start))
+        return found
+
+    kinds = {'usual': (), **{name: KINDS[name] for name in ('16:10', '16:9', '21:9')}, **{'filled ' + name: more for name, more in FILLED.items()}}
+    runs = dict(zip(kinds, POOL.map(lambda pair: one(*pair), kinds.items())))
+    usual = [black for black, *_ in runs.pop('usual')]
+    assert len(usual) == 24 and usual[0] == 0 and usual[-1] == 160 and len(set(usual)) > 5, 'the cover does not come: %s' % usual
+    for name, found in runs.items():
+        assert len(found) == len(usual), '%s: %d pictures' % (name, len(found))
+        for number, (was, (black, isRightSeen, start)) in enumerate(zip(usual, found)):
+            most = was * (160 + start) // 160
+            assert abs(black - most) <= 1, '%s, picture %d: black up to column %d, not %d' % (name, number, black, most)
+            assert isRightSeen, '%s, picture %d: black at the right edge' % (name, number)
+    return '%d pictures in %d shapes: black from the edge up to the same place, and none on the right' % (len(usual), len(runs))
+
+
 # ===== Time and the screen =====
 
 def slow():
@@ -972,7 +1004,7 @@ def sheet():
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
           saves, maps, menu, effects, seams, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
-          filled_fights, windows, centred, sheet)
+          filled_fights, windows, centred, cover, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

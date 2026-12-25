@@ -54,6 +54,7 @@ static int      sideCount;
 
 #define MAPS_OWN        0x100
 #define STAYS           0x200                       // and a sky of small pieces: Backdrops_Stays
+#define COVER           0x400                       // or a black cover from the left: Backdrops_Covers
 #define WORDS           0xFF
 
 // Whether the program of the map has made this primitive: it lies in the memory that has the program.
@@ -64,7 +65,7 @@ static int IsMapsOwn( const unsigned long *word )
 
 static int KindOf( const unsigned long *word )
 {
-    return !IsMapsOwn( word ) ? 0 : Backdrops_Stays( word ) ? MAPS_OWN | STAYS : MAPS_OWN;
+    return !IsMapsOwn( word ) ? 0 : Backdrops_Stays( word ) ? MAPS_OWN | STAYS : Backdrops_Covers( word ) ? MAPS_OWN | COVER : MAPS_OWN;
 }
 
 static void Take( const unsigned long *word, int length )
@@ -360,6 +361,28 @@ static void InField( const unsigned long *word, int length, int by, int x0, int 
     draw.clipY1 = clipY1;
 }
 
+// A black cover that comes in from the left edge while the map scrolls, up to column COVER_MOST. Here it comes from this picture's edge and
+// has to be at the same column in the end, so it is a little faster. It is drawn once, with the game's own primitives.
+#define COVER_MOST      160
+
+static const unsigned long *Cover( const unsigned long *word )
+{
+    static unsigned long    wider[3];
+    STATE_OUT( "used at once", wider );
+    int                     w = word[2] & 0x3FF, left = scene.left + scene.shift;
+
+    if ( w == 0 || left >= 0 ) {
+        return word;
+    }
+    if ( w < COVER_MOST ) {
+        w = left + w * ( COVER_MOST - left ) / COVER_MOST;
+    }
+    wider[0] = word[0];
+    wider[1] = Place( left, Signed11( word[1] >> 16 ) + draw.ofsY );
+    wider[2] = ( word[2] & 0xFFFF0000 ) | ( w - left );
+    return wider;
+}
+
 static void DrawSides( void )
 {
     int i, at;
@@ -382,7 +405,7 @@ static void DrawSides( void )
                 draw.mask = *word;
                 break;
             default:
-                if ( *word >> 24 >= 0x20 && *word >> 24 < 0x80 ) {
+                if ( *word >> 24 >= 0x20 && *word >> 24 < 0x80 && !( s->packets[at] & COVER ) ) {
                     InField( word, s->packets[at] & WORDS, STAGE_X + s->by - scene.shift, STAGE_X + s->left,
                              STAGE_X + s->right - 1, s->packets[at] & ~WORDS );
                 }
@@ -450,7 +473,13 @@ void Wide_Draw( const unsigned long *word, int length )
     x0 = x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0;
     x1 = x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1;
     if ( scene.kind == WIDE_FIELD && !onScreen ) {
-        InField( word, length, by, x0, x1, KindOf( word ) );
+        int kind = KindOf( word );
+
+        if ( kind & COVER ) {
+            word = Cover( word );
+            x0 = STAGE_X + scene.left;
+        }
+        InField( word, length, by, x0, x1, kind );
     } else {
         OnStage( word, length, by, 0, x0, x1 );
     }
