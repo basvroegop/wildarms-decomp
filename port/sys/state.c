@@ -360,6 +360,7 @@ const char *State_TakeFrom( const stateBody_t *from )
     Corner_Forget();
     Wide_TakenUp();
     MiniMap_TakenUp();
+    HpBars_TakenUp();
     CardFiles_Forget();
     Display_TakenUp();
     State_ForgetLeftovers();

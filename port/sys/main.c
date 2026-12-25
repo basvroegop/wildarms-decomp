@@ -185,6 +185,8 @@ static void Usage( void )
         "                                  deck, nintendo, keyboard, or auto: those of the controller that plays\n"
         "  --volume=N                      0 to 10 (the default)\n"
         "  --quick-battle, --no-quick-battle   a short fade and everybody stands ready, or the original's way into a battle\n"
+        "  --enemy-hp=KIND                 bars of the enemies' HP: off (the default), analyzed (only of those the spell\n"
+        "                                  Analyze has told of once), or always\n"
         "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
         "  --fast-forward=N                off (the default), 2, 3 or 4: so many times as fast, the music as it was\n"
         "  --forward-hold=B, --forward-hold2=B       the buttons to hold for it, as in the game's Controller Config.: none, a\n"
