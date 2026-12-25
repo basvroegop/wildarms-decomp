@@ -46,11 +46,11 @@ static const char *LoadSdl( void )
     char    path[PATH_MAX];
     void    *library = NULL;
 
-    if ( Package_Path( PACKAGE_SDL, path ) ) {
+    if ( Package_Path( OWN_SDL, path ) ) {
         library = dlopen( path, RTLD_NOW | RTLD_LOCAL );
     }
     if ( !library ) {
-        library = dlopen( SYSTEM_SDL, RTLD_NOW | RTLD_LOCAL );
+        library = dlopen( Port_OnWindows() ? WINDOWS_SDL : SYSTEM_SDL, RTLD_NOW | RTLD_LOCAL );
     }
     if ( !library ) {
         return dlerror();
@@ -856,7 +856,7 @@ static void StartSound( void )
 void Window_OpenSound( void (*fill)( short *out, int count ) )
 {
     fillSound = fill;
-    sdl.SetHint( SDL_HINT_AUDIO_DEVICE_APP_NAME, "Wild Arms" );
+    sdl.SetHint( SDL_HINT_AUDIO_DEVICE_APP_NAME, GAME_TITLE );
     StartSound();
 }
 
@@ -893,10 +893,7 @@ static void KeepSound( void )
 
 int Window_Possible( void )
 {
-#ifdef _WIN32
-    return 1;
-#endif
-    if ( Port_OnMac() ) {
+    if ( Port_OnMac() || Port_OnWindows() ) {
         return 1;
     }
     const char *x = getenv( "DISPLAY" ), *wayland = getenv( "WAYLAND_DISPLAY" );
@@ -908,13 +905,13 @@ int Window_Message( const char *text )
 {
     const char *wrong = LoadSdl();
 
-    if ( wrong || sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
+    if ( wrong || sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, GAME_TITLE, text, NULL ) ) {
         Log_Always( "no message box: %s", wrong ? wrong : sdl.GetError() );     // for one, without X11's own fonts
 #if !defined( _WIN32 ) && !defined( __wasm__ )  // there windows/start.c or wasm/outside/say.c shows the box
         unsetenv( "LD_PRELOAD" );               // Steam's, for games; these are programs of the system
         unsetenv( "LD_LIBRARY_PATH" );
-        execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
-        execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );
+        execlp( "kdialog", "kdialog", "--title", GAME_TITLE, "--error", text, NULL );
+        execlp( "zenity", "zenity", "--error", "--title", GAME_TITLE, "--text", text, NULL );
 #endif
     }
     return 1;
@@ -946,7 +943,7 @@ void Window_Open( void )
     SDL_RendererInfo info;
 
     Window_Init();
-    window = sdl.CreateWindow( "Wild Arms", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+    window = sdl.CreateWindow( GAME_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                WidthFor( aspect, 720 ), 720,
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
                                | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );

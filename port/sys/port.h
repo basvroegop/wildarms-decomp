@@ -45,23 +45,26 @@ void Port_MissingFunction( const char *name ) __attribute__(( noreturn ));
 void Port_Stub( const char *name, const char *what );
 void Port_Exit( int code ) __attribute__(( noreturn ));     // the normal end: prints the totals
 
+typedef enum { SYSTEM_LINUX, SYSTEM_MAC, SYSTEM_WINDOWS } system_t;     // the 64-bit program's outside knows these numbers (Host_System)
+
 #ifdef __wasm__
-int Port_OnMac( void );                                     // the 64-bit program learns there where it runs: port/wasm/inside/posix.c
+system_t Port_System( void );                               // the 64-bit program learns there where it runs: port/wasm/inside/posix.c
 #define BITS            ""
 #else
-#define Port_OnMac()    0
+#ifdef _WIN32
+#define Port_System()   SYSTEM_WINDOWS
+#else
+#define Port_System()   SYSTEM_LINUX
+#endif
 #define BITS            "32-bit "                           // libraries that it needs
 #endif
+#define Port_OnMac()    ( Port_System() == SYSTEM_MAC )
+#define Port_OnWindows() ( Port_System() == SYSTEM_WINDOWS )
 
 /* ===== Started by a player (package.c) ===== */
 
-#ifdef _WIN32
-#define PACKAGE_SDL     "SDL2.dll"
-#define SYSTEM_SDL      "SDL2.dll"
-#define MAC_SDL         ""
-#else
 #include "places.h"
-#endif
+#define OWN_SDL         ( Port_OnMac() ? MAC_SDL : Port_OnWindows() ? WINDOWS_SDL : PACKAGE_SDL )
 #define MAC_DATA        "Library/Application Support/Wild Arms/"            // in the player's folder
 
 // These write a path of at most PATH_MAX bytes.

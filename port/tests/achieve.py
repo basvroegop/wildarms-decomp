@@ -45,7 +45,7 @@ from achieve_server import ACHIEVEMENTS, NAME, PASSWORD, TOKEN, Server      # no
 
 OUT = Path('build/port/achieve')
 STAND_IN = os.path.abspath('port/tests/achieve')    # its "curl"
-WINDOWS = 'build/port/windows/wildarms.exe'
+WINDOWS = os.environ.get('WINDOWS', 'build/port/windows/wildarms.exe')      # or build/port/wasm/windows/wildarms.exe, the 64-bit one
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
 

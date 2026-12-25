@@ -10,7 +10,10 @@
 
 // What Linux has and other systems do not is used only here and there, with another way beside it. PLAIN_POSIX (make HOST=plain) takes the other ways on Linux
 // as well, to see that they work, and has its files where a Mac has them.
-#if defined( __linux__ ) && !defined( PLAIN_POSIX )
+// Windows is not much like either: files of its own for most of it, in windows/.
+#if defined( _WIN32 )
+#define ON_WINDOWS
+#elif defined( __linux__ ) && !defined( PLAIN_POSIX )
 #define ON_LINUX
 #else
 #define AS_ON_MAC
@@ -55,15 +58,24 @@ int  Sdl_ShowBox( const char *text );                   // a message; whether it
 /* ===== say.c ===== */
 
 int  Say_Box( const char *text );                       // the whole work of "wildarms --message TEXT"
+void Say_InBox( const char *text, int goesOn );         // a new run of the program that does that
 
-/* ===== crash.c ===== */
+/* ===== crash.c, stop.c ===== */
+
+#define INSIDE_PREFIX   "w2c_game_"                     // of wasm2c's names for the functions of the inside
 
 void Crash_Init( void );
 void Crash_InitThread( void );
 void Crash_PrintCalls( void );
+void Crash_PrintName( const char *name );               // as it is in the inside's own C; without the prefix
 void Crash_Stop( const char *format, ... ) __attribute__(( noreturn, format( printf, 1, 2 ) ));
+void Crash_StopQuietly( const char *format, ... ) __attribute__(( noreturn, format( printf, 1, 2 ) ));
 
 /* ===== main.c ===== */
+
+#ifdef ON_WINDOWS
+void Windows_Start( int argc, char **argv );            // windows/start.c: before anything else
+#endif
 
 extern int  argCount;
 extern char **args;

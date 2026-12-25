@@ -59,16 +59,21 @@ int Package_IsPackaged( void )
 {
     char path[PATH_MAX];
 
-    return Package_Path( Port_OnMac() ? MAC_SDL : PACKAGE_SDL, path );
+    return Package_Path( OWN_SDL, path );
 }
 
 #ifndef _WIN32                                  // that one is in windows/start.c
 void Package_DataPath( const char *name, char *path )
 {
-    const char  *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" );
+    const char  *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" ), *chosen = getenv( "WILDARMS_DATA" );
     int         length;
 
-    if ( Port_OnMac() ) {
+    if ( Port_OnWindows() ) {                   // the outside asks Windows for the folder and puts it there (wasm/outside/windows/start.c)
+        if ( !chosen || !*chosen ) {
+            Port_Stop( "Windows does not say where the folder \"Saved Games\" is." );
+        }
+        length = snprintf( path, PATH_MAX, "%s/%s", chosen, name );
+    } else if ( Port_OnMac() ) {
         length = snprintf( path, PATH_MAX, "%s/" MAC_DATA "%s", home ? home : ".", name );
     } else if ( data && *data == '/' ) {
         length = snprintf( path, PATH_MAX, "%s/wildarms/%s", data, name );

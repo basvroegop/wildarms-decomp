@@ -25,9 +25,9 @@ $(OUT)/rcheevos/%.o: RC_CFLAGS += -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -Dclock_
 $(OUT)/sys/main.o: SYS_CFLAGS += -Dmain=Port_Main
 $(patsubst port/%.c,$(OUT)/%.o,$(HOST_C)): $(wildcard port/sys/windows/include/*.h port/sys/windows/include/*/*.h) port/windows.mk
 
-$(OUT)/resource.o: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manifest port/windows.mk
+$(OUT)/resource.o: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manifest port/sys/windows/wildarms.ico port/sys/places.h port/windows.mk
 	@mkdir -p $(@D)
-	$(TARGET)-windres -o $@ $<
+	$(TARGET)-windres -I . -o $@ $<
 
 # At a fixed place, as on Linux: the 24 bits of a primitive's tag have to reach the program (port/README.md, 3), so no
 # address space layout randomization. "Large address aware" gives a 32-bit program the addresses from 0x80000000.

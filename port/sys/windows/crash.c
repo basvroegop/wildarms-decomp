@@ -11,6 +11,7 @@
 #include <ucontext.h>
 #include <unistd.h>
 #include "../port.h"
+#include "host.h"
 
 /* ===== Names ===== */
 
@@ -90,9 +91,10 @@ static void LoadSymbols( void )
 
 void Crash_PrintPlace( unsigned addr )
 {
-    const char  *name = Module_FunctionAt( addr );
-    HMODULE     module;
-    int         i;
+    const char          *name = Module_FunctionAt( addr );
+    char                module[80];
+    unsigned long long  from;
+    int                 i;
 
     if ( name ) {
         fprintf( stderr, "    0x%08X  %s (the MIPS function, no native version)\n", addr, name );
@@ -108,13 +110,8 @@ void Crash_PrintPlace( unsigned addr )
             fprintf( stderr, "    0x%08X  %s + 0x%X\n", addr, symbols[i].name, addr - symbols[i].addr );
             return;
         }
-    } else if ( GetModuleHandleExA( GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                                    (const char *)addr, &module ) ) {
-        char path[MAX_PATH * 3];
-
-        GetModuleFileNameA( module, path, sizeof( path ) );
-        name = strrchr( path, '\\' );
-        fprintf( stderr, "    0x%08X  %s + 0x%X\n", addr, name ? name + 1 : path, addr - (unsigned)module );
+    } else if ( Windows_ModuleOf( (const void *)addr, module, sizeof( module ), &from ) ) {
+        fprintf( stderr, "    0x%08X  %s + 0x%X\n", addr, module, addr - (unsigned)from );
         return;
     }
     fprintf( stderr, "    0x%08X\n", addr );
@@ -150,32 +147,6 @@ void Crash_PrintCalls( void )
 }
 
 /* ===== Faults ===== */
-
-static int NumberOf( unsigned code )        // the signal Linux would send, 0 for what is no fault
-{
-    switch ( code ) {
-    case EXCEPTION_ACCESS_VIOLATION:
-    case EXCEPTION_IN_PAGE_ERROR:
-    case EXCEPTION_STACK_OVERFLOW:
-        return SIGSEGV;
-    case EXCEPTION_ILLEGAL_INSTRUCTION:
-    case EXCEPTION_PRIV_INSTRUCTION:
-        return SIGILL;
-    case EXCEPTION_INT_DIVIDE_BY_ZERO:
-    case EXCEPTION_INT_OVERFLOW:
-        return SIGFPE;
-    case EXCEPTION_BREAKPOINT:
-    case EXCEPTION_SINGLE_STEP:
-        return SIGTRAP;
-    }
-    return 0;
-}
-
-static const char *NameOf( int number )
-{
-    return number == SIGSEGV ? "Segmentation fault" : number == SIGILL ? "Illegal instruction"
-           : number == SIGFPE ? "Division by zero" : "Breakpoint";
-}
 
 static void ToLinux( const EXCEPTION_RECORD *fault, const CONTEXT *from, greg_t *to )
 {
@@ -217,7 +188,7 @@ static void Stop( int number, unsigned addr, const CONTEXT *regs )
     if ( InterlockedExchange( &stopping, 1 ) ) {
         _exit( 3 );                             // a fault in here
     }
-    fprintf( stderr, "[%5d] STOP %s", frameCount, NameOf( number ) );
+    fprintf( stderr, "[%5d] STOP %s", frameCount, Windows_FaultName( number ) );
     if ( number == SIGSEGV ) {
         fprintf( stderr, " at address 0x%08X", addr );
     }
@@ -238,17 +209,17 @@ static void Stop( int number, unsigned addr, const CONTEXT *regs )
 static LONG CALLBACK OnFault( EXCEPTION_POINTERS *fault )
 {
     CONTEXT         *regs = fault->ContextRecord;
-    int             number = NumberOf( fault->ExceptionRecord->ExceptionCode );
+    int             number = Windows_FaultNumber( fault->ExceptionRecord->ExceptionCode );
     unsigned        addr = number == SIGSEGV ? fault->ExceptionRecord->ExceptionInformation[1] : 0;
     ucontext_t      context;
-    HMODULE         module;
+    char            module[80];
+    unsigned long long from;
 
     if ( !number ) {
         return EXCEPTION_CONTINUE_SEARCH;
     }
     if ( !InProgram( regs->Eip ) && !InProgram( regs->Esp )
-         && GetModuleHandleExA( GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                                (const char *)regs->Eip, &module ) ) {
+         && Windows_ModuleOf( (const void *)regs->Eip, module, sizeof( module ), &from ) ) {
         return EXCEPTION_CONTINUE_SEARCH;
     }
     ToLinux( fault->ExceptionRecord, regs, context.uc_mcontext.gregs );
@@ -265,7 +236,7 @@ static LONG CALLBACK OnFault( EXCEPTION_POINTERS *fault )
 static LONG WINAPI OnLostFault( EXCEPTION_POINTERS *fault )
 {
     const EXCEPTION_RECORD  *record = fault->ExceptionRecord;
-    int                     number = NumberOf( record->ExceptionCode );
+    int                     number = Windows_FaultNumber( record->ExceptionCode );
 
     Log_Always( "exception 0x%08lX", record->ExceptionCode );
     Stop( number ? number : SIGSEGV, record->NumberParameters > 1 ? record->ExceptionInformation[1] : 0, fault->ContextRecord );

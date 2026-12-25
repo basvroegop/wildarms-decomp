@@ -14,13 +14,12 @@ HOST_CC_x86-64 := gcc -m64
 HOST_CC_arm64  := aarch64-linux-gnu-gcc
 HOST_CC_mac    := clang -arch arm64 -arch x86_64 -Xarch_x86_64 -msse4.1 -mmacosx-version-min=11.0
 HOST_CC_plain  := clang -m64 -DPLAIN_POSIX
-# without a window so far (port/STUDY-INSTALLER.md)
-HOST_CC_windows := zig cc -target x86_64-windows-gnu -msse4.1 -g0 -DWASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 -Iport/wasm/outside/windows -include port/wasm/outside/windows/before.h
+HOST_CC_windows := zig cc -target x86_64-windows-gnu -msse4.1 -g0 -DWASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 -include port/wasm/outside/windows/before.h
 HOST_LD_x86-64 := -ldl -rdynamic
 HOST_LD_arm64  := -ldl -static
 HOST_LD_mac    := -rdynamic
 HOST_LD_plain  := -ldl -rdynamic
-HOST_LD_windows := -s -Wl,--stack,8388608
+HOST_LD_windows := -s -Wl,--stack,8388608 -Wl,--subsystem,windows -lole32 -lshell32 -luuid -lwinhttp
 HOST_CC   := $(HOST_CC_$(HOST))
 HOST_OUT  := $(WASM_OUT)/$(HOST)
 PROGRAM   := $(HOST_OUT)/wildarms$(if $(filter windows,$(HOST)),.exe)
@@ -31,8 +30,17 @@ PART_O    := $(patsubst $(GENERATED)/%.c,$(HOST_OUT)/c/%.o,$(PART_C))
 OUTSIDE_H := port/wasm/host.mk $(wildcard port/wasm/outside/*.h) port/sys/net.h port/sys/places.h port/sys/sdl.h
 # of port/sys/ only these two are outside as well
 OUTSIDE_O := $(patsubst port/wasm/outside/%.c,$(HOST_OUT)/%.o,$(wildcard port/wasm/outside/*.c)) $(HOST_OUT)/sys/http.o $(HOST_OUT)/sys/nettext.o
+OUTSIDE_CFLAGS :=
+
+# For Windows some files have another version in outside/windows/, and below them is what the 32-bit program has there for Linux' functions (port/sys/windows/).
 ifeq ($(HOST),windows)
-OUTSIDE_O := $(patsubst %,$(HOST_OUT)/%.o,calls jumps main sdl threads windows/windows)
+OUTSIDE_H += $(wildcard port/wasm/outside/windows/*.h port/sys/windows/*.h port/sys/windows/include/*.h port/sys/windows/include/*/*.h)
+OUTSIDE_O := $(patsubst %,$(HOST_OUT)/%.o,calls jumps main network sdl stop threads $(patsubst %,windows/%,block crash files start) \
+    $(patsubst %,sys/%,nettext $(patsubst %,windows/%,faults http posix shell threads)))
+OUTSIDE_CFLAGS := -Iport/wasm/outside/windows -Iport/sys/windows/include -DSDL_MAIN_HANDLED -D_FILE_OFFSET_BITS=64 -I$(HOST_OUT)
+RESOURCE  := $(HOST_OUT)/resource.res
+# no time in the program: the same source gives the same file, on Linux and on Windows
+export SOURCE_DATE_EPOCH := 0
 endif
 
 # An access outside the block's memory is a fault of the processor, so nothing has to be looked at before one; and one whose result is not used may go.
@@ -49,14 +57,23 @@ $(HOST_OUT)/c/%.o: $(GENERATED)/%.c $(OUTSIDE_H)
 $(HOST_OUT)/sys/%.o: port/sys/%.c $(OUTSIDE_H)
 	@mkdir -p $(@D)
 	@echo "CC $(HOST) $<"
-	@$(HOST_CC) $(HOST_CFLAGS) -Wall -c -o $@ $<
+	@$(HOST_CC) $(OUTSIDE_CFLAGS) $(HOST_CFLAGS) -Wall -c -o $@ $<
 $(HOST_OUT)/%.o: port/wasm/outside/%.c $(OUTSIDE_H) $(PART_C)
 	@mkdir -p $(@D)
 	@echo "CC $(HOST) $<"
-	@$(HOST_CC) $(HOST_CFLAGS) -D_GNU_SOURCE -Wall -c -o $@ $<
+	@$(HOST_CC) $(OUTSIDE_CFLAGS) $(HOST_CFLAGS) -D_GNU_SOURCE -Wall -c -o $@ $<
 
-$(PROGRAM): $(PART_O) $(OUTSIDE_O)
-	$(HOST_CC) -o $@ $(PART_O) $(OUTSIDE_O) -lm -pthread $(HOST_LD_$(HOST))
+# the names of the inside's functions, for what is said of a fault; and what Windows wants to know of the program before it starts
+$(HOST_OUT)/windows/crash.o: $(HOST_OUT)/names.inc
+$(HOST_OUT)/names.inc: $(PART_C)
+	@mkdir -p $(@D)
+	@sed -n 's/^[a-z0-9_]* w2c_game_\([A-Za-z0-9_]*\)(w2c_game\*.*);$$/NAME( \1 )/p' $(GENERATED)/game-impl.h > $@
+$(HOST_OUT)/resource.res: port/sys/windows/wildarms.rc port/sys/windows/wildarms.manifest port/sys/windows/wildarms.ico port/sys/places.h
+	@mkdir -p $(@D)
+	zig rc /i . -- $< $@
+
+$(PROGRAM): $(PART_O) $(OUTSIDE_O) $(RESOURCE)
+	$(HOST_CC) -o $@ $(PART_O) $(OUTSIDE_O) $(RESOURCE) -lm -pthread $(HOST_LD_$(HOST))
 
 clean:
 	rm -rf $(HOST_OUT)

@@ -17,6 +17,9 @@ int main( int argc, char **argv )
     if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
         return Say_Box( argv[2] );                      // from w2c_env_Host_Say: the inside is not needed for that
     }
+#ifdef ON_WINDOWS
+    Windows_Start( argc, argv );
+#endif
     argCount = argc;
     args = argv;
     Crash_Init();
@@ -56,10 +59,12 @@ u32 Inside_Text( const char *text )
     return copy;
 }
 
-u32 w2c_env_Host_System( struct w2c_env *unused )
+u32 w2c_env_Host_System( struct w2c_env *unused )       // system_t of port/sys/port.h
 {
-#ifdef AS_ON_MAC
-    return 1;                                           // SYSTEM_MAC of port/wasm/inside/host.h
+#if defined( ON_WINDOWS )
+    return 2;
+#elif defined( AS_ON_MAC )
+    return 1;
 #else
     return 0;
 #endif
