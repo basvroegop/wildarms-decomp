@@ -16,7 +16,7 @@ case $? in
     126|127) say "Wild Arms cannot start here: the system has no 32-bit C library (glibc), or this folder may hold no programs.
 $wrong"
         exit 1 ;;
-    *)  say "$(echo "$wrong" | sed -n '/STOP /,/^    0x/{s/.*STOP //;/^    0x/d;p}')"
+    *)  say "$(echo "$wrong" | sed -n '/STOP /,/^    /{s/.*STOP //;/^    /d;p}')"
         exit 1 ;;
 esac
 

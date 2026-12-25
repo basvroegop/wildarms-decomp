@@ -10,8 +10,11 @@
 // All else in the 8 GB is closed: an access there is a fault of the processor (crash.c), and nothing has to be looked at before one.
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include "outside.h"
 
@@ -33,21 +36,35 @@ static const struct {
 };
 
 #define PARTS           ( sizeof( parts ) / sizeof( *parts ) )
+#ifndef MAP_NORESERVE
+#define MAP_NORESERVE   0
+#endif
 #define SCRATCHPAD      0x1F800000u
 
 // Memory without a name that can stand at more than one address.
 static int OpenMemory( void )
 {
-#ifdef __APPLE__
-    char    name[40];
-    int     file;
-
-    snprintf( name, sizeof( name ), "/wildarms-%d", (int)getpid() );
-    file = shm_open( name, O_RDWR | O_CREAT | O_EXCL, 0600 );
-    shm_unlink( name );
-    return file;
-#else
+#ifdef ON_LINUX
     return memfd_create( "wildarms", MFD_CLOEXEC );
+#else
+    char        name[PATH_MAX];
+    const char  *folder = getenv( "TMPDIR" );
+    int         file;
+
+    snprintf( name, sizeof( name ), "/wildarms-%d", (int)getpid() );        // a Mac takes 31 characters
+    shm_unlink( name );                                 // of a program with the same number that ended between these two lines
+    file = shm_open( name, O_RDWR | O_CREAT | O_EXCL, 0600 );
+    if ( file >= 0 ) {
+        shm_unlink( name );
+        return file;
+    }
+    snprintf( name, sizeof( name ), "%s/wildarms-XXXXXX", folder ? folder : "/tmp" );       // an ordinary file will do as well
+    file = mkstemp( name );
+    if ( file >= 0 ) {
+        unlink( name );
+        fcntl( file, F_SETFD, FD_CLOEXEC );
+    }
+    return file;
 #endif
 }
 

@@ -302,8 +302,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = deck.OUT = OUT
     deck.SHIM = OUT / 'deck_shim.so'
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'],
-                   check=True)
+    deck.build_shim()
     checks = (same_controller, same_prompt, same_menus, same_battle, same_save, places, change, pads, letters)
     failed = done = 0
     for check in checks:                                    # places first makes the pictures the last three compare with

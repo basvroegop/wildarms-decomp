@@ -1,4 +1,4 @@
-// host.h -- what the inside of the 64-bit program asks of its outside, beside what WASI has (files, clocks, threads)
+// host.h -- what the inside of the 64-bit program asks of its outside, beside what WASI has (files, clocks, threads) and SDL2 (sdl.h)
 //
 // Inside is everything that is compiled for wasm32: the whole port. Outside (port/wasm/outside/) is what an operating system does. A pointer is a number
 // of 32 bits here; there it gets the place of the block added.
@@ -7,11 +7,28 @@
 
 #define HOST( name )    __attribute__(( import_module( "env" ), import_name( #name ) )) name
 
+// The same wasm, and the C that is made of it, is for every system: what depends on that is asked for while the program runs.
+#define SYSTEM_LINUX    0
+#define SYSTEM_MAC      1
+int  HOST( Host_System )( void );
+int  HOST( Host_Processors )( void );
+int  HOST( Host_ZoneOffset )( long long time );                         // seconds that the clock on the wall is ahead of UTC then
+
 int  HOST( Host_Folder )( char *to, int size );                         // the folder the program was started in; its length, 0: none
+int  HOST( Host_ProgramFile )( char *to, int size );                    // the program itself; the length of the path without a 0 behind it, 0: unknown
+int  HOST( Host_SameFile )( int from, int to );                           // dup2; 0: errno's number is not 0
 int  HOST( Host_RealPath )( const char *path, char *to, int size );     // where links lead; 0: errno's number is not 0
+
 int  HOST( Host_Wait )( volatile int *word, int value, long long nanoseconds );     // as wasm's memory.atomic.wait32 and .notify
 int  HOST( Host_Wake )( volatile int *word, int count );
+void HOST( Host_LendThread )( void );                                   // never returns: SDL's thread for the sound takes the place of this one (sdl.c)
+
 void HOST( Host_PrintCalls )( void );                                   // to stderr: the functions that are running, the last first
+void HOST( Host_HoldSignals )( void );                                  // SIGTERM and its like, in this thread and all that it starts from now on
+void HOST( Host_WaitForSignal )( char *name, int size );                // for one of those
 void HOST( Host_Say )( const char *text, int goesOn );                  // in a box; goesOn: a warning, no end
+
+// One question to a server (port/sys/net.h). body is from malloc.
+void HOST( Host_Ask )( const char *agent, const char *url, const char *post, const char *type, int *status, char **body, unsigned *size );
 
 #endif

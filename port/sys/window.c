@@ -16,8 +16,11 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <unistd.h>
-#include <SDL2/SDL.h>
 #include "port.h"
+#include "sdl.h"
+#ifdef __wasm__
+#include "../wasm/inside/sdl.h"
+#endif
 
 int             windowOpen;
 int             windowFull, windowWhole;        // settings (settings.c); keys change them too
@@ -26,28 +29,20 @@ volatile int    screenW, screenH;               // what there is to fill: the op
 
 /* ===== SDL2 ===== */
 
-// the functions used, reached as sdl.Init and so on
-#define SDL_FUNCTIONS( F )                                                                                          \
-    F( Init ) F( GetError ) F( SetHint ) F( CreateWindow ) F( SetWindowFullscreen ) F( ShowCursor )                 \
-    F( CreateRenderer ) F( GetRendererInfo ) F( GetRendererOutputSize ) F( CreateTexture ) F( DestroyTexture )      \
-    F( UpdateTexture ) F( SetTextureScaleMode ) F( SetRenderTarget ) F( SetRenderDrawColor ) F( RenderClear )       \
-    F( RenderCopy ) F( RenderPresent ) F( PollEvent ) F( GameControllerOpen ) F( QuitSubSystem )                    \
-    F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \
-    F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
-    F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver ) F( GetWindowFlags ) F( GetWindowSize ) F( SetWindowSize )     \
-    F( GetWindowDisplayIndex ) F( GetDisplayUsableBounds ) F( SetHintWithPriority ) F( GameControllerGetType )          \
-    F( GameControllerGetVendor ) F( GameControllerGetProduct ) F( GameControllerMapping ) F( free ) F( GetKeyFromScancode ) \
-    F( StartTextInput ) F( StopTextInput ) F( GetClipboardText )
-
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
 static struct {
     SDL_FUNCTIONS( DECLARE )
-} sdl;
+} sdl;                  // sdl.Init and so on
 
 // Returns what is wrong, or NULL.
 static const char *LoadSdl( void )
 {
+#ifdef __wasm__                                 // the 64-bit program: its outside loads it, from the same places
+#define TAKE( name )    sdl.name = SDL_##name;
+    SDL_FUNCTIONS( TAKE )
+    return Sdl_Load();
+#else
     char    path[PATH_MAX];
     void    *library = NULL;
 
@@ -67,6 +62,7 @@ static const char *LoadSdl( void )
     }
     SDL_FUNCTIONS( LOAD )
     return NULL;
+#endif
 }
 
 /* ===== The pictures on their way from the game to the window ===== */
@@ -765,7 +761,7 @@ static int IsForText( const SDL_KeyboardEvent *event )
     }
     if ( event->state == SDL_PRESSED && key == SDL_SCANCODE_BACKSPACE ) {
         PutText( "\b" );
-    } else if ( event->state == SDL_PRESSED && event->keysym.sym == SDLK_v && event->keysym.mod & KMOD_CTRL ) {
+    } else if ( event->state == SDL_PRESSED && event->keysym.sym == SDLK_v && event->keysym.mod & ( KMOD_CTRL | KMOD_GUI ) ) {
         text = sdl.GetClipboardText();                      // out of a program that keeps passwords
         if ( text ) {
             PutText( text );
@@ -778,36 +774,40 @@ static int IsForText( const SDL_KeyboardEvent *event )
 
 static void OnKey( const SDL_KeyboardEvent *event )
 {
-    int         down = event->state == SDL_PRESSED;
-    unsigned    i;
+    SDL_Scancode    key = event->keysym.scancode;
+    int             down = event->state == SDL_PRESSED;
+    unsigned        i;
 
     if ( event->repeat ) {
-        if ( event->keysym.scancode == SDL_SCANCODE_BACKSPACE ) {
+        if ( key == SDL_SCANCODE_BACKSPACE ) {
             IsForText( event );
         }
         return;
     }
-    if ( down && ( event->keysym.scancode == SDL_SCANCODE_F11
-                   || ( event->keysym.scancode == SDL_SCANCODE_RETURN && ( event->keysym.mod & KMOD_ALT ) ) ) ) {
+    if ( down && ( key == SDL_SCANCODE_F11
+                   || ( key == SDL_SCANCODE_RETURN && ( event->keysym.mod & KMOD_ALT ) ) ) ) {
         windowFull = !windowFull;
         return;
     }
-    if ( event->keysym.scancode == SDL_SCANCODE_F1 ) {
+    if ( Port_OnMac() && !down && ( key == SDL_SCANCODE_LGUI || key == SDL_SCANCODE_RGUI ) ) {
+        keysHeld = menuKeyHeld = 0;                             // with the Command key held a Mac does not always say that another one is let go
+    }
+    if ( key == SDL_SCANCODE_F1 || ( Port_OnMac() && key == SDL_SCANCODE_COMMA && ( !down || event->keysym.mod & KMOD_GUI ) ) ) {
         menuKeyHeld = down ? BUTTON_L3 | BUTTON_R3 : 0;
         return;
     }
-    if ( down && event->keysym.scancode == SDL_SCANCODE_F10 ) {
+    if ( down && key == SDL_SCANCODE_F10 ) {
         windowWhole = !windowWhole;
         return;
     }
-    if ( down && event->keysym.scancode == SDL_SCANCODE_TAB && ( event->keysym.mod & KMOD_ALT ) ) {
+    if ( down && key == SDL_SCANCODE_TAB && ( event->keysym.mod & KMOD_ALT ) ) {
         return;                                                 // to another window
     }
     if ( IsForText( event ) ) {
         return;
     }
     for ( i = 0; i < sizeof( keys ) / sizeof( keys[0] ); i++ ) {
-        if ( keys[i].key == event->keysym.scancode ) {
+        if ( keys[i].key == key ) {
             keysHeld = down ? keysHeld | keys[i].button : keysHeld & ~keys[i].button;
         }
     }
@@ -896,6 +896,9 @@ int Window_Possible( void )
 #ifdef _WIN32
     return 1;
 #endif
+    if ( Port_OnMac() ) {
+        return 1;
+    }
     const char *x = getenv( "DISPLAY" ), *wayland = getenv( "WAYLAND_DISPLAY" );
 
     return ( x && *x ) || ( wayland && *wayland );
@@ -907,7 +910,7 @@ int Window_Message( const char *text )
 
     if ( wrong || sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL ) ) {
         Log_Always( "no message box: %s", wrong ? wrong : sdl.GetError() );     // for one, without X11's own fonts
-#ifndef _WIN32                                  // there windows/start.c shows the box, without SDL
+#if !defined( _WIN32 ) && !defined( __wasm__ )  // there windows/start.c or wasm/outside/say.c shows the box
         unsetenv( "LD_PRELOAD" );               // Steam's, for games; these are programs of the system
         unsetenv( "LD_LIBRARY_PATH" );
         execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
@@ -922,7 +925,7 @@ void Window_Init( void )
     const char *wrong = LoadSdl();
 
     if ( wrong ) {
-        Port_Stop( "The window needs the 32-bit SDL2 library: %s", wrong );
+        Port_Stop( "The window needs the " BITS "SDL2 library: %s", wrong );
     }
     sdl.SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1" );            // crash.c has them
     sdl.SetHint( SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "0" );
@@ -933,7 +936,7 @@ void Window_Init( void )
         wrong = "no screen was found";      // SDL's last resort: the game would run with nothing to see
     }
     if ( wrong ) {
-        Port_Stop( "No window can be opened: %s.\n\nWithout a screen, or without the system's 32-bit libraries for X11, "
+        Port_Stop( "No window can be opened: %s.\n\nWithout a screen, or without the system's " BITS "libraries for X11, "
                    "which Steam needs as well, the game cannot run.", wrong );
     }
 }

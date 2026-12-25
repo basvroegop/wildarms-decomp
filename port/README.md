@@ -242,12 +242,15 @@ all memory is one block that begins at 0; `wasm2c` makes C of it again, in which
     WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 -j8                   # build/port/wasm/x86-64/wildarms
     WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 HOST=arm64 -j8        # build/port/wasm/arm64/wildarms, for Linux
 
-**Linux and Windows keep the 32-bit program**, built as before; it is the answer key for this one. **What there is now** (2026-12-25) is the whole game without a window: all 165 programs and overlays,
-battles, save states, mods, the settings menu, the maps. A window, sound that can be heard, a controller and a way to the network are still to be made (`port/wasm/inside/window.c`, `http.c`).
+**Linux and Windows keep the 32-bit program**, built as before; it is the answer key for this one. **What there is now** (2026-12-25) is the whole port: the game with all 165 programs and overlays, window, sound,
+controllers, settings, save states, mods, maps, achievements. A package for Linux, as that of the 32-bit program:
+
+    docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
 
 ### Where the line is
 
-**The whole port is inside the block, `port/sys` too.** Outside is only what an operating system does: memory, threads, files, faults, the clock (`port/wasm/outside/`, 1000 lines). The plan was to
+**The whole port is inside the block, `port/sys` too.** Outside is only what an operating system does: memory, threads, files, faults, the clock (`port/wasm/outside/`, 1700 lines). The plan was to
 leave `port/sys` outside, as 64-bit code. Against that:
 
 - It has 20,000 lines, and they and the library look at each other's variables in both directions. Every pointer over that border would need the place of the block added or taken away by hand, and one
@@ -256,7 +259,16 @@ leave `port/sys` outside, as 64-bit code. Against that:
   32-bit program to this one and back.
 - It costs no speed (below), so drawing need not be outside for that.
 
-Of `port/sys`, nine files are about an i386 processor or an operating system. Six have another version in `port/wasm/inside/`; the three that compare the port with the original's own code (`twins.c` ..) are left out.
+Of `port/sys`, eight files are about an i386 processor or an operating system. Five have another version in `port/wasm/inside/`; the three that compare the port with the original's own code (`twins.c` ..) are left out.
+
+**The window, sound and controllers** are `port/sys/window.c` and `sound.c`, inside, the same as in the 32-bit program. They call SDL2's functions by their names; those are imports of the wasm program, and
+`port/wasm/outside/sdl.c` has one line for most of the 45: pointers get the block's place, and what SDL2 gives (a window, a texture, a controller) goes inside as a number. Three things need more:
+- *An event* is copied as it is: it has 56 bytes and the same layout on both sides, for those that the port reads.
+- *The sound* is asked for on a thread that SDL2 has made, of which the inside knows nothing. So a thread of the inside lends it its place (`Host_LendThread`): the callback runs in here as if it were that one.
+- *Loading.* SDL2 is loaded with `dlopen` when a window is opened, not linked, on a Mac too. A run without a window needs none, one that finds none can say so, and the same lines find the one in the package, in the app or on the system.
+
+A question to a server goes out whole: `port/sys/http.c` is compiled for the outside as it is and starts the system's `curl` (`outside/network.c`), which a Mac has too, with the system's certificates. A message box comes from a new run of
+the program, as in the 32-bit one, but that run stays outside (`outside/say.c`).
 
 ### How it goes
 
@@ -275,7 +287,7 @@ Of `port/sys`, nine files are about an i386 processor or an operating system. Si
 | own stacks | wasm keeps on its stack only the variables that have an address, and the place of that stack is a variable. `Port_CallOnStack` sets it. The calls themselves stay on the machine's stack |
 | `setjmp` | the machine's, called by the function itself (`after.h`), with the place of wasm's stack beside it (`jumps.c`). Only `main` uses it |
 | functions of the game that the port gets in before (`before.S`) | `port/wasm/inside/before.c`, in C |
-| threads (the sound, work shared out over the cores) | wasm's own: WASI's C library with pthreads. A new thread gets a copy of the instance, for its own stack and variables; the memory is the same. Waiting is `threads.c` |
+| threads (the sound, work shared out over the cores) | wasm's own: WASI's C library with pthreads. A new thread gets a copy of the instance, for its own stack and variables; the memory is the same. Waiting is `threads.c`. What is atomic in our C has to be made so again in `after.h`: `wasm2c` writes it as ordinary reads and writes, for a memory that is said not to be shared |
 | files | WASI's calls, answered by `files.c` with the same numbers for open files on both sides |
 | memory | `block.c`: 8 GB of addresses, of which some megabytes are used. The console's RAM is at 0 and at 0x80000000, as on the console, so there is nothing to do for reads through NULL. All else is closed, and an access there is a fault with a report as ever; so no access has to be checked before |
 
@@ -298,8 +310,21 @@ the game's stack, half of one angle, one variable of the scripts.
 **One battle goes another way than in the ordinary 32-bit program**, for the variables that the game reads before it sets them: in `scene_menu` the monsters run away before the second round, and the script waits for a menu that
 does not come. The 32-bit program with zeroes there does the same. So it is 1107 of 1108 of `battles.py`, and the same script fails in `sixty.py`, `sound.py` and `widescreen.py`.
 
-The other suites run with `PROGRAM=build/port/wasm/x86-64/wildarms`. These pass but for that script: `battles.py`, `resolution.py same`, `sixty.py same`, `states.py` (`again`, `files`, `save`; and `wasm`: states of either program in the other),
-`widescreen.py`, `minimap.py`, `largemaps.py`. Of the others all passes that needs no window, no network, and no comparison with the original's own code (`--sound-twins`, `--film-twins`: that is for an i386): `settings.py`, `mods.py`, `quickbattle.py`, `forward.py`, `start.py`, `sound.py`.
+The other suites run with `PROGRAM=build/port/wasm/x86-64/wildarms`; those with a window or a desktop in an image that has a 64-bit SDL2 as well:
+
+    docker build -t wildarms-test64 -f port/docker/Dockerfile.test64 port/docker
+    WILDARMS_IMAGE=wildarms-test64 PROGRAM=build/port/wasm/x86-64/wildarms port/pk port/tests/deck.py
+
+| suite, 2026-12-25 | the 64-bit program |
+|---|---|
+| `achieve.py`, `buttons.py`, `forward.py`, `mods.py`, `quickbattle.py`, `settings.py`, `start.py` | all good; `unpack_` of `start.py` left out, for it wants the original's own code |
+| `deck.py`: cards, window, sleep, controllers and sound devices that come and go, focus, endings, the package | all good but `window_pace`, see below |
+| `sound.py device_`, `widescreen.py desk_shape` | all good |
+| `wasm.py` and the parts of `deck.py` about buttons, sleep, endings, focus, sound and cards, with the program that does all as on a Mac (`HOST=plain`) | all good |
+
+The tests that look at the pace (`window_pace`, `slow`, `letgo`, `sleep`) want a machine that has nothing else to do: beside other builds they fail now and then for both programs. `window_pace`, which has seven
+programs at once, did so in every try that day, for the battle at 60 Hz. That battle by itself: 4 to 13 pictures of 1203 at an uneven pace, 4 to 9 with the 32-bit program (the test wants less than 25). And in
+eight times 22 seconds of logos and film both have 1 to 4 of 860.
 
 **Two Guardians have another light.** Gurdijeff (rune 0) and Zephyr (rune 20) tell the light where to stand with a pointer to the place instead of the place. The console takes the pointer itself for a coordinate, and whatever comes behind it for the others. In
 this program a struct is always handed over as a pointer, so the light stands where it was meant to. The colours of some models differ for that; nothing else does.
@@ -315,6 +340,38 @@ this program a struct is always handed over as a pointer, so the light stands wh
 | a Guardian | 0.79 / 2.3 | 0.74 / 1.9 | 2.80 / 9.0 | 2.78 / 8.6 |
 
 The program has 5.5 MB (32 bits: 5.3), and is made from nothing in 40 seconds with 6 cores; the C for another processor in 16 seconds more.
+
+### On a Mac
+
+What differs per system is small and all of it is outside, in plain POSIX. The other ways stand beside Linux's own (`ON_LINUX` in `outside.h`), and `HOST=plain` takes them on Linux, compiled by clang, to see that they work:
+
+| | Linux | a Mac |
+|---|---|---|
+| memory at two places | `memfd_create` | `shm_open`, or a file without a name |
+| waiting until a time | a condition with the monotonic clock | the same by how long; on `plain` by the clock of the day |
+| the clock that does not count sleep | `CLOCK_MONOTONIC` | `CLOCK_UPTIME_RAW` |
+| the program itself, its files | `/proc/self/exe`, `~/.local/share/wildarms` | `_NSGetExecutablePath`, `~/Library/Application Support/Wild Arms` |
+| the calls at a fault | the unwinder | the frames, from the registers of the fault: x29 on Apple's processors, rbp on Intel's |
+| saving for good | `fsync` | `F_FULLFSYNC` |
+
+Without a Mac this much of it can be tested, with room for memory with a name (Docker gives 64 MB, too little for more than two programs at once):
+
+    WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 HOST=plain -j8
+    docker run --shm-size=4g ... wildarms-test64 port/tests/mac.sh                 # as an app: its folders, its disc image, its SDL2
+    docker run --shm-size=4g ... wildarms-wasm port/tests/mac_app.sh               # the scripts below, from the archive to the app, with stand-ins for Apple's commands
+
+No memory is ever made executable, all pieces of the block are multiples of 64 KB (a Mac's pages have 16), and SDL2 runs on the first thread.
+
+**The last step is a makefile of its own**, `port/wasm/host.mk`, that Apple's `make` of 2006 understands. It needs the generated C, `clang` and nothing else; `HOST=mac` makes one program for both kinds of Mac:
+
+    WILDARMS_IMAGE=wildarms-mac port/pk port/package/make-mac.sh compile           # (port/docker/Dockerfile.mac) compiles it here as well, with zig
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-mac.sh             # build/port/wildarms-mac.tar.gz
+
+and on the Mac, in the folder that comes out of the archive, `./make-app.sh`, or `./make-app.sh --check DISC`: it compiles, makes and signs `Wild Arms.app` (without a name: `codesign --sign -`), starts the program for each processor
+the Mac has, and plays two minutes without a window that have to give the same pictures and sound as here. Without Apple's command line tools it takes the program that zig has made on the PC. `port/package/README-mac.txt` is for whoever uses it.
+
+**The app is not notarised**: on another Mac than where it was made, the player has to allow it by hand. macOS may then start it from a copy elsewhere, from where nothing beside it can be seen; so it also looks for the
+disc image in `disc` in its own folder, and makes that.
 
 ## The settings menu
 
@@ -1585,6 +1642,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
+| `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
@@ -1645,7 +1703,8 @@ Ideas for after that, all optional: `WISHLIST.md`.
 ## Layout
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
-  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs.
+  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs,
+  `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
 - `port/layout.ld`: where the variables lie (decision 3).
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
@@ -1666,5 +1725,5 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: what both know of the matching build); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
-- `port/package/`: the packages for Linux and Windows: SDL2, the script that brings it into Steam, the texts for the player.
+- `port/package/`: the packages for Linux (32 and 64 bits) and Windows: SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.
