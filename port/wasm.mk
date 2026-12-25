@@ -132,8 +132,8 @@ $(OUT)/linked.wasm: $(ALL_O) $(OUT)/link.o $(OUT)/wasm/inside/first.o $(OUT)/was
 	$(WCC) -o $@ @$(OUT)/objects.txt $(WASM_LDFLAGS)
 	@$(WASMTOOL) layout < $(OUT)/game.map
 
-# Two things of the threads wasm2c cannot do yet: waiting for a word to change becomes a call of ours (port/wasm/outside/threads.c), and the memory
-# is said not to be shared, which it is all the same: then each access is an ordinary one, and only those that are atomic in our C are so.
+# Two things of the threads wasm2c cannot do yet: waiting for a word to change becomes a call of ours (port/wasm/outside/threads.c), and the memory is said not to
+# be shared, or each and every access would become one that no compiler may move or join. Those that are atomic in our C are made so again (outside/after.h).
 $(OUT)/game.wasm: $(OUT)/linked.wasm $(MAKEFILES)
 	$(WABT)/bin/wasm2wat --enable-threads $< | sed -e 's/memory\.atomic\.wait32\( offset=0\)\?$$/call $$Host_Wait/' -e 's/memory\.atomic\.notify\( offset=0\)\?$$/call $$Host_Wake/' \
 	    -e '/(import "env" "memory"/s/ shared//' > $(OUT)/game.wat
@@ -147,6 +147,8 @@ $(PART_C) &: $(OUT)/game.wasm $(MAKEFILES)
 	@rm -rf $(GENERATED); mkdir -p $(GENERATED)
 	$(WABT)/bin/wasm2c --enable-threads --disable-tail-call --num-outputs=$(PARTS) -n game -o $(GENERATED)/game.c $<
 	@sed -i 's/^#include "game-impl.h"$$/&\n#include "after.h"/' $(PART_C)
+	@others="$$(cat $(PART_C) | grep -o 'i[36][24]_atomic_[a-z0-9_]*' | sort -u | while read -r f; do grep -q "define $$f(" port/wasm/outside/after.h || echo $$f; done)"; \
+	    [ -z "$$others" ] || { echo "port/wasm/outside/after.h has none of its own for: $$others"; false; }
 
 # what the generated C and the outside include of others: the types of wasm2c, the 128-bit numbers for every processor, and SDL2
 $(PART_O) $(OUTSIDE_O): $(LIB_H)/there

@@ -1,0 +1,27 @@
+# For the packages of the 64-bit program: its SDL2 for Linux, built as in Dockerfile, SDL2 for a Mac as SDL's makers give it out, and the licences of
+# what is in the program.
+#     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
+FROM wildarms-wasm
+RUN apt-get update && apt-get install -y --no-install-recommends cmake pkg-config 7zip \
+    libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
+    libxfixes-dev libgl-dev libegl-dev libgles-dev libwayland-dev libxkbcommon-dev \
+    wayland-protocols libdecor-0-dev libpulse-dev libasound2-dev libpipewire-0.3-dev \
+    libudev-dev libdbus-1-dev && rm -rf /var/lib/apt/lists/*
+RUN cd /tmp && tar xf sdl.tar.gz \
+    && cmake -S SDL2-2.30.9 -B b -DCMAKE_BUILD_TYPE=Release -DSDL_STATIC=OFF -DSDL_TEST=OFF -DSDL_KMSDRM=OFF -DSDL_LIBSAMPLERATE=OFF > /tmp/cmake.log \
+    && cmake --build b -j8 > /dev/null && mkdir -p /opt/package/linux && cp -L b/libSDL2-2.0.so.0 /opt/package/linux/ \
+    && strip /opt/package/linux/libSDL2-2.0.so.0 && rm -r b SDL2-2.30.9 && tail -90 /tmp/cmake.log
+
+# for both kinds of Mac in one, signed by its makers
+ADD --checksum=sha256:e8f69d97dcab8faf41654d915ee1451d38a155e31c20945e974643d8d776ca9b https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.dmg /tmp/sdl.dmg
+RUN mkdir -p /opt/package/mac && cd /tmp && 7zz x -snld -osdlmac sdl.dmg > /dev/null && cp -a sdlmac/SDL2/SDL2.framework /opt/package/mac/ \
+    && rm -r sdlmac && find /opt/package/mac ! -path '*/Headers/*'
+
+# licences
+ADD --checksum=sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 https://raw.githubusercontent.com/WebAssembly/wabt/1.0.42/LICENSE /opt/package/licences/wabt.txt
+ADD --checksum=sha256:2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/LICENSE /opt/package/licences/wasi-libc.txt
+ADD --checksum=sha256:23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3 https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/LICENSE-MIT /opt/package/licences/wasi-libc-MIT.txt
+ADD --checksum=sha256:b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/libc-top-half/musl/COPYRIGHT /opt/package/licences/musl.txt
+ADD --checksum=sha256:c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0 https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/libc-bottom-half/cloudlibc/LICENSE /opt/package/licences/cloudlibc.txt
+RUN cp /usr/share/doc/libsimde-dev/copyright /opt/package/licences/simde.txt && cp /opt/sdl/LICENSE.txt /opt/package/licences/SDL2.txt \
+    && chmod -R a+rX /opt/package && ls -lR /opt/package
