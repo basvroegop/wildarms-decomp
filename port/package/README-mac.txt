@@ -1,8 +1,8 @@
-Wild Arms, native port for a Mac: first test version. It runs on Apple's processors and on Intel's, from macOS 11 on.
+Holmcross, a native port of Wild Arms (USA, SCUS-94608) for a Mac: first test version. It runs on Apple's processors and on Intel's, from macOS 11 on.
 
 Making the app
 1. In the Terminal, in this folder:     ./make-app.sh
-   It compiles the program here, some minutes, and makes "Wild Arms.app" in this folder. It needs Apple's command line tools; without them it takes the program
+   It compiles the program here, some minutes, and makes "Holmcross.app" in this folder. It needs Apple's command line tools; without them it takes the program
    that is in the archive already, as does     ./make-app.sh --ready
 2. ./make-app.sh --check "/path/of/Wild Arms (USA).bin"   also plays two minutes of the game without a window and compares pictures and sound with those of the
    PC. (./check.sh DISC x86_64 does it once more as an Intel Mac, through Rosetta.)
@@ -26,7 +26,7 @@ need fn held on most Macs. Controllers of Xbox, PlayStation and Nintendo work ov
 
 When something goes wrong
 log.txt and log-previous.txt in the folder above. From the Terminal the log comes there instead:
-       "Wild Arms.app/Contents/MacOS/wildarms"
+       "Holmcross.app/Contents/MacOS/Holmcross"
 With --check behind it, it only says whether everything it needs is there.
 
 The app is built from your own disc's data and for your own use: do not pass it on, nor this archive. What others have made of it is in the folder "licences".

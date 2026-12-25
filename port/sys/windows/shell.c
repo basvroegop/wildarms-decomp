@@ -108,7 +108,7 @@ void Windows_NeedSdl( void )
     if ( GetModuleFileNameW( NULL, path, MAX_PATH ) && ( name = wcsrchr( path, L'\\' ) ) != NULL ) {
         wcscpy( name + 1, WIDE( WINDOWS_SDL ) );
         if ( GetFileAttributesW( path ) == INVALID_FILE_ATTRIBUTES ) {
-            Windows_ShowBox( WINDOWS_SDL " is not beside the program. Unpack the whole zip into a folder, and start wildarms.exe there." );
+            Windows_ShowBox( WINDOWS_SDL " is not beside the program. Unpack the whole zip into a folder, and start the game there." );
             exit( 2 );
         }
     }

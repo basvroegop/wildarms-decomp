@@ -252,7 +252,7 @@ What could still be done: a button that keeps or takes up at once, without the m
   counters in the battle's code and its 34 overlays, counts pictures and would run at double speed.
 
 **RetroAchievements** (user, 2026-12-24). Done (2026-12-25): `README.md`, "RetroAchievements": their rules, how it works, and what is different in the memory. Left:
-- The owner of the project tells them what `WildArmsPort` is (a message to RAdmin on their site); until then a player gets the warning "Unknown Emulator".
+- The owner of the project tells them what `Holmcross` is (a message to RAdmin on their site); until then a player gets the warning "Unknown Emulator".
 - Playing with an account: whether each achievement comes when it should. Which addresses they look at only somebody who is logged in can see.
 - What was earned without a connection is lost when the game is closed before the connection is back: the library keeps it only while the program runs. Keeping it in a file is possible, but not something that library does.
 

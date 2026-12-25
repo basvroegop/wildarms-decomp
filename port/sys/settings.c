@@ -574,7 +574,7 @@ static void PrintFile( FILE *to, const char *text, const int *write, int all )
     const char  *line, *at = text;
 
     if ( !*text ) {
-        fprintf( to, "# Wild Arms: what is set in the port's settings menu. An option that is not here has its default.\n" );
+        fprintf( to, "# Holmcross: what is set in the port's settings menu. An option that is not here has its default.\n" );
     }
     if ( !strncmp( at, "\xEF\xBB\xBF", 3 ) ) {
         at += 3;

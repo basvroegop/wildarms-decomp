@@ -1,5 +1,5 @@
 #!/bin/bash
-# make-mac.sh -- puts what a Mac needs to make "Wild Arms.app" in build/port/wildarms-mac.tar.gz: the C code of the 64-bit program, SDL2 for a Mac, the script
+# make-mac.sh -- puts what a Mac needs to make "Holmcross.app" in build/port/wildarms-mac.tar.gz: the C code of the 64-bit program, SDL2 for a Mac, the script
 #
 # After make -C port WASM=1:   WILDARMS_IMAGE=wildarms-mac port/pk port/package/make-mac.sh compile    (what "make-app.sh --ready" takes)
 #                              WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-mac.sh

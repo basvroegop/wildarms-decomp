@@ -347,7 +347,7 @@ const char *Mods_Save( void )
         return NULL;                            // this run keeps nothing
     }
     to = open_memstream( &text, &size );
-    fprintf( to, "# Wild Arms: the mods in the folder \"mods\", in their order; where two want the same, the later one wins.\n" );
+    fprintf( to, "# Holmcross: the mods in the folder \"mods\", in their order; where two want the same, the later one wins.\n" );
     for ( i = 0; i < count; i++ ) {
         fprintf( to, "%s %s\n", mods[i].isOn ? "on" : "off", mods[i].name );
     }

@@ -132,7 +132,7 @@ static void WriteKey( void )
     if ( !Settings_Beside( KEY_FILE, path ) ) {
         return;                                             // this run keeps nothing
     }
-    snprintf( text, sizeof( text ), "# Wild Arms: who is logged in at RetroAchievements. The key is as good as the password there: show it to nobody.\n"
+    snprintf( text, sizeof( text ), "# Holmcross: who is logged in at RetroAchievements. The key is as good as the password there: show it to nobody.\n"
               "name %s\nkey %s\n", keptName, keptKey );
     Package_MakeFolders( path );
     folder = File_OpenFolder( path, target );
@@ -194,7 +194,7 @@ void Achieve_Letters( char *to, int size, const char *text )
 /* ===== The library ===== */
 
 #define SERVER              "https://retroachievements.org"
-#define PROGRAM_NAME        "WildArmsPort/1.0.0"        // they know a program by it: letters and digits, a stroke, a number (port/README.md)
+#define PROGRAM_NAME        "Holmcross/1.0.0"           // they know a program by it: letters and digits, a stroke, a number (port/README.md)
 #define SYSTEM_NAME         ( Port_OnMac() ? "macOS" : Port_OnWindows() ? "Windows" : "Linux" )
 
 #define TRY_FIRST           5000                // milliseconds until the server is asked again

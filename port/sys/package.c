@@ -160,7 +160,7 @@ const char *Package_FindDisc( void )
                 return path;
             }
             Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to the folder in which "
-                       "\"Wild Arms\" itself is, or to this one:\n%s%s\n\n(In the Finder: Go, Go to Folder.)", DISC_BYTES, folder, other );
+                       "\"" GAME_TITLE "\" itself is, or to this one:\n%s%s\n\n(In the Finder: Go, Go to Folder.)", DISC_BYTES, folder, other );
         }
         Package_Path( "", folder );
         folder[strlen( folder ) - 1] = 0;

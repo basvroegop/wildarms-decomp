@@ -173,7 +173,7 @@ gives `build/port/wildarms-linux.tar.gz`: the program and its own 32-bit SDL2 (i
 controller libraries when it runs). Steam takes a program but no script, so the program does it all itself when `lib/` with that
 SDL2 is beside it (`port/sys/package.c`): it finds the disc image by its size, starts on the full screen, writes
 `~/.local/share/wildarms/log.txt` (with every change of the buttons and where it came from) and says in a box why it stopped.
-`add-to-steam.sh` makes the menu entry that Steam lists. It needs glibc 2.34 or later and the system's
+`add-to-steam.sh` makes the menu entry that Steam lists, "Holmcross"; an entry "Wild Arms" of before is taken over when it starts the same program, and left alone when it starts another copy. It needs glibc 2.34 or later and the system's
 32-bit X11 and OpenGL libraries, which Steam needs as well; without them, or with the wrong disc image, a box says so (with the
 system's own `kdialog` or `zenity` when SDL cannot show one). For your own use only.
 
@@ -207,7 +207,7 @@ The same program for 32-bit Windows (10 or later, on any 64-bit one), built on L
     WILDARMS_IMAGE=wildarms-windows port/pk make -C port WINDOWS=1 -j8            # build/port/windows/wildarms.exe
     WILDARMS_IMAGE=wildarms-windows port/pk port/package/make-windows.sh          # build/port/wildarms-windows.zip
 
-The zip holds the program, SDL2 and a text for the player: unpack it, put the disc image beside `wildarms.exe`, start that. The
+The zip holds the program, SDL2 and a text for the player: unpack it, put the disc image beside `Holmcross.exe`, start that. The
 options are the same. For your own use only, like the other package.
 
 **Saves, `settings.txt` and the log** are in `Saved Games\Wild Arms` in the player's own folder (`%USERPROFILE%`). That is the place
@@ -253,7 +253,7 @@ all memory is one block that begins at 0; `wasm2c` makes C of it again, in which
 controllers, settings, save states, mods, maps, achievements. A package for Linux, as that of the 32-bit program:
 
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
-    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/Holmcross-linux64.tar.gz
 
 **With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out.
 
@@ -261,7 +261,7 @@ controllers, settings, save states, mods, maps, achievements. A package for Linu
 
     docker build -t wildarms-zig -f port/docker/Dockerfile.zig port/docker                 # after wildarms-wasm
     WILDARMS_IMAGE=wildarms-zig port/pk make -C port WASM=1 HOST=windows -j8               # build/port/wasm/windows/wildarms.exe
-    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-windows64.sh               # build/port/wildarms-windows64.zip
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-windows64.sh               # build/port/Holmcross-windows64.zip
 
 It does all that the 32-bit one does, with the same cards, settings and states in the same folder, and much of it is the same code: `port/sys/windows/` has the threads and clocks, folders, boxes, options,
 WinHTTP and the names of faults for both. In `port/wasm/outside/windows/` is only what is otherwise here:
@@ -273,7 +273,8 @@ WinHTTP and the names of faults for both. In `port/wasm/outside/windows/` is onl
 | `crash.c` | a fault: the calls with the inside's names, from a list that the build takes out of the generated C, for Windows has no `dladdr` |
 | `start.c` | where the messages go: a terminal, a file, or the log |
 
-The name of the game's window, of the boxes and in the file's properties is `GAME_TITLE` in `port/sys/places.h`, for every system. The same source gives the same `wildarms.exe`, byte for byte (no time is written into it);
+The port is called **Holmcross** (the user, 2026-12-25): its windows, boxes and the file's properties (`GAME_TITLE` in `port/sys/places.h`, for every system), and the program and folder of the packages for players. The folders of saves
+and settings are called "Wild Arms" and `wildarms` as ever, and so are our own builds and tests (`build/port/.../wildarms`) and the 32-bit package for tests. The same source gives the same `wildarms.exe`, byte for byte (no time is written into it);
 on Windows itself another one, which plays the same.
 
 **Tested** on Windows 11 (2026-12-25): `windows.py 64`, 19 of 19 the same as on Linux, in every byte of memory; save states of twelve scenes from Linux there and back; achievements against a server of our own, and none asked
@@ -399,7 +400,7 @@ No memory is ever made executable, all pieces of the block are multiples of 64 K
     WILDARMS_IMAGE=wildarms-mac port/pk port/package/make-mac.sh compile           # (port/docker/Dockerfile.mac) compiles it here as well, with zig
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-mac.sh             # build/port/wildarms-mac.tar.gz
 
-and on the Mac, in the folder that comes out of the archive, `./make-app.sh`, or `./make-app.sh --check DISC`: it compiles, makes and signs `Wild Arms.app` (without a name: `codesign --sign -`), starts the program for each processor
+and on the Mac, in the folder that comes out of the archive, `./make-app.sh`, or `./make-app.sh --check DISC`: it compiles, makes and signs `Holmcross.app` (without a name: `codesign --sign -`), starts the program for each processor
 the Mac has, and plays two minutes without a window that have to give the same pictures and sound as here. Without Apple's command line tools it takes the program that zig has made on the PC. `port/package/README-mac.txt` is for whoever uses it.
 
 **The app is not notarised**: on another Mac than where it was made, the player has to allow it by hand. macOS may then start it from a copy elsewhere, from where nothing beside it can be seen; so it also looks for the
@@ -1294,7 +1295,7 @@ question, no file. A player has logged in at the real server (2026-12-25, on Win
 
 **Rules** (https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24 and again on 2026-12-25). Ports are welcome in casual mode without asking. Hardcore is switched off right after
 `rc_client_create`, and nothing in the port turns it on; so there are no leaderboards either. The set is the original game's, found by the sum of the player's own disc. Only the name and their key ("token") are
-kept, never the password. Every question carries a name of our own, `WildArmsPort/1.0.0 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
+kept, never the password. Every question carries a name of our own, `Holmcross/1.0.0 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
 the owner of the project tells them (a message to RAdmin on their site), a player gets a warning "Unknown Emulator", shown as a message and not as an achievement. Faults of achievements in this port are
 reported to this project, not to them.
 

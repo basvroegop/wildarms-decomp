@@ -93,7 +93,7 @@ programs made by zig, for Linux and (in Wine) for Windows: field, menus, battles
 
 ## What the player sees
 
-**One thing to start, "Wild Arms Setup"**, a small program in C with its own window, drawn as the port's settings menu is, for mouse, touch and controller:
+**One thing to start, "Holmcross Setup"**, a small program in C with an ordinary, plain window of its own, for controller, touch, mouse and keyboard, because of the Steam Deck:
 
 1. It looks for the disc image beside itself, in Downloads and on cards, or asks for it, checks size and checksum, and says in words what is wrong: another region, a CUE without its BIN, a compressed image.
 2. It builds, with a bar that is true (the number of files is known: some 570), in a folder of its own. A failure leaves the old game as it was and a log to send.
@@ -120,6 +120,6 @@ Lanes 1 and 2 can go side by side.
 3. The Mac is in the first version.
 4. No signature for Windows; the page says what SmartScreen will show and what to do.
 5. The licence of our own code is MIT, for `port/` and the tools: `LICENSE` in the root. It says that `src/` and `include/` are not ours to license: they are the game's source put together again.
-6. The name is **Wild Arms: Holmcross Edition** (as a file or folder "Wild Arms - Holmcross Edition", for a colon is not allowed there). The folders of saves and settings keep their names, so that nobody loses anything.
+6. The name is **Holmcross**, and nothing else (it was "Wild Arms: Holmcross Edition" for a day): the window, the program, its folder, the app, the entries, "Holmcross Setup". The texts say once what it is, a native port of Wild Arms (USA, SCUS-94608). The folders of saves and settings keep their names, so that nobody loses anything.
 7. No Apple developer account: the page explains how to allow Setup on a Mac.
 8. The disc image: Setup lets the player choose whether it is read where it lies now or is put into the game's folder.
