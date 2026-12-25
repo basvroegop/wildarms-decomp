@@ -108,6 +108,7 @@ def fill(folder, more):
     shutil.rmtree(OUT, ignore_errors=True)
     for place in (OUT / 'out', folder / 'build/port/start', folder / 'out', folder / 'disc', folder / 'build', folder / 'port'):
         place.mkdir(parents=True, exist_ok=True)
+    Path('build/port/start').mkdir(parents=True, exist_ok=True)     # the first two scripts write there
     for link in ('disc', 'build', 'port'):
         (OUT / link).symlink_to(Path(link).absolute())
     shutil.copy('build/port/windows/wildarms.exe', folder)
