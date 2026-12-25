@@ -53,7 +53,7 @@ import resolution                                   # noqa: E402
 
 OUT = Path('build/port/states')
 OTHER = 'build/port/wildarms-other'
-WINDOWS = 'build/port/windows/wildarms.exe'
+WINDOWS = os.environ.get('WINDOWS', 'build/port/windows/wildarms.exe')      # or build/port/wasm/windows/wildarms.exe, the 64-bit one
 WASM = 'build/port/wasm/x86-64/wildarms'
 POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44

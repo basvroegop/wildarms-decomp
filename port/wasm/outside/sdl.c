@@ -16,6 +16,10 @@
 #include "places.h"
 #include "sdl.h"
 
+#ifdef ON_WINDOWS
+#undef CreateWindow                     // one of Windows' own, which stands in the way of SDL_CreateWindow without its SDL_
+#endif
+
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
 static struct {
@@ -27,6 +31,8 @@ static struct {
 static const char *const systemPlaces[] = {
 #ifdef __APPLE__
     "/opt/homebrew/lib/libSDL2-2.0.0.dylib", "/usr/local/lib/libSDL2-2.0.0.dylib", "/Library/Frameworks/SDL2.framework/SDL2"
+#elif defined( ON_WINDOWS )
+    WINDOWS_SDL
 #else
     SYSTEM_SDL
 #endif
@@ -34,7 +40,9 @@ static const char *const systemPlaces[] = {
 
 static void *Load( void )
 {
-#ifdef AS_ON_MAC
+#if defined( ON_WINDOWS )
+    static const char   own[] = WINDOWS_SDL;
+#elif defined( AS_ON_MAC )
     static const char   own[] = MAC_SDL;
 #else
     static const char   own[] = PACKAGE_SDL;
@@ -89,7 +97,7 @@ u32 w2c_env_Host_LoadSdl( struct w2c_env *unused, u32 wrong, u32 size )
 
 int Sdl_ShowBox( const char *text )
 {
-    return !Sdl_Open() && !sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Wild Arms", text, NULL );
+    return !Sdl_Open() && !sdl.ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, GAME_TITLE, text, NULL );
 }
 
 /* ===== What goes over the border ===== */

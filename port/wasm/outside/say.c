@@ -10,6 +10,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include "outside.h"
+#include "places.h"
 
 extern char **environ;
 
@@ -21,19 +22,19 @@ int Say_Box( const char *text )
     unsetenv( "LD_PRELOAD" );                   // Steam's, for games; these are programs of the system
     unsetenv( "LD_LIBRARY_PATH" );
 #ifdef __APPLE__
-    execlp( "osascript", "osascript", "-e", "on run argv", "-e", "display alert \"Wild Arms\" message (item 1 of argv)", "-e", "end run", text, NULL );
+    execlp( "osascript", "osascript", "-e", "on run argv", "-e", "display alert \"" GAME_TITLE "\" message (item 1 of argv)", "-e", "end run", text, NULL );
 #else
-    execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
-    execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );
+    execlp( "kdialog", "kdialog", "--title", GAME_TITLE, "--error", text, NULL );
+    execlp( "zenity", "zenity", "--error", "--title", GAME_TITLE, "--text", text, NULL );
 #endif
     return 1;
 }
 
 // goesOn: waits until the player has read it. If not, the caller ends right after.
-void w2c_env_Host_Say( struct w2c_env *unused, u32 text, u32 goesOn )
+void Say_InBox( const char *text, int goesOn )
 {
     char                path[PATH_MAX];
-    char *const         words[] = { "wildarms", "--message", At( text ), NULL };
+    char *const         words[] = { "wildarms", "--message", (char *)text, NULL };
     int                 length = Files_Program( path, sizeof( path ) - 1 );
     posix_spawnattr_t   how;
     sigset_t            none;
@@ -59,4 +60,9 @@ void w2c_env_Host_Say( struct w2c_env *unused, u32 text, u32 goesOn )
         }
     }
     posix_spawnattr_destroy( &how );
+}
+
+void w2c_env_Host_Say( struct w2c_env *unused, u32 text, u32 goesOn )
+{
+    Say_InBox( At( text ), goesOn );
 }

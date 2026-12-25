@@ -14,14 +14,14 @@ struct __clockid {
 };
 const struct __clockid _CLOCK_THREAD_CPUTIME_ID = { 3 };
 
-int Port_OnMac( void )
+system_t Port_System( void )
 {
     static int system = -1;
 
     if ( system < 0 ) {
         system = Host_System();
     }
-    return system == SYSTEM_MAC;
+    return system;
 }
 
 // WASI starts every program in "/". Relative paths are to mean what they mean to the player.
