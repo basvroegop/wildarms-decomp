@@ -130,7 +130,7 @@ static void Paint( unsigned which )
     } else {
         for ( i = 0; i < LAID_SETS; i++ ) {
             for ( y = 0; which >> i & 1 && y < sets[i].count; y++ ) {
-                Raster_Paint( &laid[i][y], 0, VRAM_ROWS - 1, 0 );
+                Raster_Paint( &laid[i][y], 0, VRAM_ALL - 1, 0 );
             }
         }
     }
@@ -141,11 +141,28 @@ static void Paint( unsigned which )
     }
 }
 
+static void Settle( unsigned which );
+
+// A picture on the stage may take over the zoomed one (port/psyq/zoomed.c), so that has to be there first.
+static void SettleZoomed( unsigned which )
+{
+    unsigned zoomed = 0;
+    int      i;
+
+    for ( i = 0; i < 2; i++ ) {
+        zoomed |= (unsigned)( which >> ( LAID_STAGE + i ) & 1 && sets[LAID_ZOOMED + i].count ) << ( LAID_ZOOMED + i );
+    }
+    if ( zoomed && zoomed != which ) {
+        Settle( zoomed );
+    }
+}
+
 // Every set with the textures of its time.
 static void Settle( unsigned which )
 {
     int i, j, left = 0;
 
+    SettleZoomed( which );
     for ( i = 0; i < LAID_SETS; i++ ) {
         if ( which >> i & 1 && sets[i].count ) {
             unsigned    alike = 0;
@@ -212,7 +229,7 @@ laid_t *Laid_Add( int set, kind_t kind, const box_t *box )
     if ( kind != TILES ) {
         WidenBox( &s->dots, box );
     }
-    s->work += ( box->x1 - box->x0 + 1 ) * ( box->y1 - box->y0 + 1 ) / 2 * ( 1 + fineBy * fineBy / 2 );
+    s->work += ( box->x1 - box->x0 + 1 ) * ( box->y1 - box->y0 + 1 ) / 2 * ( set < LAID_ZOOMED ? 1 + fineBy * fineBy / 2 : 1 );
     rows[set][s->count].from = box->y0;
     rows[set][s->count].to = box->y1;
     laid[set][s->count].kind = kind;
@@ -301,6 +318,9 @@ void Laid_Clear( int x0, int y0, int x1, int y1 )
         if ( i < LAID_STAGE ? box->x0 >= x0 && box->y0 >= y0 && box->x1 <= x1 && box->y1 <= y1
              : Stage_IsCleared( i - LAID_STAGE, x0, y0, x1, y1, &from, &to ) && box->y0 >= from && box->y1 <= to ) {
             Forget( i );
+            if ( i >= LAID_STAGE ) {
+                Forget( LAID_ZOOMED + i - LAID_STAGE );
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ port/game/sides.c        used within one drawing of the sides
 port/game/strips.c       taken out of the game's list again once that is drawn (Strips_Forget, TakeOutOurs in state.c)
 port/game/treasure.c     used within one count, which is made from the game's flags
 port/game/windows.c      used within the drawing of one list (Wide_TakenUp)
+port/game/zoom.c         made again for each picture; the view begins where it has to be (Zoom_Reset, by Wide_TakenUp)
 port/sys/achieve.c       the player's account on the server; how far the achievements are goes into a part of its own (Achievements_KeepProgress)
 port/sys/achievemenu.c   while the menu is open
 port/sys/achievemessage.c what is said to the player now

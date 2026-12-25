@@ -40,5 +40,21 @@ typedef struct {
 } windowMark_t;
 
 void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans );
+s32  Backdrops_Begin( s32 buf );
+s32  Backdrops_Step( progRec_t *rec, u_long **ot );
+void Backdrops_DrawAnim( progRec_t *rec, s32 isOnGround );
+void Backdrops_GoOn( s32 buf, s32 side );
+s32  Backdrops_IsKnown( const u_long *word );
+
+// sides.c, for zoom.c
+void Sides_Keep( void );                // the console's memory as it is now
+void Sides_PutBack( void );
+s32  Sides_Wrapped( s32 x );            // a way over the world, the shorter one round
+s32  Sides_ViewIsAway( void );
+void Sides_SetStrip( s32 at );          // for Sides_Edge
+
+// zoom.c
+s32  Zoom_Frame( u_long **ot, s32 buf );    // whether it has put the field's picture together
+void Zoom_Reset( s32 isBattle );        // no field in this frame
 
 #endif

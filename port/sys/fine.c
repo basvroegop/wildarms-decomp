@@ -20,6 +20,7 @@
 
 int                     resolution;             // the setting: 0 is the console's, 1 twice as many dots, ...
 int                     coarseCorners;
+int                     zoomFiner;
 int                     fineBy = 1;
 unsigned short          *fineDots;
 int                     fineStride;
@@ -69,7 +70,7 @@ void Fine_Pace( unsigned microseconds, int blanks )
     unsigned    room = blanks * BLANK_TIME, drawing = drawn, finer;
 
     drawn = 0;
-    if ( resolution == 0 || drawing == 0 || clockFast || Clock_Speed() > 1 ) {
+    if ( ( resolution == 0 && zoomFiner == 0 ) || drawing == 0 || clockFast || Clock_Speed() > 1 ) {
         return;                         // drew nothing: loading, or a film. And fast forward may well be as fast as it can
     }
     late += microseconds > room && drawing > microseconds / 2;
@@ -103,7 +104,8 @@ void Fine_Follow( void )
         asked = resolution;
         ForgetPace();
     }
-    by = resolution + 1 - lowered;
+    by = ( zoomFiner ? zoomFiner : resolution + 1 ) - lowered;
+    by = by < 1 ? 1 : by;
     if ( by == fineBy ) {
         return;
     }

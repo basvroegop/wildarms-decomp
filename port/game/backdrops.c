@@ -5,6 +5,7 @@
 // repeats what is 256 dots further to the middle. That is right for all that repeats every 256 dots, or 128, or 64, and for what
 // is alike from left to right. For the others this file moves the primitives of such a strip once the map's program has
 // made them, so that they go on where the console's picture ends. sides.c puts them back.
+// With the field from nearer or farther (zoom.c) the same is done for what is seen beside the console's picture then.
 //
 // The primitives are the program's own (src/cdstgNNN), at an address that is in config/symbols.cdstgNNN.txt.
 // What belongs to a record of the program's as an animation of the game's (birds, clouds over the world, snow, sparks) needs neither: it is
@@ -229,8 +230,22 @@ int Backdrops_Covers( const unsigned long *word )
     return (unsigned)word >= 0x801545E0 && (unsigned)word < 0x801545E0 + 2 * sizeof( TILE ) && MapNow() == 77;
 }
 
+// Whether this primitive of the program's is one of those above. They all lie on the screen.
+s32 Backdrops_IsKnown( const u_long *word )
+{
+    const backdrop_t    *b;
+    s32                 map = MapNow();
+
+    for ( b = backdrops; b < backdrops + sizeof( backdrops ) / sizeof( backdrops[0] ); b++ ) {
+        if ( b->map == map && (char *)word >= b->prims && (char *)word < b->prims + 2 * b->count * b->size ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // After the map's program has run for the strip on that side. On the way to another map gameState.map is that one already.
-static void GoOnAll( s32 buf, s32 side )
+void Backdrops_GoOn( s32 buf, s32 side )
 {
     const backdrop_t    *b;
     s32                 map = MapNow();
@@ -304,6 +319,61 @@ static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32
     }
 }
 
+// The same for the field from nearer or farther (zoom.c): the camera is the game's own, and all of what is seen is drawn at once. A swarm on
+// the screen comes back on both sides.
+void Backdrops_DrawAnim( progRec_t *rec, s32 isOnGround )
+{
+    const swarm_t   *swarm = SwarmOf( MapNow(), ABS( rec->id ) );
+    s32             x = rec->anim->pos.vx;
+
+    if ( isOnGround || swarm->period == 0 ) {
+        DrawAnim( rec->anim, swarm, isOnGround && swarm->end == 0, x, 0, 1 );
+    } else {
+        fldAnim_t usual = *rec->anim;
+
+        DrawAnim( rec->anim, swarm, 0, x, 0, 1 );
+        *rec->anim = usual;
+        rec->anim->pos.vx = x - swarm->period;
+        Fld_RunAnim( rec->anim, 0, -1, NULL );
+    }
+}
+
+// What Fld_RunMapProgram does before the first record.
+s32 Backdrops_Begin( s32 buf )
+{
+    if ( fldMap.exec == NULL || ( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
+        return 0;
+    }
+    mapIface.runFlags = runFlags;
+    mapIface.buf = buf;
+    mapIface.actorCount = actorCount;
+    mapIface.currentRect = currentRect;
+    mapIface.padActions = Sys_GetPadActionsCopy();
+    Gfx_SetView( gameState.player->layer->view );
+    return 1;
+}
+
+// And for each one. Whether it has an animation, which is ready to be drawn then.
+s32 Backdrops_Step( progRec_t *rec, u_long **ot )
+{
+    mapIface.rec = rec;
+    Exec( fldMap.exec, 0, (char **)ot );
+    if ( mapIface.requests != 0 ) {
+        Fld_DoMapRequests( mapIface.requests );
+    }
+    if ( rec->anim == NULL ) {
+        return 0;
+    }
+    if ( rec->anim->flags & 0x1000 ) {
+        rec->anim->flags &= ~0x1000;
+        Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry, rec->anim->flags & 1, rec->anim->flags, 0 );
+    }
+    if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
+        rec->anim->hold++;
+    }
+    return 1;
+}
+
 // What Fld_RunMapProgram does, for the strip whose camera stands by dots aside. trans: NULL, or the view's as it is for the game's picture when
 // the strip has a moved one. The animations are then drawn with the game's: each kind of them is moved otherwise with the view.
 void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
@@ -314,15 +384,9 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
     s32         before[32];                 // where the animations are in the game's picture
     fldAnim_t   *known[32];
 
-    if ( fldMap.exec == NULL || ( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
+    if ( !Backdrops_Begin( buf ) ) {
         return;
     }
-    mapIface.runFlags = runFlags;
-    mapIface.buf = buf;
-    mapIface.actorCount = actorCount;
-    mapIface.currentRect = currentRect;
-    mapIface.padActions = Sys_GetPadActionsCopy();
-    Gfx_SetView( view );
     for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
         known[i] = rec->id != 0 && rec->anim != NULL && !( rec->anim->flags & 0x1000 ) ? rec->anim : NULL;
         before[i] = known[i] != NULL ? known[i]->pos.vx : 0;
@@ -332,23 +396,8 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
         VECTOR          moved = view->trans;
         s32             x, isOnGround;
 
-        if ( rec->id == 0 ) {
+        if ( rec->id == 0 || !Backdrops_Step( rec, ot ) ) {
             continue;
-        }
-        mapIface.rec = rec;
-        Exec( fldMap.exec, 0, (char **)ot );
-        if ( mapIface.requests != 0 ) {
-            Fld_DoMapRequests( mapIface.requests );
-        }
-        if ( rec->anim == NULL ) {
-            continue;
-        }
-        if ( rec->anim->flags & 0x1000 ) {
-            rec->anim->flags &= ~0x1000;
-            Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry, rec->anim->flags & 1, rec->anim->flags, 0 );
-        }
-        if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
-            rec->anim->hold++;
         }
         // The program has moved what lies on the ground, for the strip's camera is elsewhere, but not what takes no notice of the ground.
         // A new one is taken for one on the ground.
@@ -365,5 +414,5 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
             gameSettings.screenX += by;
         }
     }
-    GoOnAll( buf, by > 0 ? 1 : -1 );
+    Backdrops_GoOn( buf, by > 0 ? 1 : -1 );
 }

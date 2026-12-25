@@ -19,6 +19,7 @@
 #include "laid.h"
 #include "corners.h"
 #include "middle.h"
+#include "zoomed.h"
 
 #define FRACTION        12              // bits behind the point of the running values
 #define ONE             ( 1 << FRACTION )
@@ -182,7 +183,7 @@ static row_t *const rows[2][2][TEX_COUNT] = {
 
 INLINE int IsFiner( void )
 {
-    return fineBy > 1 && draw.part != DRAW_CONSOLE;
+    return fineBy > 1 && draw.part != DRAW_CONSOLE && draw.part != DRAW_ZOOMED;
 }
 
 /* ===== What a primitive is painted with ===== */
@@ -198,6 +199,8 @@ static void FindSet( void )
 
     if ( draw.part == DRAW_MIDDLE ) {
         set = LAID_MIDDLE;
+    } else if ( draw.part == DRAW_ZOOMED ) {
+        set = LAID_ZOOMED + ( draw.clipY0 >= ZOOMED_TOP + ZOOMED_ROWS );
     } else if ( draw.part == DRAW_STAGE ) {
         set = LAID_STAGE + ( draw.clipY0 >= VRAM_H + STAGE_STEP );
     } else {
@@ -222,6 +225,9 @@ static void SetPaint( paint_t *p, int code, unsigned clut )
     p->space = &spaces[0];
     p->memory = memory;
     p->clut = NULL;
+    p->fine = fineDots;
+    p->fineStride = fineStride;
+    p->fineBy = fineBy;
     p->texture = !( code & CODE_TEXTURE ) ? TEX_NONE : depth == 0 ? TEX_4BIT : depth == 1 ? TEX_8BIT : TEX_15BIT;
     p->raw = ( code & CODE_TEXTURE ) && ( code & CODE_RAW );
     p->semi = ( code & CODE_SEMI ) != 0;
@@ -258,8 +264,38 @@ INLINE int Signed11( int n )
     return (int)( (unsigned)n << 21 ) >> 21;
 }
 
+struct drawScale_s drawScale;
+
+// DRAW_ZOOMED: x and y are places before the scale. finer.c draws such a shape, for its rules let it have any size.
+static void Scale( corner_t *c, double x, double y )
+{
+    x = x * drawScale.by + drawScale.x;
+    y = y * drawScale.by + drawScale.y;
+    c->x = (int)( x + 4096 ) - 4096;                    // rounded down
+    c->y = (int)( y + 4096 ) - 4096;
+    c->fractionX = ( x - c->x ) * 65536;
+    c->fractionY = ( y - c->y ) * 65536;
+}
+
+static int IsScaled( void )
+{
+    return draw.part == DRAW_ZOOMED && drawScale.by != 0;
+}
+
+static finer_t BeginScaled( paint_t *p )
+{
+    p->fine = vram[0];
+    p->fineStride = VRAM_W;
+    p->fineBy = 1;
+    return FINER_SCALED;
+}
+
 static void SetPlace( corner_t *c, const unsigned long *word )
 {
+    if ( IsScaled() ) {
+        Scale( c, Signed11( *word ), Signed11( *word >> 16 ) );
+        return;
+    }
     c->x = Signed11( *word ) + draw.ofsX;
     c->y = Signed11( *word >> 16 ) + draw.ofsY;
     c->fractionX = c->fractionY = 0;
@@ -540,7 +576,7 @@ static void Polygon( const unsigned long *word )
         return;
     }
     isFrom = IsFromPicture( &paint, corners, count, 0, &from, &isFine );
-    finer = BeginFiner( &box, IsFlat( &paint, corners, count, gouraud ), isFine );
+    finer = IsScaled() ? BeginScaled( &paint ) : BeginFiner( &box, IsFlat( &paint, corners, count, gouraud ), isFine );
     Lay( POLYGON, &paint, corners, count, gouraud, finer, &box, isFrom ? &from : NULL );
 }
 
@@ -652,7 +688,7 @@ static void Rectangle( const unsigned long *word )
     paint_t             paint;
     finer_t             finer;
     box_t               box, from;
-    int                 isFrom, isFine;
+    int                 isFrom, isFine, x = Signed11( word[1] ), y = Signed11( word[1] >> 16 );
 
     SetColour( &corner, *word++ );
     SetPlace( &corner, word++ );
@@ -673,9 +709,6 @@ static void Rectangle( const unsigned long *word )
     box.y0 = corner.y;
     box.x1 = corner.x + w - 1;
     box.y1 = corner.y + h - 1;
-    if ( !Clip( &box ) ) {
-        return;
-    }
     for ( i = 0; i < 4; i++ ) {
         corners[i] = corner;
         corners[i].x += i % 2 * w;
@@ -683,8 +716,21 @@ static void Rectangle( const unsigned long *word )
         corners[i].v[TEX_U] += i % 2 * w;
         corners[i].v[TEX_V] += i / 2 * h;
     }
+    if ( IsScaled() ) {
+        for ( i = 0; i < 4; i++ ) {
+            Scale( &corners[i], x + i % 2 * w, y + i / 2 * h );
+        }
+        box = PolygonBox( corners, 4 );
+    }
+    if ( !Clip( &box ) ) {
+        return;
+    }
     TakeFromStage( &paint, corners, 4, 1 );
     isFrom = IsFromPicture( &paint, corners, 4, 1, &from, &isFine );
+    if ( IsScaled() ) {
+        Lay( POLYGON, &paint, corners, 4, 0, BeginScaled( &paint ), &box, isFrom ? &from : NULL );
+        return;
+    }
     finer = BeginFiner( &box, 1, isFine );
     Lay( SPRITE, &paint, corners, 4, 0, finer, &box, isFrom ? &from : NULL );
 }
@@ -702,6 +748,10 @@ static void Paint( const laid_t *l, const paint_t *p )
         } else {
             Finer_Polygon( p, c, l->count, l->gouraud, l->finer == FINER_FROM_FINE );
         }
+    }
+    if ( l->finer == FINER_SCALED ) {
+        Finer_Triangles( p, c, l->count, l->gouraud, 0 );
+        return;
     }
     if ( l->isFinerOnly ) {
         return;
@@ -730,6 +780,10 @@ void Raster_Paint( const laid_t *l, int firstRow, int lastRow, int who )
     lastRow = Min( lastRow, l->box.y1 );
     if ( l->kind == TILES ) {
         Fine_Copy( l->box.x0, firstRow, l->box.x1, lastRow );
+        return;
+    }
+    if ( l->kind == ZOOMED ) {
+        Zoomed_Paint( l->count, firstRow, lastRow );
         return;
     }
     paint = l->paint;
@@ -762,11 +816,23 @@ static void Lay( kind_t kind, const paint_t *p, const corner_t *corners, int cou
     l->paint = *p;
     memcpy( l->corners, corners, count * sizeof( *corners ) );
     if ( isNow ) {
-        Raster_Paint( l, 0, VRAM_ROWS - 1, 0 );
+        Raster_Paint( l, 0, VRAM_ALL - 1, 0 );
         if ( finer == FINER_COARSE ) {
             Fine_Coarse( box->x0, box->y0, box->x1, box->y1 );
         }
     }
+}
+
+void Raster_LayZoomed( int second, const box_t *box )
+{
+    laid_t *l;
+
+    set = LAID_STAGE + second;
+    if ( fineBy > 1 ) {
+        Fine_NeedLater( box->x0, box->y0, box->x1, box->y1, LayTiles );
+    }
+    l = Laid_Add( set, ZOOMED, box );
+    l->count = second;
 }
 
 /* ===== Any of them ===== */

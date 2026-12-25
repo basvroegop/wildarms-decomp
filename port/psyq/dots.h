@@ -40,6 +40,8 @@ typedef struct {
     const unsigned short    *clut;
     int                     pageX, pageY;
     int                     andU, orU, andV, orV;   // the texture window
+    unsigned short          *fine;              // the dots of the finer picture, or of what finer.c draws into instead of it,
+    int                     fineStride, fineBy; // and how they lie
 } paint_t;
 
 static const int ditherTable[4][4] = {

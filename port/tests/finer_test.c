@@ -17,7 +17,7 @@
 #include "corners.h"
 #include "middle.h"
 
-unsigned short  vram[VRAM_ROWS][VRAM_W];
+unsigned short  vram[VRAM_ALL][VRAM_W];
 drawState_t     draw;
 int             noDither, clockFast = 1;
 

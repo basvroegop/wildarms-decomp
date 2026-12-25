@@ -5,7 +5,7 @@
 #include "port.h"
 #include "../psyq/middle.h"
 
-unsigned short          vram[VRAM_ROWS][VRAM_W];  // what is in it stays when another program starts
+unsigned short          vram[VRAM_ALL][VRAM_W];   // what is in it stays when another program starts
 int                     noDither;
 
 static displayArea_t    area;
