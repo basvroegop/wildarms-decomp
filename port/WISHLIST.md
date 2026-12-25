@@ -281,3 +281,11 @@ of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the d
 - Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
 - With "Battles at 60" the pictures between need the same: a thing that moves in the menu as well.
 - Only in battles (user, 2026-12-25). The menu on the field, in towns and dungeons, goes on standing still, as in the original.
+
+**How near the view is, on the field and on the world map** (user, 2026-12-25). Two settings on the page "Screen", one for the field (towns, dungeons) and one for walking and flying over the world; the
+usual one is the original's. To find out:
+- The game zooms by itself in some scenes and at places on the world map (`viewZoom`, `Fld_StepViewZoom`). The player's choice should be a factor over that, for the picture alone, so that scripts, meetings and save
+  states stay the same.
+- Farther off shows more ground than the game draws: more tiles and figures at the sides, above and below, as the wide picture already gets them (`port/game/sides.c`, `strips.c`), and rooms that end inside the picture.
+  Nearer needs nothing more, only the finer picture.
+- What lies on the screen and not on the ground (windows, letters, skies, light round the leader) stays as large as it is.
