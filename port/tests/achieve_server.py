@@ -7,6 +7,7 @@ library rcheevos expects (port/rcheevos/src/rapi/), and can be told to answer ba
     say     what the next answers are like: 'well', 'away' (the connection is cut), 'html' (a page with an error, status 500), 'hotel' (a page
             with status 200), 'cut' (half an answer), 'empty', 'other' (good JSON that is no answer), 'no' (it refuses), 'token' (the token is no
             longer good), 'nogame' (it does not know the disc)
+    plan    the same for the next answers one by one; when it is empty, "say" counts
     slow    seconds before each answer
 """
 import json
@@ -34,7 +35,7 @@ ACHIEVEMENTS = [
 
 class Server:
     def __init__(self, tls=None):
-        self.say, self.slow, self.asked, self.unlocked, self.warning = 'well', 0, [], {}, False
+        self.say, self.plan, self.slow, self.asked, self.unlocked, self.warning = 'well', [], 0, [], {}, False
         self.lock = threading.Lock()
         outer = self
 
@@ -66,11 +67,11 @@ class Server:
         body = http.rfile.read(int(http.headers.get('Content-Length') or 0)).decode()
         fields = dict(parse_qsl(body, keep_blank_values=True))
         fields['agent'] = http.headers.get('User-Agent')
-        fields['path'], fields['at'], fields['say'] = http.path, time.monotonic(), self.say
         with self.lock:
+            say = self.plan.pop(0) if self.plan else self.say
+            fields['path'], fields['at'], fields['say'] = http.path, time.monotonic(), say
             self.asked.append(fields)
         time.sleep(self.slow)
-        say = self.say
         if say == 'away':
             http.close_connection = True
             http.connection.close()
