@@ -131,7 +131,7 @@ $(OUT)/link.o: $(OUT)/link.s
 # (port/README.md, 3). The table of functions grows no more: port/wasm/outside/calls.c reads it once.
 WASM_LDFLAGS := -Wl,--global-base=2097152,--no-stack-first,-z,stack-size=1048576,--import-memory,--import-table,--max-memory=536870912 \
     -Wl,--fatal-warnings,--error-limit=0,--gc-sections,--strip-debug,-Map=$(OUT)/game.map \
-    -Wl,--export=__stack_pointer -lwasi-emulated-signal
+    -Wl,--export=__stack_pointer,--export=lastResult -lwasi-emulated-signal
 
 $(OUT)/linked.wasm: $(ALL_O) $(OUT)/link.o $(OUT)/wasm/inside/first.o $(OUT)/wasm/inside/last.o
 	@printf '%s\n' $(OUT)/wasm/inside/first.o $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(OUT)/wasm/inside/last.o $(SYS_O) $(OUT)/link.o > $(OUT)/objects.txt

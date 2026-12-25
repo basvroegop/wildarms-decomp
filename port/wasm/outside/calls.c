@@ -5,7 +5,8 @@
 //   address is its number in wasm's table, so that number stands in the jump, and here it is read. So this goes for all programs and overlays of the disc,
 //   and whichever is loaded there now is called, as on the console.
 // - With other arguments than the function has, or for a result that it does not give: the game's old C does that. What is too much is left out, what is
-//   missing is 0.
+//   missing is 0. For a result that a function does not give, the caller gets what its last call gave, as on the console, where it is still in the
+//   register for results (port/tools/wasmtool.c, "ir").
 #include <stdarg.h>
 #include <stdio.h>
 #include "calls.h"
@@ -72,13 +73,15 @@ static int ShapeOf( wasm_rt_func_type_t type, shape_t *to )
         if ( shape.gives ) {                                                    \
             return ( (u32 (*)( w2c_game * T##n ))function )( instance A##n );   \
         }                                                                       \
+        *last = 0;                                                              \
         ( (void (*)( w2c_game * T##n ))function )( instance A##n );             \
-        return 0;
+        return *last;
 
 static u32 Call( w2c_game *instance, const u32 *a )
 {
     wasm_rt_function_ptr_t  function = toCall;
     shape_t                 shape = toCallShape;
+    u32                     *last = At( *w2c_game_lastResult( instance ) );
 
     switch ( shape.takes ) {
     CASE( 0 ) CASE( 1 ) CASE( 2 ) CASE( 3 ) CASE( 4 ) CASE( 5 ) CASE( 6 ) CASE( 7 ) CASE( 8 ) CASE( 9 ) CASE( 10 ) CASE( 11 ) CASE( 12 )

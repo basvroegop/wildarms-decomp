@@ -8,7 +8,11 @@ are written to files, and all of the sound; then they are compared. In the conso
 
 - the jumps at the start of the disc's functions: the number in each is the function's in that program (port/sys/modules.c);
 - setjmp and longjmp of the game's programs, which the 64-bit one has no functions for, and what the game's own setjmp keeps;
-- LEFTOVERS below: words that the game has copied from its stack and never uses. In the 64-bit program they are 0.
+- pointers to variables on the game's stack, which lies elsewhere in either program.
+
+In a battle the game also reads variables before it has put something in them, and takes what the last function left on its stack: an effect then goes
+another way in every other program. In the 64-bit program such a variable is 0. So battles are compared with a 32-bit program that has 0 there too
+(make -C port zeroes); everything else with the ordinary one.
 
 NAME picks runs by the start of their names: start, title, field, map, battle ... What it writes goes to build/port/wasm-test/, and is taken away when it
 is the same.
@@ -25,31 +29,44 @@ from pathlib import Path
 sys.path.insert(0, 'port/tests')
 import battles
 
-PROGRAMS = ('build/port/wildarms', 'build/port/wasm/x86-64/wildarms')
+PROGRAM = 'build/port/wasm/x86-64/wildarms'
+KEY = 'build/port/wildarms'                         # the answer key ...
+ZEROES = 'build/port/zeroes/wildarms'               # ... and the one for battles: make -C port zeroes
 OUT = Path('build/port/wasm-test')
 CARDS = Path('build/port/cards')
 BEST = ('SCEVMC0-SCUS94608', 0)
 RAM = 0x80000000
+MOMENTS = 32                                        # as many as the program takes
 OWN = []                                            # (from, to) of what may differ: Own
 
 
 def own_places():
-    """the places of setjmp and longjmp and of the jmp_buf of each program"""
+    """the places of setjmp and longjmp, and of the jmp_buf"""
     found = []
     for module in ('boot', 'opening', 'main'):
-        for path in (Path('config/symbols.%s.txt' % module),):
-            for name, address in re.findall(r'^(\w+)\s*=\s*0x([0-9A-Fa-f]+);', path.read_text(), re.M):
-                size = {'setjmp': 8, 'longjmp': 8, 'mainJmpBuf': 48}.get(name)
-                if size:
-                    found.append((int(address, 16), int(address, 16) + size))
+        places = dict(re.findall(r'^(\w+)\s*=\s*0x([0-9A-Fa-f]+);', Path('config/symbols.%s.txt' % module).read_text(), re.M))
+        for name, size in (('setjmp', 8), ('longjmp', 8), ('mainJmpBuf', 48)):
+            if name in places:
+                found.append((int(places[name], 16), int(places[name], 16) + size))
     return found
+
+
+def stack_of(program):
+    """the addresses of the game's stack in that program: the game keeps pointers to variables on it"""
+    if program == PROGRAM:
+        places = Path('build/port/wasm/game.map').read_text()
+        first, last = (int(re.search(r'^ *([0-9a-f]+) .* %s$' % name, places, re.M).group(1), 16) for name in ('gameStack', 'gameStackEnd'))
+    else:
+        places = subprocess.run(['nm', program], stdout=subprocess.PIPE, check=True).stdout.decode()
+        first, last = (int(re.search(r'^([0-9a-f]+) B %s$' % name, places, re.M).group(1), 16) for name in ('gameStack', 'gameStackEnd'))
+    return range(first, last + 1)
 
 
 def is_jump(data, at):
     return data[at] == 0xB8 and data[at + 5] == 0xFF and data[at + 6] == 0xE0
 
 
-def compare_memory(a, b):
+def compare_memory(a, b, stacks):
     """the addresses of the words that differ and may not"""
     result = []
     for at in range(0, len(a), 0x1000):             # most pages are the same
@@ -61,6 +78,8 @@ def compare_memory(a, b):
             if any(is_jump(a, start) and is_jump(b, start) for start in (word, word - 4) if 0 <= start < len(a) - 7):
                 continue
             if any(start <= RAM + word < end for start, end in OWN):
+                continue
+            if all(struct.unpack_from('<I', data, word)[0] in stack for data, stack in zip((a, b), stacks)):
                 continue
             result.append(RAM + word)
     return result
@@ -89,7 +108,7 @@ def scenarios():
     return result
 
 
-def play(program, letter, name, save, options, frames, every):
+def play(program, letter, name, save, options, frames, moments):
     base = OUT / ('%s.%s' % (name, letter))
     card = Path(str(base) + '.mcd')
     if save[0] == 'none':
@@ -97,7 +116,7 @@ def play(program, letter, name, save, options, frames, every):
     else:
         shutil.copy(CARDS / (save[0] + '.mcd'), card)
         cards = ['--card1=%s' % card, '--card2=none']
-    moments = list(range(every, frames + 1, every))
+    moments = list(moments)[:MOMENTS]
     command = ['timeout', '600', program, '--headless', '--fast', '--wav=%s.wav' % base, '--frames=%d' % frames] + cards
     command += ['--shot-vram=' + ','.join('%d:%s.%d.png' % (at, base, at) for at in moments)]
     command += ['--dump=' + ','.join('%d:%s.%d.ram' % (at, base, at) for at in moments)]
@@ -109,15 +128,18 @@ def play(program, letter, name, save, options, frames, every):
 
 
 def told(log):
-    """what the program says of itself, without what differs by nature"""
-    return [line for line in log.splitlines() if ' play' in line or 'STOP' in line or 'port end' in line]
+    """what the program says of itself, without what differs by nature: the names of its files"""
+    return [re.sub(r'\.[ab]\b', '', line) for line in log.splitlines() if ' play' in line or 'STOP' in line or 'port end' in line]
 
 
-def run(scenario, every, keep):
+def run(scenario, first, every, keep):
     name, save, options, frames = scenario
-    results = [play(program, letter, name, save, options, frames, every) for program, letter in zip(PROGRAMS, 'ab')]
-    wrong, compared, leftovers = [], 0, set()
-    for (code, log), program in zip(results, PROGRAMS):
+    moments = range(first or every, frames + 1, every)
+    programs = (ZEROES if name.startswith('battle_') else KEY, PROGRAM)
+    results = [play(program, letter, name, save, options, frames, moments) for program, letter in zip(programs, 'ab')]
+    stacks = [stack_of(program) for program in programs]
+    wrong, compared = [], 0
+    for (code, log), program in zip(results, programs):
         if code:
             stop = re.findall(r'STOP.*(?:\n    .*)?|play: \w+\.play:\d+: .*', log)
             wrong.append('%s ends with %d: %s' % (program, code, stop[-1].replace('\n   ', '') if stop else ''))
@@ -128,7 +150,7 @@ def run(scenario, every, keep):
         if not b.exists():
             wrong.append('%s is missing' % b.name)
         elif a.suffix == '.ram':
-            differ = compare_memory(a.read_bytes(), b.read_bytes())
+            differ = compare_memory(a.read_bytes(), b.read_bytes(), stacks)
             if differ:
                 wrong.append('%s: %d words, from 0x%08X on' % (a.name, len(differ), differ[0]))
         elif a.read_bytes() != b.read_bytes():
@@ -148,6 +170,7 @@ def main():
     parser.add_argument('names', nargs='*')
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--every', type=int, default=300, help='frames between two moments')
+    parser.add_argument('--first', type=int, help='the first moment; with --every=1 it shows in which frame a difference comes up')
     parser.add_argument('--keep', action='store_true')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -156,7 +179,7 @@ def main():
     chosen = [s for s in scenarios() if any(s[0].startswith(name) for name in args.names) or not args.names and not s[0].startswith('battle_')]
     wrong = 0
     with ThreadPoolExecutor(args.jobs) as pool:
-        for line in pool.map(lambda scenario: run(scenario, args.every, args.keep), chosen):
+        for line in pool.map(lambda scenario: run(scenario, args.first, args.every, args.keep), chosen):
             print(line, flush=True)
             wrong += ' ok: ' not in line
     print('%d of %d are the same' % (len(chosen) - wrong, len(chosen)))

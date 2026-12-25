@@ -193,7 +193,7 @@ $(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(RC_O) $(OUT)/modul
 	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
 	@$(CHECK_LAYOUT)
-	@$(MODTOOL) states port/stateless.txt $(filter-out $(RC_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
+	@$(if $(ZEROES),:,$(MODTOOL) states) port/stateless.txt $(filter-out $(RC_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
 	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt $(ADD_PARTS)
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
 
@@ -218,9 +218,14 @@ $(OUT)/wildarms-other: $(PROGRAM) $(OTHER_O)
 	@$(CHECK_LAYOUT)
 other: $(OUT)/wildarms-other
 
+# For port/tests/wasm.py: the same port once more, with 0 in every variable that a function reads before it has put something in it. The console's
+# functions find there what the last function left on the stack, and copy it into their tables now and then. The 64-bit program (WASM=1) has 0 there.
+zeroes:
+	@$(MAKE) --no-print-directory -C port ZEROES=1 OUT=build/port/zeroes CC="$(CC) -ftrivial-auto-var-init=zero"
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all clean state-parts other
+.PHONY: all clean state-parts other zeroes
 endif
 endif

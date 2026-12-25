@@ -19,9 +19,15 @@
 // goes to "name$ii_i", where ii_i says how it is called: two arguments, one result. Each function has such a second name for how it really is, and
 // where the two differ "link" writes a bridge, which leaves out what is too much and gives 0 for what is missing.
 //
-// "ir" does three things that are easier there. The game's static variables stay as they are written, in one piece each, for they are parts of a save state. In wasm a caller has to give a small number (u16) with all 32 bits right, and a caller without a prototype
-// does not know that: so the function no longer counts on it, as the PlayStation's compiler had it. And within one file, clang takes a function
-// without a prototype to be as one of its calls is: here each call gets the name for how it calls already.
+// "ir" does five things that are easier there:
+// - the game's static variables stay as they are written, in one piece each, for they are parts of a save state;
+// - in wasm a caller has to give a small number (u16) with all 32 bits right, and a caller without a prototype does not know that: so the function
+//   no longer counts on it, as the PlayStation's compiler had it;
+// - within one file, clang takes a function without a prototype to be as one of its calls is: here each call gets the name for how it calls already;
+// - some functions of the game's give nothing back as they are written (Btl_PartyWindow and the other windows' own), but the caller takes what is in
+//   the register for results: that of the last call. So a void function that ends with a call puts its result in lastResult (port/wasm/inside/stack.c),
+//   and a bridge from such a function gives that;
+// - a local table with values gets them at every call. Btl_PartyAttack keeps a pointer to its own table, and reads it at a later call.
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -141,12 +147,36 @@ static void ReadArguments( const char *p, char *typesTo, char *letters )
     }
 }
 
+// Whether a function without a result ends behind this place: what comes first may only say that its variables are done with.
+static int IsAtTheEnd( const char *next )
+{
+    while ( StartsWith( next, "  call void @llvm.lifetime.end" ) ) {
+        next = strchr( next, '\n' ) + 1;
+    }
+    return StartsWith( next, "  ret void" );
+}
+
+// Writes the call at the end of a function without a result so that what it gives goes to lastResult. Returns whether it was such a call.
+static int WriteLastCall( const char *line )
+{
+    const char *call = strstr( line, "call void %" );           // through a pointer: what it gives is not known, so it is taken for a number
+
+    if ( call ) {
+        printf( "  %%lastResult = call i32 %s\n  store i32 %%lastResult, ptr @lastResult\n", call + 10 );
+    } else if ( StartsWith( line, "  %" ) && strstr( line, " = call i32 @" ) ) {
+        printf( "%s\n  store i32 %.*s, ptr @lastResult\n", line, (int)strcspn( line + 2, " " ), line + 2 );
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
 static void RewriteIr( void )
 {
     size_t  size = 0, room = 1 << 20;
     char    *text = malloc( room ), *line, *next;
     char    **said = malloc( 10000 * sizeof( char * ) );
-    int     i, saidCount = 0, isIn = 0, keptCount = 0;
+    int     i, saidCount = 0, isIn = 0, isVoid = 0, isLastUsed = 0, keptCount = 0;
     char    *kept;
     size_t  keptSize;
     FILE    *keep = open_memstream( &kept, &keptSize );         // the static variables
@@ -177,6 +207,7 @@ static void RewriteIr( void )
                 }
             }
             isIn = 1;
+            isVoid = strstr( line, " void @" ) != NULL && strstr( line, " void @" ) < from;
         } else if ( *line == '}' ) {
             isIn = 0;
         } else if ( isIn && ( at = strstr( line, "call " ) ) && ( at = strchr( at, '@' ) ) ) {
@@ -199,9 +230,16 @@ static void RewriteIr( void )
             if ( k == saidCount ) {
                 said[saidCount++] = Copy( declared );
             }
+        } else if ( isIn && strstr( line, "call void @llvm.memcpy" ) && strstr( line, " @__const." ) && ( at = strstr( line, ", i1 false)" ) ) ) {
+            printf( "%.*s, i1 true)%s\n", (int)( at - line ), line, at + 11 );         // volatile: it happens whether something reads it or not
+        } else if ( isIn && isVoid && IsAtTheEnd( next ) && WriteLastCall( line ) ) {
+            isLastUsed = 1;
         } else {
             printf( "%s\n", line );
         }
+    }
+    if ( isLastUsed ) {
+        printf( "@lastResult = external global i32\n" );
     }
     for ( i = 0; i < saidCount; i++ ) {
         printf( "%s\n", said[i] );
@@ -409,8 +447,8 @@ static void WriteStatePart( FILE *f, const char *in, const char *symbol, unsigne
     char        line[NAME_MOST];
 
     list = list ? list : ReadFile( "port/stateparts.txt", NULL );
-    snprintf( line, sizeof( line ), "\n%s/%.*s:%s 1 %u\n", module.name, (int)strcspn( unit, "." ), unit, symbol, size );
-    if ( !strstr( list, line ) ) {
+    if ( snprintf( line, sizeof( line ), "\n%s/%.*s:%s 1 %u\n", module.name, (int)strcspn( unit, "." ), unit, symbol, size ) >= (int)sizeof( line )
+         || !strstr( list, line ) ) {
         return;
     }
 
@@ -639,6 +677,9 @@ static void WriteBridge( const char *name, const char *shape, const char *real )
     BeginFunction( bridge, shape );
     takes = strcspn( to, "_" );
     gives = strcspn( from, "_" );
+    if ( !to[takes + 1] && from[gives + 1] ) {
+        printf( "\ti32.const\t0\n\ti32.const\t0\n\ti32.store\tlastResult\n" );
+    }
     for ( i = 0; i < takes; i++ ) {
         printf( i < gives ? "\tlocal.get\t%d\n" : "\ti32.const\t0\n", i );
     }
@@ -646,7 +687,7 @@ static void WriteBridge( const char *name, const char *shape, const char *real )
     if ( to[takes + 1] && !from[gives + 1] ) {
         printf( "\tdrop\n" );
     } else if ( !to[takes + 1] && from[gives + 1] ) {
-        printf( "\ti32.const\t0\n" );
+        printf( "\ti32.const\t0\n\ti32.load\tlastResult\n" );
     }
     printf( "\tend_function\n" );
     fprintf( stderr, "%s is %s and called as %s\n", name, to, from );
