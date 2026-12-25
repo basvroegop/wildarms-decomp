@@ -114,8 +114,19 @@ static void ReadRows( const displayArea_t *from, int by, unsigned *dots )
     reading.from = from;
     reading.by = by;
     reading.dots = dots;
-    Fine_Settle();
     Rows_Do( ReadShare, &reading, from->h * by, 32 );
+}
+
+// All that was drawn, loaded or cleared is there to be read.
+static void Ready( const displayArea_t *from )
+{
+    Stage_Settle();
+    if ( from == &allMemory || ( !from->staged && from->y + from->h > VRAM_H ) ) {
+        Laid_Settle();
+    } else if ( from == &area ) {
+        Laid_Read( 0, area.y, VRAM_W - 1, area.y + area.h - 1 );
+    }
+    Fine_Settle();
 }
 
 // What the port puts over a row for the player, only on the screen. In the order of the rows.
@@ -141,7 +152,7 @@ void Screen_Keep( void )
 {
     int by = Detail( &area ), row;
 
-    Stage_Settle();
+    Ready( &area );
     keptWidth = area.w * by;
     keptHeight = area.h * by;
     kept = realloc( kept, ( keptWidth * keptHeight + 1 ) * sizeof( *kept ) );
@@ -175,7 +186,7 @@ static void ShowInWindow( kind_t kind )
     static displayArea_t    last;
     static int              lastBlank, lastSpeed, wasLight = 1;
     int                     changed, by = Detail( &area ), row, now = 0;
-    unsigned                *dots, began;
+    unsigned                *dots, began, worked = Clock_Worked();
 
     if ( Clock_Speed() > 1 && Clock_HostVBlanks() == lastBlank ) {
         return;                                     // the next repetition sees that it has changed
@@ -183,7 +194,8 @@ static void ShowInWindow( kind_t kind )
     if ( rushing ) {
         return;                                     // the window has the kept picture (rush.c), and time is what counts now
     }
-    Stage_Settle();
+    Ready( &area );
+    Clock_Drag( worked );
     changed = HasChanged() | AchieveMessage_HasChanged();
     if ( kind == AGAIN && !changed && !owed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
          && !memcmp( &area, &last, sizeof( area ) ) ) {
@@ -235,6 +247,31 @@ static void ShowBetweenLate( void )
     }
 }
 
+// For tests: what is in a picture of the game's, and in the console's video memory. In fast forward only of some, for most pictures are never drawn there.
+static void LogDots( void )
+{
+    static unsigned *dots;
+    unsigned        sum = 2166136261u;
+    int             w, h, more, by, i;
+
+    if ( frameCount % Clock_Speed() == 0 && ( dots || ( dots = malloc( PICTURE_DOTS * sizeof( *dots ) ) ) ) && Screen_Read( dots, &w, &h, &more, &by ) ) {
+        for ( i = 0; i < w * by * h * by; i++ ) {
+            sum = ( sum ^ dots[i] ) * 16777619u;
+        }
+        Log_Print( LOG_DOTS, "frame %d: picture %d x %d, %08x", frameCount, w * by, h * by, sum );
+    }
+    if ( frameCount % 61 == 0 ) {
+        const unsigned *all = (const unsigned *)( keptVram ? keptVram : vram );
+
+        Laid_Settle();
+        sum = 2166136261u;
+        for ( i = 0; i < VRAM_W * VRAM_H / 2; i++ ) {
+            sum = ( sum ^ all[i] ) * 16777619u;
+        }
+        Log_Print( LOG_DOTS, "frame %d: and video memory, %08x", frameCount, sum );
+    }
+}
+
 void Screen_SetDisplay( const displayArea_t *shown )
 {
     shownRow = shown->y;
@@ -242,6 +279,9 @@ void Screen_SetDisplay( const displayArea_t *shown )
     area.w = area.w < 0 ? 0 : area.w > PICTURE_MAX_W ? PICTURE_MAX_W : area.w;
     area.h = area.h < 0 ? 0 : area.h > PICTURE_MAX_H ? PICTURE_MAX_H : area.h;
     Stage_Display( &area );
+    if ( Log_On( LOG_DOTS ) ) {
+        Port_Apart( LogDots );
+    }
     MiniMap_NextPicture();
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
@@ -293,7 +333,7 @@ int Screen_ShowsFilm( void )
 
 int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
 {
-    Stage_Settle();
+    Ready( &area );
     *by = Detail( &area );
     ReadRows( &area, *by, dots );
     *w = area.w;
@@ -357,7 +397,7 @@ static void WritePng( const char *path, const displayArea_t *from )
     if ( !file || !data || !dots ) {
         Port_Stop( "cannot write the picture %s", path );
     }
-    Fine_Settle();
+    Ready( from );
     *at++ = 0x78;
     *at++ = 0x01;
     for ( row = 0; row < h; row++ ) {
@@ -586,7 +626,6 @@ static struct {
 
 static void WriteWanted( void )
 {
-    Stage_Settle();
     if ( wanted.what == SHOT_RAM ) {
         WriteMemory( wanted.path );
     } else {

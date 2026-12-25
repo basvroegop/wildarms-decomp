@@ -303,7 +303,7 @@ static void DrawShapes( void )
         }
         Raster_Draw( &words[s->first], s->length );
     }
-    Raster_DrawLaid();
+    Laid_Settle();
     draw = usual;
 }
 

@@ -29,6 +29,7 @@ typedef enum {
     LOG_WIN,                // every picture shown in the window, and when
     LOG_MID,                // the shapes of a battle found again in the next picture
     LOG_PRIM,               // every primitive drawn: a lot
+    LOG_DOTS,               // a sum of every picture of the game's
     LOG_COUNT
 } logKind_t;
 
@@ -444,6 +445,9 @@ void Fine_Follow( void );                           // the setting may have chan
 void Fine_Drawn( unsigned microseconds );           // so long did the drawing take
 void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
 // Places are the console's dots, the last ones included.
+void Fine_NeedLater( int x0, int y0, int x1, int y1, void (*copy)( int x0, int y0, int x1, int y1, int before ) );
+void Fine_Copy( int x0, int y0, int x1, int y1 );
+void Fine_TakeBack( int x0, int y0, int x1, int y1, int before );
 void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
 void Fine_Fill( int x0, int y0, int x1, int y1 );   // before every dot there is drawn: what it held is not needed
 void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
@@ -454,11 +458,23 @@ void Fine_Settle( void );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 
 // rows.c
-#define ROWS_THREADS        4                       // at most, the game's own among them
+#define ROWS_THREADS        6                       // at most, the game's own among them
 
 typedef void ( *rowsWork_t )( const void *on, int who, int from, int to );      // rows from to to - 1; who: 0 to ROWS_THREADS - 1
 
 void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce );
+int  Rows_Threads( void );                          // how many there are, the game's own among them
+extern int      rowsThreads;                        // --cores=N, for tests: so many, whatever the machine has; 0: by its cores
+
+/* ===== Shapes that wait to be drawn (laid.c, port/psyq/laid.h) ===== */
+
+// Places are dots of vram, the last ones included.
+void Laid_Read( int x0, int y0, int x1, int y1 );   // somebody is about to read these dots
+void Laid_Change( int x0, int y0, int x1, int y1 ); // or to change them
+void Laid_Clear( int x0, int y0, int x1, int y1 );  // or to give all of them one colour. Laid_Change comes after it
+void Laid_Settle( void );                           // all are drawn now
+void Laid_EndList( void );
+void Laid_Forget( void );
 
 /* ===== The wider picture (stage.c; port/psyq/wide.c says what is drawn there) ===== */
 
@@ -466,6 +482,7 @@ void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce );
 #define STAGE_W             ( 320 + 2 * WIDE_MOST )
 #define STAGE_X             WIDE_MOST               // where the console's column 0 lies on it
 #define SECOND_TOP          232                     // rows from the console's first picture to its second one
+#define PICTURES_W          320                     // the columns and
 #define PICTURES_H          480                     // the rows of video memory that hold pictures
 #define STAGE_STEP          256                     // rows from the stage's first to its second: 240, and some black ones
 #define STAGE_H             ( 2 * STAGE_STEP )
@@ -488,6 +505,7 @@ extern unsigned sidesTook;                              // the microseconds that
 int  Stage_Follow( void );                          // the settings may have changed; 1: they have
 void Stage_Display( struct displayArea_s *area );   // a picture is about to be shown: the wider one instead
 int  Stage_Second( int y0, int y1 );                // whether these rows of the console's lie in its second picture, or its first: 0
+int  Stage_IsCleared( int second, int x0, int y0, int x1, int y1, int *from, int *to );
 int  Stage_Down( int second );                      // so many rows further down than in video memory it lies on the stage
 // What the first or second picture holds from now on: columns left to right - 1, black beyond them. Column 0 is
 // the console's; the console's own picture lies shift columns further left and rise rows further up.

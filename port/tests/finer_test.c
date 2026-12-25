@@ -1,4 +1,4 @@
-// finer_test.c -- the finer picture without the game: raster.c, finer.c, corners.c and fine.c with primitives made here.
+// finer_test.c -- the finer picture without the game: raster.c, finer.c, corners.c, fine.c, laid.c and stage.c with primitives made here.
 // Built and run by port/tests/resolution.py. It prints a line for each check and ends with 1 when one of them fails.
 //
 //   blocks   flat things of every kind, blending, texture window and mask: each of the console's dots is a block
@@ -6,6 +6,8 @@
 //   place    a polygon covers with more dots what it covers on the console: only its edge differs
 //   notes    the fractions of corners anywhere in the game's memory are kept apart (one that is lost tears a model open)
 //   any      any words at all: the console's video memory is the same at every resolution, and nothing is written elsewhere
+//   laid     pictures with loads, copies, clears and textures taken from pictures between their shapes: drawn in bands, or as late as in fast
+//            forward, every dot that somebody looks at is what it is when each shape is drawn at once; at 1 to 4 x, with and without a stage
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,9 +21,13 @@ unsigned short  vram[VRAM_ROWS][VRAM_W];
 drawState_t     draw;
 int             noDither, clockFast = 1;
 
+static int      speed = 1, threads = 1;
+unsigned short  (*keptVram)[VRAM_W];
+volatile int    screenW, screenH;
+
 int Clock_Speed( void )
 {
-    return 1;
+    return speed;
 }
 
 void Log_Always( const char *format, ... )
@@ -37,17 +43,7 @@ void *Program_Memory( unsigned size )
     return calloc( 1, size );
 }
 
-int Stage_Second( int y0, int y1 )          // there is no stage here
-{
-    return 0;
-}
-
-int Stage_Down( int second )
-{
-    return 0;
-}
-
-int middleTakes;                            // nor a picture between two of the game's
+int middleTakes;                            // there is no picture between two of the game's
 
 void Middle_Take( const unsigned long *word, int length )
 {
@@ -59,7 +55,14 @@ void Middle_TakePicture( int y0, int y1, int *pageX, int *pageY )
 
 void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce )
 {
-    todo( on, 0, 0, rows );
+    while ( rows-- ) {                      // the last one first: none may need another
+        todo( on, rows % threads, rows, rows + 1 );
+    }
+}
+
+int Rows_Threads( void )
+{
+    return threads;
 }
 
 static unsigned seed;
@@ -79,8 +82,12 @@ static void Start( int factor, unsigned number )
 {
     seed = number * 7919 + 1;
     resolution = factor - 1;
+    Laid_Settle();
     Fine_Follow();
-    Fine_Coarse( 0, 0, VRAM_W - 1, VRAM_H - 1 );
+    Stage_Follow();
+    memset( vram, 0, sizeof( vram ) );
+    Stage_TakenUp();
+    Fine_Coarse( 0, 0, VRAM_W - 1, VRAM_ROWS - 1 );
     Corner_NextFrame();
     memset( &draw, 0, sizeof( draw ) );
     draw.clipX1 = 319;
@@ -153,6 +160,7 @@ static int Blocks( int factor, int number )
     for ( i = 0; i < 300; i++ ) {
         FlatThing();
     }
+    Laid_Settle();
     Fine_Settle();
     for ( y = 0; y < 240 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
@@ -215,6 +223,7 @@ static int Seams( int factor, int number, int kind )
             Raster_Draw( word, 0 );
         }
     }
+    Laid_Settle();
     Fine_Settle();
     for ( y = 0; y < 240 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
@@ -250,6 +259,7 @@ static int Place( int factor, int number )
         word[i] = PLACE( x, y );
     }
     Raster_Draw( word, 0 );
+    Laid_Settle();
     Fine_Settle();
     for ( y = factor; y < 239 * factor; y++ ) {
         Fine_ReadRow( 0, 0, y, 320, row );
@@ -316,12 +326,185 @@ static unsigned AnyThing( int factor, int number )
             break;
         }
     }
+    Laid_Settle();
     for ( y = 0; y < VRAM_H; y++ ) {
         for ( x = 0; x < VRAM_W; x++ ) {
             sum = ( sum ^ vram[y][x] ) * 16777619u;
         }
     }
     return sum;
+}
+
+/* ===== laid ===== */
+
+// What the window would show of a picture, or a copy of all video memory.
+static unsigned SumOf( unsigned sum, int x, int y, int w, int h )
+{
+    static unsigned short   row[VRAM_W * FINE_MOST];
+    int                     i, j;
+
+    Stage_Settle();
+    Laid_Read( x, y, x + w - 1, y + h - 1 );
+    Fine_Settle();
+    for ( i = 0; i < h; i++ ) {
+        for ( j = 0; j < w; j++ ) {
+            sum = ( sum ^ vram[y + i][x + j] ) * 16777619u;
+        }
+    }
+    for ( i = 0; i < h * fineBy && fineBy > 1; i++ ) {
+        Fine_ReadRow( x, y, i, w, row );
+        for ( j = 0; j < w * fineBy; j++ ) {
+            sum = ( sum ^ row[j] ) * 16777619u;
+        }
+    }
+    return sum;
+}
+
+// As libgpu.c does it.
+static void ClearOrLoad( int x, int y, int w, int h, int isClear )
+{
+    int             i, j;
+    unsigned short  colour = Random( 0x10000 );
+
+    if ( isClear ) {
+        Laid_Clear( x, y, x + w - 1, y + h - 1 );
+    }
+    Laid_Change( x, y, x + w - 1, y + h - 1 );
+    for ( i = y; i < y + h; i++ ) {
+        for ( j = x; j < x + w; j++ ) {
+            vram[i][j] = isClear ? colour : Random( 0x10000 );
+        }
+    }
+    Fine_Coarse( x, y, x + w - 1, y + h - 1 );
+    if ( isClear ) {
+        Stage_Filled( x, y, w, h, colour );
+    } else {
+        Stage_Loaded( x, y, w, h );
+    }
+}
+
+static void Shape( void )
+{
+    drawState_t     usual;
+    unsigned long   word[16];
+    int             k, x = Random( 360 ) - 20, y = Random( 260 ) - 10, texture = Random( 12 );
+
+    // a page of textures; now and then one that is a picture, or colours that lie in one
+    draw.mode = ( texture == 0 ? Random( 0x800 ) : 5 + Random( 11 ) + Random( 2 ) * 16 + Random( 4 ) * 32 + Random( 3 ) * 128 + Random( 2 ) * 512 );
+    draw.window = Random( 9 ) ? 0 : Random( 0x100000 );
+    draw.mask = Random( 9 ) ? 0 : Random( 4 );
+    word[0] = ( Word() & 0xFFFFFF ) | ( 0x20 + Random( 0x60 ) ) << 24;
+    for ( k = 1; k < 16; k++ ) {
+        int isRectangle = word[0] >> 24 >= 0x60;
+
+        word[k] = PLACE( x + Random( 60 ), y + Random( 60 ) );
+        if ( ( word[0] >> 26 & 1 ) && ( isRectangle ? k == 2 : ( word[0] >> 28 & 1 ? k % 3 == 2 : k % 2 == 0 ) ) ) {
+            word[k] = Random( 0x10000 ) | ( k == ( isRectangle ? 0 : word[0] >> 28 & 1 ? 5 : 4 ) ? draw.mode
+                                            : ( texture == 1 ? Random( 512 ) : 480 + Random( 32 ) ) << 6 | ( texture == 1 ? Random( 64 ) : 20 + Random( 44 ) ) ) << 16;
+        } else if ( isRectangle && k > 1 ) {
+            word[k] = PLACE( 1 + Random( 60 ), 1 + Random( 60 ) );
+        }
+        Corner_Note( &word[k], Random( 0x10000 ), Random( 0x10000 ) );
+    }
+    k = word[0] >> 29 == 2 ? 3 + ( word[0] >> 28 & 1 ) : 0;
+    if ( !stageOn || draw.clipX1 >= PICTURES_W ) {
+        Raster_Draw( word, k );
+        return;
+    }
+    usual = draw;
+    draw.part = DRAW_CONSOLE;
+    Raster_Draw( word, k );
+    draw = usual;
+    draw.part = DRAW_STAGE;
+    draw.stageX = STAGE_X;
+    draw.stageY = Stage_Down( Stage_Second( draw.clipY0, draw.clipY1 ) );
+    draw.ofsX += draw.stageX;
+    draw.ofsY += draw.stageY;
+    draw.clipX0 = STAGE_X - wideBy;
+    draw.clipX1 = STAGE_X + PICTURES_W + wideBy - 1;
+    draw.clipY0 += draw.stageY;
+    draw.clipY1 += draw.stageY;
+    Raster_Draw( word, k );
+    draw = usual;
+}
+
+static unsigned Pictures( int factor, int number, int withThreads, int atSpeed )
+{
+    unsigned    sum = 2166136261u;
+    int         frame, i, x, y;
+
+    threads = withThreads;
+    speed = atSpeed;
+    aspect = number % 3;
+    stripsFilled = number / 3 % 2;
+    Start( factor, number );
+    for ( y = 0; y < VRAM_H; y++ ) {
+        for ( x = 0; x < VRAM_W; x++ ) {
+            vram[y][x] = Random( 3 ) ? Random( 0x10000 ) : 0;
+        }
+    }
+    for ( frame = 0; frame < 12; frame++ ) {
+        const stageRange_t  range = { -wideBy, PICTURES_W + wideBy, 0, 0 };
+        int                 second = frame % 2, whole = Random( 2 ), top = second * SECOND_TOP;
+
+        if ( frame % 3 == 1 ) {
+            ClearOrLoad( 320 + Random( 600 ), Random( 440 ), 1 + Random( 64 ), 1 + Random( 64 ), Random( 2 ) );         // a texture
+        }
+        if ( Random( 8 ) ) {
+            ClearOrLoad( 0, whole ? top : top + 8, 320, whole ? 232 : 224, 1 );
+        }
+        draw.clipX0 = 0;
+        draw.clipX1 = 319;
+        draw.clipY0 = draw.ofsY = whole ? top : top + 8;
+        draw.clipY1 = top + 231;
+        if ( stageOn ) {
+            Stage_SetRange( second, &range );
+            Stage_Settle();
+        }
+        Corner_NextFrame();
+        for ( i = Random( 120 ); i >= 0; i-- ) {
+            if ( Random( 100 ) == 0 ) {                         // a texture is made, or something is loaded or cleared in the middle of it
+                drawState_t usual = draw;
+
+                draw.clipX0 = draw.ofsX = 320 + Random( 400 );
+                draw.clipX1 = 1023;
+                draw.clipY0 = draw.ofsY = Random( 200 );
+                draw.clipY1 = 511;
+                Shape();
+                draw = usual;
+            } else if ( Random( 200 ) == 0 ) {
+                ClearOrLoad( Random( 900 ), Random( 440 ), 1 + Random( 64 ), 1 + Random( 64 ), Random( 2 ) );
+            } else {
+                Shape();
+            }
+        }
+        Laid_EndList();
+        if ( frame % 4 == 3 ) {                                 // the window looks at the one that is ready, or at that of the frame before
+            y = ( Random( 2 ) ? second : !second );
+            sum = stageOn ? SumOf( sum, STAGE_X - wideBy, VRAM_H + y * STAGE_STEP, PICTURES_W + 2 * wideBy, 240 ) : SumOf( sum, 0, y * SECOND_TOP, 320, 240 );
+        }
+    }
+    sum = SumOf( sum, 0, 0, VRAM_W, VRAM_ROWS );
+    threads = speed = 1;
+    aspect = stripsFilled = 0;
+    return sum;
+}
+
+static int Laid( int number )
+{
+    int factor;
+
+    for ( factor = 1; factor <= FINE_MOST; factor++ ) {
+        unsigned sum = Pictures( factor, number, 1, 1 );
+
+        if ( Pictures( factor, number, 3, 1 ) != sum ) {
+            return Fail( "laid, in bands", factor, number, 0, 0 );
+        }
+        if ( Pictures( factor, number, 1, 4 ) != sum || Pictures( factor, number, 3, 2 ) != sum ) {
+            return Fail( "laid, later", factor, number, 0, 0 );
+        }
+    }
+    return 1;
 }
 
 /* ===== notes ===== */
@@ -354,11 +537,14 @@ static int Notes( void )
 
 int main( int argc, char **argv )
 {
-    int rounds = argc > 1 ? atoi( argv[1] ) : 20, good[5] = { 1, 1, 1, 1, Notes() }, factor, n, kind;
+    int rounds = argc > 1 ? atoi( argv[1] ) : 20, good[6] = { 1, 1, 1, 1, Notes(), 1 }, factor, n, kind;
 
     for ( n = 0; n < rounds; n++ ) {
         unsigned sum = AnyThing( 1, n );
 
+        for ( kind = 0; kind < 10; kind++ ) {
+            good[5] = good[5] && Laid( n * 10 + kind );
+        }
         for ( factor = 2; factor <= FINE_MOST; factor++ ) {
             good[0] = good[0] && Blocks( factor, n );
             for ( kind = 0; kind < 4; kind++ ) {
@@ -372,8 +558,8 @@ int main( int argc, char **argv )
             }
         }
     }
-    printf( "blocks %s, seams %s, place %s, any %s, notes %s; %d rounds\n", good[0] ? "ok" : "FAILS", good[1] ? "ok" : "FAILS",
+    printf( "blocks %s, seams %s, place %s, any %s, notes %s, laid %s; %d rounds\n", good[0] ? "ok" : "FAILS", good[1] ? "ok" : "FAILS",
             good[2] ? "ok" : "FAILS", good[3] ? "ok" : "FAILS",
-            good[4] ? "ok" : "FAILS", rounds );
-    return !( good[0] && good[1] && good[2] && good[3] && good[4] );
+            good[4] ? "ok" : "FAILS", good[5] ? "ok" : "FAILS", rounds );
+    return !( good[0] && good[1] && good[2] && good[3] && good[4] && good[5] );
 }

@@ -121,6 +121,33 @@ static int CheckRect( const char *function, const RECT *r )
         }                                               \
     } while ( 0 )
 
+// Shapes that wait to be drawn (port/sys/laid.c) are told of what is about to happen to these dots. Always on the port's own stack: whether any wait
+// hangs on fast forward, and what the game finds on its stack must not.
+typedef void look_t( int x0, int y0, int x1, int y1 );
+
+static struct {
+    look_t  *look;
+    RECT    at;
+} telling;
+
+static void TellNow( void )
+{
+    const RECT *r = &telling.at;
+
+    if ( IsInside( r ) ) {
+        telling.look( r->x, r->y, r->x + r->w - 1, r->y + r->h - 1 );
+    } else {
+        Laid_Settle();
+    }
+}
+
+static void Tell( look_t *look, const RECT *r )
+{
+    telling.look = look;
+    telling.at = *r;
+    Port_Apart( TellNow );
+}
+
 // The finer picture gets what was just written into video memory.
 static void Follow( const RECT *r )
 {
@@ -136,6 +163,8 @@ static void Fill( const RECT *r, int red, int green, int blue )
     u_short colour = red >> 3 | green >> 3 << 5 | blue >> 3 << 10;
     int     x, y;
 
+    Tell( Laid_Clear, r );
+    Tell( Laid_Change, r );
     for ( y = 0; y < r->h; y++ ) {
         for ( x = 0; x < r->w; x++ ) {
             PUT_DOT( r->x + x, r->y + y, colour );
@@ -161,6 +190,7 @@ int LoadImage( RECT *rect, u_long *p )
 
     Log_Print( LOG_GPU, "LoadImage( %d, %d, %d x %d, %p )", rect->x, rect->y, rect->w, rect->h, p );
     if ( !sidesRunning && CheckRect( "LoadImage", rect ) ) {
+        Tell( Laid_Change, rect );
         for ( y = 0; y < rect->h; y++ ) {
             for ( x = 0; x < rect->w; x++ ) {
                 PUT_DOT( rect->x + x, rect->y + y, *from );
@@ -180,6 +210,7 @@ int StoreImage( RECT *rect, u_long *p )
 
     Log_Print( LOG_GPU, "StoreImage( %d, %d, %d x %d, %p )", rect->x, rect->y, rect->w, rect->h, p );
     if ( CheckRect( "StoreImage", rect ) ) {
+        Tell( Laid_Read, rect );
         for ( y = 0; y < rect->h; y++ ) {
             for ( x = 0; x < rect->w; x++ ) {
                 *to++ = DOT_IN( keptVram ? keptVram : vram, rect->x + x, rect->y + y );
@@ -213,6 +244,8 @@ int MoveImage( RECT *rect, int x, int y )
     Log_Print( LOG_GPU, "MoveImage( %d, %d, %d x %d, %d, %d )", rect->x, rect->y, rect->w, rect->h, x, y );
     if ( !sidesRunning && CheckRect( "MoveImage", rect ) ) {
         setRECT( &to, x, y, rect->w, rect->h );
+        Tell( Laid_Read, rect );
+        Tell( Laid_Change, &to );
         moved = Stage_Move( rect->x, rect->y, rect->w, rect->h, x, y );
         if ( !moved && fineBy > 1 && IsInside( rect ) && IsInside( &to ) ) {
             moved = Fine_Move( rect->x, rect->y, rect->w, rect->h, x, y );
@@ -567,6 +600,7 @@ static void DrawFrame( void )
     Wide_BeginFrame();
     Middle_BeginList();
     DrawList();
+    Laid_EndList();
     added = Clock_Drag( worked );
     worked = Clock_Worked();
     Middle_EndList( Clock_Microseconds() - start );
@@ -652,3 +686,4 @@ DISPENV *PutDispEnv( DISPENV *env )
 STATE_PART( 1, draw, display, displayOn );
 STATE_CONSOLE( 1, drawSyncCallback );
 STATE_OUT( "of one drawing, for messages", packets, commands, badPackets, list, tags );
+STATE_OUT( "used at once", telling );

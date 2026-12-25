@@ -107,6 +107,7 @@ void Fine_Follow( void )
     if ( by == fineBy ) {
         return;
     }
+    Laid_Settle();
     free( fineDots );
     fineDots = NULL;
     fineBy = 1;
@@ -169,21 +170,54 @@ static void Settle( void )
     coarseCount = 0;
 }
 
-// Something will be drawn into these dots, the last ones included.
-void Fine_Need( int x0, int y0, int x1, int y1 )
+// Something will be drawn into these dots, the last ones included. Tiles that are not fine yet begin with the console's dots; the caller
+// copies those (Fine_Copy), maybe later. before: what tiles beside each other have been, for Fine_TakeBack.
+void Fine_NeedLater( int x0, int y0, int x1, int y1, void (*copy)( int x0, int y0, int x1, int y1, int before ) )
 {
-    int x, y, row;
+    int x, y;
 
     Settle();
     for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
         for ( x = x0 / TILE; x <= x1 / TILE; x++ ) {
-            if ( tiles[y][x] != FINE ) {
-                tiles[y][x] = FINE;
-                for ( row = y * TILE; row < ( y + 1 ) * TILE; row++ ) {
-                    CopyRow( x * TILE, x * TILE + TILE - 1, row );
-                }
+            int before = tiles[y][x], first = x;
+
+            if ( before == FINE ) {
+                continue;
             }
+            for ( ; x <= x1 / TILE && tiles[y][x] == before; x++ ) {
+                tiles[y][x] = FINE;
+            }
+            copy( first * TILE, y * TILE, x * TILE - 1, y * TILE + TILE - 1, before );
+            x--;
         }
+    }
+}
+
+void Fine_Copy( int x0, int y0, int x1, int y1 )
+{
+    for ( ; y0 <= y1; y0++ ) {
+        CopyRow( x0, x1, y0 );
+    }
+}
+
+static void CopyNow( int x0, int y0, int x1, int y1, int before )
+{
+    (void)before;
+    Fine_Copy( x0, y0, x1, y1 );
+}
+
+void Fine_Need( int x0, int y0, int x1, int y1 )
+{
+    Fine_NeedLater( x0, y0, x1, y1, CopyNow );
+}
+
+// What was to be drawn there never will be, nor were the console's dots copied.
+void Fine_TakeBack( int x0, int y0, int x1, int y1, int before )
+{
+    int y;
+
+    for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
+        memset( &tiles[y][x0 / TILE], before, x1 / TILE - x0 / TILE + 1 );
     }
 }
 

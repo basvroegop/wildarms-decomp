@@ -3,7 +3,7 @@
 #ifndef PORT_DOTS_H
 #define PORT_DOTS_H
 
-#include "port.h"
+#include "../sys/port.h"
 #include "raster.h"
 
 #define INLINE          static inline __attribute__(( always_inline ))
