@@ -102,7 +102,7 @@ static void ReadData( int sector, void *data )
 
 static int Word( const unsigned char *p )
 {
-    return p[0] | p[1] << 8 | p[2] << 16 | p[3] << 24;
+    return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24;
 }
 
 typedef struct {

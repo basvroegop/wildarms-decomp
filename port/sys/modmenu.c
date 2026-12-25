@@ -189,16 +189,15 @@ int ModMenu_Press( unsigned pressed )
 
 /* ===== Drawing ===== */
 
-// What the player calls it: the last part of its name, without what says what kind of patch it is.
+// What the player calls it: its name, without what says what kind of patch it is.
 static void NameOf( int number, char *to, int letters )
 {
     const mod_t *of = Mods_Get( number );
-    const char  *leaf = strrchr( of->name, '/' );
     char        name[200], *end;
 
-    snprintf( name, sizeof( name ), "%s", leaf ? leaf + 1 : of->name );
+    snprintf( name, sizeof( name ), "%s", of->name );
     end = strrchr( name, '.' );
-    if ( end && end > name && of->content && *of->content->kind && strcmp( of->content->kind, "Folder" ) ) {
+    if ( end && end > name && !strchr( end, '/' ) && of->content && *of->content->kind && strcmp( of->content->kind, "Folder" ) ) {
         *end = 0;
     }
     Achieve_Letters( to, letters + 1, name );
@@ -244,6 +243,7 @@ static void DrawOpened( int frame )
         y += LINE_H * SetMenu_DrawLines( LIST_X + 14, y, ROOM, LETTERS - 1, in->note );
     }
     if ( *in->about ) {
+        y += 4;
         SetMenu_DrawLines( LIST_X + 14, y, ROOM, LETTERS - 1, in->about );
     }
     SetMenu_DrawCursor( LIST_X + 8, rowsY - 1 + choice * ROW_H, LIST_W - 16, frame );

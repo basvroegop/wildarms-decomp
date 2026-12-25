@@ -606,22 +606,33 @@ static int KeepDifferences( content_t *of )
 
 /* ===== All of it ===== */
 
+#define MOST_SUMMED         0x1000000           // bytes: enough to tell a new edition of a mod from the old one
+
+// The same for the same change, in whatever kind of file it came: it goes by which bytes are others, not by the pieces that they come in.
 static void SumUp( content_t *of )
 {
-    unsigned i;
+    const pieces_t  *in = &of->layer.pieces;
+    unsigned char   bytes[4096];
+    unsigned        i, k, summed = 0;
 
-    for ( i = 0; i < of->layer.pieces.count; i++ ) {
-        const piece_t   *p = &of->layer.pieces.list[i];
-        unsigned        about[3] = { p->at, p->size, p->kind == FROM_BYTE ? p->from : 0 };
+    for ( i = 0; i < in->count; i = k ) {
+        unsigned about[2] = { in->list[i].at, 0 };
 
-        of->changed += p->size;
+        for ( k = i; k < in->count && in->list[k].at == about[0] + about[1]; k++ ) {
+            about[1] += in->list[k].size;
+        }
+        of->changed += about[1];
         of->sum = Port_Sum( of->sum, about, sizeof( about ) );
-        if ( p->kind == FROM_STORE ) {                          // some of its bytes: enough to tell a new edition of the mod from the old one
-            unsigned char bytes[16];
+        while ( about[1] && summed < MOST_SUMMED ) {
+            unsigned n = about[1] < sizeof( bytes ) ? about[1] : sizeof( bytes );
 
-            if ( i < 0x4000 && Store_Read( &of->layer.stores[p->store], p->from, bytes, p->size < 16 ? p->size : 16 ) ) {
-                of->sum = Port_Sum( of->sum, bytes, p->size < 16 ? p->size : 16 );
+            if ( !Layer_Read( &of->layer, about[0], bytes, n ) ) {
+                break;
             }
+            of->sum = Port_Sum( of->sum, bytes, n );
+            about[0] += n;
+            about[1] -= n;
+            summed += n;
         }
     }
     for ( i = 0; i < (unsigned)of->movedCount; i++ ) {
