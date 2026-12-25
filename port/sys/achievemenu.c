@@ -307,8 +307,8 @@ static void DrawTyping( int frame )
 {
     Typing_Draw( frame );
     SetMenu_DrawWindow( LIST_X, HELP_Y, LIST_W, 40 );
-    SetMenu_DrawText( LIST_X + 10, HELP_Y + 8, WHITE, "START goes on, circle goes back," );
-    SetMenu_DrawText( LIST_X + 10, HELP_Y + 21, WHITE, "square erases. Or use a keyboard." );
+    SetMenu_DrawText( LIST_X + 10, HELP_Y + 8, WHITE, "Pick the letters, or type them on a" );
+    SetMenu_DrawText( LIST_X + 10, HELP_Y + 21, WHITE, "keyboard. START goes on." );
 }
 
 static void DrawList( int frame )

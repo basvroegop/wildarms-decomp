@@ -282,12 +282,12 @@ def same():
     expect('files of a run without it', [path.name for path in settings.parent.iterdir()], [])
 
 
-def real_time(title, script, server, *options, **more):
+def real_time(title, script, server, *options, env=None, key=TOKEN, **more):
     play = OUT / (title + '.play')
     play.write_text(BEGIN + gella(5) + script)
     path = ':'.join(([] if shutil.which('curl') else [STAND_IN]) + [os.environ['PATH']])
-    return deck.Game(title, '--achievements', '--achievements-server=' + server.url, '--settings=%s' % fresh(title), play='%s,slot=2' % play,
-                     card=deck.copy_card(title), env=dict(PATH=path, CURL_NOTES=str((OUT / (title + '.curl')).resolve())), **more)
+    return deck.Game(title, '--achievements', '--achievements-server=' + server.url, '--settings=%s' % fresh(title, key), play='%s,slot=2' % play,
+                     card=deck.copy_card(title), env=dict(PATH=path, CURL_NOTES=str((OUT / (title + '.curl')).resolve()), **(env or {})), **more)
 
 
 def exits():
@@ -369,15 +369,17 @@ def pages():
     def one(shape):
         title = 'pages-' + shape
         script = ('press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 5 + shot('row') + 'press cross\nwait 4\n' + shot('out')
-                  + 'press down\npress cross\nwait 2\n' + typing(NAME, 'name') + typing(PASSWORD, 'password') + 'wait 4\n' + shot('in')
-                  + 'press cross\nwait 4\n' + shot('list') + 'press down\n' * 5 + shot('long') + 'press r1\npress r1\n' + shot('end')
+                  + 'press down\npress cross\nwait 2\n' + typing(NAME, 'name') + 'press l1\nwait 2\n' + shot('signs') + 'press r1\n' + typing(PASSWORD, 'password') + 'wait 4\n' + shot('in')
+                  + 'press cross\nwait 4\n' + shot('list') + 'press down\n' * 2 + shot('long') + 'press r1\npress r1\n' + shot('end')
                   + 'press circle\nwait 2\npress down\npress cross\nwait 2\n' + shot('leave'))
         server = Server()
         server.unlocked = {102: 1700000000, 104: 1700000000}
-        run(title, script, *SHAPES[shape], server=server, settings=fresh(title, None))
+        settings = fresh(title, None)
+        settings.write_text('achievements = on\n')
+        run(title, script, *SHAPES[shape], server=server, settings=settings, on=False)
     list(POOL.map(one, ('1x', '3x')))
-    names = 'row', 'out', 'name', 'password', 'in', 'list', 'long', 'end', 'leave'
-    sheet('sheet-menu.png', 3, [OUT / ('pages-1x-%s.png' % name) for name in names] + [OUT / ('pages-3x-%s.png' % name) for name in names[2:5]])
+    names = 'row', 'out', 'name', 'signs', 'password', 'in', 'list', 'long', 'end', 'leave'
+    sheet('sheet-menu.png', 4, [OUT / ('pages-1x-%s.png' % name) for name in names] + [OUT / ('pages-3x-%s.png' % name) for name in names[2:4]])
 
 
 def curl():
@@ -410,11 +412,83 @@ def curl():
     assert done.returncode, 'another machine can be given'
 
 
+PASTE = """#include <SDL2/SDL.h>
+int main( int count, char **words ) {
+    SDL_Init( SDL_INIT_VIDEO );
+    SDL_CreateWindow( "", 0, 0, 8, 8, 0 );
+    SDL_SetClipboardText( words[1] );
+    for ( ;; ) { SDL_PumpEvents(); SDL_Delay( 10 ); }
+}
+"""
+
+
+def desk_type():
+    """the menu by its own keys, then name and password by the keyboard; and once more with the password from the clipboard"""
+    if not shutil.which('xdotool'):
+        return 'left out: this image has no desktop'
+    (OUT / 'paste.c').write_text(PASTE)
+    subprocess.run(['gcc', '-m32', '-o', str(OUT / 'paste'), str(OUT / 'paste.c'), '-lSDL2'], check=True)
+    desk, server = deck.Desktop(37), Server()
+
+    def one(title, second):
+        game = real_time(title, 'wait 100000\n', server, env=dict(desk.env, SDL_VIDEODRIVER='x11'), key=None)
+        try:
+            game.wait('port program', limit=20)
+            time.sleep(5)
+            for key in ['F1', 'q'] + ['Down'] * 5 + ['Return', 'Down', 'Return']:
+                desk.do('xdotool', 'keydown', key)
+                time.sleep(0.05)
+                desk.do('xdotool', 'keyup', key)
+                time.sleep(0.12)
+            desk.do('xdotool', 'type', '--delay', '40', NAME + 'x')
+            desk.do('xdotool', 'key', 'BackSpace')
+            time.sleep(0.2)
+            desk.do('xdotool', 'key', '--delay', '60', 'Return')
+            time.sleep(0.3)
+            second()
+            time.sleep(0.3)
+            desk.do('xdotool', 'key', '--delay', '60', 'Return')
+            game.wait('are earned', limit=10)
+        finally:
+            took, log = game.end()
+        typed = [line for line in log.splitlines() if 'pad  keyboard' in line]
+        assert len(typed) < 30, 'the letters are buttons too: %d' % len(typed)
+
+    try:
+        one('desk_type', lambda: desk.do('xdotool', 'type', '--delay', '40', PASSWORD))
+        paste = subprocess.Popen([OUT / 'paste', PASSWORD], env=dict(os.environ, **desk.env, SDL_VIDEODRIVER='x11'))
+        time.sleep(1)
+        one('desk_paste', lambda: desk.do('xdotool', 'key', 'ctrl+v'))
+        paste.kill()
+    finally:
+        desk.close()
+    expect('passwords that arrived', [fields.get('p') for fields in server.of('login2')], [PASSWORD] * 2)
+
+
+def windows():
+    """the program for Windows in Wine, with WinHTTP"""
+    if not shutil.which('wine') or not os.path.exists(WINDOWS):
+        return 'left out: it needs the image with Wine and the program for Windows'
+    env = dict(WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=', WINEPREFIX='/tmp/wine')
+    subprocess.run(['wineboot', '-i'], env=dict(os.environ, **env), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    server, settings = Server(), fresh('windows', None)
+    program = 'wine', WINDOWS
+    run('windows', PAGE + log_in() + CLOSE + gella(1000), server=server, settings=settings, env=env, program=program)
+    expect('the password', [fields.get('p') for fields in server.of('login2')], [PASSWORD])
+    expect('earned', awards(server), [101, 107])
+    expect('the program says who it is', {fields['agent'] for fields in server.asked}, {'WildArmsPort/1.0.0 (Windows) rcheevos/12.5'})
+    assert TOKEN in (settings.parent / 'achievements.txt').read_text(), 'the key is not kept'
+    server = Server()
+    server.plan = ['well'] * 3 + ['away'] * 5 + ['hotel']
+    log = run('windows-away', gella(1000, 4000), server=server, settings=settings, env=env, program=program)
+    assert 'connected again' in log, 'what was earned is lost'
+
+
 def main(names):
     OUT.mkdir(parents=True, exist_ok=True)
     deck.SHIM = OUT / 'deck_shim.so'
     subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'], check=True)
-    checks = [login, earn, away, nonsense, states, same, exits, slow, scenes, pages, curl, secrets]
+    checks = [login, earn, away, nonsense, states, same, exits, slow, scenes, pages, curl, desk_type, windows, secrets]
     wrong = 0
     for check in checks:
         if names and not any(check.__name__.startswith(name) for name in names):
