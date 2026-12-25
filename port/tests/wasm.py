@@ -3,12 +3,18 @@
 
     IMAGE=wildarms-wasm port/pk port/tests/wasm.py [--jobs N] [--keep] [NAME...]
 
-The same scripted player plays in both, with --fast, so that every run is the same. At a row of moments the picture memory and the console's memory
-are written to files, and all of the sound; then they are compared. In the console's memory these may differ, and nothing else:
+The same scripted player plays in both, with --fast, so that every run is the same. At a row of moments the picture memory, the screen and
+the console's memory are written to files, and all of the sound; then they are compared. In the console's memory these may differ, and nothing else:
 
 - the jumps at the start of the disc's functions: the number in each is the function's in that program (port/sys/modules.c);
 - setjmp and longjmp of the game's programs, which the 64-bit one has no functions for, and what the game's own setjmp keeps;
-- pointers to variables on the game's stack, which lies elsewhere in either program.
+- pointers to variables on the game's stack, which lies elsewhere in either program;
+- the upper half of ANGLE, an angle that the game takes as 32 bits from a function that gives 16: the 32-bit program has there what was in the register,
+  the 64-bit one the right number, as the console. Only the lower half counts.
+
+LIGHT are the battles in which the light stands elsewhere, so some colours differ. Two of the Guardians call Btl_PlaceLight( ctx, &pos ), which wants the
+place itself and not a pointer. The console and the 32-bit program take the pointer for the first number of the place, and whatever comes behind it for the
+others; the 64-bit program finds the place that was meant. There only the sound and what the programs say are compared.
 
 In a battle the game also reads variables before it has put something in them, and takes what the last function left on its stack: an effect then goes
 another way in every other program. In the 64-bit program such a variable is 0. So battles are compared with a 32-bit program that has 0 there too
@@ -37,6 +43,8 @@ CARDS = Path('build/port/cards')
 BEST = ('SCEVMC0-SCUS94608', 0)
 RAM = 0x80000000
 MOMENTS = 32                                        # as many as the program takes
+ANGLE = 0x8016B068                                  # of a camera going round: ctx->cam.moves[CAM_EYE].to.vy
+LIGHT = ('battle_guardian_00', 'battle_high_00', 'battle_guardian_20', 'battle_high_20')
 OWN = []                                            # (from, to) of what may differ: Own
 
 
@@ -81,6 +89,8 @@ def compare_memory(a, b, stacks):
                 continue
             if all(struct.unpack_from('<I', data, word)[0] in stack for data, stack in zip((a, b), stacks)):
                 continue
+            if RAM + word == ANGLE and a[word:word + 2] == b[word:word + 2]:
+                continue
             result.append(RAM + word)
     return result
 
@@ -119,6 +129,7 @@ def play(program, letter, name, save, options, frames, moments):
     moments = list(moments)[:MOMENTS]
     command = ['timeout', '600', program, '--headless', '--fast', '--wav=%s.wav' % base, '--frames=%d' % frames] + cards
     command += ['--shot-vram=' + ','.join('%d:%s.%d.png' % (at, base, at) for at in moments)]
+    command += ['--shot=' + ','.join('%d:%s.%d.screen.png' % (at, base, at) for at in moments)]
     command += ['--dump=' + ','.join('%d:%s.%d.ram' % (at, base, at) for at in moments)]
     command += [option.replace('NAME', letter) for option in options]
     done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -145,7 +156,7 @@ def run(scenario, first, every, keep):
             wrong.append('%s ends with %d: %s' % (program, code, stop[-1].replace('\n   ', '') if stop else ''))
     for a in sorted(OUT.glob(name + '.a.*'), key=lambda path: [int(part) if part.isdigit() else -1 for part in path.name.split('.')]):
         b = OUT / a.name.replace('.a.', '.b.', 1)
-        if a.suffix == '.mcd' or a.suffix == '.log':
+        if a.suffix in ('.mcd', '.log') or name in LIGHT and a.suffix != '.wav':
             continue
         if not b.exists():
             wrong.append('%s is missing' % b.name)
