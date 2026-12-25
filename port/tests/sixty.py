@@ -291,7 +291,7 @@ def course_of(log):
     microseconds, blank, microseconds after that)"""
     for line in log.splitlines():
         # (two threads write: a message may stand on a line without its beginning, or have the next one behind it)
-        put = re.search(r"(?:win +|^[\d. ]*)blank (\d+): (the game's, late|the game's|a picture between, late|a picture between|again)(?=$|[[\d])", line)
+        put = re.search(r"(?:win +|^[\d. ]*)blank (\d+): (the game's, late|the game's|a picture between, late|a picture between|again)(?=$|\[|\d)", line)
         seen = re.search(r'blank (\d+) shown at (\d+): -?\d+ late, (-?\d+) after', line)
         if put:
             yield 'put', put.group(2), int(put.group(1)) + (put.group(2) == OWN_LATE)
