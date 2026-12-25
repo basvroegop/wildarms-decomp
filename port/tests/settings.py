@@ -383,11 +383,11 @@ def entry():
 def pages():
     log = run('pages', play='pages.play,slot=%d,name=%s/page' % (SLOT, OUT), card=True)
     opened = re.findall(r'the menu opens(?:, page (.*))?', log)
-    assert opened == ['Controller', 'Sound', 'Screen', 'Map', 'Settings', ''], 'opened: %s' % opened
+    assert opened == ['Controller', 'Sound', 'Screen', 'Map', 'Settings', 'Save states', 'Achievements', ''], 'opened: %s' % opened
     log = run('originals', play='originals.play,slot=%d,name=%s/original' % (SLOT, OUT), card=True)
     opened = re.findall(r'the menu opens(?:, page (.*))?', log)
     assert opened == ['Controller', 'Sound', 'Screen', 'Screen'], 'opened: %s' % opened
-    return 'five pages, and all of them by the sticks; the game\'s own pages behind the first three, and "Load"'
+    return 'seven pages, and all of them by the sticks; the game\'s own pages behind the first three, and "Load"'
 
 
 def frame():
