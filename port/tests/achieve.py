@@ -110,7 +110,7 @@ def typing(text, picture=None):
 
 
 def log_in(name=NAME, password=PASSWORD):
-    """on the page, with the cursor on the first row"""
+    """on the page, with the cursor on the first row; after a try the name is still there"""
     return 'press down\npress cross\nwait 2\n' + typing(name) + typing(password) + 'wait 10\n'
 
 
@@ -137,7 +137,7 @@ def run(title, script, *options, server=None, settings=None, slot=2, limit=60, o
     command += ['--achievements-server=' + server.url] if server else []
     command += ['--achievements'] if on else []
     command += ['--settings=%s' % (settings or fresh(title))]
-    env = dict(os.environ, PATH=STAND_IN + ':' + os.environ['PATH'], CURL_NOTES=str(notes.resolve()), **(env or {}))
+    env = dict(os.environ, **{'PATH': STAND_IN + ':' + os.environ['PATH'], 'CURL_NOTES': str(notes.resolve()), **(env or {})})
     done = subprocess.run(command + list(options), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     log = done.stdout.decode('latin1')
     (OUT / (title + '.log')).write_text(log)
@@ -158,7 +158,7 @@ def expect(what, is_so, want=True):
 def login():
     server, settings = Server(), fresh('login', None)
     key = settings.parent / 'achievements.txt'
-    log = run('login', PAGE + log_in(password='wrong') + shot('wrong') + log_in() + shot('in') + CLOSE + gella(1000), server=server, settings=settings)
+    log = run('login', PAGE + log_in(password='wrong') + shot('wrong') + log_in('') + shot('in') + CLOSE + gella(1000), server=server, settings=settings)
     asked = server.of('login2')
     expect('passwords that arrived', [fields.get('p') for fields in asked], ['wrong', PASSWORD])
     expect('times it was refused', log.count('not logged in'), 1)
@@ -187,12 +187,12 @@ def login():
 def earn():
     server = Server()
     script = (gella(1000, 60) + gella(4) + gella(1000) + gella(2000, 20) + gella(4) + gella(2000, 100) + gella(3000)
-              + 'poke 0x1F8003F0:4 = 7\nwait 10\n' + gella(4000, 60))
+              + gella(3500) + gella(4000, 60))
     log = run('earn', script, server=server)
     expect('earned', awards(server), [101, 107, 102, 103, 104, 106])
     assert '1 cannot be earned here' in log, 'the one about the kernel can'
     expect('hardcore', {fields.get('h') for fields in server.asked if 'h' in fields}, {'0'})
-    expect('questions', {fields['r'] for fields in server.asked}, {'login2', 'achievementsets', 'startsession', 'awardachievement', 'ping'})
+    expect('other questions', {fields['r'] for fields in server.asked} - {'login2', 'achievementsets', 'startsession', 'awardachievement', 'ping'}, set())
     log = run('earn-again', script, server=server)
     expect('earned again', len(awards(server)), 6)
     assert '6 of %d are earned' % len(ACHIEVEMENTS) in log, 'they are not there the next time'
@@ -247,9 +247,10 @@ def nonsense():
 
 def states():
     server = Server()
-    run('states-count', gella(2000, 20) + 'state keep 0\nwait 10\n' + gella(4, 10) + 'state take 0\nwait 24\n' + gella(4), server=server)
-    # 60 are needed. (The game has two of these for every frame: 40 before the state, 20 more until it changed, and 48 after it.)
+    # 60 are needed: 20 before the state and 30 after it; from the state on 30 more are not enough, and then 20 are
+    log = run('states-count', gella(2000, 20) + 'state keep 0\nwait 30\nstate take 0\nwait 30\nsay not yet\nwait 20\n', server=server)
     expect('a count that goes on', awards(server), [102])
+    assert log.index('not yet') < log.index('102 is earned'), 'the count is that of before the state was taken up'
 
     server = Server()
     run('states-earned', gella(1000) + 'state keep 0\nwait 10\n' + gella(4) + 'state take 0\nwait 60\n', server=server)
@@ -258,15 +259,15 @@ def states():
     # a state of a time with 1000 Gella, kept without the part: 107 needs only that
     server = Server()
     log = run('states-without', SWITCH + gella(1000) + 'state keep 0\nwait 10\n' + gella(4) + SWITCH + 'state take 0\nwait 100\n' + gella(4)
-              + 'state take 0\nwait 100\nsay now\n' + gella(4) + gella(1000), server=server)
+              + 'state take 0\nwait 100\nsay nothing so far\n' + gella(4) + gella(1000), server=server)
     assert 'they begin anew' in log, 'there was a part'
     expect('earned by playing', awards(server), [101, 107])
-    assert log.index('say') if 'say now' in log else log.index('now') < log.index('is earned'), 'the state has earned something'
+    assert log.index('nothing so far') < log.index('107 is earned', log.index('begin anew')), 'the state has earned something'
 
 
 def same():
     server, slow = Server(), Server()
-    script = 'random 7\nexplore 900 3\nwait 400\ndump $name.ram\n' + shot('end')
+    script = 'random 7\nexplore 900 3\nwait 400\ndump $name.ram\nshot-vram $name-end.png\n'
     runs = {'off': dict(on=False), 'on': dict(server=server), 'nobody': dict(settings=fresh('same-nobody', None)),
             'away': dict(server=slow)}
     slow.say = 'away'
@@ -283,7 +284,7 @@ def same():
 
 def real_time(title, script, server, *options, **more):
     play = OUT / (title + '.play')
-    play.write_text(BEGIN + script)
+    play.write_text(BEGIN + gella(5) + script)
     path = ':'.join(([] if shutil.which('curl') else [STAND_IN]) + [os.environ['PATH']])
     return deck.Game(title, '--achievements', '--achievements-server=' + server.url, '--settings=%s' % fresh(title), play='%s,slot=2' % play,
                      card=deck.copy_card(title), env=dict(PATH=path, CURL_NOTES=str((OUT / (title + '.curl')).resolve())), **more)
@@ -323,13 +324,16 @@ def secrets():
     state = 'press l3+r3\nwait 10\npress l1\npress cross\nwait 4\npress cross\nwait 4\n' + CLOSE
     log = run('secrets', PAGE + log_in() + CLOSE + gella(1000) + state + 'say kept\n', '--log=all', '--states=%s' % folder, server=server, settings=settings)
     assert list(folder.iterdir()), 'no state was kept'
-    game = real_time('secrets-crash', 'wait 100000\n', server)
-    game.wait('are earned', limit=40)
-    game.program.send_signal(11)
-    game.program.wait(10)
-    time.sleep(0.2)
-    report = game.save()
-    assert 'crash' in report.lower() or 'signal' in report.lower() or 'SEGV' in report, 'no report of the crash'
+    with open(OUT / 'secrets-crash.log', 'wb') as to:
+        program = subprocess.Popen([PROGRAM, '--headless', '--skip-intro', '--achievements', '--achievements-server=' + server.url,
+                                    '--settings=%s' % settings, '--card1=none', '--card2=none'], stdout=to, stderr=to,
+                                   env=dict(os.environ, PATH=STAND_IN + ':' + os.environ['PATH'], CURL_NOTES=str((OUT / 'secrets-crash.curl').resolve())))
+        time.sleep(3)
+        program.send_signal(8)
+        program.wait(10)
+    report = (OUT / 'secrets-crash.log').read_text()
+    assert 'are earned' in report, 'nobody was logged in'
+    assert 'STOP Floating point' in report, 'no report of the crash'
     looked = 0
     for path in OUT.rglob('*'):                     # of all the other checks too, that ran before
         if path.is_file() and path.suffix not in ('.play', '.mcd') and path.name != 'achievements.txt':

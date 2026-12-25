@@ -878,6 +878,21 @@ static int Step( const char *text )
         }
         return 1;
     }
+    if ( !strcmp( word, "state" ) && sscanf( p, "keep %ld", &value ) == 1 ) {
+        if ( value < 0 || value >= STATE_SLOTS ) {
+            Fail( "there are places 0 to %d", STATE_SLOTS - 1 );
+        }
+        if ( frames == 0 ) {
+            State_KeepSlot( value );
+        }
+        return !State_IsAsked();
+    }
+    if ( !strcmp( word, "state" ) && sscanf( p, "take %ld", &value ) == 1 ) {
+        if ( value < 0 || value >= STATE_SLOTS || ( frames == 0 && !State_TakeSlot( value ) ) ) {
+            Fail( "there is no such state" );
+        }
+        return !State_IsAsked();
+    }
     if ( !strcmp( word, "health" ) || !strcmp( word, "state" ) ) {
         long    v[4] = { 0, 0, 3, 0 };
         int     i;
@@ -970,21 +985,6 @@ static int Step( const char *text )
         TakeValue( p, &value );
         randomSeed = value;
         return 1;
-    }
-    if ( !strcmp( word, "state" ) && sscanf( p, "keep %ld", &value ) == 1 ) {
-        if ( value < 0 || value >= STATE_SLOTS ) {
-            Fail( "there are places 0 to %d", STATE_SLOTS - 1 );
-        }
-        if ( frames == 0 ) {
-            State_KeepSlot( value );
-        }
-        return !State_IsAsked();
-    }
-    if ( !strcmp( word, "state" ) && sscanf( p, "take %ld", &value ) == 1 ) {
-        if ( value < 0 || value >= STATE_SLOTS || ( frames == 0 && !State_TakeSlot( value ) ) ) {
-            Fail( "there is no such state" );
-        }
-        return !State_IsAsked();
     }
     if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
         Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );

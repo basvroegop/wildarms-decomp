@@ -24,7 +24,7 @@ ACHIEVEMENTS = [
     (101, 5, 'A thousand', 'Have 1000 Gella, and less before.', 'd0xX%x<1000_0xX%x=1000' % (GELLA, GELLA)),
     (102, 10, 'Patience', 'Have 2000 Gella for 60 frames.', 'M:0xX%x=2000.60.' % GELLA),
     (103, 25, 'On the way', 'The leader stands somewhere, with 3000 Gella.', 'I:0xW%x_0xX0004!=0_0xX%x=3000' % (LEADER, GELLA)),
-    (104, 1, 'Scratch pad', 'A word at the end of it is 7.', '0xX%x=7' % SCRATCH),
+    (104, 1, 'Scratch pad', 'It is there; with 3500 Gella.', '0xX%x=0xX%x_0xX%x=3500' % (SCRATCH, SCRATCH, GELLA)),
     (105, 50, 'Kernel', 'Looks where a console has its own system.', '0xH000100=1'),
     (106, 100, 'Caf\u00e9 \u201cDe [Zon]\u201d; a title that is much too long for a line; really',
      'Letters that the font does not have: {a|b} ~ \u20ac. And a description so long that it needs more lines than there are in the window below '

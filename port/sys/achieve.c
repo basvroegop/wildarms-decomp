@@ -252,7 +252,8 @@ static int IsSense( const httpAnswer_t *answer )
     while ( last > first && strchr( " \t\r\n", answer->body[last - 1] ) && answer->body[last - 1] ) {
         last--;
     }
-    return answer->status < 500 && last - first >= 2 && answer->body[first] == '{' && answer->body[last - 1] == '}';
+    return answer->status < 500 && last - first >= 2 && answer->body[first] == '{' && answer->body[last - 1] == '}'
+           && strstr( answer->body, "\"Success\"" );         // every answer of theirs has that
 }
 
 static void OnAnswer( const httpAnswer_t *answer, void *data )
