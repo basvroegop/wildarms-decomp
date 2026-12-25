@@ -50,11 +50,9 @@ int File_OpenFolder( const char *path, char *target )
 }
 
 // target and folder come from File_OpenFolder. When it returns 0 the old file is as it was, and errno says why.
-int File_Replace( const char *target, int folder, const void *data, unsigned size )
+static int Replace( const char *target, int folder, const void *data, unsigned size, int mode )
 {
     char        temp[PATH_MAX + 8];
-    struct stat old;
-    int         mode = stat( target, &old ) ? 0644 : old.st_mode & 0777;
     int         fd, done = 0, wrong;
 
     snprintf( temp, sizeof( temp ), "%s.tmp", target );
@@ -72,4 +70,17 @@ int File_Replace( const char *target, int folder, const void *data, unsigned siz
     }
     errno = wrong;
     return done;
+}
+
+int File_Replace( const char *target, int folder, const void *data, unsigned size )
+{
+    struct stat old;
+
+    return Replace( target, folder, data, size, stat( target, &old ) ? 0644 : old.st_mode & 0777 );
+}
+
+// The same for what nobody but the player may read, whoever could read the old one.
+int File_ReplaceSecret( const char *target, int folder, const void *data, unsigned size )
+{
+    return Replace( target, folder, data, size, 0600 );
 }

@@ -72,6 +72,7 @@ int  File_OpenFolder( const char *path, char *target );     // target: the path 
 unsigned Port_Sum( unsigned before, const void *data, unsigned size );   // CRC-32, as in PNG files: of these bytes, behind those with the sum
                                                                         // "before" (0: none). In pack.c
 int  File_Replace( const char *target, int folder, const void *data, unsigned size );   // 0: as it was, and errno why
+int  File_ReplaceSecret( const char *target, int folder, const void *data, unsigned size );     // the same, for the player's eyes only
 
 /* ===== What the player can set (settings.c), and the screen for it (setmenu.c) ===== */
 
@@ -100,6 +101,7 @@ void Settings_Init( void );                         // the variables hold the de
 int  Settings_TakeOption( const char *argument );   // 1 when it was an option of the table
 int  Settings_ChooseFile( const char *path );       // --settings
 void Settings_Load( int playerFile );
+int  Settings_Beside( const char *name, char *to );     // a file in the folder of the settings, PATH_MAX bytes; 0 when the run keeps nothing
 int  Settings_Count( void );
 const setting_t *Settings_Get( int i );
 int  Settings_Most( int i );                        // the highest value
@@ -227,6 +229,7 @@ void Disc_Open( const char *path );
 int  Disc_FindFile( const char *name, int *sector, int *size );     // "\\DIR\\NAME.EXT;1"; 0 when it is not there
 const char *Disc_FileAt( int sector, int *first );  // the file a sector belongs to
 void Disc_ReadSector( int sector, void *data );     // its 2048 bytes, native jumps written in
+void Disc_ReadOriginal( int sector, void *data );   // the same as they are on the disc
 int  Disc_ReadRaw( int sector, void *raw );         // all its bytes, from any thread; 0 when it cannot be read
 void Disc_ReadAhead( int sector, int count );       // these will be needed soon
 
@@ -551,6 +554,8 @@ unsigned *Window_Buffer( void );                    // where the game's thread p
 void Window_Show( int w, int h, int more, int by );
 extern int  windowSkipped;                          // pictures that the screen was too slow for
 extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
+void Window_TakeText( int on );                     // on: the keyboard's letters are a text now and no buttons
+int  Window_NextLetter( void );                     // the next byte of it (UTF-8), '\b' to take one back, 0: none
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread
 
@@ -645,6 +650,20 @@ void Wide_TakenUp( void );                          // wide.c
 void Middle_Forget( void );                         // middle.c and between.c
 void Corner_Forget( void );                         // corners.c
 void CardFiles_Forget( void );                      // libcard.c
+
+/* ===== RetroAchievements (achieve.c, achieve.h) ===== */
+
+extern int  achievements;                           // a setting; off: none of these does anything
+int  Achievements_ChooseServer( const char *url );  // for tests: one on this machine; 0 when it is another
+void Achievements_Frame( void );                    // a vertical blank of the game's has passed. On the game's thread, as the rest
+void Achievements_Idle( void );                     // one has passed while a screen of the port's own holds the game
+void Achievements_End( void );                      // the program ends
+unsigned Achievements_ProgressSize( void );         // for a save state; 0: there is nothing to keep
+void Achievements_KeepProgress( void *to, unsigned size );
+void Achievements_TakeUp( const void *from, unsigned size );        // NULL: a state without it
+// The message into one row of a picture for the screen, as Forward_DrawSign (achievemessage.c)
+void AchieveMessage_Draw( unsigned *dots, int row, int w, int h, int more, int by );
+int  AchieveMessage_HasChanged( void );             // since the last picture: it came or went
 
 /* ===== Frames (main.c), and the game's stack (context.S) ===== */
 

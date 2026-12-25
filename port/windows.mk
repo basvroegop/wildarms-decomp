@@ -15,11 +15,12 @@ SDL      := /opt/sdl2-windows
 # Structs as the console and Linux have them, not as Microsoft lays them out and returns them.
 CC       := $(TARGET)-gcc -mno-ms-bitfields -mno-align-double -fpcc-struct-return
 
-HOST_REPLACED := crash files
+HOST_REPLACED := crash files http
 HOST_C   := $(filter-out $(HOST_REPLACED:%=port/sys/%.c),$(HOST_C)) $(wildcard port/sys/windows/*.c)
 
 $(OUT)/sys/%.o: SYS_CFLAGS += -Iport/sys/windows/include -I$(SDL)/include -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 \
     -DSDL_MAIN_HANDLED
+$(OUT)/rcheevos/%.o: RC_CFLAGS += -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -Dclock_gettime=Windows_GetTime
 # windows/start.c is what Windows starts
 $(OUT)/sys/main.o: SYS_CFLAGS += -Dmain=Port_Main
 $(patsubst port/%.c,$(OUT)/%.o,$(HOST_C)): $(wildcard port/sys/windows/include/*.h port/sys/windows/include/*/*.h) port/windows.mk
@@ -36,10 +37,10 @@ WINDOWS_LDFLAGS := -T port/layout.ld -static -mwindows -Wl,--image-base,0x400000
 
 .DEFAULT_GOAL := all
 .SECONDEXPANSION:
-$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $(OUT)/modules.o $(OUT)/resource.o port/layout.ld port/Makefile port/windows.mk
+$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $$(RC_O) $(OUT)/modules.o $(OUT)/resource.o port/layout.ld port/Makefile port/windows.mk
 	@$(TARGET)-objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$3 !~ /^0*$$/ ) || ( /\(sec  0\)/ && !/ 0x0+ / ) { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
 	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
-	$(CC) -o $@ @$(OUT)/objects.txt $(WINDOWS_LDFLAGS) -lm -lole32 -luuid -lwinmm
+	$(CC) -o $@ @$(OUT)/objects.txt $(WINDOWS_LDFLAGS) -lm -lole32 -luuid -lwinmm -lwinhttp
 	@$(CHECK_LAYOUT)

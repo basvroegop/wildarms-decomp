@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""curl -- stands in for the real one in achieve.py: takes what port/sys/http.c gives it, and writes down how it was called ($CURL_NOTES)"""
+import http.client
+import os
+import re
+import sys
+from urllib.parse import urlsplit
+
+given = {}
+for line in sys.stdin.read().splitlines():
+    found = re.fullmatch(r'([\w-]+)(?: = (?:"(.*)"|(\S+)))?', line)
+    given[found[1]] = re.sub(r'\\(.)', r'\1', found[2]) if found[2] is not None else found[3]
+with open(os.environ['CURL_NOTES'], 'a') as notes:
+    notes.write(repr((sys.argv[1:], sorted(os.environ))) + '\n')
+to = urlsplit(given['url'])
+assert to.hostname == '127.0.0.1', 'no other machine in a test'
+try:
+    ask = http.client.HTTPConnection(to.hostname, to.port, timeout=float(given['max-time']))
+    ask.request('POST', to.path, given['data-raw'].encode(), {'User-Agent': given['user-agent'], 'Content-Type': given['header'].split(': ')[1]})
+    answer = ask.getresponse()
+    body = answer.read()
+except TimeoutError:
+    sys.exit(28)
+except (OSError, http.client.HTTPException):
+    sys.exit(7)
+sys.stdout.buffer.write(body + b'\n%03d' % answer.status)

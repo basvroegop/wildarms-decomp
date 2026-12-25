@@ -9,6 +9,7 @@ mkdir "$out"
 i686-w64-mingw32-strip -g -o "$out/wildarms.exe" build/port/windows/wildarms.exe    # the names stay, for the log of a fault
 cp /opt/sdl2-windows/bin/SDL2.dll "$out/"
 cp /opt/sdl2-windows/share/licenses/SDL2/LICENSE.txt "$out/SDL2-LICENSE.txt"
+cp port/rcheevos/LICENSE "$out/rcheevos-LICENSE.txt"
 sed 's/$/\r/' port/package/README-windows.txt > "$out/README.txt"
 rm -f build/port/wildarms-windows.zip
 (cd "$folder" && zip -q -X -r - "Wild Arms") > build/port/wildarms-windows.zip

@@ -1,4 +1,4 @@
-// setmenu.h -- what the pages of the settings menu draw with (setmenu.c), and the page of the save states (statemenu.c)
+// setmenu.h -- what the pages of the settings menu draw with (setmenu.c), and the pages that are more than a list of options (statemenu.c, achievemenu.c)
 #ifndef SYS_SETMENU_H
 #define SYS_SETMENU_H
 
@@ -31,5 +31,12 @@ enum { STATES_STAY, STATES_BACK, STATES_DONE };             // DONE: the whole m
 void StateMenu_Open( void );
 void StateMenu_Draw( int frame );
 int  StateMenu_Press( unsigned pressed );
+
+/* ===== The achievements (achievemenu.c), in the same way ===== */
+
+void AchieveMenu_Open( void );
+void AchieveMenu_Draw( int frame );
+int  AchieveMenu_Press( unsigned pressed );                 // every frame, also when nothing is pressed
+void AchieveMenu_Close( void );                             // the menu is closed, whatever the page was doing
 
 #endif

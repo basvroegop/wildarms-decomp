@@ -46,6 +46,9 @@ void Interrupt_Deliver( void )
             vsyncCallback();
         }
         Port_Apart( Sound_VBlank );
+        if ( achievements ) {
+            Port_Apart( Achievements_Frame );
+        }
     }
     running = 0;
 }

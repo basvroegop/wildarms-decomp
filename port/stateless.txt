@@ -20,6 +20,9 @@ port/game/sides.c        used within one drawing of the sides
 port/game/strips.c       taken out of the game's list again once that is drawn (Strips_Forget, TakeOutOurs in state.c)
 port/game/treasure.c     used within one count, which is made from the game's flags
 port/game/windows.c      used within the drawing of one list (Wide_TakenUp)
+port/sys/achieve.c       the player's account on the server; how far the achievements are goes into a part of its own (Achievements_KeepProgress)
+port/sys/achievemenu.c   while the menu is open
+port/sys/achievemessage.c what is said to the player now
 port/sys/buttons.c       symbols over the game's video memory; the state has that without them, and they come back by themselves (Buttons_TakenUp)
 port/sys/card.c          the player's memory cards: a state never touches those
 port/sys/clock.c         this computer's time; the game's goes on from the state's (Clock_GoOnFrom)
@@ -42,6 +45,7 @@ port/sys/mapworld.c      while the large map is open
 port/sys/middletest.c    for tests
 port/sys/mips.c          for tests
 port/sys/modules.c       which functions are where: this program's own
+port/sys/net.c           questions to the server
 port/sys/pack.c          tables that are made anew for each use
 port/sys/package.c       the player's folders
 port/sys/pause.c         the port's own screens hold the game; a state is made as if they did not, and none is taken up meanwhile
@@ -63,4 +67,5 @@ port/sys/statefile.c     where the files are, the disc's sum
 port/sys/statemenu.c     a screen of the port's own
 port/sys/statetest.c     for tests
 port/sys/twins.c         for tests
+port/sys/typing.c        while the menu is open
 port/sys/window.c        the window

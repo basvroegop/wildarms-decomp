@@ -198,6 +198,7 @@ static void Usage( void )
         "  --map-trail, --no-map-trail     whether the party's last steps in the room are on them, as dots\n"
         "  --intro, --skip-intro           with the logos, the film and the title, or straight to the choice of a save\n"
         "  --keyboard, --no-keyboard       whether the keyboard plays as well while a controller is connected\n"
+        "  --achievements, --no-achievements   RetroAchievements, for who is logged in there (off is the default)\n"
         "For tests and for finding faults:\n"
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
@@ -226,6 +227,7 @@ static void Usage( void )
         "  --state-record=FILE   with it: write the state and what came after it to a file, and end\n"
         "  --state-replay=FRAME:FILE   take up the state of such a file, play its pictures and compare, and end\n"
         "  --state-parts    print what a save state consists of (port/stateparts.txt)\n"
+        "  --achievements-server=URL   another server than theirs, on this machine only: http://127.0.0.1:PORT\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
 }
@@ -298,6 +300,7 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--cover=", 8 ) && Cover_Start( a + 8 ) )
                     && !( !strncmp( a, "--twins=", 8 ) && Twins_Start( a + 8 ) )
                     && !( !strncmp( a, "--film-twins=", 13 ) && FilmTwins_Choose( a + 13 ) )
+                    && !( !strncmp( a, "--achievements-server=", 22 ) && Achievements_ChooseServer( a + 22 ) )
                     && !( !strncmp( a, "--states=", 9 ) && StateFiles_Choose( a + 9 ) )
                     && !( !strncmp( a, "--state-test=", 13 ) && StateTest_Choose( a + 13 ) )
                     && !( !strncmp( a, "--state-record=", 15 ) && StateTest_ChooseRecord( a + 15 ) )

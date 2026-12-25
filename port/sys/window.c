@@ -34,7 +34,8 @@ volatile int    screenW, screenH;               // what there is to fill: the op
     F( ShowSimpleMessageBox ) F( InitSubSystem ) F( OpenAudioDevice ) F( CloseAudioDevice ) F( PauseAudioDevice )  \
     F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver ) F( GetWindowFlags ) F( GetWindowSize ) F( SetWindowSize )     \
     F( GetWindowDisplayIndex ) F( GetDisplayUsableBounds ) F( SetHintWithPriority ) F( GameControllerGetType )          \
-    F( GameControllerGetVendor ) F( GameControllerGetProduct ) F( GameControllerMapping ) F( free ) F( GetKeyFromScancode )
+    F( GameControllerGetVendor ) F( GameControllerGetProduct ) F( GameControllerMapping ) F( free ) F( GetKeyFromScancode ) \
+    F( StartTextInput ) F( StopTextInput ) F( GetClipboardText )
 
 #define DECLARE( name )     __typeof__( &SDL_##name ) name;
 
@@ -330,6 +331,47 @@ static unsigned ByLetter( int button )
     return padButtons[button];
 }
 
+/* ===== A text from the keyboard, for the settings menu (typing.c) ===== */
+
+// What is typed waits here for the game's thread. It may be a password, so nothing of it stays, and nothing of it is written to the log, the
+// buttons of a controller that picks letters neither.
+static char         typed[256];
+static int          typedFirst, typedCount;         // with the lock
+static volatile int textWanted;
+
+void Window_TakeText( int on )
+{
+    pthread_mutex_lock( &lock );
+    textWanted = on;
+    memset( typed, 0, sizeof( typed ) );
+    typedCount = 0;
+    pthread_mutex_unlock( &lock );
+}
+
+int Window_NextLetter( void )
+{
+    int letter = 0;
+
+    pthread_mutex_lock( &lock );
+    if ( typedCount ) {
+        letter = (unsigned char)typed[typedFirst];
+        typed[typedFirst] = 0;
+        typedFirst = ( typedFirst + 1 ) % sizeof( typed );
+        typedCount--;
+    }
+    pthread_mutex_unlock( &lock );
+    return letter;
+}
+
+static void PutText( const char *text )
+{
+    pthread_mutex_lock( &lock );
+    for ( ; *text && textWanted && typedCount < sizeof( typed ); text++ ) {
+        typed[( typedFirst + typedCount++ ) % sizeof( typed )] = *text;
+    }
+    pthread_mutex_unlock( &lock );
+}
+
 static unsigned     keysHeld, menuKeyHeld;
 static struct {
     SDL_GameController  *handle;
@@ -374,7 +416,7 @@ static void SendButtons( void )
         held |= keysHeld;
     }
     held |= menuKeyHeld;
-    if ( held != last ) {
+    if ( held != last && !textWanted ) {
         last = held;
         Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
@@ -629,12 +671,54 @@ static void FollowShape( void )
     sdl.SetWindowSize( window, w, h );
 }
 
+// Only this thread may ask for it.
+static void FollowText( void )
+{
+    static int now;
+
+    if ( now != textWanted ) {
+        now = !now;
+        keysHeld = 0;                                       // a key that is held was a button until now, or a letter
+        if ( now ) {
+            sdl.StartTextInput();
+        } else {
+            sdl.StopTextInput();
+        }
+    }
+}
+
+// The keys that are no letters keep what they do in a menu.
+static int IsForText( const SDL_KeyboardEvent *event )
+{
+    SDL_Scancode    key = event->keysym.scancode;
+    char            *text;
+
+    if ( !textWanted || key == SDL_SCANCODE_UP || key == SDL_SCANCODE_DOWN || key == SDL_SCANCODE_LEFT || key == SDL_SCANCODE_RIGHT
+         || key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_ESCAPE ) {
+        return 0;
+    }
+    if ( event->state == SDL_PRESSED && key == SDL_SCANCODE_BACKSPACE ) {
+        PutText( "\b" );
+    } else if ( event->state == SDL_PRESSED && event->keysym.sym == SDLK_v && event->keysym.mod & KMOD_CTRL ) {
+        text = sdl.GetClipboardText();                      // out of a program that keeps passwords
+        if ( text ) {
+            PutText( text );
+            memset( text, 0, strlen( text ) );
+        }
+        sdl.free( text );
+    }
+    return 1;
+}
+
 static void OnKey( const SDL_KeyboardEvent *event )
 {
     int         down = event->state == SDL_PRESSED;
     unsigned    i;
 
     if ( event->repeat ) {
+        if ( event->keysym.scancode == SDL_SCANCODE_BACKSPACE ) {
+            IsForText( event );
+        }
         return;
     }
     if ( down && ( event->keysym.scancode == SDL_SCANCODE_F11
@@ -652,6 +736,9 @@ static void OnKey( const SDL_KeyboardEvent *event )
     }
     if ( down && event->keysym.scancode == SDL_SCANCODE_TAB && ( event->keysym.mod & KMOD_ALT ) ) {
         return;                                                 // to another window
+    }
+    if ( IsForText( event ) ) {
+        return;
     }
     for ( i = 0; i < sizeof( keys ) / sizeof( keys[0] ); i++ ) {
         if ( keys[i].key == event->keysym.scancode ) {
@@ -830,6 +917,9 @@ static void OnEvent( const SDL_Event *event )
     case SDL_KEYUP:
         OnKey( &event->key );
         break;
+    case SDL_TEXTINPUT:
+        PutText( event->text.text );
+        break;
     case SDL_AUDIODEVICEADDED:
     case SDL_AUDIODEVICEREMOVED:
         OnSoundDevice( &event->adevice );
@@ -863,6 +953,7 @@ void Window_Run( void )
             OnEvent( &event );
         }
         FollowFull();
+        FollowText();
         FollowShape();
         KeepSound();
         if ( TakePicture( &picture ) ) {

@@ -66,7 +66,7 @@ def line_of(name):
 
 
 # numbers of buttons; these have no line there
-DEFAULTS.update(mapbutton=9, mapbutton2=0,
+DEFAULTS.update(achievements=0, mapbutton=9, mapbutton2=0,
                 forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
@@ -74,7 +74,7 @@ OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
              mappeople=('on', 1), maptrail=('on', 1),
              battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
-             mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
+             achievements=('on', 1), mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
              forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))
 # each: a word of the file and its value
 POOL = ThreadPoolExecutor(8)
@@ -263,7 +263,8 @@ def file_order():
                    forwardswitch2='--forward-switch2=none', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
                    smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count', mapplaces='--map-places',
-                   mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard')
+                   mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard',
+                   achievements='--no-achievements')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found
     # the names of the maps' buttons before, over the file
