@@ -33,6 +33,7 @@
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     random SEED                  sets the game's rand
+//     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
 //                                  moment without a button, and closes again, with another resolution, shape and
 //                                  set of button symbols; the script stands still with the game, so a run has to end the
@@ -55,6 +56,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "state.h"
 #include "../game/fighter.h"
 #include "../game/maps.h"
 #include "../game/sounds.h"
@@ -968,6 +970,21 @@ static int Step( const char *text )
         TakeValue( p, &value );
         randomSeed = value;
         return 1;
+    }
+    if ( !strcmp( word, "state" ) && sscanf( p, "keep %ld", &value ) == 1 ) {
+        if ( value < 0 || value >= STATE_SLOTS ) {
+            Fail( "there are places 0 to %d", STATE_SLOTS - 1 );
+        }
+        if ( frames == 0 ) {
+            State_KeepSlot( value );
+        }
+        return !State_IsAsked();
+    }
+    if ( !strcmp( word, "state" ) && sscanf( p, "take %ld", &value ) == 1 ) {
+        if ( value < 0 || value >= STATE_SLOTS || ( frames == 0 && !State_TakeSlot( value ) ) ) {
+            Fail( "there is no such state" );
+        }
+        return !State_IsAsked();
     }
     if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
         Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );

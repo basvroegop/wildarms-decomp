@@ -117,4 +117,4 @@ void QuickWipe_Draw( u_long *ot, s32 buf )
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, frame );
-STATE_PRIMITIVES( 1, sprites, modes, black, area );
+STATE_OUT( "primitives: made for each picture", sprites, modes, black, area );

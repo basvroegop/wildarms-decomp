@@ -6,16 +6,19 @@
 // lives longer than that: it goes to and fro between two pictures. So a state waits until the running game has come to the same one.
 //
 // A state has: the console's memory, its scratch pad and its video memory; the variables of the libraries and of the port that belong to
-// the game, by their names (../include/state.h says which); what has been seen of the maps; the wider picture; and the vertical
-// blank it was at. All of that is one row of "chunks", each with a name, a version and a size.
+// the game, by their names (../include/state.h says which); what has been seen of the maps; and the vertical blank it was at. All of that is one row of "chunks", each with a name, a version and a size.
 //
 // It does not have:
 // - the memory cards. A state that is taken up must not bring back an old card, and a save made afterwards goes to the card as it is. The game
 //   has no picture of a card in its memory that lasts: each of its screens for cards reads the directory anew. So no state is made while
 //   one of those is open (Moment_Objection), and files on a card that such a screen had open are closed when a state is taken up.
 // - settings, and what follows from them: a state looks and sounds as the player has set it now.
-// - addresses of ours. The game's functions stand in its memory by the console's addresses (modtool.c), the port's own variables have
-//   none that are kept. The jumps to our functions, which the disc layer writes into the game's code, and main's setjmp are the running program's.
+// - what the port draws for the player beside the console's picture: the finer and the wider one, the pictures between two of a battle's, the
+//   maps. That begins anew with the game's next pictures, and the picture from before the state stays until it has (Rush_Cover).
+// - addresses of ours, so that another build can take it up, on another system too. The game's functions stand in its memory by the console's
+//   addresses (modtool.c), and no variable of the port's that is kept has one. The jumps to our functions, which the disc layer writes into the
+//   game's code, are kept as what they lead to (Module_TakeJumps). What port/game/ has put into the game's list of primitives is taken out of
+//   it. main's setjmp is the running program's. What can still be there are remains that the game has copied from its stack and never uses.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,14 +28,7 @@
 #include "../include/moment.h"
 #include "../include/state.h"
 
-#define NAME_SIZE       56
 #define PATIENCE        600                     // pictures that a request waits for a good moment
-
-typedef struct {
-    char        name[NAME_SIZE];
-    unsigned    size;
-    short       kind, version;
-} chunk_t;                                      // and then its bytes, up to a multiple of 8
 
 typedef struct {
     int         blank;                          // Clock_VBlanks
@@ -45,8 +41,8 @@ extern const statePart_t    __start_state_parts[], __stop_state_parts[];        
 
 static void *AddChunk( stateBody_t *to, const char *name, int kind, int version, unsigned size )
 {
-    unsigned    whole = sizeof( chunk_t ) + ( ( size + 7 ) & ~7 );
-    chunk_t     *chunk;
+    unsigned    whole = sizeof( stateChunk_t ) + ( ( size + 7 ) & ~7 );
+    stateChunk_t     *chunk;
 
     if ( to->size + whole > to->room ) {
         unsigned char *more = realloc( to->data, to->size + whole + 0x100000 );
@@ -57,7 +53,7 @@ static void *AddChunk( stateBody_t *to, const char *name, int kind, int version,
         to->data = more;
         to->room = to->size + whole + 0x100000;
     }
-    chunk = (chunk_t *)( to->data + to->size );
+    chunk = (stateChunk_t *)( to->data + to->size );
     memset( chunk, 0, sizeof( *chunk ) );
     memset( to->data + to->size + whole - 8, 0, 8 );
     snprintf( chunk->name, sizeof( chunk->name ), "%s", name );
@@ -68,10 +64,9 @@ static void *AddChunk( stateBody_t *to, const char *name, int kind, int version,
     return chunk + 1;
 }
 
-// The next one, or NULL at the end; at begins with 0.
-static const chunk_t *NextChunk( const stateBody_t *in, unsigned *at )
+const stateChunk_t *State_NextChunk( const stateBody_t *in, unsigned *at )
 {
-    const chunk_t   *chunk = (const chunk_t *)( in->data + *at );
+    const stateChunk_t   *chunk = (const stateChunk_t *)( in->data + *at );
     unsigned        left = in->size - *at;
 
     if ( left < sizeof( *chunk ) || chunk->size > left - sizeof( *chunk ) ) {
@@ -81,12 +76,12 @@ static const chunk_t *NextChunk( const stateBody_t *in, unsigned *at )
     return chunk;
 }
 
-static const chunk_t *FindChunk( const stateBody_t *in, const char *name )
+const stateChunk_t *State_FindChunk( const stateBody_t *in, const char *name )
 {
-    const chunk_t   *chunk;
+    const stateChunk_t   *chunk;
     unsigned        at = 0;
 
-    while ( ( chunk = NextChunk( in, &at ) ) && strcmp( chunk->name, name ) ) {
+    while ( ( chunk = State_NextChunk( in, &at ) ) && strcmp( chunk->name, name ) ) {
     }
     return chunk;
 }
@@ -105,6 +100,8 @@ static void *AreaAt( int area )
 }
 
 /* ===== The parts ===== */
+
+#define JUMPS       "jumps"                         // jump_t
 
 static const char *PartName( const statePart_t *part )
 {
@@ -147,14 +144,44 @@ static const unsigned char *StartValue( const statePart_t *of )
     return startValues + at;
 }
 
-/* ===== Keeping and taking up ===== */
+/* ===== What must not get out of this program ===== */
 
 static momentPlaces_t   places;
+
+#define NEXT( tag )         ( ( tag ) & 0xFFFFFF )
+#define LAST_TAG            0xFFFFFF
+#define LONGEST_LIST        100000
+
+// The list that the game has put together, in a copy of its memory, without the primitives that port/game/ has added to it: those lie in
+// variables of ours. The game's own list is as it was.
+static void TakeOutOurs( unsigned char *memory, unsigned tagAt )
+{
+    unsigned    *tag = (unsigned *)( memory + ( tagAt - RAM_BASE ) ), next = NEXT( *tag );
+    int         i;
+
+    for ( i = 0; i < LONGEST_LIST && next != LAST_TAG; i++ ) {
+        if ( next < RAM_SIZE ) {
+            tag = (unsigned *)( memory + ( next & ~3 ) );
+            next = NEXT( *tag );
+        } else {
+            next = NEXT( *(const unsigned *)next );
+            *tag = ( *tag & ~LAST_TAG ) | next;
+        }
+    }
+}
+
+static int Buffer( const unsigned char *memory )
+{
+    return *(const int *)( memory + ( places.buffer - RAM_BASE ) ) & 1;
+}
+
+/* ===== Keeping and taking up ===== */
 
 void State_KeepIn( stateBody_t *to )
 {
     const statePart_t   *part;
-    unsigned            began = Clock_Microseconds();
+    unsigned            began = Clock_Microseconds(), count;
+    unsigned char       *memory, *maps;
     when_t              *when;
     int                 i;
 
@@ -173,11 +200,15 @@ void State_KeepIn( stateBody_t *to )
         }
     }
     Sound_Unlock();
-    if ( Stage_Keep( NULL ) ) {
-        Stage_Keep( AddChunk( to, "wider picture", STATE_IS_PART, 1, Stage_Keep( NULL ) ) );
-    }
-    i = Seen_Keep( NULL );
-    Seen_Keep( AddChunk( to, "seen maps", STATE_IS_PART, 1, i ) );
+    count = Seen_Keep( &maps );
+    memcpy( AddChunk( to, "seen maps", STATE_IS_PART, 1, count ), maps, count );
+    free( maps );
+    count = Module_TakeJumps( (unsigned char *)RAM_BASE, NULL );
+    AddChunk( to, JUMPS, STATE_IS_PART, 1, count * sizeof( jump_t ) );
+    memory = (unsigned char *)( State_FindChunk( to, areas[AREA_MEMORY].name ) + 1 );
+    Module_TakeJumps( memory, (jump_t *)( State_FindChunk( to, JUMPS ) + 1 ) );
+    memset( memory + ( places.jump - RAM_BASE ), 0, places.jumpSize );
+    TakeOutOurs( memory, places.roots[Buffer( memory )] );
     Log_Print( LOG_SYS, "state: kept, %u bytes, %u us", to->size, Clock_Microseconds() - began );
 }
 
@@ -186,20 +217,24 @@ static const char *Objection( const stateBody_t *from )
 {
     static char         text[200];
     const statePart_t   *part;
-    const chunk_t       *chunk = FindChunk( from, "when" );
+    const stateChunk_t       *chunk = State_FindChunk( from, "when" );
     int                 i;
 
     if ( !chunk || chunk->size != sizeof( when_t ) || chunk->version != 1 ) {
         return "the state is damaged";
     }
     for ( i = 0; i < AREAS; i++ ) {
-        chunk = FindChunk( from, areas[i].name );
+        chunk = State_FindChunk( from, areas[i].name );
         if ( !chunk || chunk->size != areas[i].size ) {
             return "the state is damaged";
         }
     }
+    chunk = State_FindChunk( from, JUMPS );
+    if ( !chunk || chunk->size % sizeof( jump_t ) ) {
+        return "the state is damaged";
+    }
     for ( part = __start_state_parts; part < __stop_state_parts; part++ ) {
-        chunk = part->kind == STATE_IS_OUT ? NULL : FindChunk( from, PartName( part ) );
+        chunk = part->kind == STATE_IS_OUT ? NULL : State_FindChunk( from, PartName( part ) );
         if ( chunk && ( chunk->version != part->version || chunk->size != part->size ) ) {
             snprintf( text, sizeof( text ), "the state is from another version of the port: %s has version %d and %u bytes, not %d and %u",
                       chunk->name, chunk->version, chunk->size, part->version, part->size );
@@ -214,12 +249,12 @@ static void TakeParts( const stateBody_t *from )
     const statePart_t   *part;
 
     for ( part = __start_state_parts; part < __stop_state_parts; part++ ) {
-        const chunk_t *chunk;
+        const stateChunk_t *chunk;
 
         if ( part->kind == STATE_IS_OUT ) {
             continue;
         }
-        chunk = FindChunk( from, PartName( part ) );
+        chunk = State_FindChunk( from, PartName( part ) );
         if ( !chunk ) {
             Log_Always( "state: it has no %s, which begins anew", PartName( part ) );
         }
@@ -234,34 +269,40 @@ const char *State_TakeFrom( const stateBody_t *from )
     unsigned        began = Clock_Microseconds();
     unsigned char   jump[64];
     const when_t    *when;
-    const chunk_t   *chunk;
+    const stateChunk_t   *chunk;
     int             i;
 
     if ( wrong ) {
         return wrong;
     }
-    when = (const when_t *)( FindChunk( from, "when" ) + 1 );
+    when = (const when_t *)( State_FindChunk( from, "when" ) + 1 );
     Rush_Cover();                                       // the first pictures lack what only the port draws: they are not seen yet
     Buttons_TakenUp();
     Sound_Lock();
     memcpy( jump, (void *)places.jump, places.jumpSize );
     for ( i = 0; i < AREAS; i++ ) {
-        memcpy( AreaAt( i ), FindChunk( from, areas[i].name ) + 1, areas[i].size );
+        memcpy( AreaAt( i ), State_FindChunk( from, areas[i].name ) + 1, areas[i].size );
     }
     memcpy( (void *)places.jump, jump, places.jumpSize );
+    chunk = State_FindChunk( from, JUMPS );
+    Module_GiveJumps( (unsigned char *)RAM_BASE, (const jump_t *)( chunk + 1 ), chunk->size / sizeof( jump_t ) );
     TakeParts( from );
     Clock_GoOnFrom( when->blank );
     Music_TakenUp();
     Sound_TakenUp();
     Sound_Unlock();
-    chunk = FindChunk( from, "wider picture" );
-    Stage_TakeUp( chunk ? chunk + 1 : NULL, chunk ? chunk->size : 0 );
+    chunk = State_FindChunk( from, "seen maps" );
+    if ( chunk ) {
+        Seen_TakeUp( (const unsigned char *)( chunk + 1 ), chunk->size );
+    } else {
+        Seen_Forget();
+    }
     Fine_Coarse( 0, 0, VRAM_W - 1, VRAM_ROWS - 1 );
-    chunk = FindChunk( from, "seen maps" );
-    Seen_TakeUp( chunk ? (const void *)( chunk + 1 ) : NULL, chunk ? chunk->size : 0 );
-    MiniMap_TakenUp();
-    Wide_TakenUp();
+    Stage_TakenUp();
+    Middle_Forget();
     Corner_Forget();
+    Wide_TakenUp();
+    MiniMap_TakenUp();
     CardFiles_Forget();
     Display_TakenUp();
     Input_IgnoreHeld();
@@ -301,8 +342,7 @@ int State_IsAsked( void )
     return asked.body != NULL;
 }
 
-// What stands in the way now, or NULL.
-static const char *NotNow( void )
+const char *State_NotNow( const stateBody_t *take )
 {
     const char *objection;
 
@@ -312,10 +352,10 @@ static const char *NotNow( void )
     if ( Card_IsBusy() ) {
         return "a memory card is being written";
     }
-    if ( asked.isTake ) {
-        const chunk_t *memory = FindChunk( asked.body, "memory" );
+    if ( take ) {
+        const stateChunk_t *memory = State_FindChunk( take, "memory" );
 
-        return !memory || *(int *)( (char *)( memory + 1 ) + ( places.buffer - RAM_BASE ) ) == *(int *)places.buffer ? NULL : "the other picture";
+        return !memory || Buffer( (const unsigned char *)( memory + 1 ) ) == Buffer( (const unsigned char *)RAM_BASE ) ? NULL : "the other picture";
     }
     objection = Moment_Objection();
     return objection ? objection : !Program_IsPlayed() ? "no game has begun" : NULL;
@@ -331,7 +371,7 @@ static void Look( void )
     if ( !asked.body ) {
         return;
     }
-    wrong = NotNow();
+    wrong = State_NotNow( asked.isTake ? asked.body : NULL );
     if ( wrong && ++asked.waited < PATIENCE ) {
         return;
     }
@@ -376,35 +416,4 @@ int State_TakeSlot( int slot )
     }
     State_AskTake( &kept[slot], Said );
     return 1;
-}
-
-/* ===== For the tests ===== */
-
-// Whether a word is an address of our program. A part that has one is not what it says it is (../include/state.h), or a number happens to
-// look like it.
-extern char     __start_program_data[], _end[];
-
-int State_CountAddresses( const stateBody_t *in )
-{
-    const chunk_t   *chunk;
-    unsigned        at = 0, i;
-    int             found = 0;
-
-    while ( ( chunk = NextChunk( in, &at ) ) ) {
-        const unsigned *word = (const unsigned *)( chunk + 1 );
-
-        if ( chunk->kind != STATE_IS_PART && chunk->kind != STATE_IS_CONSOLE ) {
-            continue;
-        }
-        if ( !strcmp( chunk->name, areas[AREA_MEMORY].name ) || !strcmp( chunk->name, areas[AREA_VIDEO].name ) ) {
-            continue;                                   // too much else in there looks like one
-        }
-        for ( i = 0; i < chunk->size / 4; i++ ) {
-            if ( word[i] >= 0x401000 && word[i] < (unsigned)_end ) {
-                Log_Always( "state: %s +0x%X: 0x%08X may be an address of ours", chunk->name, i * 4, word[i] );
-                found++;
-            }
-        }
-    }
-    return found;
 }

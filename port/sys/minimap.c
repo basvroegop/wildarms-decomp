@@ -71,10 +71,10 @@ static void NoteSeen( void )
 
 // Two of the looks have to know what is ground, and find it by walking from the doors. That does not come to where the party gets by a
 // jump, the Grapple or a platform. So such a place is kept as one more to begin from: once there, it stays on the map.
+static int  lastX, lastZ, lastMap = -1;         // where it last looked
+
 static void NoteStart( void )
 {
-    static int  lastX, lastZ, lastMap = -1;
-    STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
     mapStart_t  here = { view.leaderX, view.leaderZ, view.height };
 
     if ( mapLook == LOOK_TILES ) {
@@ -392,7 +392,22 @@ void MiniMap_Frame( int safe )
 
 /* ===== Save states (state.h) ===== */
 
+// Another game is taken up. Its next picture has the maps again.
+void MiniMap_TakenUp( void )
+{
+    int i;
+
+    for ( i = 0; i < 3; i++ ) {
+        smalls[i].w = 0;
+    }
+    seen = NULL;
+    lastMap = -1;
+    mapAsked = asked = isOpening = opens = hides = 0;
+    MapDraw_Forget();
+}
+
 STATE_PART( 1, isHidden );
 STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapCount, mapContents, mapPlaces, mapTrail, worldMapEarly, mapAll );
-STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, works, isSafe );
+STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
+STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, isSafe );
 STATE_OUT( "asked of the running program", mapAsked, asked, isOpening, opens, hides );

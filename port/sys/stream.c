@@ -75,6 +75,11 @@ static int Mixed( const short *samples, const short *weight )
     return sum > 32767 ? 32767 : sum < -32768 ? -32768 : sum;
 }
 
+void Stream_Init( void )
+{
+    MakeWeights();
+}
+
 static void AddSample( int left, int right, int step )
 {
     memmove( past[0], past[0] + 1, sizeof( past[0] ) - sizeof( past[0][0] ) );
@@ -167,9 +172,6 @@ void Stream_SetFilter( int on, int file, int channel )
 
 void Stream_Start( int sector, int sectorsPerSecond )
 {
-    if ( weights[0][TAPS / 2 - 1] == 0 ) {
-        MakeWeights();
-    }
     Disc_ReadAhead( sector, AHEAD );
     Sound_Lock();
     playing = 1;

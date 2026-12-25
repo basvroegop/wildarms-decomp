@@ -68,6 +68,20 @@ void __wrap_Menu_OptionsWinOpen( menuWindow_t *win )
     }
 }
 
+// The game keeps the address of a line of help, and an address of ours would not survive in a save state (port/sys/state.c). So ours go
+// into the console's memory first, to where its BIOS had its own and nothing is now.
+#define HELP_AT         ( (char *)0x8000F000 )
+#define HELP_SIZE       40
+
+static char *HelpOf( s32 line )
+{
+    if ( lines[line].help == NULL ) {
+        return optionHelp[lines[line].entry];
+    }
+    strcpy( HELP_AT + line * HELP_SIZE, lines[line].help );
+    return HELP_AT + line * HELP_SIZE;
+}
+
 // What the original does with an entry.
 static s32 OpenEntry( menuWindow_t *win, s32 entry )
 {
@@ -119,8 +133,7 @@ s32 __wrap_Menu_OptionsWinUpdate( menuWindow_t *win )
         break;
     }
     if ( shown >= 0 && !( win->flags & WINF_HOVER ) ) {
-        Menu_OpenHelp( lines[shown].help != NULL ? lines[shown].help : optionHelp[lines[shown].entry], changed, 24, 190, 272, 32,
-                       PANELF_INSTANT );
+        Menu_OpenHelp( HelpOf( shown ), changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }

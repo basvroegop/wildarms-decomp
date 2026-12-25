@@ -628,6 +628,12 @@ static void ShowDisplay( void )
     Screen_SetDisplay( &area );
 }
 
+// Another game is taken up, with its own idea of what is shown.
+void Display_TakenUp( void )
+{
+    ShowDisplay();
+}
+
 DISPENV *PutDispEnv( DISPENV *env )
 {
     display = *env;

@@ -702,6 +702,12 @@ static void Forget( void )
     fresh = 0;
 }
 
+// Another game is taken up: the corners noted so far are not of its last picture. As when a battle begins.
+void Between_Forget( void )
+{
+    betweenOn = isKnown = isRemembered = 0;
+}
+
 void Between_NextList( const unsigned long *list )
 {
     extern void List_Copy( const unsigned long *tag, void (*take)( const unsigned long *word, int length ) );

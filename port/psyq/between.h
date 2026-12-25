@@ -52,6 +52,7 @@ static inline void *Beside( void *function, const void *a, const void *b )
 }
 
 void Between_NextList( const unsigned long *list );         // a list is about to be drawn
+void Between_Forget( void );                    // another game is taken up
 int  Between_IsKnown( void );                   // there is a picture before it, and the camera was not put elsewhere since
 void Between_ListDrawn( void );
 

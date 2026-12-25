@@ -330,5 +330,5 @@ u32 Controller_Needs( u32 wanted )
 
 /* ===== Save states (state.h) ===== */
 
-STATE_PART( 1, controllerOpen, buttons, tileCount );
-STATE_PRIMITIVES( 1, tiles, lastTile );
+STATE_PART( 1, controllerOpen, buttons );
+STATE_OUT( "primitives: made for each picture", tiles, lastTile, tileCount );

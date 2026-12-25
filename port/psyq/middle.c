@@ -307,6 +307,15 @@ void Middle_Draw( void )
     }
 }
 
+// Another game is taken up: a picture between that waits to be drawn or shown is of the one before.
+void Middle_Forget( void )
+{
+    state = NOTHING;
+    middleTakes = 0;
+    took = 0;
+    Between_Forget();
+}
+
 unsigned Middle_Took( void )
 {
     return took;

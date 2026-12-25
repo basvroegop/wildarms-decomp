@@ -4,6 +4,7 @@
 #include <string.h>
 #include <pthread.h>
 #include "port.h"
+#include "state.h"
 #include "../psyq/middle.h"
 
 int                     frameCount;
@@ -133,7 +134,9 @@ void Port_FrameDrawn( void )
     Screen_TakeShots();
     CheckWatches();
     DoPokes();
-    Play_Frame();
+    if ( !StateTest_IsAgain() ) {
+        Play_Frame();
+    }
     if ( frameLimit && frameCount >= frameLimit ) {
         Port_Exit( 0 );
     }
@@ -217,6 +220,8 @@ static void Usage( void )
         "  --twins=N        do every Nth call of each handwritten function also as the original does, and compare\n"
         "  --sound-twins    with --fast and --skip-intro: do every call of the sound library also as the original does, and compare\n"
         "  --film-twins=FILE  unpack a film of the disc (\\\\STR\\\\WAOP.STR;1) also as the original does, and compare\n"
+        "  --state-test=FRAME:N[:EVERY]  with --fast: keep a save state, play N pictures, take it up, play them again and\n"
+        "                   compare; again every EVERY pictures\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
 }
@@ -285,6 +290,7 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--cover=", 8 ) && Cover_Start( a + 8 ) )
                     && !( !strncmp( a, "--twins=", 8 ) && Twins_Start( a + 8 ) )
                     && !( !strncmp( a, "--film-twins=", 13 ) && FilmTwins_Choose( a + 13 ) )
+                    && !( !strncmp( a, "--state-test=", 13 ) && StateTest_Choose( a + 13 ) )
                     && !( !strncmp( a, "--play=", 7 ) && Play_Load( a + 7 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();

@@ -30,6 +30,7 @@ typedef struct {
     int     left, right, shift, rise;
 } scene_t;
 
+static const scene_t usual = { WIDE_NOT, 0, PICTURE_W };
 static scene_t  scene = { WIDE_NOT, 0, PICTURE_W };
 static unsigned screenFrom, screenTo;           // where the list of the screen has its entries
 static int      onScreen;                       // the packets that come now belong to it
@@ -459,6 +460,15 @@ void Wide_Draw( const unsigned long *word, int length )
 
 /* ===== Save states (state.h) ===== */
 
-STATE_PART( 1, scene, onScreen, sidesDrawn, wipeRunning, wipeQuick );
-STATE_CONSOLE( 1, screenFrom, screenTo );
-STATE_OUT( "the next picture makes them again", sides, sideCount );
+// Another game is taken up: what the next picture shows beside the console's is unknown until the game puts one together.
+void Wide_TakenUp( void )
+{
+    scene = usual;
+    screenFrom = screenTo = 0;
+    onScreen = sidesDrawn = sideCount = 0;
+    Strips_Forget();
+    Windows_EndFrame();
+}
+
+STATE_PART( 1, wipeRunning, wipeQuick );
+STATE_OUT( "of one picture (Wide_TakenUp)", scene, screenFrom, screenTo, onScreen, sidesDrawn, sides, sideCount );

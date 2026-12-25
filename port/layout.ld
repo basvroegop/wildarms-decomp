@@ -13,6 +13,7 @@
  */
 SECTIONS
 {
+    state_parts : ALIGN( 4 ) { KEEP( *(state_parts) ) }     /* port/include/state.h; nothing in the program calls for them by name */
     program_data : ALIGN( 0x1000 ) { low_from = .; *(program_data) }    /* new at the start of each program (port/sys/program.c), */
     program_bss : ALIGN( 0x1000 ) { *(program_bss) }        /* and nothing again */
     program_stack : ALIGN( 0x1000 )                         /* the game's (context.S) and that of before.S; they stay as they are */

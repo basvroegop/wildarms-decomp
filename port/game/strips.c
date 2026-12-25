@@ -293,3 +293,9 @@ void Strips_TakeOut( void )
     }
     placeCount = tileCount = linked = 0;
 }
+
+// The list is gone, and another one is in its place (port/sys/state.c).
+void Strips_Forget( void )
+{
+    placeCount = tileCount = linked = 0;
+}

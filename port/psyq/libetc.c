@@ -6,6 +6,7 @@
 #include "../include/quickwipe.h"
 #include "film.h"
 #include "middle.h"
+#include "../include/moment.h"
 #include "state.h"
 
 static void (*vsyncCallback)( void );
@@ -145,6 +146,7 @@ int VSync( int mode )
     SetMenu_Look( !running && !Film_IsPlaying() );
     Pause_NextFrame();
     Port_Apart( Rush_NextFrame );
+    mode = State_Frame( __builtin_frame_address( 0 ), mode );
     // at least one vertical blank, and at least mode of them since the last call
     wantedVBlank = lastVSync + mode;
     do {

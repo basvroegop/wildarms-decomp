@@ -73,6 +73,7 @@ static int IsUsedFrom( int start )
 /* ===== The system ===== */
 
 static int      tickMode = -1;
+static int      isTicking;                  // between SsStart and SsEnd
 static int      mono;
 
 static void SetControl( int bits, int on )
@@ -95,6 +96,7 @@ void SsEnd( void )
 {
     Log_Print( LOG_SND, "SsEnd()" );
     Sound_Lock();
+    isTicking = 0;
     Sound_SetTick( 0 );
     Sound_Unlock();
 }
@@ -915,8 +917,15 @@ void SsStart( void )
         Port_Stop( "SsStart without SsSetTickMode" );
     }
     Sound_Lock();
+    isTicking = 1;
     Sound_SetTick( SsSeqCalledTbyT );
     Sound_Unlock();
+}
+
+// Another game is taken up, with its music in the middle. Called locked.
+void Music_TakenUp( void )
+{
+    Sound_SetTick( isTicking ? SsSeqCalledTbyT : 0 );
 }
 
 /* ===== Save states (state.h) ===== */

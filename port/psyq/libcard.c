@@ -310,6 +310,16 @@ static struct {
     long    at, size;
 } files[MAX_FILES];
 
+// Another game is taken up: what the running one had open is closed. The cards stay as they are.
+void CardFiles_Forget( void )
+{
+    int i;
+
+    for ( i = 0; i < MAX_FILES; i++ ) {
+        files[i].used = 0;
+    }
+}
+
 static int Answer( const char *call, const char *path, int result )
 {
     Log_Print( LOG_CARD, "%s( \"%s\" ) = %d", call, path, result );

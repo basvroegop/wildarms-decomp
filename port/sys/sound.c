@@ -70,6 +70,11 @@ static void WriteHeader( void )
     fwrite( header, sizeof( header ), 1, wav );
 }
 
+unsigned Sound_WavBytes( void )
+{
+    return wavBytes;
+}
+
 int Sound_OpenWav( const char *path )
 {
     wav = fopen( path, "wb" );
@@ -103,6 +108,7 @@ void Sound_Finish( void )
 #define BLIP_LOUDNESS   3000
 
 static int  blipHertz, blipLeft;
+static int  gain = -1;                      // the volume in force
 
 void Sound_Blip( int hertz )
 {
@@ -121,8 +127,7 @@ static int Clip( int sample )
 // tone, not a bit changes. The square of the setting comes near to even steps for the ear.
 static void ApplyVolume( short *samples, int count )
 {
-    static int  gain = -1;
-    int         wanted = GAIN_FULL / ( VOLUME_FULL * VOLUME_FULL ) * soundVolume * soundVolume;
+    int wanted = GAIN_FULL / ( VOLUME_FULL * VOLUME_FULL ) * soundVolume * soundVolume;
 
     if ( soundVolume == VOLUME_FULL ) {
         wanted = GAIN_FULL;
@@ -195,6 +200,7 @@ static void Fill( short *out, int count )
 void Sound_Init( void )
 {
     Spu_Init();
+    Stream_Init();
 }
 
 void Sound_OpenDevice( void )
@@ -234,6 +240,16 @@ void Sound_VBlank( void )
 }
 
 /* ===== Save states (state.h) ===== */
+
+// Another game is taken up, whose samples come from another moment; the clock goes on with those. Called locked.
+void Sound_TakenUp( void )
+{
+    if ( !clockFast ) {
+        gain = 0;                               // it swells: a music that begins in the middle of a wave would click
+    } else if ( parts * 147147 / ( 200 * 12 ) != made ) {
+        parts = ( made * ( 200 * 12 ) + 147146 ) / 147147;      // it is from a program that did not run with --fast
+    }
+}
 
 STATE_PART( 1, made, ticks, parts );
 STATE_OUT( "the player's, and the sound device's", soundOff, soundVolume, lock, deviceOn, askedAt, madeAt, wav, wavBytes, gain, blipHertz, blipLeft );

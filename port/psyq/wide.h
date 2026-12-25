@@ -27,6 +27,7 @@ void Wide_EndFrame( void );
 // port/game/strips.c: the rows of tiles above and below the field that the port has put into the game's list
 int  Strips_Has( const unsigned long *word );
 void Strips_TakeOut( void );
+void Strips_Forget( void );
 
 // port/game/backdrops.c: whether this is a piece of a sky that lies on the screen
 int  Backdrops_Stays( const unsigned long *word );

@@ -5,7 +5,6 @@
 //
 //     STATE_PART( 1, a, b );               kept, as version 1. No address of ours is in it
 //     STATE_CONSOLE( 1, a );               kept. It has addresses in it, all of them in the console's memory
-//     STATE_PRIMITIVES( 1, a );            kept. The game's lists of primitives lead through it (state.c says how that is kept)
 //     STATE_MEMORY( 1, a, size );          a points to so many bytes: those are kept
 //     STATE_OUT( "why", a, b );            not kept: the running program's own stays
 //
@@ -20,7 +19,7 @@
 #ifndef PORT_STATE_H
 #define PORT_STATE_H
 
-enum { STATE_IS_OUT, STATE_IS_PART, STATE_IS_CONSOLE, STATE_IS_PRIMITIVES, STATE_IS_MEMORY };
+enum { STATE_IS_OUT, STATE_IS_PART, STATE_IS_CONSOLE, STATE_IS_MEMORY };
 
 typedef struct {
     const char  *name;                      // "port/psyq/libcd.c:sector"
@@ -30,7 +29,7 @@ typedef struct {
 } statePart_t;
 
 #define STATE_RECORD( variable, size, kind, version ) \
-    static const statePart_t state_##variable __attribute__(( section( "state_parts" ), used, aligned( 4 ) )) = \
+    static const statePart_t statePart_##variable __attribute__(( section( "state_parts" ), used, aligned( 4 ) )) = \
         { __FILE__ ":" #variable, (void *)&variable, size, kind, version }
 
 #define STATE_1( kind, version, a )         STATE_RECORD( a, sizeof( a ), kind, version )
@@ -56,7 +55,6 @@ typedef struct {
 
 #define STATE_PART( version, ... )          STATE_EACH( STATE_IS_PART, version, __VA_ARGS__ )
 #define STATE_CONSOLE( version, ... )       STATE_EACH( STATE_IS_CONSOLE, version, __VA_ARGS__ )
-#define STATE_PRIMITIVES( version, ... )    STATE_EACH( STATE_IS_PRIMITIVES, version, __VA_ARGS__ )
 #define STATE_MEMORY( version, pointer, size )  STATE_RECORD( pointer, size, STATE_IS_MEMORY, version )
 #define STATE_OUT( why, ... )               STATE_EACH( STATE_IS_OUT, 0, __VA_ARGS__ )
 
