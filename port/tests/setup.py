@@ -9,13 +9,13 @@
 port/pk runs the first two (the second in the image wildarms-setup); for the third port/tests/setup.sh makes the container. On Windows and on a Mac the program is
 started by hand; port/README.md says how.
 """
+import bisect
 import hashlib
 import io
 import os
 import re
 import shutil
 import signal
-import struct
 import subprocess
 import sys
 import tarfile
@@ -75,16 +75,20 @@ def files_in(name, data):
 PIECE = 32                                          # so many bytes the same as in a file of the game are a find
 
 
-def pieces_of(folder, names, step):
-    """{piece: file} for pieces of the files in the folder, those with some variety in them"""
+def pieces_of_game():
+    """{piece: where it is from}: one out of every sector of the disc, and one out of every 256 bytes of its programs; those with some variety in them"""
     found = {}
-    for path in sorted(Path(folder).rglob('*')):
-        if path.is_file() and re.search(names, path.name, re.I):
+    with open('disc/Wild Arms (USA).bin', 'rb') as disc:
+        for sector in range(637163856 // 2352):
+            piece = disc.read(2352)[1024:1024 + PIECE]
+            if len(set(piece)) >= 12:
+                found[piece] = 'the disc, sector %d' % sector
+    for path in sorted(Path('extracted').iterdir()):
+        if path.suffix in ('.EXE', '.08', '.OVR'):
             data = path.read_bytes()
-            for at in range(0, len(data) - PIECE, step):
-                piece = data[at:at + PIECE]
-                if len(set(piece)) >= 12:
-                    found[piece] = str(path)
+            for at in range(0, len(data) - PIECE, 256):
+                if len(set(data[at:at + PIECE])) >= 12:
+                    found[data[at:at + PIECE]] = '%s, byte %d' % (path.name, at)
     return found
 
 
@@ -96,12 +100,25 @@ def lines_of(text):
 def contents():
     downloads = sorted(path for path in Path('build/port/setup').iterdir() if re.search(r'\.(zip|tar\.gz)$', path.name))
     assert downloads, 'there are no downloads: port/setup/make-setup.sh'
-    # A piece out of every 2048 bytes of the disc's files; each is looked for at every place of ours.
-    pieces = pieces_of('extracted', r'\.(bin|exe|ovr|ixa|str|08|cnf)$', 2048)
-    assert len(pieces) > 1000, 'the files of the disc are not here (extracted/)'
-    first = {}
-    for piece, path in pieces.items():
-        first.setdefault(piece[:4], []).append(piece)
+    pieces = pieces_of_game()
+    where = list(pieces.values())
+    work = Path(tempfile.mkdtemp())
+    (work / 'pieces').write_bytes(b''.join(pieces))
+    subprocess.run(['gcc', '-O2', '-o', work / 'find', 'port/tests/setup_find.c'], check=True)
+
+    def pieces_in(files):
+        """(name, where the piece is from), one for each of the files that has any"""
+        said = subprocess.run([work / 'find', work / 'pieces'], input=b''.join(data for _, data in files), stdout=subprocess.PIPE, check=True).stdout.decode()
+        found, begins = {}, [0]
+        for _, data in files:
+            begins.append(begins[-1] + len(data))
+        for line in said.splitlines():
+            at, number = map(int, line.split())
+            found.setdefault(files[bisect.bisect_right(begins, at) - 1][0], where[number])
+        return found
+    test = [('nothing', bytes(100000)), ('a piece', b'abc' + Path('extracted/WILDARMS.EXE').read_bytes()[300000:302000]), ('more', b'abc')]
+    assert list(pieces_in(test)) == ['a piece'], 'the search does not find what is there'
+    print('%d pieces of the game to look for' % len(where), flush=True)
     sony = {}
     for path in Path('include/psyq').rglob('*'):
         if path.is_file():
@@ -111,11 +128,11 @@ def contents():
     private = [word for word in (os.environ.get('PRIVATE') or '').split(',') if word]
     finds, seen = [], set()
     for download in downloads:
-        count = size = 0
+        count, size, new = 0, 0, []
         for name, data in files_in(download.name, download.read_bytes()):
             count, size = count + 1, size + len(data)
             path = name.split(':')[-1]
-            if re.search(r'(^|/)(asm|extracted|disc|build)/|include/psyq/(?!.*README)|\.(bin|cue|chd|mcd|mcr|elf|exe\.elf|png|wav|ixa|ovr|str)$|SCUS|SCPH', path) and 'port/include/psyq/' not in path:
+            if re.search(r'(^|/)(asm|extracted|disc|build)/|include/psyq/(?!.*README)|\.(bin|cue|chd|mcd|mcr|elf|exe\.elf|png|wav|ixa|ovr|str)$|SCUS|SCPH', path) and not re.search(r'(^|/)(port/include/psyq|tools/zig|tools/wasi)/', path):
                 finds.append('%s: such a file does not belong here' % name)
             for word in private:
                 if word.encode() in data:
@@ -124,26 +141,15 @@ def contents():
             if key in seen or re.search(r'\.(tar\.xz|zip)$', path):
                 continue
             seen.add(key)
-            for piece in find_pieces(data, first):
-                finds.append('%s: has %d bytes of %s' % (name, PIECE, pieces[piece]))
-                break
+            new.append((name, data))
             if re.search(r'\.[ch]$', path) and '/zig/' not in path:
                 same = [line for line in lines_of(data.decode(errors='replace')) if line in sony]
                 if len(same) > 2:
                     finds.append('%s: %d lines as in %s, such as: %s' % (name, len(same), sony[same[0]], same[0][:80]))
-        print('%s: %d files, %.0f MB' % (download.name, count, size / 1e6))
+        finds += ['%s: has %d bytes of %s' % (name, PIECE, piece) for name, piece in pieces_in(new).items()]
+        print('%s: %d files, %.0f MB' % (download.name, count, size / 1e6), flush=True)
     assert not finds, '\n'.join(finds)
     print('nothing of the game, of Sony or of this machine')
-
-
-def find_pieces(data, first):
-    keys = {int.from_bytes(key, 'little'): pieces for key, pieces in first.items()}
-    for shift in range(4):
-        words = struct.unpack_from('<%dI' % ((len(data) - shift) // 4), data, shift)
-        for hit in keys.keys() & set(words):
-            for piece in keys[hit]:
-                if piece in data:
-                    yield piece
 
 
 # ===== building with one =====
@@ -269,12 +275,12 @@ def build(system, disc, *names):
         begun = time.time()
         code, text = setup(download, good, '--to=%s' % AT)
         watch.on = False
-        assert code == 0, text
+        assert code == 0, text + (AT / 'setup-work/log.txt').read_text()[-3000:]
         print('built in %.0f s; at most %d MB of memory and %d MB on the disk' % (time.time() - begun, watch.memory, watch.disk))
         there = sorted(path.name for path in AT.iterdir())
         assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'lib', 'licences', 'setup-log.txt'], there
         assert (AT / 'lib/libSDL2-2.0.so.0').stat().st_size > 1000000 and 'Wïld' not in (AT / 'setup-log.txt').read_text()
-        said = subprocess.run([AT / 'Holmcross', '--check', good], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': '/tmp'})
+        said = subprocess.run([AT / 'Holmcross', '--check'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': '/tmp', 'WILDARMS_DISC': disc})
         print('    ' + said.stdout.decode().strip().replace('\n', '\n    '))
         (AT / 'mine.txt').write_text('of the player')
 
@@ -386,6 +392,7 @@ def build(system, disc, *names):
                         file.write(bytes(1 << 20))
             except OSError:
                 pass
+        refuses('no program start in this folder', good, to=Path('/larger-files/game'))
         process = start(download, good, '--to=/larger/game')
         fill()
         text = process.communicate(timeout=300)[0].decode()

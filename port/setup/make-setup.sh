@@ -32,7 +32,7 @@ source="$tmp/source"
 mkdir -p "$source/port/tests"
 cp -r src include LICENSE "$source/"
 rm -rf "$source/include/psyq"
-tar cf - --exclude=port/tests --exclude=__pycache__ port | tar xf - -C "$source"
+tar cf - --exclude=port/tests --exclude=port/pk --exclude=__pycache__ port | tar xf - -C "$source"
 cp port/tests/names.play "$source/port/tests/"
 cp port/setup/pictures.txt "$source/"
 

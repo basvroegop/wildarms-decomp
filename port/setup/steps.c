@@ -266,6 +266,10 @@ static int Next( build_t *build, const list_t *list, const char *work, job_t *jo
         words[0] = program;
         job->process = System_Start( words, work, list->variables, job->output );
         free( words );
+        if ( !job->process && System_WhyKind() == WHY_DENIED ) {
+            return Build_Fail( build, "The system lets no program start in this folder (%s). It may be on a card or a disk that is for files only, or a virus scanner may "
+                               "have stopped it. Please choose another folder:\n%s", System_Why(), work );
+        }
         return job->process || Build_FailFile( build, "cannot be started", program );
     }
     return 1;

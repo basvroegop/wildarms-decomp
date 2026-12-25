@@ -97,6 +97,8 @@ def main():
                 everything.update(word for word in words if word.startswith('build/'))
     head = [['longest', str(max(map(len, everything)))]]
     head += [['variable', 'SOURCE_DATE_EPOCH=' + epoch] for epoch in sorted({step[2] for step in steps})]
+    # zig keeps what it builds of its own in there, and all the rest: nothing goes to the player's home
+    head += [['variable', name] for name in ('ZIG_GLOBAL_CACHE_DIR=cache', 'ZIG_LOCAL_CACHE_DIR=cache', 'TMPDIR=tmp', 'TMP=tmp', 'TEMP=tmp')]
     head += [['set', str(number)] + list(names) for names, number in sets.items()]
     assert steps and not any('\t' in word or '\n' in word for line in head + text for word in line)
     print('# Written by port/setup/steps.py from the makefiles: what builds the game, step by step')

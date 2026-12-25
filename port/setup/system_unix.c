@@ -90,8 +90,11 @@ int System_MakeFolders( const char *path )
             char kept = *p;
 
             *p = 0;
-            if ( mkdir( whole, 0755 ) && ( stat( whole, &st ) || !S_ISDIR( st.st_mode ) ) ) {
-                return Failed();
+            if ( mkdir( whole, 0755 ) ) {
+                Failed();
+                if ( stat( whole, &st ) || !S_ISDIR( st.st_mode ) ) {
+                    return 0;
+                }
             }
             *p = kept;
             if ( !kept ) {

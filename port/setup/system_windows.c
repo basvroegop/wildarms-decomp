@@ -449,6 +449,7 @@ static BOOL WINAPI Stopped( DWORD kind )
 void System_OnStop( void (*stop)( void ) )
 {
     onStop = stop;
+    SetConsoleCtrlHandler( NULL, FALSE );                   // whoever has started Setup may have been told to leave Ctrl+C alone, and that is passed on
     SetConsoleCtrlHandler( Stopped, TRUE );
 }
 
