@@ -1,6 +1,7 @@
 // main.c -- the beginning of the 64-bit program: the block, the functions, and then the main() of the inside (port/sys/main.c)
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "calls.h"
 #include "outside.h"
 
@@ -13,6 +14,9 @@ int main( int argc, char **argv )
     static w2c_game instance;
     u32             functions = wasm2c_game_min_env_0x5F_indirect_function_table;
 
+    if ( argc == 3 && !strcmp( argv[1], "--message" ) ) {
+        return Say_Box( argv[2] );                      // from w2c_env_Host_Say: the inside is not needed for that
+    }
     argCount = argc;
     args = argv;
     Crash_Init();
@@ -21,7 +25,7 @@ int main( int argc, char **argv )
     env.table.data = calloc( functions, sizeof( *env.table.data ) );
     Calls_Init();
     running = &instance;
-    wasm2c_game_instantiate( &instance, &env, NULL, NULL );
+    wasm2c_game_instantiate( &instance, &env, NULL, NULL, NULL );
     w2c_game_0x5Fstart( &instance );
     return 0;
 }
@@ -37,8 +41,26 @@ wasm_rt_funcref_table_t *w2c_env_0x5F_indirect_function_table( struct w2c_env *f
     return &from->table;
 }
 
-// a message in a box: there is no window yet (port/README.md, "64 bits")
-void w2c_env_Host_Say( struct w2c_env *unused, u32 text, u32 goesOn )
+u32 Inside_Room( u32 size )
 {
-    fprintf( stderr, "%s\n", (const char *)At( text ) );
+    return w2c_game_malloc( running, size );
+}
+
+u32 Inside_Text( const char *text )
+{
+    u32 copy = text ? Inside_Room( strlen( text ) + 1 ) : 0;
+
+    if ( copy ) {
+        strcpy( At( copy ), text );
+    }
+    return copy;
+}
+
+u32 w2c_env_Host_System( struct w2c_env *unused )
+{
+#ifdef __APPLE__
+    return 1;                                           // SYSTEM_MAC of port/wasm/inside/host.h
+#else
+    return 0;
+#endif
 }

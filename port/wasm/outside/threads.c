@@ -7,7 +7,12 @@
 #include <sched.h>
 #include <stdlib.h>
 #include <time.h>
+#include <unistd.h>
 #include "outside.h"
+
+#ifdef __APPLE__
+#include <pthread/qos.h>
+#endif
 
 #define MACHINE_STACK   0x400000        // a Mac gives a thread 512 KB when nothing is said; the game runs in one that has a window beside it
 
@@ -43,6 +48,9 @@ u32 w2c_wasi_thread0x2Dspawn( struct w2c_wasi *unused, u32 argument )
     pthread_attr_init( &how );
     pthread_attr_setstacksize( &how, MACHINE_STACK );
     pthread_attr_setdetachstate( &how, PTHREAD_CREATE_DETACHED );
+#ifdef __APPLE__
+    pthread_attr_set_qos_class_np( &how, QOS_CLASS_USER_INTERACTIVE, 0 );       // else a Mac may wake it some milliseconds late, to save power
+#endif
     error = pthread_create( &id, &how, RunThread, thread );
     pthread_attr_destroy( &how );
     if ( error ) {
@@ -73,7 +81,7 @@ static __attribute__(( constructor )) void MakeRooms( void )
 
         pthread_mutex_init( &rooms[i].lock, NULL );
         pthread_condattr_init( &clock );
-#ifndef __APPLE__
+#ifdef ON_LINUX
         pthread_condattr_setclock( &clock, CLOCK_MONOTONIC );
 #endif
         pthread_cond_init( &rooms[i].changed, &clock );
@@ -94,12 +102,16 @@ u32 w2c_env_Host_Wait( struct w2c_env *unused, u32 address, u32 value, u64 nanos
     } else {
         struct timespec until;
 
-#ifdef __APPLE__
+#ifdef __APPLE__                                        // no other clock than that of the day, but it can say how long
         until.tv_sec = nanoseconds / 1000000000;
         until.tv_nsec = nanoseconds % 1000000000;
         result = pthread_cond_timedwait_relative_np( &room->changed, &room->lock, &until ) == ETIMEDOUT ? 2 : 0;
 #else
+#ifdef ON_LINUX
         clock_gettime( CLOCK_MONOTONIC, &until );
+#else
+        clock_gettime( CLOCK_REALTIME, &until );        // it can be set back; nobody of ours waits longer than a second without looking again
+#endif
         nanoseconds += until.tv_nsec;
         until.tv_sec += nanoseconds / 1000000000;
         until.tv_nsec = nanoseconds % 1000000000;
@@ -126,4 +138,39 @@ u32 w2c_wasi__snapshot__preview1_sched_yield( struct w2c_wasi__snapshot__preview
 {
     sched_yield();
     return 0;
+}
+
+/* ===== For threads that the inside knows nothing of ===== */
+
+// A thread of the inside comes here and stays. From now on another one, SDL2's for the sound, uses what it has: its instance.
+static pthread_mutex_t  lending = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t   isLent = PTHREAD_COND_INITIALIZER;
+static w2c_game         *lent;
+
+void w2c_env_Host_LendThread( struct w2c_env *unused )
+{
+    pthread_mutex_lock( &lending );
+    lent = running;
+    pthread_cond_signal( &isLent );
+    pthread_mutex_unlock( &lending );
+    for ( ;; ) {
+        pause();
+    }
+}
+
+w2c_game *Threads_Borrow( void )
+{
+    pthread_mutex_lock( &lending );
+    while ( !lent ) {
+        pthread_cond_wait( &isLent, &lending );
+    }
+    pthread_mutex_unlock( &lending );
+    return lent;
+}
+
+u32 w2c_env_Host_Processors( struct w2c_env *unused )
+{
+    long count = sysconf( _SC_NPROCESSORS_ONLN );
+
+    return count > 0 ? count : 1;
 }

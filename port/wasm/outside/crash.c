@@ -12,17 +12,39 @@
 #define CALLS_MOST      40
 #define INSIDE_PREFIX   "w2c_game_"
 
-// wasm2c's names: "w2c_game_Btl_Frame", with 0x24 for the $ of a bridge (port/tools/wasmtool.c), and what comes behind that says nothing
+// wasm2c's names: "w2c_game_Btl_Frame". What C does not allow in one is a number: 0x5F for a _ in front, 0x24 for the $ of a bridge (port/tools/wasmtool.c),
+// and what comes behind that one says nothing.
+static void PrintName( const char *name )
+{
+    unsigned    letter;
+    int         length;
+
+    while ( *name ) {
+        if ( name[0] == '0' && name[1] == 'x' && sscanf( name, "0x%2X%n", &letter, &length ) == 1 && length == 4 ) {
+            if ( letter == '$' ) {
+                return;
+            }
+            name += length;
+        } else {
+            letter = *name++;
+        }
+        fputc( letter, stderr );
+    }
+}
+
 static _Unwind_Reason_Code PrintCall( struct _Unwind_Context *context, void *count )
 {
     void    *place = (void *)_Unwind_GetIP( context );
     Dl_info info;
 
     if ( dladdr( place, &info ) && info.dli_sname && !strncmp( info.dli_sname, INSIDE_PREFIX, strlen( INSIDE_PREFIX ) ) ) {
-        const char  *name = info.dli_sname + strlen( INSIDE_PREFIX );
-        const char  *end = strstr( name, "0x24" );
+        fprintf( stderr, "    " );
+        PrintName( info.dli_sname + strlen( INSIDE_PREFIX ) );
+        fprintf( stderr, " + 0x%lX\n", (unsigned long)( (char *)place - (char *)info.dli_saddr ) );
+    } else if ( place && dladdr( place, &info ) && info.dli_fname ) {
+        const char *file = strrchr( info.dli_fname, '/' );              // ours outside, or a library of the system
 
-        fprintf( stderr, "    %.*s + 0x%lX\n", (int)( end ? end - name : (long)strlen( name ) ), name, (unsigned long)( (char *)place - (char *)info.dli_saddr ) );
+        fprintf( stderr, "    %s (%s)\n", info.dli_sname ? info.dli_sname : "?", file ? file + 1 : info.dli_fname );
     }
     return ++*(int *)count == CALLS_MOST ? _URC_END_OF_STACK : _URC_NO_REASON;
 }
@@ -40,16 +62,39 @@ void w2c_env_Host_PrintCalls( struct w2c_env *unused )
     Crash_PrintCalls();
 }
 
+static void Report( const char *format, va_list list )
+{
+    static _Atomic int is;
+
+    if ( is++ ) {                                       // a fault in this very report, or another thread with the next one
+        _exit( 3 );
+    }
+    fprintf( stderr, "[%5d] STOP ", running ? *(int *)At( *w2c_game_frameCount( running ) ) : 0 );
+    vfprintf( stderr, format, list );
+    fprintf( stderr, ", in\n" );
+    Crash_PrintCalls();
+}
+
 void Crash_Stop( const char *format, ... )
 {
     va_list list;
 
     va_start( list, format );
-    fprintf( stderr, "STOP " );
-    vfprintf( stderr, format, list );
-    fprintf( stderr, ", in\n" );
+    Report( format, list );
     va_end( list );
-    Crash_PrintCalls();
+    if ( running ) {
+        w2c_game_Inside_Stopped( running );             // to the player: in a box, with a window
+    }
+    _exit( 3 );
+}
+
+static void StopQuietly( const char *format, ... )
+{
+    va_list list;
+
+    va_start( list, format );
+    Report( format, list );
+    va_end( list );
     _exit( 3 );
 }
 
@@ -73,6 +118,9 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     u32 address;
 
     signal( number, SIG_DFL );
+    if ( number == SIGTERM ) {
+        StopQuietly( "%s", strsignal( number ) );       // "timeout" ends a test that hangs: this says where
+    }
     if ( ( number == SIGSEGV || number == SIGBUS ) && Block_Has( info->si_addr, &address ) ) {
         Crash_Stop( "%s at address 0x%08X", strsignal( number ), address );
     }
@@ -91,11 +139,39 @@ void Crash_InitThread( void )
 void Crash_Init( void )
 {
     struct sigaction    action = { .sa_sigaction = OnSignal, .sa_flags = SA_SIGINFO | SA_ONSTACK };
-    static const int    numbers[] = { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGTRAP, SIGABRT };
+    static const int    numbers[] = { SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGTRAP, SIGABRT, SIGTERM };
     unsigned            i;
 
     Crash_InitThread();
     for ( i = 0; i < sizeof( numbers ) / sizeof( numbers[0] ); i++ ) {
         sigaction( numbers[i], &action, NULL );
     }
+}
+
+/* ===== Told to end: port/wasm/inside/crash.c ===== */
+
+static void Endings( sigset_t *to )
+{
+    sigemptyset( to );
+    sigaddset( to, SIGTERM );
+    sigaddset( to, SIGINT );
+    sigaddset( to, SIGHUP );
+}
+
+void w2c_env_Host_HoldSignals( struct w2c_env *unused )
+{
+    sigset_t wanted;
+
+    Endings( &wanted );
+    pthread_sigmask( SIG_BLOCK, &wanted, NULL );
+}
+
+void w2c_env_Host_WaitForSignal( struct w2c_env *unused, u32 name, u32 size )
+{
+    sigset_t    wanted;
+    int         number = 0;
+
+    Endings( &wanted );
+    sigwait( &wanted, &number );
+    snprintf( At( name ), size, "%s", strsignal( number ) );
 }

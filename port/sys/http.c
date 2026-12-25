@@ -1,6 +1,6 @@
 // http.c -- one question to a server, with the system's own curl
 //
-// This is a 32-bit program, and a system for games need not have the 32-bit libraries for a secure connection: a Steam Deck promises none. Nor
+// The program for the Steam Deck has 32 bits, and a system for games need not have the 32-bit libraries for a secure connection: a Steam Deck promises none. Nor
 // does the port bring its own: what makes a connection safe has to be kept up to date by the system. The program curl is on
 // all of them (SteamOS's own package manager needs it), with the system's list of the authorities it trusts.
 //
@@ -22,30 +22,11 @@
 
 #define MOST_BYTES      0x1000000               // of an answer
 
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL    0                       // SO_NOSIGPIPE below
+#endif
+
 extern char **environ;
-
-void Http_Say( httpAnswer_t *answer, const char *why )
-{
-    free( answer->body );
-    answer->status = HTTP_NO_ANSWER;
-    answer->body = strdup( why );
-    answer->size = strlen( why );
-}
-
-int Http_IsLocal( const char *url )
-{
-    static const char *const    local[] = { "http://127.0.0.1", "https://127.0.0.1", "http://localhost", "https://localhost" };
-    int                         i;
-
-    for ( i = 0; i < 4; i++ ) {
-        int length = strlen( local[i] );
-
-        if ( !strncmp( url, local[i], length ) && ( !url[length] || strchr( ":/", url[length] ) ) ) {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 // A line of the configuration: name = "value"
 static void PutLine( FILE *to, const char *name, const char *value )
@@ -113,14 +94,21 @@ static int StartCurl( pid_t *child, int *in, int *out )
     int                         input[2], output[2], wrong;
     char                        **surroundings;
 
-    if ( socketpair( AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, input ) ) {        // and no pipe: send can do without a signal when curl is gone
+    if ( socketpair( AF_UNIX, SOCK_STREAM, 0, input ) ) {           // and no pipe: send can do without a signal when curl is gone
         return errno;
     }
-    if ( pipe2( output, O_CLOEXEC ) ) {
+#ifdef SO_NOSIGPIPE                                                 // a Mac wants to be told so beforehand
+    setsockopt( input[0], SOL_SOCKET, SO_NOSIGPIPE, &(int){ 1 }, sizeof( int ) );
+#endif
+    if ( pipe( output ) ) {
         wrong = errno;
         close( input[0] );
         close( input[1] );
         return wrong;
+    }
+    for ( wrong = 0; wrong < 2; wrong++ ) {                         // curl gets its two and no more
+        fcntl( input[wrong], F_SETFD, FD_CLOEXEC );
+        fcntl( output[wrong], F_SETFD, FD_CLOEXEC );
     }
     posix_spawn_file_actions_init( &actions );
     posix_spawn_file_actions_adddup2( &actions, input[1], 0 );
@@ -222,11 +210,9 @@ void Http_Ask( const char *agent, const char *url, const char *post, const char 
     close( out );
     while ( waitpid( child, &status, 0 ) < 0 && errno == EINTR ) {
     }
-    line = strrchr( answer->body, '\n' );                           // its own, with the status
-    if ( memchr( answer->body, 0, answer->size ) ) {
-        line = memrchr( answer->body, '\n', answer->size );
+    for ( line = answer->body + answer->size; line >= answer->body && *line != '\n'; line-- ) {         // its own, with the status
     }
-    if ( !WIFEXITED( status ) || WEXITSTATUS( status ) || !line || atoi( line + 1 ) <= 0 ) {
+    if ( !WIFEXITED( status ) || WEXITSTATUS( status ) || line < answer->body || atoi( line + 1 ) <= 0 ) {
         Net_Wipe( answer->body, answer->size );
         Http_Say( answer, WhyNot( WIFEXITED( status ) ? WEXITSTATUS( status ) : 1 ) );
         return;

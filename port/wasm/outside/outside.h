@@ -8,6 +8,12 @@
 
 #include "game.h"
 
+// What Linux has and other systems do not is used only here and there, with another way beside it. PLAIN_POSIX (make HOST=plain) takes the other ways on Linux
+// as well, to see that they work.
+#if defined( __linux__ ) && !defined( PLAIN_POSIX )
+#define ON_LINUX
+#endif
+
 /* ===== The block (block.c) ===== */
 
 extern uint8_t  *block;
@@ -29,6 +35,24 @@ struct w2c_env {
 
 extern struct w2c_env           env;
 extern _Thread_local w2c_game   *running;               // the instance of this thread
+
+w2c_game *Threads_Borrow( void );                       // threads.c: the instance of a thread that does nothing itself; one at a time may use it
+
+u32  Inside_Room( u32 size );                           // from the inside's own malloc
+u32  Inside_Text( const char *text );                   // a copy that the inside can free; 0 for NULL
+
+/* ===== files.c ===== */
+
+int  Files_Program( char *to, int size );               // the program itself; the length of its path, 0: unknown
+
+/* ===== sdl.c ===== */
+
+const char *Sdl_Open( void );                           // loads the library; what is wrong, or NULL
+int  Sdl_ShowBox( const char *text );                   // a message; whether it was shown
+
+/* ===== say.c ===== */
+
+int  Say_Box( const char *text );                       // the whole work of "wildarms --message TEXT"
 
 /* ===== crash.c ===== */
 

@@ -692,9 +692,8 @@ ALONE = (clock, desk_keys, desk_quit, desk_window)             # these measure t
 def main():
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', OUT / 'deck_shim.so',
-                    'port/tests/deck_shim.c', '-ldl'], check=True)
     deck.SHIM = OUT / 'deck_shim.so'
+    deck.build_shim()
 
     def attempt(check):
         try:

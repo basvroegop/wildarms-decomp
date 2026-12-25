@@ -443,7 +443,7 @@ def desk_type():
     if not shutil.which('xdotool'):
         return 'left out: this image has no desktop'
     (OUT / 'paste.c').write_text(PASTE)
-    subprocess.run(['gcc', '-m32', '-o', str(OUT / 'paste'), str(OUT / 'paste.c'), '-lSDL2'], check=True)
+    subprocess.run(['gcc', '-m%d' % deck.bits(), '-o', str(OUT / 'paste'), str(OUT / 'paste.c'), '-lSDL2'], check=True)
     desk, server = deck.Desktop(37), Server()
 
     def one(title, second):
@@ -503,7 +503,7 @@ def windows():
 def main(names):
     OUT.mkdir(parents=True, exist_ok=True)
     deck.SHIM = OUT / 'deck_shim.so'
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'], check=True)
+    deck.build_shim()
     checks = [login, earn, away, nonsense, states, same, exits, slow, scenes, order, pages, curl, desk_type, windows, secrets]
     wrong = 0
     for check in checks:

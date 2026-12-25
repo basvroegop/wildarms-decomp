@@ -763,7 +763,7 @@ def main():
     quickbattle.OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = deck.OUT = OUT
     deck.SHIM = OUT / 'deck_shim.so'
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'], check=True)
+    deck.build_shim()
     desk = all(map(shutil.which, ('Xvfb', 'openbox', 'xdotool')))
     failed = done = 0
     for check in CHECKS + ALONE:

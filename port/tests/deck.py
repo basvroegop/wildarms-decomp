@@ -16,7 +16,7 @@ NAME picks checks by the start of their names; without one, all of them (about t
     window_sleep    stopped for some seconds, as the Deck stops a game: it goes on where it was, with its sound
     window_end      told to end at any moment, also inside a save: at once, and the card is whole
 
-These need a desktop, which the image of port/docker/Dockerfile.test has. Without it they are left out:
+These need a desktop, which the image of port/docker/Dockerfile.test has (Dockerfile.test64 for the 64-bit program). Without it they are left out:
 
     docker build -t wildarms-test -f port/docker/Dockerfile.test port/docker
     WILDARMS_IMAGE=wildarms-test port/pk port/tests/deck.py desk_
@@ -632,9 +632,10 @@ def end_all(number):
 
 def desk_package():
     """the package as a player has it: in a folder with an awkward name, started from elsewhere"""
-    package = OUT.parent / 'wildarms-linux.tar.gz'
+    name = 'wildarms-linux64' if bits() == 64 else 'wildarms-linux'
+    package = OUT.parent / (name + '.tar.gz')
     place = Path('/tmp/deck/my games $5 `new`')
-    folder, home = place / 'wildarms-linux', Path('/tmp/deck/home')
+    folder, home = place / name, Path('/tmp/deck/home')
     shutil.rmtree('/tmp/deck', ignore_errors=True)
     for path in place, home:
         path.mkdir(parents=True)
@@ -767,8 +768,14 @@ def desk_package():
     return 'four wrong discs named; saves stay under a new package; the entry for Steam starts it; a disc away for seconds'
 
 
+def bits():
+    """32 or 64: what kind of program it is (PROGRAM=build/port/wasm/x86-64/wildarms is the 64-bit one)"""
+    with open(PROGRAM, 'rb') as file:
+        return 32 * file.read(5)[4]
+
+
 def build_shim():
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', SHIM, 'port/tests/deck_shim.c', '-ldl'],
+    subprocess.run(['gcc', '-m%d' % bits(), '-shared', '-fPIC', '-O2', '-Wall', '-o', SHIM, 'port/tests/deck_shim.c', '-ldl'],
                    check=True)
 
 

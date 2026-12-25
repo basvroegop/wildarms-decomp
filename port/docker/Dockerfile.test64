@@ -1,0 +1,4 @@
+# The image of Dockerfile.test with what the 64-bit program needs of a desktop (port/README.md, "64 bits"): SDL2 and a graphics driver of 64 bits.
+#     docker build -t wildarms-test64 -f port/docker/Dockerfile.test64 port/docker
+FROM wildarms-test
+RUN apt-get update && apt-get install -y --no-install-recommends libsdl2-dev libgl1-mesa-dri && rm -rf /var/lib/apt/lists/*

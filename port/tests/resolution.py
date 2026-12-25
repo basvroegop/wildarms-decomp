@@ -405,8 +405,7 @@ def main():
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
     deck.SHIM = OUT / 'deck_shim.so'
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'],
-                   check=True)
+    deck.build_shim()
     failed = tried = 0
     for check in CHECKS + ALONE:
         if names and not any(check.__name__.startswith(name) for name in names):
