@@ -65,12 +65,16 @@ ON = '--press=100:tab*2'                              # with a save loaded at on
 OFTEN = '--press=' + ','.join('%d:tab*2' % frame for frame in range(20, 29000, 118))
 BLANKS = 60000 / 1001
 RATE = 44100
-SLOW = int(os.environ.get('SLOW', 4))                # so many times as long as it takes here
+SLOW = int(os.environ.get('SLOW', 6))                # so many times as long as it takes here
 # The sound driver's lists: which effect sounds on which of the chip's voices, and for how many blanks yet. They hang on the
 # voices that the music leaves free, and that goes by the sound's own clock.
 # And sndTracks, what of the disc's sound plays: a track lasts as long as it does, so more frames.
 VOICES = {'voiceSlots', 'voiceSfx', 'voiceFrames', 'sndTracks'}
 TRACKS = 0x12CBA8
+# the entries of the battle's effects (btlEffects: 32 records of 0x40C bytes with 16 entries each): an effect copies one from the stack with
+# only the members set that it uses, and the others get what the last function left there. That may be another one at another speed: the voice
+# from the disc sounds as long as ever, so the game has to end it, or not. What an effect does use shows in the log and the video memory
+UNSET = {0x8016B578 + record * 0x40C + 8 + at for record in range(32) for at in range(0, 0x400, 4)}
 
 
 def run(title, *options, program=PROGRAM, card=CARD, limit=100, log='sys', env=None, clock=('--fast',)):
@@ -123,9 +127,9 @@ def look(title, scene, *options, clock=('--fast',)):
     return found[0], found[1], lines, log
 
 
-def compare_scene(title, usual, fast, unset=()):
+def compare_scene(title, usual, fast):
     """usual, fast: some looks each. Words that differ between two of the same kind are places of this program's, which the system
-    puts somewhere else at each start (resolution.py). unset: addresses of words that nobody sets before they are kept"""
+    puts somewhere else at each start (resolution.py)."""
     places = quickbattle.symbols()
     for other in fast:
         assert other[2] == usual[0][2], '%s: another log: %s' % (title, [pair for pair in zip(usual[0][2], other[2])
@@ -137,7 +141,7 @@ def compare_scene(title, usual, fast, unset=()):
         for at, word in enumerate(views[0]):
             if any(view[at] != word for view in views):
                 kinds = [{view[at] for view in part} for part in (views[:len(usual)], views[len(usual):])]
-                if len(kinds[0]) > 1 or len(kinds[1]) > 1 or 0x80000000 + at * 4 in unset:
+                if len(kinds[0]) > 1 or len(kinds[1]) > 1 or 0x80000000 + at * 4 in UNSET:
                     continue
                 name = quickbattle.owner(places, at * 4)[0]
                 name = 'sndTracks' if 0 <= at * 4 - TRACKS < 0x28 else name

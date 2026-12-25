@@ -329,3 +329,12 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
   fills up meanwhile. So nobody loads by mistake and loses what is not saved. A button of its own for "Quick load" works at once.
 - A short word in the corner says that it is done, or why not ("not now": the logos, the films, a card being written). Neither may be missed in the middle of a battle, and the game must not stop for the writing (15 to 18 ms).
 - What the page says of a state holds here too: the memory card is not touched, and one with other mods than now asks for the page.
+
+**The music of Alter Code: F** (user, 2026-12-25; the last of the list). The music of the remake for the PlayStation 2 in place of the original's. Built in, or a mod? Proposed: both halves where they belong.
+- *The port* learns one general thing: a mod may bring a sound file for a piece of music, by its number or name (`music/NAME.ogg`, with the places where it repeats). That is the "replacements by name" of "Mods" above, for music alone. It serves
+  every other arrangement as well, and nothing of it is about this game or that one.
+- *The music itself* is a mod, on and off by "Mods" as any other. It cannot come with the port or stand on its page: it is others' music, as the disc is. So the player makes it from an own disc of the remake, at best with a small tool that reads
+  that disc and writes the mod's folder. What we would make and may give away is that tool and the list of which piece belongs to which.
+- To find out: which pieces of the original have a counterpart (the remake has more of them, and some that are new), what then plays for those without one (the original's), how that disc keeps its music, and where each repeats.
+- To do in the port: the game asks for music by numbers (`Snd_*`, the sequences and the tracks of the disc), with fades, a volume, and pieces that go on where they were after a battle. A file has to follow all of that, save states
+  too, and the sound's clock.

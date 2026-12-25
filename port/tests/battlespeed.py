@@ -56,11 +56,6 @@ COURSES = ('attack_0', 'arm_3', 'draw_05', 'spell_26', 'item_004', 'mystic_175',
            'high_05', 'skill_017', 'skill_120', 'state_08', 'auto_1_060_1', 'auto_3_240_2', 'encounter_000', 'encounter_150', 'encounter_216',
            'encounter_390', 'event_055', 'scene_menu', 'scene_flee', 'scene_answers', 'scene_level', 'scene_lost', 'scene_revive')
 
-# the entries of the battle's effects (btlEffects: 32 records of 0x40C bytes with 16 entries each): an effect copies one from the stack with
-# only the members set that it uses, and the others get what the last function left there. That may be another one at another speed: the voice
-# from the disc sounds as long as ever, so the game has to end it, or not. What an effect does use shows in the log and the video memory
-UNSET = {0x8016B578 + record * 0x40C + 8 + at for record in range(32) for at in range(0, 0x400, 4)}
-
 
 def run(title, play, *options, card=BEST, slot=0, limit=100, program=PROGRAM, log='sys', **names):
     """without a window; gives the log"""
@@ -116,7 +111,7 @@ def course_of(battle, usual, others):
     found = more()
     for _ in range(3):
         try:
-            forward.compare_scene(battle[0], *found, UNSET)
+            forward.compare_scene(battle[0], *found)
             break
         except AssertionError as error:
             if 'other words differ' not in str(error):
@@ -124,7 +119,7 @@ def course_of(battle, usual, others):
             # places of this program's (forward.compare_scene) that were the same in all runs of a kind by chance
             found = [one + two for one, two in zip(found, more())]
     else:
-        forward.compare_scene(battle[0], *found, UNSET)
+        forward.compare_scene(battle[0], *found)
     return [frames_of(one[3]) for one in found[1]]
 
 
