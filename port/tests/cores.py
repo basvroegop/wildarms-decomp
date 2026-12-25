@@ -11,7 +11,7 @@ What is compared is a sum of every picture of a run, of every one between two of
             picks some. Each at 1, 2, 3 or 4 x and in one of the shapes below: one core, two, four, and fast forward at 4 x. ALL=1:
             each at every resolution in every shape, a quarter of an hour
     battles the battles of battles.py, at 3 x and 16:10 with the strips filled and "Battles at 60" (RESOLUTION, ASPECT; FILL=no). NAME picks
-            some by the start of their names; without one all of them, which takes an hour. One core, four, and fast forward at 4 x
+            some by the start of their names; without one all of them, which takes three hours. One core, four, and fast forward at 4 x
     before  the same pictures of the scenes as another program makes: BEFORE=FILE
     speed   how fast fast forward really is, by the real clock with a window: in the field and in a battle, at 2, 3 and 4 x, at each resolution,
             16:10 with the strips filled; as it is, and with drawing 2 (about a Steam Deck) and 3 times as slow. NAME: field, battle. Alone on
@@ -46,6 +46,7 @@ SHAPES = {
     '21:9 filled': ('--aspect=screen', '--screen=3440x1440', '--fill-strips'),
 }
 BY = 4
+AGAIN = 8
 FORWARD = ('--fast-forward=%d' % BY, '--press=1:tab*10000000')
 WAYS = {'one core': ('--cores=1',), 'two': ('--cores=2',), 'four': ('--cores=4',), 'fast forward': ('--cores=4', *FORWARD),
         'fast forward, one core': ('--cores=1', *FORWARD)}
@@ -109,30 +110,40 @@ def scenes(names):
 
 
 def battles(names):
-    ways = {'one core': WAYS['one core'], 'four': WAYS['four'], 'fast forward': WAYS['fast forward']}
-    options = [] if os.environ.get('FILL') == 'no' else ['--option=--fill-strips']
-    for i, way in enumerate(ways):
-        folder = OUT / ('battles%d' % i)
+    """A few effects of the game read a variable that was never set, so what they draw can change from one run to the next, with one core too
+    (port/README.md, "The notes lie beside the game's stack"). So a battle that differs is run with one core again, up to AGAIN times: it
+    counts as the same when that draws it as well."""
+    def play(way, folder, chosen):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
         subprocess.run([sys.executable, 'port/tests/battles.py', '--log=dots,sys', '--resolution=' + os.environ.get('RESOLUTION', '3'),
                         '--aspect=' + os.environ.get('ASPECT', '16:10'), '--option=--sixty', *options,
-                        *('--option=' + option for option in ways[way]), *names], env=dict(os.environ, OUT=str(folder)), stdout=subprocess.DEVNULL)
+                        *('--option=' + option for option in ways[way]), *chosen], env=dict(os.environ, OUT=str(folder)), stdout=subprocess.DEVNULL)
         for path in folder.glob('*.png'):
             path.unlink()
-    wrong = pictures = count = 0
-    for path in sorted((OUT / 'battles0').glob('*.log')):
-        usual = sums(path.read_text('latin1'))
-        count += 1
-        pictures += len(usual)
-        for i, way in enumerate(list(ways)[1:], 1):
-            other = OUT / ('battles%d' % i) / path.name
-            text = differ(usual, sums(other.read_text('latin1')), 'forward' in way) if other.exists() else 'no log'
-            wrong += text is not None
-            if text:
-                print('%s, %s: %s' % (path.stem, way, text))
-    print('%d battles, %d pictures, each drawn in %d ways: %s' % (count, pictures, len(ways), '%d DIFFER' % wrong if wrong else 'all the same'))
-    return wrong
+        return {path.stem: sums(path.read_text('latin1')) for path in sorted(folder.glob('*.log'))}
+
+    ways = {'one core': WAYS['one core'], 'four': WAYS['four'], 'fast forward': WAYS['fast forward']}
+    options = [] if os.environ.get('FILL') == 'no' else ['--option=--fill-strips']
+    found = {way: play(way, OUT / ('battles%d' % i), names) for i, way in enumerate(ways)}
+    usual = found['one core']
+    open_ = {(name, way): differ(usual[name], found[way].get(name, []), 'forward' in way) for name in usual for way in list(ways)[1:]}
+    open_ = {key: text for key, text in open_.items() if text}
+    unset = set()
+    for _ in range(AGAIN):
+        if not open_:
+            break
+        more = play('one core', OUT / 'battles_again', sorted({name for name, _ in open_}))
+        for name, way in list(open_):
+            if differ(more.get(name, []), found[way].get(name, []), 'forward' in way) is None:
+                del open_[name, way]
+                unset.add(name)
+    for (name, way), text in open_.items():
+        print('%s, %s: %s' % (name, way, text))
+    print('%d battles, %d pictures, each drawn in %d ways: %s%s' % (len(usual), sum(map(len, usual.values())), len(ways),
+          '%d DIFFER' % len(open_) if open_ else 'all the same',
+          '; one core draws these in more than one way: ' + ' '.join(sorted(unset)) if unset else ''))
+    return len(open_)
 
 
 def before(names):

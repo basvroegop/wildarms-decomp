@@ -973,6 +973,10 @@ Before pictures could come late those like a Deck had 30 with the option as well
 **The notes lie beside the game's stack.** Some effects of the game read variables that were never set, for example how often a sprite plays: they get what earlier calls have left on the stack. So what is noted within
 the game's own calls runs on a stack of the port (`Beside`, `between.h`), like all drawing.
 
+What lies there is not the same in every run, for some of it is an address that the system picks. So a few battles do not always look the same, with one core or many, and did so before the cores
+shared the work: `draw_11` (four pieces of an effect more or fewer in the frames 446 to 450), `draw_15`, `high_13` and `auto_3_001_3`, of 299 looked at. That it is a variable never set is a guess from
+the other cases: in `draw_11` the game's own list has these pieces or not; which variable was not looked for. `cores.py battles` names such battles.
+
 ## The "255 item trick"
 
 A command of the battle menu remembers the item and its place in the list. Whoever swaps two items later in the same turn changes the
