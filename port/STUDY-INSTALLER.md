@@ -94,13 +94,14 @@ Make, a shell, `sed`, `awk` and Python are not on a player's machine: Setup runs
 
 Lanes 1 and 2 can go side by side.
 
-## For the user to decide
+## Decided (user, 2026-12-25)
 
-1. **Only the 64-bit program for players?** I say yes. The 32-bit one is then ours alone, for tests.
-2. **Everything in one download (65 MB), or 5 MB that fetch zig from its own site?** I say one download: it works without that site and always with the version that was tested.
-3. **The Mac in the first version?** Without an Apple developer account (99 dollars a year) macOS refuses a downloaded Setup until the player allows it in the system settings.
-4. **A signature for Windows** costs money every year too. Without one SmartScreen warns about Setup; the game that is compiled there carries no such mark. Begin without?
-5. **A licence for our own code.** The repository has none, so strictly nobody may pass on or change what we publish. And the download has `src/`, the reconstructed source of the game, as the public repository has today: that risk is
-   the same as now, but more people will see it.
-6. **The disc image:** the game reads it all the time (637 MB). Copy it into the game's folder, or leave it where it is and remember the place? I say ask, and offer to leave it.
-7. **The name** of Setup and of the page: "Wild Arms" is somebody else's trademark.
+1. Players get only the 64-bit program. The 32-bit ones are ours, for tests.
+2. One download per system, with the compiler in it.
+3. The Mac is in the first version.
+4. No signature for Windows; the page says what SmartScreen will show and what to do.
+5. An open licence for our own code (which one: to be confirmed before the first download). It can only be about what is ours: `port/` and the tools. `src/` and `include/` are the game's source put together again, and we
+   have no right to give a licence for that; the text has to say so.
+6. The name is **Wild Arms: Holmcross Edition** (as a file or folder "Wild Arms - Holmcross Edition", for a colon is not allowed there). The folders of saves and settings keep their names, so that nobody loses anything.
+
+Not answered yet: the disc image. Until then: Setup asks, and offers to leave it where it is. Nor whether an Apple developer account is wanted; without one the page has to explain how to allow Setup on a Mac.
