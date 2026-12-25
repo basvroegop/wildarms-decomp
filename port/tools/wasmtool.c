@@ -2,7 +2,7 @@
 //
 // clang writes its assembly for wasm32; this makes of it what the port needs, and at the end the pieces that hold everything together.
 //
-//   wasmtool ir < in.ll > out.ll                       the game's C before clang optimises it
+//   wasmtool ir <psyq names> <module> < in.ll > out.ll     the game's C before clang optimises it
 //   wasmtool asm game <psyq names> <wrapped> <module> <in.s> <out.s> <out.calls>
 //   wasmtool asm psyq <psyq names> - - <in.s> <out.s> <out.calls>
 //   wasmtool asm own - - - <in.s> <out.s> <out.calls>
@@ -19,7 +19,9 @@
 // goes to "name$ii_i", where ii_i says how it is called: two arguments, one result. Each function has such a second name for how it really is, and
 // where the two differ "link" writes a bridge, which leaves out what is too much and gives 0 for what is missing.
 //
-// "ir" does five things that are easier there:
+// "ir" does six things that are easier there:
+// - what will lie on the console is a variable of somewhere else, for clang too. Else it takes an address of its own choice for granted, a multiple of
+//   16 for a large table, and leaves out bits of it that are not 0 on the console;
 // - the game's static variables stay as they are written, in one piece each, for they are parts of a save state;
 // - in wasm a caller has to give a small number (u16) with all 32 bits right, and a caller without a prototype does not know that: so the function
 //   no longer counts on it, as the PlayStation's compiler had it;
@@ -90,6 +92,8 @@ static const char *ShortShape( const char *shape )
 }
 
 /* ===== Before clang optimises ===== */
+
+static symbol_t *InModule( const char *name );
 
 typedef struct {
     char    *name, *result;
@@ -171,6 +175,37 @@ static int WriteLastCall( const char *line )
     return 1;
 }
 
+// "@name = internal global [4 x i32] zeroinitializer, align 16" of a variable that lies on the console: "@name = external global [4 x i32], align 1".
+static int WriteVariable( const char *line )
+{
+    static const char *const kinds[] = { " global ", " constant " };
+    char        name[NAME_MOST];
+    int         i, n, depth = 0, length = strcspn( line, " " ) - 1;
+    const char  *type = NULL;
+    symbol_t    *s;
+
+    if ( *line != '@' || length >= NAME_MOST ) {
+        return 0;
+    }
+    sprintf( name, "%.*s", length, line + 1 );
+    s = InModule( name );
+    if ( !s || s->isFunc ) {
+        return 0;
+    }
+    for ( i = 0; i < 2 && !type; i++ ) {
+        type = strstr( line, kinds[i] );
+        type += type ? strlen( kinds[i] ) : 0;
+    }
+    if ( !type ) {
+        return 0;
+    }
+    for ( n = 0; type[n] && ( depth || ( type[n] != ' ' && type[n] != ',' ) ); n++ ) {
+        depth += ( strchr( "[{<(", type[n] ) != NULL ) - ( strchr( "]}>)", type[n] ) != NULL );
+    }
+    printf( "@%s = external global %.*s, align 1\n", name, n, type );
+    return 1;
+}
+
 static void RewriteIr( void )
 {
     size_t  size = 0, room = 1 << 20;
@@ -194,6 +229,9 @@ static void RewriteIr( void )
 
         next = strchr( line, '\n' );
         *next++ = 0;
+        if ( WriteVariable( line ) ) {
+            continue;
+        }
         if ( *line == '@' && strstr( line, " = internal global " ) ) {
             fprintf( keep, "%sptr %.*s", keptCount++ ? ", " : "", (int)strcspn( line, " " ), line );
         }
@@ -822,6 +860,18 @@ static void CheckLayout( void )
     printf( "the game's variables and its stack end at %.1f MB\n", stackEnd / 1048576.0 );
 }
 
+static void LoadGameModule( const char *name )
+{
+    module_t mainModule;
+
+    kind = KIND_GAME;
+    LoadModule( &module, name );
+    if ( !IsProgram( name ) ) {
+        LoadModule( &mainModule, "main" );
+        MarkMainFunctions( &module, &mainModule );
+    }
+}
+
 int main( int argc, char **argv )
 {
     module_t mainModule;
@@ -838,11 +888,7 @@ int main( int argc, char **argv )
             for ( name = strtok( argv[4], " " ); name; name = strtok( NULL, " " ) ) {
                 wrapped[wrappedCount++] = name;
             }
-            LoadModule( &module, argv[5] );
-            if ( !IsProgram( argv[5] ) ) {
-                LoadModule( &mainModule, "main" );
-                MarkMainFunctions( &module, &mainModule );
-            }
+            LoadGameModule( argv[5] );
         }
         RewriteAsm( argv[6], argv[7], argv[8] );
     } else if ( argc >= 4 && !strcmp( argv[1], "link" ) ) {
@@ -851,7 +897,9 @@ int main( int argc, char **argv )
         ReadCalls();
         WriteBridges();
         WriteTable( &mainModule, argc - 3, argv + 3 );
-    } else if ( argc == 2 && !strcmp( argv[1], "ir" ) ) {
+    } else if ( argc == 4 && !strcmp( argv[1], "ir" ) ) {
+        LoadPsyqNames( argv[2] );
+        LoadGameModule( argv[3] );
         RewriteIr();
     } else if ( argc == 2 && !strcmp( argv[1], "layout" ) ) {
         CheckLayout();

@@ -70,7 +70,7 @@ $(1)_O := $$(patsubst build/$(1)/%,$(OUT)/$(1)/%,$$(sort $$(shell grep -o 'build
 $(OUT)/$(1)/%.o: %.c build/$(1).elf port/stateparts.txt $(WASMTOOL) $(NAMES) $$(HEADERS) $(MAKEFILES)
 	@mkdir -p $$(@D)
 	@echo "CC $(1) $$<"
-	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o - $$< | $(WASMTOOL) ir | $(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir -
+	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o - $$< | $(WASMTOOL) ir $(NAMES) $(1) | $(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir -
 	@$$(call FINISH,game $(NAMES) "$(WRAPPED)" $(1))
 endef
 $(foreach m,$(MODULES),$(eval $(call WASM_MODULE_RULES,$(m))))
