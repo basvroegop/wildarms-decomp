@@ -851,17 +851,22 @@ and 3 ms to spare, for there it would hold up the game's next one). If not, it i
 a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
 
 **What it takes** at 3 x and 16:10, on the Ryzen: 1.0 to 1.1 ms a picture between, at most 2.0 to 3.3, beside 4.2 to 5.0 ms for one of the game's own, and 0.1 ms a picture to note the corners. In a battle at
-the game's pace with a Guardian none of 553 was left out, 111 on a machine half as fast (`--slow=2`, about a Deck), nearly all at a third. There the game's own picture takes most of the 16.7 ms. On a Deck:
-`OPTIONS=--sixty ASPECT=16:10 FACTORS=3 SCENES="battle guardian" ./speed.sh DISC` (see "A higher resolution"); with `REAL=1` before it at the game's pace, and then it says how many were left out.
-In a window (`sixty.py pace`), vertical blanks and pictures by the real clock:
+the game's pace with a Guardian none of 553 was left out. At 1 x one core draws it: 1.2 ms beside 1.5. On a Deck or another machine: `port/tests/battle60.sh`, whose top says how to take it along.
+In a window (`sixty.py pace`), 20 seconds of a battle by the real clock. "Like a Deck": `--slow` is as large as it takes for the game's own picture to need 9 to 13 ms, at 16:10 with the strips filled:
 
-| screen | without: pictures a second | with | the game's own come after their blank, without and with |
+| screen, resolution, machine | without: pictures a second | with | the game's own picture and one between take |
 |---|---|---|---|
-| 60 Hz | 30.0 | 59.6 | 8.6 and 7.5 ms: it is the screen's turn that they wait for, 0 to 17 |
-| 90 Hz | 30.0 | 59.7 | 6.3 and 6.0 ms |
-| 40 Hz | 30.0 | 30.5 | 12.5 and 13.6 ms |
-| 60 Hz, drawing three times as slow | 29.9 | 59.7 | 10.0 and 8.0 ms |
-| 60 Hz, eight times as slow | 29.9 | 30.0 | 8.0 and 9.9 ms |
+| 60 Hz | 30.0 | 59.4, in time | 1.5 and 1.2 ms |
+| 90 Hz | 30.0 | 59.7, in time | 1.5 and 1.2 ms |
+| 40 Hz | 30.0 | 30.4 | 1.4 and 1.1 ms |
+| 60 Hz, three times as slow | 30.0 | 59.7, in time | 3.7 and 2.9 ms |
+| 60 Hz, 1 x, like a Deck | 29.9 | 59.4, late | 10.8 and 5.6 ms |
+| 90 Hz, 1 x, like a Deck | 30.0 | 58.8, late | 9.8 and 5.1 ms |
+| 60 Hz, 2 x, like a Deck | 29.9 | 59.6, late | 12.7 and 2.5 ms |
+| 60 Hz, 3 x, like a Deck | 29.9 | 59.6, late | 10.7 and 2.3 ms |
+| 60 Hz, eight times as slow, on a busy machine | 29.9 | 53.6, late | 10.0 and 8.6 ms |
+
+Before pictures could come late those like a Deck had 30 with the option as well.
 
 **The notes lie beside the game's stack.** Some effects of the game read variables that were never set, for example how often a sprite plays: they get what earlier calls have left on the stack. So what is noted within
 the game's own calls runs on a stack of the port (`Beside`, `between.h`), like all drawing.
@@ -1469,7 +1474,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, with a large map and without, their row in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
-| `battle60.sh` | battles at 60 on a player's machine, in the real window at the game's pace, two and a half minutes: pictures a second, how many of those between came in time, late or not at all, what they took, the processor's clock meanwhile. `battle60.sh pack` makes `build/port/wildarms-battle60.tar.gz` to take along |
+| `battle60.sh` | battles at 60 on a player's machine, in the real window at the game's pace, two minutes: pictures a second, how many of those between came in time, late or not at all, what they took, the processor's clock meanwhile. `battle60.sh pack` makes `build/port/wildarms-battle60.tar.gz` to take along |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |

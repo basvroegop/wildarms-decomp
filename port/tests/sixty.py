@@ -424,7 +424,7 @@ def ways(names):
 
 
 def late(names):
-    """by the real clock, as only then they come late: three runs of a scene without the option beside three with it"""
+    """by the real clock, as only then they come late: runs of a scene without the option beside runs with it"""
     import forward
     deck.OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT.mkdir(parents=True, exist_ok=True)
@@ -441,14 +441,29 @@ def late(names):
         assert game.program.returncode == 0, '%s: exit %d: %s' % (title, game.program.returncode, lines[-1])
         came = re.findall(r'(\d+) came late', '\n'.join(lines))
         assert ('--sixty' in options) == (sum(map(int, came)) > 30), '%s: %s pictures late' % (title, came)
-        return '\n'.join(line for line in lines if 'between' not in line)
+        return '\n'.join(line for line in lines if not re.search('between|pictures: ', line))
+
+    def look(job):
+        option, number = job
+        memory, video, lines, log = forward.look('late-%s-%d-%d' % (scene, len(option), number), scene, *option, clock=())
+        blanks = int(re.search(r'(\d+) vertical blanks', log)[1])
+        return blanks, option != [], (memory, video, [line for line in lines if 'vertical blanks' not in line], log)
 
     forward.run = run
     for scene in names or ('battle', 'guardian'):
-        with ThreadPoolExecutor(3) as pool:
-            jobs = [(option, number) for option in ([], ['--sixty']) for number in range(3)]
-            looks = list(pool.map(lambda job: forward.look('late-%s-%d-%d' % (scene, len(job[0]), job[1]), scene, *job[0], clock=()), jobs))
-        print('the same: ' + forward.compare_scene(scene, looks[:3], looks[3:]), flush=True)
+        looks, same = [], None
+        # The game counts vertical blanks, and a frame that the machine misses is one more. So runs with as many are compared
+        for number in range(0, 18, 3):
+            with ThreadPoolExecutor(3) as pool:
+                looks += pool.map(look, [(option, number + i) for option in ([], ['--sixty']) for i in range(3)])
+            for blanks in {one[0] for one in looks}:
+                kinds = [[one[2] for one in looks if one[0] == blanks and one[1] == kind] for kind in (False, True)]
+                if min(map(len, kinds)) > 1:
+                    same = '%d runs with %d vertical blanks: %s' % (sum(map(len, kinds)), blanks, forward.compare_scene(scene, *kinds))
+            if same:
+                break
+        assert same, '%s: no runs with as many vertical blanks: this machine is too busy' % scene
+        print('the same: ' + same, flush=True)
 
 
 CHECKS = {'same': same, 'late': late, 'middle': middle, 'sheets': sheets, 'time': timing, 'pace': pace, 'ways': ways, 'found': found}
