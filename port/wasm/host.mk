@@ -14,13 +14,16 @@ HOST_CC_x86-64 := gcc -m64
 HOST_CC_arm64  := aarch64-linux-gnu-gcc
 HOST_CC_mac    := clang -arch arm64 -arch x86_64 -Xarch_x86_64 -msse4.1 -mmacosx-version-min=11.0
 HOST_CC_plain  := clang -m64 -DPLAIN_POSIX
+# without a window so far (port/STUDY-INSTALLER.md)
+HOST_CC_windows := zig cc -target x86_64-windows-gnu -msse4.1 -g0 -DWASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 -Iport/wasm/outside/windows -include port/wasm/outside/windows/before.h
 HOST_LD_x86-64 := -ldl -rdynamic
 HOST_LD_arm64  := -ldl -static
 HOST_LD_mac    := -rdynamic
 HOST_LD_plain  := -ldl -rdynamic
+HOST_LD_windows := -s -Wl,--stack,8388608
 HOST_CC   := $(HOST_CC_$(HOST))
 HOST_OUT  := $(WASM_OUT)/$(HOST)
-PROGRAM   := $(HOST_OUT)/wildarms
+PROGRAM   := $(HOST_OUT)/wildarms$(if $(filter windows,$(HOST)),.exe)
 
 PARTS     := 24
 PART_C    := $(foreach i,$(shell seq 0 $$(( $(PARTS) - 1 ))),$(GENERATED)/game_$(i).c)
@@ -28,6 +31,9 @@ PART_O    := $(patsubst $(GENERATED)/%.c,$(HOST_OUT)/c/%.o,$(PART_C))
 OUTSIDE_H := port/wasm/host.mk $(wildcard port/wasm/outside/*.h) port/sys/net.h port/sys/places.h port/sys/sdl.h
 # of port/sys/ only these two are outside as well
 OUTSIDE_O := $(patsubst port/wasm/outside/%.c,$(HOST_OUT)/%.o,$(wildcard port/wasm/outside/*.c)) $(HOST_OUT)/sys/http.o $(HOST_OUT)/sys/nettext.o
+ifeq ($(HOST),windows)
+OUTSIDE_O := $(patsubst %,$(HOST_OUT)/%.o,calls jumps main sdl threads windows/windows)
+endif
 
 # An access outside the block's memory is a fault of the processor, so nothing has to be looked at before one; and one whose result is not used may go.
 HOST_CFLAGS := -std=gnu11 -O2 -fno-strict-aliasing -fwrapv -pthread -I$(LIB_H) -Iport/wasm/outside -Iport/sys -I$(GENERATED) \

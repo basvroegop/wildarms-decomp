@@ -252,6 +252,9 @@ controllers, settings, save states, mods, maps, achievements. A package for Linu
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
 
+**With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out. The program for Windows (`HOST=windows`, `port/wasm/outside/windows/`) is a
+first version without a window.
+
 ### Where the line is
 
 **The whole port is inside the block, `port/sys` too.** Outside is only what an operating system does: memory, threads, files, faults, the clock (`port/wasm/outside/`, 1700 lines). The plan was to

@@ -11,7 +11,7 @@
 
 // setjmp has to be called by the function itself that it comes back to: jumps.c only has the place for it. It returns what longjmp is given, 0 too, as
 // the console's does.
-#define w2c_env_Host_SetJump( env, address )                ( _setjmp( *Jumps_At( instance, address ) ), Jumps_Value() )
+#define w2c_env_Host_SetJump( env, address )                ( SETJMP( *Jumps_At( instance, address ) ), Jumps_Value() )
 
 // What has to be done in one piece, seen from other threads: all of pthread.h rests on these. wasm2c writes them as ordinary reads and writes, because the memory
 // has been said not to be shared (port/wasm.mk). Those that our C comes to need beside these make the build fail there.
