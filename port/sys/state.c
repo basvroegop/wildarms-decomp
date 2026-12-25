@@ -68,7 +68,7 @@ static void *AddChunk( stateBody_t *to, const char *name, int kind, int version,
 const stateChunk_t *State_NextChunk( const stateBody_t *in, unsigned *at )
 {
     const stateChunk_t  *chunk = (const stateChunk_t *)( in->data + *at );
-    unsigned        left = in->size - *at;
+    unsigned        left = *at < in->size ? in->size - *at : 0;          // the last one may lack what fills it up
 
     if ( left < sizeof( *chunk ) || chunk->size > left - sizeof( *chunk ) ) {
         return NULL;
