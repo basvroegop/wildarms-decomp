@@ -28,6 +28,7 @@
 typedef struct {
     int     kind;                               // wideScene_t
     int     left, right, shift, rise;
+    int     isWindow, windowLeft, windowRight;  // the game shows a part of the field, and here it is these columns
 } scene_t;
 
 static const scene_t usual = { WIDE_NOT, 0, PICTURE_W };
@@ -105,6 +106,14 @@ void Wide_SetScene( int kind, int left, int right, int shift, int rise )
     scene.right = right > PICTURE_W + wideBy ? PICTURE_W + wideBy : right;
     scene.shift = shift;
     scene.rise = tallBy ? rise : 0;
+    scene.isWindow = 0;
+}
+
+void Wide_SetWindow( int left, int right )
+{
+    scene.isWindow = 1;
+    scene.windowLeft = left > scene.left ? left : scene.left;
+    scene.windowRight = right < scene.right ? right : scene.right;
 }
 
 void Wide_SetScreenList( const void *table, int entries )
@@ -390,7 +399,12 @@ static void DrawSides( void )
     for ( i = 0; i < sideCount; i++ ) {
         const side_t    *s = &sides[i];
         drawState_t     usual = draw;
+        int             left = s->left, right = s->right;
 
+        if ( scene.isWindow ) {
+            left = left > scene.windowLeft ? left : scene.windowLeft;
+            right = right < scene.windowRight ? right : scene.windowRight;
+        }
         for ( at = 0; at < s->words; at += 1 + ( s->packets[at] & WORDS ) ) {
             const unsigned long *word = &s->packets[at + 1];
 
@@ -406,8 +420,8 @@ static void DrawSides( void )
                 break;
             default:
                 if ( *word >> 24 >= 0x20 && *word >> 24 < 0x80 && !( s->packets[at] & COVER ) ) {
-                    InField( word, s->packets[at] & WORDS, STAGE_X + s->by - scene.shift, STAGE_X + s->left,
-                             STAGE_X + s->right - 1, s->packets[at] & ~WORDS );
+                    InField( word, s->packets[at] & WORDS, STAGE_X + s->by - scene.shift, STAGE_X + left,
+                             STAGE_X + right - 1, s->packets[at] & ~WORDS );
                 }
                 break;
             }
@@ -461,6 +475,10 @@ void Wide_Draw( const unsigned long *word, int length )
     }
     x0 = by + draw.clipX0;
     x1 = by + draw.clipX1;
+    if ( scene.kind == WIDE_FIELD && !onScreen && scene.isWindow ) {
+        x0 = by > STAGE_X + scene.windowLeft ? by : STAGE_X + scene.windowLeft;
+        x1 = by + PICTURE_W < STAGE_X + scene.windowRight ? by + PICTURE_W - 1 : STAGE_X + scene.windowRight - 1;
+    }
     if ( whole && ( onScreen || scene.kind == WIDE_BATTLE ) ) {
         const unsigned long *wider = Stretch( word, length );
 

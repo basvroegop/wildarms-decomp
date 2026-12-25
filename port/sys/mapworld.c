@@ -14,6 +14,9 @@
 // each frame (port/game/mapplaces.c); so the first time the numbers come a moment after the names. Places with treasures that have no
 // mark on any world are on a line of their own at the bottom, and so is what lies about in the world itself.
 //
+// The land is all there, or with "World on map" on explored only what the party has been near (seen.c keeps it, as for the rooms). That is
+// noted with either choice. What the party has crossed before the port noted it is not known; but where a known place is, it has been.
+//
 // Nothing is drawn again as long as nothing changes. The names find their places once for each size.
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,8 +39,11 @@
 #define UNMARKED        8
 #define READING         4000                    // microseconds in a frame for the maps of the disc: the sound is waiting
 #define NAME_BYTES      32
+#define NEAR_COLS       10                      // tiles from the party to the sides of the console's picture,
+#define NEAR_ROWS       8                       // and to its top and bottom
 
 static const viewRoom_t *world;                 // its tiles
+static const seenMap_t  *explored;              // those the party has been near
 static int              cols, rows;
 static viewTown_t       towns[TOWNS];
 static int              townCount;
@@ -110,6 +116,40 @@ static void ReadTowns( void )
     }
     qsort( towns, townCount, sizeof( *towns ), CompareTowns );
     Log_Print( LOG_SYS, "map: the world, %d of its %d places, %d known", townCount, all, known );
+}
+
+/* ===== What has been explored ===== */
+
+// The tiles around a place, in dots of the game. The first world goes round at its edges, the other one ends there.
+static void ExploreAround( seenMap_t *to, int placeX, int placeZ, int wide )
+{
+    int middleCol = placeX / TILE, middleRow = placeZ / TILE, goesRound = to->cols == VIEW_TILES, x, z;
+
+    for ( z = middleRow - NEAR_ROWS; z <= middleRow + NEAR_ROWS; z++ ) {
+        for ( x = middleCol - NEAR_COLS - wide; x <= middleCol + NEAR_COLS + wide; x++ ) {
+            int col = goesRound ? ( x + to->cols ) % to->cols : x, row = goesRound ? ( z + to->rows ) % to->rows : z;
+
+            if ( col >= 0 && col < to->cols && row >= 0 && row < to->rows ) {
+                to->tiles[( row * to->cols + col ) >> 3] |= 1 << ( ( row * to->cols + col ) & 7 );
+            }
+        }
+    }
+}
+
+void MapWorld_Explore( const mapView_t *view, seenMap_t *to )
+{
+    ExploreAround( to, view->leaderX, view->leaderZ, wideBy / TILE );
+}
+
+static void ExploreKnownPlaces( seenMap_t *to )
+{
+    int i;
+
+    for ( i = 0; i < townCount; i++ ) {
+        if ( towns[i].isKnown ) {
+            ExploreAround( to, towns[i].x, towns[i].z, 0 );
+        }
+    }
 }
 
 /* ===== The treasures ===== */
@@ -382,7 +422,8 @@ static void Move( const mapView_t *view, const mapPage_t *page )
 static void Update( const mapView_t *view, mapPage_t *page, int isNew )
 {
     static mapDrawing_t shown;
-    mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by };
+    mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by,
+                                .seen = mapWorldSeen ? explored->tiles : NULL, .seenCols = explored->cols };
     unsigned            began = Clock_Microseconds();
 
     to.w = page->w;
@@ -407,7 +448,7 @@ static void Update( const mapView_t *view, mapPage_t *page, int isNew )
     Log_Print( LOG_SYS, "map: the world at %d dots, from %d %d, in %d us", to.size, to.left, to.top, (int)( Clock_Microseconds() - began ) );
 }
 
-void MapWorld_Run( const mapView_t *view )
+void MapWorld_Run( const mapView_t *view, seenMap_t *to )
 {
     mapPage_t   page;
     pageEnd_t   end;
@@ -415,12 +456,14 @@ void MapWorld_Run( const mapView_t *view )
     int         isNew;
 
     world = &view->bounds;
+    explored = to;
     cols = world->x1 - world->x0;
     rows = world->z1 - world->z0;
     if ( cols <= 0 || rows <= 0 || !MapPage_Open( &page ) ) {
         return;
     }
     ReadTowns();
+    ExploreKnownPlaces( to );
     MapView_BeginPlaces();
     isCounted = 0;
     FindSizes( &page );

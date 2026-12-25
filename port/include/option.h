@@ -12,7 +12,8 @@ enum {
     PAGE_MAP,
     PAGE_SETTINGS,
     PAGE_STATES,                        // the save states: no options, but a list of its own (port/sys/statemenu.c)
-    PAGE_ACHIEVEMENTS,                  // the same (achievemenu.c)
+    PAGE_ACHIEVEMENTS,                  // the same: the list of them (achievemenu.c)
+    PAGE_ACCOUNT,                       // RetroAchievements on and off, and who is logged in there (achievemenu.c)
     PAGE_MODS,                          // the same (modmenu.c)
     PAGES
 };

@@ -43,7 +43,7 @@ EXE = 'EXE/WILDARMS.EXE'
 MAPS = 'BIN/CDSTG.BIN'
 BEGIN = 'include port/tests/load.play\nwait 60\n'
 # to the last part of the settings menu: four options, and it
-PAGE = 'press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 4 + 'press cross\nwait 30\n'
+PAGE = 'press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 5 + 'press cross\nwait 30\n'
 disc = None
 
 

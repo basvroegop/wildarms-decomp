@@ -53,7 +53,9 @@ deck.OUT = OUT
 
 BEGIN = 'include port/tests/load.play\nwait 60\n'
 # the first line of the settings menu
-PAGE = 'press l3+r3\nwait 10\npress cross\nwait 4\n'
+ROW = 'press l3+r3\nwait 10\n' + 'press up\nwait 2\n' * 5       # to "RetroAchievements", from the end
+PAGE = ROW + 'press cross\nwait 4\n'
+LIST = 'press l3+r3\nwait 10\npress cross\nwait 4\n'         # "Achievements", the first row
 CLOSE = 'press circle\nwait 4\npress circle\nwait 20\n'
 SWITCH = PAGE + 'press right\nwait 4\n' + CLOSE
 
@@ -179,7 +181,7 @@ def login():
     server.say = 'well'
     settings = fresh('login-out')
     count = len(server.asked)
-    log = run('login-out', PAGE + 'press down\npress down\npress cross\nwait 2\n' + shot('sure') + 'press cross\nwait 4\n' + shot('out') + CLOSE
+    log = run('login-out', PAGE + 'press down\npress cross\nwait 2\n' + shot('sure') + 'press cross\nwait 4\n' + shot('out') + CLOSE
               + gella(4) + gella(1000), server=server, settings=settings)
     assert 'logged out' in log and not (settings.parent / 'achievements.txt').exists(), 'still logged in'
     expect('questions after logging out', [fields['r'] for fields in server.asked[count:]], ['login2', 'achievementsets', 'startsession'])
@@ -370,25 +372,25 @@ def scenes():
 def pages():
     def one(shape):
         title = 'pages-' + shape
-        script = ('press l3+r3\nwait 10\n' + shot('row') + 'press cross\nwait 4\n' + shot('out')
+        script = (LIST + shot('empty') + CLOSE + ROW + shot('row') + 'press cross\nwait 4\n' + shot('out')
                   + 'press down\npress cross\nwait 2\n' + typing(NAME, 'name') + 'press l1\nwait 2\n' + shot('signs') + 'press r1\n' + typing(PASSWORD, 'password') + 'wait 4\n' + shot('in')
-                  + 'press cross\nwait 4\n' + shot('list') + 'press down\n' * 2 + shot('long') + 'press r1\npress r1\n' + shot('end')
-                  + 'press circle\nwait 2\npress down\npress cross\nwait 2\n' + shot('leave'))
+                  + CLOSE + LIST + shot('list') + 'press down\n' * 2 + shot('long') + 'press r1\npress r1\n' + shot('end')
+                  + CLOSE + PAGE + 'press down\npress cross\nwait 2\n' + shot('leave'))
         server = Server()
         server.unlocked = {104: 1600000000, 102: 1700000000}
         settings = fresh(title, None)
         settings.write_text('achievements = on\n')
         run(title, script, *SHAPES[shape], server=server, settings=settings, on=False)
     list(POOL.map(one, ('1x', '3x')))
-    names = 'row', 'out', 'name', 'signs', 'password', 'in', 'list', 'long', 'end', 'leave'
-    sheet('sheet-menu.png', 4, [OUT / ('pages-1x-%s.png' % name) for name in names] + [OUT / ('pages-3x-%s.png' % name) for name in names[2:4]])
+    names = 'empty', 'row', 'out', 'name', 'signs', 'password', 'in', 'list', 'long', 'end', 'leave'
+    sheet('sheet-menu.png', 4, [OUT / ('pages-1x-%s.png' % name) for name in names] + [OUT / ('pages-3x-%s.png' % name) for name in names[3:5]])
 
 
 def order():
     """what has been earned stands at the top of the list, the last at the very top; also when the list is opened again"""
     server = Server()
     server.unlocked = {104: 1600000000, 102: 1700000000}
-    look = PAGE + 'press down\npress cross\nwait 4\n%s' + CLOSE + 'press circle\nwait 20\n'
+    look = LIST + '%s' + CLOSE
     log = run('order', 'wait 60\n' + look % shot('before') + gella(1000, 100) + look % ( shot('after') + 'press right\n' + shot('right') + 'press left\n' + shot('left')),
               '--log=all', server=server)
     before, after = ([int(number) for number in row.split()] for row in re.findall(r'the list: (.*)', log))
@@ -451,7 +453,7 @@ def desk_type():
         try:
             game.wait('port program', limit=20)
             time.sleep(5)
-            for key in ['F1', 'Return', 'Down', 'Return']:
+            for key in ['F1'] + ['Up'] * 5 + ['Return', 'Down', 'Return']:
                 desk.do('xdotool', 'keydown', key)
                 time.sleep(0.05)
                 desk.do('xdotool', 'keyup', key)

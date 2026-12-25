@@ -98,9 +98,11 @@ the opening film, the title. Options, most of them for tests:
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
 | `--early-world-map` | the large map shows the world also before the party has the Magic Map (`--no-early-world-map`, the default) |
+| `--world-on-map=explored` | on the map of the world only the land and sea that the party has been near (`--world-on-map=whole`, the default) |
 | `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
 | `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
+| `--map-dark` | both maps also in dark rooms, where a light shows only what is around the party (`--no-map-dark`, the default). What counts as seen there is what the light has shown |
 | `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves and the places with a Fast Draw |
 | `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
 | `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there, and Cross changes it (`--map-places`, the default) |
@@ -373,12 +375,11 @@ disc image in `disc` in its own folder, and makes that.
 
 ## The settings menu
 
-All settings are in one menu, in five parts; before them are the achievements and the save states, which open a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
+All settings are in one menu, in five parts; before them are the list of achievements and the save states, a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
 of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
-| Achievements | | `achievements = off` or `on`, on a page of its own, see "RetroAchievements" | off |
 | Save states | | a page of its own, see "Save states" | |
 | Screen | Screen | `screen = window` or `full` | window; full in a package |
 | | Picture size | `size = fill` or `whole` | fill |
@@ -397,6 +398,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | Map | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
 | | Large map | `largemap = off` or `on` | off: its button is the game's, and Select does nothing in the field, as in the original |
 | | Have world map | `earlyworldmap = off` or `on` | off: only for a party that has the Magic Map |
+| | World on map | `worldonmap = whole` or `explored` | whole |
 | | Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
 | | Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
 | | Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
@@ -405,10 +407,12 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | | People on maps | `mappeople = off` or `on` | off |
 | | Trail on maps | `maptrail = off` or `on` | off |
+| | Maps in the dark | `mapdark = off` or `on` | off: no maps in a room where a candle or a lamp lights only what is near |
 | Settings | Into a battle | `battle = original` or `quick` | original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
+| | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
 | | All defaults | | of all parts, the achievements off too, and every mod off; press it twice |
 | | Quit game | | ends the program; press it twice |
@@ -744,6 +748,10 @@ the leader walks to the edge of the picture as in the original, only further fro
   and ends where the original's does (`Cover` in `wide.c`; `widescreen.py cover`).
 - Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on. How far depends on how near the view is:
   the strip begins at or within the old edge (else there is a black bar while a place on the world is entered).
+  When the view moves away instead, as at an inn when the night falls, the game's tiles end within its picture, and the strips begin there.
+- **A window of the field** (`viewClip`). In a dark room the game shows a small square round the leader, and here it is the same square. After a night at
+  an inn it grows until all is seen: up to 160 dots it is the game's, then it grows faster, so that it reaches the edges of the wide picture when the
+  game's reaches 320 (`WindowOf` in `sides.c`; `widescreen.py inn`).
 - Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
   whom the original leaves standing because nobody can see them stands still at the side until they come near the
   middle. Anything else would change random numbers, meetings and scripts.
@@ -946,13 +954,34 @@ second) from the encounter to the menu, in five battles:
 A battle of the original has 30 pictures a second, the field 60. With "Battles at 60" the port draws one more between every two of the game's.
 Nothing of the game runs twice or faster: its battles, its sound, its memory and what it saves are the same to the last bit.
 
-**There is no delay.** The game draws a picture (B) while the one before it (A) stands on the screen for two vertical blanks. So both are there in time for the blank between:
+**In time, there is no delay.** The game draws a picture (B) while the one before it (A) stands on the screen for two vertical blanks. So both are there in time for the blank between:
 
 | vertical blank | the game | the screen |
 |---|---|---|
 | 0 | draws B; then the port draws the one between | A |
 | 1 | waits | between A and B |
 | 2 | draws C | B, at the same moment as without the option |
+
+**Late, on a slower machine.** All of that has to be ready in one vertical blank, 16.7 ms: the game's work, its picture and the one between. On a Steam Deck the game's own
+takes 9 to 13 ms at the game's pace, where the processor saves power, and then there is no room. But a picture has two vertical blanks, so there is time enough when both come one later:
+
+| vertical blank | the game | the screen, in time | the screen, late |
+|---|---|---|---|
+| 0 | draws B; then the port draws the one between | A | the one before A |
+| 1 | goes on with that, or waits | between A and B | A |
+| 2 | draws C | B | between A and B |
+| 3 | goes on with that, or waits | between B and C | B |
+
+- *Only the window comes later,* by 16.7 ms. The game asks for its picture at blank 2 as always and knows of nothing;
+  its course, memory, sound and cards are the same.
+- *How* (`ShowBetweenLate` in `port/sys/screen.c`). At blank 2 both pictures are there. They are brought into the window's colours at once, with all that the port lays over them, and the second one is
+  handed to the window ahead of its time (`Window_ShowAhead`). So nobody has to look at video memory at blank 3, when the game is busy with C, and nothing can have changed there. The window's queue
+  counts it only when its time has come, so a screen that is too slow is told as before.
+- *When* (`port/psyq/middle.c`). It begins in time. One that does not fit is left out; when that is more than now and then (three close to each other, or one in 15 for a while) they come late from that
+  picture on. That holds one picture for one vertical blank more, once. Then it stays so, also in the next battles: a machine does not become quicker from one to the
+  other. Only if 98 % of a battle's could have come in time after all does the next one begin in time again (it was busy with something else), and once only, so it does not go to and fro. Another resolution begins anew with the next battle.
+- *The end of it.* A picture comes late only in a battle at its usual pace. At its end, in fast forward, in the settings menu, with a state taken up, in the light after a quick start or with the option off,
+  the game's next picture comes at its own time. If the late one before it would have had the same vertical blank, it gives way.
 
 **What is where in the middle.**
 
@@ -972,22 +1001,28 @@ Nothing of the game runs twice or faster: its battles, its sound, its memory and
 **What stays at 30:** windows, texts and gauges; colours, so flashes and fades, and pictures that change within a texture (the picture between has those of the next one); sprites of
 an effect that are used again elsewhere (3 %), but for the camera's step; the picture that breaks up on the way into a battle, and the hidden scene of the quick one. Fast forward shows the game's own only.
 
-**When there is no time** it gives way. The one between is drawn when the game's work is done, and only if it should be ready by its blank, going by what the last ones took. If not, it is
-left out; and when that happens twice within 30 pictures, there is none for 15 pictures, and for twice as many each time up to 240: 30 even pictures look better than now 60 and then 30. The game's own always come first and never later. The resolution goes down only for those. On
+**When there is no time, not even late,** it gives way. The one between is drawn when the game's work is done, and only if it should be ready by its blank, going by what the last ones took (and late with a quarter
+and 3 ms to spare, for there it would hold up the game's next one). If not, it is left out; and when that happens more than now and then, there is none for 15 pictures, and for twice as many each time up to
+120: 30 even pictures look better than now 60 and then 30. The resolution goes down only for the game's own. On
 a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
 
 **What it takes** at 3 x and 16:10, on the Ryzen: 1.0 to 1.1 ms a picture between, at most 2.0 to 3.3, beside 4.2 to 5.0 ms for one of the game's own, and 0.1 ms a picture to note the corners. In a battle at
-the game's pace with a Guardian none of 553 was left out, 111 on a machine half as fast (`--slow=2`, about a Deck), nearly all at a third. There the game's own picture takes most of the 16.7 ms. On a Deck:
-`OPTIONS=--sixty ASPECT=16:10 FACTORS=3 SCENES="battle guardian" ./speed.sh DISC` (see "A higher resolution"); with `REAL=1` before it at the game's pace, and then it says how many were left out.
-In a window (`sixty.py pace`), vertical blanks and pictures by the real clock:
+the game's pace with a Guardian none of 553 was left out. At 1 x one core draws it: 1.2 ms beside 1.5. On a Deck or another machine: `port/tests/battle60.sh`, whose top says how to take it along.
+In a window (`sixty.py pace`), 20 seconds of a battle by the real clock. "Like a Deck": `--slow` is as large as it takes for the game's own picture to need 9 to 13 ms, at 16:10 with the strips filled:
 
-| screen | without: pictures a second | with | the game's own come after their blank, without and with |
+| screen, resolution, machine | without: pictures a second | with | the game's own picture and one between take |
 |---|---|---|---|
-| 60 Hz | 30.0 | 59.6 | 8.6 and 7.5 ms: it is the screen's turn that they wait for, 0 to 17 |
-| 90 Hz | 30.0 | 59.7 | 6.3 and 6.0 ms |
-| 40 Hz | 30.0 | 30.5 | 12.5 and 13.6 ms |
-| 60 Hz, drawing three times as slow | 29.9 | 59.7 | 10.0 and 8.0 ms |
-| 60 Hz, eight times as slow | 29.9 | 30.0 | 8.0 and 9.9 ms |
+| 60 Hz | 30.0 | 59.4, in time | 1.5 and 1.2 ms |
+| 90 Hz | 30.0 | 59.7, in time | 1.5 and 1.2 ms |
+| 40 Hz | 30.0 | 30.4 | 1.4 and 1.1 ms |
+| 60 Hz, three times as slow | 30.0 | 59.7, in time | 3.7 and 2.9 ms |
+| 60 Hz, 1 x, like a Deck | 29.9 | 59.4, late | 10.8 and 5.6 ms |
+| 90 Hz, 1 x, like a Deck | 30.0 | 58.8, late | 9.8 and 5.1 ms |
+| 60 Hz, 2 x, like a Deck | 29.9 | 59.6, late | 12.7 and 2.5 ms |
+| 60 Hz, 3 x, like a Deck | 29.9 | 59.6, late | 10.7 and 2.3 ms |
+| 60 Hz, eight times as slow, on a busy machine | 29.9 | 53.6, late | 10.0 and 8.6 ms |
+
+Before pictures could come late those like a Deck had 30 with the option as well.
 
 **The notes lie beside the game's stack.** Some effects of the game read variables that were never set, for example how often a sprite plays: they get what earlier calls have left on the stack. So what is noted within
 the game's own calls runs on a stack of the port (`Beside`, `between.h`), like all drawing.
@@ -1128,9 +1163,11 @@ empties them: one state plays the same every time in one program. In another bui
 What the player does in the game counts for their account at retroachievements.org, in that site's casual mode ("softcore") only. Off by default, and then the port never touches the network: no thread, no
 question, no file. A player has logged in at the real server (2026-12-25, on Windows); the tests have a server of their own (`port/tests/achieve.py`).
 
-**What a player sees.** The first line of the settings menu, and an icon in the game's main menu, "Achievements", open a page of its own:
+**What a player sees.** Two pages, apart at the user's wish (2026-12-25):
 
-- on or off; "Log in", with name and password; the list, what is earned at the top, the last first, with the points, how far a count is, and the date; "Log out", pressed twice.
+- "Achievements", an icon in the game's main menu and the first line of the settings menu: the list and nothing else, what is earned at the top, the last first, with the points, how far a count is, and the
+  date. While nobody is logged in it says where that is done.
+- "RetroAchievements", a line of the part "Settings", before "Mods": on or off; "Log in", with name and password; "Log out", pressed twice.
 - Name and password are typed on a real keyboard, or on one that is drawn: the pad goes about, cross takes a letter, square takes the last one back, L1 and R1 lead to capitals and signs, START goes on, circle
   goes back. Ctrl+V pastes. The password is shown as stars, but for the letter typed last.
 - What is earned is said over the picture for five seconds, "Achievement (5)" with its points and below that its title, one after another. The place is always the upper left (the user, 2026-12-25), beside the sign
@@ -1388,7 +1425,7 @@ game saves, just before the card, and read when it loads. So:
 - a card without the file, from another emulator for instance, loads as ever, and the maps begin empty; a file without its card harms nothing;
 - parts that no save on the card has are kept too, the newest 15, for a card may be swapped for an older one and back;
 - a file that is damaged counts for nothing and the next save writes a new one; when it cannot be written the save itself goes on. The log says so;
-- with the maps off nothing is noted, but what a save had is kept through the next one. The world map is not noted.
+- with the maps off nothing is noted, but what a save had is kept through the next one. The world is noted too, with either choice of "World on map".
 
 **When** (`port/sys/minimap.c`). Only while the party walks about: `MapView_IsShown` looks at the game's own state, so there is none in battles
 and on the way into them, menus, scripts, fades, a change of maps, and where a scene shows only a part of the picture. None in the programs
@@ -1453,7 +1490,9 @@ all of the world's land and sea is there from the start, also where nobody can g
 - On the smallest size there is no room for 47 names: only the place nearest to the party has its own.
 - The arrows at the edges stand in the middle, or beside it when a name or a mark is there: they cover nothing that is to be read.
 - With "Chests on maps" on, how many treasures of each place the party has stands beside its name, see below.
-- The world is always drawn as the game has it: "Look of the maps" is for rooms. It is not noted what has been seen of it: the game's own map shows all of it.
+- The world is always drawn as the game has it: "Look of the maps" is for rooms. All of it is there, as on the game's own map; with "World on map" on explored (the user, 2026-12-25) only what the party has been
+  near: as many tiles to each side as the picture shows on foot. That has nothing to do with the names, which "Rooms on maps" rules. What was crossed before the port noted it cannot be known, so the land around
+  every known place counts as explored.
 
 **The treasures of each place** ("Count per place", `port/game/mapplaces.c`). Beside a name on the map of the world is "3/12": as many as the counter of the maps would count there,
 by the same rules and with the same code, in one number; hidden items and Fast Draws are in it only when those are marked. With everything found the name is green. A place without
@@ -1592,11 +1631,12 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
-| `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `pace` in a window at 60, 90 and 40 Hz and on slow machines; `found`, how many shapes are found again |
+| `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, with a large map and without, their row in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
+| `battle60.sh` | battles at 60 on a player's machine, in the real window at the game's pace, two minutes: pictures a second, how many of those between came in time, late or not at all, what they took, the processor's clock meanwhile. `battle60.sh pack` makes `build/port/wildarms-battle60.tar.gz` to take along |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", the icons in the main menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../psyq/middle.h"
 
 unsigned short          vram[VRAM_ROWS][VRAM_W];  // what is in it stays when another program starts
 int                     noDither;
@@ -11,6 +12,7 @@ static displayArea_t    area;
 #define REPEAT              15                  // vertical blanks after which an unchanged picture is sent again
 
 static int              shownSinceVBlank;       // whether the window has this vertical blank's picture
+static int              owed;                   // it was to have the game's picture, but that was taken back
 static const unsigned   *instead;               // Screen_ShowInstead: a picture of the port's own
 static displayArea_t    insteadArea;            // its size
 static unsigned         *kept;                  // Screen_Keep
@@ -156,11 +158,23 @@ void Screen_Keep( void )
 // when nothing has changed in it: in the battles, which have 30 pictures a second, it would come together with the next
 // picture and make that one wait. Now and then it is sent all the same, for a window that has been covered.
 // During fast forward there are more pictures than the screen can show: the first of each real vertical blank is sent.
-static void ShowInWindow( int repetition )
+typedef enum {
+    OWN,                                        // the game's next picture
+    OWN_LATE,                                   // the same, but it is for the vertical blank after this one
+    BETWEEN,                                    // one that comes before such a late one
+    AGAIN                                       // a repetition; or a picture between in the time the game leaves for it
+} kind_t;
+
+static const char           *const kindNames[] = { "the game's", "the game's, late", "between, late", "again" };
+
+#define LATEST              4000                // microseconds after its vertical blank that a picture ahead has its turn
+
+static void ShowInWindow( kind_t kind )
 {
+    static unsigned         after;              // the vertical blank did the last late one come
     static displayArea_t    last;
     static int              lastBlank, lastSpeed, wasLight = 1;
-    int                     changed, by = Detail( &area ), row;
+    int                     changed, by = Detail( &area ), row, now = 0;
     unsigned                *dots, began;
 
     if ( Clock_Speed() > 1 && Clock_HostVBlanks() == lastBlank ) {
@@ -171,7 +185,7 @@ static void ShowInWindow( int repetition )
     }
     Stage_Settle();
     changed = HasChanged() | AchieveMessage_HasChanged();
-    if ( repetition && !changed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
+    if ( kind == AGAIN && !changed && !owed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
          && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
     }
@@ -181,10 +195,25 @@ static void ShowInWindow( int repetition )
     for ( row = 0; row < area.h * by; row++ ) {
         PutOver( &area, by, row, &dots[row * area.w * by] );
     }
-    if ( !repetition ) {
+    if ( kind == OWN || kind == OWN_LATE ) {
         Fine_Drawn( Clock_Microseconds() - began );     // a higher resolution costs time here as well. The others come while the game waits
     }
-    Window_Show( area.w, area.h, area.more, by );
+    if ( kind == BETWEEN || kind == OWN_LATE ) {
+        now = Clock_HostVBlanks();
+    }
+    Log_Print( LOG_WIN, "blank %d: %s", now ? now : Clock_HostVBlanks(), kindNames[kind] );
+    if ( kind == OWN_LATE ) {
+        // as long after its vertical blank as the one between came after the one before: so the steps are even
+        Window_ShowAhead( area.w, area.h, area.more, by, now + 1, Clock_BlankTime( now + 1 ) + after );
+    } else {
+        Window_Show( area.w, area.h, area.more, by );
+    }
+    if ( kind == BETWEEN ) {
+        after = Clock_Microseconds() - Clock_BlankTime( now );
+        after = after < LATEST ? after : LATEST;
+        Middle_ShowTook( Clock_Microseconds() - began );
+    }
+    owed = 0;
     Rush_Shown();
     last = area;
     lastSpeed = Clock_Speed();
@@ -192,8 +221,23 @@ static void ShowInWindow( int repetition )
     lastBlank = Clock_HostVBlanks();
 }
 
+static int shownRow;                            // of the console's video memory
+
+// The pictures between come late (port/psyq/middle.c): now it is the turn of that one, and the game's has the next vertical blank. Both are
+// put together at once. Later the game would be busy with its next picture; and what the port lays over them belongs to this moment.
+static void ShowBetweenLate( void )
+{
+    displayArea_t own = area;
+
+    if ( Middle_ShowLate( shownRow ) ) {
+        ShowInWindow( BETWEEN );
+        area = own;
+    }
+}
+
 void Screen_SetDisplay( const displayArea_t *shown )
 {
+    shownRow = shown->y;
     area = *shown;
     area.w = area.w < 0 ? 0 : area.w > PICTURE_MAX_W ? PICTURE_MAX_W : area.w;
     area.h = area.h < 0 ? 0 : area.h > PICTURE_MAX_H ? PICTURE_MAX_H : area.h;
@@ -201,9 +245,19 @@ void Screen_SetDisplay( const displayArea_t *shown )
     MiniMap_NextPicture();
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
-        ShowInWindow( 0 );
+        if ( middleLate ) {
+            Port_Apart( ShowBetweenLate );      // what the game finds on its stack is as without it
+        }
+        ShowInWindow( middleLate ? OWN_LATE : OWN );
         shownSinceVBlank = 1;
     }
+}
+
+// The game's last picture was a late one, and the next one is not: they would be there for the same vertical blank. The older one gives
+// way; if the game shows nothing new after all, it still gets its turn.
+void Screen_NextComes( void )
+{
+    owed |= windowOpen && Window_TakeBack( Clock_HostVBlanks() + ( Clock_Speed() == 1 ) );
 }
 
 // a vertical blank passes: what was drawn or loaded into the shown buffer appears. While the screen becomes light each one has a
@@ -214,14 +268,14 @@ void Screen_VBlank( int nextComes )
     int         isStep = !Rush_IsLight() || !wasLight;
 
     wasLight = Rush_IsLight();
-    if ( windowOpen && ( isStep ? !nextComes : !shownSinceVBlank ) ) {
-        ShowInWindow( 1 );
+    if ( windowOpen && ( isStep ? !nextComes : !shownSinceVBlank && !( nextComes && middleLate ) ) ) {
+        ShowInWindow( AGAIN );
     }
     shownSinceVBlank = 0;
 }
 
 // There is a picture between the one that is shown and the game's next (port/psyq/middle.c). The window gets it at the vertical blank
-// that comes now, and it stays until the game's.
+// that comes now, and it stays until the game's. Or the shown one is that next one, and it comes before it (ShowBetweenLate).
 void Screen_ShowBetween( int x, int down )
 {
     if ( windowOpen ) {
@@ -257,7 +311,7 @@ void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by )
         memcpy( Window_Buffer(), dots, w * by * h * by * sizeof( *dots ) );
         Window_Show( w, h, more, by );
     } else if ( windowOpen ) {
-        ShowInWindow( 0 );
+        ShowInWindow( OWN );
     }
 }
 

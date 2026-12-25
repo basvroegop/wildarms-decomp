@@ -131,6 +131,29 @@ unsigned Clock_Microseconds( void )
     return Elapsed() / 1000;
 }
 
+// What this thread has worked, without what the machine gave to others: --slow multiplies only that.
+unsigned Clock_Worked( void )
+{
+#ifdef _WIN32
+    return Clock_Microseconds();                // Windows counts it in steps of 15 ms
+#else
+    struct timespec worked;
+
+    clock_gettime( CLOCK_THREAD_CPUTIME_ID, &worked );
+    return worked.tv_sec * 1000000u + worked.tv_nsec / 1000;
+#endif
+}
+
+// --slow=N: the work since then takes N times as long. Gives what was added.
+unsigned Clock_Drag( unsigned worked )
+{
+    unsigned start = Clock_Microseconds(), more = drawCost > 1 ? ( Clock_Worked() - worked ) * ( drawCost - 1 ) : 0;
+
+    while ( Clock_Microseconds() - start < more ) {
+    }
+    return more;
+}
+
 void Clock_Pause( void )
 {
     struct timespec millisecond = { 0, 1000000 };

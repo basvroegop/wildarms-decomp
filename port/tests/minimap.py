@@ -901,6 +901,36 @@ def trail():
     return 'the same in every look; so many dots after a walk, a battle, a menu, going to and fro, a jump, some steps, a door, some steps: %s' % counts[0]
 
 
+def dark():
+    """the light that the scripts of the dark rooms leave around the leader, 40 x 40 dots and 96 x 96, in a corridor of map 37"""
+    names = dict(toMap=37, toX=256, toZ=430, toDir=0)
+
+    def one(option):
+        log = run('dark%s' % option, 'dark', *BOTH, option, **names)
+        steps = states(log)
+        return [take(OUT / ('dark%s-%d.png' % (option, step))) for step in range(4)], steps, log.count('map: room')
+
+    (shown, steps, opened), (hidden, same_steps, never) = POOL.map(one, ('--map-dark', '--no-map-dark'))
+    assert steps == same_steps, 'the party is elsewhere'
+    whole = [(steps[0][a + '1'] - steps[0][a + '0']) * TILE for a in 'xz']
+    w, h = min(whole[0], SMALL[0]), min(whole[1], SMALL[1])
+    left = 320 - MARGIN - w
+
+    def lit(rows, x0, z0, x1, z1):
+        return sum(max(rows[z][x * 3:x * 3 + 3]) > 40 for z in range(z0, z1) for x in range(x0, x1))
+
+    for step in 0, 1:
+        assert not lit(hidden[step], 0, TOP, 60, 230) and not lit(hidden[step], left, MARGIN, left + w, 40), 'it is not dark there'
+        arrow(shown[step], left, MARGIN, left + w, MARGIN + h)
+        assert [row[:left * 3 - 9] for row in shown[step]] == [row[:left * 3 - 9] for row in hidden[step]], 'more than the map changed'
+    counts = [lit(shown[step], left, MARGIN, left + w, MARGIN + h) for step in (0, 1, 3)]
+    assert (opened, never) == (1, 0) and shown[2] != hidden[2], 'the large map: %d and %d times' % (opened, never)
+    # 40 x 40 dots touch up to 4 x 4 tiles and 96 x 96 up to 7 x 7, of 2 x 2 dots on the map; and the arrow
+    assert counts[0] <= 4 * 4 * 4 + 40 and counts[0] < counts[1] <= 7 * 7 * 4 + 40 and counts[2] > counts[1] * 2, 'of the room it shows %s' % counts
+    arrow(hidden[3], left, MARGIN, left + w, MARGIN + h)
+    return 'there with the setting, not without; so much of the room with a small light, a larger one and none needed: %s dots' % counts
+
+
 def kept_run(title, card, *options, card2='none', **names):
     """a play that leaves its card and what is beside it"""
     names = dict(dict(slot=3, walk=0, cancel=0, save=0), **names)
@@ -1216,7 +1246,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, rooms, counter, contents, trail, kept,
+    checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, rooms, counter, contents, trail, dark, kept,
               kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, buttons, hide, rows,
               before]
     for one in checks:
