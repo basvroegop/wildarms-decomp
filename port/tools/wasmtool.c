@@ -2,11 +2,11 @@
 //
 // clang writes its assembly for wasm32; this makes of it what the port needs, and at the end the pieces that hold everything together.
 //
-//   wasmtool ir <psyq names> <module> < in.ll > out.ll     the game's C before clang optimises it
-//   wasmtool asm game <psyq names> <wrapped> <module> <in.s> <out.s> <out.calls>
-//   wasmtool asm psyq <psyq names> - - <in.s> <out.s> <out.calls>
-//   wasmtool asm own - - - <in.s> <out.s> <out.calls>
-//   wasmtool link <psyq names> <module>... < list of .calls    assembly: bridges, functions that are missing, the table of the modules
+//   wasmtool ir <module> < in.ll > out.ll     the game's C before clang optimises it
+//   wasmtool asm game <wrapped> <module> <in.s> <out.s> <out.calls>
+//   wasmtool asm psyq - - <in.s> <out.s> <out.calls>
+//   wasmtool asm own - - <in.s> <out.s> <out.calls>
+//   wasmtool link <module>... < list of .calls    assembly: bridges, functions that are missing, the table of the modules
 //   wasmtool layout < game.map                         stops when the game's variables or its stack do not lie below 16 MB
 //
 // For the game's C ("game", port/game/ too, as a part of main):
@@ -763,18 +763,13 @@ static void WriteBridges( void )
 static void WriteTable( module_t *main, int count, char **names )
 {
     int         i, j;
-    unsigned    entry[count], clearFrom[count], clearTo[count];
     char        label[NAME_MOST];
 
     for ( i = 0; i < count; i++ ) {
         module_t m;
 
         LoadModule( &m, names[i] );
-        entry[i] = clearFrom[i] = clearTo[i] = 0;
-        if ( IsProgram( names[i] ) ) {
-            entry[i] = m.entry;
-            ClearedPart( &m, &clearFrom[i], &clearTo[i] );
-        } else {
+        if ( !IsProgram( names[i] ) ) {
             MarkMainFunctions( &m, main );
         }
         qsort( m.syms, m.count, sizeof( symbol_t ), CompareAddrs );
@@ -804,11 +799,10 @@ static void WriteTable( module_t *main, int count, char **names )
         }
         printf( "\t.int32\t0\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_functions, . - %s_functions\n", names[i], names[i] );
         printf( "\t.section\t.rodata.%s_ranges,\"\",@\n\t.p2align\t2, 0x0\n\t.type\t%s_ranges,@object\n%s_ranges:\n", names[i], names[i], names[i] );
-        FindRanges( &m );
-        for ( j = 0; j < rangeCount; j++ ) {
-            printf( "\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%d\n", ranges[j].from, ranges[j].to, ranges[j].kind );
+        for ( j = 0; j < m.rangeCount; j++ ) {
+            printf( "\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%d\n", m.ranges[j].from, m.ranges[j].to, m.ranges[j].kind );
         }
-        printf( "\t.int32\t%u\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_ranges, . - %s_ranges\n", moduleEnd, names[i], names[i] );
+        printf( "\t.int32\t%u\n\t.int32\t0\n\t.int32\t0\n\t.size\t%s_ranges, . - %s_ranges\n", m.end, names[i], names[i] );
         free( m.syms );
     }
     for ( i = 0; i < count; i++ ) {
@@ -827,10 +821,13 @@ static void WriteTable( module_t *main, int count, char **names )
     for ( i = 0; i < count; i++ ) {
         const char  *file;
         unsigned    offset, base;
+        module_t    m;
 
+        LoadModule( &m, names[i] );
         DiscPlace( names[i], &file, &offset, &base );
         printf( "\t.int32\t.Lmodule.%s\n\t.int32\t.Lfile.%s\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%s_functions\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%u\n\t.int32\t%s_ranges\n",
-                names[i], names[i], offset, base, names[i], entry[i], clearFrom[i], clearTo[i], names[i] );
+                names[i], names[i], offset, base, names[i], IsProgram( names[i] ) ? m.entry : 0, m.clearFrom, m.clearTo, names[i] );
+        free( m.syms );
     }
     printf( "\t.zero\t36\n\t.size\tportModules, . - portModules\n" );
 }
@@ -876,30 +873,25 @@ int main( int argc, char **argv )
 {
     module_t mainModule;
 
-    if ( argc == 9 && !strcmp( argv[1], "asm" ) ) {
+    if ( argc == 8 && !strcmp( argv[1], "asm" ) ) {
         kind = !strcmp( argv[2], "game" ) ? KIND_GAME : !strcmp( argv[2], "psyq" ) ? KIND_PSYQ : KIND_OWN;
-        if ( kind != KIND_OWN ) {
-            LoadPsyqNames( argv[3] );
-        }
         if ( kind == KIND_GAME ) {
             char *name;
 
-            wrapped = malloc( ( strlen( argv[4] ) + 1 ) * sizeof( char * ) );
-            for ( name = strtok( argv[4], " " ); name; name = strtok( NULL, " " ) ) {
+            wrapped = malloc( ( strlen( argv[3] ) + 1 ) * sizeof( char * ) );
+            for ( name = strtok( argv[3], " " ); name; name = strtok( NULL, " " ) ) {
                 wrapped[wrappedCount++] = name;
             }
-            LoadGameModule( argv[5] );
+            LoadGameModule( argv[4] );
         }
-        RewriteAsm( argv[6], argv[7], argv[8] );
-    } else if ( argc >= 4 && !strcmp( argv[1], "link" ) ) {
-        LoadPsyqNames( argv[2] );
+        RewriteAsm( argv[5], argv[6], argv[7] );
+    } else if ( argc >= 3 && !strcmp( argv[1], "link" ) ) {
         LoadModule( &mainModule, "main" );
         ReadCalls();
         WriteBridges();
-        WriteTable( &mainModule, argc - 3, argv + 3 );
-    } else if ( argc == 4 && !strcmp( argv[1], "ir" ) ) {
-        LoadPsyqNames( argv[2] );
-        LoadGameModule( argv[3] );
+        WriteTable( &mainModule, argc - 2, argv + 2 );
+    } else if ( argc == 3 && !strcmp( argv[1], "ir" ) ) {
+        LoadGameModule( argv[2] );
         RewriteIr();
     } else if ( argc == 2 && !strcmp( argv[1], "layout" ) ) {
         CheckLayout();

@@ -9,11 +9,11 @@
 # processor's cores ran meanwhile. The player's saves and settings are not touched: it has a card and a home of its own, in a folder
 # that goes away at the end; the logs stay in ./battle60-logs.
 # FACTORS="1 3" picks some of the resolutions, OPTIONS gives the program any option more, SECONDS_EACH the length of a battle (33 at most: then it is won).
-# The pack holds the program, its SDL2 when the package for Linux is there, the names of the matching build and saves: for your own machines only.
+# The pack holds the program, its SDL2 when the package for Linux is there, the names of the game's variables and saves: for your own machines only.
 if [ "$1" = pack ]; then
     cd "$(dirname "$0")/../.." || exit 1
     work=$(mktemp -d) && to=$work/wildarms-battle60 && mkdir "$to" || exit 1
-    tar cf - $(find port/tests -name '*.play') build/boot.elf build/opening.elf build/main.elf build/ut0.elf build/port/cards/wild-arms.14496.mcd \
+    tar cf - $(find port/tests -name '*.play') port/names.txt build/port/cards/wild-arms.14496.mcd \
         | tar xf - -C "$to"
     cp port/tests/battle60.sh build/port/wildarms "$to"
     # SDL2 lies in lib/ beside the program, as in the package

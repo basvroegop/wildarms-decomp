@@ -1,4 +1,4 @@
-// elf.h -- for Windows: as much of the ELF format as it takes to read the symbols and the code of build/<module>.elf
+// elf.h -- for Windows: as much of the ELF format as it takes to read the code of build/<module>.elf (mips.c)
 #ifndef PORT_WINDOWS_ELF_H
 #define PORT_WINDOWS_ELF_H
 
@@ -13,19 +13,6 @@ typedef struct {
     unsigned        p_type, p_offset, p_vaddr, p_paddr, p_filesz, p_memsz, p_flags, p_align;
 } Elf32_Phdr;
 
-typedef struct {
-    unsigned        sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size, sh_link, sh_info, sh_addralign, sh_entsize;
-} Elf32_Shdr;
-
-typedef struct {
-    unsigned        st_name, st_value, st_size;
-    unsigned char   st_info, st_other;
-    unsigned short  st_shndx;
-} Elf32_Sym;
-
 #define PT_LOAD         1
-#define SHN_UNDEF       0
-#define SHT_PROGBITS    1
-#define SHT_SYMTAB      2
 
 #endif

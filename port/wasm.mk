@@ -13,7 +13,6 @@ SDK       := /opt/wasi-sdk
 WABT      := /opt/wabt
 WCC       := $(SDK)/bin/clang --target=wasm32-wasip1-threads -pthread -msimd128 -matomics -mbulk-memory -fwrapv -fno-strict-aliasing -fsigned-char -Qunused-arguments
 WASMTOOL  := $(OUT)/tools/wasmtool
-NAMES     := $(OUT)/psyq.names
 
 # The game's C, as port/Makefile has it for GCC. A variable that is never set holds 0 here, in every run and on every machine: on the console it
 # holds what an earlier call has left on the stack.
@@ -51,42 +50,38 @@ $(WASMTOOL): port/tools/wasmtool.c port/tools/symbols.c port/tools/symbols.h
 	@mkdir -p $(@D)
 	gcc -O2 -Wall -o $@ $(filter %.c,$^)
 
-$(NAMES): build/main.elf
-	@mkdir -p $(@D)
-	cat asm/*/psyq/*.s asm/*/psyq/*/*.s | sed -n 's/^glabel \([^ ,]*\).*/\1/p' | sort -u > $@
-
 # $(1): what wasmtool is to do with it
 FINISH = $(WASMTOOL) asm $(1) $(@:.o=.raw.s) $(@:.o=.s) $(@:.o=.calls) && $(WCC) -c -o $@ $(@:.o=.s)
 
 define WASM_MODULE_RULES
-$(1)_O := $$(patsubst build/$(1)/%,$(OUT)/$(1)/%,$$(sort $$(shell grep -o 'build/$(1)/src/[^ ()]*\.o' build/$(1).ld)))
+$(1)_O := $$(patsubst %.c,$(OUT)/$(1)/%.o,$$(call SOURCES,$(1)))
 
-$(OUT)/$(1)/%.o: %.c build/$(1).elf port/stateparts.txt $(WASMTOOL) $(NAMES) $$(HEADERS) $(MAKEFILES)
+$(OUT)/$(1)/%.o: %.c $(LIST) port/stateparts.txt $(WASMTOOL) $$(HEADERS) $(MAKEFILES)
 	@mkdir -p $$(@D)
 	@echo "CC $(1) $$<"
-	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o - $$< | $(WASMTOOL) ir $(NAMES) $(1) | $(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir -
-	@$$(call FINISH,game $(NAMES) "$(WRAPPED)" $(1))
+	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o - $$< | $(WASMTOOL) ir $(1) | $(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir -
+	@$$(call FINISH,game "$(WRAPPED)" $(1))
 endef
 $(foreach m,$(MODULES),$(eval $(call WASM_MODULE_RULES,$(m))))
 GAME_O := $(foreach m,$(MODULES),$($(m)_O))
 
 # as a part of main: port/game/, and what comes before some functions of the game
-$(OUT)/game/%.o: port/game/%.c build/main.elf $(WASMTOOL) $(NAMES) $(HEADERS) $(PORT_H) $(MAKEFILES)
+$(OUT)/game/%.o: port/game/%.c $(LIST) $(WASMTOOL) $(HEADERS) $(PORT_H) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(GAME_CFLAGS) -S -o $(@:.o=.raw.s) $<
-	@$(call FINISH,game $(NAMES) "$(WRAPPED)" main)
-$(OUT)/wasm/inside/before.o: port/wasm/inside/before.c build/main.elf $(WASMTOOL) $(NAMES) $(HEADERS) $(PORT_H) $(MAKEFILES)
+	@$(call FINISH,game "$(WRAPPED)" main)
+$(OUT)/wasm/inside/before.o: port/wasm/inside/before.c $(LIST) $(WASMTOOL) $(HEADERS) $(PORT_H) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(GAME_CFLAGS) -S -o $(@:.o=.raw.s) $<
-	@$(call FINISH,game $(NAMES) "$(WRAPPED)" main)
+	@$(call FINISH,game "$(WRAPPED)" main)
 
-$(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(WASMTOOL) $(NAMES) $(MAKEFILES)
+$(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(LIST) $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(PSYQ_CFLAGS) -S -o $(@:.o=.raw.s) $<
-	@$(call FINISH,psyq $(NAMES) - -)
+	@$(call FINISH,psyq - -)
 
 $(OUT)/psyq/finer.o: PSYQ_CFLAGS += -O3
 
@@ -94,7 +89,7 @@ $(OUT)/sys/%.o: port/sys/%.c $(PORT_H) $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(SYS_CFLAGS) -S -o $(@:.o=.raw.s) $<
-	@$(call FINISH,own - - -)
+	@$(call FINISH,own - -)
 
 $(OUT)/sys/achieve.o: SYS_CFLAGS += -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include
 $(OUT)/sys/fine.o $(OUT)/sys/screen.o: SYS_CFLAGS += -O3
@@ -103,19 +98,19 @@ $(OUT)/wasm/inside/%.o: port/wasm/inside/%.c $(PORT_H) $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(SYS_CFLAGS) -Iport/sys -S -o $(@:.o=.raw.s) $<
-	@$(call FINISH,own - - -)
+	@$(call FINISH,own - -)
 
 $(OUT)/rcheevos/%.o: port/rcheevos/%.c $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(RC_CFLAGS) -S -o $(@:.o=.raw.s) $<
-	@$(call FINISH,own - - -)
+	@$(call FINISH,own - -)
 
 ALL_O := $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O)
 
 # bridges between a call and a function that differ, functions that are missing, and the table of the modules
-$(OUT)/link.s: $(ALL_O) $(WASMTOOL) $(foreach m,$(MODULES),build/$(m).elf)
-	@printf '%s\n' $(ALL_O:.o=.calls) | $(WASMTOOL) link $(NAMES) $(MODULES) > $@ 2> $(OUT)/bridges.txt || { cat $(OUT)/bridges.txt; false; }
+$(OUT)/link.s: $(ALL_O) $(WASMTOOL) $(LIST)
+	@printf '%s\n' $(ALL_O:.o=.calls) | $(WASMTOOL) link $(MODULES) > $@ 2> $(OUT)/bridges.txt || { cat $(OUT)/bridges.txt; false; }
 	@echo "$$(grep -c 'called as' $(OUT)/bridges.txt) bridges ($(OUT)/bridges.txt)"; grep missing $(OUT)/bridges.txt; true
 $(OUT)/link.o: $(OUT)/link.s
 	@$(WCC) -c -o $@ $<

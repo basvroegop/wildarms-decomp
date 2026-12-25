@@ -45,12 +45,10 @@
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE
 // (N a number or a name) with the size 1, 2, 4 or, for numbers that can be negative, s1, s2; an @ goes through the pointer at the place so far
-// (gameState+0x408@+4:4). A symbol is one of the program that runs, from the matching build (build/main.elf and ut0.elf,
-// build/opening.elf, build/boot.elf), or an address with 0x.
+// (gameState+0x408@+4:4). A symbol is one of the program that runs (for WILDARMS.EXE also of ut0), from port/names.txt, or an address with 0x.
 // COND is VALUE OP VALUE with == != < > <= >= & (a common bit) or !& (none), joined by "and".  $NAME in a file name or a text is
 // the value of NAME; NAME=TEXT after --play=FILE gives one that is a text.
 #include <ctype.h>
-#include <elf.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -111,7 +109,7 @@ static void Fail( const char *format, ... )
     Port_Exit( 4 );
 }
 
-/* ===== Symbols of the matching build ===== */
+/* ===== The game's names ===== */
 
 static char *LoadFile( const char *path )
 {
@@ -136,36 +134,24 @@ static char *LoadFile( const char *path )
     return data;
 }
 
+// A line of the list is "f ADDRESS SIZE NAME", "v ..." (or a capital), or "a ADDRESS NAME", behind the line "module MODULE" (its own top explains it).
 unsigned Play_SymbolIn( const char *module, const char *name )
 {
-    static struct {
-        char    module[16], *elf;
-    } files[4];                                     // the three programs and ut0
-    int     f, i, k;
+    static char *list;
+    const char  *line;
+    char        head[64];
+    size_t      length = strlen( name );
 
-    for ( f = 0; files[f].elf && strcmp( files[f].module, module ); f++ ) {
+    if ( !list && !( list = LoadFile( "port/names.txt" ) ) ) {
+        return 0;
     }
-    if ( !files[f].elf ) {
-        char path[64];
+    snprintf( head, sizeof( head ), "\nmodule %s\n", module );
+    line = strstr( list, head );
+    for ( line = line ? strchr( line + 1, '\n' ) : NULL; line && strncmp( line, "\nmodule ", 8 ); line = strchr( line + 1, '\n' ) ) {
+        const char *end = line + 1 + strcspn( line + 1, "\r\n" );
 
-        snprintf( path, sizeof( path ), "build/%s.elf", module );
-        snprintf( files[f].module, sizeof( files[f].module ), "%s", module );
-        files[f].elf = LoadFile( path );
-    }
-    if ( files[f].elf ) {
-        const char          *elf = files[f].elf;
-        const Elf32_Ehdr    *head = (const Elf32_Ehdr *)elf;
-        const Elf32_Shdr    *section = (const Elf32_Shdr *)( elf + head->e_shoff );
-
-        for ( i = 0; i < head->e_shnum; i++ ) {
-            const Elf32_Sym *symbol = (const Elf32_Sym *)( elf + section[i].sh_offset );
-
-            for ( k = 0; section[i].sh_type == SHT_SYMTAB && k < section[i].sh_size / sizeof( *symbol ); k++ ) {
-                if ( symbol[k].st_shndx != SHN_UNDEF
-                     && !strcmp( elf + section[section[i].sh_link].sh_offset + symbol[k].st_name, name ) ) {
-                    return symbol[k].st_value;
-                }
-            }
+        if ( strchr( "fvaFVA", line[1] ) && line[2] == ' ' && end[-1 - (int)length] == ' ' && !strncmp( end - length, name, length ) ) {
+            return strtoul( line + 3, NULL, 16 );
         }
     }
     return 0;
