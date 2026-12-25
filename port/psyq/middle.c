@@ -178,6 +178,7 @@ void Middle_BeginList( void )
     if ( !shapes ) {
         shapes = Program_Memory( SHAPES * sizeof( *shapes ) );
         words = Program_Memory( WORDS * sizeof( *words ) );
+        Corner_Passing( words, WORDS * sizeof( *words ) );
     }
     shapeCount = wordCount = isFull = 0;
     middleTakes = 1;
@@ -385,6 +386,9 @@ void Middle_Draw( void )
     }
     if ( calm == SCREEN_CALM ) {
         nextScreenRest = SCREEN_REST;
+    }
+    if ( Log_On( LOG_DOTS ) ) {
+        Screen_LogMiddle( STAGE_X, MIDDLE_TOP );
     }
     if ( isTest ) {
         middleRows_t rows = { FirstRow( 1 ), MIDDLE_TOP, FirstRow( 0 ), stageOn ? STAGE_X : 0 };

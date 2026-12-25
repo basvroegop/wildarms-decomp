@@ -550,6 +550,7 @@ typedef struct displayArea_s {
 
 void Screen_SetDisplay( const displayArea_t *shown );
 void Screen_ShowBetween( int x, int down );         // the picture that lies so many columns and rows from the shown one is shown instead
+void Screen_LogMiddle( int x, int y );               // for tests: a sum of one, which lies here
 void Screen_NextComes( void );                       // before the vertical blank after which the game shows its next picture
 void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );

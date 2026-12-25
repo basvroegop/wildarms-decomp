@@ -272,6 +272,23 @@ static void LogDots( void )
     }
 }
 
+// The same of a picture between two of a battle's, which lies here (port/psyq/middle.c).
+void Screen_LogMiddle( int x, int y )
+{
+    static unsigned short   row[STAGE_W * FINE_MOST];
+    unsigned                sum = 2166136261u;
+    int                     w = PICTURES_W + 2 * wideBy, line, i;
+
+    Fine_Settle();
+    for ( line = 0; line < MIDDLE_ROWS * fineBy; line++ ) {
+        Fine_ReadRow( x - wideBy, y, line, w, row );
+        for ( i = 0; i < w * fineBy; i++ ) {
+            sum = ( sum ^ row[i] ) * 16777619u;
+        }
+    }
+    Log_Print( LOG_DOTS, "frame %d: the one between, %08x", frameCount, sum );
+}
+
 void Screen_SetDisplay( const displayArea_t *shown )
 {
     shownRow = shown->y;
