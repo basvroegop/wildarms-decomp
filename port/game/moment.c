@@ -43,7 +43,7 @@ void Moment_Places( momentPlaces_t *to )
 int Moment_MessageRoom( void )
 {
     if ( !( runFlags & RUNF_BATTLE ) ) {
-        return ROOM_ON_TOP;
+        return ROOM_ON_FIELD;
     }
     return btlLoadState == -1 && btlCtx->state == BTL_STATE_INPUT ? ROOM_NONE : ROOM_IN_BATTLE;
 }
@@ -58,5 +58,32 @@ void Moment_Read( moment_t *to )
     to->inBattle = ( runFlags & RUNF_BATTLE ) != 0;
     for ( i = 0; i < 3; i++ ) {
         to->levels[i] = i < partySize ? gameState.chars[gameState.party.ids[i]].level + 1 : 0;
+    }
+}
+
+// Where something of the game is in a copy of the console's memory.
+#define IN( memory, of )    ( (const __typeof__( of ) *)( ( memory ) + ( (unsigned)&( of ) - 0x80000000 ) ) )
+
+void Moment_ReadParty( const unsigned char *memory, momentMember_t to[3] )
+{
+    const gameState_t   *state = IN( memory, gameState );
+    s32                 size = *IN( memory, partySize ), i, j, id;
+
+    memset( to, 0, 3 * sizeof( *to ) );
+    for ( i = 0; i < 3 && i < size; i++ ) {
+        id = state->party.ids[i];
+        if ( id < 0 || id > CHAR_CECILIA ) {
+            continue;
+        }
+        to[i].look = id == CHAR_CECILIA && IN( memory, scriptBlock )->vars[19].n == 0 ? 3 : id;         // as Game_GetCharLook
+        to[i].level = state->chars[id].level + 1;
+        for ( j = 0; j < sizeof( to[i].name ) - 1; j++ ) {
+            char c = ( *IN( memory, charNames[id] ) )[j];
+
+            if ( c < ' ' ) {
+                break;
+            }
+            to[i].name[j] = c;
+        }
     }
 }

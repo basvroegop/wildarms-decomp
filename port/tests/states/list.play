@@ -1,0 +1,26 @@
+# list.play -- the page on the title, with a state on each line: name=TEXT count=N.  $name-top.png the whole menu, $name-1.png .. each state,
+# $name-page.png and $name-back.png a page down and up again
+include port/tests/start/title.play
+wait 60
+press l3+r3
+wait 10
+shot $name-top.png
+press down
+press cross
+wait 4
+let n = 1
+loop count
+    shot $name-$n.png
+    press down
+    wait 2
+    let n = n + 1
+end
+press down                                          # over "Save new state" to the first
+wait 2
+press right
+wait 2
+shot $name-page.png
+press left
+wait 2
+shot $name-back.png
+stop

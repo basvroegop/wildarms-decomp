@@ -25,8 +25,10 @@ void StateFiles_Init( int playerFile );         // playerFile: the run may use t
 const char *StateFiles_Folder( void );          // "" when there is none for this run
 int  StateFiles_Free( void );                   // the first number that has no file, or 0
 
-// The rest say what is wrong, or NULL.
 void StateFile_Look( int number, stateFile_t *to );         // without the state itself; what was in "to" is freed
+int  StateFile_ReadParty( int number, momentMember_t to[3] );       // this does unpack it: for one at a time. 0 when it cannot be read
+
+// The rest say what is wrong, or NULL.
 const char *StateFile_Read( int number, stateBody_t *to );
 const char *StateFile_Write( int number, const stateBody_t *body, const unsigned char *picture, int w, int h );
 const char *StateFile_Remove( int number );

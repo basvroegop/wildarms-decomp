@@ -25,12 +25,12 @@ void Achieve_LogOut( void );
 
 typedef struct {
     char    title[64], text[256];               // in the letters the game has
-    int     points, isEarned, isUnsupported;
+    int     number, points, isEarned, isUnsupported;
     long    earnedAt;                           // seconds since 1970, or 0
     char    progress[24];                       // "3/10", or ""
 } achieveOne_t;
 
-int  Achieve_List( const achieveOne_t **list );             // how many; good until the next call. Those that are still to be earned come first
+int  Achieve_List( const achieveOne_t **list );             // how many; good until the next call. What has been earned comes first, the last at the top
 
 // A text of theirs in the letters of the game's font; the rest of "to" is left alone.
 void Achieve_Letters( char *to, int size, const char *text );

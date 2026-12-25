@@ -14,6 +14,7 @@ NAME picks checks by the start of their names; without one, all of them.
     closing         the button that closes the menu, or was held when it opened, does not reach the game
     quit            "Quit game", over the title, at the saves, in the field and in a battle: asked twice, and then as the window's close box:
                     exit code 0, what was changed in the settings file, the card as it was
+    ring            the two icons of the port in the game's main menu: with the cursor on each, each opens its page, and back to the icon
     entry           the way in from the game's own Options window
     pages           the pages behind its other entries, and the way on from them to the game's own page and back
     frame           the menu has the windows that the player has drawn in the game's own editor
@@ -61,8 +62,8 @@ ROWS = list(DEFAULTS)                               # in the menu's order
 
 
 def line_of(name):
-    """how often down it is to that option from the first line: "Save states" is before those of the last part"""
-    return ROWS.index(name) + (ROWS.index(name) >= ROWS.index('battle'))
+    """how often down it is to that option from the first line: "Achievements" and "Save states" are before all of them"""
+    return ROWS.index(name) + 2
 
 
 # numbers of buttons; these have no line there
@@ -218,12 +219,12 @@ def file_place():
     own = data / 'wildarms/settings.txt'
     own.parent.mkdir()
     own.write_text('volume = 3\n')
-    log = change('file_place-none', 1, 1, None, env=dict(XDG_DATA_HOME=str(data.resolve())))
+    log = change('file_place-none', line_of('size'), 1, None, env=dict(XDG_DATA_HOME=str(data.resolve())))
     assert 'size is 1 now' in log and in_effect(log)['volume'] == 10, 'the player\'s file is read'
     assert own.read_text() == 'volume = 3\n' and len(list(own.parent.iterdir())) == 1, 'the player\'s file is written'
     # a new file, in folders that are not there
     path = data / 'a/b/settings.txt'
-    change('file_place-new', 1, 1, path)
+    change('file_place-new', line_of('size'), 1, path)
     text = path.read_text()
     assert text.startswith('# Wild Arms') and text.count('\n') == 2 and 'size = whole' in text, text
     assert [p.name for p in path.parent.iterdir()] == ['settings.txt'], 'something is left beside it'
@@ -235,18 +236,18 @@ def file_place():
     path, target = data / 'link.txt', data / 'target.txt'
     target.write_text('volume = 4\n')
     path.symlink_to('target.txt')
-    change('file_place-link', 1, 1, path)
+    change('file_place-link', line_of('size'), 1, path)
     assert path.is_symlink() and 'size = whole' in target.read_text(), 'the link is gone'
     # a damaged one stays beside the new one
     path, damage = data / 'damaged.txt', b'volume = 4\n\0\1\2'
     path.write_bytes(damage)
-    change('file_place-damaged', 1, 1, path)
+    change('file_place-damaged', line_of('size'), 1, path)
     assert 'size = whole' in path.read_text() and (data / 'damaged.txt.old').read_bytes() == damage
     # places where nothing can be written: the menu says so, the game goes on with the change
     folder = data / 'folder.txt'
     folder.mkdir()
     for title, path in ('readonly', 'extracted/settings.txt'), ('folder', folder):
-        log = change('file_place-' + title, 1, 1, path)
+        log = change('file_place-' + title, line_of('size'), 1, path)
         assert 'size is 1 now' in log and 'cannot be written: ' in log, title + ': no message'
         assert is_picture_same('file_place-%s-closed.png' % title, 'file_place-link-closed.png') is False, 'not said'
     return 'none, new, a link, damaged, not to be written; without a window the player\'s own is left alone'
@@ -370,24 +371,37 @@ def quit():
     return ', '.join(QUITS) + ': asked twice, and out with what was changed kept'
 
 
+def ring():
+    def one(shape):
+        name, options = shape
+        log = run('ring-' + name, *options, play='ring.play,slot=%d,name=%s/ring-%s' % (SLOT, OUT, name), card=True)
+        opened = re.findall(r'the menu opens(?:, page (.*))?', log)
+        assert opened == ['Achievements', 'Save states', 'Settings', 'Save states'], 'opened: %s' % opened
+
+    list(POOL.map(one, RINGS.items()))
+    for name in RINGS:
+        compare.sheet(OUT / ('ring-%s.png' % name), 3, *(OUT / ('ring-%s-%d.png' % (name, place)) for place in range(8)))
+    return 'eight icons, the last of them "Options"; each of the port\'s opens its page and is left with the cursor on it: ' + ', '.join(RINGS)
+
+
 def entry():
     log = run('entry', play='entry.play,slot=%d' % SLOT, card=True)
     opened = re.findall(r'the menu opens, page (.*)', log)
     assert opened == ['Settings', 'Controller'], 'opened: %s' % opened
     before, after = (compare.read_png(str(OUT / name)) for name in ('entry-2.png', 'entry-4.png'))
     changed = [y for y, rows in enumerate(zip(before, after)) if rows[0] != rows[1]]
-    assert not changed or max(changed) - min(changed) < 13, 'the Options window has changed'        # the cursor moves
-    return '"Settings" behind the original entries opens it, and it closes to the same window'
+    assert not changed or max(changed) - min(changed) < 14, 'the Options window has changed'        # the cursor moves
+    return '"Settings" after the original entries opens it, and it closes to the same window'
 
 
 def pages():
     log = run('pages', play='pages.play,slot=%d,name=%s/page' % (SLOT, OUT), card=True)
     opened = re.findall(r'the menu opens(?:, page (.*))?', log)
-    assert opened == ['Controller', 'Sound', 'Screen', 'Map', 'Settings', ''], 'opened: %s' % opened
+    assert opened == ['Controller', 'Sound', 'Screen', 'Map', 'Settings', 'Save states', 'Achievements', ''], 'opened: %s' % opened
     log = run('originals', play='originals.play,slot=%d,name=%s/original' % (SLOT, OUT), card=True)
     opened = re.findall(r'the menu opens(?:, page (.*))?', log)
     assert opened == ['Controller', 'Sound', 'Screen', 'Screen'], 'opened: %s' % opened
-    return 'five pages, and all of them by the sticks; the game\'s own pages behind the first three, and "Load"'
+    return 'seven pages, and all of them by the sticks; the game\'s own pages behind the first three, and "Load"'
 
 
 def frame():
@@ -645,6 +659,8 @@ def desk_window():
         game.wait('window:')
         time.sleep(3)
         key('F1')
+        for _ in range(line_of('screen')):
+            key('Down')
         key('Right')                                        # full screen
         time.sleep(1.5)
         assert 'FULLSCREEN' in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE'), 'no full screen'
@@ -669,7 +685,7 @@ def desk_window():
 
 
 CHECKS = (file_read, file_write, file_place, file_order, same_field, same_talk, same_walk, same_menus, same_battle,
-          same_save, same_title, closing, quit, entry, pages, frame, busy, startline, dithering, volume, start)
+          same_save, same_title, closing, quit, ring, entry, pages, frame, busy, startline, dithering, volume, start)
 ALONE = (clock, desk_keys, desk_quit, desk_window)             # these measure time
 
 
@@ -703,6 +719,11 @@ def main():
     print('\n%d of %d ok; the pictures: %s' % (tried - failed, tried, OUT / 'sheet.png'))
     return failed != 0
 
+
+CORNERS = 'upperright', 'upperleft', 'lowerright', 'lowerleft'
+RINGS = {'4x3': (), '16x10': ('--aspect=16:10', '--resolution=3'), '16x9': ('--aspect=16:9', '--fill-strips'),
+         '4x3-filled': ('--fill-strips',), '16x9-strips': ('--aspect=16:9', '--no-fill-strips'),
+         **{'map-' + corner: ('--aspect=16:10', '--small-map=' + corner) for corner in CORNERS}}
 
 SHEET = ['entry-1.png', 'entry-2.png', 'entry-3.png',
          *('page-%s.png' % name for name in ('controller', 'sound', 'screen', 'map', 'settings', 'all', 'all2', 'all3')),

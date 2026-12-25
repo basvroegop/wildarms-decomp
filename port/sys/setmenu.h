@@ -15,11 +15,17 @@ enum { WHITE = 1, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers fo
 void SetMenu_Dot( int x, int y, unsigned colour, blend_t blend );
 void SetMenu_DrawText( int x, int y, int colour, const char *text );
 int  SetMenu_DrawLines( int x, int y, int lines, int letters, const char *text );        // so many at most, broken between words; how many it took
+void SetMenu_DrawSymbol( int x, int y, int symbol );       // of a button, as the player has them (SYMBOL_ in port.h)
 void SetMenu_DrawWindow( int x, int y, int w, int h );
 void SetMenu_DrawCursor( int x, int y, int w, int frame );
 void SetMenu_DrawArrow( int x, int y, int up );             // there is more above (up) or below
 void SetMenu_ReadPicture( unsigned char *to, int w, int h );
 void SetMenu_DrawPicture( int x, int y, int wide, int high, const unsigned char *from, int w, int h );
+
+#define FACE_W          24                      // the pictures of the game's save screen: Rudy, Jack, Cecilia and Cecilia in her other clothes
+#define FACE_H          32
+void SetMenu_DrawFace( int x, int y, int look, int lines );         // so many lines of it, from the top
+int  SetMenu_PageJump( int at, int by, int rows, int page );        // where a list's cursor comes to, a page further (1) or back (-1)
 
 #define TONE_MOVE       1100
 #define TONE_CHANGE     1650

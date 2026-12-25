@@ -1,7 +1,7 @@
 // option.c -- the game's Options window with the port's settings in it
 //
 // The window's handlers are src/main/menu_status.c's, and do what they do there. Three of them are written again here (the linker leads the
-// calls here: WRAPPED in port/Makefile), for three entries more: "Map", "Settings" and "Save states". So the lines are closer together. The
+// calls here: WRAPPED in port/Makefile), for two entries more: "Map" and "Settings". So the lines are closer together. The
 // developers' version of the window, with its list of all maps, is left as it is.
 //
 // An entry the port has options for opens a page of the port's settings menu over this window. Where the original has a page or a screen
@@ -15,33 +15,32 @@
 
 #define LINE_H          14                      // 16 in the original
 #define WINDOW_Y        11                      // 40: the last line stays clear of the line of help
-#define LINES           12
+#define LINES           11
 
 typedef struct {
     u8      col, row, palette;                  // the icon
     char    text[12];
 } entry_t;
 
-enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS, ENTRY_STATES };       // behind the original's
+enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS };       // behind the original's
 
 static const struct {
     s32             entry;
     s32             page;                       // of the port's menu, or 0
     const entry_t   *own;                       // not in the original's lists
-    char            *help;                      // another line of help
+    char            *help;                      // another line of help: 30 letters at most
 } lines[LINES] = {
-    { OPTION_CONTROLLER, PAGE_CONTROLLER, NULL, "Buttons, fast forward, symbols." },
+    { OPTION_CONTROLLER, PAGE_CONTROLLER, NULL, "Buttons and fast forward." },
     { OPTION_MVS },
     { OPTION_SOUND, PAGE_SOUND, NULL, "Volume, stereo or mono." },
     { OPTION_SAVER },
     { OPTION_CURSOR },
-    { OPTION_SCREEN, PAGE_SCREEN, NULL, "Shape, resolution and position." },
-    { ENTRY_MAP, PAGE_MAP, &(const entry_t) { 0, 1, 4, "Map" }, "Maps of rooms and of the world." },
+    { OPTION_SCREEN, PAGE_SCREEN, NULL, "Shape, resolution, position." },
+    { ENTRY_MAP, PAGE_MAP, &(const entry_t) { 0, 1, 4, "Map" }, "Maps of rooms and the world." },
     { OPTION_ICON },
     { OPTION_WINDOW },
     { OPTION_LOAD },
-    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, the start." },
-    { ENTRY_STATES, PAGE_STATES, &(const entry_t) { 11, 12, 4, "Save states" }, "Keep this moment, or go back to one." },
+    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, mods." },
 };
 
 static s32  handedOn = 0;                       // the cursor's line + 1 while the cursor is an entry
@@ -54,6 +53,17 @@ static void TakeCursorBack( menuWindow_t *win )
     }
 }
 
+// Not only when it opens: a save state from before 2026-12-25 can have it open with twelve lines.
+static void FitWindow( menuWindow_t *win )
+{
+    optionCount = LINES;
+    win->panel.rect.y = WINDOW_Y;
+    win->panel.rect.h = LINES * LINE_H + 16;
+    if ( win->cursor[0] >= LINES ) {
+        win->cursor[0] = LINES - 1;
+    }
+}
+
 extern void __real_Menu_OptionsWinOpen( menuWindow_t *win );
 extern s32  __real_Menu_OptionsWinUpdate( menuWindow_t *win );
 extern void __real_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot );
@@ -63,9 +73,7 @@ void __wrap_Menu_OptionsWinOpen( menuWindow_t *win )
     __real_Menu_OptionsWinOpen( win );
     handedOn = 0;
     if ( !( sysFlags & SYSF_DEBUG ) ) {
-        optionCount = LINES;
-        win->panel.rect.y = WINDOW_Y;
-        win->panel.rect.h = LINES * LINE_H + 16;
+        FitWindow( win );
     }
 }
 
@@ -107,6 +115,7 @@ s32 __wrap_Menu_OptionsWinUpdate( menuWindow_t *win )
         return __real_Menu_OptionsWinUpdate( win );
     }
     TakeCursorBack( win );
+    FitWindow( win );
     page = SetMenu_TakeOriginal();
     if ( page != 0 ) {
         Menu_CloseHelp();
@@ -152,6 +161,7 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
         return;
     }
     TakeCursorBack( win );
+    FitWindow( win );
     panel = &win->panel;
     if ( panel->state != PANEL_OPEN ) {
         return;

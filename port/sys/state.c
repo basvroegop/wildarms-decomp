@@ -310,6 +310,13 @@ void State_ReadMoment( const stateBody_t *from, moment_t *to )
     *to = ( (const when_t *)( State_FindChunk( from, "when" ) + 1 ) )->moment;
 }
 
+const unsigned char *State_Memory( const stateBody_t *in )
+{
+    const stateChunk_t *chunk = State_FindChunk( in, areas[AREA_MEMORY].name );
+
+    return chunk && chunk->size == areas[AREA_MEMORY].size ? (const unsigned char *)( chunk + 1 ) : NULL;
+}
+
 // The game goes on with this. NULL, or why not: then nothing has happened.
 const char *State_TakeFrom( const stateBody_t *from )
 {

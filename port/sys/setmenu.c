@@ -6,8 +6,9 @@
 // sound waits with it, and only the music of the sound chip plays on. While a film plays or a save is on its way to the
 // memory card it does not open.
 //
-// What it opens by: both sticks pressed or F1 (input.c), and entries of the game's own Options window (port/game/option.c). The first two
-// give everything, in parts under headings; an entry gives the part that belongs to it, a page. What is in it: the table in settings.c.
+// What it opens by: both sticks pressed or F1 (input.c), entries of the game's own Options window (port/game/option.c), and icons of its main
+// menu (port/game/mainmenu.c). The first two give everything, in parts under headings; an entry or icon gives what belongs to it, a page.
+// What is in it: the table in settings.c.
 //
 // The letters, the window's frame and the cursor are the game's, read from the player's disc (SY0.BIN) when it first
 // opens. In the game the frame is the one the player has made of it with the "Window" editor. Everything is drawn in 320 x 240
@@ -29,12 +30,13 @@
 #define LZ_RING         4096
 #define LZ_START        0xFEE
 
-enum { ART_COLOURS, ART_FONT, ART_WINDOW, ART_CURSOR = 5 };
+enum { ART_COLOURS, ART_FONT, ART_WINDOW, ART_FACES = 4, ART_CURSOR };
 
 // where in ART_COLOURS: tables of 16 colours
 #define COLOURS_FONT    0x000                   // 16 of them, a letter's colour is the row 15 - n
 #define COLOURS_WINDOW  0x200
 #define COLOURS_BUTTONS 0x380
+#define COLOURS_FACES   0xA00                   // four
 #define COLOURS_CURSOR  0xC00
 
 // the frame as the "Window" editor changes it, in video memory
@@ -48,10 +50,11 @@ typedef unsigned char   colourIndex_t;
 
 static int              artLoaded, artMissing;
 static colourIndex_t    font[256][256], cursorCells[32][256];
+static colourIndex_t    faces[2 * FACE_H][256];         // two by two; of each the first of three
 static colourIndex_t    frameDots[FRAME_SIDE][FRAME_SIDE], discFrame[FRAME_SIDE][FRAME_SIDE];
 static colourIndex_t    buttonDots[256][256];           // the window's sheet: it has the button symbols too (buttons.c)
 static unsigned short   buttonColours[16];
-static unsigned short   fontColours[16][16], cursorColours[16], frameColours[16], discFrameColours[16];
+static unsigned short   fontColours[16][16], faceColours[4][16], cursorColours[16], frameColours[16], discFrameColours[16];
 
 // The game's packing: flag bytes, each bit for a byte as it is or for a repetition of what went before.
 static int Unpack( const unsigned char *from, const unsigned char *end, unsigned char *to, int size )
@@ -82,19 +85,19 @@ static int Unpack( const unsigned char *from, const unsigned char *end, unsigned
     return 1;
 }
 
-// A picture of 16 colours, 256 dots wide.
-static int UnpackPicture( const unsigned char *file, int size, int number, colourIndex_t (*to)[256], int rows )
+// A picture of 16 colours, at most 256 dots wide.
+static int UnpackPicture( const unsigned char *file, int size, int number, colourIndex_t (*to)[256], int width, int rows )
 {
     static unsigned char    packed[128 * 256];
     unsigned                at = ( (const unsigned *)file )[number] - ART_ADDR;
     int                     x, y;
 
-    if ( at >= size || !Unpack( file + at, file + size, packed, 128 * rows ) ) {
+    if ( at >= size || !Unpack( file + at, file + size, packed, width / 2 * rows ) ) {
         return 0;
     }
     for ( y = 0; y < rows; y++ ) {
-        for ( x = 0; x < 256; x++ ) {
-            to[y][x] = packed[y * 128 + x / 2] >> x % 2 * 4 & 15;
+        for ( x = 0; x < width; x++ ) {
+            to[y][x] = packed[y * width / 2 + x / 2] >> x % 2 * 4 & 15;
         }
     }
     return 1;
@@ -119,11 +122,13 @@ static int LoadArt( void )
         Disc_ReadSector( sector + i, file + i * SECTOR_BYTES );
     }
     colours = ( (const unsigned *)file )[ART_COLOURS] - ART_ADDR;
-    done = colours + 0x1000 <= size && UnpackPicture( file, size, ART_FONT, font, 256 )
-           && UnpackPicture( file, size, ART_WINDOW, buttonDots, 256 )
-           && UnpackPicture( file, size, ART_CURSOR, cursorCells, 32 );
+    done = colours + 0x1000 <= size && UnpackPicture( file, size, ART_FONT, font, 256, 256 )
+           && UnpackPicture( file, size, ART_WINDOW, buttonDots, 256, 256 )
+           && UnpackPicture( file, size, ART_CURSOR, cursorCells, 256, 32 )
+           && UnpackPicture( file, size, ART_FACES, faces, 6 * FACE_W, 2 * FACE_H );
     if ( done ) {
         memcpy( fontColours, file + colours + COLOURS_FONT, sizeof( fontColours ) );
+        memcpy( faceColours, file + colours + COLOURS_FACES, sizeof( faceColours ) );
         memcpy( cursorColours, file + colours + COLOURS_CURSOR, sizeof( cursorColours ) );
         memcpy( buttonColours, file + colours + COLOURS_BUTTONS, sizeof( buttonColours ) );
         memcpy( discFrameColours, file + colours + COLOURS_WINDOW, sizeof( discFrameColours ) );
@@ -234,6 +239,17 @@ void SetMenu_DrawText( int x, int y, int colour, const char *text )
     }
 }
 
+void SetMenu_DrawFace( int x, int y, int look, int lines )
+{
+    int i, j;
+
+    for ( j = 0; j < lines; j++ ) {
+        for ( i = 0; i < FACE_W; i++ ) {
+            ColourDot( x + i, y + j, faceColours[look][faces[look / 2 * FACE_H + j][look % 2 * 3 * FACE_W + i]], PUT );
+        }
+    }
+}
+
 int SetMenu_DrawLines( int x, int y, int lines, int letters, const char *text )
 {
     char    part[64];
@@ -323,7 +339,7 @@ static void ReadClearSymbol( int symbol, buttonPicture_t picture, unsigned short
     }
 }
 
-static void DrawSymbol( int x, int y, int symbol )
+void SetMenu_DrawSymbol( int x, int y, int symbol )
 {
     buttonPicture_t picture;
     unsigned short  colours[16];
@@ -499,6 +515,12 @@ void SetMenu_DrawPicture( int x, int y, int wide, int high, const unsigned char 
 
 /* ===== The menu ===== */
 
+int SetMenu_PageJump( int at, int by, int rows, int page )
+{
+    at += by * page;
+    return at < 0 ? 0 : at >= rows ? rows - 1 : at;
+}
+
 #define VISIBLE         8                       // rows at most; more than that move along with the cursor
 #define VALUE_X         152
 #define REPEAT_AFTER    20                      // frames a direction is held before it repeats
@@ -563,15 +585,16 @@ static void MakeRows( void )
     int part, i;
 
     rowCount = 0;
+    if ( page == PAGE_ALL ) {                   // what a player looks for on the title too: before all options, under no heading
+        AddRow( ROW_ACHIEVEMENTS, 0 );
+        AddRow( ROW_STATES, 0 );
+    }
     for ( part = PAGE_ALL + 1; part < PAGE_STATES; part++ ) {
         if ( page != PAGE_ALL && page != part ) {
             continue;
         }
         if ( page == PAGE_ALL ) {
             AddRow( ROW_HEADING, part );
-            if ( part == PAGE_SETTINGS ) {
-                AddRow( ROW_STATES, part );
-            }
         } else if ( pages[part].original && pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
         }
@@ -581,7 +604,6 @@ static void MakeRows( void )
             }
         }
         if ( part == PAGE_SETTINGS ) {
-            AddRow( ROW_ACHIEVEMENTS, part );
             AddRow( ROW_MODS, part );
         }
         if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
@@ -594,8 +616,7 @@ static void MakeRows( void )
     }
     AddRow( ROW_BACK, 0 );
     visible = rowCount < VISIBLE ? rowCount : VISIBLE;
-    row = rows[0].kind == ROW_HEADING;
-    top = 0;
+    row = top = 0;
 }
 
 // The option on a row, or NULL.
@@ -625,21 +646,21 @@ static void Move( int by )
     GoTo( to );
 }
 
-// To the next or the last heading and the line below it; from the last part to the first and back.
+// To the first line of the next or the last part; from the last part to the first and back. A part begins with its heading, and the first has none.
 static void MovePart( int by )
 {
-    int to = row - ( by < 0 );                  // up: over the heading of this part
+    int to = row;
 
     if ( page != PAGE_ALL ) {
         return;
     }
-    while ( by < 0 && rows[to].kind != ROW_HEADING ) {
-        to = ( to + rowCount - 1 ) % rowCount;
+    while ( by < 0 && to > 0 && rows[to].kind != ROW_HEADING ) {
+        to--;
     }
     do {
         to = ( to + by + rowCount ) % rowCount;
-    } while ( rows[to].kind != ROW_HEADING );
-    GoTo( to + 1 );
+    } while ( to > 0 && rows[to].kind != ROW_HEADING );
+    GoTo( to + ( to > 0 ) );
     top = to < rowCount - visible ? to : rowCount - visible;
 }
 
@@ -808,11 +829,11 @@ static void DrawRow( int i, int y )
 
 static void Draw( int frame )
 {
-    static const char *const    defaultsHelp[2] = { "Everything as it was when the port was", "new, also in the file." };
+    static const char *const    defaultsHelp[2] = { "Every option as it was at first. Mods", "and achievements are off then." };
     static const char *const    quitHelp[2] = { "Ends the program. What you have not", "saved is lost." };
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
-    static const char *const    statesHelp[2] = { "The game as it is at one moment, kept", "beside the saves of the memory card." };
+    static const char *const    statesHelp[2] = { "Load a moment that you have saved, or", "save this one." };
     static const char *const    achievementsHelp[2] = { "Of RetroAchievements, on the internet:", "earn them while you play." };
     static const char *const    modsHelp[2] = { "Changes of the game that others have", "made, from the folder \"mods\"." };
     const char *const           *help;
@@ -836,11 +857,11 @@ static void Draw( int frame )
     }
     if ( s && s->value == &buttonSymbols ) {
         for ( i = 0; i < 5; i++ ) {                         // what they look like: the four faces and START
-            DrawSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
+            SetMenu_DrawSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
         }
     } else if ( page == PAGE_ALL ) {                        // from part to part
-        DrawSymbol( LIST_X + LIST_W - 84, 12, SYMBOL_L1 );
-        DrawSymbol( LIST_X + LIST_W - 46, 12, SYMBOL_R1 );
+        SetMenu_DrawSymbol( LIST_X + LIST_W - 84, 12, SYMBOL_L1 );
+        SetMenu_DrawSymbol( LIST_X + LIST_W - 46, 12, SYMBOL_R1 );
     }
     SetMenu_DrawWindow( LIST_X, LIST_Y, LIST_W, visible * ROW_H + 16 );
     SetMenu_DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, LIST_W - 16, frame );

@@ -4,7 +4,7 @@ wait 60
 press triangle
 until running & 4
 wait 24
-loop 5                                          # to the ring's last entry
+loop 7                                          # to the ring's last entry
     press down
     wait 6
 end
