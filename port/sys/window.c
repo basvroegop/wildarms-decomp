@@ -6,6 +6,8 @@
 // seconds stays a frame longer, on 90 Hz every second one does. When the screen is slower the oldest is skipped.
 // The log's last lines say how that went.
 //
+// One picture may be handed over ahead of its time (port/psyq/middle.c): it joins the others when that has come.
+//
 // SDL2 is loaded when the window opens, so tests without one need neither SDL2 nor a display.
 #include <stdlib.h>
 #include <string.h>
@@ -84,6 +86,9 @@ static pthread_cond_t   arrived;
 static picture_t        waiting[WAITING];       // the oldest first
 static picture_t        next;                   // the one the game is making
 static int              waitingFirst, waitingCount;
+static picture_t        ahead;                  // one whose time has not come
+static int              hasAhead;
+static unsigned         aheadDue;               // that time, as Clock_Microseconds has it
 static int              shown, uneven;      // pictures; see CountPicture
 int                     windowSkipped;
 
@@ -118,37 +123,98 @@ unsigned *Window_Buffer( void )
     return next.dots;
 }
 
-void Window_Show( int w, int h, int more, int by )
+static void Describe( int blank, int w, int h, int more, int by )
 {
-    next.blank = Clock_HostVBlanks();
+    next.blank = blank;
     next.w = w;
     next.h = h;
     next.more = more;
     next.by = by;
-    pthread_mutex_lock( &lock );
+}
+
+// With the lock, as the next two. When the screen is behind, the oldest one goes.
+static void Join( picture_t *p )
+{
     if ( waitingCount == WAITING ) {
         waitingFirst = ( waitingFirst + 1 ) % WAITING;
         waitingCount--;
         windowSkipped++;
     }
-    SwapPictures( &waiting[( waitingFirst + waitingCount++ ) % WAITING], &next );
+    SwapPictures( &waiting[( waitingFirst + waitingCount++ ) % WAITING], p );
+}
+
+static int UntilAhead( void )
+{
+    return aheadDue - Clock_Microseconds();
+}
+
+static void JoinAhead( void )
+{
+    if ( hasAhead && UntilAhead() <= 0 ) {
+        hasAhead = 0;
+        Join( &ahead );
+    }
+}
+
+void Window_Show( int w, int h, int more, int by )
+{
+    Describe( Clock_HostVBlanks(), w, h, more, by );
+    pthread_mutex_lock( &lock );
+    if ( hasAhead && ahead.blank >= next.blank ) {
+        hasAhead = 0;                           // it is overtaken
+    } else if ( hasAhead ) {
+        aheadDue = Clock_Microseconds();
+        JoinAhead();
+    }
+    Join( &next );
     pthread_cond_signal( &arrived );
     pthread_mutex_unlock( &lock );
+}
+
+void Window_ShowAhead( int w, int h, int more, int by, int blank, unsigned due )
+{
+    Describe( blank, w, h, more, by );
+    pthread_mutex_lock( &lock );
+    if ( hasAhead && ahead.blank < blank ) {
+        aheadDue = Clock_Microseconds();
+        JoinAhead();
+    }
+    SwapPictures( &ahead, &next );
+    hasAhead = 1;
+    aheadDue = due;
+    pthread_cond_signal( &arrived );
+    pthread_mutex_unlock( &lock );
+}
+
+int Window_TakeBack( int blank )
+{
+    int has;
+
+    pthread_mutex_lock( &lock );
+    has = hasAhead && ahead.blank == blank;
+    hasAhead &= !has;
+    pthread_mutex_unlock( &lock );
+    return has;
 }
 
 // Waits a short while for a picture; 0 when none came. The one before it goes back.
 static int TakePicture( picture_t *to )
 {
     struct timespec until;
-    int             taken;
+    int             taken, wait = LOOK_AROUND;
 
     pthread_mutex_lock( &lock );
+    JoinAhead();
     if ( waitingCount == 0 ) {
+        if ( hasAhead && UntilAhead() < LOOK_AROUND / 1000 ) {
+            wait = UntilAhead() * 1000;
+        }
         clock_gettime( CLOCK_MONOTONIC, &until );
-        until.tv_nsec += LOOK_AROUND;
+        until.tv_nsec += wait > 0 ? wait : 0;
         until.tv_sec += until.tv_nsec / 1000000000;
         until.tv_nsec %= 1000000000;
         pthread_cond_timedwait( &arrived, &lock, &until );
+        JoinAhead();
     }
     taken = waitingCount > 0;
     if ( taken ) {

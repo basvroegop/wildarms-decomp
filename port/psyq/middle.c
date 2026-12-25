@@ -2,8 +2,13 @@
 //
 // The game draws a picture into the hidden half of its display and shows it two vertical blanks later. By then the other half, the
 // picture before it, has been on the screen for as long. So when the game has drawn, both pictures are there, and one that lies
-// between them can still be drawn and shown at the vertical blank in the middle. The game's own come when they always come: nothing
-// is delayed.
+// between them can still be drawn and shown at the vertical blank in the middle: "in time". The game's own come when they always come:
+// nothing is delayed.
+//
+// A machine that needs most of a vertical blank for the game's own picture cannot do that. There they come late, from the moment on that
+// "in time" has failed twice within a second: the one between when the game wants to show its next picture, and that one a vertical
+// blank after it. So there are two vertical blanks to draw both, and everything is seen 16.7 ms later. The game knows nothing
+// of it, for only the window's queue does (screen.c, window.c): both pictures are made ready for it at once, before the game draws the next one.
 //
 // What it consists of is written down while the game's list is drawn, just as it goes into the picture that the window shows (after
 // wide.c). It is that same list with every corner half the way back to where it was (between.c). What has no place to go back to stays
@@ -13,9 +18,9 @@
 // a list that makes a texture or copies one is not repeated.
 //
 // It gives way. It is drawn when the game's work for the next picture is done, and only if it should be ready by its vertical blank.
-// If that fails more than now and then, the port leaves it alone for a while: 30 pictures a second look better than now 60 and then
-// 30. So it does, for longer, on a screen that shows fewer than 60: the pictures would wait for it, and the game's would come later
-// than without this.
+// If that fails more than now and then, also when they come late, the port leaves it alone for a while: 30 pictures a second look better than
+// now 60 and then 30. So it does, for longer, on a screen that shows fewer than 60: the pictures would wait for it, and the game's would
+// come later than without this.
 #include <string.h>
 #include "port.h"
 #include "raster.h"
@@ -23,7 +28,7 @@
 #include "between.h"
 #include "middle.h"
 
-extern int VSync_Room( void );                  // libetc.c
+extern int VSync_Room( int isLate );            // libetc.c
 
 #define PICTURE_W       320
 #define PICTURE_H       240
@@ -31,6 +36,9 @@ extern int VSync_Room( void );                  // libetc.c
 #define WORDS           ( SHAPES * 9 )
 
 #define SPARE           1000                    // microseconds
+#define SPARE_LATE      3000                    // more, for one that is not ready then makes the game's own late
+#define SHARE           512                     // see share, to begin with
+#define SHARE_FINE      256                     // at a higher resolution, where several cores draw it
 #define SELDOM          30                      // one that does not fit after so many that did is only left out itself: something was loaded
 #define REST            15                      // pictures without one after another that did not fit; twice as many each time
 #define REST_MOST       240
@@ -38,8 +46,10 @@ extern int VSync_Room( void );                  // libetc.c
 #define SCREEN_REST_MOST 3600
 #define CALM            120                     // so many in a row that did, and a rest is short again
 #define SCREEN_CALM     1200
+#define ENOUGH          100                     // late pictures that tell whether the next battle can do without
 
 int                     middleTakes;
+int                     middleLate;
 
 typedef struct {
     drawState_t     state;
@@ -60,12 +70,19 @@ static struct {
 } background;
 
 static unsigned         listTook, took;         // microseconds
-static unsigned         share = 512;            // what a picture between takes of what the game's took, in 1024ths
+static unsigned         showTook;               // to bring a late one into the window
+static unsigned         share = SHARE;          // what a picture between takes of what the game's took, in 1024ths
 static int              rest, nextRest = REST, nextScreenRest = SCREEN_REST, calm;
+static int              isRestForScreen;
 static int              sinceLeft = SELDOM;
-static int              drawnCount, leftCount;
+static int              drawnCount, leftCount, lateCount;
 static unsigned long long tookTotal, listTotal;
 static unsigned         tookMost;
+
+static int              isLate;                 // they come late; also in the battles to come, see BeginBattle
+static int              isBattles;              // the picture that the game shows next
+static int              lateSeen, inTimeToo;    // of the late ones: those that were looked at, and that could have come in time
+static int              wentBack;               // a battle has begun in time again, with this resolution
 
 /* ===== Taking down ===== */
 
@@ -99,16 +116,56 @@ static int IsScreenSlow( void )
     return isSoon;
 }
 
+// Late once is late for the rest of the battle, and for the next ones: that a machine is slow does not change from one to the other, and
+// each change would hold a picture or leave one out. But it may have been busy with something else for a while. So when nearly all
+// of them could have come in time after all, the next battle begins that way; once, for if they are late again it was not that.
+static void BeginBattle( void )
+{
+    if ( !isLate || lateSeen < ENOUGH ) {
+        return;
+    }
+    if ( !wentBack && inTimeToo >= lateSeen - lateSeen / 50 ) {
+        isLate = 0;
+        wentBack = 1;
+        sinceLeft = SELDOM;
+        Log_Print( LOG_SYS, "pictures between come in time again: %d of %d would have", inTimeToo, lateSeen );
+    }
+    lateSeen = inTimeToo = 0;
+}
+
+// Another resolution is another machine: what is known of the times counts no more.
+static void FollowResolution( void )
+{
+    static int by = 1;
+
+    if ( by != fineBy ) {
+        by = fineBy;
+        share = by > 1 ? SHARE_FINE : SHARE;
+        lateSeen = inTimeToo = wentBack = 0;
+    }
+}
+
 void Middle_BeginList( void )
 {
+    static int wasBattle;
+
     state = NOTHING;
     took = 0;
     top = background.y0 >= SECOND_TOP ? SECOND_TOP : 0;
+    FollowResolution();
+    if ( betweenOn && !wasBattle ) {
+        BeginBattle();
+    }
+    isBattles = wasBattle = betweenOn;
     if ( !sixty || !Between_IsKnown() || rushing || Clock_Speed() > 1 || !background.isCleared
          || !IsPicture( background.x0, background.y0, background.x1, background.y1 ) ) {
         return;
     }
+    if ( isLate && !Rush_IsLight() && !MiddleTest_Wants() ) {
+        return;                                 // the window takes a picture at each vertical blank then (screen.c)
+    }
     if ( rest == 0 && IsScreenSlow() ) {
+        isRestForScreen = 1;
         rest = nextScreenRest;
         nextScreenRest = nextScreenRest * 2 < SCREEN_REST_MOST ? nextScreenRest * 2 : SCREEN_REST_MOST;
         calm = 0;
@@ -251,17 +308,41 @@ static void DrawShapes( void )
     draw = usual;
 }
 
-static void LeaveOut( void )
+// There was no time for one. 1: from now on they come late, and this one is the first.
+static int IsFirstLate( void )
 {
-    share = share > 512 ? ( share + 512 ) / 2 : share;          // one that took long, for whatever reason, is forgotten in time
+    int isOften = sinceLeft < SELDOM;
+
+    if ( !isLate && !Rush_IsLight() ) {
+        leftCount++;                            // a battle's first pictures say nothing of the others
+        return 0;
+    }
+    Log_Print( LOG_SYS, "no time for a picture between%s: %d microseconds left, the game's took %u, share %u of 1024", isLate ? ", late" : "",
+               VSync_Room( isLate ), listTook, share );
+    if ( isOften && !isLate ) {
+        Log_Print( LOG_SYS, "pictures between come late from now on, and the game's a vertical blank after their time" );
+        isLate = 1;
+        sinceLeft = SELDOM;
+        lateSeen = inTimeToo = calm = 0;
+        return 1;
+    }
+    share = share > SHARE ? ( share + SHARE ) / 2 : share;      // one that took long, for whatever reason, is forgotten in time
     leftCount++;
-    if ( sinceLeft < SELDOM ) {
+    if ( isOften ) {
+        isRestForScreen = 0;
         rest = nextRest;
         nextRest = nextRest * 2 < REST_MOST ? nextRest * 2 : REST_MOST;
         calm = 0;
     }
     sinceLeft = 0;
-    Log_Print( LOG_SYS, "no time for a picture between: %d microseconds left, the game's took %u, share %u of 1024", VSync_Room(), listTook, share );
+    return 0;
+}
+
+static int HasTime( int late )
+{
+    int needed = listTook / 1024 * share;
+
+    return VSync_Room( late ) >= ( late ? needed + needed / 4 + SPARE_LATE : needed + SPARE );
 }
 
 void Middle_Draw( void )
@@ -273,10 +354,11 @@ void Middle_Draw( void )
         return;
     }
     state = NOTHING;
-    if ( !isTest && !clockFast && VSync_Room() < (int)( listTook / 1024 * share + SPARE ) ) {
-        LeaveOut();
+    if ( !isTest && !clockFast && !HasTime( isLate ) && !( IsFirstLate() && HasTime( 1 ) ) ) {
         return;
     }
+    lateSeen += isLate;
+    inTimeToo += isLate && HasTime( 0 );
     Stage_Settle();
     DrawBackground();
     DrawShapes();
@@ -313,21 +395,55 @@ void Middle_Forget( void )
     state = NOTHING;
     middleTakes = 0;
     took = 0;
+    middleLate = isBattles = 0;
     Between_Forget();
 }
 
 unsigned Middle_Took( void )
 {
-    return took;
+    return took + showTook;
+}
+
+/* ===== Showing ===== */
+
+// The game goes on, and shows the picture that it has drawn. Only pictures of a battle that keeps its pace come late; when that ends, for
+// whatever reason, the next one of the game's comes at its own time again.
+void Middle_NextFrame( int blanks )
+{
+    int isSteady = isBattles && sixty && blanks > 1 && !clockFast && Clock_Speed() == 1 && !rushing && Rush_IsLight();
+
+    showTook = 0;
+    if ( state == DRAWN && isSteady && !isLate && !IsFirstLate() ) {
+        state = NOTHING;                        // it was ready too late for its vertical blank
+    }
+    middleLate = isSteady && isLate && !( rest > 0 && isRestForScreen );
+    isBattles = 0;
+}
+
+int Middle_ShowLate( int y )
+{
+    if ( state != DRAWN || ( y >= SECOND_TOP ) != ( top != 0 ) ) {
+        return 0;
+    }
+    state = NOTHING;
+    lateCount++;
+    Log_Print( LOG_WIN, "blank %d: a picture between, late", Clock_HostVBlanks() );
+    Screen_ShowBetween( STAGE_X, MIDDLE_TOP - FirstRow( 0 ) );
+    return 1;
+}
+
+void Middle_ShowTook( unsigned microseconds )
+{
+    showTook = microseconds;
 }
 
 int Middle_Show( void )
 {
-    if ( state != DRAWN ) {
+    if ( state != DRAWN || isLate ) {
         return 0;
     }
     state = NOTHING;
-    if ( !clockFast && VSync_Room() < -BLANK_TIME / 4 ) {
+    if ( !clockFast && VSync_Room( 0 ) < -BLANK_TIME / 4 ) {
         return 0;                               // too late: the next one of the game's is close
     }
     Log_Print( LOG_WIN, "blank %d: a picture between", Clock_HostVBlanks() );
@@ -338,8 +454,8 @@ int Middle_Show( void )
 void Middle_LogTimes( void )
 {
     if ( drawnCount || leftCount ) {
-        Log_Always( "between: %d pictures, %.2f ms each, %.2f ms at most, beside %.2f ms for the game's own; %d left out", drawnCount,
+        Log_Always( "between: %d pictures, %.2f ms each, %.2f ms at most, beside %.2f ms for the game's own; %d left out, %d came late", drawnCount,
                     drawnCount ? tookTotal / 1000.0 / drawnCount : 0, tookMost / 1000.0, drawnCount ? listTotal / 1000.0 / drawnCount : 0,
-                    leftCount );
+                    leftCount, lateCount );
     }
 }
