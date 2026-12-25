@@ -4,7 +4,7 @@ include load.play
 wait 60
 let cursorX : mouseCursor+8:s2
 let cursorY : mouseCursor+10:s2
-let option = 6
+let option = 7                                      # "Icon", then "Window" and "Load"
 loop 3
     press triangle
     until running & 4
@@ -22,7 +22,7 @@ loop 3
     press cross
     wait 120
     shot build/port/shots/menus/e$save-$option-0.png
-    if option < 8
+    if option < 9
         hold up
         until cursorY <= 80                         # "<<": the icon comes into the drawing
         hold right
