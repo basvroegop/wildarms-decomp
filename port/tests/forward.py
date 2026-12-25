@@ -550,8 +550,8 @@ def rows():
     file = OUT / 'rows.txt'
     file.write_text('forward = 2\nforwardbutton = r2\nforwardway = switch\n')     # as a player's from before has it
     log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
-    want = ['forward = 2', 'forwardbutton = r2', 'forwardway = switch', 'forwardhold = l3', 'forwardhold2 = rctrl', 'forwardswitch = triangle',
-            'forwardswitch2 = rstick']
+    want = ['forward = 2', 'forwardbutton = r2', 'forwardway = switch', 'battlespeedbutton = touchpad', 'forwardhold = l3',
+            'forwardhold2 = rctrl', 'forwardswitch = triangle', 'forwardswitch2 = rstick']
     assert lines(file) == want, 'the file: %s' % lines(file)
     speeds = re.findall(r'speed: (\d) x', log)
     assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)
