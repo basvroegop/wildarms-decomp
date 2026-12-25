@@ -172,6 +172,7 @@ def clean(log):
         line = re.sub(r'(vertical blanks in|in the window,) \d+ ms', r'\1 so many ms', line)       # rush.c
         line = re.sub(r'(, in|read in) \d+ us', r'\1 so many us', line)                                 # the maps
         line = re.sub(r'us, over \d+ frames', 'us, over some frames', line)
+        line = re.sub(r'(mods: .* pieces,) \d+ ms', r'\1 so many ms', line)
         if '] sys  map: ' in line:
             maps.add(line.split('] sys  ')[1])
             continue
