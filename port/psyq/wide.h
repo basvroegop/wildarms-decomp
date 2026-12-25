@@ -13,6 +13,8 @@ typedef enum {
 // left to right - 1: the columns there is something for; black beyond them. shift and rise: the lists of the world, and with them
 // the sides, lie so many columns further left and rows further up than on the console.
 void Wide_SetScene( int scene, int left, int right, int shift, int rise );
+// After Wide_SetScene, on the field: no more than the columns from left to right - 1 of it are seen. The rest is black.
+void Wide_SetWindow( int left, int right );
 // The ordering table of what lies on the screen and not in the world: windows, letters, fades.
 void Wide_SetScreenList( const void *table, int entries );
 // A list drawn by a camera that stood "by" dots to the right, for the columns from left to right - 1. It is copied.

@@ -1,0 +1,26 @@
+# inn.play -- a night at the inn of Adlehyde (map 4), by its own script: the picture goes black, and comes back as a window that grows.
+#     slot=N name=PATH: $name-100.png .. 123 of the evening, 124 .. 159 of the morning
+include port/tests/load.play
+wait 10
+let toMap = 4
+let toX = 1264
+let toZ = 1010
+let toDir = 0
+include port/tests/goto.play
+wait 60
+script 0x801550E6
+let n = 100
+loop 24
+    show n viewClip:s2 viewClip+4:s2
+    shot $name-$n.png
+    wait 3
+    let n = n + 1
+end
+until viewClip:s2 == 1 max 2000
+loop 36
+    show n viewClip:s2 viewClip+4:s2
+    shot $name-$n.png
+    wait 5
+    let n = n + 1
+end
+stop
