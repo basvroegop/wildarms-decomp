@@ -5,8 +5,9 @@
     port/tests/setup.py contents            looks through build/port/setup/*.zip and *.tar.gz: nothing of the game, of Sony, of asm/ or of this machine
     port/tests/setup.py build SYSTEM DISC   for linux, in a bare container: builds the game out of the folder build/port/setup/linux, says what it takes, and goes on
                                             with what can go wrong: a folder that cannot be written, a full disk, a stop, a second Setup, an older game
+    port/tests/setup.py cross mac           (or mac-intel) builds its program here, with Linux' compiler and the libraries of that download
 
-port/pk runs the first two (the second in the image wildarms-setup); for the third port/tests/setup.sh makes the container. On Windows and on a Mac the program is
+port/pk runs them, contents in the image wildarms-setup; for build port/tests/setup.sh makes the container. On Windows and on a Mac the program is
 started by hand; port/README.md says how.
 """
 import bisect
@@ -423,8 +424,39 @@ def build(system, disc, *names):
     print('%d tests ok' % len(done))
 
 
+def cross(system):
+    """builds the game for a Mac here: its download with the programs of Linux' in it. So its list and its compiler's libraries are complete"""
+    copy = Path(tempfile.mkdtemp())
+    download, linux = Path('build/port/setup') / system, Path('build/port/setup/linux')
+    programs = re.compile(r'(\./)?tools/(zig/zig|wasmtool|wabt/bin/\w+)$')
+    with tarfile.open(linux / 'tools.tar.xz') as archive:
+        ready = {entry.name: archive.extractfile(entry).read() for entry in archive if programs.match(entry.name)}
+    with tarfile.open(download / 'tools.tar.xz') as old, tarfile.open(copy / 'tools.tar.xz', 'w:xz', preset=0, format=tarfile.USTAR_FORMAT) as new:
+        for entry in old:
+            data = ready.get(entry.name) or (old.extractfile(entry).read() if entry.isfile() else None)
+            entry.size = len(data) if data is not None else 0
+            new.addfile(entry, io.BytesIO(data) if data is not None else None)
+    assert len(ready) == 5, sorted(ready)
+    shutil.copy(download / 'source.tar.xz', copy)
+    shutil.copy(linux / BUILDER, copy)
+    parts = [line for line in (download / 'parts.txt').read_text().splitlines() if not line.startswith(('archive', 'finish'))]
+    for name in ('tools.tar.xz', 'source.tar.xz'):
+        data = (copy / name).read_bytes()
+        parts.append('archive\t%s\t%d\t%s' % (name, len(data), hashlib.md5(data).hexdigest()))
+    (copy / 'parts.txt').write_text('\n'.join(parts) + '\n')
+    game = Path('build/port/setup-game') / system
+    shutil.rmtree(game, ignore_errors=True)
+    code, text = setup(copy, '--disc=none', '--to=%s' % game)
+    assert code == 0, text + (game / 'setup-work/log.txt').read_text()[-3000:]
+    print(text.strip().splitlines()[-2])
+    program = game / 'Holmcross.app/Contents/MacOS/Holmcross'
+    kind = program.read_bytes()[:8]
+    assert kind == bytes.fromhex('cffaedfe0c000001' if system == 'mac' else 'cffaedfe07000001'), kind.hex()
+    print('%s: %d bytes, %s' % (program, program.stat().st_size, hashlib.md5(program.read_bytes()).hexdigest()))
+
+
 if __name__ == '__main__':
     os.chdir(Path(__file__).resolve().parents[2])
-    if len(sys.argv) < 2 or sys.argv[1] not in ('pictures', 'contents', 'build'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('pictures', 'contents', 'build', 'cross'):
         sys.exit(__doc__)
     globals()[sys.argv[1]](*sys.argv[2:])
