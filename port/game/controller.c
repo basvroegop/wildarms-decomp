@@ -1,37 +1,34 @@
-// controller.c -- the game's "Controller Config." with three rows more: the buttons of fast forward, of the speed of battles and of the maps
+// controller.c -- the game's "Controller Config." with two rows more: the buttons of the speed (fast forward, and in battles theirs) and of the maps
 //
 // The screen is src/main/menu_controller.c's, and works as it does there. It is written again here, as the rows need room: they
 // stand below "Dash", the window is that much higher and a little wider, and the places for the buttons lie further to the right.
 // (The linker leads the calls here: WRAPPED in port/Makefile.)
 //
 // The rule for all rows is the screen's: a button has one meaning. Whoever gives it to another row takes it from the first, which gets
-// the old one of the other row instead. Only "Dash" shares with the game's own five, and fast forward with the speed of battles, for
-// neither works where the other does. The port's rows take buttons the game does not know as well, such as the sticks
-// pressed; the game's rows do not.
+// the old one of the other row instead. Only "Dash" shares with the game's own five, and not with the port's. The port's rows
+// take buttons the game does not know as well, such as the sticks pressed; the game's rows do not.
 //
 // The game's rows go where they always went, into its table of actions and with that into the save. The others are settings of the
-// port (forward.c, battlespeed.c, minimap.c).
+// port (forward.c, minimap.c).
 #include "common.h"
 #include "main/main.h"
 #include "controller.h"
 #include "state.h"
 
-#define PORT_ROWS       3
+#define PORT_ROWS       2
 
 enum {                                          // the game's first, CTRLROW_MENU to CTRLROW_DASH
     ROW_PORTS = CTRLROW_DASH + 1,
-    ROW_FORWARD = ROW_PORTS,
-    ROW_BATTLE_SPEED,
-    ROW_MAP,
+    ROW_SPEED = ROW_PORTS,
     ROW_RESET = ROW_PORTS + PORT_ROWS,
     ROW_EXIT,
     ROW_COUNT
 };
 
 #define PANEL_X         36                      // the game's: 48, 40, 224 x 160
-#define PANEL_Y         17
+#define PANEL_Y         24
 #define PANEL_W         248
-#define PANEL_H         198
+#define PANEL_H         185
 #define COLUMN_X        104                     // 80
 #define COLUMN_W        64
 #define ROW_Y( row )    ( ( row ) * 13 + ( ( row ) >= ROW_RESET ? 39 : 32 ) )
@@ -48,8 +45,7 @@ static const struct {
     int         *buttons;                       // the two, by number
     const int   *on[2];                         // both 0: what they are for is off in the settings; NULL: it never is
 } portRows[PORT_ROWS] = {
-    { "Fast forward", forwardButtons, { &forwardSpeed, &forwardSpeed } },
-    { "Battle Speed", battleSpeedButtons },
+    { "Speed", speedButtons },
     { "Map", mapButtons, { &largeMap, &smallMap } },
 };
 
@@ -155,18 +151,17 @@ void __wrap_Menu_DrawController( u_long *ot, s32 buf )
 // Whether two rows may have the same button.
 static s32 MayShare( s32 row, s32 other )
 {
-    return ( row == CTRLROW_DASH && other < CTRLROW_DASH ) || ( other == CTRLROW_DASH && row < CTRLROW_DASH )
-        || ( row == ROW_FORWARD && other == ROW_BATTLE_SPEED ) || ( row == ROW_BATTLE_SPEED && other == ROW_FORWARD );
+    return ( row == CTRLROW_DASH && other < CTRLROW_DASH ) || ( other == CTRLROW_DASH && row < CTRLROW_DASH );
 }
 
-// Takes a button of the port from a row if another one of the port has it too.
+// An older settings.txt may give the map a button that the speed has by itself now. It stays the map's.
 static void ClearDouble( s32 row, s32 col )
 {
     s32     i, j;
 
     for ( i = ROW_PORTS; i < ROW_RESET; i++ ) {
         for ( j = 0; j < 2; j++ ) {
-            if ( i != row && !MayShare( i, row ) && buttons[i][j] == buttons[row][col] ) {
+            if ( i != row && buttons[i][j] == buttons[row][col] ) {
                 buttons[row][col] = 0;
             }
         }
@@ -193,7 +188,7 @@ void __wrap_Menu_OpenController( void )
         }
     }
     for ( j = 0; j < 2; j++ ) {
-        ClearDouble( ROW_BATTLE_SPEED, j );     // the map's stays that (battlespeed.c)
+        ClearDouble( ROW_SPEED, j );
     }
 }
 
@@ -233,15 +228,12 @@ static void Give( s32 button )
         }
     }
     buttons[controllerRow][controllerCol] = button;
-    for ( i = ROW_PORTS; i < ROW_RESET; i++ ) {
+    for ( i = ROW_PORTS; i < ROW_RESET && controllerRow < ROW_PORTS; i++ ) {
         for ( j = 0; j < 2; j++ ) {
             if ( buttons[i][j] != 0 && IsInGame( buttons[i][j] ) ) {
-                buttons[i][j] = 0;              // the old one is still that of a row it was shared with
+                buttons[i][j] = 0;              // the old one is still that of "Dash", or of the action it shares with
             }
         }
-    }
-    for ( j = 0; j < 2; j++ ) {
-        ClearDouble( ROW_MAP, j );              // the same
     }
 }
 
@@ -335,7 +327,7 @@ void __wrap_Menu_ControllerInput( s32 pad )
     }
 }
 
-/* ===== For fast forward, the speed of battles and the maps ===== */
+/* ===== For the speed and the maps ===== */
 
 // The bytes of the controller's sixteen bits, which the game has the other way round.
 static u32 Turned( u32 bits )
@@ -361,5 +353,5 @@ u32 Controller_Needs( u32 wanted )
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, controllerOpen );
-STATE_PART( 3, buttons );                       // 1 had no row for the speed of battles, 2 had two for fast forward
+STATE_PART( 3, buttons );                       // 1 had two rows for fast forward, 2 one more for the speed of battles
 STATE_OUT( "primitives: made for each picture", tiles, lastTile, tileCount );

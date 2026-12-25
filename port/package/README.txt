@@ -48,13 +48,13 @@ Enemy HP bars: a small bar over each enemy in a battle shows how much HP it has 
 for the kinds of enemy on which you have cast that spell. It tells nothing about bosses, so they have a bar with "Always" only.
 Battle Speed: battles go 2, 3 or 4 times as fast; their menus and messages keep their pace, and so does the music. In a battle
 the right stick pressed (R3; keyboard: Tab) changes it, for the next battles too. The upper right corner shows it. Another
-button: Options, Controller, "Controller Config.".
+button: Options, Controller, "Controller Config.", "Speed".
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
 Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the right stick pressed (R3; keyboard: Tab) switches
 it on and off, and the game runs that much faster while the music plays on as it was. In a battle it rests, and the same
-button changes the speed of battles. Other buttons for it are in Options, Controller, "Controller Config.": every button
-of your controller will do. R2, for one, then no longer turns a page down in lists. Two small triangles in a corner show
+button changes the speed of battles. Other buttons for both: Options, Controller, "Controller Config.", "Speed". Every
+button of your controller will do. R2, for one, then no longer turns a page down in lists. Two small triangles in a corner show
 it. Films and the title keep their speed. The time played in your saves counts along: ten minutes at 3 x are half an hour.
 Maps: off until you switch them on in Settings, "Map". That page has two parts, for the place you are in and for the world.
 Location Map. "Minimap" puts a map into a corner while you walk about. "Map style": the game's own picture made small, or a

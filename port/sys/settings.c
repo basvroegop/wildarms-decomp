@@ -196,26 +196,24 @@ static const setting_t settings[] = {
       .help = { "R3 switches it on and off, but not in", "a battle. The music keeps its pace." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Boot", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next six are rows of the game's
+    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next four are rows of the game's
     // "Controller Config." (port/game/controller.c).
     { .name = "achievements", .value = &achievements, .choices = achieves },
     { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
       .oldName = "largemapbutton", .oldOption = "--large-map-button=" },
     { .name = "mapbutton2", .value = &mapButtons[1], .choices = buttonNames, .option = "--map-button2=",
       .oldName = "largemapbutton2", .oldOption = "--large-map-button2=" },
-    { .name = "battlespeedbutton", .value = &battleSpeedButtons[0], .choices = buttonNames, .option = "--battle-speed-button=" },
-    { .name = "battlespeedbutton2", .value = &battleSpeedButtons[1], .choices = buttonNames, .option = "--battle-speed-button2=" },
-    { .name = "fastforwardbutton", .value = &forwardButtons[0], .choices = buttonNames, .option = "--fast-forward-button=" },
-    { .name = "fastforwardbutton2", .value = &forwardButtons[1], .choices = buttonNames, .option = "--fast-forward-button2=" },
+    { .name = "speedbutton", .value = &speedButtons[0], .choices = buttonNames, .option = "--speed-button=" },
+    { .name = "speedbutton2", .value = &speedButtons[1], .choices = buttonNames, .option = "--speed-button2=" },
 };
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
 
 // For a day the small map had buttons of its own, now it shares the large one's. And fast forward had some to hold and some that switched
-// it. Nobody is told off for them.
+// it, and the speed of battles its own. Nobody is told off for them.
 static const char *const gone[] = {
     "smallmapbutton", "smallmapbutton2", "forwardbutton", "forwardkey", "forwardway", "forwardhold", "forwardhold2", "forwardswitch",
-    "forwardswitch2",
+    "forwardswitch2", "battlespeedbutton", "battlespeedbutton2",
 };
 #define GONE_OPTION     "--small-map-button"
 

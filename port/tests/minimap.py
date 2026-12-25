@@ -1269,7 +1269,7 @@ def rows():
     file.write_text('smallmap = upperleft\nlargemap = select\nlargemapbutton = select\nsmallmapbutton = back1\nvolume = 4\n')
     log = run('rows', 'rows', '--settings=%s' % file)
     want = ['smallmap = upperleft', 'largemap = select', 'mapbutton = none', 'smallmapbutton = back1', 'volume = 4', 'mapbutton2 = r3',
-            'battlespeedbutton = square', 'fastforwardbutton = square']
+            'speedbutton = square']
     assert forward.lines(file) == want, 'the file: %s' % forward.lines(file)
     assert 'settings: line' not in log, 'a complaint about an old name'
     return 'chosen, taken from another row, kept in the file, the line of the old name too, and they work'

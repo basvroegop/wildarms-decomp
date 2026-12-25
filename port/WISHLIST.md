@@ -51,7 +51,7 @@ Done: 2, 3 or 4 times as fast, with a button that switches it on and off. How, w
 "Fast forward".
 
 - Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; any other can be given in "Controller Config.". What R2 does in the original, and what is lost with it, is in `README.md`: only a page down in lists.
-- Decided (user, 2026-12-25) and done: one button that switches it, none to hold, the same as that of "Battle Speed"; in battles only that one counts, and fast forward is afterwards as it was before.
+- Decided (user, 2026-12-25) and done: one button that switches it, none to hold. In a battle the same one goes to the next "Battle Speed" and fast forward rests; afterwards it is as it was before. One row in "Controller Config." for both, "Speed".
 - Proposed while R2 was the button, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
   fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
 - Pictures that are never shown are not drawn any more (user, 2026-12-25), for a real 4 x on a Steam Deck at a high resolution: `README.md`, "Fast forward".
@@ -205,7 +205,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
   - The game opens its Magic Map by Select already, on the world map only, for who has the item: the port's comes in the same way.
   - Not on it: where the vehicles stand, and the battles' regions.
 
-**Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". One row under "Dash" with two places. Not tried with real buttons on the back: whether a controller
+**Fast forward in "Controller Config."**: done, see `README.md`, "Fast forward". One row under "Dash" with two places, "Speed". Not tried with real buttons on the back: whether a controller
 tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
 **The maps' button in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". One row for both maps, "Map", with two places, Select at first: it opens the
@@ -226,7 +226,7 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 |---|---|
 | "Screen" (now only the position of the picture) | full screen, picture size and shape, resolution, smooth corners, dithering, 60 pictures a second, the strips; the position stays as its last line |
 | "Sound" (stereo or mono) | the volume |
-| "Controller" | the buttons of fast forward and of the maps (rows of the original's "Controller Config.", the first line), the symbols, the keyboard beside the controller |
+| "Controller" | the buttons of the speed and of the maps (rows of the original's "Controller Config.", the first line), the symbols, the keyboard beside the controller |
 | "Map", new, between "Screen" and "Icon" (user) | all about the maps |
 | "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start, "Quit game" |
 
@@ -324,8 +324,8 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
 
 **Quick save and quick load** (user, 2026-12-25). One save state more, apart from the 40, that a button writes and a button takes up at once, without a menu. The buttons are set as the others are.
 - It stands first on the page "Save states", as "Quick save", whatever its age, and can be loaded or deleted there like any other. A new one takes the place of the old one without a question.
-- Two rows more in "Controller Config.": "Quick save" and "Quick load", with F5 and F9 on the keyboard. The window there is as high as the picture now: one more row fits as it is, two need closer rows.
-- On a controller the left stick pressed (L3) is free: fast forward and the speed of battles share R3, the maps have Select. Proposed: that one button is enough. A short press saves, held for a moment it loads, with a sign that
+- Two rows more in "Controller Config.": "Quick save" and "Quick load", with F5 and F9 on the keyboard. There is room for two rows in that window.
+- On a controller the left stick pressed (L3) is free: fast forward and the speed of battles share one button, R3, the maps have Select. Proposed: that one button is enough. A short press saves, held for a moment it loads, with a sign that
   fills up meanwhile. So nobody loads by mistake and loses what is not saved. A button of its own for "Quick load" works at once.
 - A short word in the corner says that it is done, or why not ("not now": the logos, the films, a card being written). Neither may be missed in the middle of a battle, and the game must not stop for the writing (15 to 18 ms).
 - What the page says of a state holds here too: the memory card is not touched, and one with other mods than now asks for the page.

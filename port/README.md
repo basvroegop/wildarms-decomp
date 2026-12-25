@@ -95,10 +95,9 @@ the opening film, the title. Options, most of them for tests:
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--enemy-hp=KIND` | `off` (the default), `analyzed` or `always`: a bar over each enemy in a battle with the HP it has left, see "Bars for the enemies' HP" |
 | `--battle-speed=N` | 1 (the default), 2, 3 or 4: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
-| `--battle-speed-button=B`, `--battle-speed-button2=B` | the two buttons that go to the next speed, with the words of `--fast-forward-button`: `r3` and `tab` at first, `none` |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast outside battles while it is switched on, see "Fast forward" |
-| `--fast-forward-button=B`, `--fast-forward-button2=B` | the two buttons that switch it on and off: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
+| `--speed-button=B`, `--speed-button2=B` | the two buttons that switch it on and off, and in a battle go to the next speed of battles: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
@@ -138,8 +137,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
-| fast forward on and off, outside battles, when a speed is chosen in the settings | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config." |
-| the next speed of battles, in a battle | Tab | the right stick pressed (R3); others: "Controller Config." |
+| fast forward on and off, when it has a speed in the settings; in a battle: the next speed of battles | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config.", "Speed" |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
 | the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
 
@@ -425,7 +423,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | *Position* | | the original's page |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
-| Controller | *Controller Config.* | | the original's screen, with the buttons of fast forward, of the speed of battles and of the maps |
+| Controller | *Controller Config.* | | the original's screen, with the buttons of the speed and of the maps |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | Map, under "Location Map" | Minimap | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
@@ -445,7 +443,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Battle Speed | `battlespeed = 1`, `2`, `3` or `4`; its button in a battle changes it too | 1 |
 | | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
-| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
+| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button works in battles only |
 | | Boot | `start = intro` or `saves` | intro |
 | | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
@@ -457,8 +455,8 @@ shown, and in the lists of achievements, save states and mods a page up or down;
 
 The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
-Without a line here: the buttons of fast forward, of the speed of battles and of the maps, which are in the game's own "Controller Config.": `fastforwardbutton`,
-`fastforwardbutton2`, `battlespeedbutton`, `battlespeedbutton2`, `mapbutton` and `mapbutton2`, with the words of the options above.
+Without a line here: the buttons of the speed and of the maps, which are in the game's own "Controller Config.": `speedbutton`,
+`speedbutton2`, `mapbutton` and `mapbutton2`, with the words of the options above.
 
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
@@ -1154,20 +1152,20 @@ The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by 
 
 **The button** switches it on and off: R3, the right stick pressed, or Tab on the keyboard. There is only this one way (user, 2026-12-25); until then a button could also be held for it.
 
-**Not in battles** (user, 2026-12-25): "The speed of battles" is for that, with the same button. What was switched on is on again after the battle.
+**Not in battles** (user, 2026-12-25): "The speed of battles" is for that, and the same button changes it. What was switched on is on again after the battle.
 
-"Fast forward" is one of the three rows that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the others: "The speed of battles", "Maps for the player"). It has two places, as the other
-rows. The row is dark as long as the speed is "Off" in the settings; it can be filled all the same.
+So one row is enough for both: "Speed", one of the two that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the other: "Map", see "Maps for the player"). It has two places, as the other
+rows, and is never dark: in a battle the button always works.
 
 - **Which.** All twelve the game knows, both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
   DualSense), the touchpad pressed, and the keys Tab, F and the right Ctrl. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
   Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
 - **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
-  "Dash" shares with the game's other five, not with the port's three, and "Fast forward" with "Battle Speed", for neither works where the other does. "Exit" does not leave while an action of the game has no button.
+  "Dash" shares with the game's other five, not with the port's two. "Exit" does not leave while an action of the game has no button.
 - **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts when it is let go, for a row and for what it does in the game, and never when it was the press of both.
 - **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Those of the port's rows in `settings.txt`. "Reset" puts both back.
   So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
-- **A file from before** may have lines about buttons to hold (`forwardhold`, `forwardbutton`, ..). They stay in it and mean nothing any more.
+- **A file from before** may have lines about buttons to hold (`forwardhold`, `forwardbutton`, ..) and about one for battles alone. They stay in it and mean nothing any more.
 
 The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F and Ctrl do not count
 while a controller plays (why: "Build and run").
@@ -1262,11 +1260,11 @@ at the usual pace a battle would be slow, fast and slow again. A name stays for 
 
 Nothing in a battle of this game goes by the player's timing: there is no wheel for the ARMs, whether one hits is a matter of random numbers.
 
-**The button** goes to the next speed, 1, 2, 3, 4 and 1 again: R3, the right stick pressed, or Tab on the keyboard: fast forward's, which does nothing in a battle (user, 2026-12-25). "Controller Config." has a row for it, "Battle Speed", with two places and any button, by the rules of fast forward's.
+**The button** goes to the next speed, 1, 2, 3, 4 and 1 again: R3, the right stick pressed, or Tab on the keyboard. It is fast forward's, which does nothing in a battle (user, 2026-12-25), so "Controller Config." has one row for both, "Speed".
 - It changes the setting itself, and `settings.txt` with it. So the next battle has that speed too, and there are not two speeds to keep apart.
 - It works in a battle only, its menus included. Elsewhere the button does what it always did; in a battle it does nothing else, unless it is the only one of an action of the game.
 - With L3 it opens the port's menu, so a stick counts when it is let go and the other one was not pressed meanwhile.
-- A `settings.txt` from before may have R3 for the maps. It is theirs then, and "Battle Speed" has only its other one, until the player chooses.
+- A `settings.txt` from before may have R3 for the maps. It is theirs then, and the speed has only its other one, until the player chooses.
 
 **The sign,** "2x", "3x" or "4x", stands in the upper right corner for as long as a battle goes, also while its menu is open: it says what is set. After a change to 1 x that is there for a second and a quarter.
 It makes way for a window in that corner. Like fast forward's two triangles it is only in the picture for the screen.

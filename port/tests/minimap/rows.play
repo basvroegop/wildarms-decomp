@@ -8,17 +8,17 @@ end
 press right
 press back1
 press square                                         # that of "Tools", which has none then
-press r3                                             # that of "Fast forward" and "Battle Speed", which get square
+press r3                                             # that of "Speed", which gets square
 wait 10
 shot $name-1.png
 press left
-loop 7                                               # to "Tools"
+loop 6                                               # to "Tools"
     press up
 end
 press select                                         # and the map has only the stick now
 wait 10
 shot $name-2.png
-loop 9
+loop 8
     press down
 end
 press cross

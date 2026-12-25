@@ -460,7 +460,7 @@ def expect(game, want, what, wait=0.12):
 
 
 def buttons():
-    game = beat('buttons-trigger', '--fast-forward=3', '--fast-forward-button=r2')
+    game = beat('buttons-trigger', '--fast-forward=3', '--speed-button=r2')
     try:
         for line, want in ((pull(7000), 1), (pull(30000), 3), (pull(7000), 3), (pull(30000), 3), (pull(5000), 3), (pull(30000, 4), 3),
                            (pull(0, 4), 3), ('axis 2 30000', 3), ('axis 2 0', 3), (pull(32767), 1), (pull(0), 1), (pull(32767), 3)):
@@ -471,7 +471,7 @@ def buttons():
         game.end()
     finally:
         game.stop()
-    game = beat('buttons-stick', '--fast-forward=3', '--fast-forward-button=rstick')
+    game = beat('buttons-stick', '--fast-forward=3', '--speed-button=rstick')
     try:
         for line, want in ((pull(30000), 1), (pull(0), 1), ('axis 2 9000', 1), ('axis 2 30000', 3), ('axis 2 14000', 3),
                            ('axis 2 5000', 3), ('axis 3 -30000', 1), ('axis 3 0', 1), ('button 8 1', 1), ('button 8 0', 1),
@@ -483,7 +483,7 @@ def buttons():
         game.end()
     finally:
         game.stop()
-    game = beat('buttons-more', '--fast-forward=3', '--fast-forward-button=misc', '--fast-forward-button2=back3')
+    game = beat('buttons-more', '--fast-forward=3', '--speed-button=misc', '--speed-button2=back3')
     try:
         now = 1
         for button in range(20):                        # SDL's order: the sixteenth is MISC1, then the four on the back
@@ -498,7 +498,7 @@ def buttons():
     finally:
         game.stop()
     for name, button in ('r3', 8), ('l3', 7):
-        game = beat('buttons-%s' % name, '--fast-forward=2', '--fast-forward-button=' + name)
+        game = beat('buttons-%s' % name, '--fast-forward=2', '--speed-button=' + name)
         both = [button, 15 - button]
         try:
             for want in 2, 1, 2:
@@ -527,8 +527,8 @@ def buttons():
 
 def trigger():
     """who gets a controller's R2: (options, what the play is told)"""
-    kinds = {'off': ((), 1, 0), 'usual': (('--fast-forward=2',), 1, 0), 'on': (('--fast-forward=2', '--fast-forward-button=r2'), 0, 1),
-             'stick': (('--fast-forward=2', '--fast-forward-button=rstick'), 1, 0), 'l3': (('--fast-forward=4', '--fast-forward-button=l3'), 1, 0)}
+    kinds = {'off': ((), 1, 0), 'usual': (('--fast-forward=2',), 1, 0), 'on': (('--fast-forward=2', '--speed-button=r2'), 0, 1),
+             'stick': (('--fast-forward=2', '--speed-button=rstick'), 1, 0), 'l3': (('--fast-forward=4', '--speed-button=l3'), 1, 0)}
 
     def one(kind):
         options, game, fast = kinds[kind]
@@ -551,12 +551,11 @@ def rows():
     file.write_text('forward = 2\nforwardhold = r2\nforwardswitch = none\n')      # as a player's from before has it
     log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
     assert 'settings: line' not in log, 'a complaint about the old lines'
-    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'battlespeedbutton = touchpad', 'fastforwardbutton = triangle',
-            'fastforwardbutton2 = rctrl']
+    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl']
     assert lines(file) == want, 'the file: %s' % lines(file)
     speeds = re.findall(r'speed: (\d) x', log)
     assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)
-    log = run('rows-spare', '--skip-intro', '--play=%sspare.play,slot=0' % PLAYS, '--fast-forward=2', '--fast-forward-button=cross')
+    log = run('rows-spare', '--skip-intro', '--play=%sspare.play,slot=0' % PLAYS, '--fast-forward=2', '--speed-button=cross')
     before, after = log.split('play: now with a second button')
     assert 'speed: ' not in before and after.count('speed: 2 x') == 1, 'a button for two things: %d' % log.count('speed: 2 x')
     return 'taken, swapped, kept in the file, and they work; what was there to hold is gone; the only button of an action stays its own'
@@ -662,7 +661,7 @@ def desk_keys():
     desk = deck.Desktop(51)
     try:
         for name, key in ('tab', 'Tab'), ('f', 'f'), ('rctrl', 'Control_R'):
-            game = desk_game('desk_keys-' + name, desk, '--fast-forward-button2=' + name)
+            game = desk_game('desk_keys-' + name, desk, '--speed-button2=' + name)
             try:
                 now = 1
                 for other in 'Tab', 'f', 'Control_R', key:

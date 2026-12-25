@@ -8,9 +8,8 @@
 // At twice the speed a battle has 60 pictures a second by itself, so the pictures between of the option "60 fps" are left out (middle.c) and
 // come back whenever the pace is the usual one.
 //
-// A button goes to the next speed, in a battle only: R3, or Tab on the keyboard, and "Controller Config." has a row for others. It changes
-// the setting, so the next battle has that speed too. Fast forward has the same button and rests in a battle, so the two are
-// never in each other's way. What the map has too, is the map's.
+// The button that switches fast forward elsewhere goes to the next speed in a battle (forward.c). It changes the setting, so the next
+// battle has that speed too.
 //
 // The sign with the speed stands where fast forward's does, in a battle, and not over a window.
 #include "port.h"
@@ -23,7 +22,6 @@
 #define SIGN_STAYS      75                              // vertical blanks, after a change to the usual speed
 
 int             battleSpeed;                            // 0: as the game was made, 1: twice as fast, up to 3: four times
-int             battleSpeedButtons[2] = { NUMBER_R3, NUMBERS - 2 };     // Tab
 
 static int      pace;                                   // BattlePace_Now, at the last vertical blank
 static int      signTime;
@@ -31,20 +29,6 @@ static int      signTime;
 /* ===== The button ===== */
 
 static press_t  press;
-
-static unsigned Own( void )
-{
-    unsigned    own = 0;
-    int         i, number;
-
-    for ( i = 0; i < 2; i++ ) {
-        number = battleSpeedButtons[i];
-        if ( number != mapButtons[0] && number != mapButtons[1] ) {
-            own |= Input_ButtonOf( number );
-        }
-    }
-    return own & ~Controller_Needs( own & GAME_BUTTONS );
-}
 
 static void NextSpeed( void )
 {
@@ -57,7 +41,7 @@ static void NextSpeed( void )
 unsigned BattleSpeed_Look( unsigned held )
 {
     int         isOthers = pace == PACE_NONE || rushing || setMenuOpen || controllerOpen || ( held & TO_TITLE ) == TO_TITLE;
-    unsigned    own = isOthers ? 0 : Own();
+    unsigned    own = isOthers ? 0 : Speed_Buttons();
 
     if ( Press_Counts( &press, held, own ) ) {
         NextSpeed();
@@ -143,6 +127,6 @@ void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int 
     }
 }
 
-STATE_OUT( "settings", battleSpeed, battleSpeedButtons );
+STATE_OUT( "settings", battleSpeed );
 STATE_OUT( "of this moment, looked at again at each vertical blank", pace, signTime, coverNext, coverReady, coverShown );
 STATE_OUT( "of the buttons that are held now", press );

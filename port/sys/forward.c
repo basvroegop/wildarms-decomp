@@ -3,16 +3,16 @@
 // The game runs faster because its vertical blanks do (clock.c). The sound has a clock of its own (sound.c) and knows
 // nothing of it: the music plays on as it was, and a sound effect sounds as it always does.
 //
-// Three settings: how fast (0: not at all), and two buttons that switch it on and off. Those are a row of the game's own "Controller Config."
-// (port/game/controller.c), so they have no line in the settings menu. input.c asks here at each look at the buttons, on
-// the game's thread.
+// Three settings: how fast (0: not at all), and two buttons that switch it on and off. Those are the row "Speed" of the game's own
+// "Controller Config." (port/game/controller.c), so they have no line in the settings menu. input.c asks here at each look at
+// the buttons, on the game's thread.
 //
 // The game has no use for the sticks pressed and for some keys, but any other button can be given to fast forward too, and then the game
 // does not get it, wherever fast forward works. Two exceptions. All six buttons of the way to the title together are always the
 // game's. And the buttons of "Controller Config." are in each save, and these are not: with an older save a button can be both, and
 // the only one of its action. Then it is the game's, or nobody could say yes any more.
 //
-// In a battle it rests: "Battle Speed" is for that (battlespeed.c), and has the same button from the start. After the battle it is on
+// In a battle it rests: "Battle Speed" is for that (battlespeed.c), and the same buttons change that one there. After the battle it is on
 // again if it was before (decided by the user).
 //
 // Only WILDARMS.EXE goes faster, the game itself. The films, the title that waits for the end of its music, the logos and the
@@ -22,7 +22,7 @@
 #include "../include/state.h"
 
 int                     forwardSpeed;                   // 0: off, 1: twice, 2: three times, 3: four times as fast
-int                     forwardButtons[2] = { NUMBER_R3, NUMBERS - 2 };             // Tab
+int                     speedButtons[2] = { NUMBER_R3, NUMBERS - 2 };             // Tab
 
 static int              switched;
 static int              ended;                          // Forward_End
@@ -94,6 +94,19 @@ int Press_Counts( press_t *press, unsigned held, unsigned own )
     return counts;
 }
 
+unsigned Speed_Buttons( void )
+{
+    unsigned    own = 0;
+    int         i;
+
+    for ( i = 0; i < 2; i++ ) {
+        if ( speedButtons[i] != mapButtons[0] && speedButtons[i] != mapButtons[1] ) {       // by an older settings.txt
+            own |= Input_ButtonOf( speedButtons[i] );
+        }
+    }
+    return own & ~Controller_Needs( own & GAME_BUTTONS );
+}
+
 unsigned Forward_Look( unsigned held )
 {
     int isOthers = setMenuOpen || ( held & TO_TITLE ) == TO_TITLE;
@@ -102,8 +115,7 @@ unsigned Forward_Look( unsigned held )
     if ( controllerOpen ) {                             // there the buttons are given away
         Try( held );
     } else if ( forwardSpeed && Program_IsPlayed() && !BattleSpeed_InBattle() ) {
-        taken = Input_ButtonOf( forwardButtons[0] ) | Input_ButtonOf( forwardButtons[1] );
-        taken &= ~Controller_Needs( taken & GAME_BUTTONS );
+        taken = Speed_Buttons();
         if ( !taken ) {
             switched = 0;                               // nothing could end it
         }
@@ -186,5 +198,5 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, switched );
-STATE_OUT( "settings", forwardSpeed, forwardButtons );
+STATE_OUT( "settings", forwardSpeed, speedButtons );
 STATE_OUT( "of the buttons that are held now", ended, taken, press, tried, found );

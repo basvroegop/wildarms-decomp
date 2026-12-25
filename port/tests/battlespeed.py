@@ -217,7 +217,7 @@ def given():
         run('given-' + name, PLAYS + 'given.play', *options, bit=bit, taken=taken)
 
     r2, square = 0x2, 0x80                              # square is the only one of "Tools"
-    list(POOL.map(one, (('r2', ('--battle-speed-button=r2',), r2, 1), ('square', ('--battle-speed-button=square',), square, 0), ('none', (), r2, 0))))
+    list(POOL.map(one, (('r2', ('--speed-button=r2',), r2, 1), ('square', ('--speed-button=square',), square, 0), ('none', (), r2, 0))))
     file = OUT / 'given.txt'
     for number, (words, want) in enumerate((
             ('forward = 2\nforwardhold = r2', [('let go', 2), ('key', 3), ('around', 4), ('around', 1), ('around', 2)]),
@@ -232,10 +232,10 @@ def rows():
     file = OUT / 'rows.txt'
     file.write_text('forward = 2\n')
     log = run('rows', PLAYS + 'rows.play', '--settings=%s' % file)
-    want = ['forward = 2', 'battlespeedbutton = back2', 'battlespeedbutton2 = f', 'fastforwardbutton2 = f', 'battlespeed = 3']
+    want = ['forward = 2', 'speedbutton = back2', 'speedbutton2 = f', 'battlespeed = 3']
     assert sorted(lines(file)) == sorted(want), 'the file: %s' % lines(file)
     assert changes(log) == [('back2', 2), ('f', 3)], 'the changes: %s' % changes(log)
-    return 'the same buttons as fast forward, and kept in the file'
+    return 'one row for both, and kept in the file; they work on the field and in a battle'
 
 
 # ===== The sign =====
@@ -290,21 +290,18 @@ def fight(title, *options):
 
 
 def beside_forward():
-    def one(job):
-        shared, by = job
-        log = run('forward-%d-%d' % job, PLAYS + 'forward.play', '--fast-forward=%d' % by, '--fast-forward-button=r3', '--battle-speed=2',
-                  *([] if shared else ['--battle-speed-button=none']))
+    def one(by):
+        log = run('forward-%d' % by, PLAYS + 'forward.play', '--fast-forward=%d' % by, '--battle-speed=2')
         speed, part, found = 1, None, {}
         for said, change in re.findall(r'port play: (.*)|sys +speed: (\d) x', log):
             part = said or part
             speed = int(change or speed)
             found.setdefault(part, []).append(speed)
-        own = 3 if shared else 2
-        assert found['on'][0] == by and found['fight'][0] == 1 and set(found['fight'][:-1]) <= {1, own}, '%s: %s' % (job, found)
-        assert own in found['fight'] and found['again'][0] == by and found['off'] == [1], '%s: %s' % (job, found)
+        assert found['on'][0] == by and found['fight'][0] == 1 and set(found['fight'][:-1]) == {1, 3}, '%s: %s' % (by, found)
+        assert found['again'][0] == by and found['off'] == [1], '%s: %s' % (by, found)
 
-    list(POOL.map(one, itertools.product((0, 1), (3, 4))))
-    return 'it rests in a battle and is on again afterwards; both may have the same button'
+    list(POOL.map(one, (2, 4)))
+    return 'it rests in a battle and is on again afterwards; there the same button goes to the next speed'
 
 
 beside_forward.__name__ = 'forward'

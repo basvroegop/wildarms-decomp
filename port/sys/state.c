@@ -123,13 +123,12 @@ static void TurnTestPart( const void *from, void *to )
 #endif
 
 // "Controller Config." while it is open (port/game/controller.c): the game's six rows, then the port's, of which that of the maps is the last.
-// Those between were others; they get what is in force now.
+// Those between are one row now, and it gets what is in force.
 static void TurnRows( const void *from, void *to, int last )
 {
     memcpy( to, from, 6 * 2 * sizeof( int ) );
-    memcpy( (int *)to + 6 * 2, forwardButtons, sizeof( forwardButtons ) );
-    memcpy( (int *)to + 7 * 2, battleSpeedButtons, sizeof( battleSpeedButtons ) );
-    memcpy( (int *)to + 8 * 2, (const int *)from + last * 2, 2 * sizeof( int ) );
+    memcpy( (int *)to + 6 * 2, speedButtons, sizeof( speedButtons ) );
+    memcpy( (int *)to + 7 * 2, (const int *)from + last * 2, 2 * sizeof( int ) );
 }
 
 static void TurnNineRows( const void *from, void *to )

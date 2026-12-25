@@ -1,15 +1,13 @@
-# rows.play -- fast forward's row in "Controller Config.":  slot=N,name=TEXT  (the pictures: $name-1.png and $name-2.png)
+# rows.play -- the row "Speed" in "Controller Config.":  slot=N,name=TEXT  (the pictures: $name-1.png and $name-2.png)
 include port/tests/buttons/open.play
 let menu : padActionMasks+0x20:4                    # two words for each action: the first ones of Menu, Accept and Dash
 let menu2 : padActionMasks+0x24:4
 let accept : padActionMasks+0x28:4
 let dash : padActionMasks+0x48:4
 let held : padHeld:4
-loop 3                                              # from "Exit" to "Battle Speed"
+loop 3                                              # from "Exit" to "Speed"
     press up
 end
-press touchpad
-press up                                            # "Fast forward"
 press misc
 press right
 press back2
@@ -18,7 +16,7 @@ press up
 press back3                                         # not for "Dash"
 wait 10
 shot $name-1.png
-press down                                          # "Fast forward"
+press down                                          # "Speed"
 press l3                                            # a stick, when it is let go
 press right
 hold r3                                             # both: the settings menu, and no row changes
@@ -37,7 +35,7 @@ press left
 press triangle                                      # the only one of "Menu"
 wait 10
 shot $name-2.png
-loop 4
+loop 3
     press down
 end
 press cross                                         # "Exit" does not leave as long as "Menu" has none
@@ -45,12 +43,12 @@ wait 10
 if screens == 0
     fail an action without a button is let through
 end
-loop 10                                             # up to "Menu"
+loop 9                                             # up to "Menu"
     press up
 end
 press l3                                            # not for it either
 press r1
-loop 10
+loop 9
     press down
 end
 press cross

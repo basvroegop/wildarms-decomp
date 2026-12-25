@@ -274,7 +274,7 @@ unsigned Clock_Drag( unsigned worked );             // --slow=N: waits for N - 1
 /* ===== Fast forward (forward.c) ===== */
 
 extern int  forwardSpeed;                           // a setting: 0 off, 1 to 3 one less than the factor
-extern int  forwardButtons[2];                      // settings too: they switch it on and off (Input_ButtonOf)
+extern int  speedButtons[2];                        // settings too: they switch it on and off, and in a battle go to its next speed (Input_ButtonOf)
 
 unsigned Forward_Look( unsigned held );             // the buttons now, on the game's thread; without those it keeps from the game
 unsigned Forward_Taken( void );                     // those it keeps from the game, held or not
@@ -283,6 +283,7 @@ typedef struct {
     unsigned    sticks;                             // pressed since both were free
 } press_t;
 
+unsigned Speed_Buttons( void );                     // those of speedButtons that are neither the map's nor needed by the game
 int  Press_Counts( press_t *press, unsigned held, unsigned own );
 int  Forward_FoundButton( void );                   // while "Controller Config." is open: a button the game does not know, or 0
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
@@ -301,7 +302,6 @@ void Forward_DrawInCorner( int (*isWhite)( int x, int y ), unsigned *dots, int r
 /* ===== The speed of battles (battlespeed.c) ===== */
 
 extern int  battleSpeed;                            // a setting: one less than the factor
-extern int  battleSpeedButtons[2];                  // settings: they go to the next speed (Input_ButtonOf)
 
 unsigned BattleSpeed_Look( unsigned held );         // the buttons now, on the game's thread; without those it keeps from the game
 int  BattleSpeed_Now( void );                       // the speed for the next vertical blank: 1 to 4
