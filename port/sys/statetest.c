@@ -9,12 +9,17 @@
 // earlier calls have left on the stack. How many, and where, is said at the end. The picture on the screen is compared as well. Its first ones
 // differ, where the port shows more than the console: it begins anew with that (state.c).
 //
+// With --state-record the first half ends the run, and all of it goes to a file. --state-replay does the second half with that, in another run:
+// of another build, on another system, or from any place in the game. It is made by the machine that reads it and no format to rely on.
+//
 // "state-test:" is what the lines begin with, and states.py reads them.
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
 #include "state.h"
+#include "../include/state.h"
 
 #define MOST_CHUNKS     400
 #define MOST_BUTTONS    100000
@@ -25,6 +30,12 @@
 static struct {
     int from, pictures, every;
 } chosen;
+
+static char     recordPath[PATH_MAX], replayPath[PATH_MAX];
+static int      replayFrom;
+#ifdef OTHER_BUILD
+static int      testPart[3] = { 1, 2, 3 };      // the ordinary build does not have it, and an older one had two of them: see olderParts in state.c
+#endif
 
 static enum { NOTHING, FIRST, WAITS, AGAIN } phase;     // WAITS: for a moment to take it up
 
@@ -41,6 +52,19 @@ int StateTest_Choose( const char *argument )
     int count = sscanf( argument, "%d:%d:%d", &chosen.from, &chosen.pictures, &chosen.every );
 
     return count >= 2 && chosen.from > 0 && chosen.pictures > 0 && ( count == 2 || chosen.every > chosen.pictures );
+}
+
+int StateTest_ChooseRecord( const char *argument )
+{
+    return snprintf( recordPath, sizeof( recordPath ), "%s", argument ) < (int)sizeof( recordPath );
+}
+
+int StateTest_ChooseReplay( const char *argument )
+{
+    const char *name = strchr( argument, ':' );
+
+    replayFrom = atoi( argument );
+    return name && replayFrom > 0 && snprintf( replayPath, sizeof( replayPath ), "%s", name + 1 ) < (int)sizeof( replayPath );
 }
 
 int StateTest_IsAgain( void )
@@ -75,27 +99,11 @@ static void PlayAndNote( void )
     if ( !memcmp( before, memory, RAM_SIZE ) ) {
         return;
     }
-    if ( !writes && !( writes = malloc( MOST_WRITES * sizeof( *writes ) ) ) ) {
-        Port_Stop( "no memory for --state-test" );
-    }
     for ( i = 0; i < RAM_SIZE / 4 && writeCount < MOST_WRITES; i++ ) {
         if ( before[i] != memory[i] ) {
             writes[writeCount].number = number;
             writes[writeCount].at = i;
             writes[writeCount++].value = memory[i];
-        }
-    }
-}
-
-void StateTest_Play( void )
-{
-    if ( phase == FIRST ) {
-        PlayAndNote();
-    } else if ( !StateTest_IsAgain() ) {
-        Play_Frame();
-    } else {
-        for ( ; phase == AGAIN && written < writeCount && writes[written].number == number; written++ ) {
-            ( (unsigned *)RAM_BASE )[writes[written].at] = writes[written].value;
         }
     }
 }
@@ -120,8 +128,34 @@ static unsigned SumOfScreen( void )
     return Screen_Read( dots, &w, &h, &more, &by ) ? Sum( dots, w * by * h * by * sizeof( *dots ) ) : 0;
 }
 
+// The number of a chunk among those of the first time; -1 when it was not there. Another build may have them in another order.
+static int NumberOf( const char *name )
+{
+    const stateChunk_t  *chunk;
+    unsigned            at = 0;
+    int                 i;
+
+    for ( i = 0; ( chunk = State_NextChunk( &begin, &at ) ) && strcmp( chunk->name, name ); i++ ) {
+    }
+    return chunk ? i : -1;
+}
+
+static void TakeSum( int i, unsigned sum )
+{
+    if ( i < 0 ) {
+        return;
+    }
+    if ( phase == FIRST ) {
+        sums[number][i] = sum;
+    } else if ( sums[number][i] != sum ) {
+        firstWrong[i] = wrong[i]++ ? firstWrong[i] : number;
+        lastWrong[i] = number;
+    }
+}
+
 static void TakeSums( void )
 {
+    static int          numbers[MOST_CHUNKS];   // and 1 more: 0 is not known yet
     const stateChunk_t  *chunk;
     unsigned            at = 0;
     int                 i;
@@ -130,21 +164,11 @@ static void TakeSums( void )
         return;
     }
     State_KeepIn( &now );
-    for ( i = 0; i <= MOST_CHUNKS; i++ ) {
-        unsigned sum = 0;
-
-        if ( i == MOST_CHUNKS ) {
-            sum = SumOfScreen();
-        } else if ( ( chunk = State_NextChunk( &now, &at ) ) ) {
-            sum = Sum( chunk + 1, chunk->size );
-        }
-        if ( phase == FIRST ) {
-            sums[number][i] = sum;
-        } else if ( sums[number][i] != sum ) {
-            firstWrong[i] = wrong[i]++ ? firstWrong[i] : number;
-            lastWrong[i] = number;
-        }
+    for ( i = 0; i < MOST_CHUNKS && ( chunk = State_NextChunk( &now, &at ) ); i++ ) {
+        numbers[i] = numbers[i] ? numbers[i] : NumberOf( chunk->name ) + 1;
+        TakeSum( numbers[i] - 1, Sum( chunk + 1, chunk->size ) );
     }
+    TakeSum( MOST_CHUNKS, SumOfScreen() );
 }
 
 // What is not the same after the last picture, in words.
@@ -152,18 +176,19 @@ static void Compare( void )
 {
     const stateChunk_t  *chunk, *before;
     unsigned            at = 0, i;
-    int                 words, n = 0;
+    int                 words, n;
 
     State_KeepIn( &now );
-    for ( ; ( chunk = State_NextChunk( &now, &at ) ); n++ ) {
+    while ( ( chunk = State_NextChunk( &now, &at ) ) ) {
         const unsigned *a = (const unsigned *)( chunk + 1 ), *b;
 
+        n = NumberOf( chunk->name );
         before = State_FindChunk( &end, chunk->name );
-        b = (const unsigned *)( before + 1 );
-        if ( !before || before->size != chunk->size ) {
-            Log_Always( "state-test: %s has another size", chunk->name );
+        if ( n < 0 || !before || before->size != chunk->size ) {
+            Log_Always( "state-test: %s was not there or has another size", chunk->name );
             continue;
         }
+        b = (const unsigned *)( before + 1 );
         for ( i = words = 0; i < chunk->size / 4; i++ ) {
             if ( a[i] != b[i] && words++ < MOST_WORDS ) {
                 Log_Always( "state-test: %s +0x%X: 0x%08X, and was 0x%08X", chunk->name, i * 4, a[i], b[i] );
@@ -177,15 +202,62 @@ static void Compare( void )
     Log_Always( "state-test: screen: %d pictures from %d to %d", wrong[MOST_CHUNKS], firstWrong[MOST_CHUNKS], lastWrong[MOST_CHUNKS] );
 }
 
-static void Begin( void )
+/* ===== In another run ===== */
+
+static void Pass( FILE *file, int isWritten, void *data, unsigned size )
+{
+    if ( ( isWritten ? fwrite( data, 1, size, file ) : fread( data, 1, size, file ) ) != size ) {
+        Port_Stop( "the file of --state-record or --state-replay is not whole" );
+    }
+}
+
+static void PassBody( FILE *file, int isWritten, stateBody_t *body )
+{
+    Pass( file, isWritten, &body->size, sizeof( body->size ) );
+    if ( !isWritten ) {
+        body->room = body->size;
+        body->data = malloc( body->size );
+    }
+    Pass( file, isWritten, body->data, body->size );
+}
+
+static void MakeRoom( void )
 {
     if ( !sums ) {
-        sums = malloc( ( chosen.pictures + 1 ) * sizeof( *sums ) );
+        sums = calloc( chosen.pictures + 1, sizeof( *sums ) );
         buttons = malloc( MOST_BUTTONS * sizeof( *buttons ) );
-        if ( !sums || !buttons ) {
+        writes = malloc( MOST_WRITES * sizeof( *writes ) );
+        if ( !sums || !buttons || !writes ) {
             Port_Stop( "no memory for --state-test" );
         }
     }
+}
+
+static void PassAll( const char *path, int isWritten )
+{
+    FILE *file = fopen( path, isWritten ? "wb" : "rb" );
+
+    if ( !file ) {
+        Port_Stop( "%s cannot be opened", path );
+    }
+    Pass( file, isWritten, &chosen, sizeof( chosen ) );
+    Pass( file, isWritten, &beginFrame, sizeof( beginFrame ) );
+    Pass( file, isWritten, &buttonCount, sizeof( buttonCount ) );
+    Pass( file, isWritten, &writeCount, sizeof( writeCount ) );
+    MakeRoom();
+    PassBody( file, isWritten, &begin );
+    PassBody( file, isWritten, &end );
+    Pass( file, isWritten, sums, ( chosen.pictures + 1 ) * sizeof( *sums ) );
+    Pass( file, isWritten, buttons, buttonCount * sizeof( *buttons ) );
+    Pass( file, isWritten, writes, writeCount * sizeof( *writes ) );
+    fclose( file );
+}
+
+/* ===== The test ===== */
+
+static void Begin( void )
+{
+    MakeRoom();
     State_KeepIn( &begin );
     Log_Always( "state-test: begins at frame %d, %u bytes, sound at %u", frameCount, begin.size, Sound_WavBytes() );
     memset( wrong, 0, sizeof( wrong ) );
@@ -196,10 +268,8 @@ static void Begin( void )
     phase = FIRST;
 }
 
-static void TakeUp( void )
+static void TakenUp( const char *objection )
 {
-    const char *objection = State_TakeFrom( &begin );
-
     if ( objection ) {
         Port_Stop( "--state-test: %s", objection );
     }
@@ -229,11 +299,15 @@ void StateTest_Frame( void )
             State_KeepIn( &end );
             Log_Always( "state-test: first sound to %u", Sound_WavBytes() );
             phase = WAITS;
+            if ( *recordPath ) {
+                PassAll( recordPath, 1 );
+                Port_Exit( 0 );
+            }
         }
         break;
     case WAITS:
-        if ( !State_NotNow( &begin ) ) {
-            TakeUp();
+        if ( !*replayPath && !State_NotNow( &begin ) ) {
+            TakenUp( State_TakeFrom( &begin ) );
         }
         break;
     case AGAIN:
@@ -243,7 +317,34 @@ void StateTest_Frame( void )
             Log_Always( "state-test: ends at frame %d, second sound to %u", frameCount, Sound_WavBytes() );
             Compare();
             phase = NOTHING;
+            if ( *replayPath ) {
+                Port_Exit( 0 );
+            }
         }
         break;
     }
 }
+
+// At each picture that has been drawn, also of the title and of screens with a loop of their own.
+void StateTest_Play( void )
+{
+    if ( *replayPath && phase == NOTHING && frameCount >= replayFrom ) {
+        PassAll( replayPath, 0 );
+        chosen.from = 0x7FFFFFFF;
+        phase = WAITS;
+        State_AskTake( &begin, TakenUp );
+    }
+    if ( phase == FIRST ) {
+        PlayAndNote();
+    } else if ( !StateTest_IsAgain() ) {
+        Play_Frame();
+    } else {
+        for ( ; phase == AGAIN && written < writeCount && writes[written].number == number; written++ ) {
+            ( (unsigned *)RAM_BASE )[writes[written].at] = writes[written].value;
+        }
+    }
+}
+
+#ifdef OTHER_BUILD
+STATE_PART( 2, testPart );
+#endif

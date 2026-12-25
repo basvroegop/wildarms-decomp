@@ -9,7 +9,7 @@ typedef struct {
     unsigned    roots[2];                       // the first tag of each picture's list
 } momentPlaces_t;                               // addresses in the console's memory
 
-typedef struct {
+typedef struct moment {
     int         map;                            // MapView_PlaceName has its name
     int         seconds;                        // played
     int         gella;

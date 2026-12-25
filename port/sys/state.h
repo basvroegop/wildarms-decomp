@@ -2,6 +2,8 @@
 #ifndef SYS_STATE_H
 #define SYS_STATE_H
 
+struct moment;                                  // ../include/moment.h
+
 typedef struct {
     unsigned char   *data;                      // chunks, see state.c
     unsigned        size, room;
@@ -20,8 +22,13 @@ const stateChunk_t *State_NextChunk( const stateBody_t *in, unsigned *at );     
 const stateChunk_t *State_FindChunk( const stateBody_t *in, const char *name );
 
 // These wait for the next moment that is good for it, and call "then" on the game's thread: NULL, or why it has not been done. One at a time.
+// Taking one up goes from everywhere: where the game's main loop does not run, the game's program is started for it.
 void State_AskKeep( stateBody_t *to, void (*then)( const char *wrong ) );
 void State_AskTake( stateBody_t *from, void (*then)( const char *wrong ) );
+
+const char *State_CannotKeep( void );           // why there can be no state of now, or NULL. For the menu, at a moment of State_Look
+const char *State_Objection( const stateBody_t *from );     // why this one can never be taken up, or NULL
+void State_ReadMoment( const stateBody_t *from, struct moment *to );
 
 // at once, for one who is called at such a moment
 const char *State_NotNow( const stateBody_t *take );        // why not, or NULL; take NULL: why one cannot be kept
@@ -30,6 +37,8 @@ const char *State_TakeFrom( const stateBody_t *from );
 
 // statetest.c
 int  StateTest_Choose( const char *argument );  // --state-test; 0 when it is wrong
+int  StateTest_ChooseRecord( const char *argument );    // --state-record
+int  StateTest_ChooseReplay( const char *argument );    // --state-replay
 void StateTest_Frame( void );                   // the game waits for the screen: a moment for a state
 void StateTest_Note( unsigned buttons );        // the game has got these
 void StateTest_Play( void );                    // the turn of the scripted player

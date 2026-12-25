@@ -260,6 +260,12 @@ static void DoBootWork( void )
 
 /* ===== One program after another ===== */
 
+void Program_StartGame( void )
+{
+    DoBootWork();
+    Program_StartFile( GAME_PROGRAM );
+}
+
 void Program_RunAll( void )
 {
     unsigned from, to;

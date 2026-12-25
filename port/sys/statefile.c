@@ -1,0 +1,270 @@
+// statefile.c -- save states as files (what is in one: state.c)
+//
+// They lie in the folder "states" beside the memory cards, or where --states says: state-01.wastate to state-40.wastate. Like the player's
+// settings they are only for a run with a window, unless --states names a folder. Each is written beside its place and
+// then takes the name (files.c), so there is never half a state, and one that is written over is there until the new one is.
+//
+// A file: stateHead_t; a small picture, three bytes a dot; and the packed body (pack.c). The head says what the page of the menu shows, so that
+// one need not read all of a file for it. Everything in it is numbers of 32 bits, on every system the same way round. There is a sum over
+// the head, and one over all that follows: a file that is cut off, changed or no state at all is not taken up.
+//
+// A state belongs to a disc: the head has a sum over that one's description of itself. And to the port's own version, but that is for
+// state.c to say, part by part.
+#define _GNU_SOURCE
+#include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+#include "port.h"
+#include "pack.h"
+#include "state.h"
+#include "statefile.h"
+
+#define MARK            "WASTATE\n"
+#define VERSION         1
+#define MOST_BODY       0x4000000               // bytes; one has about 0x3A0000
+#define DESCRIPTION     16                      // the sector of the disc's
+
+typedef struct {
+    char        mark[8];
+    unsigned    version, size;                  // of this head
+    unsigned    disc;                           // the sum of its description
+    unsigned    keptAt;                         // the computer's clock: seconds since 1970
+    moment_t    moment;
+    unsigned    pictureW, pictureH;
+    unsigned    body, packed;                   // bytes
+    unsigned    restSum;                        // of the picture and the packed body
+    unsigned    headSum;                        // of all before this
+} stateHead_t;
+
+static char     folder[PATH_MAX - 40];
+static int      isChosen;
+
+int StateFiles_Choose( const char *name )
+{
+    if ( !*name || strlen( name ) >= sizeof( folder ) ) {
+        return 0;
+    }
+    isChosen = 1;
+    strcpy( folder, name );
+    return 1;
+}
+
+void StateFiles_Init( int playerFile )
+{
+    char path[PATH_MAX];
+
+    if ( !isChosen && playerFile ) {
+        Package_DataPath( "states", path );
+        if ( strlen( path ) < sizeof( folder ) ) {
+            strcpy( folder, path );
+        }
+    }
+}
+
+static const char *PathOf( int number )
+{
+    static char path[PATH_MAX];
+
+    snprintf( path, sizeof( path ), "%s/state-%02d.wastate", folder, number );
+    return path;
+}
+
+static unsigned DiscSum( void )
+{
+    static unsigned sum;
+    unsigned char   sector[SECTOR_BYTES];
+
+    if ( !sum ) {
+        Disc_ReadSector( DESCRIPTION, sector );
+        sum = Port_Sum( 0, sector, sizeof( sector ) );
+    }
+    return sum;
+}
+
+/* ===== Reading ===== */
+
+static int ReadAll( int fd, void *to, unsigned size )
+{
+    char *at = to;
+
+    while ( size ) {
+        ssize_t n = read( fd, at, size );
+
+        if ( n < 0 && errno == EINTR ) {
+            continue;
+        }
+        if ( n <= 0 ) {
+            errno = n ? errno : 0;
+            return 0;
+        }
+        at += n;
+        size -= n;
+    }
+    return 1;
+}
+
+static const char   damaged[] = "This file is damaged.";
+
+// The head and the picture; the file goes on with the packed body. NULL, or what is wrong. A picture is the caller's to free, also then.
+static const char *ReadHead( int fd, stateHead_t *head, unsigned char **picture )
+{
+    struct stat file;
+
+    *picture = NULL;
+    if ( !ReadAll( fd, head, sizeof( *head ) ) ) {
+        return errno ? strerror( errno ) : damaged;
+    }
+    if ( memcmp( head->mark, MARK, 8 ) ) {
+        return "This file is not a save state.";
+    }
+    if ( head->version != VERSION ) {
+        return "It is from a newer port than this.";
+    }
+    if ( head->size != sizeof( *head ) || head->headSum != Port_Sum( 0, head, offsetof( stateHead_t, headSum ) )
+         || head->pictureW > PICTURE_MOST_W || head->pictureH > PICTURE_MOST_H || !head->body || head->body > MOST_BODY
+         || head->packed > Pack_Most( head->body ) || fstat( fd, &file )
+         || file.st_size != sizeof( *head ) + head->pictureW * head->pictureH * 3 + head->packed ) {
+        return damaged;
+    }
+    *picture = malloc( head->pictureW * head->pictureH * 3 + 1 );
+    if ( !*picture || !ReadAll( fd, *picture, head->pictureW * head->pictureH * 3 ) ) {
+        return damaged;
+    }
+    return head->disc != DiscSum() ? "It belongs to another disc." : NULL;
+}
+
+void StateFile_Look( int number, stateFile_t *to )
+{
+    stateHead_t head;
+    int         fd = *folder ? open( PathOf( number ), O_RDONLY | O_NONBLOCK | O_CLOEXEC ) : -1;
+
+    free( to->picture );
+    memset( to, 0, sizeof( *to ) );
+    if ( fd < 0 ) {
+        if ( *folder && errno != ENOENT && errno != ENOTDIR ) {
+            to->number = number;
+            to->wrong = strerror( errno );
+        }
+        return;
+    }
+    to->number = number;
+    to->wrong = ReadHead( fd, &head, &to->picture );
+    close( fd );
+    if ( to->picture ) {
+        to->keptAt = head.keptAt;
+        to->moment = head.moment;
+        to->pictureW = head.pictureW;
+        to->pictureH = head.pictureH;
+    }
+}
+
+const char *StateFile_Read( int number, stateBody_t *to )
+{
+    int             fd = open( PathOf( number ), O_RDONLY | O_NONBLOCK | O_CLOEXEC );
+    unsigned char   *picture, *packed = NULL;
+    const char      *wrong;
+    stateHead_t     head;
+
+    if ( fd < 0 ) {
+        return strerror( errno );
+    }
+    wrong = ReadHead( fd, &head, &picture );
+    if ( !wrong ) {
+        packed = malloc( head.packed );
+        to->data = realloc( to->data, head.body );
+        to->room = to->size = head.body;
+        if ( !packed || !to->data ) {
+            Port_Stop( "no memory for a save state" );
+        }
+        if ( !ReadAll( fd, packed, head.packed )
+             || Port_Sum( Port_Sum( 0, picture, head.pictureW * head.pictureH * 3 ), packed, head.packed ) != head.restSum
+             || !Pack_Undo( packed, head.packed, to->data, head.body ) ) {
+            wrong = damaged;
+        }
+    }
+    close( fd );
+    free( picture );
+    free( packed );
+    return wrong ? wrong : State_Objection( to );
+}
+
+/* ===== Writing ===== */
+
+int StateFiles_Free( void )
+{
+    struct stat file;
+    int         number;
+
+    for ( number = 1; number <= STATE_FILES; number++ ) {
+        if ( lstat( PathOf( number ), &file ) ) {
+            return number;
+        }
+    }
+    return 0;
+}
+
+const char *StateFiles_Folder( void )
+{
+    return folder;
+}
+
+const char *StateFile_Write( int number, const stateBody_t *body, const unsigned char *picture, int w, int h )
+{
+    unsigned        pictureSize = w * h * 3, began = Clock_Microseconds();
+    unsigned char   *file = malloc( sizeof( stateHead_t ) + pictureSize + Pack_Most( body->size ) );
+    unsigned char   *packed = file + sizeof( stateHead_t ) + pictureSize;
+    stateHead_t     *head = (stateHead_t *)file;
+    char            target[PATH_MAX];
+    int             inFolder, done;
+
+    if ( !file ) {
+        Port_Stop( "no memory for a save state" );
+    }
+    memset( head, 0, sizeof( *head ) );
+    memcpy( head->mark, MARK, 8 );
+    head->version = VERSION;
+    head->size = sizeof( *head );
+    head->disc = DiscSum();
+    head->keptAt = time( NULL );
+    State_ReadMoment( body, &head->moment );
+    head->pictureW = w;
+    head->pictureH = h;
+    head->body = body->size;
+    memcpy( file + sizeof( *head ), picture, pictureSize );
+    head->packed = Pack( body->data, body->size, packed );
+    head->restSum = Port_Sum( 0, file + sizeof( *head ), pictureSize + head->packed );
+    head->headSum = Port_Sum( 0, head, offsetof( stateHead_t, headSum ) );
+
+    Package_MakeFolders( PathOf( number ) );
+    inFolder = File_OpenFolder( PathOf( number ), target );
+    done = inFolder >= 0 && !flock( inFolder, LOCK_EX )
+           && File_Replace( target, inFolder, file, packed + head->packed - file );
+    Log_Always( "state: %s %s%s, %u bytes, %u ms", target, done ? "written" : "cannot be written: ", done ? "" : strerror( errno ),
+                (unsigned)( packed + head->packed - file ), ( Clock_Microseconds() - began ) / 1000 );
+    free( file );
+    if ( !done ) {
+        int wrong = errno;
+
+        if ( inFolder >= 0 ) {
+            close( inFolder );
+        }
+        return strerror( wrong );
+    }
+    close( inFolder );
+    return NULL;
+}
+
+const char *StateFile_Remove( int number )
+{
+    int failed = unlink( PathOf( number ) );
+
+    Log_Always( "state: %s %s%s", PathOf( number ), failed ? "cannot be thrown away: " : "thrown away", failed ? strerror( errno ) : "" );
+    return failed ? strerror( errno ) : NULL;
+}

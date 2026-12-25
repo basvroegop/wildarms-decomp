@@ -11,6 +11,10 @@
 // or port/stateless.txt says it of the whole file. The variables of the game's own C (src/) are found by modtool. Linking fails when a variable
 // is in none of these (modtool states), and port/tests/states.py when an address of ours is in a state.
 //
+// States have to outlive the build they come from. So port/stateparts.txt has every part there has ever been with its version and its size, and
+// linking also fails when one is not in there (port/tools/stateparts.py): a part that has changed needs the next version, and
+// something that turns the old one into it (olderParts in state.c). A new part begins anew when a state lacks it.
+//
 // What a part holds must mean the same in every build and on every system: no pointers of ours, no `long` in port/sys/. A part that is
 // laid out in another way gets the next version. For a table that is made when it is first needed and then left out there is a trap:
 // the state may come from a program that had it into one that has not. So make it at the start, or keep it.

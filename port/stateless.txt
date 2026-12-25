@@ -42,8 +42,9 @@ port/sys/mapworld.c      while the large map is open
 port/sys/middletest.c    for tests
 port/sys/mips.c          for tests
 port/sys/modules.c       which functions are where: this program's own
+port/sys/pack.c          tables that are made anew for each use
 port/sys/package.c       the player's folders
-port/sys/pause.c         no state is made or taken up while the game is held
+port/sys/pause.c         the port's own screens hold the game; a state is made as if they did not, and none is taken up meanwhile
 port/sys/play.c          the scripted player
 port/sys/explore.c       the scripted player's
 port/sys/program.c       which program runs: always WILDARMS.EXE
@@ -52,12 +53,13 @@ port/sys/rows.c          this program's threads
 port/sys/rush.c          no state is made in a rush, and the picture that fades over is this program's
 port/sys/screen.c        the picture; state.c keeps the console's video memory, and libgpu.c says again what is shown
 port/sys/seen.c          state.c keeps it packed
-port/sys/setmenu.c       while the settings are open, no state is made
+port/sys/setmenu.c       a screen of the port's own
 port/sys/settings.c      settings are the player's
 port/sys/soundtwins.c    for tests
 port/sys/stage.c         the wider picture, which the game's next pictures make again (Stage_TakenUp)
 port/sys/startline.c     on the title and where a save is chosen
 port/sys/state.c         itself
+port/sys/statefile.c     where the files are, the disc's sum
 port/sys/statetest.c     for tests
 port/sys/twins.c         for tests
 port/sys/window.c        the window

@@ -238,5 +238,6 @@ void Stream_Render( short *out, int count )
 
 /* ===== Save states (state.h) ===== */
 
-STATE_PART( 1, playing, position, held, wantFilter, wantFile, wantChannel, sectorSamples, untilSector, past, phase, waiting, waitingFirst, waitingCount, last );
+STATE_PART( 1, playing, position, wantFilter, wantFile, wantChannel, sectorSamples, untilSector, past, phase, waiting, waitingFirst, waitingCount, last );
 STATE_OUT( "a table, made at the start", weights );
+STATE_OUT( "of the port's own screens: a state can be made while one is open", held );

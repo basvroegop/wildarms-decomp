@@ -29,6 +29,7 @@
 #include "../include/state.h"
 
 #define PATIENCE        600                     // pictures that a request waits for a good moment
+#define OWN_LOOP        8                       // the same, for the end of a loop that is not the game's main one
 
 typedef struct {
     int         blank;                          // Clock_VBlanks
@@ -42,7 +43,7 @@ extern const statePart_t    __start_state_parts[], __stop_state_parts[];        
 static void *AddChunk( stateBody_t *to, const char *name, int kind, int version, unsigned size )
 {
     unsigned    whole = sizeof( stateChunk_t ) + ( ( size + 7 ) & ~7 );
-    stateChunk_t     *chunk;
+    stateChunk_t    *chunk;
 
     if ( to->size + whole > to->room ) {
         unsigned char *more = realloc( to->data, to->size + whole + 0x100000 );
@@ -66,7 +67,7 @@ static void *AddChunk( stateBody_t *to, const char *name, int kind, int version,
 
 const stateChunk_t *State_NextChunk( const stateBody_t *in, unsigned *at )
 {
-    const stateChunk_t   *chunk = (const stateChunk_t *)( in->data + *at );
+    const stateChunk_t  *chunk = (const stateChunk_t *)( in->data + *at );
     unsigned        left = in->size - *at;
 
     if ( left < sizeof( *chunk ) || chunk->size > left - sizeof( *chunk ) ) {
@@ -78,7 +79,7 @@ const stateChunk_t *State_NextChunk( const stateBody_t *in, unsigned *at )
 
 const stateChunk_t *State_FindChunk( const stateBody_t *in, const char *name )
 {
-    const stateChunk_t   *chunk;
+    const stateChunk_t  *chunk;
     unsigned        at = 0;
 
     while ( ( chunk = State_NextChunk( in, &at ) ) && strcmp( chunk->name, name ) ) {
@@ -102,6 +103,40 @@ static void *AreaAt( int area )
 /* ===== The parts ===== */
 
 #define JUMPS       "jumps"                         // jump_t
+
+// Parts that were laid out in another way before: what makes today's out of such a one, so that the states of then can still be taken up. When
+// a part gets the next version its old one goes in here, or states with it are refused.
+typedef struct {
+    const char  *name;
+    int         version;
+    unsigned    size;
+    void        (*turn)( const void *from, void *to );
+} olderPart_t;
+
+#ifdef OTHER_BUILD                                  // port/Makefile, "other": the tests have one that differs in this too
+static void TurnTestPart( const void *from, void *to )
+{
+    memcpy( to, from, 2 * sizeof( int ) );
+    ( (int *)to )[2] = 7;
+}
+#endif
+
+static const olderPart_t    olderParts[] = {
+#ifdef OTHER_BUILD
+    { "sys/statetest.c:testPart", 1, 2 * sizeof( int ), TurnTestPart },
+#endif
+    { NULL }
+};
+
+static const olderPart_t *OlderPart( const stateChunk_t *chunk )
+{
+    const olderPart_t *older = olderParts;
+
+    while ( older->name && ( strcmp( older->name, chunk->name ) || older->version != chunk->version || older->size != chunk->size ) ) {
+        older++;
+    }
+    return older->name ? older : NULL;
+}
 
 static const char *PartName( const statePart_t *part )
 {
@@ -212,33 +247,32 @@ void State_KeepIn( stateBody_t *to )
     Log_Print( LOG_SYS, "state: kept, %u bytes, %u us", to->size, Clock_Microseconds() - began );
 }
 
-// Why a state cannot be taken up, or NULL. Nothing has been touched yet.
-static const char *Objection( const stateBody_t *from )
+const char *State_Objection( const stateBody_t *from )
 {
-    static char         text[200];
+    static const char   damaged[] = "This state is damaged.";
     const statePart_t   *part;
-    const stateChunk_t       *chunk = State_FindChunk( from, "when" );
+    const stateChunk_t  *chunk = State_FindChunk( from, "when" );
     int                 i;
 
     if ( !chunk || chunk->size != sizeof( when_t ) || chunk->version != 1 ) {
-        return "the state is damaged";
+        return damaged;
     }
     for ( i = 0; i < AREAS; i++ ) {
         chunk = State_FindChunk( from, areas[i].name );
         if ( !chunk || chunk->size != areas[i].size ) {
-            return "the state is damaged";
+            return damaged;
         }
     }
     chunk = State_FindChunk( from, JUMPS );
     if ( !chunk || chunk->size % sizeof( jump_t ) ) {
-        return "the state is damaged";
+        return damaged;
     }
     for ( part = __start_state_parts; part < __stop_state_parts; part++ ) {
         chunk = part->kind == STATE_IS_OUT ? NULL : State_FindChunk( from, PartName( part ) );
-        if ( chunk && ( chunk->version != part->version || chunk->size != part->size ) ) {
-            snprintf( text, sizeof( text ), "the state is from another version of the port: %s has version %d and %u bytes, not %d and %u",
-                      chunk->name, chunk->version, chunk->size, part->version, part->size );
-            return text;
+        if ( chunk && ( chunk->version != part->version || chunk->size != part->size ) && !OlderPart( chunk ) ) {
+            Log_Always( "state: %s has version %d and %u bytes, not %d and %u", chunk->name, chunk->version, chunk->size, part->version,
+                        part->size );
+            return chunk->version > part->version ? "It is from a newer port than this." : "It is from an older port than this can read.";
         }
     }
     return NULL;
@@ -257,19 +291,28 @@ static void TakeParts( const stateBody_t *from )
         chunk = State_FindChunk( from, PartName( part ) );
         if ( !chunk ) {
             Log_Always( "state: it has no %s, which begins anew", PartName( part ) );
+        } else if ( chunk->version != part->version || chunk->size != part->size ) {
+            Log_Always( "state: %s has version %d, and is made into %d", chunk->name, chunk->version, part->version );
+            OlderPart( chunk )->turn( chunk + 1, PartAt( part ) );
+            continue;
         }
         memcpy( PartAt( part ), chunk ? (const void *)( chunk + 1 ) : StartValue( part ), part->size );
     }
 }
 
+void State_ReadMoment( const stateBody_t *from, moment_t *to )
+{
+    *to = ( (const when_t *)( State_FindChunk( from, "when" ) + 1 ) )->moment;
+}
+
 // The game goes on with this. NULL, or why not: then nothing has happened.
 const char *State_TakeFrom( const stateBody_t *from )
 {
-    const char      *wrong = Objection( from );
+    const char      *wrong = State_Objection( from );
     unsigned        began = Clock_Microseconds();
     unsigned char   jump[64];
     const when_t    *when;
-    const stateChunk_t   *chunk;
+    const stateChunk_t  *chunk;
     int             i;
 
     if ( wrong ) {
@@ -361,12 +404,32 @@ const char *State_NotNow( const stateBody_t *take )
     return objection ? objection : !Program_IsPlayed() ? "no game has begun" : NULL;
 }
 
-// At each picture of the game's main loop.
+static const void   *frameNow;                  // of VSync, on the game's stack
+static int          isInLoop;                   // the game's main loop has called it
+
 static void Look( void )
+{
+    isInLoop = Program_IsInLoop( frameNow );
+    if ( isInLoop ) {
+        Moment_Places( &places );
+    }
+}
+
+void State_Look( const void *frame )
+{
+    frameNow = frame;
+    Port_Apart( Look );
+}
+
+const char *State_CannotKeep( void )
+{
+    return isInLoop ? State_NotNow( NULL ) : Program_IsPlayed() ? "the game is in the middle of something" : "no game has begun";
+}
+
+static void DoWhatIsAsked( void )
 {
     const char *wrong;
 
-    Moment_Places( &places );
     StateTest_Frame();
     if ( !asked.body ) {
         return;
@@ -384,13 +447,32 @@ static void Look( void )
     asked.then( wrong );
 }
 
-int State_Frame( const void *frame, int mode )
+int State_Frame( int mode )
 {
-    if ( !Program_IsInLoop( frame ) ) {
-        return mode;
+    if ( isInLoop ) {
+        Port_Apart( DoWhatIsAsked );
+        return *(const int *)places.vsyncMode;
     }
-    Port_Apart( Look );
-    return *(const int *)places.vsyncMode;
+    // the title, or a screen with a loop of its own: such a one may be over in a moment
+    if ( asked.body && asked.isTake && !Card_IsBusy() && ( strcmp( Program_Name(), "main" ) || ++asked.waited > OWN_LOOP ) ) {
+        Log_Print( LOG_SYS, "state: the game's program is started for it" );
+        asked.waited = 0;
+        Program_StartGame();
+    }
+    return mode;
+}
+
+/* ===== For the build: what the parts are (port/tools/stateparts.py) ===== */
+
+void State_PrintParts( void )
+{
+    const statePart_t *part;
+
+    for ( part = __start_state_parts; part < __stop_state_parts; part++ ) {
+        if ( part->kind != STATE_IS_OUT ) {
+            printf( "%s %d %u\n", PartName( part ), part->version, part->size );
+        }
+    }
 }
 
 /* ===== For the scripted player (play.c) ===== */

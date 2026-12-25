@@ -69,6 +69,8 @@ void Package_Warn( const char *format, ... ) __attribute__(( format( printf, 1, 
 
 int  File_WriteAll( int fd, const void *data, unsigned size );
 int  File_OpenFolder( const char *path, char *target );     // target: the path with its links followed, PATH_MAX bytes
+unsigned Port_Sum( unsigned before, const void *data, unsigned size );   // CRC-32, as in PNG files: of these bytes, behind those with the sum
+                                                                        // "before" (0: none). In pack.c
 int  File_Replace( const char *target, int folder, const void *data, unsigned size );   // 0: as it was, and errno why
 
 /* ===== What the player can set (settings.c), and the screen for it (setmenu.c) ===== */
@@ -213,6 +215,7 @@ int  Program_Count( void );                         // how many have been starte
 // past 16 MB. No primitive may lie in it (port/README.md, 3). Ask once, and keep it in a static pointer: that is NULL again then.
 void *Program_Memory( unsigned size );
 int  Program_IsInLoop( const void *frame );          // whether the function with this frame was called by the game's main loop
+void Program_StartGame( void ) __attribute__(( noreturn ));     // WILDARMS.EXE, as if the logos and the title had been there
 int  Program_IsPlayed( void );                      // "main", and not as the demonstration that the title shows
 
 /* ===== The disc (disc.c) ===== */
@@ -628,9 +631,11 @@ void ButtonArt_DrawTitle( int set, titlePicture_t game, titlePicture_t to );    
 /* ===== Save states (state.c) ===== */
 
 void State_Init( void );                            // before the first program
-int  State_Frame( const void *frame, int mode );    // the game waits for the screen, in the function with this frame; what it waits for
+void State_Look( const void *frame );               // the game waits for the screen, in the function with this frame
+int  State_Frame( int mode );                       // the same moment, after the menu; what the game waits for. It may not return
 void State_KeepSlot( int slot );                    // for play.c, in memory, at the next moment that is good for it
 int  State_TakeSlot( int slot );                    // 0: there is none
+void State_PrintParts( void );                      // --state-parts
 int  State_IsAsked( void );                         // that has not come yet
 #define STATE_SLOTS         4
 // what the parts of port/psyq/ do when another game is taken up
