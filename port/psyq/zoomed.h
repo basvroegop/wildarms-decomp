@@ -8,6 +8,7 @@ typedef struct {
                                                 // game leaves black
     double          by;                         // so many dots of the screen's for one of these
     int             x0, y0, x1, y1;             // nothing is seen beyond these, the last ones left out; for a window round the leader
+    int             isDirect;                   // each shape goes on the stage by itself: a ground that leans has no dots to be kept even
     unsigned short  colour;                     // where nothing is drawn
     const void      *follows;                   // shapes of the screen's that belong to a place of the field, and how far they move with it
     int             followsSize, followsX, followsY;

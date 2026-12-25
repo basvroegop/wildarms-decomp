@@ -226,15 +226,17 @@ static int LastOfGround( void )
 
 void Zoomed_Draw( void )
 {
-    int         second = Stage_Second( draw.clipY0, draw.clipY1 ), at, last = LastOfGround(), isPlaced = 0;
+    int         second = Stage_Second( draw.clipY0, draw.clipY1 ), at, last = LastOfGround(), isPlaced = view.isDirect;
     drawState_t usual = draw;
     box_t       box;
 
     draw.window = 0;
     // the last picture that was put there may still wait to be drawn, and has to be before "placed" changes
     Laid_Read( STAGE_X - wideBy, VRAM_H + second * STAGE_STEP, STAGE_X - wideBy, VRAM_H + second * STAGE_STEP );
-    FindPlaces( &placed[second], second );
-    Clear( second );
+    if ( !view.isDirect ) {
+        FindPlaces( &placed[second], second );
+        Clear( second );
+    }
     box.x0 = placed[second].x0;
     box.x1 = placed[second].x1;
     box.y0 = placed[second].top + ( tallBy ? 0 : STRIP );
@@ -258,7 +260,11 @@ void Zoomed_Draw( void )
         } else if ( isPlaced ) {
             const zoomPart_t *part = &parts[PART( words[at] )];
 
-            Wide_OnScreen( word, length, KIND( words[at] ), part->x, part->x0, part->x1 );
+            if ( part->isOnScreen ) {
+                Wide_OnScreen( word, length, KIND( words[at] ), part->x, part->y, part->x0, part->x1 );
+            } else {
+                Wide_OnGround( word, length, view.by, view.left, view.top );
+            }
         } else {
             DrawPart( word, length, &parts[PART( words[at] )], KIND( words[at] ), second );
         }

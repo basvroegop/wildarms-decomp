@@ -44,7 +44,9 @@ s32  Backdrops_Begin( s32 buf );
 s32  Backdrops_Step( progRec_t *rec, u_long **ot );
 void Backdrops_DrawAnim( progRec_t *rec, s32 isOnGround );
 void Backdrops_GoOn( s32 buf, s32 side );
+void Backdrops_SkyOn( s32 buf, s32 side );
 s32  Backdrops_IsKnown( const u_long *word );
+s32  Backdrops_IsOverGround( const progRec_t *rec );
 
 // sides.c, for zoom.c
 void Sides_Keep( void );                // the console's memory as it is now

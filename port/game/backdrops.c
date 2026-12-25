@@ -257,16 +257,42 @@ void Backdrops_GoOn( s32 buf, s32 side )
     }
 }
 
+// The sky of a flight from nearer or farther. Its rows of clouds lean away from the camera, so a period, of two pieces, is not as wide below as
+// above. The bands of light are alike from left to right, and here just as wide as they have to be: the console draws none that is 1024 dots wide.
+// side 0: in the middle.
+#define SKY_BANDS       3
+#define SKY_PIECES      6
+
+void Backdrops_SkyOn( s32 buf, s32 side )
+{
+    POLY_G4     *band = &( (POLY_G4 *)0x80160160 )[buf * SKY_BANDS];
+    POLY_FT4    *piece = &( (POLY_FT4 *)0x80160258 )[buf * SKY_PIECES];
+    s32         i, below = piece[2].x0 - piece[0].x0, above = piece[2].x2 - piece[0].x2;
+
+    for ( i = 0; i < SKY_BANDS; i++ ) {
+        band[i].x0 = band[i].x2 = -SIDE_BY;
+        band[i].x1 = band[i].x3 = PICTURE_W + SIDE_BY;
+    }
+    for ( i = 0; i < SKY_PIECES; i++ ) {
+        piece[i].x0 += side * below;
+        piece[i].x1 += side * below;
+        piece[i].x2 += side * above;
+        piece[i].x3 += side * above;
+    }
+}
+
 /* ===== The animations of the program's records ===== */
 
 typedef struct {
     s16 map, handler;
     s16 period;                         // what goes on over the whole picture comes back after so many dots, a little more than it covers
-    s16 end;                            // farther from the middle than this it is taken away and comes in on the other side
+    s16 end;                            // farther from the middle than this it is taken away and comes in on the other side,
+    s16 endY;                           // up and down as well
 } swarm_t;
 
 static const swarm_t swarms[] = {
-    { 0,   2, 0,   256 },               // Map_StepWorldDrifters: the clouds over the world
+    { 0,   2, 0,   256, 184 },          // Map_StepWorldDrifters: the clouds over the world
+    { 0,   4, 0,   176, 120 },          // Map_StepPassers: two birds. While the leader flies they wait farther off than that
     { 38,  2, 488 }, { 77,  1, 488 }, { 79,  2, 488 }, { 102, 1, 488 },                 // Map_StepDiagonalFallers
     { 41,  2, 352 }, { 44,  3, 352 }, { 122, 3, 352 },                                  // Map_StepDriftField
     { 5,   2, 488 }, { 27,  8, 488 }, { 29,  8, 488 }, { 76,  9, 488 }, { 117, 8, 488 },    // Map_StepDrifters
@@ -319,14 +345,29 @@ static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32
     }
 }
 
+// Whether this record's animations are over the ground, though they take no notice of a camera that has moved: they go by the leader's steps.
+s32 Backdrops_IsOverGround( const progRec_t *rec )
+{
+    return SwarmOf( MapNow(), ABS( rec->id ) )->end != 0;
+}
+
 // The same for the field from nearer or farther (zoom.c): the camera is the game's own, and all of what is seen is drawn at once. A swarm on
 // the screen comes back on both sides.
 void Backdrops_DrawAnim( progRec_t *rec, s32 isOnGround )
 {
     const swarm_t   *swarm = SwarmOf( MapNow(), ABS( rec->id ) );
-    s32             x = rec->anim->pos.vx;
+    s32             x = rec->anim->pos.vx, left = swarm->endY - ABS( rec->anim->pos.vy );
 
     if ( isOnGround || swarm->period == 0 ) {
+        if ( swarm->end != 0 && !( rec->anim->flags & 8 ) && ( left <= 0 || ABS( x ) >= swarm->end ) ) {
+            return;                     // it has no colour of its own that could fade
+        }
+        if ( swarm->end != 0 && left < FADE ) {
+            left = left < 0 ? 0 : left;
+            rec->anim->r = rec->anim->r * left / FADE;
+            rec->anim->g = rec->anim->g * left / FADE;
+            rec->anim->b = rec->anim->b * left / FADE;
+        }
         DrawAnim( rec->anim, swarm, isOnGround && swarm->end == 0, x, 0, 1 );
     } else {
         fldAnim_t usual = *rec->anim;

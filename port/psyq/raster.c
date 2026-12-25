@@ -266,7 +266,7 @@ INLINE int Signed11( int n )
 
 struct drawScale_s drawScale;
 
-// DRAW_ZOOMED: x and y are places before the scale. finer.c draws such a shape, for its rules let it have any size.
+// x and y are places before the scale. Among the dots of DRAW_ZOOMED finer.c draws such a shape, for its rules let it have any size.
 static void Scale( corner_t *c, double x, double y )
 {
     x = x * drawScale.by + drawScale.x;
@@ -279,11 +279,16 @@ static void Scale( corner_t *c, double x, double y )
 
 static int IsScaled( void )
 {
-    return draw.part == DRAW_ZOOMED && drawScale.by != 0;
+    return drawScale.by != 0 && draw.part != DRAW_CONSOLE;
 }
 
-static finer_t BeginScaled( paint_t *p )
+static finer_t BeginFiner( const box_t *box, int flat, int fromFine );
+
+static finer_t BeginScaled( paint_t *p, const box_t *box, int fromFine )
 {
+    if ( draw.part != DRAW_ZOOMED ) {
+        return BeginFiner( box, 0, fromFine );
+    }
     p->fine = vram[0];
     p->fineStride = VRAM_W;
     p->fineBy = 1;
@@ -576,7 +581,7 @@ static void Polygon( const unsigned long *word )
         return;
     }
     isFrom = IsFromPicture( &paint, corners, count, 0, &from, &isFine );
-    finer = IsScaled() ? BeginScaled( &paint ) : BeginFiner( &box, IsFlat( &paint, corners, count, gouraud ), isFine );
+    finer = IsScaled() ? BeginScaled( &paint, &box, isFine ) : BeginFiner( &box, IsFlat( &paint, corners, count, gouraud ), isFine );
     Lay( POLYGON, &paint, corners, count, gouraud, finer, &box, isFrom ? &from : NULL );
 }
 
@@ -728,7 +733,7 @@ static void Rectangle( const unsigned long *word )
     TakeFromStage( &paint, corners, 4, 1 );
     isFrom = IsFromPicture( &paint, corners, 4, 1, &from, &isFine );
     if ( IsScaled() ) {
-        Lay( POLYGON, &paint, corners, 4, 0, BeginScaled( &paint ), &box, isFrom ? &from : NULL );
+        Lay( POLYGON, &paint, corners, 4, 0, BeginScaled( &paint, &box, isFine ), &box, isFrom ? &from : NULL );
         return;
     }
     finer = BeginFiner( &box, 1, isFine );

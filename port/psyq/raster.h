@@ -24,7 +24,7 @@ typedef struct {
 
 extern drawState_t draw;                        // libgpu.c
 
-// for DRAW_ZOOMED, unless "by" is 0: a corner's place times that, and then x and y are added
+// for DRAW_ZOOMED and DRAW_STAGE, unless "by" is 0: a corner's place times that, and then x and y are added
 extern struct drawScale_s {
     double      by, x, y;
 } drawScale;                                    // raster.c

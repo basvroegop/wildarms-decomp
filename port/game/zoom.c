@@ -179,6 +179,7 @@ static void HandOverAll( void )
 
 /* ===== What is seen ===== */
 
+static s32          isFlying;
 static double       by;                 // so many dots of the screen's for one of the ground's
 static zoomView_t   view;               // in places of the original's picture: its column 0 and row 0
 static struct {
@@ -226,11 +227,13 @@ static s32 StepFor( s32 step )
 }
 
 // How far the original's view stands from where it would be without a script.
+#define FLIGHT_AHEAD    80              // the view in flight (Fld_UpdateLayers)
+
 static s32 OffLeader( s32 axis )
 {
     const fldLayer_t    *layer = gameState.player->layer;
     const fldBody_t     *body = &gameState.leader->body;
-    s32                 at = axis ? body->z - viewH / 2 - 16 : body->x - viewW / 2, scroll = axis ? layer->scrollY : layer->scrollX;
+    s32                 at = axis ? body->z - viewH / 2 - ( isFlying ? FLIGHT_AHEAD : 16 ) : body->x - viewW / 2, scroll = axis ? layer->scrollY : layer->scrollX;
 
     if ( worldMode ) {
         return Sides_Wrapped( scroll - at );
@@ -238,11 +241,20 @@ static s32 OffLeader( s32 axis )
     return scroll - Clamp( at, scrollBounds[axis], scrollBounds[axis + 2] - ( axis ? viewH : viewW ) );
 }
 
-#define ASIDE           16              // dots off the leader: a script has moved the view
+#define ASIDE           16              // dots off the leader: a script has moved the view. (Flying high the vehicle is 25 further ahead)
+
+// In flight it leans, as high as that is.
+static s32 IsTurned( void )
+{
+    const view_t *v = &fldView;
+
+    return isFlying ? v->rot.vx != flightView[0] / 2 || v->rot.vy != 0 || v->rot.vz != 0 || v->trans.vz != flightView[1] / 2 + 184
+                    : Gfx_IsViewMoved( &fldView );
+}
 
 static s32 IsScene( void )
 {
-    return fldMap.scrollTime != 0 || Gfx_IsViewMoved( &fldView ) || ABS( OffLeader( 0 ) ) > ASIDE || ABS( OffLeader( 1 ) ) > ASIDE
+    return fldMap.scrollTime != 0 || IsTurned() || ABS( OffLeader( 0 ) ) > ASIDE || ABS( OffLeader( 1 ) ) > ( isFlying ? 4 * ASIDE : ASIDE )
            || screenEntry != 0 || ( ( fldLayers[1].flags & LAYERF_WINDOWS ) && windowsOn != 0 );
 }
 
@@ -305,6 +317,39 @@ static s32 Down( double x )             // rounded
     return (s32)( x + 4096 ) - 4096;
 }
 
+// In flight the ground is a sheet that bends down at the horizon, and the sky before it lies on the screen and stays as large as it is. From
+// farther off the horizon stays where it is and more of the ground is seen on this side of it. From nearer the row of the vehicle stays, and
+// the horizon goes up, with its sky.
+#define FLIGHT_ROW      120
+
+static s32          skyDown;
+
+static DVECTOR ProjectFlight( s32 x, s32 angle )     // angle: 0x400 is a quarter of the sheet's round, from the horizon to the end of the original's grid
+{
+    SVECTOR v;
+    DVECTOR xy;
+
+    v.vx = x;
+    v.vy = -rsin( 0x400 - angle ) * viewH / 4096 + viewH / 2 - 24;
+    v.vz = 0;
+    gte_ldv0( &v );
+    gte_rtps();
+    gte_stsxy( &xy );
+    return xy;
+}
+
+static double FlightTop( double zoom )
+{
+    s32     horizon;
+    double  now;
+
+    Gfx_SetView( gameState.player->layer->view );
+    horizon = ProjectFlight( 0, 0 ).vy;
+    now = zoom <= 1 ? horizon : FLIGHT_ROW - ( FLIGHT_ROW - horizon ) * zoom;
+    skyDown = Down( now ) - horizon;
+    return horizon - now / zoom;
+}
+
 static void FindView( double zoom )
 {
     s32     screenX = MIDDLE_X + gameSettings.screenX, screenY = MIDDLE_Y + gameSettings.screenY, i;
@@ -313,7 +358,11 @@ static void FindView( double zoom )
     view.by = zoom;
     view.left = screenX + middleX - ( screenX + wideBy ) / zoom;
     view.top = screenY + middleY - screenY / zoom;
-    if ( way.blanks == EASE ) {
+    view.isDirect = isFlying;
+    skyDown = 0;
+    if ( isFlying ) {
+        view.top = FlightTop( zoom );
+    } else if ( way.blanks == EASE ) {
         view.left = Down( view.left );
         view.top = Down( view.top );
     }
@@ -368,7 +417,7 @@ static u_long   spareEntries[TABLES][0x200], spareRoot[ROOT_ENTRIES], *spare[TAB
 static void Again( void )
 {
     Sides_PutBack();
-    viewZoom = 0;                       // near a place of the world map: here the picture as a whole is nearer
+    viewZoom = isFlying ? kept.viewZoom : 0;        // near a place of the world map: on foot the picture as a whole is nearer here
     windowsOn = 0;
 }
 
@@ -421,6 +470,31 @@ static void TakeTiles( const fldLayer_t *rec, s32 i, s32 n, s32 buf, s32 over, s
     }
 }
 
+// In flight the game has a list of the tiles that its picture shows. Here is one for a block: those between its points. 0: none.
+static u8       mask[BLOCK_ROWS * BLOCK_COLS];
+
+static s32 Mask( s32 rows, s32 cols )
+{
+    s32 row, col, k, any = 0;
+
+    for ( row = 0; row < rows; row++ ) {
+        for ( col = 0; col < cols; col++ ) {
+            s32 x0 = 0x7FFF, x1 = -0x8000, y0 = 0x7FFF, y1 = -0x8000;
+
+            for ( k = 0; k < 4; k++ ) {
+                const DVECTOR *p = &points[( row + k / 2 ) * LINE + col + k % 2];
+
+                x0 = p->vx < x0 ? p->vx : x0;
+                x1 = p->vx > x1 ? p->vx : x1;
+                y0 = p->vy < y0 ? p->vy : y0;
+                y1 = p->vy > y1 ? p->vy : y1;
+            }
+            any |= mask[row * cols + col] = x1 >= seen.x0 && x0 < seen.x1 && y1 >= seen.y0 && y0 < seen.y1;
+        }
+    }
+    return any;
+}
+
 // Block of tiles from column col and row row on, counted from the tile at the original view's corner, which begins at -x, -y.
 static void DrawBlock( fldLayer_t *rec, s32 i, s32 buf, s32 tileX, s32 tileY, s32 x, s32 y, s32 col, s32 row, s32 cols, s32 rows, s32 isMoved )
 {
@@ -432,6 +506,9 @@ static void DrawBlock( fldLayer_t *rec, s32 i, s32 buf, s32 tileX, s32 tileY, s3
     for ( j = 0; j <= rows; j++ ) {
         to = &points[j * LINE];
         v.vy = ( row + j ) * 16 - viewH / 2 - y;
+        if ( isFlying ) {
+            v.vy = -rsin( 0x400 - ( ( ( row + j ) * 16 - y ) * ( 0x400 / viewRows ) >> 4 ) ) * viewH / 4096 + viewH / 2 - 24;
+        }
         for ( k = 0; k <= cols; k++, to++ ) {
             v.vx = ( col + k ) * 16 - viewW / 2 - x;
             gte_ldv0( &v );
@@ -447,6 +524,13 @@ static void DrawBlock( fldLayer_t *rec, s32 i, s32 buf, s32 tileX, s32 tileY, s3
         rec->tileY = ( tileY + row ) & 0xFF;
         drawCols = cols;
         gridRows = rows;
+        gridCols = LINE;
+        if ( isFlying ) {
+            if ( !Mask( rows, cols ) ) {
+                return;
+            }
+            fldMap.flightMask = mask;
+        }
         Fld_DrawWorldLayer( rec, buf, i );
         TakeTiles( rec, i, n, buf, 0, isMoved );
         return;
@@ -511,6 +595,16 @@ static void DrawLayer( fldLayer_t *rec, s32 i, s32 buf )
         row1 = row1 >= end - tileY ? end - tileY - 1 : row1;
     }
     Gfx_SetView( rec->view );
+    if ( isFlying ) {                   // to the last row of tiles that begins within the picture, and as wide as it is at the horizon
+        s32 step = 0x400 / viewRows, tile = ( ProjectFlight( 512, 0 ).vx - ProjectFlight( -512, 0 ).vx ) / 64;
+
+        tile = tile < 4 ? 4 : tile;
+        row0 = 0;
+        for ( row1 = 1; row1 < 2 * viewRows && ProjectFlight( 0, row1 * step ).vy < seen.y1; row1++ ) {
+        }
+        col0 = viewW / 32 - ( MIDDLE_X - seen.x0 ) / tile - 2;
+        col1 = viewW / 32 + ( seen.x1 - MIDDLE_X ) / tile + 2;
+    }
     for ( row = row0; row <= row1; row += rows ) {
         rows = row1 + 1 - row < BLOCK_ROWS ? row1 + 1 - row : BLOCK_ROWS;
         for ( col = col0; col <= col1; col += cols ) {
@@ -701,7 +795,13 @@ static s32 PlaceFigure( fldActor_t *actor )
 
     if ( worldMode ) {
         x = Sides_Wrapped( x );
-        z = Sides_Wrapped( z );
+        z = isFlying ? z & FLD_WORLD_MASK : Sides_Wrapped( z );
+    }
+    if ( isFlying ) {
+        x -= viewW / 2;
+        actor->anim.pos.vx = x * ( actor->anim.flags & 0x2 ? scaleX : 1 );
+        actor->anim.pos.vy = -rsin( 0x400 - z * ( 0x400 / viewRows ) / 16 ) * viewH / 4096 + viewH / 2 - 24;
+        return ABS( x ) < 640 && z < 2 * viewH;
     }
     actor->anim.pos.vx = x -= viewW / 2;
     actor->anim.pos.vy = z -= viewH / 2;
@@ -800,7 +900,7 @@ static void MoveCamera( s32 x, s32 y )
 
 static void DrawLeader( u_long **ot, s32 buf )
 {
-    s32         aside = worldMode ? -WORLD_ASIDE : 0;
+    s32         aside = worldMode && !isFlying ? -WORLD_ASIDE : 0;
     zoomPart_t  part = { 0, aside, aside, view.x0, view.y0, view.x1, view.y1 };
     s32         number = aside ? Zoomed_AddPart( &part ) : 0;
 
@@ -809,6 +909,11 @@ static void DrawLeader( u_long **ot, s32 buf )
     cullRight = seen.x1 - MIDDLE_X - gameSettings.screenX + 64 - aside;
     cullTop = seen.y0 - MIDDLE_Y - gameSettings.screenY - 32 - aside;
     cullBottom = seen.y1 - MIDDLE_Y - gameSettings.screenY + 96 - aside;
+    if ( isFlying ) {                   // they are places on the sheet
+        cullLeft = -640;
+        cullRight = 640;
+        cullBottom = 2 * viewH;
+    }
     quadLists[0].count = quadLists[1].count = 0;
     ClearTables( ot );
     Gfx_SetView( &fldView );
@@ -946,7 +1051,7 @@ static void Learn( s32 buf, s32 x, s32 y )
             places[i].prims = PlaceOf( a, b );
         }
         if ( places[i].anim == UNKNOWN && a->hasAnim ) {
-            places[i].anim = ABS( a->animX - b->animX - TEST_X ) <= 2 && ABS( a->animY - b->animY - TEST_Y ) <= 2 ? GROUND : SCREEN;
+            places[i].anim = Backdrops_IsOverGround( &progRecs[i] ) || ABS( a->animX - b->animX - TEST_X ) + ABS( a->animY - b->animY - TEST_Y ) <= 3 ? GROUND : SCREEN;
         }
     }
 }
@@ -990,7 +1095,7 @@ static s32 RunProgram( u_long **ot, s32 buf, place_t which, s32 part, s32 rows, 
     s32         i, zoom = kept.viewZoom;
 
     ClearTables( ot );
-    viewZoom = anims ? zoom : 0;        // the clouds over the world map go by it
+    viewZoom = anims || isFlying ? zoom : 0;        // the clouds over the world map go by it
     if ( !Backdrops_Begin( buf ) ) {
         return 1;
     }
@@ -1018,7 +1123,7 @@ static s32 RunProgram( u_long **ot, s32 buf, place_t which, s32 part, s32 rows, 
             if ( places[i].anim == UNKNOWN ) {
                 return 0;
             }
-            viewZoom = 0;               // the picture as a whole is nearer
+            viewZoom = isOnGround && !isFlying ? 0 : zoom;
             quadLists[0].count = quadLists[1].count = 0;
             Gfx_SetView( gameState.player->layer->view );
             Backdrops_DrawAnim( rec, isOnGround );
@@ -1027,7 +1132,9 @@ static s32 RunProgram( u_long **ot, s32 buf, place_t which, s32 part, s32 rows, 
             Gfx_SetView( gameState.player->layer->view );
         }
     }
-    if ( side != 0 ) {
+    if ( isFlying && which == SCREEN ) {
+        Backdrops_SkyOn( buf, side );
+    } else if ( side != 0 ) {
         Backdrops_GoOn( buf, side );
     }
     TakeTables( ot, part, rows );
@@ -1065,7 +1172,7 @@ static void DrawEffects( u_long **ot, s32 buf )
     s32         middleX = MIDDLE_X + gameSettings.screenX, middleY = MIDDLE_Y + gameSettings.screenY;
     s32         cols = ( view.x1 - view.x0 + CELL_W - 1 ) / CELL_W, rows = ( view.y1 - view.y0 + CELL_H - 1 ) / CELL_H, i, side;
     zoomPart_t  whole = { 1, 0, 0, -wideBy, 0, PICTURE_W + wideBy, PICTURE_H };
-    zoomPart_t  screen = { 1, 0, 0, 0, 0, PICTURE_W, PICTURE_H };
+    zoomPart_t  screen = { 1, 0, skyDown, 0, 0, PICTURE_W, PICTURE_H };
 
     if ( fldMap.exec == NULL || !AnyRecord() || view.x0 >= view.x1 || view.y0 >= view.y1 ) {
         return;
@@ -1073,12 +1180,17 @@ static void DrawEffects( u_long **ot, s32 buf )
     RunKnowing( ot, buf, SCREEN, &screen, 0, 0, 0, Zoomed_AddPart( &whole ) );
     for ( side = -1; side <= 1 && wideBy > 0; side += 2 ) {
         if ( HasPrims( SCREEN ) ) {
-            screen.x = side * SIDE_BY;
+            s32 aside = isFlying ? 0 : side * SIDE_BY;
+
+            screen.x = aside;
             screen.x0 = side < 0 ? -wideBy : PICTURE_W;
             screen.x1 = side < 0 ? 0 : PICTURE_W + wideBy;
-            Sides_SetStrip( side * SIDE_BY );
-            RunKnowing( ot, buf, SCREEN, &screen, side * SIDE_BY, 0, side, 0 );
+            Sides_SetStrip( aside );
+            RunKnowing( ot, buf, SCREEN, &screen, aside, 0, side, 0 );
         }
+    }
+    if ( isFlying ) {                   // a camera that moves would not see the same: what the original's sees
+        cols = rows = 1;
     }
     // Records that have not drawn anything yet may do so elsewhere: one cell in each frame shows it
     probed = ( probed + 1 ) % ( cols * rows );
@@ -1091,8 +1203,8 @@ static void DrawEffects( u_long **ot, s32 buf )
             cell.y0 = view.y0 + i / cols * h;
             cell.x1 = cell.x0 + w;
             cell.y1 = cell.y0 + h;
-            cell.x = cell.x0 + w / 2 - middleX;
-            cell.y = cell.y0 + h / 2 - middleY;
+            cell.x = isFlying ? 0 : cell.x0 + w / 2 - middleX;
+            cell.y = isFlying ? 0 : cell.y0 + h / 2 - middleY;
             RunKnowing( ot, buf, GROUND, &cell, cell.x, cell.y, 0, 0 );
         }
     }
@@ -1127,14 +1239,11 @@ s32 Zoom_Frame( u_long **ot, s32 buf )
     zoomPart_t  whole = { 0 };
     s32         i;
 
-    if ( worldMode & WORLDF_FLYING ) {
-        Zoom_Reset( 1 );
-        return 0;
-    }
+    isFlying = ( worldMode & WORLDF_FLYING ) != 0;
     if ( !FindZoom() ) {
         return 0;
     }
-    FindView( worldMode ? by * projDist / ( projDist - viewZoom ) : by );
+    FindView( worldMode && !isFlying ? by * projDist / ( projDist - viewZoom ) : by );
     SetWindow();
     FollowLeader();
     kept.viewZoom = viewZoom;

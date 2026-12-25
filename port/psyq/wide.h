@@ -21,7 +21,8 @@ void Wide_SetScreenList( const void *table, int entries );
 void Wide_AddSide( const unsigned long *list, int by, int left, int right );
 int  Wide_KindOf( const unsigned long *word );      // what wide.c has to know of a primitive in the game's memory, for the next two
 // for zoomed.c
-void Wide_OnScreen( const unsigned long *word, int length, int kind, int by, int x0, int x1 );
+void Wide_OnScreen( const unsigned long *word, int length, int kind, int by, int down, int x0, int x1 );
+void Wide_OnGround( const unsigned long *word, int length, double by, double left, double top );
 const unsigned long *Wide_Lengthen( const unsigned long *word, int length, int kind );
 
 // how a list is drawn (libgpu.c)

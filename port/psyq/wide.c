@@ -446,8 +446,8 @@ static void DrawSides( void )
     }
 }
 
-// A primitive that lies on the screen over the zoomed field, by dots to the side, from column x0 to x1 - 1 of the console's.
-void Wide_OnScreen( const unsigned long *word, int length, int kind, int by, int x0, int x1 )
+// A primitive that lies on the screen over the zoomed field, by dots to the side and down, from column x0 to x1 - 1 of the console's.
+void Wide_OnScreen( const unsigned long *word, int length, int kind, int by, int down, int x0, int x1 )
 {
     drawState_t before = draw;
 
@@ -465,7 +465,34 @@ void Wide_OnScreen( const unsigned long *word, int length, int kind, int by, int
         word = Cover( word );
         x0 = scene.left;
     }
-    InField( word, length, STAGE_X + by, STAGE_X + x0, STAGE_X + x1 - 1, kind );
+    if ( down != 0 ) {
+        OnStage( word, length, STAGE_X + by, -down, STAGE_X + x0, STAGE_X + x1 - 1 );
+    } else {
+        InField( word, length, STAGE_X + by, STAGE_X + x0, STAGE_X + x1 - 1, kind );
+    }
+    before.mode = draw.mode;
+    draw = before;
+}
+
+// One of the ground, "by" times as large, right on the stage. left, top: what lies at the picture's upper left corner.
+void Wide_OnGround( const unsigned long *word, int length, double by, double left, double top )
+{
+    drawState_t before = draw;
+    int         first = Top() + Stage_Down( IsSecond() );
+
+    draw.part = DRAW_STAGE;
+    draw.ofsX = draw.stageX = STAGE_X;
+    draw.ofsY = draw.stageY = first;
+    draw.stageRise = 0;
+    draw.clipX0 = STAGE_X + scene.left;
+    draw.clipX1 = STAGE_X + scene.right - 1;
+    draw.clipY0 = first + ( tallBy ? 0 : STRIP );
+    draw.clipY1 = first + PICTURE_H - 1 - ( tallBy ? 0 : STRIP );
+    drawScale.by = by;
+    drawScale.x = STAGE_X - wideBy - left * by;
+    drawScale.y = first - top * by;
+    Raster_Draw( word, length );
+    drawScale.by = 0;
     before.mode = draw.mode;
     draw = before;
 }
