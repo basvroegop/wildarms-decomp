@@ -20,10 +20,13 @@ In a battle the game also reads variables before it has put something in them, a
 another way in every other program. In the 64-bit program such a variable is 0. So battles are compared with a 32-bit program that has 0 there too
 (make -C port zeroes); everything else with the ordinary one.
 
+PROGRAM=... tries another one, such as that for arm64: "qemu-aarch64 build/port/wasm/arm64/wildarms".
+
 NAME picks runs by the start of their names: start, title, field, map, battle ... What it writes goes to build/port/wasm-test/, and is taken away when it
 is the same.
 """
 import argparse
+import os
 import re
 import shutil
 import struct
@@ -35,7 +38,7 @@ from pathlib import Path
 sys.path.insert(0, 'port/tests')
 import battles
 
-PROGRAM = 'build/port/wasm/x86-64/wildarms'
+PROGRAM = os.environ.get('PROGRAM', 'build/port/wasm/x86-64/wildarms')
 KEY = 'build/port/wildarms'                         # the answer key ...
 ZEROES = 'build/port/zeroes/wildarms'               # ... and the one for battles: make -C port zeroes
 OUT = Path('build/port/wasm-test')
@@ -127,7 +130,7 @@ def play(program, letter, name, save, options, frames, moments):
         shutil.copy(CARDS / (save[0] + '.mcd'), card)
         cards = ['--card1=%s' % card, '--card2=none']
     moments = list(moments)[:MOMENTS]
-    command = ['timeout', '600', program, '--headless', '--fast', '--wav=%s.wav' % base, '--frames=%d' % frames] + cards
+    command = ['timeout', '900', *program.split(), '--headless', '--fast', '--wav=%s.wav' % base, '--frames=%d' % frames] + cards
     command += ['--shot-vram=' + ','.join('%d:%s.%d.png' % (at, base, at) for at in moments)]
     command += ['--shot=' + ','.join('%d:%s.%d.screen.png' % (at, base, at) for at in moments)]
     command += ['--dump=' + ','.join('%d:%s.%d.ram' % (at, base, at) for at in moments)]

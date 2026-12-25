@@ -12,10 +12,10 @@ WCC       := $(SDK)/bin/clang --target=wasm32-wasip1-threads -pthread -msimd128 
 WASMTOOL  := $(OUT)/tools/wasmtool
 NAMES     := $(OUT)/psyq.names
 
-# The compiler of the program itself. Another processor: make WASM=1 HOST=arm64
+# The compiler of the program itself. Another processor: make WASM=1 HOST=arm64 (static, so that qemu-aarch64 runs it without libraries of its own)
 HOST      := x86-64
 HOST_CC_x86-64 := gcc -m64
-HOST_CC_arm64  := aarch64-linux-gnu-gcc
+HOST_CC_arm64  := aarch64-linux-gnu-gcc -static
 HOST_CC   := $(HOST_CC_$(HOST))
 HOST_OUT  := $(OUT)/$(HOST)
 PROGRAM   := $(HOST_OUT)/wildarms
