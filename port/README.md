@@ -316,12 +316,13 @@ The other suites run with `PROGRAM=build/port/wasm/x86-64/wildarms`; those with 
 | suite, 2026-12-25 | the 64-bit program |
 |---|---|
 | `achieve.py`, `buttons.py`, `forward.py`, `mods.py`, `quickbattle.py`, `settings.py`, `start.py` | all good; `unpack_` of `start.py` left out, for it wants the original's own code |
-| `deck.py`: cards, window, sleep, controllers and sound devices that come and go, focus, endings, the package | all good |
+| `deck.py`: cards, window, sleep, controllers and sound devices that come and go, focus, endings, the package | all good but `window_pace`, see below |
 | `sound.py device_`, `widescreen.py desk_shape` | all good |
 | `wasm.py` and the parts of `deck.py` about buttons, sleep, endings, focus, sound and cards, with the program that does all as on a Mac (`HOST=plain`) | all good |
 
-The tests that look at the pace (`window_pace`, `slow`, `letgo`, `sleep`) want a machine that has nothing else to do: beside another build they fail for both programs, alone for neither. By itself the 64-bit
-program is as even as the 32-bit one: in eight times 22 seconds of logos and film both have 1 to 4 pictures of 860 at an uneven pace.
+The tests that look at the pace (`window_pace`, `slow`, `letgo`, `sleep`) want a machine that has nothing else to do: beside other builds they fail now and then for both programs. `window_pace`, which has seven
+programs at once, did so in every try that day, for the battle at 60 Hz. That battle by itself: 4 to 13 pictures of 1203 at an uneven pace, 4 to 9 with the 32-bit program (the test wants less than 25). And in
+eight times 22 seconds of logos and film both have 1 to 4 of 860.
 
 **Two Guardians have another light.** Gurdijeff (rune 0) and Zephyr (rune 20) tell the light where to stand with a pointer to the place instead of the place. The console takes the pointer itself for a coordinate, and whatever comes behind it for the others. In
 this program a struct is always handed over as a pointer, so the light stands where it was meant to. The colours of some models differ for that; nothing else does.
