@@ -28,6 +28,16 @@ static unsigned Colour15( unsigned dot )
     return ( r << 3 | r >> 2 ) << 16 | ( g << 3 | g >> 2 ) << 8 | ( b << 3 | b >> 2 );
 }
 
+// A loop of its own, so the compiler does several dots at once.
+static void Colours( const unsigned short *restrict dots, unsigned *restrict to, int count )
+{
+    int i;
+
+    for ( i = 0; i < count; i++ ) {
+        to[i] = Colour15( dots[i] );
+    }
+}
+
 // How many dots the picture has for each of the console's, across and down. Films, and screens of 640 x 480, are shown as
 // they are: nothing in them would gain, and it would be four times as much to show.
 static int Detail( const displayArea_t *from )
@@ -53,9 +63,11 @@ static void ReadRow( const displayArea_t *from, int by, int row, unsigned *to )
         static __thread unsigned short dots[STAGE_W * FINE_MOST];     // not on the game's stack: some of its functions read what is left there
 
         Fine_ReadRow( from->x, from->y, row, from->w, dots );
-        for ( i = 0; i < from->w * by; i++ ) {
-            to[i] = Colour15( dots[i] );
-        }
+        Colours( dots, to, from->w * by );
+        return;
+    }
+    if ( from->on && !from->rgb24 && from->x + from->w <= VRAM_W ) {
+        Colours( &line[from->x], to, from->w );
         return;
     }
     for ( i = 0; i < from->w; i++ ) {
