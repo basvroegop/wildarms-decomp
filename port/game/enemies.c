@@ -12,6 +12,7 @@
 #include "main/btl_local.h"
 #include "main/btl_main.h"
 #include "main/btl_menu.h"
+#include "main/btl_unit.h"
 #include "sides.h"
 #include "../include/enemies.h"
 
@@ -182,11 +183,48 @@ int Enemies_Read( enemy_t to[ENEMIES_MOST] )
 static cover_t *AddCover( cover_t *to, const cover_t *end, s32 x, s32 y, s32 w, s32 h )
 {
     if ( to < end && w > 0 && h > 0 ) {
-        to->x0 = gameSettings.screenX + x;
-        to->y0 = gameSettings.screenY + y;
+        to->x0 = x;
+        to->y0 = y;
         to->x1 = to->x0 + w;
         to->y1 = to->y0 + h;
         to++;
+    }
+    return to;
+}
+
+static cover_t *AddWindow( cover_t *to, const cover_t *end, const RECT *rect, s32 shift )
+{
+    return AddCover( to, end, gameSettings.screenX + rect->x + shift, gameSettings.screenY + rect->y, rect->w, rect->h );
+}
+
+// The number of a hit, as Btl_DrawNums draws it: a row of digits about the middle of a figure, smaller when it is far away.
+static cover_t *AddNumber( cover_t *to, const cover_t *end, const btlNum_t *num, s32 offset )
+{
+    const btlObj_t  *obj = &btlObjs[num->objId];
+    s32             left = 0, right = 0, scale, i;
+
+    if ( num->state == 0 || num->kind < BTLNUM_DAMAGE || num->kind > BTLNUM_MISS || num->count == 0 || obj->depth <= 0 ) {
+        return to;
+    }
+    for ( i = 0; i < num->count; i++ ) {
+        left = i == 0 || num->x[i] < left ? num->x[i] : left;
+        right = i == 0 || num->x[i] + num->rects[i].w > right ? num->x[i] + num->rects[i].w : right;
+    }
+    scale = 0x4000 / obj->depth;
+    scale = ( scale < 0x40 ? 0x40 : scale > 0x80 ? 0x80 : scale ) * num->grow / 16;
+    return AddCover( to, end, obj->screen.xy.vx + left * scale / 64 - 1, obj->screen.xy.vy + num->y[0] * scale / 64 + offset - 1,
+                     ( right - left ) * scale / 64 + 2, num->rects[0].h * scale / 64 + 2 );
+}
+
+// The arrows at the enemies that the player points at (Btl_DrawTargetCursor): 9 dots wide, in the middle of a sprite of 16.
+static cover_t *AddArrows( cover_t *to, const cover_t *end )
+{
+    const SPRT *sprite;
+
+    for ( sprite = nextSprt - sprtCount; sprite < nextSprt; sprite++ ) {
+        if ( sprite->clut == GetClut( 0x3D0, 0x109 ) && sprite->v0 == 0xA0 && sprite->u0 >= 0xA0 && sprite->w == 16 ) {
+            to = AddCover( to, end, sprite->x0 + 3, sprite->y0, 11, 16 );
+        }
     }
     return to;
 }
@@ -201,22 +239,25 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
         const menuPanel_t *panel = &windowList[i]->panel;
 
         if ( ( windowList[i]->flags & WINF_SHOWN ) && panel->state != PANEL_CLOSED ) {
-            next = AddCover( next, end, panel->rect.x + Windows_ShiftOf( panel, -beside, PICTURE_W + beside ), panel->rect.y, panel->rect.w,
-                             panel->rect.h );
+            next = AddWindow( next, end, &panel->rect, Windows_ShiftOf( panel, -beside, PICTURE_W + beside ) );
         }
     }
     for ( i = 0; i < spriteCount; i++ ) {       // the ring of commands
         const menuSprite_t *sprite = spriteList[i];
 
         if ( sprite && ( sprite->flags & SPRF_SHOWN ) && !( sprite->flags & SPRF_NO_ICON ) ) {
-            next = AddCover( next, end, sprite->x, sprite->y, sprite->w, sprite->h );
+            next = AddCover( next, end, gameSettings.screenX + sprite->x, gameSettings.screenY + sprite->y, sprite->w, sprite->h );
         }
     }
+    for ( i = 0; i < 11; i++ ) {
+        next = AddNumber( next, end, &btlCtx->nums[i], numOffsets[i] );
+    }
+    next = AddArrows( next, end );
     if ( btlMsgBox.state ) {
-        next = AddCover( next, end, btlMsgBox.panel.rect.x, btlMsgBox.panel.rect.y, btlMsgBox.panel.rect.w, btlMsgBox.panel.rect.h );
+        next = AddWindow( next, end, &btlMsgBox.panel.rect, 0 );
     }
     if ( btlStatusBox.state ) {
-        next = AddCover( next, end, btlStatusBox.panel.rect.x, btlStatusBox.panel.rect.y, btlStatusBox.panel.rect.w, btlStatusBox.panel.rect.h );
+        next = AddWindow( next, end, &btlStatusBox.panel.rect, 0 );
     }
     return next - to;
 }

@@ -1,0 +1,52 @@
+# kept.play -- what Analyze has told, and a save:  slot encounter backdrop tell=0|1 (casts it) save=0|1 to=M (the leader looks up, at a seal)
+#     state=0|1 (a state kept before the spell is taken up after it, then one kept after it) name
+# $name-0.png, -1.png ..: the battle's menu at the start of a battle, after the spell, in the next battle, with the first state, with the second
+include port/tests/load.play
+wait 60
+random 7
+let homeMap = map
+let homeX = leaderX
+let homeZ = leaderZ
+battle encounter backdrop
+menu
+wait 8
+shot $name-0.png
+if state == 1
+    state keep 0
+end
+if tell == 1
+    order 2 3 20
+    turn alone max 2400
+    menu
+    wait 8
+    shot $name-1.png
+end
+if state == 1
+    state keep 1
+    wait 10
+    state take 0
+    wait 10
+    shot $name-3.png
+    state take 1
+    wait 10
+    shot $name-4.png
+end
+fight max 6000
+until running !& 0x20000000 max 900
+wait 60
+battle encounter backdrop
+menu
+wait 8
+shot $name-2.png
+fight max 6000
+until running !& 0x20000000 max 900
+wait 60
+if save == 1
+    let toMap = homeMap
+    let toX = homeX
+    let toZ = homeZ
+    let toDir = 0
+    include port/tests/goto.play
+    include port/tests/seal.play
+end
+stop

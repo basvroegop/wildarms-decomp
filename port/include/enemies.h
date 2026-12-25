@@ -3,7 +3,7 @@
 #define PORT_ENEMIES_H
 
 #define ENEMIES_MOST    12                      // the figures a battle can have
-#define COVERS_MOST     24
+#define COVERS_MOST     48
 
 typedef struct {
     int     isThere;                            // it takes part in the battle, seen or not
@@ -26,7 +26,7 @@ typedef struct {
 } fade_t;
 
 int  Enemies_Read( enemy_t to[ENEMIES_MOST] );  // each at the number of its figure; 0: there is no battle, or its beginning or end runs
-int  Enemies_Covers( cover_t to[COVERS_MOST], int beside );     // the windows that are open, in a picture with so many columns more at each side
+int  Enemies_Covers( cover_t to[COVERS_MOST], int beside );     // the windows, the numbers of the hits and the arrows, in a picture with so many columns more at each side
 void Enemies_Fade( fade_t *to );                // the flash or the fade that lies over the whole picture
 int  Enemies_Analyzed( void );                  // the kind of monster whose HP the spell Analyze is telling now, or -1
 void Enemies_Forget( void );                    // another game is taken up
