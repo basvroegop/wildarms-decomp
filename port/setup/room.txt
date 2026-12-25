@@ -1,0 +1,5 @@
+# What Setup asks for on the disk, in MB: while it builds, and what the game takes afterwards (measured by port/tests/setup.py build, and some more)
+linux	1200	60
+windows	1200	60
+mac	1200	60
+mac-intel	1200	60

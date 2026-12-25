@@ -5,13 +5,9 @@ set -e
 cd "$(dirname "$0")/../.."
 folder="$(mktemp -d)"
 out="$folder/Holmcross"
-mkdir -p "$out/lib"
+sh port/package/game-files.sh linux "$out"
 strip -g -o "$out/Holmcross" build/port/wasm/x86-64/wildarms         # the names stay, for the log of a fault
-sed 's/32-bit C library/64-bit C library/' port/package/add-to-steam.sh > "$out/add-to-steam.sh"
-sed -e '1s/$/. 64-bit program/' -e 's/ It needs the 32-bit libraries that Steam needs\.//' port/package/README.txt > "$out/README.txt"
-chmod +x "$out/Holmcross" "$out/add-to-steam.sh"
-cp /opt/package/linux/libSDL2-2.0.so.0 "$out/lib/"
-sh port/package/licences.sh "$out/licences"
+chmod +x "$out/Holmcross"
 tar czf build/port/Holmcross-linux64.tar.gz -C "$folder" Holmcross
 rm -r "$folder"
 tar tvzf build/port/Holmcross-linux64.tar.gz

@@ -108,6 +108,8 @@ typedef struct unxz unxz_t;                     // one stream, which comes in pa
 
 unxz_t *Unxz_Open( void );
 int  Unxz_Part( unxz_t *of, const unsigned char *from, unsigned size, unsigned wanted );    // so many bytes more; 0: it is damaged, or too much
+int  Unxz_Next( unxz_t *of, const unsigned char **at, const unsigned char *end );       // or by itself, piece for piece: the bytes it gave, 0 at the end, -1 damaged
+void Unxz_Forget( unxz_t *of, unsigned keep );  // of what it has given only the last ones stay, "keep" or a few more: as many as the packer looks back
 unsigned char *Unxz_Bytes( unxz_t *of, unsigned *size );                // all so far; the next part may move them
 void Unxz_Close( unxz_t *of, int keep );        // keep: the bytes are the caller's
 
