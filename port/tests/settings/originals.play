@@ -7,7 +7,7 @@ wait 60
 press triangle
 until running & 4
 wait 24
-loop 5
+loop 8
     press down
     wait 6
 end

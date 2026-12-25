@@ -32,5 +32,8 @@ loop 6
     mash circle 12 until running !& 4 and screens == 0 max 600
     wait 30
     let entry = entry + 1
+    if entry == 5                                       # those are the port's: settings/ring.play
+        let entry = 8
+    end
 end
 stop

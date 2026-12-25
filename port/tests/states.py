@@ -19,6 +19,8 @@ NAME picks scenes by the start of their names. CHECK is one of:
     look    what the page shows of a state, with one, two and three in the party, is the same from the file as from the game; the list on the title.
             Look at sheet-look.png and sheet-list.png
 
+    ring    a state from the icon in the main menu, taken up when that is closed: it is open again with the cursor there
+
     save    a state is taken up and then the game is saved at a seal: that save is good and loads, with the maps that the party has seen in it, and the
             others on the card are as they were
 
@@ -539,6 +541,24 @@ def look(_):
     return True
 
 
+def ring(_):
+    folder = OUT / 'ring'
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir()
+    done = subprocess.run(['timeout', '120', PROGRAM, '--headless', '--fast', '--log=sys', '--skip-intro', '--card1=%s' % resolution.CARD, '--card2=none',
+                           '--states=%s' % folder, '--play=port/tests/states/ring.play,slot=%d,name=%s' % (resolution.FIELD, folder / 'ring')],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log = done.stdout.decode('latin1')
+    assert done.returncode == 0, 'exit %d: %s' % (done.returncode, log[-500:])
+    opened = re.findall(r'the menu opens(?:, page (.*))?', log)
+    assert opened == ['Save states', '', 'Save states', 'Settings'], 'opened: %s' % opened
+    kept, again = (compare.read_png(str(folder / ('ring-%s.png' % which))) for which in ('kept', 'again'))
+    column = [[row[290:316] for row in rows[20:190]] for rows in (kept, again)]
+    assert column[0] == column[1], 'the icons are others'
+    print('the main menu is open again, with the cursor on the same icon')
+    return True
+
+
 def save(_):
     folder = OUT / 'seal'
     shutil.rmtree(folder, ignore_errors=True)
@@ -588,11 +608,17 @@ def tests_in(log):
     return ended, begun, wrong, ['the screen in %d of them' % len(screens)] if screens else []
 
 
+# "Controller Config." has pictures of buttons that only the port draws. The list in a state is without them, so they are missing in the first picture
+# after it, which the player does not get to see (Rush_Cover). At the end nothing may differ there either.
+FIRST_PICTURE = re.compile(r'.*differs: video memory: 0 words at the end, \d pictures from 1 to 2\n(.*screen: 1 pictures from 2 to 2\n)?')
+IN_CONTROLLER = 'menus',
+
+
 def both_ways(title, run, options):
     """run( title, options ) gives the exit code, the log and what the run came to: with states and without them"""
     code, log, came = run(title + '-states', [OFTEN % options])
     plain_code, _, plain = run(title + '-plain', [])
-    ended, begun, wrong, screens = tests_in(log)
+    ended, begun, wrong, screens = tests_in(FIRST_PICTURE.sub('', log) if title in IN_CONTROLLER else log)
     # that script goes through the port's own settings, which are not in a state: resolution, shape
     wrong += [] if title == 'options' else screens
     wrong += ['exit %d %s' % (code, ''.join(re.findall(r'STOP.*', log)[-1:]))] if code or plain_code else []
@@ -669,6 +695,7 @@ def battles_(names):
 PLAYS = {                                           # script, card, how the program begins
     'menus': ('menus.play,slot=%d,save=$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
     'options': ('options.play,slot=%d,save=$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
+    'ring': ('settings/ring.play,slot=%d,name=build/port/states/$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
     'editors': ('editors.play,slot=%d,save=$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
     'save': ('save.play,slot=%d,to=5' % resolution.SEAL, resolution.CARD, '--skip-intro'),      # the card is compared as well
     'explore': ('explore.play,slot=%d,save=$name,seed=3,frames=6000' % resolution.FIELD, resolution.CARD, '--skip-intro'),
@@ -689,7 +716,7 @@ def plays(names):
 
 
 def main():
-    checks = dict(again=again, other=other, files=files, look=look, save=save, windows=windows, maps=maps, battles=battles_, plays=plays)
+    checks = dict(again=again, other=other, files=files, look=look, ring=ring, save=save, windows=windows, maps=maps, battles=battles_, plays=plays)
     if len(sys.argv) < 2 or sys.argv[1] not in checks:
         print(__doc__)
         return 2

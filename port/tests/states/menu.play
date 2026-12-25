@@ -1,4 +1,4 @@
-# menu.play -- the page "Save states" from the full menu, and from the game's own Options window:  slot=N,name=TEXT.  Pictures: $name-1.png ..
+# menu.play -- the page "Save states" from the full menu, and from its icon in the game's main menu:  slot=N,name=TEXT.  Pictures: $name-1.png ..
 include port/tests/load.play
 wait 60
 press l3+r3
@@ -21,15 +21,9 @@ wait 40
 press triangle
 until running & 4
 wait 24
-loop 5                                              # to the ring's last entry
+loop 6                                              # to the icon
     press down
     wait 6
-end
-press cross
-wait 24
-loop 11                                             # to the window's last line but one
-    press down
-    wait 4
 end
 wait 20
 shot $name-4.png

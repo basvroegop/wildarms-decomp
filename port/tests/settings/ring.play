@@ -1,0 +1,112 @@
+# ring.play -- the main menu's column of icons, with the port's three before "Options": slot=N,name=TEXT.  Pictures: $name-0.png .. $name-8.png (the
+#               cursor on each, with its line of help), $name-achievements.png .., $name-options.png, $name-closed.png
+include port/tests/load.play
+wait 60
+press triangle
+until running & 4
+wait 40
+let place = 0
+loop 9
+    hold triangle
+    wait 8
+    until mainMenuRing+4:s2 == 8                    # the icon under the cursor is lit up
+    shot $name-$place.png
+    hold none
+    wait 4
+    if place < 5
+        if mainMenuRing+2:s2 != place
+            fail the cursor of the game is on another icon
+        end
+    end
+    if place >= 5
+        if mainMenuRing+2:s2 != 5
+            fail the game's cursor is not on "Options"
+        end
+    end
+    press down
+    wait 6
+    let place = place + 1
+end
+press down                                          # the end: no further
+wait 6
+loop 3
+    press up
+    wait 6
+end
+press cross                                         # "Achievements"
+wait 16
+shot $name-achievements.png
+press circle
+wait 40
+shot $name-back.png                                 # the cursor is on it still
+press down
+wait 6
+press cross                                         # "Save states"
+wait 16
+shot $name-states.png
+press circle
+wait 16
+press down
+wait 6
+press cross                                         # "Settings"
+wait 16
+shot $name-settings.png
+press circle
+wait 16
+if running !& 4
+    fail the main menu is closed
+end
+press down
+wait 6
+press cross                                         # "Options"
+wait 40
+shot $name-options.png
+press circle
+wait 16
+press up
+wait 6
+press circle                                        # out of the menu from an icon of ours
+wait 16
+if running & 4
+    fail the menu has not closed
+end
+shot $name-closed.png
+press triangle                                      # without "Cursor: Memory" it begins at the top
+until running & 4
+wait 24
+if mainMenuRing+2:s2 != 0
+    fail the cursor is not on the first icon
+end
+loop 7
+    press down
+    wait 6
+end
+poke gameSettings+2:1 = 1                           # "Memory": it begins where it was, also on one of ours
+press circle
+wait 16
+press triangle
+until running & 4
+wait 24
+press cross                                         # "Settings"
+wait 16
+press circle
+wait 16
+press up                                            # up and out, and in again: on "Item"
+loop 6
+    press up
+    wait 6
+end
+press circle
+wait 16
+press triangle
+until running & 4
+wait 24
+if mainMenuRing+2:s2 != 0
+    fail the cursor is on another icon
+end
+press down
+wait 6
+if mainMenuRing+2:s2 != 1
+    fail the cursor does not move from there
+end
+stop

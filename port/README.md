@@ -233,7 +233,7 @@ real sound and a controller on Windows.
 ## The settings menu
 
 All settings are in one menu, in five parts; before them are the achievements and the save states, which open a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. In the game's own Options window each part is a page behind the entry it belongs to; "Map", and at the end "Achievements", "Save states" and "Settings", are entries more.
+of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has three icons more, above "Options": "Achievements", "Save states" and "Settings", each with its page. The other parts are pages behind the entries of the game's Options window that they belong to; "Map" is an entry more there.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
@@ -275,7 +275,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 Up and down choose a line, left and right change it, cross goes to the next choice; circle, F1 or both sticks close. L1 and R1 go from part to part when all are
 shown, and in the lists of achievements, save states and mods a page up or down; so do left and right in the first two. An option works at once, except the start of the game.
 
-The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, it goes back to the Options window.
+The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
 Without a line here: the buttons of fast forward and of the maps, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
 `forwardswitch`, `forwardswitch2`, `mapbutton` and `mapbutton2`, with the words of the options above.
@@ -319,8 +319,13 @@ at any moment ends with the same memory as one without; only the three lists of 
 video memory once the game has it there: a window that the player has drawn in the game's editor is the menu's as well.
 
 **The Options window** (`port/game/option.c`). Nothing in the game's source is changed for it: the linker leads the calls of the window's opening, update and drawing there (`WRAPPED` in
-`port/Makefile`), which are written again for thirteen lines instead of nine; a line of help there has room for 30 letters. Everything else knows the entries by the original's numbers, so what the window hands on is
+`port/Makefile`), which are written again for ten lines instead of nine, at the original's distance; a line of help there has room for 30 letters. Everything else knows the entries by the original's numbers, so what the window hands on is
 translated. Page and window are not open at the same time: the menu holds the game, closes, and says which of the original's pages was chosen (`SetMenu_TakeOriginal`).
+
+**The icons of the main menu** (`port/game/mainmenu.c`). The same way: the game's function goes on doing all it did for its six, and does not know of ours. While the cursor is on one of those, the
+game's own number stands on "Options", and the light, the growing, the sounds and the line of help are done as the game does them. So everything that counts icons (the windows, the battle's rings) is as it was, and a state
+goes from a port without these icons to one with them and back. Nine do not fit above the line of help at the original's 20 dots, so all stand 18 apart, first to last; that is done while they are drawn. The pictures
+are the game's: the pocket watch from the tools as it is, and the goblet and the gear from its lists on the ground of a tool's icon. In a wider picture they go to its right edge with the others.
 
 ## How the data and the overlays work
 
@@ -934,7 +939,7 @@ was drawn before.
 
 ## Save states
 
-The game saved at any moment, also in a battle, and loaded again there. The page "Save states" is an entry of its own in the game's Options window, and the second line of the menu behind F1, so it is
+The game saved at any moment, also in a battle, and loaded again there. The page "Save states" has an icon in the game's main menu, and the second line of the menu behind F1, so it is
 there on the title too. "Save new state" saves one. Of those that are there, the newest first, it shows a picture, the party as the game's own save screen does (each with a picture, the name the player gave,
 and the level), the time played, the gella (or "In a battle") and the date. Cross on one offers "Load", "Overwrite" and "Delete"; the last two ask once more. Where no state can be saved, as on the title, the
 cursor begins on the newest. There is room for 40.
@@ -951,7 +956,7 @@ cursor begins on the newest. There is room for 40.
 - **They go on being good after an update**, and go from Linux to Windows and back: copy the file.
 - **Not everywhere:** none over the logos, the films and the title, on the screens of the memory card, while a card is written, and in the moment of a change of map or on the hidden way into a battle:
   the page says why, or waits some pictures. One is taken up from everywhere, also from the title.
-- One that was kept while the game's Options window was open begins in that window. With F1 there is none.
+- One that was kept from the icon in the main menu begins with that menu open. With F1 it is not.
 
 **The files** are `state-01.wastate` to `state-40.wastate` in the folder `states` beside the memory cards (`--states=FOLDER`: another one; without a window there is none unless this names it), 1.9 to 2.0 MB each. They are
 written as the cards are: beside their place, to the disk, then the name (`port/sys/statefile.c`). Who is in the party is not in the file's head: it is read from the game's memory in the state when the
@@ -980,7 +985,7 @@ empties them: one state plays the same every time in one program. In another bui
 What the player does in the game counts for their account at retroachievements.org, in that site's casual mode ("softcore") only. Off by default, and then the port never touches the network: no thread, no
 question, no file. A player has logged in at the real server (2026-12-25, on Windows); the tests have a server of their own (`port/tests/achieve.py`).
 
-**What a player sees.** The first line of the settings menu, and an entry of the game's Options window, "Achievements", opens a page of its own:
+**What a player sees.** The first line of the settings menu, and an icon in the game's main menu, "Achievements", open a page of its own:
 
 - on or off; "Log in", with name and password; the list, what is earned at the top, the last first, with the points, how far a count is, and the date; "Log out", pressed twice.
 - Name and password are typed on a real keyboard, or on one that is drawn: the pad goes about, cross takes a letter, square takes the last one back, L1 and R1 lead to capitals and signs, START goes on, circle
@@ -1450,7 +1455,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
-| `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
+| `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", the icons in the main menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
@@ -1518,7 +1523,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's three icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,

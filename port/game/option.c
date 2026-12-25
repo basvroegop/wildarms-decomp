@@ -1,8 +1,8 @@
 // option.c -- the game's Options window with the port's settings in it
 //
 // The window's handlers are src/main/menu_status.c's, and do what they do there. Three of them are written again here (the linker leads the
-// calls here: WRAPPED in port/Makefile), for four entries more: "Map", "Achievements", "Save states" and "Settings". So the lines are closer
-// together. The developers' version of the window, with its list of all maps, is left as it is.
+// calls here: WRAPPED in port/Makefile), for an entry more: "Map". The developers' version of the window, with its list of all maps, is left
+// as it is.
 //
 // An entry the port has options for opens a page of the port's settings menu over this window. Where the original has a page or a screen
 // of its own as well, that is a line of the port's page.
@@ -13,17 +13,16 @@
 #include "option.h"
 #include "state.h"
 
-#define LINE_H          13                      // 16 in the original
-#define WINDOW_Y        9                       // 40: the last line stays clear of the line of help
-#define WINDOW_W        118                     // 112, and the cursor 96: for "Achievements"
-#define LINES           13
+#define LINE_H          16
+#define WINDOW_Y        14                      // 40 in the original: the last line stays clear of the line of help
+#define LINES           10
 
 typedef struct {
     u8      col, row, palette;                  // the icon
-    char    text[13];
+    char    text[12];
 } entry_t;
 
-enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_ACHIEVEMENTS, ENTRY_STATES, ENTRY_SETTINGS };       // behind the original's
+enum { ENTRY_MAP = OPTION_TELEPORT + 1 };       // behind the original's
 
 static const struct {
     s32             entry;
@@ -41,9 +40,6 @@ static const struct {
     { OPTION_ICON },
     { OPTION_WINDOW },
     { OPTION_LOAD },
-    { ENTRY_ACHIEVEMENTS, PAGE_ACHIEVEMENTS, &(const entry_t) { 13, 4, 1, "Achievements" }, "RetroAchievements: your list." },
-    { ENTRY_STATES, PAGE_STATES, &(const entry_t) { 11, 12, 4, "Save states" }, "Load a state, or save one." },
-    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, mods." },
 };
 
 static s32  handedOn = 0;                       // the cursor's line + 1 while the cursor is an entry
@@ -56,6 +52,17 @@ static void TakeCursorBack( menuWindow_t *win )
     }
 }
 
+// Not only when it opens: a save state from before 2026-12-25 can have it open with twelve lines.
+static void FitWindow( menuWindow_t *win )
+{
+    optionCount = LINES;
+    win->panel.rect.y = WINDOW_Y;
+    win->panel.rect.h = LINES * LINE_H + 16;
+    if ( win->cursor[0] >= LINES ) {
+        win->cursor[0] = LINES - 1;
+    }
+}
+
 extern void __real_Menu_OptionsWinOpen( menuWindow_t *win );
 extern s32  __real_Menu_OptionsWinUpdate( menuWindow_t *win );
 extern void __real_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot );
@@ -65,10 +72,7 @@ void __wrap_Menu_OptionsWinOpen( menuWindow_t *win )
     __real_Menu_OptionsWinOpen( win );
     handedOn = 0;
     if ( !( sysFlags & SYSF_DEBUG ) ) {
-        optionCount = LINES;
-        win->panel.rect.y = WINDOW_Y;
-        win->panel.rect.w = WINDOW_W;
-        win->panel.rect.h = LINES * LINE_H + 16;
+        FitWindow( win );
     }
 }
 
@@ -110,6 +114,7 @@ s32 __wrap_Menu_OptionsWinUpdate( menuWindow_t *win )
         return __real_Menu_OptionsWinUpdate( win );
     }
     TakeCursorBack( win );
+    FitWindow( win );
     page = SetMenu_TakeOriginal();
     if ( page != 0 ) {
         Menu_CloseHelp();
@@ -155,6 +160,7 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
         return;
     }
     TakeCursorBack( win );
+    FitWindow( win );
     panel = &win->panel;
     if ( panel->state != PANEL_OPEN ) {
         return;
@@ -175,7 +181,7 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
         Menu_Printf( 22, i * LINE_H + 11, lines[i].entry == OPTION_LOAD && noLoad ? 6 : textColour, 0, entry->text );
     }
     Menu_SetTPage( 0x3C0, 0x100 );
-    Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, WINDOW_W - 16, 13, win->flags & WINF_FOCUS ? 2 : 1 );
+    Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, 96, 13, win->flags & WINF_FOCUS ? 2 : 1 );
 }
 
 /* ===== Save states (state.h) ===== */

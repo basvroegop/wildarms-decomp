@@ -1,17 +1,17 @@
-# entry.play -- the "Settings" entry of the game's own Options window, and the original entries beside it.  slot=N
+# entry.play -- the "Map" entry of the game's own Options window, and the original entries beside it.  slot=N
 include port/tests/load.play
 wait 60
 press triangle
 until running & 4
 wait 24
-loop 5                                              # to the ring's last entry
+loop 8                                              # to the ring's last entry
     press down
     wait 6
 end
 press cross
 wait 24
 shot build/port/settings/entry-1.png
-loop 12
+loop 6
     press down
     wait 4
 end
