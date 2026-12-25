@@ -1,0 +1,17 @@
+# keep.play -- keeps one save state from the menu, in the field:  slot=N,name=TEXT.  $name.ram: the memory after it
+include port/tests/load.play
+wait 60
+random 7
+press l3+r3
+wait 10
+press l1                                            # to the last part, and its first line
+press cross
+wait 4
+press cross
+wait 4
+press circle
+wait 4
+press circle
+wait 100
+dump $name.ram
+stop

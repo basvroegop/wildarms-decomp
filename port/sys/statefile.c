@@ -157,6 +157,9 @@ void StateFile_Look( int number, stateFile_t *to )
     to->number = number;
     to->wrong = ReadHead( fd, &head, &to->picture );
     close( fd );
+    if ( to->wrong ) {
+        Log_Always( "state: %s: %s", PathOf( number ), to->wrong );
+    }
     if ( to->picture ) {
         to->keptAt = head.keptAt;
         to->moment = head.moment;

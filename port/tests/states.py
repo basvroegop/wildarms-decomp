@@ -13,14 +13,19 @@ NAME picks scenes by the start of their names. CHECK is one of:
             of ours somewhere else: the same scene gives the same state there, for a state has no address of ours. And it takes up the
             first one's, from the title, from the choice of a save, from the field and from a battle, and plays the same
 
+    files   files that are damaged, cut off, changed, foreign, of another disc, of older and newer ports: each is said to be what it is, or taken up,
+            and the game goes on; the player's card, settings and the file are the same afterwards
+
 What it writes goes to build/port/states/ (never into git).
 """
 import os
+import random
 import re
 import shutil
 import struct
 import subprocess
 import sys
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -223,8 +228,190 @@ def other(names):
     return good
 
 
+# ===== Files =====
+
+HEAD = '<8s4I28s6i6I'                               # stateHead_t of port/sys/statefile.c
+HEAD_BYTES = struct.calcsize(HEAD)
+VERSION, DISC, PICTURE_W, BODY, PACKED, REST_SUM, HEAD_SUM = 1, 3, 12, 14, 15, 16, 17         # places in it
+
+
+def more(data, count, at):
+    while count >= 15:
+        count, at = count + data[at], at + 1
+        if data[at - 1] != 255:
+            break
+    return count, at
+
+
+def unpack(data, size):
+    """pack.c, the other way round"""
+    out, at = bytearray(), 0
+    while at < len(data):
+        step, at = data[at], at + 1
+        plain, count = step >> 4, step & 15
+        plain, at = more(data, plain, at)
+        out += data[at:at + plain]
+        at += plain
+        if at == len(data):
+            break
+        back, at = data[at] | data[at + 1] << 8, at + 2
+        count, at = more(data, count, at)
+        for _ in range(count + 4):
+            out.append(out[-back])
+    assert len(out) == size
+    return bytes(out)
+
+
+def pack(body):
+    """all of it in one step, as it is"""
+    more, count = bytearray(b'\xF0'), len(body) - 15
+    return bytes(more + b'\xFF' * (count // 255) + bytes([count % 255]) + body)
+
+
+def with_sums(head, rest):
+    head = list(head)
+    head[REST_SUM] = zlib.crc32(rest)
+    head[HEAD_SUM] = zlib.crc32(struct.pack(HEAD, *head)[:-4])
+    return struct.pack(HEAD, *head) + rest
+
+
+def changed(data, **values):
+    """a state with other numbers in its head"""
+    head = list(struct.unpack_from(HEAD, data))
+    for name, value in values.items():
+        head[globals()[name]] = value
+    return with_sums(head, data[HEAD_BYTES:])
+
+
+def rebuilt(data, change):
+    """a state whose parts have been changed: change gets the rows [name, kind, version, bytes]"""
+    head = list(struct.unpack_from(HEAD, data))
+    picture = head[PICTURE_W] * head[PICTURE_W + 1] * 3
+    body, at, rows = unpack(data[HEAD_BYTES + picture:], head[BODY]), 0, []
+    while at < len(body):
+        name, size, kind, version = struct.unpack_from('<56sIhh', body, at)
+        rows.append([name.rstrip(b'\0').decode(), kind, version, body[at + 64:at + 64 + size]])
+        at += 64 + (size + 7) // 8 * 8
+    change(rows)
+    body = b''.join(struct.pack('<56sIhh', name.encode(), len(part), kind, version) + part + bytes(-len(part) % 8)
+                    for name, kind, version, part in rows)
+    packed = pack(body)
+    head[BODY], head[PACKED] = len(body), len(packed)
+    return with_sums(head, data[HEAD_BYTES:HEAD_BYTES + picture] + packed)
+
+
+def set_part(name, version=None, size=None):
+    def change(rows):
+        row = next(row for row in rows if row[0] == name)
+        row[2] = row[2] if version is None else version
+        row[3] = row[3] if size is None else (row[3] + bytes(size))[:size]
+    return change
+
+
+def without(name):
+    def change(rows):
+        rows[:] = [row for row in rows if row[0] != name]
+    return change
+
+
+PART = 'psyq/libc.c:randomSeed'
+
+
+def cases(good):
+    """a file, and what the log has to say; None: it is taken up"""
+    damaged = 'This file is damaged.'
+    flip = random.Random(7)
+
+    def flipped(at):
+        return good[:at] + bytes([good[at] ^ 1 << flip.randrange(8)]) + good[at + 1:]
+
+    yield 'whole', good, None
+    yield 'empty', b'', damaged
+    for size in 5, HEAD_BYTES - 9, HEAD_BYTES, HEAD_BYTES + 1000, len(good) // 2, len(good) - 1:
+        yield 'cut-%d' % size, good[:size], damaged
+    yield 'longer', good + b'x', damaged
+    yield 'foreign', bytes(flip.randrange(256) for _ in range(5000)), 'This file is not a save state.'
+    yield 'card', Path(resolution.CARD).read_bytes(), 'This file is not a save state.'
+    for at in 9, 30, 60, HEAD_BYTES - 1:
+        yield 'head-%d' % at, flipped(at), 'newer port' if 8 <= at < 12 else damaged
+    for at in HEAD_BYTES + 5, len(good) // 2, len(good) - 5:
+        yield 'body-%d' % at, flipped(at), damaged
+    yield 'newer', changed(good, VERSION=2), 'It is from a newer port than this.'
+    yield 'disc', changed(good, DISC=1), 'It belongs to another disc.'
+    yield 'huge', changed(good, BODY=0xFFFFFFF0), damaged
+    yield 'wrong-size', changed(good, BODY=struct.unpack_from(HEAD, good)[BODY] + 8), damaged
+    yield 'repacked', rebuilt(good, lambda rows: None), None
+    yield 'other-order', rebuilt(good, lambda rows: rows.reverse()), None
+    yield 'part-newer', rebuilt(good, set_part(PART, version=9)), 'It is from a newer port than this.'
+    yield 'part-older', rebuilt(good, set_part(PART, version=0)), 'It is from an older port than this can read.'
+    yield 'part-size', rebuilt(good, set_part(PART, size=12)), 'It is from an older port than this can read.'
+    yield 'part-missing', rebuilt(good, without(PART)), None
+    yield 'part-unknown', rebuilt(good, lambda rows: rows.append(['sys/none.c:nothing', 1, 3, b'12345678'])), None
+    yield 'no-memory', rebuilt(good, without('memory')), 'This state is damaged.'
+    yield 'no-when', rebuilt(good, without('when')), 'This state is damaged.'
+    yield 'small-memory', rebuilt(good, set_part('memory', size=4096)), 'This state is damaged.'
+    yield 'jumps', rebuilt(good, set_part('jumps', size=1003)), 'This state is damaged.'
+    yield 'turned', rebuilt(good, lambda rows: rows.append(['sys/statetest.c:testPart', 1, 1, bytes(8)])), None
+
+
+def take(title, folder, start=3, program=PROGRAM, *options):
+    card = OUT / (title + '.mcd')
+    shutil.copy(resolution.CARD, card)
+    done = subprocess.run(['timeout', '300', program, '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none',
+                           '--states=%s' % folder, '--play=port/tests/states/take.play,slot=%d,from=%d,name=%s' % (
+                               resolution.FIELD, start, OUT / title), '--intro' if start == 1 else '--skip-intro', *options],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log = done.stdout.decode('latin1')
+    (OUT / (title + '.log')).write_text(log)
+    same_card = card.read_bytes() == Path(resolution.CARD).read_bytes()
+    card.unlink()
+    return done.returncode, log, same_card
+
+
+def one_case(case):
+    name, data, says, start, program = case
+    title = 'file-%s-%d%s' % (name, start, '-other' * (program == OTHER))
+    folder = OUT / title
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir()
+    path = folder / 'state-01.wastate'
+    path.write_bytes(data)
+    settings = OUT / (title + '.txt')
+    settings.write_text('volume = 4\n')
+    code, log, same_card = take(title, folder, start, program, '--settings=%s' % settings)
+    taken = 'state: taken up' in log
+    wrong = ['exit %d' % code] if code else []
+    wrong += ['it says ' + ' / '.join(re.findall(r'state(?:s)?: (.*)', log)[-3:])] if taken != (says is None) or says and says not in log else []
+    wrong += ['the card has changed'] * (not same_card)
+    wrong += ['the settings have changed'] * (settings.read_text() != 'volume = 4\n')
+    wrong += ['the file has changed'] * (not path.exists() or path.read_bytes() != data)
+    wrong += ['nothing is turned'] * (name == 'turned' and program == OTHER and 'has version 1, and is made into 2' not in log)
+    if not wrong:
+        shutil.rmtree(folder)
+    return not wrong, '%-24s %s' % (title[5:], 'ok: ' + (says or 'taken up') if not wrong else 'FAILS: ' + '; '.join(wrong))
+
+
+def files(names):
+    folder = OUT / 'kept'
+    shutil.rmtree(folder, ignore_errors=True)
+    card = OUT / 'kept.mcd'
+    shutil.copy(resolution.CARD, card)
+    subprocess.run(['timeout', '300', PROGRAM, '--headless', '--fast', '--card1=%s' % card, '--card2=none', '--skip-intro', '--states=%s' % folder,
+                    '--play=port/tests/states/keep.play,slot=%d,name=%s' % (resolution.FIELD, OUT / 'kept')], check=True, stdout=subprocess.DEVNULL)
+    good = card.read_bytes() == Path(resolution.CARD).read_bytes()
+    state = (folder / 'state-01.wastate').read_bytes()
+    print('kept: %d bytes; the card %s' % (len(state), 'as it was' if good else 'HAS CHANGED'))
+    every = [(*case, 3, PROGRAM) for case in cases(state)]
+    every += [('whole', state, None, 1, PROGRAM), ('whole', state, None, 2, PROGRAM), ('whole', state, None, 1, OTHER)]
+    every += [(*case, 3, OTHER) for case in cases(state) if case[0] in ('turned', 'whole', 'part-newer')]
+    for ok, text in POOL.map(one_case, [case for case in every if not names or case[0].startswith(tuple(names))]):
+        print(text, flush=True)
+        good &= ok
+    return good
+
+
 def main():
-    checks = dict(again=again, other=other)
+    checks = dict(again=again, other=other, files=files)
     if len(sys.argv) < 2 or sys.argv[1] not in checks:
         print(__doc__)
         return 2

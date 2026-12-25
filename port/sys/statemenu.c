@@ -69,7 +69,8 @@ void StateMenu_Open( void )
 {
     LookAtFiles();
     cannot = !*StateFiles_Folder() ? "There is no folder for them." : State_CannotKeep();
-    row = top = isPicked = sure = 0;
+    top = isPicked = sure = 0;
+    row = cannot && count > 0;                  // on the title a player wants to go on from the last one
     said[0] = NULL;
     memset( &ofNow, 0, sizeof( ofNow ) );
     if ( !cannot ) {
