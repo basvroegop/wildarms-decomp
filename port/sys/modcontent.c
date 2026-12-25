@@ -127,12 +127,21 @@ static int PatchedFile( const store_t *file, fileKind_t kind, const char *name )
 
 /* ===== Folders ===== */
 
+static int Small( int letter )
+{
+    return letter >= 'A' && letter <= 'Z' ? letter + 'a' - 'A' : letter;
+}
+
 static int CompareFound( const void *a, const void *b )
 {
-    const found_t   *one = a, *other = b;
-    int             order = strcasecmp( one->name, other->name );
+    const unsigned char *one = (const unsigned char *)( (const found_t *)a )->name, *other = (const unsigned char *)( (const found_t *)b )->name;
 
-    return order ? order : strcmp( one->name, other->name );
+    // the same on every system, whatever that one thinks of letters that are not English
+    while ( *one && Small( *one ) == Small( *other ) ) {
+        one++;
+        other++;
+    }
+    return Small( *one ) - Small( *other );
 }
 
 int Folder_List( const char *path, found_t **list )

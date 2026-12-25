@@ -545,7 +545,40 @@ def achievements():
     return 'other texts leave the sum as it is, another program that the disc starts does not; the server is asked again when the game begins anew'
 
 
-CHECKS = formats, xdelta, before, code, other, longer, order, hostile, page, states, achievements
+def windows():
+    if not shutil.which('wine') or not Path(WINDOWS).exists():
+        return 'left out: it needs the image wildarms-wine and the program for Windows'
+    wine = 'wine', WINDOWS
+    folder = fresh('windows')
+    raw = disc.raw_changes(EXE, [item_name()])
+    exe = disc.read(EXE)
+    list(POOL.map(lambda kind: make(kind, folder, kind), KINDS))
+    put(folder, 'other.ppf', patches.ppf2(raw, disc, block=bytes(1024)))
+    put(folder, 'z damaged.xdelta', patches.vcdiff(disc.raw, raw)[:-9])
+    put(folder, 'longer/WILDARMS.EXE', exe + bytes(3000))
+    put(folder, 'Ünïcode \u65e5.ppf', patches.ppf1(raw))
+    here, there = look(folder), look(folder, program=wine)
+    assert list(here.values()) == list(there.values()) and len(here) == len(KINDS) + 4, 'here: %s\nthere: %s' % (here, there)
+
+    def one(job):
+        name, program = job
+        title = 'windows-%s-%s' % (name.split('.')[0], 'wine' if program == wine else 'linux')
+        run(title, TALK, '--mods=%s' % folder, '--mod=' + name, program=program, limit=600)
+        return [(OUT / (title + end)).read_bytes() for end in ('-talk.png', '-items.png')]
+
+    jobs = [(name, program) for name in ('xdelta.xdelta', 'folder', 'longer') for program in ((PROGRAM,), wine)]
+    found = list(ThreadPoolExecutor(3).map(one, jobs))
+    for i in range(0, len(jobs), 2):
+        assert found[i] == found[i + 1], '%s: other pictures' % jobs[i][0]
+    settings = fresh('windows-settings') / 'settings.txt'
+    log = run('windows-page', PAGE + 'press right\nwait 4\npress up 2\nwait 2\npress up 2\nwait 2\npress cross\nwait 4\npress cross\nwait 100\n', '--mods=%s' % folder,
+              '--settings=%s' % settings, program=wine, limit=600)
+    kept = (settings.parent / 'mods.txt').read_text(encoding='utf-8')
+    assert 'the game begins anew' in log and re.search('^on ', kept, re.M) and 'Ünïcode' in kept, 'the page: %s' % kept
+    return '%d mods are what they are on Linux, 3 of them give the same pictures; the page keeps its choice' % len(here)
+
+
+CHECKS = formats, xdelta, before, code, other, longer, order, hostile, page, states, achievements, windows
 
 
 def main(names):
