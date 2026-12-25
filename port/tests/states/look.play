@@ -1,0 +1,23 @@
+# look.play -- what the page "Save states" shows of a state:  slot=N,name=TEXT.  Rudy and Cecilia get other names first, as from the name entry.
+# Pictures: $name-now.png, of the game as it is; $name-kept.png, the same from the file; $name-choice.png
+include port/tests/load.play
+wait 60
+poke charNames:4 = 0x656e615a
+poke charNames+41:1 = 0x61
+press l3+r3
+wait 10
+press down
+press cross
+wait 4
+shot $name-now.png
+press cross
+wait 4
+press down
+wait 2
+press up                                            # what it says of having kept it goes away
+wait 2
+shot $name-kept.png
+press cross
+wait 4
+shot $name-choice.png
+stop

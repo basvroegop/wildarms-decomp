@@ -22,15 +22,20 @@ loop 6
     end
     shot build/port/shots/menus/$save-$entry-$depth.png
     if running & 4
-        press down
-        wait 6
-        press cross
-        wait 24
+        if entry < 7                                    # there it is on a page of the port, and would change a setting
+            press down
+            wait 6
+            press cross
+            wait 24
+        end
     end
     let depth = depth + 1
     shot build/port/shots/menus/$save-$entry-$depth.png
     mash circle 12 until running !& 4 and screens == 0 max 600
     wait 30
     let entry = entry + 1
+    if entry == 5                                       # those are the port's: settings/ring.play
+        let entry = 7
+    end
 end
 stop

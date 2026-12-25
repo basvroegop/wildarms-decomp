@@ -17,11 +17,18 @@ typedef struct moment {
     int         levels[3];                      // of the party, in its order; 0: nobody
 } moment_t;
 
-enum { ROOM_NONE, ROOM_ON_TOP, ROOM_IN_BATTLE };   // where a message of the port's (sys/achievemessage.c) lies over no window: nowhere, at the top, below it
+typedef struct {
+    char        name[9];                        // as the player gave it
+    int         look;                           // which of the four pictures of the game's save screen: FACE_ in port/sys/setmenu.h
+    int         level;                          // 0: nobody
+} momentMember_t;
+
+enum { ROOM_NONE, ROOM_ON_FIELD, ROOM_IN_BATTLE };  // whether a message of the port's (sys/achievemessage.c) may lie over the picture: not now, or where the game is
 int  Moment_MessageRoom( void );
 
 const char *Moment_Objection( void );           // why there can be no state of now, or NULL
 void Moment_Places( momentPlaces_t *to );
 void Moment_Read( moment_t *to );
+void Moment_ReadParty( const unsigned char *memory, momentMember_t to[3] );     // memory: the console's, now or as it is in a state
 
 #endif

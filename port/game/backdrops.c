@@ -222,6 +222,13 @@ int Backdrops_Stays( const unsigned long *word )
     return (unsigned)word >= 0x80159DA8 && (unsigned)word < 0x8015A2A0 && MapNow() == 38;
 }
 
+// The black cover that comes in from the left of the picture in a scene of map 77, with names on it (Map_StepLeftCover). It has to begin at the
+// edge of the wider picture, and is not at the sides as well: wide.c draws it.
+int Backdrops_Covers( const unsigned long *word )
+{
+    return (unsigned)word >= 0x801545E0 && (unsigned)word < 0x801545E0 + 2 * sizeof( TILE ) && MapNow() == 77;
+}
+
 // After the map's program has run for the strip on that side. On the way to another map gameState.map is that one already.
 static void GoOnAll( s32 buf, s32 side )
 {

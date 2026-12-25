@@ -163,10 +163,8 @@ static void PressList( unsigned pressed )
     }
     if ( pressed & ( BUTTON_UP | BUTTON_DOWN ) ) {
         to = ( to + ( pressed & BUTTON_UP ? -1 : 1 ) + listCount ) % listCount;
-    } else if ( pressed & BUTTON_L1 ) {
-        to = to < LIST_ROWS ? 0 : to - LIST_ROWS;
-    } else if ( pressed & BUTTON_R1 ) {
-        to = to + LIST_ROWS >= listCount ? listCount - 1 : to + LIST_ROWS;
+    } else if ( pressed & ( BUTTON_LEFT | BUTTON_RIGHT | BUTTON_L1 | BUTTON_R1 ) ) {
+        to = SetMenu_PageJump( to, pressed & ( BUTTON_LEFT | BUTTON_L1 ) ? -1 : 1, listCount, LIST_ROWS );
     } else {
         return;
     }
@@ -245,7 +243,7 @@ static void DrawMain( int frame )
         { "With the name and the password that", "you have there." },
         { "What there is to earn, and what you", "have earned." },
         { "This computer forgets your name. What", "has not been sent is lost." },
-        { "Back to the other settings.", "" }
+        { "Back to where you came from.", "" }
     };
     static const char *const givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     const char *const   *lines;
@@ -313,11 +311,11 @@ static void DrawList( int frame )
         SetMenu_DrawArrow( LIST_X + LIST_W / 2, LIST_Y + LIST_ROWS * ROW_H + 9, 0 );
     }
     SetMenu_DrawWindow( LIST_X, DETAILS_Y, LIST_W, DETAIL_LINES * 13 + 18 );
-    i = snprintf( text, sizeof( text ), "%d point%s", one->points, one->points == 1 ? "" : "s" );
+    i = snprintf( text, sizeof( text ), "(%d)", one->points );
     if ( one->isEarned && at ) {
-        strftime( text + i, sizeof( text ) - i, ", earned %d %b %Y", localtime( &at ) );
+        strftime( text + i, sizeof( text ) - i, " Earned %d %b %Y", localtime( &at ) );
     } else if ( one->isEarned || one->isUnsupported || *one->progress ) {
-        snprintf( text + i, sizeof( text ) - i, ", %s", one->isEarned ? "earned" : one->isUnsupported ? "not possible here" : one->progress );
+        snprintf( text + i, sizeof( text ) - i, " %s", one->isEarned ? "Earned" : one->isUnsupported ? "Not possible here" : one->progress );
     }
     SetMenu_DrawText( LIST_X + 10, DETAILS_Y + 8, HEADING_COLOUR, text );
     SetMenu_DrawLines( LIST_X + 10, DETAILS_Y + 21, DETAIL_LINES - 1, TEXT_LETTERS, one->text );

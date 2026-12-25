@@ -3,12 +3,12 @@ include port/tests/names.play
 wait 250
 press l3+r3
 wait 10
-press l1
+press down
 press cross
 wait 4
 press cross
 wait 4
-press cross                                         # "Go on from here"
+press cross                                         # "Load"
 wait 60
 include port/tests/seal.play
 stop

@@ -26,7 +26,8 @@ HOST_C  := $(wildcard port/sys/*.c)
 WRAPPED := Fld_AddLayers Fld_RunAnim Snd_Play Snd_PlayPanned Btl_DrawWipe Btl_UseItem Menu_EnterScreen \
            Menu_SetDrawTarget Menu_WinDrawPanels Menu_DrawHelp Btl_DrawTargetCursor Fld_AddQuadLists \
            Menu_OpenController Menu_ControllerInput Menu_DrawController \
-           Menu_OptionsWinOpen Menu_OptionsWinUpdate Menu_OptionsWinDraw
+           Menu_OptionsWinOpen Menu_OptionsWinUpdate Menu_OptionsWinDraw \
+           Menu_RunMainMenu Menu_StepSprites Menu_DrawSprites
 # make -C port WINDOWS=1: a program for Windows, in build/port/windows (port/README.md, "For Windows")
 ifdef WINDOWS
 include port/windows.mk

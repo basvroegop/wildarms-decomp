@@ -4,7 +4,7 @@ wait 60
 press triangle
 until running & 4
 wait 24
-loop 5                                              # to the ring's last entry
+loop 7                                              # to the ring's last entry
     press down
     wait 6
 end
@@ -25,7 +25,7 @@ shot build/port/settings/entry-4.png                # and the window as it was
 if running !& 4
     fail the main menu is closed
 end
-loop 10
+loop 12
     press up
     wait 4
 end

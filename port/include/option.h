@@ -1,5 +1,5 @@
 // option.h -- the pages of the port's settings menu, by the entries of the game's Options window they belong to: for that window
-// (port/game/option.c), the menu (port/sys/setmenu.c) and the table of options (port/sys/settings.c)
+// (port/game/option.c), the main menu (port/game/mainmenu.c), the menu (port/sys/setmenu.c) and the table of options (port/sys/settings.c)
 #ifndef PORT_OPTION_H
 #define PORT_OPTION_H
 
@@ -19,5 +19,7 @@ enum {
 
 void SetMenu_AskPage( int page );       // opens it at the next moment the game waits for the screen
 int  SetMenu_TakeOriginal( void );      // the page on which the line for the game's own one was chosen, once; else 0
+
+int  MainMenu_HasDrawn( const unsigned long *word );    // is this of an icon of the port's in the main menu (port/game/mainmenu.c)
 
 #endif

@@ -1,7 +1,7 @@
 // modmenu.c -- the page "Mods" of the settings menu: which mods there are, which are on, and in which order
 //
-// The list has everything that lies in the folder (mods.c). Left and right switch one on or off; a press opens it, with what it says of itself, why it
-// cannot be used, and its place in the order. The game has read much of the disc long ago, so other mods work when it begins anew: with a
+// The list has everything that lies in the folder (mods.c). Left and right switch one on or off, L1 and R1 go a page up or down; a press opens it,
+// with what it says of itself, why it cannot be used, and its place in the order. The game has read much of the disc long ago, so other mods work when it begins anew: with a
 // line of this page, or at the next start. The page says so as long as the ones that are on are not those the game runs with.
 //
 // A large mod takes a moment to be looked at. That is done one by one while the page is open, so the list is there at once.
@@ -162,6 +162,10 @@ int ModMenu_Press( unsigned pressed )
         Sound_Blip( TONE_MOVE );
     } else if ( by ) {
         GoTo( ( row + by + all ) % all );
+        sure = 0;
+        Sound_Blip( TONE_MOVE );
+    } else if ( pressed & ( BUTTON_L1 | BUTTON_R1 ) && !isOpen ) {
+        GoTo( SetMenu_PageJump( row, pressed & BUTTON_L1 ? -1 : 1, all, VISIBLE ) );
         sure = 0;
         Sound_Blip( TONE_MOVE );
     } else if ( pressed & BUTTON_CROSS && isOpen ) {

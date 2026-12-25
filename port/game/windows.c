@@ -13,6 +13,7 @@
 // battle belong to the figures.
 #include "common.h"
 #include "main/main.h"
+#include "option.h"
 #include "sides.h"
 #include "../psyq/wide.h"
 
@@ -111,7 +112,7 @@ int Windows_Shift( const unsigned long *word, int left, int right, int *isFree )
     s32                 side;
 
     *isFree = 0;
-    if ( IsIn( word, mainMenuSpritePrims, 6 * sizeof( menuSpritePrims_t ) ) ) {     // the icons of the main menu
+    if ( IsIn( word, mainMenuSpritePrims, 6 * sizeof( menuSpritePrims_t ) ) || MainMenu_HasDrawn( word ) ) {     // the icons of the main menu
         side = RIGHT;
     } else {
         panel = PanelOf( word );
