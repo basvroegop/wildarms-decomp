@@ -11,7 +11,8 @@
 //                                                 each global becomes "name = 0x800xxxxx"
 //   modtool table <psyq names> <module>...        the table of functions per module (assembly), from which the
 //                                                 disc layer (port/sys/modules.c) patches a jump to the native
-//                                                 function over each MIPS function it reads
+//                                                 function over each MIPS function it reads. With it a list of what
+//                                                 in the module is no data that the port reads: machine code and so on
 //   modtool states <list> <object>...             looks whether every variable of the port and of the game's C is either in a save state
 //                                                 or said to be left out (port/include/state.h); <list>: port/stateless.txt
 //
@@ -469,6 +470,209 @@ static void ClearedPart( const module_t *m, unsigned *from, unsigned *to )
     *to = ( code[2] << 16 ) + (short)code[3];
 }
 
+/* ===== What a change on the disc would touch (port/sys/modcheck.c) ===== */
+
+// Everything of a module that is not in this list is data that the port reads from the disc.
+enum { RANGE_CODE = 1, RANGE_JUMPS, RANGE_FIXED };      // the same numbers as in port/sys/modules.h
+
+// The libraries' own data: port/psyq/ is written anew and does not read it. But the kinds of echo it does (port/psyq/libsnd.c).
+static const struct { const char *module; unsigned from, to; } libraryData[] = {
+    { "main", 0x80020910, 0x80021390 }, { "main", 0x800cadf0, 0x800d2248 },
+    { "main", 0x800d29c0, 0x800d29c8 }, { "boot", 0x8001922c, 0x80019b90 }, { "boot", 0x800326bc, 0x80034784 },
+    { "opening", 0x8014298c, 0x8014339c }, { "opening", 0x8015f570, 0x801767b8 }
+};
+
+// Bytes without a name that are data all the same: the end of the opening's letters.
+static const struct { const char *module; unsigned at; } namelessData[] = { { "opening", 0x80141e64 } };
+
+typedef struct { unsigned from, to; int kind; } range_t;
+
+#define MOST_RANGES 65536
+
+static range_t  ranges[MOST_RANGES];
+static int      rangeCount;
+static unsigned moduleEnd;                              // the address behind what the file holds of it
+
+static void AddRange( unsigned from, unsigned to, int kind )
+{
+    if ( rangeCount && ranges[rangeCount - 1].kind == kind && ranges[rangeCount - 1].to == from ) {
+        ranges[rangeCount - 1].to = to;
+        return;
+    }
+    if ( rangeCount == MOST_RANGES ) {
+        Die( "too many ranges" );
+    }
+    ranges[rangeCount].from = from;
+    ranges[rangeCount].to = to;
+    ranges[rangeCount++].kind = kind;
+}
+
+static int CompareRanges( const void *a, const void *b )
+{
+    const range_t *x = a, *y = b;
+
+    return x->from < y->from ? -1 : x->from > y->from;
+}
+
+static int IsNoName( const symbol_t *s )
+{
+    const char *end = strstr( s->name, ".NON_MATCHING" );
+
+    return !s->isOwn || end || !strcmp( s->name, "gcc2_compiled." ) || !strcmp( s->name, "__gnu_compiled_c" );
+}
+
+// whether an address is within a function, behind its first instruction: what the tables of a switch hold
+static int IsWithin( const module_t *m, unsigned addr )
+{
+    int low = 0, high = m->count;
+
+    if ( addr % 4 ) {
+        return 0;
+    }
+    while ( low < high ) {
+        int mid = ( low + high ) / 2;
+
+        if ( m->syms[mid].addr <= addr ) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    for ( ; low > 0; low-- ) {
+        const symbol_t *s = &m->syms[low - 1];
+
+        if ( s->isOwn && s->isFunc ) {
+            return addr > s->addr && addr < s->addr + s->size;
+        }
+    }
+    return 0;
+}
+
+// The symbols of m are in the order of their addresses. What has no name there is something the compiler has put into the program for
+// itself: tables of a switch, texts within a function, first values of a function's own variables. The port has its own of those.
+static void FindRanges( const module_t *m )
+{
+    const Elf32_Ehdr    *eh = (const Elf32_Ehdr *)m->elf;
+    const Elf32_Shdr    *sh = (const Elf32_Shdr *)( m->elf + eh->e_shoff );
+    const char          *names = m->elf + sh[eh->e_shstrndx].sh_offset;
+    int                 i, j, k;
+
+    rangeCount = moduleEnd = 0;
+    for ( i = 0; i < eh->e_shnum; i++ ) {
+        const char  *bytes = m->elf + sh[i].sh_offset;
+        unsigned    from = sh[i].sh_addr, end = from + sh[i].sh_size, at = from;
+        int         isCode = 0, isArray = 0;
+
+        // what fills up a program's file lies behind its variables in the linker's list, and nowhere in memory
+        if ( sh[i].sh_type != SHT_PROGBITS || !( sh[i].sh_flags & SHF_ALLOC ) || !strcmp( names + sh[i].sh_name, ".exe_padding" ) ) {
+            continue;
+        }
+        moduleEnd = end > moduleEnd ? end : moduleEnd;
+        for ( j = 0; j <= m->count; j++ ) {
+            const symbol_t  *s = &m->syms[j];
+            unsigned        next = j < m->count ? s->addr : end;
+
+            if ( j < m->count && ( IsNoName( s ) || s->addr < from || s->addr >= end ) ) {
+                continue;
+            }
+            // from "at" to "next" nothing has a name
+            if ( next > at && isCode && ( j == m->count || s->isFunc ) ) {
+                AddRange( at, next, RANGE_CODE );           // what fills up between two functions
+            } else if ( next > at && at % 4 == 0 && !isArray ) {
+                int isKnown = 0, any = 0;
+
+                for ( k = 0; k < (int)( sizeof( namelessData ) / sizeof( namelessData[0] ) ); k++ ) {
+                    isKnown |= !strcmp( namelessData[k].module, m->name ) && namelessData[k].at == at;
+                }
+                for ( unsigned b = at; b < next; b++ ) {
+                    any |= bytes[b - from];
+                }
+                if ( any && !isKnown ) {
+                    AddRange( at, next, RANGE_FIXED );
+                }
+            }
+            if ( j == m->count ) {
+                break;
+            }
+            if ( s->isFunc ) {
+                unsigned stop = s->addr + s->size;
+
+                if ( !s->size ) {
+                    for ( k = j + 1; k < m->count && ( IsNoName( &m->syms[k] ) || m->syms[k].addr == s->addr ); k++ ) {
+                    }
+                    stop = k < m->count && m->syms[k].addr < end ? m->syms[k].addr : end;
+                }
+                if ( stop > at ) {
+                    AddRange( s->addr > at ? s->addr : at, stop, RANGE_CODE );
+                    at = stop;
+                }
+                isCode = 1;
+                isArray = 0;
+            } else if ( s->addr + s->size >= at ) {
+                // one without a size goes on to the next name
+                for ( k = j + 1; k < m->count && ( IsNoName( &m->syms[k] ) || m->syms[k].addr == s->addr ); k++ ) {
+                }
+                at = s->size ? s->addr + s->size : k < m->count && m->syms[k].addr < end ? m->syms[k].addr : end;
+                isCode = 0;
+                isArray = s->size == 1 || s->size == 2;     // the first of several
+            }
+        }
+        // the tables of a switch, wherever they are
+        for ( at = ( from + 3 ) & ~3, k = 0; at + 4 <= end; at += 4 ) {
+            for ( ; k < rangeCount && ranges[k].to <= at; k++ ) {
+            }
+            const unsigned  *word = (const unsigned *)( bytes + ( at - from ) );
+
+            // two at least: a single number of a table of the game's can look like one
+            if ( IsWithin( m, *word ) && ( ( at >= from + 4 && IsWithin( m, word[-1] ) ) || ( at + 8 <= end && IsWithin( m, word[1] ) ) ) && !( k < rangeCount && ranges[k].kind == RANGE_CODE && ranges[k].from <= at ) ) {
+                int l = k;
+
+                if ( k < rangeCount && ranges[k].from <= at ) {     // out of one without a name
+                    range_t whole = ranges[k];
+
+                    memmove( &ranges[k + 1], &ranges[k], ( rangeCount - k ) * sizeof( ranges[0] ) );
+                    rangeCount++;
+                    ranges[k].to = at;
+                    ranges[k + 1].from = at + 4;
+                    ranges[k + 1].to = whole.to;
+                    l = k + 1;
+                }
+                memmove( &ranges[l + 1], &ranges[l], ( rangeCount - l ) * sizeof( ranges[0] ) );
+                rangeCount++;
+                ranges[l].from = at;
+                ranges[l].to = at + 4;
+                ranges[l].kind = RANGE_JUMPS;
+                if ( rangeCount > MOST_RANGES - 4 ) {
+                    Die( "%s: too many ranges", m->name );
+                }
+            }
+        }
+    }
+    for ( i = 0; i < (int)( sizeof( libraryData ) / sizeof( libraryData[0] ) ); i++ ) {
+        if ( strcmp( libraryData[i].module, m->name ) ) {
+            continue;
+        }
+        for ( j = k = 0; j < rangeCount; j++ ) {
+            if ( ranges[j].from < libraryData[i].from || ranges[j].from >= libraryData[i].to ) {
+                ranges[k++] = ranges[j];
+            }
+        }
+        rangeCount = k;
+        ranges[rangeCount].from = libraryData[i].from;
+        ranges[rangeCount].to = libraryData[i].to;
+        ranges[rangeCount++].kind = RANGE_FIXED;
+    }
+    for ( j = k = 0; j < rangeCount; j++ ) {
+        if ( ranges[j].to > ranges[j].from ) {
+            ranges[k++] = ranges[j];
+        }
+    }
+    qsort( ranges, k, sizeof( ranges[0] ), CompareRanges );
+    for ( j = rangeCount = 0; j < k; j++ ) {
+        AddRange( ranges[j].from, ranges[j].to, ranges[j].kind );       // joins what is one behind the other
+    }
+}
+
 static void WriteTable( module_t *main, int count, char **names )
 {
     const char  *table = windows ? ".section .rdata,\"dr\"" : ".section .rodata";
@@ -509,7 +713,12 @@ static void WriteTable( module_t *main, int count, char **names )
             printf( "\t.weak %s%s\n\t.long 0x%x, %s%s, 1f\n\t%s\n1:\t.string \"%s\"\n\t%s\n", lead, buf, s->addr, lead, buf,
                     texts, s->name, table );
         }
-        printf( "\t.long 0, 0, 0\n" );
+        printf( "\t.long 0, 0, 0\n%s_ranges:\n", names[i] );
+        FindRanges( &m );
+        for ( j = 0; j < rangeCount; j++ ) {
+            printf( "\t.long 0x%x, 0x%x, %d\n", ranges[j].from, ranges[j].to, ranges[j].kind );
+        }
+        printf( "\t.long 0x%x, 0, 0\n", moduleEnd );
         free( m.syms );
     }
     printf( "\t.globl %sportModules\n%sportModules:\n", lead, lead );
@@ -518,11 +727,11 @@ static void WriteTable( module_t *main, int count, char **names )
         unsigned    offset, base;
 
         DiscPlace( names[i], &file, &offset, &base );
-        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions, 0x%x, 0x%x, 0x%x\n\t%s\n"
+        printf( "\t.long 1f, 2f, 0x%x, 0x%x, %s_functions, 0x%x, 0x%x, 0x%x, %s_ranges\n\t%s\n"
                 "1:\t.string \"%s\"\n2:\t.string \"%s;1\"\n\t%s\n", offset, base, names[i], entry[i],
-                clearFrom[i], clearTo[i], texts, names[i], file, table );
+                clearFrom[i], clearTo[i], names[i], texts, names[i], file, table );
     }
-    printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0\n%s", windows ? "" : "\t.section .note.GNU-stack,\"\",@progbits\n" );
+    printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0, 0\n%s", windows ? "" : "\t.section .note.GNU-stack,\"\",@progbits\n" );
 }
 
 /* ===== Whether a save state forgets a variable ===== */

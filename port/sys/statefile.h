@@ -13,6 +13,7 @@
 typedef struct {
     int             number;                     // 0: there is none
     const char      *wrong;                     // why it cannot be taken up, or NULL
+    int             otherMods;                  // it was made with other ones than those in force, or with none, or now there are none
     unsigned        keptAt;                     // seconds since 1970
     moment_t        moment;
     unsigned char   *picture;                   // red, green, blue; or NULL

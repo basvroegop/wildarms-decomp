@@ -1,0 +1,88 @@
+// mods.h -- the mods: what the page of the menu, the disc layer and the save states want of them (mods.c)
+#ifndef SYS_MODS_H
+#define SYS_MODS_H
+
+#include "layer.h"
+
+/* ===== What is in a mod (modcontent.c, modcheck.c) ===== */
+
+typedef struct {                                // a file that the disc has at another place now, or with another size
+    int             file;                       // Disc_Original's number
+    int             sector;                     // of those added behind the disc, from 0; -1: where it was
+    unsigned        size;
+} moved_t;
+
+typedef struct {
+    layer_t         layer;                      // of the raw image: only bytes that are really others, sectors' check bytes left out
+    moved_t         *moved;
+    int             movedCount;
+    unsigned        added;                      // sectors behind the disc
+    unsigned        changed;                    // bytes
+    unsigned        sum;                        // the same for the same mod, wherever it lies and whatever it is called
+    int             isWhole;                    // it puts the files of the disc in other places: it works only alone
+    int             users;
+    char            kind[24];                   // "PPF 3"
+    char            about[200];                 // what it says of itself, in the letters of the game's font
+    char            wrong[160];                 // why it cannot be used, or ""
+    char            note[160];                  // what the player should know of it all the same, or ""
+} content_t;
+
+typedef struct {
+    layer_t         layer;                      // its files are those of the contents
+    unsigned        sectors;                    // of the disc with what has been added
+    unsigned char   *entries;                   // new ones for the directory
+} joined_t;
+
+content_t *Content_Load( const char *path, const char *name );          // with everything looked at; never NULL
+void Content_Drop( content_t *of );                                     // its last user frees it
+
+enum { NO_MOD, MOD_FOR_DISC, MOD_FOR_FILE, MOD_FILE, MOD_FOLDER, MOD_UNREADABLE };
+int  Content_KindOf( const char *path, const char *name );              // what a file or a folder is, as far as a short look tells
+int  Content_Overlaps( const content_t *one, const content_t *other );  // whether they want different bytes at one place
+int  Content_Join( content_t *const *all, int count, joined_t *to );    // in this order, the last one wins; 0: no memory. The contents have to stay
+void Joined_Free( joined_t *of );
+int  Content_Refuse( content_t *of, const char *format, ... ) __attribute__(( format( printf, 2, 3 ) ));    // 0; only the first reason counts
+
+typedef struct { char path[PATH_MAX]; char name[256]; int isFolder; } found_t;
+int  Folder_List( const char *path, found_t **list );                   // by their names, without hidden ones; -1 when it cannot be read. To be freed
+
+void Content_Check( content_t *of );                                    // modcheck.c: fills in isWhole, wrong and note
+
+/* ===== The player's list ===== */
+
+typedef struct {
+    char            name[200];                  // the way to it from the folder
+    int             isOn;                       // as the player wants it
+    unsigned        stamp;                      // of its files, when its content was looked at
+    content_t       *content;                   // NULL: nobody has looked yet
+} mod_t;
+
+int  Mods_ChooseFolder( const char *path );     // --mods
+int  Mods_ChooseOne( const char *name );        // --mod: these are on in this run, in this order, and nothing is kept
+void Mods_ChooseNone( void );                   // --no-mods
+void Mods_Init( int playerFile );               // playerFile: the run may use the player's own folder
+void Mods_Start( void );                        // the ones that are on, before anything has been read from the disc
+int  Mods_Print( void );                        // --check-mods: what each one is; how many cannot be used
+
+const char *Mods_Folder( void );                // "" when there is none for this run
+int  Mods_AreGiven( void );                     // by the command line
+void Mods_MakeFolder( void );
+int  Mods_Scan( void );                         // looks what is in the folder now; how many
+mod_t *Mods_Get( int number );
+void Mods_Look( int number );                   // fills in its content; may take a second
+const char *Mods_SetOn( int number, int on );   // why not, or NULL
+void Mods_Move( int number, int by );
+const char *Mods_Save( void );                  // why not, or NULL
+int  Mods_AreOthers( void );                    // whether the ones that are on are not those in force
+int  Mods_OverlapsWith( int number );           // another one that is on, or -1
+
+/* ===== The ones in force ===== */
+
+void Mods_NamesInForce( char *to, unsigned size );      // "" when there are none
+unsigned Mods_Sum( void );                      // of what they are, in their order; 0: there are none
+void Mods_AskAnew( void );                      // the game begins anew with those that are on
+void Mods_Frame( void );                        // of the game's, at a moment when a program may start: does so. May not return
+void Mods_SayStop( char *text, unsigned size ); // adds to the text of a stop which mods were on
+void Mods_Reset( void );                        // "All defaults": every one off
+
+#endif

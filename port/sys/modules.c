@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "modules.h"
 
 typedef struct {
     unsigned    addr;               // on the console; 0 ends the list
@@ -27,6 +28,7 @@ typedef struct {
     const function_t    *functions; // in the order of their addresses
     unsigned            entry;      // of a program of its own; 0: an overlay
     unsigned            clearFrom, clearTo;     // the variables its start-up code clears
+    const moduleRange_t *ranges;    // what in it is no data that the port reads
 } module_t;
 
 extern const module_t portModules[];
@@ -48,6 +50,7 @@ static int ComparePatches( const void *a, const void *b )
     return pa < pb ? -1 : pa > pb;
 }
 
+// Again when the disc has other files (mods.c).
 void Module_Init( void )
 {
     const module_t      *m;
@@ -59,7 +62,8 @@ void Module_Init( void )
             count++;
         }
     }
-    patches = malloc( count * sizeof( *patches ) );
+    patches = realloc( patches, count * sizeof( *patches ) );
+    patchCount = 0;
     for ( m = portModules; m->name; m++ ) {
         int sector, size;
 
@@ -118,6 +122,64 @@ void Module_PatchSector( int sector, unsigned char *data )
             }
         }
     }
+}
+
+/* ===== For mods (modcheck.c) ===== */
+
+int Module_Place( int number, modulePlace_t *to )
+{
+    const module_t *m = &portModules[number];
+
+    if ( !m->name ) {
+        return 0;
+    }
+    to->name = m->name;
+    to->file = m->file;
+    to->offset = m->offset;
+    to->base = m->base;
+    to->isProgram = m->entry != 0;
+    to->ranges = m->ranges;
+    for ( to->end = 0; m->ranges[to->end].kind; to->end++ ) {
+    }
+    to->end = m->ranges[to->end].from;
+    return 1;
+}
+
+static const char *FunctionOf( const module_t *m, unsigned addr, int isStart )
+{
+    const function_t    *f = m->functions;
+    int                 low = 0, high = 0;
+
+    while ( f[high].addr ) {
+        high++;
+    }
+    while ( low < high ) {
+        int mid = ( low + high ) / 2;
+
+        if ( f[mid].addr <= addr ) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    return low && ( !isStart || f[low - 1].addr == addr ) ? f[low - 1].name : NULL;
+}
+
+const char *Module_FunctionNear( int number, unsigned addr )
+{
+    return FunctionOf( &portModules[number], addr, 0 );
+}
+
+int Module_IsStart( int number, unsigned addr )
+{
+    const module_t *m;
+
+    if ( FunctionOf( &portModules[number], addr, 1 ) ) {
+        return 1;
+    }
+    for ( m = portModules; m->name && strcmp( m->name, "main" ); m++ ) {
+    }
+    return m->name && !portModules[number].entry && FunctionOf( m, addr, 1 );
 }
 
 /* ===== For save states ===== */

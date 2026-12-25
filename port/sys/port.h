@@ -120,6 +120,7 @@ extern int  itemFix;                                // the "255 item trick" does
 extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
 
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
+void SetMenu_ForgetArt( void );                      // the disc has other files now
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can, or the game its own page for it
 void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
@@ -637,6 +638,7 @@ void ButtonArt_DrawTitle( int set, titlePicture_t game, titlePicture_t to );    
 
 void State_Init( void );                            // before the first program
 void State_Look( const void *frame );               // the game waits for the screen, in the function with this frame
+void Mods_Frame( void );                            // the same moment: the game begins anew when the player wants other mods. It may not return
 int  State_Frame( int mode );                       // the same moment, after the menu; what the game waits for. It may not return
 void State_KeepSlot( int slot );                    // for play.c, in memory, at the next moment that is good for it
 int  State_TakeSlot( int slot );                    // 0: there is none
@@ -656,6 +658,7 @@ void CardFiles_Forget( void );                      // libcard.c
 extern int  achievements;                           // a setting; off: none of these does anything
 int  Achievements_ChooseServer( const char *url );  // for tests: one on this machine; 0 when it is another
 void Achievements_Frame( void );                    // a vertical blank of the game's has passed. On the game's thread, as the rest
+void Achievements_NewDisc( void );                  // other mods are on, and the game begins anew
 void Achievements_Idle( void );                     // one has passed while a screen of the port's own holds the game
 void Achievements_End( void );                      // the program ends
 unsigned Achievements_ProgressSize( void );         // for a save state; 0: there is nothing to keep

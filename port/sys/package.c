@@ -19,6 +19,7 @@
 #include <sys/wait.h>
 #endif
 #include "port.h"
+#include "mods.h"
 
 #define DISC_BYTES      637163856       // track 1 of the American release, 2352 bytes a sector
 #define OTHER_MAX       300
@@ -223,10 +224,14 @@ void Package_Warn( const char *format, ... )
 // window is gone and the new one starts clean. Also called when the program has faulted.
 void Package_SayStop( const char *text )
 {
-    static char message[PATH_MAX + 1024];
+    static char message[2 * PATH_MAX + 1024];
 
     if ( boxes ) {
-        snprintf( message, sizeof( message ), "%s%s%s", text, logPath[0] ? "\n\nThe log: " : "", logPath );
+        unsigned    room = sizeof( message ) - PATH_MAX - 20;
+
+        snprintf( message, room, "%s", text );
+        Mods_SayStop( message, room );
+        strcat( strcat( message, logPath[0] ? "\n\nThe log: " : "" ), logPath );
         SayMessage( message );
     }
 }

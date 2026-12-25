@@ -201,30 +201,6 @@ void AchieveMenu_Close( void )
 
 /* ===== Drawing ===== */
 
-// Lines of a text, broken between its words; what does not fit ends in dots.
-static void DrawLines( int x, int y, int lines, const char *text )
-{
-    char part[TEXT_LETTERS + 1];
-
-    for ( ; lines && *text; lines--, y += 13 ) {
-        int length = strlen( text ), all = length;
-
-        if ( length > TEXT_LETTERS ) {
-            for ( length = TEXT_LETTERS; length > 0 && text[length] != ' '; length-- ) {
-            }
-            length = length ? length : TEXT_LETTERS;
-        }
-        memcpy( part, text, length );
-        part[length] = 0;
-        if ( lines == 1 && length < all ) {
-            strcpy( &part[length > TEXT_LETTERS - 2 ? TEXT_LETTERS - 2 : length], ".." );
-        }
-        SetMenu_DrawText( x, y, WHITE, part );
-        text += length;
-        text += *text == ' ';
-    }
-}
-
 static void DrawState( const achieveLook_t *look )
 {
     char    text[100] = "", more[40];
@@ -255,7 +231,7 @@ static void DrawState( const achieveLook_t *look )
         SetMenu_DrawText( LIST_X + 14, y, WHITE, more );
         y += 13;
     }
-    DrawLines( LIST_X + 14, y, 2, text );
+    SetMenu_DrawLines( LIST_X + 14, y, 2, TEXT_LETTERS, text );
     if ( look->waits ) {
         SetMenu_DrawText( LIST_X + 14, y + 13, WHITE, "Not everything has been sent yet." );
     }
@@ -344,7 +320,7 @@ static void DrawList( int frame )
         snprintf( text + i, sizeof( text ) - i, ", %s", one->isEarned ? "earned" : one->isUnsupported ? "not possible here" : one->progress );
     }
     SetMenu_DrawText( LIST_X + 10, DETAILS_Y + 8, HEADING_COLOUR, text );
-    DrawLines( LIST_X + 10, DETAILS_Y + 21, DETAIL_LINES - 1, one->text );
+    SetMenu_DrawLines( LIST_X + 10, DETAILS_Y + 21, DETAIL_LINES - 1, TEXT_LETTERS, one->text );
 }
 
 void AchieveMenu_Draw( int frame )

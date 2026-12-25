@@ -16,6 +16,7 @@
 #include <string.h>
 #include "port.h"
 #include "../include/option.h"
+#include "mods.h"
 #include "setmenu.h"
 
 #define WIDTH           320                     // of the drawing
@@ -138,6 +139,12 @@ static int LoadArt( void )
     return done;
 }
 
+// Mods may have other pictures (mods.c).
+void SetMenu_ForgetArt( void )
+{
+    artLoaded = artMissing = 0;
+}
+
 // The player's own frame if the game has one in video memory, else the one on the disc.
 static void ChooseFrame( void )
 {
@@ -225,6 +232,31 @@ void SetMenu_DrawText( int x, int y, int colour, const char *text )
             }
         }
     }
+}
+
+int SetMenu_DrawLines( int x, int y, int lines, int letters, const char *text )
+{
+    char    part[64];
+    int     used = 0;
+
+    for ( ; used < lines && *text; used++, y += 13 ) {
+        int all = strlen( text ), length = all;
+
+        if ( all > letters ) {
+            for ( length = letters; length > 0 && text[length] != ' '; length-- ) {
+            }
+            length = length ? length : letters;
+        }
+        memcpy( part, text, length );
+        part[length] = 0;
+        if ( used == lines - 1 && length < all ) {
+            strcpy( &part[length > letters - 2 ? letters - 2 : length], ".." );        // there is more
+        }
+        SetMenu_DrawText( x, y, WHITE, part );
+        text += length;
+        text += *text == ' ';
+    }
+    return used;
 }
 
 void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int letters, const char *text )
@@ -478,6 +510,7 @@ typedef enum {
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
     ROW_STATES,                                 // the page of the save states
     ROW_ACHIEVEMENTS,                           // that of the achievements
+    ROW_MODS,                                   // that of the mods
     ROW_DEFAULTS,
     ROW_QUIT,
     ROW_BACK
@@ -497,6 +530,7 @@ static const struct {
     [PAGE_SETTINGS] = { "Settings" },
     [PAGE_STATES] = { "Save states" },
     [PAGE_ACHIEVEMENTS] = { "Achievements" },
+    [PAGE_MODS] = { "Mods" },
 };
 
 #define MOST_ROWS       64
@@ -548,6 +582,7 @@ static void MakeRows( void )
         }
         if ( part == PAGE_SETTINGS ) {
             AddRow( ROW_ACHIEVEMENTS, part );
+            AddRow( ROW_MODS, part );
         }
         if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
@@ -635,6 +670,8 @@ static void OpenPage( void )
         StateMenu_Open();
     } else if ( page == PAGE_ACHIEVEMENTS ) {
         AchieveMenu_Open();
+    } else if ( page == PAGE_MODS ) {
+        ModMenu_Open();
     } else {
         MakeRows();
     }
@@ -669,6 +706,7 @@ static int Press( unsigned pressed )
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_DEFAULTS ) {
         if ( sure ) {
             problem = Settings_Reset();
+            Mods_Reset();
         }
         sure = !sure;
         Sound_Blip( TONE_CHANGE );
@@ -683,6 +721,8 @@ static int Press( unsigned pressed )
         OpenWithin( PAGE_STATES );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ACHIEVEMENTS ) {
         OpenWithin( PAGE_ACHIEVEMENTS );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_MODS ) {
+        OpenWithin( PAGE_MODS );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
         original = page;
         return 0;
@@ -695,7 +735,7 @@ static int Press( unsigned pressed )
 // On a page that is no list of options.
 static int PressOwn( unsigned pressed )
 {
-    int does = page == PAGE_STATES ? StateMenu_Press( pressed ) : AchieveMenu_Press( pressed );
+    int does = page == PAGE_STATES ? StateMenu_Press( pressed ) : page == PAGE_MODS ? ModMenu_Press( pressed ) : AchieveMenu_Press( pressed );
 
     if ( does == STATES_BACK && isWithin ) {
         page = pageBefore;
@@ -722,7 +762,8 @@ static void DrawHeading( int part, int y )
 static void DrawRow( int i, int y )
 {
     static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
-                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements" };
+                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements",
+                                              [ROW_MODS] = "Mods" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
@@ -773,6 +814,7 @@ static void Draw( int frame )
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
     static const char *const    statesHelp[2] = { "The game as it is at one moment, kept", "beside the saves of the memory card." };
     static const char *const    achievementsHelp[2] = { "Of RetroAchievements, on the internet:", "earn them while you play." };
+    static const char *const    modsHelp[2] = { "Changes of the game that others have", "made, from the folder \"mods\"." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
     int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
@@ -786,6 +828,10 @@ static void Draw( int frame )
     }
     if ( page == PAGE_ACHIEVEMENTS ) {
         AchieveMenu_Draw( frame );
+        return;
+    }
+    if ( page == PAGE_MODS ) {
+        ModMenu_Draw( frame );
         return;
     }
     if ( s && s->value == &buttonSymbols ) {
@@ -817,6 +863,7 @@ static void Draw( int frame )
     case ROW_ORIGINAL:  help = pages[page].help; break;
     case ROW_STATES:    help = statesHelp; break;
     case ROW_ACHIEVEMENTS: help = achievementsHelp; break;
+    case ROW_MODS:      help = modsHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;
     case ROW_OPTION:    help = Settings_IsGiven( rows[row].of ) ? givenHelp : s->help; break;

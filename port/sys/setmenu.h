@@ -1,4 +1,4 @@
-// setmenu.h -- what the pages of the settings menu draw with (setmenu.c), and the pages that are more than a list of options (statemenu.c, achievemenu.c)
+// setmenu.h -- what the pages of the settings menu draw with (setmenu.c), and the pages that are more than a list of options (statemenu.c, achievemenu.c, modmenu.c)
 #ifndef SYS_SETMENU_H
 #define SYS_SETMENU_H
 
@@ -14,6 +14,7 @@ enum { WHITE = 1, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers fo
 
 void SetMenu_Dot( int x, int y, unsigned colour, blend_t blend );
 void SetMenu_DrawText( int x, int y, int colour, const char *text );
+int  SetMenu_DrawLines( int x, int y, int lines, int letters, const char *text );        // so many at most, broken between words; how many it took
 void SetMenu_DrawWindow( int x, int y, int w, int h );
 void SetMenu_DrawCursor( int x, int y, int w, int frame );
 void SetMenu_DrawArrow( int x, int y, int up );             // there is more above (up) or below
@@ -38,5 +39,11 @@ void AchieveMenu_Open( void );
 void AchieveMenu_Draw( int frame );
 int  AchieveMenu_Press( unsigned pressed );                 // every frame, also when nothing is pressed
 void AchieveMenu_Close( void );                             // the menu is closed, whatever the page was doing
+
+/* ===== The mods (modmenu.c), in the same way ===== */
+
+void ModMenu_Open( void );
+void ModMenu_Draw( int frame );
+int  ModMenu_Press( unsigned pressed );                     // every frame, also when nothing is pressed
 
 #endif

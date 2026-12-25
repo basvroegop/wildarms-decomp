@@ -16,6 +16,7 @@ struct fileStatus {
 #define S_IFMT          0xF000
 #define S_IFREG         0x8000
 #define S_IFDIR         0x4000
+#define S_ISDIR( mode ) ( ( ( mode ) & S_IFMT ) == S_IFDIR )
 #define S_ISREG( mode ) ( ( ( mode ) & S_IFMT ) == S_IFREG )
 
 #define stat            fileStatus              // the struct, and the function of that name
