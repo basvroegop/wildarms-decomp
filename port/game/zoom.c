@@ -207,6 +207,8 @@ static double Within( double x, double least, double most )
     return least > most ? ( least + most ) / 2 : x < least ? least : x > most ? most : x;
 }
 
+#define LEAST           ( 1.0 / 1024 )  // of a dot: less is an error of the division
+
 static double Width( double zoom )
 {
     return ( PICTURE_W + 2 * wideBy ) / zoom;
@@ -222,7 +224,8 @@ static s32 StepFor( s32 step )
 {
     for ( ; step < ZOOM_USUAL; step++ ) {
         if ( Width( steps[step] ) <= ZOOMED_WIDEST - 8
-             && ( worldMode || ( scrollBounds[2] - scrollBounds[0] >= Width( steps[step] ) && scrollBounds[3] - scrollBounds[1] >= Height( steps[step] ) ) ) ) {
+             && ( worldMode || ( scrollBounds[2] - scrollBounds[0] >= Width( steps[step] ) - LEAST
+                                 && scrollBounds[3] - scrollBounds[1] >= Height( steps[step] ) - LEAST ) ) ) {
             break;
         }
     }
@@ -316,9 +319,9 @@ static double Middle( s32 axis, double size )
                    least + size / 2, most - size / 2 ) - usual;
 }
 
-static s32 Down( double x )             // rounded
+static s32 Down( double x )             // rounded; 39.9999999, which 1/3 leaves in one program and not in another, is 40
 {
-    return (s32)( x + 4096 ) - 4096;
+    return (s32)( x + 4096 + LEAST ) - 4096;
 }
 
 // In flight the ground is a sheet that bends down at the horizon, and the sky before it lies on the screen and stays as large as it is. From
