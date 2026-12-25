@@ -350,7 +350,8 @@ def secrets():
 
 SHAPES = {'1x': (), '3x': ('--aspect=16:10', '--resolution=3', '--small-map=upperright', '--fill-strips'),
           'left': ('--small-map=upperleft', '--resolution=2'), 'wide': ('--aspect=16:9', '--small-map=upperright')}
-BATTLE = ('battle 20\nmenu\nwait 30\n' + shot('battle') + 'heal lasting\norder 0 1 0\norder 1 1 0\norder 2 3 24\nturn max 3000 $name-turn.png\n')
+BATTLE = ('battle 20\nmenu\nwait 30\n' + shot('battle') + 'heal lasting\norder 0 1 0\norder 1 1 0\norder 2 3 24\n'
+          + ''.join('poke gameState+0x404:4 = %d\nwait 2\n' % count for count in (3000, 4000, 3500, 1000)) + 'turn max 3000 $name-turn.png\n')
 
 
 def sheet(name, columns, files):
@@ -359,8 +360,8 @@ def sheet(name, columns, files):
 
 def scenes():
     def one(shape):
-        # what is said first is on the screen for 300 vertical blanks, and that is counted from the first picture that has it
-        run('scenes-' + shape, shot('field') + 'poke gameState+0x404:4 = 4000\n' + BATTLE, *SHAPES[shape], server=Server(), slot=12)
+        # the four that are earned before the turn begins stay for 300 vertical blanks each: the picture of its middle has one of them
+        run('scenes-' + shape, shot('field') + BATTLE, *SHAPES[shape], server=Server(), slot=12)
     list(POOL.map(one, SHAPES))
     sheet('sheet-message.png', 4, [OUT / ('scenes-%s-%s.png' % (shape, name)) for name in ('field', 'battle', 'turn') for shape in SHAPES])
 
