@@ -11,7 +11,7 @@ end
 press cross
 wait 24
 shot build/port/settings/entry-1.png
-loop 10
+loop 12
     press down
     wait 4
 end
@@ -25,7 +25,7 @@ shot build/port/settings/entry-4.png                # and the window as it was
 if running !& 4
     fail the main menu is closed
 end
-loop 10
+loop 12
     press up
     wait 4
 end

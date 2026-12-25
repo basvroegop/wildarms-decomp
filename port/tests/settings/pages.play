@@ -43,7 +43,7 @@ wait 16
 shot $name-map.png
 press circle
 wait 16
-loop 4
+loop 6
     press down
     wait 4
 end

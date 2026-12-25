@@ -328,7 +328,7 @@ static void OnEvent( const rc_client_event_t *event, rc_client_t *of )
             Log_Always( "achievements: the server has a warning, number %u", event->achievement->id );
             return;
         }
-        snprintf( heading, sizeof( heading ), "Achievement, %u point%s", event->achievement->points, event->achievement->points == 1 ? "" : "s" );
+        snprintf( heading, sizeof( heading ), "Achievement (%u)", event->achievement->points );
         AchieveMessage_Say( heading, title );
         Log_Always( "achievements: %u is earned", event->achievement->id );
         return;
@@ -598,11 +598,13 @@ void Achieve_LogOut( void )
     Log_Always( "achievements: logged out" );
 }
 
+// The earned ones first, the last earned at the top; then the others, in the server's order.
 int Achieve_List( const achieveOne_t **list )
 {
     static achieveOne_t             *all;
     rc_client_achievement_list_t    *theirs;
-    int                             count = 0, part, i, bucket;
+    int                             count = 0, part, i, at, bucket;
+    char                            text[200] = "";
 
     *list = all;
     if ( !client || !rc_client_is_game_loaded( client ) ) {
@@ -624,20 +626,30 @@ int Achieve_List( const achieveOne_t **list )
                 achieveOne_t                    *one = &all[count];
 
                 one->isEarned = a->unlocked != RC_CLIENT_ACHIEVEMENT_UNLOCKED_NONE;
-                if ( one->isEarned != part ) {
+                if ( one->isEarned == part ) {
                     continue;
                 }
                 Achieve_Letters( one->title, sizeof( one->title ), a->title );
                 Achieve_Letters( one->text, sizeof( one->text ), a->description );
                 Achieve_Letters( one->progress, sizeof( one->progress ), a->measured_progress );
+                one->number = a->id;
                 one->points = a->points;
                 one->isUnsupported = a->bucket == RC_CLIENT_ACHIEVEMENT_BUCKET_UNSUPPORTED;
                 one->earnedAt = a->unlock_time;
-                count++;
+                for ( at = count++; one->isEarned && at > 0 && all[at - 1].earnedAt < all[at].earnedAt; at-- ) {
+                    achieveOne_t later = all[at];
+
+                    all[at] = all[at - 1];
+                    all[at - 1] = later;
+                }
             }
         }
     }
     rc_client_destroy_achievement_list( theirs );
+    for ( i = 0; i < count; i++ ) {
+        snprintf( text + strlen( text ), sizeof( text ) - strlen( text ), " %d", all[i].number );
+    }
+    Log_Print( LOG_SYS, "achievements: the list:%s", text );
     *list = all;
     return count;
 }

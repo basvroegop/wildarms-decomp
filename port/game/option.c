@@ -1,8 +1,8 @@
 // option.c -- the game's Options window with the port's settings in it
 //
 // The window's handlers are src/main/menu_status.c's, and do what they do there. Three of them are written again here (the linker leads the
-// calls here: WRAPPED in port/Makefile), for three entries more: "Map", "Settings" and "Save states". So the lines are closer together. The
-// developers' version of the window, with its list of all maps, is left as it is.
+// calls here: WRAPPED in port/Makefile), for four entries more: "Map", "Achievements", "Save states" and "Settings". So the lines are closer
+// together. The developers' version of the window, with its list of all maps, is left as it is.
 //
 // An entry the port has options for opens a page of the port's settings menu over this window. Where the original has a page or a screen
 // of its own as well, that is a line of the port's page.
@@ -13,35 +13,37 @@
 #include "option.h"
 #include "state.h"
 
-#define LINE_H          14                      // 16 in the original
-#define WINDOW_Y        11                      // 40: the last line stays clear of the line of help
-#define LINES           12
+#define LINE_H          13                      // 16 in the original
+#define WINDOW_Y        9                       // 40: the last line stays clear of the line of help
+#define WINDOW_W        118                     // 112, and the cursor 96: for "Achievements"
+#define LINES           13
 
 typedef struct {
     u8      col, row, palette;                  // the icon
-    char    text[12];
+    char    text[13];
 } entry_t;
 
-enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS, ENTRY_STATES };       // behind the original's
+enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_ACHIEVEMENTS, ENTRY_STATES, ENTRY_SETTINGS };       // behind the original's
 
 static const struct {
     s32             entry;
     s32             page;                       // of the port's menu, or 0
     const entry_t   *own;                       // not in the original's lists
-    char            *help;                      // another line of help
+    char            *help;                      // another line of help: 30 letters at most
 } lines[LINES] = {
-    { OPTION_CONTROLLER, PAGE_CONTROLLER, NULL, "Buttons, fast forward, symbols." },
+    { OPTION_CONTROLLER, PAGE_CONTROLLER, NULL, "Buttons and fast forward." },
     { OPTION_MVS },
     { OPTION_SOUND, PAGE_SOUND, NULL, "Volume, stereo or mono." },
     { OPTION_SAVER },
     { OPTION_CURSOR },
-    { OPTION_SCREEN, PAGE_SCREEN, NULL, "Shape, resolution and position." },
-    { ENTRY_MAP, PAGE_MAP, &(const entry_t) { 0, 1, 4, "Map" }, "Maps of rooms and of the world." },
+    { OPTION_SCREEN, PAGE_SCREEN, NULL, "Shape, resolution, position." },
+    { ENTRY_MAP, PAGE_MAP, &(const entry_t) { 0, 1, 4, "Map" }, "Maps of rooms and the world." },
     { OPTION_ICON },
     { OPTION_WINDOW },
     { OPTION_LOAD },
-    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, the start." },
-    { ENTRY_STATES, PAGE_STATES, &(const entry_t) { 11, 12, 4, "Save states" }, "Keep this moment, or go back to one." },
+    { ENTRY_ACHIEVEMENTS, PAGE_ACHIEVEMENTS, &(const entry_t) { 13, 4, 1, "Achievements" }, "RetroAchievements: your list." },
+    { ENTRY_STATES, PAGE_STATES, &(const entry_t) { 11, 12, 4, "Save states" }, "Load a state, or save one." },
+    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, mods." },
 };
 
 static s32  handedOn = 0;                       // the cursor's line + 1 while the cursor is an entry
@@ -65,6 +67,7 @@ void __wrap_Menu_OptionsWinOpen( menuWindow_t *win )
     if ( !( sysFlags & SYSF_DEBUG ) ) {
         optionCount = LINES;
         win->panel.rect.y = WINDOW_Y;
+        win->panel.rect.w = WINDOW_W;
         win->panel.rect.h = LINES * LINE_H + 16;
     }
 }
@@ -172,7 +175,7 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
         Menu_Printf( 22, i * LINE_H + 11, lines[i].entry == OPTION_LOAD && noLoad ? 6 : textColour, 0, entry->text );
     }
     Menu_SetTPage( 0x3C0, 0x100 );
-    Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, 96, 13, win->flags & WINF_FOCUS ? 2 : 1 );
+    Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, WINDOW_W - 16, 13, win->flags & WINF_FOCUS ? 2 : 1 );
 }
 
 /* ===== Save states (state.h) ===== */

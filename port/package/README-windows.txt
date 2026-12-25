@@ -19,17 +19,18 @@ Start = characters and tools; left stick or direction pad. While a controller is
 Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2,
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or open Options in the game's own menu, where they are
-behind Screen, Sound, Controller, Map, Settings and Save states: full screen, picture size, picture shape, black strips,
+behind Screen, Sound, Controller, Map and Settings: full screen, picture size, picture shape, black strips,
 resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the maps, the way into a
 battle, the 255 item fix, fast forward, the start (with or without the film). On the title and where you choose a save, Triangle (Y)
 opens them too.
 "Quit game" at the end of them ends the program: press it twice. What you have not saved is lost.
 They are kept in settings.txt beside the saves; delete that file to have everything as it came. The menu does not open
 over a film or while a save is read or written.
-Save states, in the same menu and at the end of the game's Options: "New state" keeps the game as it is at that moment, in
-a battle too; pick one in the list to go on from it, write over it or throw it away. Your saves on the memory card are not
-touched by them, and your settings stay as they are. They lie in the folder "states" beside the saves, 2 MB each, and stay
-good when you unpack a newer version. Not while a film runs or on the screens where you save and load.
+Save states: the second line of that menu (on the title too), and near the end of the game's Options. "Save new state"
+saves the game as it is at that moment, in a battle too. To load one, press A (cross) on it in the list and choose "Load";
+"Overwrite" and "Delete" are there as well. Your saves on the memory card are not touched by them, and your settings stay
+as they are. They lie in the folder "states" beside the saves, 2 MB each, and stay good when you unpack a newer version.
+Not while a film runs or on the screens where you save and load.
 Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
 the world map and every place that is wide enough. Small rooms, films and the title have nothing there and keep black
 sides. The game itself goes on exactly as in 4:3, so somebody far at the side may stand still until you come nearer.
@@ -73,7 +74,7 @@ that is all of them; Cross (A) hides or shows that. The maps show what you have 
 rooms from the start instead, what is new to you see-through. What you have seen is kept when you save: in
 card1.mcd.maps beside your card. It is a file of this port only. Your saves do not need it: without it the maps begin
 empty again. To take the maps along, copy both files.
-Achievements: off until you switch them on, in Settings, "Achievements". With an account at retroachievements.org what you do
+Achievements: off until you switch them on: the first line of the same menu, and an entry of the game's Options. With an account at retroachievements.org what you do
 in the game counts there, in their casual mode. "Log in" asks for your name and password there: type them on a keyboard or
 choose the letters with the direction pad. Your password is not kept; what is kept instead is a key of theirs, in
 achievements.txt beside the settings: do not show that file to anybody. "Log out" removes it. Without a connection the game

@@ -4,7 +4,7 @@ wait 60
 random 7
 press l3+r3
 wait 10
-press l1                                            # to the last part, and its first line
+press down                                          # to the second line, "Save states"
 press cross
 wait 4
 press cross

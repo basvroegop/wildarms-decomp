@@ -3,7 +3,7 @@ include port/tests/load.play
 wait 60
 press l3+r3
 wait 10
-press l1                                            # to the last part, and its first line
+press down                                          # to the second line, "Save states"
 wait 4
 shot $name-1.png
 press cross
@@ -27,7 +27,7 @@ loop 5                                              # to the ring's last entry
 end
 press cross
 wait 24
-loop 11                                             # to the window's last line
+loop 11                                             # to the window's last line but one
     press down
     wait 4
 end
@@ -53,7 +53,7 @@ wait 4
 shot $name-8.png                                    # asked once more
 press cross
 wait 4
-shot $name-9.png                                    # thrown away
+shot $name-9.png                                    # deleted
 press up
 wait 4
 press down
@@ -66,5 +66,5 @@ press cross
 wait 4
 press cross
 wait 4
-shot $name-10.png                                   # written over
+shot $name-10.png                                   # overwritten
 stop

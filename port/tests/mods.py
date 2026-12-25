@@ -42,8 +42,8 @@ POOL = ThreadPoolExecutor(8)
 EXE = 'EXE/WILDARMS.EXE'
 MAPS = 'BIN/CDSTG.BIN'
 BEGIN = 'include port/tests/load.play\nwait 60\n'
-# to the last part of the settings menu: save states, four options, achievements, and it
-PAGE = 'press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 6 + 'press cross\nwait 30\n'
+# to the last part of the settings menu: four options, and it
+PAGE = 'press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 4 + 'press cross\nwait 30\n'
 disc = None
 
 
@@ -461,7 +461,7 @@ def page():
 
 # ===== With the rest of the port =====
 
-STATES = 'press l3+r3\nwait 10\npress l1\npress cross\nwait 4\n'
+STATES = 'press l3+r3\nwait 10\npress down\npress cross\nwait 4\n'
 TAKE = STATES + 'press down\nwait 4\npress cross\nwait 4\npress cross\nwait 4\n'
 
 

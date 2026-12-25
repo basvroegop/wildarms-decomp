@@ -61,8 +61,8 @@ ROWS = list(DEFAULTS)                               # in the menu's order
 
 
 def line_of(name):
-    """how often down it is to that option from the first line: "Save states" is before those of the last part"""
-    return ROWS.index(name) + (ROWS.index(name) >= ROWS.index('battle'))
+    """how often down it is to that option from the first line: "Achievements" and "Save states" are before all of them"""
+    return ROWS.index(name) + 2
 
 
 # numbers of buttons; these have no line there
@@ -218,12 +218,12 @@ def file_place():
     own = data / 'wildarms/settings.txt'
     own.parent.mkdir()
     own.write_text('volume = 3\n')
-    log = change('file_place-none', 1, 1, None, env=dict(XDG_DATA_HOME=str(data.resolve())))
+    log = change('file_place-none', line_of('size'), 1, None, env=dict(XDG_DATA_HOME=str(data.resolve())))
     assert 'size is 1 now' in log and in_effect(log)['volume'] == 10, 'the player\'s file is read'
     assert own.read_text() == 'volume = 3\n' and len(list(own.parent.iterdir())) == 1, 'the player\'s file is written'
     # a new file, in folders that are not there
     path = data / 'a/b/settings.txt'
-    change('file_place-new', 1, 1, path)
+    change('file_place-new', line_of('size'), 1, path)
     text = path.read_text()
     assert text.startswith('# Wild Arms') and text.count('\n') == 2 and 'size = whole' in text, text
     assert [p.name for p in path.parent.iterdir()] == ['settings.txt'], 'something is left beside it'
@@ -235,18 +235,18 @@ def file_place():
     path, target = data / 'link.txt', data / 'target.txt'
     target.write_text('volume = 4\n')
     path.symlink_to('target.txt')
-    change('file_place-link', 1, 1, path)
+    change('file_place-link', line_of('size'), 1, path)
     assert path.is_symlink() and 'size = whole' in target.read_text(), 'the link is gone'
     # a damaged one stays beside the new one
     path, damage = data / 'damaged.txt', b'volume = 4\n\0\1\2'
     path.write_bytes(damage)
-    change('file_place-damaged', 1, 1, path)
+    change('file_place-damaged', line_of('size'), 1, path)
     assert 'size = whole' in path.read_text() and (data / 'damaged.txt.old').read_bytes() == damage
     # places where nothing can be written: the menu says so, the game goes on with the change
     folder = data / 'folder.txt'
     folder.mkdir()
     for title, path in ('readonly', 'extracted/settings.txt'), ('folder', folder):
-        log = change('file_place-' + title, 1, 1, path)
+        log = change('file_place-' + title, line_of('size'), 1, path)
         assert 'size is 1 now' in log and 'cannot be written: ' in log, title + ': no message'
         assert is_picture_same('file_place-%s-closed.png' % title, 'file_place-link-closed.png') is False, 'not said'
     return 'none, new, a link, damaged, not to be written; without a window the player\'s own is left alone'
@@ -645,6 +645,8 @@ def desk_window():
         game.wait('window:')
         time.sleep(3)
         key('F1')
+        for _ in range(line_of('screen')):
+            key('Down')
         key('Right')                                        # full screen
         time.sleep(1.5)
         assert 'FULLSCREEN' in desk.do('xprop', '-name', 'Wild Arms', '_NET_WM_STATE'), 'no full screen'

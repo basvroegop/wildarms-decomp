@@ -10,7 +10,9 @@ loop 10
     shot build/port/settings/field-$n.png
     let n = n + 1
 end
-press up
+loop 13                                             # back, and round to "All defaults"
+    press up
+end
 press cross
 shot build/port/settings/field-sure.png
 press circle

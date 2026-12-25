@@ -1,8 +1,8 @@
-// statemenu.c -- the page "Save states" of the settings menu: keeping the game as it is, and going on from there
+// statemenu.c -- the page "Save states" of the settings menu: saving the game as it is, and loading that
 //
-// The first line keeps a new one. Below it are those that are there, the newest first, each with a picture and what a player wants to know of it.
-// One that is picked can be gone on from, written over or thrown away; the last two ask once more. A state is made here while the menu is
-// open: the game stands still at the very moment that it was opened. Going on from one closes the menu, and the game's loop takes it up
+// The first line saves a new one. Below it are those that are there, the newest first, each with a picture and what a player wants to know of it.
+// One that is picked can be loaded, overwritten or deleted; the last two ask once more. A state is made here while the menu is
+// open: the game stands still at the very moment that it was opened. Loading one closes the menu, and the game's loop takes it up
 // (state.c), from the title as well.
 //
 // The memory cards have no part in this: their saves are as they were, whatever is kept or taken up here.
@@ -14,25 +14,36 @@
 #include "setmenu.h"
 #include "statefile.h"
 
-#define VISIBLE         8
-#define NAMES_W         172                     // of the window with the names
+#define VISIBLE         6
+#define NAMES_W         146                     // of the window with the names
 #define LOOK_X          ( LIST_X + NAMES_W + 2 )
 #define LOOK_W          ( LIST_W - NAMES_W - 2 )
 #define PICTURE_W       98                      // as it is drawn; the file has it twice as fine
 #define PICTURE_H       73
+#define LOOK_H          188                     // down to where the help ends
 #define HELP_Y          ( LIST_Y + VISIBLE * ROW_H + 16 + 4 )
+#define HELP_LINES      4
+#define HELP_LETTERS    18                      // of a line
+#define MEMBER_H        18                      // of the party: as much of their picture as that
+#define LINE_H          13
 
 static stateFile_t  files[STATE_FILES];         // the newest first
 static int          count;
 
-static int          row, top;                   // 0 is "New state", and then come the files
+static int          row, top;                   // 0 is "Save new state", and then come the files
 static int          isPicked;                   // the file under the cursor is, and "choice" is in the list for it
-static enum { GO_ON, WRITE_OVER, THROW_AWAY, BACK, CHOICES } choice;
+static enum { LOAD, OVERWRITE, DELETE, BACK, CHOICES } choice;
 static int          sure;                       // it has been asked once
 static const char   *cannot;                    // why there can be no state of now
 static stateFile_t  ofNow;                      // what the file of one would show
 static unsigned char pictureNow[PICTURE_W * 2 * PICTURE_H * 2 * 3];
-static const char   *said[2];                   // instead of the line of help, until the next press
+static char         said[100];                  // instead of the help, until the next press
+
+static struct {
+    int             of;                         // the row; -1: none
+    int             isKnown;
+    momentMember_t  members[3];
+} party;                                        // of the state under the cursor
 
 static stateBody_t  body;                       // the one that is taken up
 
@@ -55,6 +66,23 @@ static void LookAtFiles( void )
         count += files[i].number != 0;
     }
     qsort( files, STATE_FILES, sizeof( *files ), IsNewer );
+    party.of = -1;
+}
+
+// It is in the state itself, which takes some milliseconds to unpack: only for the one that is looked at.
+static void ReadParty( void )
+{
+    if ( party.of == row ) {
+        return;
+    }
+    party.of = row;
+    party.isKnown = 0;
+    if ( row > 0 ) {
+        party.isKnown = !files[row - 1].wrong && StateFile_ReadParty( files[row - 1].number, party.members );
+    } else if ( !cannot ) {
+        Moment_ReadParty( (const unsigned char *)0x80000000, party.members );
+        party.isKnown = 1;
+    }
 }
 
 static void GoTo( int to )
@@ -70,8 +98,8 @@ void StateMenu_Open( void )
     LookAtFiles();
     cannot = !*StateFiles_Folder() ? "There is no folder for them." : State_CannotKeep();
     top = isPicked = sure = 0;
-    row = cannot && count > 0;                  // on the title a player wants to go on from the last one
-    said[0] = NULL;
+    row = cannot && count > 0;                  // on the title a player wants to load the last one
+    *said = 0;
     memset( &ofNow, 0, sizeof( ofNow ) );
     if ( !cannot ) {
         ofNow.keptAt = time( NULL );
@@ -83,13 +111,10 @@ void StateMenu_Open( void )
     }
 }
 
-static void Say( const char *one, const char *two )
+static void SayWrong( const char *what, const char *why )
 {
-    said[0] = one;
-    said[1] = two ? two : "";
-    if ( two ) {
-        Log_Always( "states: %s %s", one, two );
-    }
+    snprintf( said, sizeof( said ), "%s %s", what, why );
+    Log_Always( "states: %s", said );
 }
 
 static void Write( int number )
@@ -102,15 +127,14 @@ static void Write( int number )
     LookAtFiles();
     isPicked = 0;
     if ( wrong ) {
-        Say( "It cannot be kept:", wrong );
+        SayWrong( "It cannot be saved:", wrong );
         GoTo( row );
         return;
     }
     for ( i = 0; i < count && files[i].number != number; i++ ) {
     }
     GoTo( i < count ? i + 1 : 0 );
-    Say( "Kept. The saves on the memory card are", NULL );
-    said[1] = "as they were.";
+    snprintf( said, sizeof( said ), "Saved. The memory card is as it was." );
 }
 
 static void Done( const char *wrong )
@@ -126,7 +150,7 @@ static int CanDo( int what )
 {
     const char *wrong = files[row - 1].wrong;
 
-    return what == GO_ON ? !wrong : what == WRITE_OVER ? !cannot : 1;
+    return what == LOAD ? !wrong : what == OVERWRITE ? !cannot : 1;
 }
 
 static int PressChoice( void )
@@ -143,10 +167,10 @@ static int PressChoice( void )
         isPicked = 0;
         return STATES_STAY;
     }
-    if ( choice == GO_ON && ( sure || !file->otherMods ) ) {
+    if ( choice == LOAD && ( sure || !file->otherMods ) ) {
         wrong = StateFile_Read( file->number, &body );
         if ( wrong ) {
-            Say( "It cannot be taken up:", wrong );
+            SayWrong( "It cannot be loaded:", wrong );
             return STATES_STAY;
         }
         Log_Always( "states: state %d is taken up", file->number );
@@ -157,7 +181,7 @@ static int PressChoice( void )
     if ( sure ) {                               // the question comes, or it has been answered
         return STATES_STAY;
     }
-    if ( choice == WRITE_OVER ) {
+    if ( choice == OVERWRITE ) {
         Write( file->number );
         return STATES_STAY;
     }
@@ -166,7 +190,7 @@ static int PressChoice( void )
     isPicked = 0;
     GoTo( row > count ? count : row );
     if ( wrong ) {
-        Say( "It cannot be thrown away:", wrong );
+        SayWrong( "It cannot be deleted:", wrong );
     }
     return STATES_STAY;
 }
@@ -176,7 +200,7 @@ int StateMenu_Press( unsigned pressed )
     int by = pressed & BUTTON_UP ? -1 : pressed & BUTTON_DOWN ? 1 : 0;
 
     if ( pressed ) {
-        said[0] = NULL;
+        *said = 0;
     }
     if ( pressed & BUTTON_CIRCLE ) {
         if ( !isPicked ) {
@@ -191,12 +215,15 @@ int StateMenu_Press( unsigned pressed )
     } else if ( by ) {
         GoTo( ( row + by + count + 1 ) % ( count + 1 ) );
         Sound_Blip( TONE_MOVE );
+    } else if ( pressed & ( BUTTON_LEFT | BUTTON_RIGHT | BUTTON_L1 | BUTTON_R1 ) && !isPicked ) {
+        GoTo( SetMenu_PageJump( row, pressed & ( BUTTON_LEFT | BUTTON_L1 ) ? -1 : 1, count + 1, VISIBLE ) );
+        Sound_Blip( TONE_MOVE );
     } else if ( pressed & BUTTON_CROSS && isPicked ) {
         return PressChoice();
     } else if ( pressed & BUTTON_CROSS && row > 0 ) {
         isPicked = 1;
         sure = 0;
-        choice = files[row - 1].wrong ? THROW_AWAY : GO_ON;
+        choice = files[row - 1].wrong ? DELETE : LOAD;
         Sound_Blip( TONE_CHANGE );
     } else if ( pressed & BUTTON_CROSS ) {
         int number = cannot ? 0 : StateFiles_Free();
@@ -222,80 +249,99 @@ static const char *NameOf( const stateFile_t *file )
     return name;
 }
 
+// The party as on the game's save screen: each with a picture, the name the player gave and the level. How far down it went.
+static int DrawParty( const moment_t *moment, int x, int y )
+{
+    char    text[16];
+    int     i;
+
+    ReadParty();
+    for ( i = 0; i < 3; i++ ) {
+        int level = party.isKnown ? party.members[i].level : moment->levels[i];
+
+        if ( !level ) {
+            continue;
+        }
+        if ( party.isKnown ) {
+            SetMenu_DrawFace( x, y, party.members[i].look, MEMBER_H - 1 );
+            SetMenu_DrawText( x + FACE_W + 4, y + 4, WHITE, party.members[i].name );
+        }
+        snprintf( text, sizeof( text ), "LV%2d", level );
+        SetMenu_DrawText( LOOK_X + LOOK_W - 8 - strlen( text ) * MENU_LETTER_STEP, y + 4, WHITE, text );
+        y += MEMBER_H;
+    }
+    return y;
+}
+
 static void DrawFile( const stateFile_t *file )
 {
     const moment_t  *moment = &file->moment;
-    int             x = LOOK_X + 8, y = LIST_Y + 8 + PICTURE_H + 4, i, at;
+    int             x = LOOK_X + 8, y = LIST_Y + 8;
     time_t          keptAt = file->keptAt;
     char            text[40];
 
     if ( !file->picture || !file->pictureW || !file->pictureH ) {
         return;
     }
-    SetMenu_DrawPicture( x, LIST_Y + 8, PICTURE_W, PICTURE_H, file->picture, file->pictureW, file->pictureH );
+    SetMenu_DrawPicture( LOOK_X + ( LOOK_W - PICTURE_W ) / 2, y, PICTURE_W, PICTURE_H, file->picture, file->pictureW, file->pictureH );
+    y = DrawParty( moment, x, y + PICTURE_H + 3 ) + 2;
     snprintf( text, sizeof( text ), "Played %d:%02d", moment->seconds / 3600, moment->seconds / 60 % 60 );
     SetMenu_DrawText( x, y, WHITE, text );
-    at = snprintf( text, sizeof( text ), "Level" );
-    for ( i = 0; i < 3; i++ ) {
-        if ( moment->levels[i] ) {
-            at += snprintf( text + at, sizeof( text ) - at, " %d", moment->levels[i] );
-        }
-    }
-    SetMenu_DrawText( x, y + 13, WHITE, text );
     snprintf( text, sizeof( text ), "%d Gella", moment->gella );
-    SetMenu_DrawText( x, y + 26, WHITE, moment->inBattle ? "In a battle" : text );
+    SetMenu_DrawText( x, y + LINE_H, WHITE, moment->inBattle ? "In a battle" : text );
     strftime( text, sizeof( text ), "%d %b %H:%M", localtime( &keptAt ) );
-    SetMenu_DrawText( x, y + 39, WHITE, text );
+    SetMenu_DrawText( x, y + 2 * LINE_H, WHITE, text );
 }
 
 static void DrawHelp( void )
 {
-    static const char *const    choices[CHOICES][2] = {
-        [GO_ON] = { "The game goes on from there. What you", "have not kept is lost." },
-        [WRITE_OVER] = { "The game as it is now takes the place", "of this state." },
-        [THROW_AWAY] = { "This state is gone then.", "" },
-        [BACK] = { "Back to the list.", "" }
+    static const char *const    choices[CHOICES] = {
+        [LOAD] = "The game goes on from there. What you have not saved is lost.",
+        [OVERWRITE] = "The game as it is now takes the place of this state.",
+        [DELETE] = "This state is gone then.",
+        [BACK] = "Back to the list."
     };
-    const char                  *one = "Keeps the game as it is at this moment.", *two = "You can go back to it at any time.";
+    const char                  *wrong = isPicked || row > 0 ? files[row - 1].wrong : NULL;
+    char                        text[100];
 
-    if ( said[0] ) {
-        one = said[0];
-        two = said[1];
-    } else if ( isPicked && choice == GO_ON && files[row - 1].otherMods && CanDo( GO_ON ) ) {
-        one = "Other mods were on then. Some of the";
-        two = "game stays as it was with those.";
+    if ( *said ) {
+        snprintf( text, sizeof( text ), "%s", said );
+    } else if ( isPicked && !CanDo( choice ) ) {
+        snprintf( text, sizeof( text ), "%s %s", choice == LOAD ? "It cannot be loaded:" : "There can be no state now:", choice == LOAD ? wrong : cannot );
+    } else if ( isPicked && choice == LOAD && files[row - 1].otherMods ) {
+        snprintf( text, sizeof( text ), "Other mods were on then. Some of the game stays as it was with those." );
     } else if ( isPicked ) {
-        one = choices[choice][0];
-        two = choices[choice][1];
-        if ( !CanDo( choice ) ) {
-            one = choice == GO_ON ? "It cannot be taken up:" : "There can be no state now:";
-            two = choice == GO_ON ? files[row - 1].wrong : cannot;
-        }
-    } else if ( row > 0 ) {
-        one = files[row - 1].wrong ? files[row - 1].wrong : "To go on from it, write over it or";
-        two = files[row - 1].wrong ? "You can throw it away." : "throw it away.";
-    } else if ( cannot ) {
-        one = "There can be no state now:";
-        two = cannot;
+        snprintf( text, sizeof( text ), "%s", choices[choice] );
+    } else if ( wrong ) {
+        snprintf( text, sizeof( text ), "%s%s You can delete it.", wrong, wrong[strlen( wrong ) - 1] == '.' ? "" : "." );
+    } else if ( cannot && !row ) {
+        snprintf( text, sizeof( text ), "There can be no state now: %s", cannot );
+    } else if ( row > 0 ) {                     // the two symbols stand in a line of their own
+        SetMenu_DrawWindow( LIST_X, HELP_Y, NAMES_W, LIST_Y + LOOK_H - HELP_Y );
+        SetMenu_DrawSymbol( LIST_X + 10, HELP_Y + 8, SYMBOL_CROSS );
+        SetMenu_DrawText( LIST_X + 28, HELP_Y + 8, WHITE, "Load this one," );
+        SetMenu_DrawText( LIST_X + 28, HELP_Y + 8 + LINE_H, WHITE, "overwrite it" );
+        SetMenu_DrawText( LIST_X + 28, HELP_Y + 8 + 2 * LINE_H, WHITE, "or delete it." );
+        return;
     } else if ( count == STATE_FILES ) {
-        one = "There is no room for another. Write";
-        two = "over one, or throw one away.";
+        snprintf( text, sizeof( text ), "There is no room for another. Overwrite one, or delete one." );
+    } else {
+        snprintf( text, sizeof( text ), "Saves the game as it is now. You can load it at any time." );
     }
-    SetMenu_DrawWindow( LIST_X, HELP_Y, LIST_W, 40 );
-    SetMenu_DrawText( LIST_X + 10, HELP_Y + 8, WHITE, one );
-    SetMenu_DrawText( LIST_X + 10, HELP_Y + 21, WHITE, two );
+    SetMenu_DrawWindow( LIST_X, HELP_Y, NAMES_W, LIST_Y + LOOK_H - HELP_Y );
+    SetMenu_DrawLines( LIST_X + 10, HELP_Y + 8, HELP_LINES, HELP_LETTERS, text );
 }
 
 void StateMenu_Draw( int frame )
 {
-    static const char *const    choices[CHOICES] = { "Go on from here", "Write over it", "Throw it away", "Back" };
+    static const char *const    choices[CHOICES] = { "Load", "Overwrite", "Delete", "Back" };
     char                        text[32];
     int                         i;
 
     snprintf( text, sizeof( text ), "%d of %d", count, STATE_FILES );
     SetMenu_DrawText( LIST_X + LIST_W - 14 - strlen( text ) * MENU_LETTER_STEP, 12, WHITE, text );
     SetMenu_DrawWindow( LIST_X, LIST_Y, NAMES_W, VISIBLE * ROW_H + 16 );
-    SetMenu_DrawWindow( LOOK_X, LIST_Y, LOOK_W, VISIBLE * ROW_H + 16 );
+    SetMenu_DrawWindow( LOOK_X, LIST_Y, LOOK_W, LOOK_H );
     if ( isPicked ) {
         SetMenu_DrawText( LIST_X + 14, LIST_Y + 11, HEADING_COLOUR, NameOf( &files[row - 1] ) );
         SetMenu_DrawCursor( LIST_X + 8, LIST_Y + 10 + ( choice + 2 ) * ROW_H, NAMES_W - 16, frame );
@@ -308,7 +354,7 @@ void StateMenu_Draw( int frame )
         for ( i = top; i <= count && i < top + VISIBLE; i++ ) {
             int isGood = i ? !files[i - 1].wrong : !cannot && count < STATE_FILES;
 
-            SetMenu_DrawText( LIST_X + 14, LIST_Y + 11 + ( i - top ) * ROW_H, isGood ? WHITE : GREY, i ? NameOf( &files[i - 1] ) : "New state" );
+            SetMenu_DrawText( LIST_X + 14, LIST_Y + 11 + ( i - top ) * ROW_H, isGood ? WHITE : GREY, i ? NameOf( &files[i - 1] ) : "Save new state" );
         }
         if ( top > 0 ) {
             SetMenu_DrawArrow( LIST_X + NAMES_W / 2, LIST_Y + 3, 1 );

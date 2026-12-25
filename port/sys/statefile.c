@@ -5,7 +5,8 @@
 // then takes the name (files.c), so there is never half a state, and one that is written over is there until the new one is.
 //
 // A file: stateHead_t; a small picture, three bytes a dot; and the packed body (pack.c). The head says what the page of the menu shows, so that
-// one need not read all of a file for it. Everything in it is numbers of 32 bits, on every system the same way round. There is a sum over
+// one need not read all of a file for it. Who is in the party is not in there: that is read from the game's memory in the state, when the cursor
+// comes to it, so it is there for states of older ports too. Everything in the head is numbers of 32 bits, on every system the same way round. There is a sum over
 // the head, and one over all that follows: a file that is cut off, changed or no state at all is not taken up.
 //
 // A state belongs to a disc: the head has a sum over that one's description of itself. And to the port's own version, but that is for
@@ -194,22 +195,17 @@ void StateFile_Look( int number, stateFile_t *to )
     }
 }
 
-const char *StateFile_Read( int number, stateBody_t *to )
+static const char *ReadBody( int number, stateBody_t *to, stateMods_t *mods )
 {
     int             fd = open( PathOf( number ), O_RDONLY | O_NONBLOCK | O_CLOEXEC );
     unsigned char   *picture, *packed = NULL;
     const char      *wrong;
     stateHead_t     head;
-    stateMods_t     mods;
 
     if ( fd < 0 ) {
         return strerror( errno );
     }
-    wrong = ReadHead( fd, &head, &mods, &picture );
-    if ( !wrong && mods.mods != Mods_Sum() ) {
-        mods.names[sizeof( mods.names ) - 1] = 0;
-        Log_Always( "state: %s was made with %s%s", PathOf( number ), *mods.names ? "other mods: " : "no mods", mods.names );
-    }
+    wrong = ReadHead( fd, &head, mods, &picture );
     if ( !wrong ) {
         packed = malloc( head.packed );
         to->data = realloc( to->data, head.body );
@@ -226,7 +222,36 @@ const char *StateFile_Read( int number, stateBody_t *to )
     close( fd );
     free( picture );
     free( packed );
-    return wrong ? wrong : State_Objection( to );
+    return wrong;
+}
+
+const char *StateFile_Read( int number, stateBody_t *to )
+{
+    stateMods_t     mods;
+    const char      *wrong = ReadBody( number, to, &mods );
+
+    if ( wrong ) {
+        return wrong;
+    }
+    if ( mods.mods != Mods_Sum() ) {
+        mods.names[sizeof( mods.names ) - 1] = 0;
+        Log_Always( "state: %s was made with %s%s", PathOf( number ), *mods.names ? "other mods: " : "no mods", mods.names );
+    }
+    return State_Objection( to );
+}
+
+int StateFile_ReadParty( int number, momentMember_t to[3] )
+{
+    static stateBody_t  body;
+    stateMods_t         mods;
+    unsigned            began = Clock_Microseconds();
+    const unsigned char *memory = ReadBody( number, &body, &mods ) ? NULL : State_Memory( &body );
+
+    if ( memory ) {
+        Moment_ReadParty( memory, to );
+        Log_Print( LOG_SYS, "state: the party of state %d is read, %u ms", number, ( Clock_Microseconds() - began ) / 1000 );
+    }
+    return memory != NULL;
 }
 
 /* ===== Writing ===== */
@@ -309,6 +334,6 @@ const char *StateFile_Remove( int number )
 {
     int failed = unlink( PathOf( number ) );
 
-    Log_Always( "state: %s %s%s", PathOf( number ), failed ? "cannot be thrown away: " : "thrown away", failed ? strerror( errno ) : "" );
+    Log_Always( "state: %s %s%s", PathOf( number ), failed ? "cannot be deleted: " : "deleted", failed ? strerror( errno ) : "" );
     return failed ? strerror( errno ) : NULL;
 }

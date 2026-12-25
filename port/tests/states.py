@@ -16,6 +16,9 @@ NAME picks scenes by the start of their names. CHECK is one of:
     files   files that are damaged, cut off, changed, foreign, of another disc, of older and newer ports: each is said to be what it is, or taken up,
             and the game goes on; the player's card, settings and the file are the same afterwards
 
+    look    what the page shows of a state, with one, two and three in the party, is the same from the file as from the game; the list on the title.
+            Look at sheet-look.png and sheet-list.png
+
     save    a state is taken up and then the game is saved at a seal: that save is good and loads, with the maps that the party has seen in it, and the
             others on the card are as they were
 
@@ -42,6 +45,7 @@ from pathlib import Path
 sys.path[:0] = ['port/tests', 'port/tools']
 from deck import PROGRAM                            # noqa: E402
 import cards                                        # noqa: E402
+import compare                                      # noqa: E402
 import resolution                                   # noqa: E402
 
 OUT = Path('build/port/states')
@@ -503,6 +507,38 @@ def files(names):
     return good
 
 
+LOOKS = {'one': 0, 'two': 8, 'three': 13}           # saves with so many in the party
+
+
+def look(_):
+    folder = OUT / 'look'
+    shutil.rmtree(folder, ignore_errors=True)
+    (folder / 'all').mkdir(parents=True)
+
+    def run(title, script, *options):
+        done = subprocess.run(['timeout', '120', PROGRAM, '--headless', '--fast', '--log=sys', '--play=port/tests/states/' + script,
+                               '--card1=%s' % resolution.CARD, '--card2=none', *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        log = done.stdout.decode('latin1')
+        assert done.returncode == 0, '%s: exit %d: %s' % (title, done.returncode, log[-500:])
+        return log
+
+    def one(name):
+        run(name, 'look.play,slot=%d,name=%s' % (LOOKS[name], folder / name), '--skip-intro', '--states=%s' % (folder / name))
+        now, kept = (compare.read_png(str(folder / ('%s-%s.png' % (name, which)))) for which in ('now', 'kept'))
+        assert [row[170:] for row in now[34:190]] == [row[170:] for row in kept[34:190]], name + ': the file shows something else'
+
+    list(POOL.map(one, LOOKS))
+    for number in range(1, 10):                     # more than a page
+        shutil.copy(folder / list(LOOKS)[number % 3] / 'state-01.wastate', folder / 'all' / ('state-%02d.wastate' % number))
+    log = run('list', 'list.play,name=%s,count=9' % (folder / 'list'), '--intro', '--states=%s' % (folder / 'all'))
+    reads = [int(ms) for ms in re.findall(r'the party of state \d+ is read, (\d+) ms', log)]
+    assert len(reads) >= 9 and max(reads) < 100, 'read in ms: %s' % reads
+    compare.sheet(OUT / 'sheet-look.png', 3, *(folder / ('%s-%s.png' % (name, which)) for which in ('now', 'kept', 'choice') for name in LOOKS))
+    compare.sheet(OUT / 'sheet-list.png', 3, *(folder / ('list-%s.png' % name) for name in ('top', 1, 2, 3, 'page', 'back')))
+    print('the same from the file, names and all; %d ms at most to read who is in a state' % max(reads))
+    return True
+
+
 def save(_):
     folder = OUT / 'seal'
     shutil.rmtree(folder, ignore_errors=True)
@@ -653,7 +689,7 @@ def plays(names):
 
 
 def main():
-    checks = dict(again=again, other=other, files=files, save=save, windows=windows, maps=maps, battles=battles_, plays=plays)
+    checks = dict(again=again, other=other, files=files, look=look, save=save, windows=windows, maps=maps, battles=battles_, plays=plays)
     if len(sys.argv) < 2 or sys.argv[1] not in checks:
         print(__doc__)
         return 2

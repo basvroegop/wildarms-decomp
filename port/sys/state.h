@@ -29,6 +29,7 @@ void State_AskTake( stateBody_t *from, void (*then)( const char *wrong ) );
 const char *State_CannotKeep( void );           // why there can be no state of now, or NULL. For the menu, at a moment of State_Look
 const char *State_Objection( const stateBody_t *from );     // why this one can never be taken up, or NULL
 void State_ReadMoment( const stateBody_t *from, struct moment *to );
+const unsigned char *State_Memory( const stateBody_t *in );         // the console's, as it was then; NULL when it is not in there
 
 // at once, for one who is called at such a moment
 const char *State_NotNow( const stateBody_t *take );        // why not, or NULL; take NULL: why one cannot be kept
