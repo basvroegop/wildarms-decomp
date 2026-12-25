@@ -37,6 +37,7 @@
 
 extern int  wideBy, tallBy, sidesRunning, fieldZoom, worldZoom, zoomFiner, resolution;      // port/sys
 extern void *Program_Memory( unsigned size );
+extern int  Rush_IsLight( void );
 
 static const double steps[STEPS] = { 1.0 / 2, 2.0 / 3, 1, 4.0 / 3, 3.0 / 2, 2 };
 static const u8     wholeAt[STEPS] = { 2, 3, 1, 3, 2, 1 };     // times this resolution the dots are even
@@ -1213,12 +1214,13 @@ static void FollowLeader( void )
     view.followsY = Down( ( y - view.top ) * view.by ) - y;
 }
 
-// There is no picture of the field in this frame. isBattle: nor of what came before one.
+// There is no picture of the field in this frame. isBattle: nor of what came before one. While the field fades over into the battle its picture is still seen,
+// and the battle's come with as many dots.
 void Zoom_Reset( s32 isBattle )
 {
     way.isLive = 0;
     placesMap = -1;
-    if ( isBattle ) {
+    if ( isBattle && Rush_IsLight() ) {
         zoomFiner = 0;
     }
 }

@@ -5,12 +5,12 @@ press l3+r3
 wait 10
 shot build/port/settings/field-1.png
 let n = 2
-loop 10
+loop 12
     press down
     shot build/port/settings/field-$n.png
     let n = n + 1
 end
-loop 13                                             # back, and round to "All defaults"
+loop 15                                             # back, and round to "All defaults"
     press up
 end
 press cross

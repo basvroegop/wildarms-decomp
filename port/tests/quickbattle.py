@@ -61,6 +61,8 @@ SHAPES = {
     '4x3': (), '16x9': ('--aspect=16:9',), '21x9': ('--aspect=screen', '--screen=3440x1440'), '4x': ('--resolution=4',),
     '16x9-4x': ('--aspect=16:9', '--resolution=4'), 'plain': ('--no-smooth', '--no-dither'),
     'filled': ('--fill-strips',), '16x10-3x-filled': ('--aspect=16:10', '--resolution=3', '--fill-strips'),
+    'far': ('--aspect=16:9', '--resolution=3', '--fill-strips', '--field-zoom=1/2', '--world-zoom=1/2'),
+    'near': ('--field-zoom=3/2', '--world-zoom=2'),
     '16x9-4x-plain': ('--aspect=16:9', '--resolution=4', '--no-smooth', '--no-dither'),
 }
 # what may differ 220 frames into the battle, which has come 46 frames sooner: clocks, voices, and the field's lists for drawing

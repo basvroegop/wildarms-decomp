@@ -210,6 +210,7 @@ int Program_IsEntry( unsigned entry )
 void Program_StartLoaded( unsigned entry )
 {
     WaitForButtons( READ_BLANKS );
+    zoomFiner = 0;                      // that was for the field (port/game/zoom.c)
     programEntry = entry;
     longjmp( nextProgram, 1 );
 }
