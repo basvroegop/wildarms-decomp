@@ -805,6 +805,8 @@ Nothing of the game runs twice or faster: its battles, its sound, its memory and
 - *Numbers of damage and the cursor on a fighter* go half of the way that their fighter goes on the screen.
 - *How it is drawn* (`port/psyq/middle.c`). While the game's list is drawn it is written down as it goes into the picture, with the sides, the strips and the port's pieces of the ground. The same is then drawn once
   more with other corners, into rows of video memory that the game does not have. So the list itself runs only once.
+  With a higher resolution several processor cores share the work (`port/psyq/raster.c`, `port/sys/rows.c`): each draws bands of 16 rows, in every band all shapes in their order. The dots are
+  the same as with one core, and it takes a third of the time.
 
 **What stays at 30:** windows, texts and gauges; colours, so flashes and fades, and pictures that change within a texture (the picture between has those of the next one); sprites of
 an effect that are used again elsewhere (3 %), but for the camera's step; the picture that breaks up on the way into a battle, and the hidden scene of the quick one. Fast forward shows the game's own only.
@@ -813,17 +815,18 @@ an effect that are used again elsewhere (3 %), but for the camera's step; the pi
 left out; and when that happens twice within 30 pictures, there is none for 15 pictures, and for twice as many each time up to 240: 30 even pictures look better than now 60 and then 30. The game's own always come first and never later. The resolution goes down only for those. On
 a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
 
-**What it takes** at 3 x and 16:10, as fast as it goes, on the Ryzen: 3.2 to 3.9 ms a picture between, at most 5.5 to 8.7, beside 4.1 to 4.9 ms for one of the game's own, and 0.1 ms a picture to note
-the corners. On a Deck: `OPTIONS=--sixty ASPECT=16:10 FACTORS=3 SCENES="battle guardian" ./speed.sh DISC` (see "A higher resolution"). In a window (`sixty.py pace`), vertical blanks and pictures by the
-real clock:
+**What it takes** at 3 x and 16:10, on the Ryzen: 1.0 to 1.1 ms a picture between, at most 2.0 to 3.3, beside 4.2 to 5.0 ms for one of the game's own, and 0.1 ms a picture to note the corners. In a battle at
+the game's pace with a Guardian none of 553 was left out, 111 on a machine half as fast (`--slow=2`, about a Deck), nearly all at a third. There the game's own picture takes most of the 16.7 ms. On a Deck:
+`OPTIONS=--sixty ASPECT=16:10 FACTORS=3 SCENES="battle guardian" ./speed.sh DISC` (see "A higher resolution"); with `REAL=1` before it at the game's pace, and then it says how many were left out.
+In a window (`sixty.py pace`), vertical blanks and pictures by the real clock:
 
 | screen | without: pictures a second | with | the game's own come after their blank, without and with |
 |---|---|---|---|
-| 60 Hz | 30.0 | 59 to 60 | 9.7 and 7.1 ms: it is the screen's turn that they wait for, 0 to 17 |
-| 90 Hz | 30.0 | 59.7 | 6.5 and 6.5 ms |
-| 40 Hz | 30.0 | 30.4 | 12.8 and 12.6 ms |
-| 60 Hz, drawing three times as slow | 30.0 | 59.7 | 10.3 and 7.5 ms |
-| 60 Hz, eight times as slow | 30.0 | 30.0 | 10.3 and 8.3 ms |
+| 60 Hz | 30.0 | 59.6 | 8.6 and 7.5 ms: it is the screen's turn that they wait for, 0 to 17 |
+| 90 Hz | 30.0 | 59.7 | 6.3 and 6.0 ms |
+| 40 Hz | 30.0 | 30.5 | 12.5 and 13.6 ms |
+| 60 Hz, drawing three times as slow | 29.9 | 59.7 | 10.0 and 8.0 ms |
+| 60 Hz, eight times as slow | 29.9 | 30.0 | 8.0 and 9.9 ms |
 
 **The notes lie beside the game's stack.** Some effects of the game read variables that were never set, for example how often a sprite plays: they get what earlier calls have left on the stack. So what is noted within
 the game's own calls runs on a stack of the port (`Beside`, `between.h`), like all drawing.
