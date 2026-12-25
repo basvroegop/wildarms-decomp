@@ -167,10 +167,20 @@ In the order of building; each is an option and off by default, as all of the ab
 | 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; a player has logged in (2026-12-25, Windows) |
 | 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
-| | An installer that builds the game from the player's own disc | when everything else is done |
-| | A build for the Mac | needs the 64-bit port, see 5 and below |
-| last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; **done** (2026-12-25): "Enemy HP bars" in the settings menu |
-| last | Fighters and monsters go on moving while a menu of the battle is open, off by default | user, 2026-12-25; not begun; see below |
+| | Bars for the HP of the enemies in battles, off by default | **done** (2026-12-25): "Enemy HP bars" in the settings menu; see below |
+| | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
+
+What is still to come, in this order (user, 2026-12-25). Two lanes run side by side: one for the port, one for the installer, so that it can go to others as soon as the features are what they should be.
+
+| | wish | state |
+|---|---|---|
+| port 1 | More cores, and a fast forward that is as fast as it says | running |
+| port 2 | Battle speed | see below |
+| port 3 | How near the view is, on the field and on the world map | see below |
+| port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
+| port 5 | Android, with two screens | needs the 64-bit program, which is there |
+| port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
+| installer | It builds the game on the player's machine, from their own disc | begins in the place of the first lane that ends; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -260,8 +270,18 @@ What could still be done: a button that keeps or takes up at once, without the m
 - *New code.* A romhack with new behaviour cannot work. Whoever wants one has the source here.
 - *Within `CDSTG.BIN`* a change in one map refuses the whole mod when another part of it is code. One could offer the rest without that part; it was left out, for half a mod is not what its maker made.
 
-**The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
-Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.
+**The installer.** It builds the program on the player's machine, so that no code or text of the game is given away: the player brings the disc image, and nothing else has to be found or
+installed by hand. A build takes four things today that a player does not have:
+- *Sony's headers* (PsyQ), which we may not give: some 25 of them are used. In their place come headers of our own, with the same names, types and macros, written from what the port's `port/psyq/` does and not
+  copied. The matching build goes on with the real ones; that the port is the same with either is to be shown by comparing the programs.
+- *The finished matching build*: the port reads the names and addresses from `build/<module>.elf`, all 165 of them, and the names of the library from `asm/`. A list made once from them can go into the repository when it has only names,
+  addresses and sizes, and nothing of the game's content. With it the player needs no splat, no old compiler and no byte gate.
+- *The pieces of data* that `src/` takes from `asm/` by `INCLUDE_ASM` and `INCLUDE_RODATA`: what the port needs of them has to come from the player's disc.
+- *A compiler*: a Steam Deck and a Windows PC have none. To look at: one that is a single download, needs no installation and builds for every system from every system (zig, which is clang; its licence allows it). Then the
+  question is also whether the 32-bit program stays for Linux and Windows, or the 64-bit one (C, wasm, C) becomes the only one.
+
+What the player sees: one thing to start, which asks for the disc image (or finds it), checks it, says how far it is, puts the finished game where it belongs with an entry for Steam or the desktop, and can do the same again for a
+newer version without touching saves and settings. How long it takes on a Steam Deck is to be measured.
 
 **The Mac** (user, 2026-12-24; to be tried on an Apple M2 with macOS 26). Not a matter of compiling once more:
 - macOS runs no 32-bit programs, and ours is one because the files of the disc hold addresses of 4 bytes (`README.md`, "Decisions").
