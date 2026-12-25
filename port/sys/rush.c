@@ -1,7 +1,7 @@
 // rush.c -- a stretch of the game that nobody gets to see: it runs as fast as the machine can, without its sounds, while the screen keeps
 // the picture from before it
 //
-// For the start of a battle with the option "Into a battle" on "Quick" (port/game/quickwipe.c). The camera sweeps in, the party walks
+// For the start of a battle with the option "Battle transition" on "Fast" (port/game/quickwipe.c). The camera sweeps in, the party walks
 // to its places, the monsters grow: four seconds in which the game also reads its files and sets the battle up. Nothing of that
 // is left out. The game goes through all of its frames, so the battle that then stands there is the one that would have stood
 // there without the option, random numbers and all. Only its vertical blanks come as quickly as it asks for them (clock.c),

@@ -56,7 +56,8 @@ PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, resolution=0, smooth=0, dithering=0, sixty=0, volume=10, buttons=0, keyboard=0,
-                smallmap=0, largemap=0, earlyworldmap=0, worldonmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapplaces=1, mapcontents=0, mappeople=0, maptrail=0, mapdark=0,
+                smallmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0, mapdark=0,
+                largemap=0, earlyworldmap=0, worldonmap=0, mapplaces=1,
                 battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 
@@ -133,6 +134,7 @@ def file_read():
                   'volume = 99999999999999999999\ndithering = off\n', dict(quiet, dithering=1), 9),
         'long': ('volume = ' + '4' * 5000 + '\n' + 'x' * 5000 + ' = 1\nvolume = 5', dict(quiet, volume=5), 2),
         'before': ('mapchests = on           # off, on\nmappeople = on\n', dict(quiet, mapchests=1, mappeople=1), 0),  # it had two choices
+        'darker': ('maplook = dark\n', quiet, 0),                                             # a look that is no more
         'select': ('largemap = select        # off, select\n', dict(quiet, largemap=1), 0),     # and this one another word
         # when each map had two of its own; the small one's are gone, and that is no fault
         'buttons': ('largemapbutton = l3\nlargemapbutton2 = tab\nsmallmapbutton = back1\nsmallmapbutton2 = none\nvolume = 4\n',
@@ -268,6 +270,7 @@ def file_order():
                    achievements='--no-achievements')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found
+    assert in_effect(run('file_order-look', '--map-look=dark', settings=path))['maplook'] == 0, 'the look that is no more'
     # the names of the maps' buttons before, over the file
     found = in_effect(run('file_order-names', '--large-map-button=l3', '--large-map-button2=none', '--small-map-button=back1',
                           '--small-map-button2=none', settings=path))

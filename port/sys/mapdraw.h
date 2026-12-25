@@ -5,7 +5,7 @@
 #include "../include/mapview.h"
 #include "trail.h"
 
-typedef enum { LOOK_TILES, LOOK_FLAT, LOOK_MIXED, LOOKS } mapLook_t;
+typedef enum { LOOK_TILES, LOOK_FLAT, LOOKS } mapLook_t;
 
 // How much a dot of the map covers what is behind it: 0 nothing, MAP_COVERS or more all of it, MAP_UNSEEN half
 #define MAP_COVERS      0x80
@@ -38,7 +38,7 @@ typedef struct {
 
 // part: the room or the house that is drawn, view->bounds or another one of the same map
 void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
-// For LOOK_FLAT and LOOK_MIXED: whether the leader stands on ground that one gets to neither from a door nor from the starts.
+// For LOOK_FLAT: whether the leader stands on ground that one gets to neither from a door nor from the starts.
 int  MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const mapStart_t *starts, int startCount );
 
 // One mark by itself, size x size dots and an edge of line dots around it, its upper left corner at x, z of a picture of w x h dots.

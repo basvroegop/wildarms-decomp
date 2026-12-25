@@ -28,7 +28,7 @@ of a room is looked at in minimap.py.
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
-    world_early     "Have world map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
+    world_early     "Early World Map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
     world_select    it holds the game, which then goes on as if nothing had been
 
 What it writes goes to build/port/minimap/large/ (never into git).
@@ -468,7 +468,7 @@ def world_chest():
 
 
 def world_untold():
-    """The line at the bottom, for the two places without a mark: with "Rooms on maps" on seen only one that the party has been to"""
+    """The line at the bottom, for the two places without a mark: with "Minimap locations" on seen only one that the party has been to"""
     def one(job):
         title, rooms, visited = job
         play = OUT / ('untold-%s.play' % title)

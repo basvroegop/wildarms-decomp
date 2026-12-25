@@ -1,20 +1,20 @@
 // mapworld.c -- the map of the world, over the whole picture: in place of the game's own Magic Map when the large map is on
 //
-// It opens under the game's conditions: on the world map, for a party that has the Magic Map, or by the setting "Have world map" for one
+// It opens under the game's conditions: on the world map, for a party that has the Magic Map, or by the setting "Early World Map" for one
 // that has none yet; the party gets nothing by that, and the rules below are the same. The game's own one shows a small picture with a dot
 // for each town that the party has been in. This one is drawn from the world's own tiles, as the maps of the rooms are, and can be moved
 // and made larger. In the game the first world, Filgaia, goes round at its edges; the map is one sheet and stops there. Triangle brings
 // it back to the party.
 //
 // The names are those that the game shows when the leader stands in a place. A place is known when the game's own map would show it,
-// or when the party has been on a map of that name (seen.c). The others are there only with "Rooms on maps" on whole, in grey.
+// or when the party has been on a map of that name (seen.c). The others are there only with "Minimap locations" on whole, in grey.
 //
 // Beside a name is how many of the treasures of that place the party has, by the rules of the counter on the other maps, when those are
 // marked at all. Cross shows and hides that. What the maps of the places have comes off the disc while the page is open, some of them in
 // each frame (port/game/mapplaces.c); so the first time the numbers come a moment after the names. Places with treasures that have no
 // mark on any world are on a line of their own at the bottom, and so is what lies about in the world itself.
 //
-// The land is all there, or with "World on map" on explored only what the party has been near (seen.c keeps it, as for the rooms). That is
+// The land is all there, or with "Locations on map" on explored only what the party has been near (seen.c keeps it, as for the rooms). That is
 // noted with either choice. What the party has crossed before the port noted it is not known; but where a known place is, it has been.
 //
 // Nothing is drawn again as long as nothing changes. The names find their places once for each size.

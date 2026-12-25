@@ -11,7 +11,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     unseen      a tile that has not been in the picture is not on the map
     shapes      4:3, 16:9 and 21:9 at 1 x and 4 x: at 4 x the same map, finer; in every corner; the picture around it is untouched
     sign        that of fast forward and the small map are never in the same corner
-    looks       the three looks: only the ground is as light in the dark one as it is in the first, and that ground is the flat one's
+    looks       the two looks: the flat one has the ground alone, the tiles all of the room; the word of the third, which is no more, gives the tiles
     islands     ground that no door leads to on foot stays on the flat map once the party has stood there
     people      a dot for each person, where he stands in memory and where he goes; none for anything hidden, or not seen yet
     chests      a box for each closed chest; one that is opened gets the mark of an open one; without the options neither are there
@@ -342,19 +342,18 @@ def looks():
     found = dict(zip(jobs, POOL.map(one, jobs)))
     for number in MAPS:
         tiles, flat, dark = (found[number, look] for look in ('tiles', 'flat', 'dark'))
+        assert dark == tiles, 'map %d: "dark" is not the tiles' % number
         w, counts = len(tiles[0]) // 3, [0, 0, 0]
         for z in range(MARGIN * 4, (MARGIN + SMALL[1]) * 4):
             for x in range(w - (MARGIN + SMALL[0]) * 4, w - MARGIN * 4):
-                a, b, c = (rows[z][x * 3:x * 3 + 3] for rows in (tiles, flat, dark))
-                if a != c and c == bytes(part * 96 >> 8 for part in a):
-                    assert b != FLOOR, 'map %d: dark on the ground at %d, %d' % (number, x, z)
-                    counts[1] += 1
-                elif a == c and sum(a) > 30:
-                    counts[0 if b in (FLOOR, EDGE) else 2] += 1
-        # what is as light and no ground: the marks, what is beside a room, and the picture where the room is smaller than the map
-        assert counts[0] > 2000 and counts[1] > 2000, 'map %d: %s dots of ground, of the rest, as light and no ground' % (number, counts)
+                a, b = (rows[z][x * 3:x * 3 + 3] for rows in (tiles, flat))
+                if b == FLOOR:
+                    counts[0 if a != b else 2] += 1
+                elif b != EDGE and a != b:
+                    counts[1] += 1                      # a wall, a roof: the flat map lets the game through there
+        assert counts[0] > 2000 and counts[1] > 2000 and counts[2] < 50, 'map %d: %s dots of ground, of the rest, of ground among the tiles' % (number, counts)
         text.append('%d %d%%' % (number, 100 * counts[0] // (counts[0] + counts[1])))
-    return 'the same ground in two of them, the rest darker; of the map it is, on map ' + ', '.join(text)
+    return 'the silhouette has the ground alone, and "dark" gives the tiles; of the map the ground is, on map ' + ', '.join(text)
 
 
 def islands():
@@ -686,11 +685,11 @@ def half(a, b):
 
 
 def rooms():
-    jobs = [(number, look) for number, look in ((63, 'tiles'), (37, 'dark'), (52, 'flat'), (11, 'tiles'))]
+    jobs = [(number, look) for number, look in ((63, 'tiles'), (37, 'flat'), (52, 'flat'), (11, 'tiles'))]
 
     def one(job):
         number, look = job
-        names = dict(entrance(number), large=0, closed=1, look=('tiles', 'flat', 'dark').index(look))
+        names = dict(entrance(number), large=0, closed=1, look=('tiles', 'flat').index(look))
         found = {}
         for way, options in ('whole', WHOLE), ('seen', WHOLE[1:]), ('off', None):
             title = 'rooms-%d-%s' % (number, way)
@@ -856,7 +855,7 @@ def trail_dots(rows, plain, state, least=40):
 def trail():
     """map 37: a corridor upwards from a way out, and a door at its end"""
     names = dict(toMap=37, toX=256, toZ=496, toDir=0)
-    looks = 'tiles', 'flat', 'dark'
+    looks = 'tiles', 'flat'
 
     def one(job):
         look, option = job
@@ -1093,7 +1092,7 @@ def same(scene):
     def one(number):
         title = 'same_%s-%d' % (scene, number)
         wav = OUT / (title + '.wav')
-        looks = ('tiles', 'flat', 'dark')[number // 2 % 3]
+        looks = ('tiles', 'flat')[number // 2 % 2]
         found = forward.look(title, scene, '--wav=%s' % wav, *(
             (*BOTH, *WHOLE, '--map-people', '--map-trail', '--map-look=' + looks) if number % 2 else ()))
         sound = wav.read_bytes()

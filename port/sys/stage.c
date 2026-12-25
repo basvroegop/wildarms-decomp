@@ -3,7 +3,7 @@
 // The game's picture is 320 dots wide and lies in video memory, from row 0 or from row 232: it draws one while the other
 // is shown. There is no room for more dots beside it, for the textures are there. And a television has 240 lines, of which the game
 // uses rows 8 to 231 and leaves the others black. Nor is there room for those: the two pictures would overlap. So with a wider
-// picture (the option "Picture shape"), or with those rows filled ("Black strips"), everything that is drawn into the picture is
+// picture (the option "Aspect ratio"), or with those rows filled ("Black strips"), everything that is drawn into the picture is
 // drawn a second time into rows of the port's own, below the console's 512, with up to 128 columns more on each side
 // (port/psyq/wide.c), and the window shows that. The console's video memory stays what it is without the options, dot for dot,
 // and the game reads only that.

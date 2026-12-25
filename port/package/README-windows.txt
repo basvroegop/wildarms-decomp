@@ -31,7 +31,7 @@ saves the game as it is at that moment, in a battle too. To load one, press A (c
 "Overwrite" and "Delete" are there as well. Your saves on the memory card are not touched by them, and your settings stay
 as they are. They lie in the folder "states" beside the saves, 2 MB each, and stay good when you unpack a newer version.
 Not while a film runs or on the screens where you save and load.
-Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
+Aspect ratio: 4:3 is the original's. 16:10, 16:9 and "Screen Size" (up to 21:9) show more at the sides of battles,
 the world map and every place that is wide enough. Small rooms, films and the title have nothing there and keep black
 sides. The game itself goes on exactly as in 4:3, so somebody far at the side may stand still until you come nearer.
 In battles and in the menu the windows stand at the sides of the wider picture.
@@ -40,14 +40,14 @@ edge there. Films, the title and the choice of a save have nothing there and sta
 Resolution: 1 x is the original's picture. 2 x to 4 x draw battles and the view from the air with sharper edges; maps,
 people and letters stay as they are. Smooth movement keeps slowly moving models from trembling, from 2 x on. On a machine
 that is too slow the resolution goes down a step by itself; the game keeps its speed.
-Battles at 60: battles have 30 pictures a second, as in the original. "On" shows one more between every two of them, so
+60 fps: battles have 30 pictures a second, as in the original. "On" shows one more between every two of them, so
 everything moves more smoothly; the speed stays the same. A machine that has no time for them shows 30 as before.
 Button symbols: the game shows buttons in "Controller Config." and on the title. They can be those of PlayStation (also 5), Xbox,
 Steam Deck or Nintendo, the keys of the keyboard, or, with "Automatic", those of the controller you use.
 Nintendo controllers go by their letters: A, on the right, is cross (yes), B, below, is circle (no), X is square and Y is
 triangle. All others go by the places. When Steam stands in between (Steam Input) the game cannot see that it is a
 Nintendo controller: then B, below, says yes; "Nintendo", chosen by hand, shows it so.
-Into a battle: "Quick" lets the field fade over into the battle, where everybody stands ready: without the picture that
+Battle transition: "Fast" lets the field fade over into the battle, where everybody stands ready: without the picture that
   breaks up, and without the scene at the start of a battle. Battles that belong to the story fade to black and keep that scene.
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
@@ -57,24 +57,26 @@ buttons for it, also one to switch it on and off with, are in Options, Controlle
 your controller will do, but one meaning each. R2, for one, then no longer turns a page down in lists. Two small
 triangles in a corner show it. Films and the title keep their speed. The time played in your saves counts along: ten
 minutes at 3 x are half an hour.
-Maps: off until you switch them on in Settings. "Small map" puts one into a corner while you walk about, "Large map"
-opens one of the room with Select (keyboard: Backspace); the direction pad moves it, Select or B closes it. Triangle (Y)
-shows all rooms of the place with the ways between them: go from one to the next, A shows it close up, B goes back, L1
-and R1 zoom. Other buttons for it are in Options, Controller, "Controller Config.", as for fast forward. With "Large
-map" off it hides the small one and brings it back. On the world map it shows the world if you have the Magic Map, in
-place of the game's own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow places are
-those you know. "Have world map" shows it before you have found the Magic Map; you do not get the item by that. "Look of
-the maps": the game's own picture made small, only the ground you can walk on, or the picture with the rest darkened;
-the last two can lack ground that you have not stood on yet. The maps can also mark chests (pink: closed, grey: open or
-empty), people (green) and your last steps (dots), each if you want. "Chests on maps" can mark hidden items as well, in
-pots, crates and on shelves (blue), and the places where Jack can learn a Fast Draw (a blue cross). "Chest counter"
-shows how many of the place's chests are open, "Chest contents" writes on the large map what is in each: that one gives
-secrets away. With chests marked, the world shows beside each name how many of the chests there you have, green when
-that is all of them; Cross (A) hides or shows that. The maps show what you have seen; "Rooms on maps" can show whole
-rooms from the start instead, what is new to you see-through. What you have seen is kept when you save: in
-card1.mcd.maps beside your card. It is a file of this port only. Your saves do not need it: without it the maps begin
-empty again. To take the maps along, copy both files. In dark rooms, where a candle shows only what is around you,
-there are no maps; "Maps in the dark" brings them there too. "World on map" can hide the land where you have not been.
+Maps: off until you switch them on in Settings, "Map". That page has two parts, for the place you are in and for the world.
+Location Map. "Minimap" puts a map into a corner while you walk about. "Map style": the game's own picture made small, or a
+silhouette of the ground you can walk on; that one can lack ground that you have not stood on yet. The maps show what you
+have seen; "Minimap locations" can show the entire map from the start instead, what is new to you see-through. They can
+also mark chests (pink: closed, grey: open or empty), people (green) and your last steps (dots), each if you want. "Chests on
+maps" can mark hidden items as well, in pots, crates and on shelves (blue), and the places where Jack can learn a Fast
+Draw (a blue cross). "Chest counter" shows how many of the place's chests are open, "Chest contents" writes on the large
+map what is in each: that one gives secrets away. In dark rooms, where a candle shows only what is around you, there are
+no maps; "Maps in the dark" brings them there too.
+World Map. "Better World Map" gives you a large map, with Select (keyboard: Backspace); the direction pad moves it, Select
+or B closes it. In a room it shows that one; Triangle (Y) shows all rooms of the place with the ways between them: go from
+one to the next, A shows it close up, B goes back, L1 and R1 zoom. On the world map it shows the world if you have the
+Magic Map, in place of the game's own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow
+places are those you know. "Early World Map" shows it before you have found the Magic Map; you do not get the item by
+that. "Locations on map" can hide the land where you have not been. With chests marked, "Items on world map" shows beside
+each name how many of the chests there you have, green when that is all of them; Cross (A) hides or shows that. Other
+buttons for the large map are in Options, Controller, "Controller Config.", as for fast forward. Without a large map
+that button hides the small one and brings it back.
+What you have seen is kept when you save: in card1.mcd.maps beside your card. It is a file of this port only. Your saves
+do not need it: without it the maps begin empty again. To take the maps along, copy both files.
 Achievements: off until you switch them on, at "RetroAchievements" in the Settings. The list is an icon in the game's
 own menu. With an account at retroachievements.org what you do in the game counts there, in their casual mode. "Log in"
 asks for your name and password there: type them on a keyboard or choose the letters with the direction pad. Your
@@ -90,7 +92,7 @@ work here, nor one for another disc: the page then says so. Of two that change t
 the memory card know nothing of mods; a save state from before a change says that it was made with others.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
-the title. To go straight to your saves: Settings, "Start of the game".
+the title. To go straight to your saves: Settings, "Boot".
 
 In Steam: Games, "Add a Non-Steam Game to My Library", Browse, and choose wildarms.exe.
 

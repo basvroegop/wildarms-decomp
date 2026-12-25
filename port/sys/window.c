@@ -700,7 +700,7 @@ static void FollowFull( void )
     }
 }
 
-// How wide a window is around a picture of this height. "As the screen" goes by the window and leaves it as it is.
+// How wide a window is around a picture of this height. "Screen Size" goes by the window and leaves it as it is.
 static int WidthFor( int shape, int h )
 {
     return shape == 1 ? h * 16 / 10 : shape == 2 ? h * 16 / 9 : h * 4 / 3;
