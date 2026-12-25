@@ -17,6 +17,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     chests      a box for each closed chest; one that is opened gets the mark of an open one; without the options neither are there
     treasure    on every map: the marks and counts are those of the console's memory, with the game's flags as they are, all clear, all
                 set and at random; and what is in each chest is what its script gives in the listing. Malduke's four maps count as one
+    pyramids    the six Elw Pyramids are one map, and each counts the chests behind its own doors: found by following the doors
     rooms       whole rooms: what has been seen is as without, the rest half as bright and half the game's picture, with its chests
     counter     the figures in the picture are the counted ones, in every corner, at 1 x and 4 x; one more when a chest is opened; none on
                 a map without chests
@@ -584,9 +585,10 @@ def treasures(ram, number, listing):
         own, adds, money, given = listing.get(kind, (False, False, False, []))
         isChest = low & 0x4000 and (alt > 0 or item >= 0)
         isEmpty = item == -1 and not given
-        isHidden = not low & 0x5800 and item != -1
+        isHidden = not low & 0x5800 and item != -1 and (own or adds or money or given)      # the force field of the world gives nothing
         flag = show if isChest and show >= 0 else hide
-        if flag >= 0 and (isHidden or isChest and not isEmpty):
+        isLost = (number, kind) in THANKS and not flag_of(ram, places, THANKS[number, kind])     # that person was not saved
+        if flag >= 0 and (isHidden or isChest and not isEmpty) and not isLost:
             flags['chests' if isChest else 'hidden'].add(flag)
         draw = next((n for what, n in given if what.lower().endswith('draw')), None)
         isPlace = draw is not None and not isChest and (number, kind) not in NO_PLACES
@@ -618,7 +620,9 @@ def treasures(ram, number, listing):
 
 # where they are in the game's records, as include/main/game_state.h and fld_actor.h have them
 LISTED = dict(kindScripts=64, baseEntry=0x1E)
+THANKS = {(28, 122 + i): flag for i, flag in enumerate((0x74, 0x75, 0x7A, 0x78, 0x76, 0x7B, 0x73, 0x79, 0x77, 0x7C))}
 MALDUKE = 67, 69, 71, 72
+PYRAMIDS = 18
 ADLEHYDE = 4, 23, 27, 29, 30, 31, 32, 33, 117        # the town, and later in the story
 
 
@@ -664,6 +668,8 @@ def treasure():
             counted = re.search(r'^count chests (\d+) of (\d+) hidden (\d+) of (\d+)', said, re.M)
             all_flags[number] = flags
             wanted = [len(flags['chests'] & done), len(flags['chests']), len(flags['hidden'] & done), len(flags['hidden'])]
+            if number == PYRAMIDS:
+                continue                            # each has its own: "pyramids"
             if number in MALDUKE or number == 120:
                 text[number] = [int(n) for n in counted.groups()]
                 assert text[number][0] == (0, text[number][1])[kind - 1] if kind in (1, 2) else True
@@ -678,6 +684,44 @@ def treasure():
     return '%d maps, the same four times over; with every flag clear %d closed chests, %d empty ones, %d hidden items and %d places with ' \
            'a Fast Draw (some on several maps); %d and %d different flags are counted; Malduke has %d chests on four maps' % (
                len(all_flags), sums['chest'], sums['open'], sums['hidden'], sums['fastdraw'], every['chests'], every['hidden'], text.get(67, (0, 0))[1])
+
+
+def pyramid(n):
+    """where the door of the world leads to: 1 to 6"""
+    return dict(entrance(PYRAMIDS), toX=n * 512 - 256, toZ=480)
+
+
+def pyramids():
+    def one(n):
+        title = 'pyramid-%d' % n
+        run(title, 'rooms', '--map-chests', large=0, closed=1, look=0, **pyramid(n))
+        for picture in OUT.glob(title + '-*.png'):
+            picture.unlink()
+        text = (OUT / (title + '.txt')).read_text('latin1')
+        rooms = [tuple(16 * int(v) for v in m) for m in re.findall(r'^room \d+ (\d+) (\d+) (\d+) (\d+)', text, re.M)]
+
+        def room(x, z):
+            return next(i for i, (x0, z0, x1, z1) in enumerate(rooms) if x0 <= int(x) < x1 and z0 <= int(z) < z1)
+
+        ways = {}
+        for x, z, w, x1, z1 in re.findall(r'^door (\d+) (\d+) (\d+) \d+ height \d+ to -1 (\d+) (\d+)', text, re.M):
+            if w != '16':                           # those are the teleporters
+                ways.setdefault(room(x, z), set()).add(room(x1, z1))
+        inside, todo = set(), [room(n * 512 - 256, 480)]
+        while todo:
+            at = todo.pop()
+            inside.add(at)
+            todo += ways.get(at, set()) - inside
+        chests = [room(x, z) for x, z in re.findall(r'^chest (\d+) (\d+)', text, re.M)]
+        count = re.search(r'^count chests (\d+) of (\d+)', text, re.M).groups()
+        wanted = sum(at in inside for at in chests)
+        assert count == ('0', str(wanted)), 'pyramid %d counts %s, and has %d' % (n, count, wanted)
+        return inside, wanted, len(chests)
+
+    found = list(POOL.map(one, range(1, 7)))
+    assert sum(len(inside) for inside, _, _ in found) == len(set().union(*(inside for inside, _, _ in found))), 'two share a room'
+    assert sum(wanted for _, wanted, _ in found) == found[0][2] == 9, 'not all of the chests: %s' % found
+    return 'chests %s, together the 9 of the map' % ', '.join(str(wanted) for _, wanted, _ in found)
 
 
 def half(a, b):
@@ -750,13 +794,13 @@ def figures(rows, by, x, z):
 
 def counter():
     corners = 'upperright', 'upperleft', 'lowerright', 'lowerleft'
-    jobs = [(11, corner, by, 'hidden') for corner in corners for by in (1, 4)] + [(28, 'upperright', 2, 'on'), (18, 'upperright', 3, 'on')]
+    jobs = [(11, corner, by, 'hidden') for corner in corners for by in (1, 4)] + [(28, 'upperright', 2, 'on'), (PYRAMIDS, 'upperright', 3, 'on')]
 
     def one(job):
         number, corner, by, chests = job
         title = 'counter-%d-%s-%d' % job[:3]
         state = states(run(title, 'rooms', '--small-map=' + corner, '--resolution=%d' % by, '--map-count',
-                           '--map-chests' + ('=hidden' if chests == 'hidden' else ''), large=0, closed=0, look=0, **entrance(number)))[0]
+                           '--map-chests' + ('=hidden' if chests == 'hidden' else ''), large=0, closed=0, look=0, **(pyramid(5) if number == PYRAMIDS else entrance(number))))[0]
         said = re.search(r'^count chests (\S+) of (\S+) hidden (\S+) of (\S+)', (OUT / (title + '.txt')).read_text('latin1'), re.M).groups()
         rows = take(OUT / (title + '-0.png'))
         (OUT / (title + '-1.png')).unlink()
@@ -1245,7 +1289,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = OUT
     failed = done = 0
-    checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, rooms, counter, contents, trail, dark, kept,
+    checks = [marks, doors, unseen, shapes, sign, looks, islands, people, chests, treasure, pyramids, rooms, counter, contents, trail, dark, kept,
               kept_files, gone, same_field, same_walk, same_menus, same_battle, select, dash, bound, buttons, hide, rows,
               before]
     for one in checks:

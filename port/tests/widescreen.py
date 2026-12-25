@@ -28,6 +28,8 @@ NAME picks checks by the start of their names; without one, all of them.
       fights    a battle before every backdrop and one of each kind: the same battle, its picture in the full one, no holes above and below
     windows     the game's windows in a battle and in the main menu at 16:9: each the same as on the console, at its side
     centred     films, the title, the choice of a save: as they were, with black sides
+    figures     the crown of a tree on Mount Zenom, a figure that the game leaves out while it still reaches into the picture:
+                whole at the upper edge
     slow        a machine on which drawing takes too long: the resolution goes down, the game keeps its pace
     speed       what drawing costs in the field, over the world and in battles: 4:3, 16:9 and 21:9 at 3 x; with --all every
                 shape at every resolution, twelve minutes
@@ -949,6 +951,28 @@ def inn():
     return 'no black between the picture and its sides; the window grows to the edges, columns in 5 frames: ' + ', '.join(text)
 
 
+def figures():
+    """The leader goes down, away from a tree, four dots at a time: each picture has to be the one before, four rows further up, but for the
+    flakes of snow, which stay where they are."""
+    def one(job):
+        shape, z = job
+        name = 'figures-%s-%d' % (shape.replace(':', '-'), z)
+        shots, state = visit(name, CARD_OF_PLACES, 0, (41, 1280, z, 0), 0, *FILLED[shape])
+        assert shots, '%s: %s' % (name, state)
+        return shots[0]
+
+    places, most = range(1246, 1294, 4), 0
+    found = iter(list(POOL.map(one, [(shape, z) for shape in FILLED for z in places])))
+    for shape in FILLED:
+        seen = [next(found) for _ in places]
+        for (old, (_, _, start, up)), (new, (_, _, at, rise)), z in zip(seen, seen[1:], places[1:]):
+            wrong = sum(new[y][(x + at) * 3:(x + at) * 3 + 3] != old[y + 4 + rise - up][(x + start) * 3:(x + start) * 3 + 3]
+                        for y in range(48) for x in range(8, 112))
+            assert wrong < 300, '%s: with the leader at %d there are %d other dots' % (shape, z, wrong)
+            most = max(most, wrong)
+    return 'the crown is there until it has gone by; other dots from step to step: %d' % most
+
+
 # ===== Time and the screen =====
 
 def slow():
@@ -1054,7 +1078,7 @@ def sheet():
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
           saves, maps, menu, effects, seams, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
-          filled_fights, windows, centred, cover, inn, sheet)
+          filled_fights, windows, centred, cover, inn, figures, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 

@@ -270,6 +270,13 @@ static s32 ViewIsAway( void )
            || ABS( Wrapped( gameState.leader->body.z - viewH / 2 - 16 - layer->scrollY ) ) > 16;
 }
 
+// Whether a figure of a room may reach into the picture's rows. The game leaves one out as soon as its place is 32 dots above the
+// view (Fld_UpdateActors), but the crown of a tree is one too, and reaches farther down than that.
+static s32 IsNear( const fldActor_t *actor )
+{
+    return actor->anim.pos.vy > -208 && actor->anim.pos.vy < 240;
+}
+
 // The figures' places on the screen and whether they can be seen, as Fld_UpdateActors and Fld_RunPlayer have worked them out for
 // the game's camera. extra: how much farther to the sides than on the console they are seen.
 static void PlaceFigures( s32 by, s32 extra )
@@ -293,7 +300,7 @@ static void PlaceFigures( s32 by, s32 extra )
             z = ( ( actor->body.z - actor->layer->scrollY ) & FLD_WORLD_MASK ) - viewH / 2;
             in = z > cullTop - 32 && z < cullBottom + 16;
         } else {
-            in = actor->anim.pos.vy > -176 && actor->anim.pos.vy < 240;
+            in = IsNear( actor );
         }
         x -= viewW / 2;
         actor->anim.pos.vx = x * ( actor->anim.flags & 0x2 || !worldMode ? scaleX : 1 );
@@ -456,8 +463,8 @@ static s32 RiseFor( way_t way )
     return Clamp( Clamp( 0, first, end - PICTURE_H ), -RISE_MOST, RISE_MOST );
 }
 
-// The rows of tiles above and below the game's own picture, into its own list.
-static void DrawStrips( u_long **ot, s32 buf )
+// The rows of tiles above and below the game's own picture.
+static void DrawStrips( s32 buf )
 {
     fldLayer_t  *rec;
     s32         i;
@@ -469,7 +476,43 @@ static void DrawStrips( u_long **ot, s32 buf )
         }
     }
     PutBack();
-    Strips_Link( ot, 1 );
+}
+
+// The figures that the game leaves out of its picture although they reach into it, or into the strips round it. They stand at the
+// picture they had when they were left out.
+static void DrawMissed( u_long **ot, s32 buf )
+{
+    fldActor_t  *actor;
+    s32         i, missed = 0;
+
+    for ( i = 0, actor = fldActors; i < actorCount; i++, actor++ ) {
+        if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_UNDER_AREA ) ) {
+            continue;
+        }
+        if ( !( actor->body.flags & BODYF_IN_VIEW ) && IsNear( actor ) && ABS( actor->anim.pos.vx ) < viewW / 2 + 64 ) {
+            missed++;
+            actor->anim.flags = ( actor->anim.flags & 0x3FFF & ~0x800 ) | 0x2000;
+            if ( ( actor->layer->tiles[Fld_GetActorTile( actor )].upper & 0x6000 ) == 0x6000 ) {
+                actor->anim.flags |= 0x800;
+            }
+            actor->body.flags |= BODYF_IN_VIEW;
+        } else {
+            actor->body.flags &= ~BODYF_DRAWN;
+        }
+    }
+    if ( missed ) {
+        sidesRunning = 1;
+        windowsOn = 0;
+        quadLists[0].count = quadLists[1].count = 0;
+        Fld_RunDrawActors( ot[1], buf );
+        for ( i = 0; i < fldLayerCount; i++ ) {
+            if ( !( fldLayers[i].flags & LAYERF_WINDOWS ) ) {
+                Strips_TakeQuads( i, buf );
+            }
+        }
+        sidesRunning = 0;
+    }
+    PutBack();
 }
 
 // A script can leave a window of the field, round the leader (viewClip): a small one in the dark, or one that grows until all is
@@ -557,9 +600,13 @@ static void DrawField( u_long **ot, s32 buf )
     if ( right > PICTURE_W - shift && seenTo > to ) {
         DrawSide( ot, buf, way, SIDE_BY, to, right );
     }
-    if ( tallBy ) {
-        DrawStrips( ot, buf );          // last, for putting the game's memory back would take them out of its list
+    if ( !worldMode ) {
+        DrawMissed( ot, buf );
     }
+    if ( tallBy ) {
+        DrawStrips( buf );
+    }
+    Strips_Link( ot, 1 );               // last, for putting the game's memory back would take them out of its list
 }
 
 // ot, buf: as main() is about to give them to Fld_AddLayers.

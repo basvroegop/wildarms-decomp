@@ -83,6 +83,25 @@ static void TakeAll( const fldLayer_t *rec, s32 i, s32 n, s32 buf, s32 first, s3
     }
 }
 
+// All the quads of a list, to the places that Fld_AddQuadLists gives them. None is in a window of the field.
+void Strips_TakeQuads( s32 n, s32 buf )
+{
+    s32 j;
+
+    for ( j = 0; j < quadLists[n].count; j++ ) {
+        const POLY_FT4  *prim = &quadLists[n].quads[j].poly[buf];
+        s32             depth = quadLists[n].depths[j];
+
+        if ( depth >= 0 ) {
+            Take( prim, n * 2 + ( depth >= 0x200 ), depth & 0x1FF, 16 );
+        } else if ( depth == -2 ) {
+            Take( prim, 4, 3, 16 );
+        } else if ( depth == -3 || depth == -4 ) {
+            Take( prim, 4, 12 + depth, 16 );
+        }
+    }
+}
+
 /* ===== Drawing rows ===== */
 
 // The screen points of the grid's lines from "line" on, which may be before its first or behind its last (Fld_ProjectLayer).

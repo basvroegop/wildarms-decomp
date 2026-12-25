@@ -177,7 +177,7 @@ static s32 IsDoor( const fldActor_t *actor )
 }
 
 // The first room that has this place, or -1.
-static s32 RoomAt( s32 x, s32 z )
+s32 MapView_RoomAt( s32 x, s32 z )
 {
     s32 count = CountRooms(), i;
 
@@ -195,7 +195,7 @@ static s32 RoomAt( s32 x, s32 z )
 // The room it is placed in: the town.
 static s32 TownOf( s32 area )
 {
-    return RoomAt( Areas()[area].toX * 16, Areas()[area].toZ * 16 );
+    return MapView_RoomAt( Areas()[area].toX * 16, Areas()[area].toZ * 16 );
 }
 
 // The door into a house is in a room or in another house that can be entered. In map 4 (and its later looks) three have theirs in an area
@@ -228,7 +228,7 @@ u32 MapView_FindHouses( const houseDoor_t *doors, s32 doorCount, u32 *left )
         if ( door->areas && at >= 0 ) {
             hasDoor |= 1u << at;
             leadsTo[at] |= door->areas;
-        } else if ( RoomAt( door->x, door->z ) >= 0 ) {
+        } else if ( MapView_RoomAt( door->x, door->z ) >= 0 ) {
             found |= door->areas;
         }
     }
@@ -371,14 +371,14 @@ static void SetHouseDoor( viewDoor_t *door, s32 to )
 // From a cellar the stairs lead to a place in the town. But there the house still lies from which the party went down.
 static void SetStairs( const mapView_t *view, viewDoor_t *door )
 {
-    s32 from = RoomAt( door->x, door->z ), i;
+    s32 from = MapView_RoomAt( door->x, door->z ), i;
 
     if ( from < 0 || door->map >= 0 ) {
         return;
     }
     for ( i = 0; i < view->doorCount; i++ ) {
         const viewDoor_t    *down = &view->doors[i];
-        s32                 house = down->map < 0 && RoomAt( down->toX, down->toZ ) == from ? AreaOfDoor( down->x, down->z, Houses() ) : -1;
+        s32                 house = down->map < 0 && MapView_RoomAt( down->toX, down->toZ ) == from ? AreaOfDoor( down->x, down->z, Houses() ) : -1;
 
         if ( house >= 0 && TownOf( house ) != from
              && AreaOfDoor( door->toX + HomeX( house ), door->toZ + HomeZ( house ), 1u << house ) == house ) {
@@ -690,18 +690,30 @@ int MapView_ReadKnown( int *maps, int most )
     return count;
 }
 
-static s32 IsGoToMap( s32 op, u8 *operands, void *map )
+static s32 IsGoToMap( s32 op, u8 *operands, void *more )
 {
-    *(s32 *)map = operands[0];
-    return op == OP_GOTO && operands[0] < GOTO_MAPS;
+    viewTown_t *town = more;
+
+    if ( op != OP_GOTO || operands[0] >= GOTO_MAPS ) {
+        return 0;
+    }
+    town->leadsTo = operands[0];
+    town->toX = operands[1] | operands[2] << 8;
+    town->toZ = operands[3] | operands[4] << 8;
+    return 1;
 }
 
 // The map that the leader would come to now.
-static s32 MapBehind( const actorDef_t *def )
+static void LookBehind( const actorDef_t *def, viewTown_t *town )
 {
-    s32 script = Script_OfKind( def->kind ), map;
+    s32 script = Script_OfKind( def->kind );
 
-    return script && Script_LookNow( script, IsGoToMap, &map ) ? map : def->altAnim;
+    town->leadsTo = def->altAnim;
+    town->toX = town->toZ = 0;
+    if ( script ) {
+        Script_LookNow( script, IsGoToMap, town );
+    }
+    town->part = MapPlaces_PartBehind( town->leadsTo, town->toX );
 }
 
 // The places are actors without a picture of their own. When the leader stands in one, the game shows its name (Fld_DrawPlaceName).
@@ -720,7 +732,7 @@ int MapView_ReadTowns( viewTown_t *towns, int most )
         towns[count].x = body->x + body->centreX;
         towns[count].z = body->z + body->centreZ;
         towns[count].map = actor->def->altAnim;
-        towns[count].leadsTo = MapBehind( actor->def );
+        LookBehind( actor->def, &towns[count] );
         towns[count++].isKnown = 0;
     }
     return count;
