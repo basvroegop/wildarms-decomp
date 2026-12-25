@@ -68,8 +68,13 @@ AGAIN = {
 }
 
 
-def shape_of(name):
-    return [option for option in SHAPE if name != 'wipe' or option != '--quick-battle']
+def shape_of(name, without_quick=('wipe',)):
+    return [option for option in SHAPE if name not in without_quick or option != '--quick-battle']
+
+
+def other_shape_of(name):
+    """for a state of a run without them; the quick way into a battle takes another course than the original's"""
+    return shape_of(name, ('wipe', 'into'))
 
 
 def command_of(program):
@@ -231,7 +236,7 @@ def one_windows(name):
         if code or not path.exists():
             return False, '%s: the run of %s failed: exit %d' % (name, program, code)
         for shape in (), SHAPE:
-            fine, text = replayed(name, 'saves', path, first_sounds(log, wav), there, shape and shape_of(name))
+            fine, text = replayed(name, 'saves', path, first_sounds(log, wav), there, shape and other_shape_of(name))
             good &= fine
             lines.append('a state of %s %s' % (system.capitalize(), text))
         wav.unlink()

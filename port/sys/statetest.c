@@ -85,25 +85,48 @@ unsigned StateTest_Given( void )
 }
 
 // What the scripted player writes into the game's memory between two pictures, when it gives an order in a battle for example: a word at a time.
+// Its "random" sets the game's random numbers, which are kept outside that memory (libc.c): these have a place of their own here.
+#define AT_RANDOM   ( RAM_SIZE / 4 )
+
 static struct { int number; unsigned at, value; } *writes;
 static int          writeCount, written;
+
+static void NoteWrite( unsigned at, unsigned value )
+{
+    if ( writeCount < MOST_WRITES ) {
+        writes[writeCount].number = number;
+        writes[writeCount].at = at;
+        writes[writeCount++].value = value;
+    }
+}
+
+static void WriteAgain( unsigned at, unsigned value )
+{
+    if ( at == AT_RANDOM ) {
+        randomSeed = value;
+    } else {
+        ( (unsigned *)RAM_BASE )[at] = value;
+    }
+}
 
 static void PlayAndNote( void )
 {
     static unsigned before[RAM_SIZE / 4];
     const unsigned  *memory = (const unsigned *)RAM_BASE;
+    unsigned        seedBefore = randomSeed;
     int             i;
 
     memcpy( before, memory, RAM_SIZE );
     Play_Frame();
+    if ( randomSeed != seedBefore ) {
+        NoteWrite( AT_RANDOM, randomSeed );
+    }
     if ( !memcmp( before, memory, RAM_SIZE ) ) {
         return;
     }
-    for ( i = 0; i < RAM_SIZE / 4 && writeCount < MOST_WRITES; i++ ) {
+    for ( i = 0; i < RAM_SIZE / 4; i++ ) {
         if ( before[i] != memory[i] ) {
-            writes[writeCount].number = number;
-            writes[writeCount].at = i;
-            writes[writeCount++].value = memory[i];
+            NoteWrite( i, memory[i] );
         }
     }
 }
@@ -341,7 +364,7 @@ void StateTest_Play( void )
         Play_Frame();
     } else {
         for ( ; phase == AGAIN && written < writeCount && writes[written].number == number; written++ ) {
-            ( (unsigned *)RAM_BASE )[writes[written].at] = writes[written].value;
+            WriteAgain( writes[written].at, writes[written].value );
         }
     }
 }
