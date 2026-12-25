@@ -75,7 +75,7 @@ OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=
              smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), worldonmap=('explored', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
              mappeople=('on', 1), maptrail=('on', 1), mapdark=('on', 1),
-             battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
+             battle=('quick', 1), enemyhp=('always', 2), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
              achievements=('on', 1), mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
              forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))
 # each: a word of the file and its value
@@ -261,7 +261,7 @@ def file_order():
     text = path.read_text()
     options = dict(screen='--no-fullscreen', size='--scale=fit', aspect='--aspect=4:3', strips='--no-fill-strips', resolution='--resolution=1',
                    smooth='--smooth', dithering='--dither', sixty='--no-sixty', buttons='--buttons=playstation', volume='--volume=9',
-                   battle='--no-quick-battle', itemfix='--no-item-fix', forward='--fast-forward=off',
+                   battle='--no-quick-battle', enemyhp='--enemy-hp=off', itemfix='--no-item-fix', forward='--fast-forward=off',
                    forwardhold='--forward-hold=r3', forwardhold2='--forward-hold2=tab', forwardswitch='--forward-switch=none',
                    forwardswitch2='--forward-switch2=none', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
                    smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', worldonmap='--world-on-map=whole', maplook='--map-look=tiles',

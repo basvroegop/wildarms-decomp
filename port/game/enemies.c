@@ -16,8 +16,6 @@
 #include "sides.h"
 #include "../include/enemies.h"
 
-double sqrt( double x );               // not <math.h>: the game has names of its own that are in it
-
 #define NEAR_MIDDLE     0.5f            // of the model's reach to the side
 
 typedef struct {
@@ -30,8 +28,8 @@ static shape_t  shapes[ENEMIES_MOST];
 
 /* ===== The model ===== */
 
-// Calls look for every corner of the model as it stands: across from its middle, and up.
-static void EachCorner( s32 id, void (*look)( float across, float y, shape_t *shape ), shape_t *shape )
+// Calls look for every corner of the model as it stands: how far from its middle to the side, squared, and how far down.
+static void EachCorner( s32 id, void (*look)( float across2, float y, shape_t *shape ), shape_t *shape )
 {
     const btlMesh_t *mesh = &btlObjs[id].mesh;
     const SVECTOR   *middle = &btlObjs[id].anchor;
@@ -60,25 +58,25 @@ static void EachCorner( s32 id, void (*look)( float across, float y, shape_t *sh
                     }
                     at[0] -= middle->vx;
                     at[2] -= middle->vz;
-                    look( sqrt( at[0] * at[0] + at[2] * at[2] ), at[1], shape );
+                    look( at[0] * at[0] + at[2] * at[2], at[1], shape );
                 }
             }
         }
     }
 }
 
-static float    reach, low;             // while a model is measured: how far it goes to the side, and down
+static float    reach2, low;            // while a model is measured: how far it goes to the side, squared, and down
 
-static void LookReach( float across, float y, shape_t *shape )
+static void LookReach( float across2, float y, shape_t *shape )
 {
     (void)shape;
-    reach = across > reach ? across : reach;
+    reach2 = across2 > reach2 ? across2 : reach2;
     low = y > low ? y : low;
 }
 
-static void LookTop( float across, float y, shape_t *shape )
+static void LookTop( float across2, float y, shape_t *shape )
 {
-    if ( across <= reach * NEAR_MIDDLE && y < shape->top ) {
+    if ( across2 <= reach2 * NEAR_MIDDLE * NEAR_MIDDLE && y < shape->top ) {
         shape->top = y;
     }
 }
@@ -86,14 +84,16 @@ static void LookTop( float across, float y, shape_t *shape )
 static const shape_t *ShapeOf( const btlUnit_t *unit )
 {
     shape_t *shape = &shapes[unit->objId];
+    s32     across;
 
     if ( shape->kind != unit->def->name + 1 ) {
         shape->kind = unit->def->name + 1;
         shape->top = btlObjs[unit->objId].anchor.vy;
-        reach = low = 0;
+        reach2 = low = 0;
         EachCorner( unit->objId, LookReach, shape );
         EachCorner( unit->objId, LookTop, shape );
-        shape->size = low - shape->top > 2 * reach ? low - shape->top : 2 * reach;
+        across = 2 * SquareRoot0( reach2 );
+        shape->size = low - shape->top > across ? low - shape->top : across;
     }
     return shape;
 }
