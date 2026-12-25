@@ -186,12 +186,12 @@ void Window_ShowAhead( int w, int h, int more, int by, int blank, unsigned due )
     pthread_mutex_unlock( &lock );
 }
 
-int Window_TakeBack( int blank )
+int Window_TakeBack( int from )
 {
     int has;
 
     pthread_mutex_lock( &lock );
-    has = hasAhead && ahead.blank == blank;
+    has = hasAhead && ahead.blank >= from;
     hasAhead &= !has;
     pthread_mutex_unlock( &lock );
     return has;

@@ -165,6 +165,8 @@ typedef enum {
     AGAIN                                       // a repetition; or a picture between in the time the game leaves for it
 } kind_t;
 
+static const char           *const kindNames[] = { "the game's", "the game's, late", "between, late", "again" };
+
 #define LATEST              4000                // microseconds after its vertical blank that a picture ahead has its turn
 
 static void ShowInWindow( kind_t kind )
@@ -199,6 +201,7 @@ static void ShowInWindow( kind_t kind )
     if ( kind == BETWEEN || kind == OWN_LATE ) {
         now = Clock_HostVBlanks();
     }
+    Log_Print( LOG_WIN, "blank %d: %s", now ? now : Clock_HostVBlanks(), kindNames[kind] );
     if ( kind == OWN_LATE ) {
         // as long after its vertical blank as the one between came after the one before: so the steps are even
         Window_ShowAhead( area.w, area.h, area.more, by, now + 1, Clock_BlankTime( now + 1 ) + after );
@@ -256,7 +259,7 @@ void Screen_SetDisplay( const displayArea_t *shown )
 // way; if the game shows nothing new after all, it still gets its turn.
 void Screen_NextComes( void )
 {
-    owed |= windowOpen && Window_TakeBack( Clock_HostVBlanks() + 1 );
+    owed |= windowOpen && Window_TakeBack( Clock_HostVBlanks() + ( Clock_Speed() == 1 ) );
 }
 
 // a vertical blank passes: what was drawn or loaded into the shown buffer appears. While the screen becomes light each one has a

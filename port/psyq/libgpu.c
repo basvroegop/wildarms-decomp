@@ -554,7 +554,7 @@ static void DrawList( void )
 
 static void DrawFrame( void )
 {
-    unsigned start = Clock_Microseconds() - sidesTook, took;     // the sides are part of the drawing
+    unsigned start = Clock_Microseconds() - sidesTook, worked = Clock_Worked() - sidesTook, took, added;     // the sides are part of the drawing
 
     sidesTook = 0;
     Buttons_BeginFrame();
@@ -567,16 +567,15 @@ static void DrawFrame( void )
     Wide_BeginFrame();
     Middle_BeginList();
     DrawList();
-    Middle_EndList( ( Clock_Microseconds() - start ) * drawCost );
+    added = Clock_Drag( worked );
+    worked = Clock_Worked();
+    Middle_EndList( Clock_Microseconds() - start );
     Between_ListDrawn();
     Wide_EndFrame();
-    took = Clock_Microseconds() - start;
+    took = Clock_Microseconds() - start - added;
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", list, tags, packets, commands );
-    if ( drawCost > 1 ) {
-        while ( Clock_Microseconds() - start < took * drawCost ) {
-        }
-    }
-    Fine_Drawn( took * drawCost );
+    added += Clock_Drag( worked );
+    Fine_Drawn( took + added );
     Port_DrawingTook( took );
 }
 

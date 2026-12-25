@@ -798,13 +798,34 @@ second) from the encounter to the menu, in five battles:
 A battle of the original has 30 pictures a second, the field 60. With "Battles at 60" the port draws one more between every two of the game's.
 Nothing of the game runs twice or faster: its battles, its sound, its memory and what it saves are the same to the last bit.
 
-**There is no delay.** The game draws a picture (B) while the one before it (A) stands on the screen for two vertical blanks. So both are there in time for the blank between:
+**In time, there is no delay.** The game draws a picture (B) while the one before it (A) stands on the screen for two vertical blanks. So both are there in time for the blank between:
 
 | vertical blank | the game | the screen |
 |---|---|---|
 | 0 | draws B; then the port draws the one between | A |
 | 1 | waits | between A and B |
 | 2 | draws C | B, at the same moment as without the option |
+
+**Late, on a slower machine.** All of that has to be ready in one vertical blank, 16.7 ms: the game's work, its picture and the one between. On a Steam Deck the game's own
+takes 9 to 13 ms at the game's pace, where the processor saves power, and then there is no room. But a picture has two vertical blanks, so there is time enough when both come one later:
+
+| vertical blank | the game | the screen, in time | the screen, late |
+|---|---|---|---|
+| 0 | draws B; then the port draws the one between | A | the one before A |
+| 1 | goes on with that, or waits | between A and B | A |
+| 2 | draws C | B | between A and B |
+| 3 | goes on with that, or waits | between B and C | B |
+
+- *Only the window comes later,* by 16.7 ms. The game asks for its picture at blank 2 as always and knows of nothing;
+  its course, memory, sound and cards are the same.
+- *How* (`ShowLate` in `port/sys/screen.c`). At blank 2 both pictures are there. They are brought into the window's colours at once, with all that the port lays over them, and the second one is
+  handed to the window ahead of its time (`Window_ShowAhead`). So nobody has to look at video memory at blank 3, when the game is busy with C, and nothing can have changed there. The window's queue
+  counts it only when its time has come, so a screen that is too slow is told as before.
+- *When* (`port/psyq/middle.c`). It begins in time. One that does not fit is left out; when that is more than now and then (three close to each other, or one in 15 for a while) they come late from that
+  picture on. That holds one picture for one vertical blank more, once. Then it stays so, also in the next battles: a machine does not become quicker from one to the
+  other. Only if 98 % of a battle's could have come in time after all does the next one begin in time again (it was busy with something else), and once only, so it does not go to and fro. Another resolution begins anew with the next battle.
+- *The end of it.* A picture comes late only in a battle at its usual pace. At its end, in fast forward, in the settings menu, with a state taken up, in the light after a quick start or with the option off,
+  the game's next picture comes at its own time. If the late one before it would have had the same vertical blank, it gives way.
 
 **What is where in the middle.**
 
@@ -824,8 +845,9 @@ Nothing of the game runs twice or faster: its battles, its sound, its memory and
 **What stays at 30:** windows, texts and gauges; colours, so flashes and fades, and pictures that change within a texture (the picture between has those of the next one); sprites of
 an effect that are used again elsewhere (3 %), but for the camera's step; the picture that breaks up on the way into a battle, and the hidden scene of the quick one. Fast forward shows the game's own only.
 
-**When there is no time** it gives way. The one between is drawn when the game's work is done, and only if it should be ready by its blank, going by what the last ones took. If not, it is
-left out; and when that happens twice within 30 pictures, there is none for 15 pictures, and for twice as many each time up to 240: 30 even pictures look better than now 60 and then 30. The game's own always come first and never later. The resolution goes down only for those. On
+**When there is no time, not even late,** it gives way. The one between is drawn when the game's work is done, and only if it should be ready by its blank, going by what the last ones took (and late with a quarter
+and 3 ms to spare, for there it would hold up the game's next one). If not, it is left out; and when that happens more than now and then, there is none for 15 pictures, and for twice as many each time up to
+240: 30 even pictures look better than now 60 and then 30. The resolution goes down only for the game's own. On
 a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
 
 **What it takes** at 3 x and 16:10, on the Ryzen: 1.0 to 1.1 ms a picture between, at most 2.0 to 3.3, beside 4.2 to 5.0 ms for one of the game's own, and 0.1 ms a picture to note the corners. In a battle at

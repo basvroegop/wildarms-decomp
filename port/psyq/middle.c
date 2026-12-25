@@ -6,7 +6,7 @@
 // nothing is delayed.
 //
 // A machine that needs most of a vertical blank for the game's own picture cannot do that. There they come late, from the moment on that
-// "in time" has failed twice within a second: the one between when the game wants to show its next picture, and that one a vertical
+// "in time" has failed more than now and then: the one between when the game wants to show its next picture, and that one a vertical
 // blank after it. So there are two vertical blanks to draw both, and everything is seen 16.7 ms later. The game knows nothing
 // of it, for only the window's queue does (screen.c, window.c): both pictures are made ready for it at once, before the game draws the next one.
 //
@@ -37,11 +37,10 @@ extern int VSync_Room( int isLate );            // libetc.c
 
 #define SPARE           1000                    // microseconds
 #define SPARE_LATE      3000                    // more, for one that is not ready then makes the game's own late
-#define SHARE           512                     // see share, to begin with
-#define SHARE_FINE      256                     // at a higher resolution, where several cores draw it
-#define SELDOM          30                      // one that does not fit after so many that did is only left out itself: something was loaded
+#define MISS            15                      // one that does not fit weighs as much as so many that do. Now and then one is only left out itself:
+#define TOO_OFTEN       40                      // something was loaded. Three close to each other, or one in 15 for a while, are too much
 #define REST            15                      // pictures without one after another that did not fit; twice as many each time
-#define REST_MOST       240
+#define REST_MOST       120
 #define SCREEN_REST     120                     // the same for a screen that is too slow
 #define SCREEN_REST_MOST 3600
 #define CALM            120                     // so many in a row that did, and a rest is short again
@@ -71,10 +70,10 @@ static struct {
 
 static unsigned         listTook, took;         // microseconds
 static unsigned         showTook;               // to bring a late one into the window
-static unsigned         share = SHARE;          // what a picture between takes of what the game's took, in 1024ths
+static unsigned         expected;               // what a picture between should take, going by the last ones; 0: there were none
 static int              rest, nextRest = REST, nextScreenRest = SCREEN_REST, calm;
 static int              isRestForScreen;
-static int              sinceLeft = SELDOM;
+static int              misses;                 // what they weigh now
 static int              drawnCount, leftCount, lateCount;
 static unsigned long long tookTotal, listTotal;
 static unsigned         tookMost;
@@ -127,7 +126,7 @@ static void BeginBattle( void )
     if ( !wentBack && inTimeToo >= lateSeen - lateSeen / 50 ) {
         isLate = 0;
         wentBack = 1;
-        sinceLeft = SELDOM;
+        misses = 0;
         Log_Print( LOG_SYS, "pictures between come in time again: %d of %d would have", inTimeToo, lateSeen );
     }
     lateSeen = inTimeToo = 0;
@@ -140,8 +139,8 @@ static void FollowResolution( void )
 
     if ( by != fineBy ) {
         by = fineBy;
-        share = by > 1 ? SHARE_FINE : SHARE;
-        lateSeen = inTimeToo = wentBack = 0;
+        expected = 0;
+        misses = lateSeen = inTimeToo = wentBack = 0;
     }
 }
 
@@ -308,46 +307,55 @@ static void DrawShapes( void )
     draw = usual;
 }
 
+// It takes a half of what the game's own does, and a quarter at a higher resolution, where several cores draw it. But from one picture to the
+// next its time changes less than that of the game's, so what the last ones took tells more.
+static unsigned Expected( void )
+{
+    return expected ? expected : fineBy > 1 ? listTook / 4 : listTook / 2;
+}
+
 // There was no time for one. 1: from now on they come late, and this one is the first.
 static int IsFirstLate( void )
 {
-    int isOften = sinceLeft < SELDOM;
+    int isOften;
 
     if ( !isLate && !Rush_IsLight() ) {
         leftCount++;                            // a battle's first pictures say nothing of the others
         return 0;
     }
-    Log_Print( LOG_SYS, "no time for a picture between%s: %d microseconds left, the game's took %u, share %u of 1024", isLate ? ", late" : "",
-               VSync_Room( isLate ), listTook, share );
+    Log_Print( LOG_SYS, "no time for a picture between%s: %d microseconds left, the game's took %u, this one should take %u", isLate ? ", late" : "",
+               VSync_Room( isLate ), listTook, Expected() );
+    misses += MISS;
+    isOften = misses >= TOO_OFTEN;
     if ( isOften && !isLate ) {
         Log_Print( LOG_SYS, "pictures between come late from now on, and the game's a vertical blank after their time" );
         isLate = 1;
-        sinceLeft = SELDOM;
+        misses = 0;
         lateSeen = inTimeToo = calm = 0;
         return 1;
     }
-    share = share > SHARE ? ( share + SHARE ) / 2 : share;      // one that took long, for whatever reason, is forgotten in time
+    expected -= expected / 4;                   // one that took long, for whatever reason, is forgotten in time
     leftCount++;
     if ( isOften ) {
         isRestForScreen = 0;
         rest = nextRest;
         nextRest = nextRest * 2 < REST_MOST ? nextRest * 2 : REST_MOST;
+        misses = TOO_OFTEN - MISS;              // the first one after it tells
         calm = 0;
     }
-    sinceLeft = 0;
     return 0;
 }
 
 static int HasTime( int late )
 {
-    int needed = listTook / 1024 * share;
+    int needed = Expected();
 
     return VSync_Room( late ) >= ( late ? needed + needed / 4 + SPARE_LATE : needed + SPARE );
 }
 
 void Middle_Draw( void )
 {
-    unsigned    start = Clock_Microseconds(), part;
+    unsigned    start = Clock_Microseconds(), worked = Clock_Worked(), thought = Expected();
     int         isTest = MiddleTest_Wants();
 
     if ( state != TAKEN ) {
@@ -362,20 +370,16 @@ void Middle_Draw( void )
     Stage_Settle();
     DrawBackground();
     DrawShapes();
+    Clock_Drag( worked );
     took = Clock_Microseconds() - start;
-    if ( drawCost > 1 ) {
-        while ( Clock_Microseconds() - start < took * drawCost ) {
-        }
-        took *= drawCost;
-    }
     state = DRAWN;
     drawnCount++;
     tookTotal += took;
     listTotal += listTook;
     tookMost = took > tookMost ? took : tookMost;
-    part = listTook ? took * 1024ULL / listTook : 1024;
-    share = part > share ? part : ( share * 7 + part ) / 8;
-    sinceLeft++;
+    Log_Print( LOG_WIN, "between: %u microseconds, the game's took %u, thought %u, %d left", took, listTook, thought, VSync_Room( isLate ) );
+    expected = !expected ? took : took > expected ? ( expected + took ) / 2 : ( expected * 7 + took ) / 8;
+    misses -= misses > 0;
     if ( ++calm == CALM ) {
         nextRest = REST;
     }
@@ -415,6 +419,7 @@ void Middle_NextFrame( int blanks )
     showTook = 0;
     if ( state == DRAWN && isSteady && !isLate && !IsFirstLate() ) {
         state = NOTHING;                        // it was ready too late for its vertical blank
+        drawnCount--;
     }
     middleLate = isSteady && isLate && !( rest > 0 && isRestForScreen );
     isBattles = 0;

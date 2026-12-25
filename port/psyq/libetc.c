@@ -84,7 +84,7 @@ static void HostVBlank( void )
 
     // The fades around the hidden start of a battle are too short to be shown at twice the speed or more
     Clock_SetSpeed( rushing ? RUSH_SPEED : QuickWipe_IsFading() || !Rush_IsLight() ? 1 : speed );
-    if ( Clock_VBlanks() + 1 >= wantedVBlank ) {
+    if ( Clock_VBlanks() + 1 >= wantedVBlank || Clock_Speed() > 1 ) {
         Screen_NextComes();
     }
     Clock_WaitVBlank();
