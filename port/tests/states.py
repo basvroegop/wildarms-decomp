@@ -607,8 +607,23 @@ def save(_):
 OFTEN = '--state-test=%d:%d:%d'                     # from this picture on, so many are played twice, every so many
 
 
+# the fourth part of `to` in the first entry's move of an effect (btlEffects: 32 records of 0x40C bytes): the game copies it from the stack, never sets
+# it and never reads it. "Bomb, Life Guard, Banish" has effects that do so.
+UNSET = {0x16B578 + record * 0x40C + 0x34 for record in range(32)}
+
+
+def without_unset(log):
+    """the log without those words, as long as all that differ are named in it"""
+    def judged(found):
+        words = re.findall(r'memory \+0x(\w+):', found[1])
+        left = [word for word in words if int(word, 16) not in UNSET]
+        return found[0] if left or len(words) != int(found[2]) else ''
+    return re.sub(r'((?:.*state-test: memory \+0x.*\n)+).*state-test: differs: memory: (\d+) words.*\n', judged, log)
+
+
 def tests_in(log):
     """how many states were taken up in a run, and what was wrong with them"""
+    log = without_unset(log)
     begun, ended = (len(re.findall('state-test: ' + word, log)) for word in ('begins', 'ends'))
     _, others = differences(log)
     wrong = sorted(set(re.sub(r':? \d+ words.*', '', line) for line in others))
