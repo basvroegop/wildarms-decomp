@@ -16,6 +16,7 @@
 #include <string.h>
 #include "port.h"
 #include "../include/option.h"
+#include "setmenu.h"
 
 #define WIDTH           320                     // of the drawing
 #define HEIGHT          240
@@ -167,9 +168,7 @@ static int          detail;                     // of the picture behind: so man
 
 #define CANVAS_W        ( ( WIDTH + 2 * beside ) * scaleX )
 
-typedef enum { PUT, MIX, DARKEN } blend_t;      // over what is there; half of each; less light
-
-static void Dot( int x, int y, unsigned colour, blend_t blend )
+void SetMenu_Dot( int x, int y, unsigned colour, blend_t blend )
 {
     int i, j;
 
@@ -207,15 +206,13 @@ static unsigned Colour24( unsigned colour )
 static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
 {
     if ( colour ) {
-        Dot( x, y, Colour24( colour ), blend );
+        SetMenu_Dot( x, y, Colour24( colour ), blend );
     }
 }
 
 #define LETTER_W        8
 
-enum { WHITE = LETTERS_WHITE, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers for the letters' colours
-
-static void DrawText( int x, int y, int colour, const char *text )
+void SetMenu_DrawText( int x, int y, int colour, const char *text )
 {
     int i, j;
 
@@ -349,7 +346,7 @@ static int FramePlace( int at, int size )
 
 #define SHADOW          8
 
-static void DrawWindow( int x, int y, int w, int h )
+void SetMenu_DrawWindow( int x, int y, int w, int h )
 {
     int i, j;
 
@@ -362,7 +359,7 @@ static void DrawWindow( int x, int y, int w, int h )
         for ( i = j < h ? w : SHADOW; i < w + SHADOW; i++ ) {
             int away = i - w > j - h ? i - w : j - h;
 
-            Dot( x + i, y + j, 0x80 * ( SHADOW - away ) / SHADOW, DARKEN );
+            SetMenu_Dot( x + i, y + j, 0x80 * ( SHADOW - away ) / SHADOW, DARKEN );
         }
     }
 }
@@ -370,16 +367,16 @@ static void DrawWindow( int x, int y, int w, int h )
 #define CURSOR_H        13
 #define CURSOR_CELLS    16                      // its pattern moves: pictures of 32 x 16 dots, eight in a row
 
-static void DrawCursor( int x, int y, int w, int frame )
+void SetMenu_DrawCursor( int x, int y, int w, int frame )
 {
     int i, j, cell = frame / 2 % CURSOR_CELLS;
 
     for ( j = 0; j < CURSOR_H; j++ ) {
         for ( i = 0; i < w; i++ ) {
             if ( i == 0 || j == 0 ) {
-                Dot( x + i, y + j, 0x808080, MIX );
+                SetMenu_Dot( x + i, y + j, 0x808080, MIX );
             } else if ( i == w - 1 || j == CURSOR_H - 1 ) {
-                Dot( x + i, y + j, 0x101010, MIX );
+                SetMenu_Dot( x + i, y + j, 0x101010, MIX );
             } else {
                 ColourDot( x + i, y + j, cursorColours[cursorCells[cell / 8 * 16 + j][cell % 8 * 32 + i % 32]], MIX );
             }
@@ -388,13 +385,13 @@ static void DrawCursor( int x, int y, int w, int frame )
 }
 
 // There is more above (up) or below.
-static void DrawArrow( int x, int y, int up )
+void SetMenu_DrawArrow( int x, int y, int up )
 {
     int i, j;
 
     for ( j = 0; j < 4; j++ ) {
         for ( i = -j; i <= j; i++ ) {
-            Dot( x + i, up ? y + j : y + 3 - j, 0xF8F8F8, PUT );
+            SetMenu_Dot( x + i, up ? y + j : y + 3 - j, 0xF8F8F8, PUT );
         }
     }
 }
@@ -428,25 +425,58 @@ static int TakePicture( void )
     return 1;
 }
 
+// The game's picture in w x h dots, three bytes each, without what a wider one has at its sides.
+void SetMenu_ReadPicture( unsigned char *to, int w, int h )
+{
+    int fullW = WIDTH * scaleX, fullH = HEIGHT * scaleY, x, y, i, j;
+
+    for ( y = 0; y < h; y++ ) {
+        for ( x = 0; x < w; x++, to += 3 ) {
+            int x0 = x * fullW / w, x1 = ( x + 1 ) * fullW / w, y0 = y * fullH / h, y1 = ( y + 1 ) * fullH / h;
+            int sum[3] = { 0 }, count = ( x1 - x0 ) * ( y1 - y0 );
+
+            for ( j = y0; j < y1; j++ ) {
+                for ( i = x0; i < x1; i++ ) {
+                    unsigned dot = behind[j * CANVAS_W + beside * scaleX + i];
+
+                    sum[0] += dot >> 16 & 255;
+                    sum[1] += dot >> 8 & 255;
+                    sum[2] += dot & 255;
+                }
+            }
+            for ( i = 0; i < 3; i++ ) {
+                to[i] = sum[i] / count;
+            }
+        }
+    }
+}
+
+// Such a picture at a place of the drawing, wide x high of its dots.
+void SetMenu_DrawPicture( int x, int y, int wide, int high, const unsigned char *from, int w, int h )
+{
+    int i, j;
+
+    for ( j = 0; j < high * scaleY; j++ ) {
+        for ( i = 0; i < wide * scaleX; i++ ) {
+            const unsigned char *dot = from + ( j * h / ( high * scaleY ) * w + i * w / ( wide * scaleX ) ) * 3;
+
+            canvas[( y * scaleY + j ) * CANVAS_W + ( beside + x ) * scaleX + i] = dot[0] << 16 | dot[1] << 8 | dot[2];
+        }
+    }
+}
+
 /* ===== The menu ===== */
 
 #define VISIBLE         8                       // rows at most; more than that move along with the cursor
-#define ROW_H           16
-#define LIST_X          16
-#define LIST_Y          34
-#define LIST_W          288
 #define VALUE_X         152
 #define REPEAT_AFTER    20                      // frames a direction is held before it repeats
 #define REPEAT_EVERY    4
-
-#define TONE_MOVE       1100
-#define TONE_CHANGE     1650
-#define TONE_NO         300
 
 typedef enum {
     ROW_OPTION,                                 // of: its number in settings.c's table
     ROW_HEADING,                                // of: a page
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
+    ROW_STATES,                                 // the page of the save states
     ROW_DEFAULTS,
     ROW_QUIT,
     ROW_BACK
@@ -464,6 +494,7 @@ static const struct {
     [PAGE_CONTROLLER] = { "Controller", "Controller Config.", 1, { "The original's: what the buttons do,", "those of fast forward too." } },
     [PAGE_MAP] = { "Map" },
     [PAGE_SETTINGS] = { "Settings" },
+    [PAGE_STATES] = { "Save states" },
 };
 
 #define MOST_ROWS       64
@@ -475,6 +506,7 @@ static struct {
 static int          rowCount, visible;
 
 static int          page;                       // PAGE_ALL or one of them
+static int          isWithin;                   // PAGE_STATES has been opened from PAGE_ALL, and goes back there
 static int          row, top;                   // under the cursor; the first one that is shown
 static int          sure;                       // "All defaults" or "Quit game" has been picked once
 static const char   *problem;                   // why the settings could not be kept
@@ -494,12 +526,15 @@ static void MakeRows( void )
     int part, i;
 
     rowCount = 0;
-    for ( part = PAGE_ALL + 1; part < PAGES; part++ ) {
+    for ( part = PAGE_ALL + 1; part < PAGE_STATES; part++ ) {
         if ( page != PAGE_ALL && page != part ) {
             continue;
         }
         if ( page == PAGE_ALL ) {
             AddRow( ROW_HEADING, part );
+            if ( part == PAGE_SETTINGS ) {
+                AddRow( ROW_STATES, part );
+            }
         } else if ( pages[part].original && pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
         }
@@ -616,6 +651,11 @@ static int Press( unsigned pressed )
         }
         sure = 1;
         Sound_Blip( TONE_CHANGE );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_STATES ) {
+        page = PAGE_STATES;
+        isWithin = 1;
+        StateMenu_Open();
+        Sound_Blip( TONE_CHANGE );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
         original = page;
         return 0;
@@ -625,20 +665,33 @@ static int Press( unsigned pressed )
     return 1;
 }
 
+static int PressStates( unsigned pressed )
+{
+    int does = StateMenu_Press( pressed );
+
+    if ( does == STATES_BACK && isWithin ) {
+        page = PAGE_ALL;
+        Sound_Blip( TONE_CHANGE );
+        return 1;
+    }
+    return does == STATES_STAY;
+}
+
 static void DrawHeading( int part, int y )
 {
     int x = LIST_X + 10 + strlen( pages[part].title ) * MENU_LETTER_STEP + 6;
 
-    DrawText( LIST_X + 8, y, HEADING_COLOUR, pages[part].title );
+    SetMenu_DrawText( LIST_X + 8, y, HEADING_COLOUR, pages[part].title );
     for ( ; x < LIST_X + LIST_W - 12; x++ ) {
-        Dot( x, y + 6, 0x101010, MIX );
-        Dot( x, y + 7, 0x808080, MIX );
+        SetMenu_Dot( x, y + 6, 0x101010, MIX );
+        SetMenu_Dot( x, y + 7, 0x808080, MIX );
     }
 }
 
 static void DrawRow( int i, int y )
 {
-    static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back" };
+    static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
+                                              [ROW_STATES] = "Save states" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
@@ -647,21 +700,21 @@ static void DrawRow( int i, int y )
         return;
     }
     if ( !s ) {
-        DrawText( LIST_X + 14, y, WHITE, rows[i].kind == ROW_ORIGINAL ? pages[rows[i].of].original : names[rows[i].kind] );
+        SetMenu_DrawText( LIST_X + 14, y, WHITE, rows[i].kind == ROW_ORIGINAL ? pages[rows[i].of].original : names[rows[i].kind] );
         if ( i == row && sure ) {
-            DrawText( LIST_X + VALUE_X, y, WHITE, "Press again" );
+            SetMenu_DrawText( LIST_X + VALUE_X, y, WHITE, "Press again" );
         }
         return;
     }
-    DrawText( LIST_X + 14, y, WHITE, s->label );
+    SetMenu_DrawText( LIST_X + 14, y, WHITE, s->label );
     if ( i == row ) {
         int end = s->choices ? strlen( s->choices[*s->value].text ) : s->most + 3;
 
-        DrawText( LIST_X + VALUE_X - 10, y, WHITE, "<" );
-        DrawText( LIST_X + VALUE_X + end * MENU_LETTER_STEP + 3, y, WHITE, ">" );
+        SetMenu_DrawText( LIST_X + VALUE_X - 10, y, WHITE, "<" );
+        SetMenu_DrawText( LIST_X + VALUE_X + end * MENU_LETTER_STEP + 3, y, WHITE, ">" );
     }
     if ( s->choices ) {
-        DrawText( LIST_X + VALUE_X, y, WHITE, s->choices[*s->value].text );
+        SetMenu_DrawText( LIST_X + VALUE_X, y, WHITE, s->choices[*s->value].text );
     } else {
         int bar;
 
@@ -670,14 +723,14 @@ static void DrawRow( int i, int y )
 
             for ( x = 0; x < 5; x++ ) {
                 for ( h = 0; h < 9; h++ ) {
-                    Dot( LIST_X + VALUE_X + bar * 7 + x, y + 1 + h, bar < *s->value ? 0xF8F8F8 : 0x404040,
+                    SetMenu_Dot( LIST_X + VALUE_X + bar * 7 + x, y + 1 + h, bar < *s->value ? 0xF8F8F8 : 0x404040,
                          bar < *s->value ? PUT : DARKEN );
                 }
             }
         }
         number[0] = *s->value >= 10 ? '0' + *s->value / 10 : ' ';
         number[1] = '0' + *s->value % 10;
-        DrawText( LIST_X + VALUE_X + s->most * 7 + 4, y, WHITE, number );
+        SetMenu_DrawText( LIST_X + VALUE_X + s->most * 7 + 4, y, WHITE, number );
     }
 }
 
@@ -687,13 +740,18 @@ static void Draw( int frame )
     static const char *const    quitHelp[2] = { "Ends the program. What you have not", "saved is lost." };
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
+    static const char *const    statesHelp[2] = { "The game as it is at one moment, kept", "beside the saves of the memory card." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
     int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
 
     memcpy( canvas, behind, CANVAS_W * HEIGHT * scaleY * sizeof( *canvas ) );
-    DrawWindow( LIST_X, 4, LIST_W, 28 );
-    DrawText( LIST_X + 14, 12, WHITE, pages[page].title );
+    SetMenu_DrawWindow( LIST_X, 4, LIST_W, 28 );
+    SetMenu_DrawText( LIST_X + 14, 12, WHITE, pages[page].title );
+    if ( page == PAGE_STATES ) {
+        StateMenu_Draw( frame );
+        return;
+    }
     if ( s && s->value == &buttonSymbols ) {
         for ( i = 0; i < 5; i++ ) {                         // what they look like: the four faces and START
             DrawSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
@@ -702,32 +760,33 @@ static void Draw( int frame )
         DrawSymbol( LIST_X + LIST_W - 84, 12, SYMBOL_L1 );
         DrawSymbol( LIST_X + LIST_W - 46, 12, SYMBOL_R1 );
     }
-    DrawWindow( LIST_X, LIST_Y, LIST_W, visible * ROW_H + 16 );
-    DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, LIST_W - 16, frame );
+    SetMenu_DrawWindow( LIST_X, LIST_Y, LIST_W, visible * ROW_H + 16 );
+    SetMenu_DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, LIST_W - 16, frame );
     for ( i = top; i < rowCount && i < top + visible; i++ ) {
         DrawRow( i, LIST_Y + 11 + ( i - top ) * ROW_H );
     }
     if ( top > 0 ) {
-        DrawArrow( LIST_X + LIST_W / 2, LIST_Y + 3, 1 );
+        SetMenu_DrawArrow( LIST_X + LIST_W / 2, LIST_Y + 3, 1 );
     }
     if ( top + visible < rowCount ) {
-        DrawArrow( LIST_X + LIST_W / 2, LIST_Y + visible * ROW_H + 9, 0 );
+        SetMenu_DrawArrow( LIST_X + LIST_W / 2, LIST_Y + visible * ROW_H + 9, 0 );
     }
-    DrawWindow( LIST_X, helpY, LIST_W, 40 );
+    SetMenu_DrawWindow( LIST_X, helpY, LIST_W, 40 );
     if ( problem ) {
-        DrawText( LIST_X + 10, helpY + 8, WHITE, "These settings cannot be saved:" );
-        DrawText( LIST_X + 10, helpY + 21, WHITE, problem );
+        SetMenu_DrawText( LIST_X + 10, helpY + 8, WHITE, "These settings cannot be saved:" );
+        SetMenu_DrawText( LIST_X + 10, helpY + 21, WHITE, problem );
         return;
     }
     switch ( rows[row].kind ) {
     case ROW_ORIGINAL:  help = pages[page].help; break;
+    case ROW_STATES:    help = statesHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;
     case ROW_OPTION:    help = Settings_IsGiven( rows[row].of ) ? givenHelp : s->help; break;
     default:            help = backHelp;
     }
-    DrawText( LIST_X + 10, helpY + 8, WHITE, help[0] );
-    DrawText( LIST_X + 10, helpY + 21, WHITE, help[1] );
+    SetMenu_DrawText( LIST_X + 10, helpY + 8, WHITE, help[0] );
+    SetMenu_DrawText( LIST_X + 10, helpY + 21, WHITE, help[1] );
 }
 
 static void Run( void )
@@ -737,7 +796,12 @@ static void Run( void )
 
     wanted = sure = 0;
     problem = NULL;
-    MakeRows();
+    isWithin = 0;
+    if ( page == PAGE_STATES ) {
+        StateMenu_Open();
+    } else {
+        MakeRows();
+    }
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
         Screen_ShowInstead( canvas, CANVAS_W / detail, HEIGHT * scaleY / detail, 2 * beside, detail );
@@ -754,7 +818,7 @@ static void Run( void )
         last = held;
         if ( problem && ( pressed || wanted ) ) {
             open = 0;                                   // it has been read
-        } else if ( !Press( pressed ) || wanted ) {
+        } else if ( !( page == PAGE_STATES ? PressStates( pressed ) : Press( pressed ) ) || wanted ) {
             problem = Settings_Save();
             open = problem != NULL;
         }
@@ -789,7 +853,7 @@ int SetMenu_TakeOriginal( void )
 
 int SetMenu_IsAsked( void )
 {
-    return wanted;
+    return wanted || original;
 }
 
 void SetMenu_AskNow( void )

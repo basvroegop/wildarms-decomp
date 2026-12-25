@@ -141,8 +141,11 @@ static void WaitForButtons( int blanks )
     }
 }
 
+static const void       *programFrame;      // RunProgram's, on the game's stack
+
 static void RunProgram( void )
 {
+    programFrame = __builtin_frame_address( 0 );
     ( (void (*)( void ))programEntry )();
     Port_Stop( "the program %s returned", programName );
 }
@@ -162,6 +165,15 @@ int Program_IsPlayed( void )
     const unsigned char *attract = (const unsigned char *)BOOT_SETTINGS + 3;
 
     return !strcmp( Program_Name(), "main" ) && !*attract;
+}
+
+// frame: of a function of ours that has been called with the frame pointer in use. Whether WILDARMS.EXE's main() has called it, and
+// nobody else: a frame begins with the address of its caller's.
+int Program_IsInLoop( const void *frame )
+{
+    const void *const *caller = *(const void *const *const *)frame;
+
+    return !strcmp( Program_Name(), "main" ) && *caller == programFrame;
 }
 
 int Program_IsEntry( unsigned entry )
@@ -248,11 +260,18 @@ static void DoBootWork( void )
 
 /* ===== One program after another ===== */
 
+void Program_StartGame( void )
+{
+    DoBootWork();
+    Program_StartFile( GAME_PROGRAM );
+}
+
 void Program_RunAll( void )
 {
     unsigned from, to;
 
     KeepVariables();
+    State_Init();
     if ( FilmTwins_On() ) {
         LoadProgram( OPENING_PROGRAM );         // for its tables
         FilmTwins_Run();

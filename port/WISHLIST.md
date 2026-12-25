@@ -161,7 +161,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
-| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun (`port/31-states`), the next |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | **done** (2026-12-25): `README.md`, "Save states"; not tried by a player yet |
 | 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
 | | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
@@ -216,7 +216,7 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 | "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start, "Quit game" |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
-What the original has behind an entry is a line of the port's page; it opens as it was. The Options window is full with eleven lines: a twelfth ("Save states") needs them closer together, or a place on the page "Settings".
+What the original has behind an entry is a line of the port's page; it opens as it was. With "Save states" the Options window has twelve lines, two rows closer together than the original's; it is full now.
 
 **The black strips.** Done (2026-12-24), see `README.md`, "The black strips above and below". There is something to draw there in every battle and in every room, so nothing had to be made
 larger. Films, the title, the choice of a save and the like have nothing there and are as they were.
@@ -225,15 +225,12 @@ larger. Films, the title, the choice of a save and the like have nothing there a
 4:3 one: in a battle the monsters', the status and the equipment to the left, the party's to the right; in the main menu the party's with Equip and Auto Battle to the left, the icons to the
 right. It goes by the shape of the picture; at 4:3 nothing changes.
 
-**Save states** (user, 2026-12-24). An entry "Save states" of its own, right under "Settings" at the end of the game's menu, and in the port's menu (F1, both sticks pressed), so that it
-can be reached in a battle and on the title too. A list of places, each with a small picture, where it was, the time played and the date; keep, take up, throw away, and a question
-before one is written over. Beside the saves of the memory card, never in place of them: a state holds its own copy of the cards, and taking one up does not write to the player's.
-- What has to be in one: the console's memory with the program that runs and its overlays, the picture memory, the sound chip with its music, the GTE, the game's stack and where it was, the
-  clock and counters, and what the port itself holds (places in files of the disc, reads and streams under way, the trail and the seen parts of the maps).
-- When: at the end of a picture, on the game's thread, with no read under way; so a press may wait a moment.
-- The hard part: the game's memory holds addresses in our program (functions, the stack), and those move with every new build. So a state belongs to the version that wrote it. To
-  find out: whether they can be translated, or whether a state also gets an ordinary save, from which a later version can at least go on. The player must be told, not met by a crash.
-- The test: keep, go on for some hundreds of pictures, take up and go on again: pictures, sound and memory must be the same. In the field, menus, battles, scenes and films.
+**Save states** (user, 2026-12-24). Done (2026-12-25): `README.md`, "Save states". Other than it was thought of here and in the study:
+- A state has no copy of the memory cards. The game reads a card anew on each of its screens, so nothing would use the copy, and a save after a state goes to the card as it is now.
+- No ordinary save lies beside a state. The study wanted one as a last way back when a later version cannot read a state. Instead linking fails when a part of a state changes without a way from the old one to the new.
+- They go on being good in a new version, and go between Linux and Windows.
+
+What could still be done: a button that keeps or takes up at once, without the menu.
 
 **60 pictures a second.** Done (2026-12-24): `README.md`, "Battles at 60 pictures a second". Left, if a player should miss it:
 - Colours in the middle: a flash or a fade goes by steps of 30 a second.

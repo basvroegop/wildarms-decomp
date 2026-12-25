@@ -29,6 +29,12 @@ void Corner_NextFrame( void )
     frame++;
 }
 
+// Another game is taken up (port/sys/state.c): what stands in its memory was not put there by this one.
+void Corner_Forget( void )
+{
+    frame += 3;
+}
+
 static note_t *NoteFor( const void *word )
 {
     unsigned at = (unsigned)word - RAM_BASE;

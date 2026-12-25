@@ -251,6 +251,17 @@ void Buttons_LookAt( int x0, int y0, int x1, int y1 )
     }
 }
 
+// A save state is taken up (state.c), and with it the console's video memory. The symbols come back when the game draws with them.
+void Buttons_TakenUp( void )
+{
+    int i;
+
+    for ( i = 0; i < SHEETS; i++ ) {
+        sheets[i].shownSet = sheets[i].unused = 0;
+    }
+    keptVram = NULL;
+}
+
 void Buttons_BeginFrame( void )
 {
     int i, used = 0;

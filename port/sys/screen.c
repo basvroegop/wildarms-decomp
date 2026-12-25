@@ -262,21 +262,7 @@ void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by )
 
 static unsigned Crc( unsigned crc, const unsigned char *data, unsigned size )
 {
-    static unsigned table[256];
-    unsigned        i, bit;
-
-    if ( !table[1] ) {
-        for ( i = 0; i < 256; i++ ) {
-            table[i] = i;
-            for ( bit = 0; bit < 8; bit++ ) {
-                table[i] = table[i] >> 1 ^ ( table[i] & 1 ? 0xEDB88320 : 0 );
-            }
-        }
-    }
-    for ( i = 0; i < size; i++ ) {
-        crc = table[( crc ^ data[i] ) & 0xFF] ^ crc >> 8;
-    }
-    return crc;
+    return ~Port_Sum( ~crc, data, size );
 }
 
 static unsigned char *Put32( unsigned char *to, unsigned value )

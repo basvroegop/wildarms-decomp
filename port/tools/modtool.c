@@ -12,6 +12,8 @@
 //   modtool table <psyq names> <module>...        the table of functions per module (assembly), from which the
 //                                                 disc layer (port/sys/modules.c) patches a jump to the native
 //                                                 function over each MIPS function it reads
+//   modtool states <list> <object>...             looks whether every variable of the port and of the game's C is either in a save state
+//                                                 or said to be left out (port/include/state.h); <list>: port/stateless.txt
 //
 // With -w before all that: for the Windows compiler, whose C names begin with an underscore and whose sections have
 // other names.
@@ -269,6 +271,69 @@ static symbol_t *DefinedData( module_t *m, const char *line, char *name )
     return s && !s->isFunc ? s : NULL;
 }
 
+// A function's address as a value ("$Func", or a word of a table) is the one it has on the console, where the disc layer puts a jump
+// to ours. So whatever the game stores, compares or hands to a library is what it would be there, and no address of this program
+// gets into the console's memory: a save state is good for another build (port/sys/state.c). Calls go straight to ours.
+static char *UseConsoleFunctions( module_t *m, char *line )
+{
+    int     isTable = !strncmp( line, "\t.long\t", 7 );
+    char    name[256], *p;
+
+    for ( p = line; *p; ) {
+        symbol_t    *s;
+        char        *whole;
+        int         n;
+
+        for ( n = 0; IsNameChar( p[n] ) && n < 255; n++ ) {
+            name[n] = p[n];
+        }
+        name[n] = 0;
+        if ( n == 0 ) {
+            p++;
+            continue;
+        }
+        if ( !( isTable || ( p > line && p[-1] == '$' ) ) || !( s = FindInAsm( m, name ) ) || !s->isFunc ) {
+            p += n;
+            continue;
+        }
+        whole = malloc( strlen( line ) + 16 );
+        sprintf( whole, "%.*s0x%x%s", (int)( p - line ), line, s->addr, p + n );
+        p = whole + ( p - line );
+        line = whole;
+        while ( IsNameChar( *p ) ) {
+            p++;
+        }
+    }
+    return line;
+}
+
+// The game's own static variables that are native, those of a unit's functions and of the few units that keep some: a save state has them
+// all (port/include/state.h). The name is the module, the unit and the variable.
+static void WriteStateParts( module_t *m, FILE *f, const char *in, const char *text )
+{
+    const char  *unit = strrchr( in, '/' ) + 1, *line, *word = windows ? "\n.lcomm " : "\n\t.comm\t";
+    int         count = 0;
+
+    for ( line = strstr( text, word ); line; line = strstr( line + 1, word ) ) {
+        const char  *at = line + strlen( word );
+        char        name[256], symbol[256];
+        int         n;
+
+        for ( n = 0; IsNameChar( at[n] ) && n < 255; n++ ) {
+            symbol[n] = at[n];
+        }
+        symbol[n] = 0;
+        if ( FindInAsm( m, symbol ) ) {
+            continue;
+        }
+        snprintf( name, sizeof( name ), "%s/%.*s:%s", m->name, (int)strcspn( unit, "." ), unit, symbol + strlen( lead ) );
+        fprintf( f, "%s\t.long 1f, %s, %lu, 1, 1\n\t.section .rodata%s\n1:\t.string \"%s\"\n%s",
+                 count++ ? "" : windows ? "\t.section state_parts,\"dr\"\n" : "\t.section state_parts,\"a\"\n", symbol,
+                 strtoul( at + n + 1, NULL, 0 ), windows ? "$names,\"dr\"" : ".names,\"a\"", name,
+                 windows ? "\t.section state_parts,\"dr\"\n" : "\t.section state_parts,\"a\"\n" );
+    }
+}
+
 static void RewriteAsm( module_t *m, const char *in, const char *out, const char *report )
 {
     char    *text = ReadFile( in, NULL );
@@ -280,6 +345,9 @@ static void RewriteAsm( module_t *m, const char *in, const char *out, const char
     if ( !f ) {
         Die( "cannot write %s", out );
     }
+    if ( strstr( in, "/src/" ) ) {
+        WriteStateParts( m, f, in, text );
+    }
     for ( line = text; *line; line = next ) {
         symbol_t *s;
 
@@ -289,6 +357,7 @@ static void RewriteAsm( module_t *m, const char *in, const char *out, const char
         } else {
             next = line + strlen( line );
         }
+        line = UseConsoleFunctions( m, line );
         s = DefinedData( m, line, name );
         if ( s ) {
             // a size that differs from the matching build's is a type the two compilers lay out differently
@@ -456,6 +525,116 @@ static void WriteTable( module_t *main, int count, char **names )
     printf( "\t.long 0, 0, 0, 0, 0, 0, 0, 0\n%s", windows ? "" : "\t.section .note.GNU-stack,\"\",@progbits\n" );
 }
 
+/* ===== Whether a save state forgets a variable ===== */
+
+#define PART_WORDS      5                           // of a statePart_t: name, at, size, kind, version
+#define PART_NAME_MOST  55                          // port/sys/state.c, chunk_t
+
+// the source file of an object, as it stands in the names: "port/sys/spu.c"
+static void SourceOf( const char *object, char *to, size_t size )
+{
+    const char *at = strstr( object, "build/port/" );
+
+    snprintf( to, size, "port/%s", at ? at + 11 : object );
+    if ( strrchr( to, '.' ) ) {
+        strcpy( strrchr( to, '.' ), ".c" );
+    }
+}
+
+// whether the list has the file, on a line "FILE  why"
+static int IsListed( const char *list, const char *file )
+{
+    size_t n = strlen( file );
+
+    for ( ; list; list = strchr( list, '\n' ) ) {
+        list += *list == '\n';
+        if ( !strncmp( list, file, n ) && list[n] == ' ' && list[n + strspn( list + n, " " )] > ' ' ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Every variable of an object has to lie in a record of its section state_parts, or the object's file in the list. Returns what is wrong.
+static int CheckObject( const char *path, const char *list )
+{
+    char                *elf = ReadFile( path, NULL ), file[256];
+    const Elf32_Ehdr    *eh = (const Elf32_Ehdr *)elf;
+    const Elf32_Shdr    *sh = (const Elf32_Shdr *)( elf + eh->e_shoff );
+    const char          *names = elf + sh[eh->e_shstrndx].sh_offset, *str;
+    const Elf32_Sym     *sym = NULL;
+    const Elf32_Rel     *rel = NULL;
+    const unsigned      *parts = NULL;
+    int                 i, k, symCount = 0, relCount = 0, partCount = 0, isGame = strstr( path, "/src/" ) != NULL, bad = 0, isListed;
+
+    for ( i = 0; i < eh->e_shnum; i++ ) {
+        if ( sh[i].sh_type == SHT_SYMTAB ) {
+            sym = (const Elf32_Sym *)( elf + sh[i].sh_offset );
+            symCount = sh[i].sh_size / sizeof( *sym );
+            str = elf + sh[sh[i].sh_link].sh_offset;
+        } else if ( !strcmp( names + sh[i].sh_name, "state_parts" ) ) {
+            parts = (const unsigned *)( elf + sh[i].sh_offset );
+            partCount = sh[i].sh_size / ( PART_WORDS * 4 );
+        } else if ( !strcmp( names + sh[i].sh_name, ".relstate_parts" ) ) {
+            rel = (const Elf32_Rel *)( elf + sh[i].sh_offset );
+            relCount = sh[i].sh_size / sizeof( *rel );
+        }
+    }
+    SourceOf( path, file, sizeof( file ) );
+    isListed = !isGame && IsListed( list, file );
+    if ( isListed && partCount ) {
+        printf( "%s is in port/stateless.txt and names variables for a save state as well\n", file );
+        bad = 1;
+    }
+    for ( i = 0; i < symCount && !isListed; i++ ) {
+        const Elf32_Sym     *s = &sym[i];
+        const char          *section;
+
+        if ( ELF32_ST_TYPE( s->st_info ) != STT_OBJECT || s->st_shndx == SHN_UNDEF || s->st_shndx >= SHN_LORESERVE ) {
+            continue;
+        }
+        section = names + sh[s->st_shndx].sh_name;
+        if ( strcmp( section, "program_data" ) && strcmp( section, "program_bss" ) && strncmp( section, ".data", 5 ) && strncmp( section, ".bss", 4 ) ) {
+            continue;
+        }
+        for ( k = 0; k < relCount; k++ ) {
+            const Elf32_Sym *to = &sym[ELF32_R_SYM( rel[k].r_info )];
+            unsigned        at = rel[k].r_offset / 4;
+
+            if ( at % PART_WORDS == 1 && to->st_shndx == s->st_shndx && to->st_value + parts[at] == s->st_value && parts[at + 1] >= s->st_size ) {
+                break;
+            }
+        }
+        // STATE_MEMORY names a pointer, and the size is of what it points to: larger than the pointer, so it is found too
+        if ( k == relCount ) {
+            printf( "%s: a save state knows nothing of the variable %s (port/include/state.h)\n", file, str + s->st_name );
+            bad = 1;
+        }
+    }
+    for ( k = 0; k < relCount; k++ ) {
+        const Elf32_Sym *to = &sym[ELF32_R_SYM( rel[k].r_info )];
+        const char      *name = elf + sh[to->st_shndx].sh_offset + to->st_value + parts[rel[k].r_offset / 4];
+
+        if ( rel[k].r_offset / 4 % PART_WORDS == 0 && strlen( name ) > PART_NAME_MOST ) {
+            printf( "%s: too long a name for a save state: %s\n", file, name );
+            bad = 1;
+        }
+    }
+    free( elf );
+    return bad;
+}
+
+static int CheckStates( const char *listPath, int count, char **objects )
+{
+    const char  *list = ReadFile( listPath, NULL );
+    int         i, bad = 0;
+
+    for ( i = 0; i < count; i++ ) {
+        bad |= CheckObject( objects[i], list );
+    }
+    return bad;
+}
+
 int main( int argc, char **argv )
 {
     module_t m, mainModule;
@@ -481,8 +660,10 @@ int main( int argc, char **argv )
         LoadPsyqNames( argv[2] );
         LoadModule( &mainModule, "main" );
         WriteTable( &mainModule, argc - 3, argv + 3 );
+    } else if ( argc >= 4 && !strcmp( argv[1], "states" ) ) {
+        return CheckStates( argv[2], argc - 3, argv + 3 );
     } else {
-        Die( "usage: [-w] names|asm|table ..." );
+        Die( "usage: [-w] names|asm|table|states ..." );
     }
     return 0;
 }

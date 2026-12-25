@@ -120,6 +120,128 @@ void Module_PatchSector( int sector, unsigned char *data )
     }
 }
 
+/* ===== For save states ===== */
+
+typedef struct {
+    const module_t      *module;
+    const function_t    *function;
+} place_t;
+
+static place_t  *byNative;                          // all with a native function, in the order of that. Several programs may share one: then the first
+static int      nativeCount;
+
+static int CompareNative( const void *a, const void *b )
+{
+    const place_t   *pa = a, *pb = b;
+
+    if ( pa->function->native != pb->function->native ) {
+        return pa->function->native < pb->function->native ? -1 : 1;
+    }
+    if ( pa->module != pb->module ) {
+        return pa->module < pb->module ? -1 : 1;
+    }
+    return pa->function < pb->function ? -1 : pa->function > pb->function;
+}
+
+// the first of those with this native function, so that every build says the same of a jump; NULL: none has it
+static const place_t *PlaceOf( unsigned native )
+{
+    int low = 0, high = nativeCount;
+
+    while ( low < high ) {
+        int mid = ( low + high ) / 2;
+
+        if ( byNative[mid].function->native < native ) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    return low < nativeCount && byNative[low].function->native == native ? &byNative[low] : NULL;
+}
+
+static void SortNative( void )
+{
+    const module_t      *m;
+    const function_t    *f;
+
+    byNative = malloc( patchCount * sizeof( *byNative ) );
+    for ( m = portModules; m->name; m++ ) {
+        for ( f = m->functions; f->addr; f++ ) {
+            if ( f->native ) {
+                byNative[nativeCount].module = m;
+                byNative[nativeCount++].function = f;
+            }
+        }
+    }
+    qsort( byNative, nativeCount, sizeof( *byNative ), CompareNative );
+}
+
+unsigned Module_TakeJumps( unsigned char *memory, jump_t *to )
+{
+    unsigned at, count = 0;
+
+    if ( !byNative ) {
+        SortNative();
+    }
+    for ( at = 0; at < RAM_SIZE - JUMP_SIZE; at += 4 ) {
+        unsigned char   *jump = memory + at;
+        const place_t   *found;
+        unsigned        native;
+
+        if ( jump[0] != 0xB8 || jump[5] != 0xFF || jump[6] != 0xE0 ) {
+            continue;
+        }
+        memcpy( &native, &jump[1], 4 );
+        found = PlaceOf( native );
+        if ( !found ) {
+            continue;
+        }
+        if ( to ) {
+            to[count].at = RAM_BASE + at;
+            to[count].function = found->function->addr;
+            memset( to[count].module, 0, sizeof( to->module ) );
+            memcpy( to[count].module, found->module->name, strnlen( found->module->name, sizeof( to->module ) ) );
+            memset( &jump[1], 0, 4 );
+        }
+        count++;
+    }
+    return count;
+}
+
+int Module_GiveJumps( unsigned char *memory, const jump_t *from, unsigned count )
+{
+    const module_t      *m = NULL;
+    const function_t    *f = NULL;
+
+    for ( ; count; count--, from++ ) {
+        if ( from->at - RAM_BASE > RAM_SIZE - JUMP_SIZE ) {
+            return 0;
+        }
+        if ( !m || strncmp( m->name, from->module, sizeof( from->module ) ) ) {
+            for ( m = portModules; m->name && strncmp( m->name, from->module, sizeof( from->module ) ); m++ ) {
+            }
+            f = m->functions;                       // of the list's end: NULL
+        }
+        if ( !f ) {
+            return 0;
+        }
+        if ( !f->addr || f->addr > from->function ) {
+            f = m->functions;                       // they mostly come in their order
+        }
+        while ( f->addr && f->addr != from->function ) {
+            f++;
+        }
+        if ( !f->addr ) {
+            return 0;
+        }
+        if ( memory ) {
+            Module_WriteJump( memory + ( from->at - RAM_BASE ), f->native );    // one that only the program of the state had: as from the disc
+        }
+    }
+    return 1;
+}
+
 int Module_IsNative( unsigned addr )
 {
     const unsigned char *code = (const unsigned char *)addr;

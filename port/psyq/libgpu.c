@@ -17,6 +17,7 @@
 #include "corners.h"
 #include "between.h"
 #include "middle.h"
+#include "state.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -191,6 +192,7 @@ int StoreImage( RECT *rect, u_long *p )
 static inline __attribute__(( always_inline )) void Copy( u_short (*memory)[VRAM_W], const RECT *from, int x, int y )
 {
     static u_short  line[VRAM_W];
+    STATE_OUT( "used at once", line );
     int             i, j;
 
     for ( j = 0; j < from->h; j++ ) {
@@ -626,6 +628,12 @@ static void ShowDisplay( void )
     Screen_SetDisplay( &area );
 }
 
+// Another game is taken up, with its own idea of what is shown.
+void Display_TakenUp( void )
+{
+    ShowDisplay();
+}
+
 DISPENV *PutDispEnv( DISPENV *env )
 {
     display = *env;
@@ -639,3 +647,9 @@ DISPENV *PutDispEnv( DISPENV *env )
     }
     return env;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, draw, display, displayOn );
+STATE_CONSOLE( 1, drawSyncCallback );
+STATE_OUT( "of one drawing, for messages", packets, commands, badPackets, list, tags );

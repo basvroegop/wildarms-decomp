@@ -163,20 +163,45 @@ CHECK_LAYOUT = $(NM) -n $@ | awk -v lead='$(LEAD)' -v end=$(LOW_END) '\
     $$3 == lead "gameStack" { seen += isIn } \
     END { if ( seen != 3 ) { print "the variables do not lie as in port/layout.ld"; bad = 1 } exit bad }'
 
-LDFLAGS := -no-pie -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
+# now: every function of the system's libraries is looked up at the start. Later it would be done at its first call, on the game's stack, and leave
+# addresses of the system there, for effects of the game that read what is left (port/README.md, "A higher resolution").
+LDFLAGS := -no-pie -Wl,-z,now -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
     $(WRAPPED:%=-Wl,--wrap=%)
 
-$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/Makefile
+$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/stateless.txt port/stateparts.txt port/Makefile
 	@objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$2 !~ /rel\.ro/ && $$3 !~ /^0*$$/ ) || / \*COM\*/ { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
 	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
 	@$(CHECK_LAYOUT)
+	@$(MODTOOL) states port/stateless.txt $(filter-out $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
+	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt $(ADD_PARTS)
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
+
+# writes new parts of a save state into the list
+state-parts:
+	@touch port/stateparts.txt
+	@$(MAKE) --no-print-directory -C port ADD_PARTS=--add
+
+# For port/tests/states.py: another build of the same port. Every address of ours is another one, and a save state has a part that the ordinary build
+# does not know, in its second version.
+OTHER    := $(OUT)/other
+OTHER_O  := $(OTHER)/first.o $(OTHER)/state.o $(OTHER)/statetest.o
+$(OTHER)/first.o: port/tests/states/first.c port/Makefile
+	@mkdir -p $(@D)
+	$(CC) $(SYS_CFLAGS) -c -o $@ $<
+$(OTHER)/%.o: port/sys/%.c $(PORT_H) port/Makefile
+	@mkdir -p $(@D)
+	$(CC) $(SYS_CFLAGS) -DOTHER_BUILD -c -o $@ $<
+$(OUT)/wildarms-other: $(PROGRAM) $(OTHER_O)
+	$(CC) $(LDFLAGS) -Wl,-u,firstCode,-u,firstData,-u,firstZeroes,-u,firstText,-Map=$(OTHER)/map -o $@ $(OTHER)/first.o \
+	    $$(grep -v '/sys/state\.o\|/sys/statetest\.o' $(OUT)/objects.txt) $(OTHER)/state.o $(OTHER)/statetest.o -lm -ldl -pthread
+	@$(CHECK_LAYOUT)
+other: $(OUT)/wildarms-other
 
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all clean
+.PHONY: all clean state-parts other
 endif

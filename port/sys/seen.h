@@ -16,5 +16,7 @@ typedef struct {
 seenMap_t *Seen_Map( int map, int cols, int rows );     // begins one; NULL when there cannot be one of that size
 int Seen_HasBeenOn( int map );                          // whether the party has
 void Seen_Forget( void );                               // all of it: a new game
+unsigned Seen_Keep( unsigned char **data );             // as bytes, for a save state; the caller frees them
+void Seen_TakeUp( const unsigned char *data, unsigned size );
 
 #endif

@@ -29,6 +29,7 @@
 #include "mappage.h"
 #include "seen.h"
 #include "trail.h"
+#include "../include/state.h"
 
 int                 smallMap;                   // 0: none, then the corners as in settings.c
 int                 largeMap;                   // 1: its button opens it
@@ -70,9 +71,10 @@ static void NoteSeen( void )
 
 // Two of the looks have to know what is ground, and find it by walking from the doors. That does not come to where the party gets by a
 // jump, the Grapple or a platform. So such a place is kept as one more to begin from: once there, it stays on the map.
+static int  lastX, lastZ, lastMap = -1;         // where it last looked
+
 static void NoteStart( void )
 {
-    static int  lastX, lastZ, lastMap = -1;
     mapStart_t  here = { view.leaderX, view.leaderZ, view.height };
 
     if ( mapLook == LOOK_TILES ) {
@@ -263,6 +265,7 @@ static void Use( void )
 unsigned MiniMap_Look( unsigned held )
 {
     static int  wasHeld, isMine, waits;
+    STATE_OUT( "of the buttons that are held now", wasHeld, isMine, waits );
     unsigned    buttons = MiniMap_Buttons(), now, others;
 
     if ( setMenuOpen || !Program_IsPlayed() ) {
@@ -317,9 +320,11 @@ static void RunLarge( void )
 static void Frame( void )
 {
     static int          wasStarting;
+    STATE_PART( 1, wasStarting );
     const unsigned char *save;
     viewPlace_t         place;
     static int          lastSmallMap;
+    STATE_OUT( "a setting", lastSmallMap );
     int                 isStarting, isWanted = asked || isOpening;
     small_t             *old = ready;
 
@@ -384,3 +389,25 @@ void MiniMap_Frame( int safe )
     isSafe = safe;
     Port_Apart( Frame );
 }
+
+/* ===== Save states (state.h) ===== */
+
+// Another game is taken up. Its next picture has the maps again.
+void MiniMap_TakenUp( void )
+{
+    int i;
+
+    for ( i = 0; i < 3; i++ ) {
+        smalls[i].w = 0;
+    }
+    seen = NULL;
+    lastMap = -1;
+    mapAsked = asked = isOpening = opens = hides = 0;
+    MapDraw_Forget();
+}
+
+STATE_PART( 1, isHidden );
+STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapCount, mapContents, mapPlaces, mapTrail, worldMapEarly, mapAll );
+STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
+STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, isSafe );
+STATE_OUT( "asked of the running program", mapAsked, asked, isOpening, opens, hides );

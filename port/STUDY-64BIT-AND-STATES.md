@@ -309,6 +309,9 @@ When a later build changes a variable of our library, its part has another size 
 part is left out. A part of another version gets a small function that turns the old into the new, or the state is refused with a clear message.
 As a last way back **each state also holds an ordinary save**, made by the game's own code where the game allows it, and the last one of the card where not.
 
+**Built** (2026-12-25; `README.md`, "Save states"). What came out otherwise than thought here: the sound of another build is the same to the last sample (the weights of the music
+from the disc are now made at the start), Linux and Windows read each other's, and there is no copy of the cards and no ordinary save in a state (`WISHLIST.md` says why).
+
 ### 3.6 The recommended design
 
 1. **At `main`'s `VSync` only**, for both ways.

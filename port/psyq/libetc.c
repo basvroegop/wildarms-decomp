@@ -6,6 +6,8 @@
 #include "../include/quickwipe.h"
 #include "film.h"
 #include "middle.h"
+#include "../include/moment.h"
+#include "state.h"
 
 static void (*vsyncCallback)( void );
 static int  delivered;                      // vertical blanks the game has had
@@ -140,10 +142,12 @@ int VSync( int mode )
     frameBlanks = mode > 1 ? mode : 1;
     Port_Apart( EndFrame );
     // The game has done its work for a frame and waits: the moment for the port's own maps and menu.
+    State_Look( __builtin_frame_address( 0 ) );
     MiniMap_Frame( !running && !Film_IsPlaying() );
     SetMenu_Look( !running && !Film_IsPlaying() );
     Pause_NextFrame();
     Port_Apart( Rush_NextFrame );
+    mode = State_Frame( mode );
     // at least one vertical blank, and at least mode of them since the last call
     wantedVBlank = lastVSync + mode;
     do {
@@ -181,3 +185,9 @@ u_long PadRead( int id )
     }
     return held;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, delivered, lastVSync, lastLine, blocked, running );
+STATE_CONSOLE( 1, vsyncCallback );
+STATE_OUT( "of this computer, or set before it is used", lastTime, frameBlanks, wantedVBlank );

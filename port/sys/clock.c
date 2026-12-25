@@ -66,7 +66,7 @@ int Clock_VBlanks( void )
 // After a day and a half they go beyond 32 bits and begin again: only the difference of two is of use.
 int Clock_Lines( void )
 {
-    return holding ? heldLine : clockFast ? fastVBlanks * LINES_PER_FRAME
+    return holding ? heldLine : clockFast ? ( fastVBlanks - skippedVBlanks ) * LINES_PER_FRAME
            : speed > 1 ? forwardVBlank * LINES_PER_FRAME
            : (int)Events( Elapsed(), ROUND_BLANKS * LINES_PER_FRAME ) - skippedVBlanks * LINES_PER_FRAME;
 }
@@ -77,13 +77,20 @@ void Clock_Hold( int on )
     if ( on ) {
         long long now = Elapsed();
 
-        heldVBlank = clockFast ? fastVBlanks : (int)Events( now, ROUND_BLANKS ) - skippedVBlanks;
-        heldLine = clockFast ? fastVBlanks * LINES_PER_FRAME
+        heldVBlank = ( clockFast ? fastVBlanks : (int)Events( now, ROUND_BLANKS ) ) - skippedVBlanks;
+        heldLine = clockFast ? heldVBlank * LINES_PER_FRAME
                    : (int)Events( now, ROUND_BLANKS * LINES_PER_FRAME ) - skippedVBlanks * LINES_PER_FRAME;
     } else {
         skippedVBlanks = Clock_HostVBlanks() - heldVBlank;
     }
     holding = on;
+}
+
+// From now on it is this vertical blank for the game: a save state is taken up. Not while it is held.
+void Clock_GoOnFrom( int vblank )
+{
+    skippedVBlanks = Clock_HostVBlanks() - vblank;
+    forwardVBlank = vblank;
 }
 
 int Clock_Speed( void )

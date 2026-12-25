@@ -13,6 +13,7 @@
 #include "common.h"
 #include "main/main.h"
 #include "controller.h"
+#include "state.h"
 
 #define PORT_ROWS       3
 
@@ -62,6 +63,7 @@ static s32  tileCount;
 static void DrawExtra( u_long *ot, s32 buf, s32 number, s32 x, s32 y )
 {
     static u8   picture[SYMBOL_H][SYMBOL_W];
+    STATE_OUT( "used at once", picture );
     u16         colours[16];
     s32         w, i, j, from, colour;
     TILE        *tile;
@@ -325,3 +327,8 @@ u32 Controller_Needs( u32 wanted )
     }
     return needed;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, controllerOpen, buttons );
+STATE_OUT( "primitives: made for each picture", tiles, lastTile, tileCount );

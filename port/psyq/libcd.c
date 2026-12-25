@@ -8,6 +8,7 @@
 #include "port.h"
 #include "interrupt.h"
 #include "film.h"
+#include "state.h"
 
 #define PREGAP              150         // sectors before sector 0 (two seconds)
 #define SECTORS_PER_SECOND  75
@@ -261,3 +262,9 @@ int CdRead2( long mode )
     }
     return 1;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, seekSector, lastResult, filterFile, filterChannel );
+STATE_OUT( "a read is over when CdControl returns", sector, sectorAt );
+STATE_CONSOLE( 1, readyCallback );

@@ -8,6 +8,7 @@
 #include "between.h"
 #include "port.h"
 #include "tables.h"
+#include "state.h"
 
 #define MATRIX_LEVELS       20              // PushMatrix
 
@@ -456,3 +457,7 @@ long RotTransPers4( SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, long *sx
     *flag = flagOfThree | gte.flag;
     return gte.sz[3] >> 2;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, sine, turnSin, turnCos, root, inverseRoot, stack, level );

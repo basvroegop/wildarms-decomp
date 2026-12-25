@@ -177,6 +177,15 @@ void Stage_Stale( void )
     Note( 0, 0, PICTURE_W, PICTURES_H, 0, 0 );
 }
 
+// Another game is taken up: the stage has the console's picture of it, with black at the sides, until the game puts one together.
+void Stage_TakenUp( void )
+{
+    Stage_SetRange( 0, &usual );
+    Stage_SetRange( 1, &usual );
+    changeCount = 0;
+    Stage_Stale();
+}
+
 // What covers whole rows of the console's picture covers the wider ones too: a colour as far as the picture goes, a picture
 // with black beside it. A colour over the console's whole picture covers the last rows as well, which are not in its memory.
 static void Settle( int second, int x0, int y0, int x1, int y1, int filled, unsigned short colour )

@@ -69,6 +69,8 @@ void Package_Warn( const char *format, ... ) __attribute__(( format( printf, 1, 
 
 int  File_WriteAll( int fd, const void *data, unsigned size );
 int  File_OpenFolder( const char *path, char *target );     // target: the path with its links followed, PATH_MAX bytes
+unsigned Port_Sum( unsigned before, const void *data, unsigned size );   // CRC-32, as in PNG files: of these bytes, behind those with the sum
+                                                                        // "before" (0: none). In pack.c
 int  File_Replace( const char *target, int folder, const void *data, unsigned size );   // 0: as it was, and errno why
 
 /* ===== What the player can set (settings.c), and the screen for it (setmenu.c) ===== */
@@ -117,7 +119,7 @@ extern volatile int setMenuOpen;                    // the menu or the large map
 
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
-int  SetMenu_IsAsked( void );                       // it opens as soon as it can
+int  SetMenu_IsAsked( void );                       // it opens as soon as it can, or the game its own page for it
 void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
 // Writes a text in the game's letters into a picture of w x h dots, by x by of them for one of a letter's. Without the disc's: none.
 #define MENU_LETTER_H   12
@@ -139,6 +141,7 @@ void Pause_Hold( int on );                          // the game's time and the d
 
 extern int  rushing;                                // the game runs as fast as it can, and the screen is black
 void Rush_Begin( void );
+void Rush_Cover( void );                            // another game is taken up: the picture before it fades over
 void Rush_NextFrame( void );
 void Rush_VBlank( void );
 void Rush_Shown( void );                            // a picture has gone to the window
@@ -181,6 +184,15 @@ void FilmTwins_Run( void ) __attribute__(( noreturn ));
 // Writes jumps to the native functions over the MIPS functions in a sector just read.
 void Module_Init( void );
 void Module_PatchSector( int sector, unsigned char *data );
+// For a save state: a copy of the console's memory without our addresses, and back. A jump is kept as what it leads to.
+typedef struct {
+    unsigned    at;                                 // where in the console's memory: mostly function, but a file can lie elsewhere too
+    unsigned    function;                           // its address on the console
+    char        module[8];                          // of a module; the longest names fill it
+} jump_t;
+
+unsigned Module_TakeJumps( unsigned char *memory, jump_t *to );     // out of the copy; how many. to NULL: only counts them
+int  Module_GiveJumps( unsigned char *memory, const jump_t *from, unsigned count );     // 0: there is no such function. memory NULL: only looks
 int  Module_IsNative( unsigned addr );              // whether a jump to a native function is at addr
 const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS function that starts at addr, or 0
 void Module_WriteJump( unsigned char *code, unsigned native );
@@ -202,6 +214,8 @@ int  Program_Count( void );                         // how many have been starte
 // Memory for port/game/ and port/psyq/, empty, until the next program starts: for what is so large that it would push their variables
 // past 16 MB. No primitive may lie in it (port/README.md, 3). Ask once, and keep it in a static pointer: that is NULL again then.
 void *Program_Memory( unsigned size );
+int  Program_IsInLoop( const void *frame );          // whether the function with this frame was called by the game's main loop
+void Program_StartGame( void ) __attribute__(( noreturn ));     // WILDARMS.EXE, as if the logos and the title had been there
 int  Program_IsPlayed( void );                      // "main", and not as the demonstration that the title shows
 
 /* ===== The disc (disc.c) ===== */
@@ -228,6 +242,7 @@ int  Clock_HostVBlanks( void );                     // the same, going on while 
 void Clock_Hold( int on );                          // the game's time stands still; Clock_WaitVBlank goes on waiting
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
+void Clock_GoOnFrom( int vblank );                   // it is this one for the game now
 void Clock_WaitVBlank( void );                      // returns after the next one
 int  Clock_Until( int vblank );                     // the microseconds until that one of the game's; less than 0 when it has been
 unsigned Clock_BlankTime( int hostVBlank );         // in microseconds
@@ -386,16 +401,19 @@ extern int  soundVolume;                            // 0 to VOLUME_FULL, which l
 
 void Sound_Init( void );
 int  Sound_OpenWav( const char *path );             // --wav; 0 when it cannot be written
+unsigned Sound_WavBytes( void );                    // of samples in it so far
 void Sound_OpenDevice( void );                      // with a window
 void Sound_Lock( void );                            // around everything with the chip, the sequencer and the stream
 void Sound_Unlock( void );
 void Sound_SetTick( void (*function)( void ) );     // called locked, 60000 / 1001 times a second of sound
 void Sound_VBlank( void );                          // on the game's thread, after its work for a vertical blank
 void Sound_Blip( int hertz );                       // a short, soft tone, for the port's own menu
+void Sound_TakenUp( void );                         // another game is taken up, with the lock held
 void Sound_Finish( void );                          // completes the file
 
 /* ===== The disc's sound (stream.c) ===== */
 
+void Stream_Init( void );
 void Stream_SetFilter( int on, int file, int channel );     // which sectors sound; off: all
 void Stream_Start( int sector, int sectorsPerSecond );      // the disc plays from there, by itself
 void Stream_Stop( void );
@@ -477,6 +495,7 @@ const stageRange_t *Stage_Range( int second );
 void Stage_Loaded( int x, int y, int w, int h );
 void Stage_Filled( int x, int y, int w, int h, unsigned short colour );
 void Stage_Stale( void );                           // all of the display may have
+void Stage_TakenUp( void );                         // another game is taken up
 void Stage_Settle( void );
 int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1: finer dots went along
 
@@ -552,6 +571,7 @@ void MiniMap_DrawSmall( unsigned *dots, int row, int w, int h, int by );
 unsigned MiniMap_Look( unsigned held );             // the buttons now; without the one of the maps, where it does something
 unsigned MiniMap_Buttons( void );                   // those of the maps
 extern int  mapButtons[2];                          // settings: they open the large map or, without one, hide the small one (Input_ButtonOf)
+void MiniMap_TakenUp( void );                       // another game is taken up
 void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
 void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
 int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
@@ -596,6 +616,7 @@ void Buttons_SetKey( unsigned button, char letter );    // the same: what is pri
 void Buttons_Draw( int set, int symbol, buttonPicture_t picture );
 void Buttons_Place( int symbol, int *x, int *y );    // of the game's picture in the second sheet of SY0.BIN
 void Buttons_BeginFrame( void );
+void Buttons_TakenUp( void );                       // another game is taken up: vram is the console's again
 void Buttons_LookAt( int x0, int y0, int x1, int y1 );  // this part of video memory is about to be drawn with
 
 // the buttons that the game has no picture of, by their numbers (Input_ButtonOf): the width of what is drawn
@@ -606,6 +627,24 @@ int  ButtonArt_Width( int symbol );
 void ButtonArt_Colours( unsigned short *to );       // sixteen, as in video memory
 void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture );      // key: another letter on it, or 0
 void ButtonArt_DrawTitle( int set, titlePicture_t game, titlePicture_t to );        // from the game's line
+
+/* ===== Save states (state.c) ===== */
+
+void State_Init( void );                            // before the first program
+void State_Look( const void *frame );               // the game waits for the screen, in the function with this frame
+int  State_Frame( int mode );                       // the same moment, after the menu; what the game waits for. It may not return
+void State_KeepSlot( int slot );                    // for play.c, in memory, at the next moment that is good for it
+int  State_TakeSlot( int slot );                    // 0: there is none
+void State_PrintParts( void );                      // --state-parts
+int  State_IsAsked( void );                         // that has not come yet
+#define STATE_SLOTS         4
+// what the parts of port/psyq/ do when another game is taken up
+void Music_TakenUp( void );                         // libsnd.c, with the lock held
+void Display_TakenUp( void );                       // libgpu.c
+void Wide_TakenUp( void );                          // wide.c
+void Middle_Forget( void );                         // middle.c and between.c
+void Corner_Forget( void );                         // corners.c
+void CardFiles_Forget( void );                      // libcard.c
 
 /* ===== Frames (main.c), and the game's stack (context.S) ===== */
 

@@ -16,6 +16,7 @@
 // demonstration keep their own time (Program_IsPlayed).
 #include "port.h"
 #include "../include/controller.h"
+#include "../include/state.h"
 
 int                     forwardSpeed;                   // 0: off, 1: twice, 2: three times, 3: four times as fast
 int                     forwardButtons[2][2] = { { NUMBER_R3, NUMBERS - 2 } };      // Tab
@@ -179,3 +180,9 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
         }
     }
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, switched );
+STATE_OUT( "settings", forwardSpeed, forwardButtons );
+STATE_OUT( "of the buttons that are held now", on, switchedBefore, wasHeld, wasSwitch, spent, ended, taken, tried, found );

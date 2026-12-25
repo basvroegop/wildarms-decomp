@@ -180,6 +180,23 @@ static void Unpack( reader_t *from )
     }
 }
 
+// In a save state (state.c). The caller frees it.
+unsigned Seen_Keep( unsigned char **data )
+{
+    bytes_t now = {};
+
+    Pack( &now );
+    *data = now.data;
+    return now.size;
+}
+
+void Seen_TakeUp( const unsigned char *data, unsigned size )
+{
+    reader_t from = { data, data + size, 0 };
+
+    Unpack( &from );
+}
+
 /* ===== The file ===== */
 
 #define MAGIC           "WAMAPS1\n"

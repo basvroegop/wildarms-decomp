@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "state.h"
 
 #define MAX_PRESSES     256
 #define PRESS_FRAMES    4               // how long a button stays down when the list does not say
@@ -103,6 +104,9 @@ unsigned Input_Buttons( int port )
     if ( port != 0 ) {
         return 0;
     }
+    if ( StateTest_IsAgain() ) {
+        return StateTest_Given();
+    }
     // a tap between two looks counts once
     held = __atomic_exchange_n( &heldSince, 0, __ATOMIC_SEQ_CST ) | __atomic_load_n( &heldNow, __ATOMIC_SEQ_CST )
          | Play_Buttons();
@@ -132,5 +136,7 @@ unsigned Input_Buttons( int port )
         pressedInDark |= DIRECTIONS;
     }
     given = MiniMap_Look( given & ~pressedInDark );
-    return Pause_IsWaiting() ? 0 : setMenuOpen ? given : given & GAME_BUTTONS;      // the port's own screens have a use for the others
+    given = Pause_IsWaiting() ? 0 : setMenuOpen ? given : given & GAME_BUTTONS;       // the port's own screens have a use for the others
+    StateTest_Note( given );
+    return given;
 }

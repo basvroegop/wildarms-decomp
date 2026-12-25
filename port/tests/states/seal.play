@@ -1,0 +1,14 @@
+# seal.play -- takes up the first save state of the menu at the choice of a save, and saves at the seal there:  to=N
+include port/tests/names.play
+wait 250
+press l3+r3
+wait 10
+press l1
+press cross
+wait 4
+press cross
+wait 4
+press cross                                         # "Go on from here"
+wait 60
+include port/tests/seal.play
+stop

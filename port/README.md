@@ -67,6 +67,7 @@ the opening film, the title. Options, most of them for tests:
 | `--headless`, `--window` | without or with a window; a window is the default when there is a display |
 | `--fullscreen`, `--scale=whole` | starts on the full screen (a package does by itself; `--no-fullscreen`); enlarges by whole numbers only (`--scale=fit`) |
 | `--keyboard` | the keyboard plays as well while a controller is connected (`--no-keyboard`) |
+| `--states=FOLDER` | where the save states are; `--state-test=`, `--state-record=`, `--state-replay=`, `--state-parts` are for the tests and the build, see "Save states" |
 | `--volume=N` | the loudness of everything, 0 to 10 |
 | `--settings=FILE` | where the settings menu keeps what the player has set; `none`: nowhere. Without a window there is no file unless this names one |
 | `--shot=FRAME:FILE.png,...` | writes what the screen shows; `--shot-vram=` writes the whole video memory |
@@ -224,7 +225,7 @@ real sound and a controller on Windows.
 ## The settings menu
 
 All settings are in one menu, in five parts. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. In the game's own Options window each part is a page behind the entry it belongs to; "Map" and "Settings" are entries more.
+of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. In the game's own Options window each part is a page behind the entry it belongs to; "Map", "Settings" and "Save states" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
@@ -253,7 +254,8 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | | People on maps | `mappeople = off` or `on` | off |
 | | Trail on maps | `maptrail = off` or `on` | off |
-| Settings | Into a battle | `battle = original` or `quick` | original |
+| Settings | *Save states* | | a page of its own, see "Save states" |
+| | Into a battle | `battle = original` or `quick` | original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
@@ -263,7 +265,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 Up and down choose a line, left and right change it, cross goes to the next choice; circle, F1 or both sticks close. L1 and R1 go from part to part when all are
 shown. An option works at once, except the start of the game.
 
-The lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, it goes back to the Options window.
+The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, it goes back to the Options window.
 
 Without a line here: the buttons of fast forward and of the maps, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
 `forwardswitch`, `forwardswitch2`, `mapbutton` and `mapbutton2`, with the words of the options above.
@@ -307,7 +309,7 @@ at any moment ends with the same memory as one without; only the three lists of 
 video memory once the game has it there: a window that the player has drawn in the game's editor is the menu's as well.
 
 **The Options window** (`port/game/option.c`). Nothing in the game's source is changed for it: the linker leads the calls of the window's opening, update and drawing there (`WRAPPED` in
-`port/Makefile`), which are written again for eleven lines instead of nine. Everything else knows the entries by the original's numbers, so what the window hands on is
+`port/Makefile`), which are written again for twelve lines instead of nine. Everything else knows the entries by the original's numbers, so what the window hands on is
 translated. Page and window are not open at the same time: the menu holds the game, closes, and says which of the original's pages was chosen (`SetMenu_TakeOriginal`).
 
 ## How the data and the overlays work
@@ -529,8 +531,9 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
   So none of our addresses may be another one in each run: large buffers lie at a fixed place too (`Program_Memory`), and the game's stack
   lies at 8 MB in every version of the program, for Linux and for Windows (`port/layout.ld`). What the two compilers leave on it still differs: of 23
   spells tried, 18 and 26 have some sprites more or fewer on Windows (2026-12-24). With every unset variable of the game's C set to nothing
-  (`-ftrivial-auto-var-init=zero`, tried in both and not kept) those two are the same as well, so that is this fault and nothing of Windows. One of the pictures still comes in two
-  versions from run to run, `high_16` (2026-12-24, with older programs as well): some address of the system must still get there.
+  (`-ftrivial-auto-var-init=zero`, tried in both and not kept) those two are the same as well, so that is this fault and nothing of Windows. One of the pictures came in two
+  versions from run to run, `high_16`. The system looked up a function of the C library when it was first called, on the game's stack, and left addresses there that are others in
+  each run; now that is done at the start (`-z now` in the Makefile, 2026-12-25), and 48 runs of it were the same.
 
 ## A wider picture
 
@@ -919,6 +922,45 @@ repeatable too.
 **What it costs.** The pictures that are never shown are drawn: which one will be shown is known only when it is complete, and the finer picture is built on what
 was drawn before.
 
+## Save states
+
+The game kept at any moment, also in a battle, and taken up again there. The page "Save states" is an entry of its own, below "Settings" in the game's Options window, and the first
+line below the heading "Settings" of the menu behind F1. "New state" keeps one; of those that are there, the newest first, it shows a picture, the place (or "In a battle"), the time played, the level, the
+gella and the date. One that is picked is gone on from, written over or thrown away; the last two ask once more. There is room for 40.
+
+**What a player has to know**
+
+- **They are beside the saves of the memory card, not in place of them.** Keeping, taking up and throwing away never write to a card, and a card that has newer saves keeps them. What is saved
+  at a seal after a state has been taken up goes to the card as it is now.
+- **Settings stay as they are now**: picture, sound, buttons, everything of the port's menu. The original's own options (sound effects, cursor, its windows, "Controller Config.") are in the game's
+  memory and in every ordinary save, so they are as they were at that moment.
+- **What has been seen of the maps, and the trail, are as they were at that moment** too, as after loading a save.
+- **They go on being good after an update**, and go from Linux to Windows and back: copy the file.
+- **Not everywhere:** none over the logos, the films and the title, on the screens of the memory card, while a card is written, and in the moment of a change of map or on the hidden way into a battle:
+  the page says why, or waits some pictures. One is taken up from everywhere, also from the title.
+- One that was kept while the game's Options window was open begins in that window. With F1 there is none.
+
+**The files** are `state-01.wastate` to `state-40.wastate` in the folder `states` beside the memory cards (`--states=FOLDER`: another one; without a window there is none unless this names it), 1.9 to 2.0 MB each. They are
+written as the cards are: beside their place, to the disk, then the name (`port/sys/statefile.c`). A file that is cut off, changed, of another disc or no state is said to be so, and left alone. So is one from a port
+that is newer than the running one.
+
+**How it works** (`port/sys/state.c`)
+
+- *When.* `main`'s loop calls `VSync` once a picture, in the field, menus, scenes and battles alike. There nothing of the game's is on its stack that lasts, so a state needs no stack and no registers: taken up, the loop goes on as if
+  it had just waited, with other memory. Only which of its two pictures it is at has to be the same; the running game waits one picture for that. From the title `WILDARMS.EXE` is started first.
+- *What.* The console's 2 MB, its scratch pad and video memory, and 120 variables of our libraries and of the port, among them the sound chip with its music and echo, the geometry unit, where the disc is read, and
+  the vertical blank it was at: 3.8 MB, kept in 1 ms and taken up in 3; packed and written in 15 to 18.
+- *What not.* The cards, the settings, and all that only the port draws or notes for that: the finer and the wider picture, the pictures between of "Battles at 60", the corners they go by, the maps' pictures. Those begin
+  anew. The last picture before stays on the screen until they have.
+- *No address of ours is in one.* The program's functions stand in the game's memory by the console's addresses; the jumps over the game's own code are named by program and address, and made anew; no
+  variable that is kept has a pointer to one of ours. Functions of the port that the game keeps, like a line of help, first go to a place in the console's memory.
+- *By names.* Each file says beside its variables which belong to a state (`port/include/state.h`), or `port/stateless.txt` says why none does. **Linking fails when a variable is in neither**: whoever adds one has to say it.
+- *Later versions.* `port/stateparts.txt` has every part that there ever was, with its version and size, and **linking fails when a part is not in there**. The message says what to do: a new part is written into the list
+  (`make -C port state-parts`), and begins at its start value when a state lacks it; one that has changed gets the next version, and a function that makes it from the old one (`olderParts`). Never take a line out of that file.
+
+**What cannot be the same.** Some effects of battles read variables that the game never sets, and get what is left on the stack ("A higher resolution"). A state does not have the stack's remains, so taking up
+empties them: one state plays the same every time in one program. In another build or on the other system a few sprites of such an effect play longer or shorter. Nothing else differs.
+
 ## Maps for the player
 
 A small map in a corner while the party walks about, and on Select a large one: of the room, of all rooms of the place, or of the world. Both are off by default. What was found out about
@@ -1242,6 +1284,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
+| `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine); damaged, foreign, older and newer files, with card and settings as they were (`files`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
@@ -1312,13 +1355,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the finer picture (`fine.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
+  files (`screen.c`), the finer picture (`fine.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
-  one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
+  one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
-  memory dumps, and sheets of pictures; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
+  memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
 - `port/package/`: the packages for Linux and Windows: SDL2, the script that brings it into Steam, the texts for the player.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

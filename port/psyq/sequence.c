@@ -10,6 +10,7 @@
 #include <libsnd.h>
 #include "port.h"
 #include "voices.h"
+#include "state.h"
 
 #define MAX_SEQUENCES       32
 #define TICKS_PER_SECOND    60
@@ -465,3 +466,8 @@ void SsSeqClose( short seq )
         Sound_Unlock();
     }
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_CONSOLE( 1, sequences );
+STATE_PART( 1, count );

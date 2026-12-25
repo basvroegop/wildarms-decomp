@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/state.h"
 
 #define RAM_HALVES          ( SPU_RAM_BYTES / 2 )
 #define ADDRESS_UNIT        8               // sample and echo addresses in registers count 8 bytes
@@ -499,3 +500,9 @@ void Spu_Render( short *out, const short *stream, int count )
         }
     }
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_MEMORY( 1, ram, SPU_RAM_BYTES );
+STATE_PART( 1, regs, voices, volumes, wetIn, wetOut, ringAt, echoTurn, echoAt );
+STATE_OUT( "tables, made at the start", weights, taps );

@@ -20,6 +20,7 @@
 #include "port.h"
 #include "raster.h"
 #include "wide.h"
+#include "state.h"
 
 #define PICTURE_W       320
 #define PICTURE_H       240
@@ -29,6 +30,7 @@ typedef struct {
     int     left, right, shift, rise;
 } scene_t;
 
+static const scene_t usual = { WIDE_NOT, 0, PICTURE_W };
 static scene_t  scene = { WIDE_NOT, 0, PICTURE_W };
 static unsigned screenFrom, screenTo;           // where the list of the screen has its entries
 static int      onScreen;                       // the packets that come now belong to it
@@ -232,6 +234,7 @@ static void Heighten( int top, int *y0, int *y1 )
 static const unsigned long *Stretch( const unsigned long *word, int length )
 {
     static unsigned long    wider[12];
+    STATE_OUT( "used at once", wider );
     int                     code = *word >> 24 & 0xFC, step = code == 0x38 ? 2 : 1, top = Top(), i, x, y, y0, y1;
 
     if ( code == 0x60 ) {
@@ -319,6 +322,7 @@ static int Extent( const unsigned long *word, int *y0, int *y1, int *w )
 static void InField( const unsigned long *word, int length, int by, int x0, int x1, int kind )
 {
     static unsigned long    longer[12];
+    STATE_OUT( "used at once", longer );
     int                     rise = scene.rise, top = Top(), clipY0 = draw.clipY0, clipY1 = draw.clipY1, y0, y1, w, i;
 
     if ( !tallBy || !kind || !Extent( word, &y0, &y1, &w ) || ( !( kind & STAYS ) && w < LARGE_W && y1 - y0 < LARGE_H ) ) {
@@ -453,3 +457,18 @@ void Wide_Draw( const unsigned long *word, int length )
     before.mode = draw.mode;
     draw = before;
 }
+
+/* ===== Save states (state.h) ===== */
+
+// Another game is taken up: what the next picture shows beside the console's is unknown until the game puts one together.
+void Wide_TakenUp( void )
+{
+    scene = usual;
+    screenFrom = screenTo = 0;
+    onScreen = sidesDrawn = sideCount = 0;
+    Strips_Forget();
+    Windows_EndFrame();
+}
+
+STATE_PART( 1, wipeRunning, wipeQuick );
+STATE_OUT( "of one picture (Wide_TakenUp)", scene, screenFrom, screenTo, onScreen, sidesDrawn, sides, sideCount );

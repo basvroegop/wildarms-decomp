@@ -1,7 +1,7 @@
 // option.c -- the game's Options window with the port's settings in it
 //
 // The window's handlers are src/main/menu_status.c's, and do what they do there. Three of them are written again here (the linker leads the
-// calls here: WRAPPED in port/Makefile), for two entries more: "Map" and "Settings". So the lines are closer together. The
+// calls here: WRAPPED in port/Makefile), for three entries more: "Map", "Settings" and "Save states". So the lines are closer together. The
 // developers' version of the window, with its list of all maps, is left as it is.
 //
 // An entry the port has options for opens a page of the port's settings menu over this window. Where the original has a page or a screen
@@ -11,17 +11,18 @@
 #include "common.h"
 #include "main/main.h"
 #include "option.h"
+#include "state.h"
 
-#define LINE_H          15                      // 16 in the original
-#define WINDOW_Y        14                      // 40: the last line stays clear of the line of help
-#define LINES           11
+#define LINE_H          14                      // 16 in the original
+#define WINDOW_Y        11                      // 40: the last line stays clear of the line of help
+#define LINES           12
 
 typedef struct {
     u8      col, row, palette;                  // the icon
     char    text[12];
 } entry_t;
 
-enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS };       // behind the original's
+enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS, ENTRY_STATES };       // behind the original's
 
 static const struct {
     s32             entry;
@@ -40,6 +41,7 @@ static const struct {
     { OPTION_WINDOW },
     { OPTION_LOAD },
     { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, the start." },
+    { ENTRY_STATES, PAGE_STATES, &(const entry_t) { 11, 12, 4, "Save states" }, "Keep this moment, or go back to one." },
 };
 
 static s32  handedOn = 0;                       // the cursor's line + 1 while the cursor is an entry
@@ -65,6 +67,20 @@ void __wrap_Menu_OptionsWinOpen( menuWindow_t *win )
         win->panel.rect.y = WINDOW_Y;
         win->panel.rect.h = LINES * LINE_H + 16;
     }
+}
+
+// The game keeps the address of a line of help, and an address of ours would not survive in a save state (port/sys/state.c). So ours go
+// into the console's memory first, to where its BIOS had its own and nothing is now.
+#define HELP_AT         ( (char *)0x8000F000 )
+#define HELP_SIZE       40
+
+static char *HelpOf( s32 line )
+{
+    if ( lines[line].help == NULL ) {
+        return optionHelp[lines[line].entry];
+    }
+    strcpy( HELP_AT + line * HELP_SIZE, lines[line].help );
+    return HELP_AT + line * HELP_SIZE;
 }
 
 // What the original does with an entry.
@@ -118,8 +134,7 @@ s32 __wrap_Menu_OptionsWinUpdate( menuWindow_t *win )
         break;
     }
     if ( shown >= 0 && !( win->flags & WINF_HOVER ) ) {
-        Menu_OpenHelp( lines[shown].help != NULL ? lines[shown].help : optionHelp[lines[shown].entry], changed, 24, 190, 272, 32,
-                       PANELF_INSTANT );
+        Menu_OpenHelp( HelpOf( shown ), changed, 24, 190, 272, 32, PANELF_INSTANT );
     } else {
         Menu_CloseHelp();
     }
@@ -159,3 +174,7 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
     Menu_SetTPage( 0x3C0, 0x100 );
     Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, 96, 13, win->flags & WINF_FOCUS ? 2 : 1 );
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, handedOn );

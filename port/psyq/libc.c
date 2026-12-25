@@ -4,6 +4,7 @@
 // run upwards over themselves (Fld_MoveMap), null pointers that do nothing.
 #include <sys/types.h>
 #include "port.h"
+#include "state.h"
 
 #define NULL    0
 
@@ -288,3 +289,7 @@ int printf( const char *fmt, ... )
     Log_Always( "printf: %s", text );
     return n;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_PART( 1, randomSeed );

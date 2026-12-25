@@ -124,7 +124,7 @@ def places():
 
 
 def change():
-    row = settings.ROWS.index('buttons')
+    row = settings.line_of('buttons')
 
     def one(times):
         title = 'change-%d' % times
@@ -231,7 +231,7 @@ def letters():
                 game.tell('button %d 0' % number)
             game.wait('controller: buttons 0000', time.monotonic() - 0.05, limit=2)
             time.sleep(0.15)                                # what is held as the menu opens does not count
-            for _ in range(settings.ROWS.index('buttons')):         # the line that shows the four of them
+            for _ in range(settings.line_of('buttons')):         # the line that shows the four of them
                 game.wait('controller: buttons 0040', game.tell('button 12 1'), limit=2)
                 time.sleep(0.05)
                 game.wait('controller: buttons 0000', game.tell('button 12 0'), limit=2)

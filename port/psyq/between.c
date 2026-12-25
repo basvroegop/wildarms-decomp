@@ -158,7 +158,7 @@ static struct { int x, y, h; } screen, screenBefore;
 
 vertex_t *Between_NoteCorner( int vectorNumber )
 {
-    const void  *vector = gte.from[vectorNumber];
+    const void  *vector = gteNotes.from[vectorNumber];
     const short *v = gte.v[vectorNumber];
     unsigned    at;
     vertex_t    *c;
@@ -700,6 +700,13 @@ static void Forget( void )
     cornerCount = thingCount = shapeCount[0] = shapeCount[1] = 0;
     thing = ground = 0;
     fresh = 0;
+}
+
+// Another game is taken up: the corners noted so far are not of its last picture. As when a battle begins.
+void Between_Forget( void )
+{
+    betweenOn = isKnown = isRemembered = 0;
+    memset( &gteNotes, 0, sizeof( gteNotes ) );
 }
 
 void Between_NextList( const unsigned long *list )

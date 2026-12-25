@@ -19,13 +19,14 @@
 #define AT_MOST         1200                    // vertical blanks; the longest start of a battle takes 300
 #define DRAWN           2                       // frames
 #define LIGHT_STEPS     8                       // vertical blanks
+#define COVERED         6                       // the same: three pictures at the console's slowest
 
 int             rushing;
 
 static int      drawn;                          // of the last frames
 static int      since;                          // the vertical blank it began at
 static unsigned sinceTime;                      // and the time in microseconds; later that at which it became light
-static int      light = LIGHT_STEPS;
+static int      step = LIGHT_STEPS;            // the step it is at; less than 0: Rush_Cover's
 static int      shown;                          // pictures of these steps that went to the window
 
 void Rush_Begin( void )
@@ -35,8 +36,18 @@ void Rush_Begin( void )
     }
     Port_Apart( Screen_Keep );
     rushing = 1;
-    drawn = light = shown = 0;
+    drawn = step = shown = 0;
     since = Clock_VBlanks();
+    sinceTime = Clock_Microseconds();
+}
+
+// A save state is taken up (state.c): the first pictures lack what only the port draws, for it does that while the game puts a picture
+// together. So the one before it stays for a moment, and fades over in the same way.
+void Rush_Cover( void )
+{
+    Port_Apart( Screen_Keep );
+    drawn = shown = 0;
+    step = -COVERED;
     sinceTime = Clock_Microseconds();
 }
 
@@ -60,29 +71,29 @@ int Rush_IsBlind( void )
 
 void Rush_VBlank( void )
 {
-    if ( rushing || light == LIGHT_STEPS ) {
+    if ( rushing || step == LIGHT_STEPS ) {
         return;
     }
-    if ( ++light == LIGHT_STEPS ) {
+    if ( ++step == LIGHT_STEPS ) {
         Log_Print( LOG_SYS, "rush: light again, %d steps before it in the window, %u ms", shown, ( Clock_Microseconds() - sinceTime ) / 1000 );
     }
 }
 
 int Rush_IsLight( void )
 {
-    return light == LIGHT_STEPS;
+    return step == LIGHT_STEPS;
 }
 
 void Rush_Shown( void )
 {
-    shown += !rushing && light < LIGHT_STEPS;
+    shown += !rushing && step < LIGHT_STEPS;
 }
 
 // A row of the picture on its way to the screen. before: the same row of the one that is kept, beforeCount dots wide (in fast forward
 // a picture has fewer dots, fine.c), or NULL for black.
 void Rush_Fade( unsigned *dots, int count, const unsigned *before, int beforeCount )
 {
-    int i;
+    int i, light = step > 0 ? step : 0;
 
     for ( i = 0; i < count; i++ ) {
         unsigned from = before ? before[i * beforeCount / count] : 0, to = dots[i];

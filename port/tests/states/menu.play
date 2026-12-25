@@ -1,0 +1,70 @@
+# menu.play -- the page "Save states" from the full menu, and from the game's own Options window:  slot=N,name=TEXT.  Pictures: $name-1.png ..
+include port/tests/load.play
+wait 60
+press l3+r3
+wait 10
+press l1                                            # to the last part, and its first line
+wait 4
+shot $name-1.png
+press cross
+wait 4
+shot $name-2.png                                    # the page: nothing there yet
+press cross
+wait 4
+shot $name-3.png                                    # one is kept
+press circle
+wait 4
+press circle                                        # and back to the full menu
+wait 20
+hold right 40
+wait 40
+press triangle
+until running & 4
+wait 24
+loop 5                                              # to the ring's last entry
+    press down
+    wait 6
+end
+press cross
+wait 24
+loop 11                                             # to the window's last line
+    press down
+    wait 4
+end
+wait 20
+shot $name-4.png
+press cross
+wait 16
+press cross
+wait 4
+shot $name-5.png                                    # a second one
+press down
+wait 4
+shot $name-6.png
+press cross
+wait 4
+shot $name-7.png                                    # what can be done with it
+press down
+wait 4
+press down
+wait 4
+press cross
+wait 4
+shot $name-8.png                                    # asked once more
+press cross
+wait 4
+shot $name-9.png                                    # thrown away
+press up
+wait 4
+press down
+wait 4
+press cross
+wait 4
+press down
+wait 4
+press cross
+wait 4
+press cross
+wait 4
+shot $name-10.png                                   # written over
+stop

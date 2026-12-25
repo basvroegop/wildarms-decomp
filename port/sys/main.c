@@ -4,6 +4,8 @@
 #include <string.h>
 #include <pthread.h>
 #include "port.h"
+#include "state.h"
+#include "statefile.h"
 #include "../psyq/middle.h"
 
 int                     frameCount;
@@ -133,7 +135,7 @@ void Port_FrameDrawn( void )
     Screen_TakeShots();
     CheckWatches();
     DoPokes();
-    Play_Frame();
+    StateTest_Play();
     if ( frameLimit && frameCount >= frameLimit ) {
         Port_Exit( 0 );
     }
@@ -163,7 +165,9 @@ static void Usage( void )
         "  --headless       no window\n"
         "  --settings=FILE  where the settings menu (F1) keeps what the player has set; none: nowhere (default:\n"
         "                   settings.txt beside the memory cards, and none without a window)\n"
-        "These win over that file:\n"
+        "  --states=FOLDER  where the save states of that menu are (default: the folder states beside the memory cards, and\n"
+        "                   none without a window)\n"
+        "These win over the file of the settings:\n"
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
         "  --dither, --no-dither           the console's dot pattern in smooth colours\n"
@@ -217,6 +221,11 @@ static void Usage( void )
         "  --twins=N        do every Nth call of each handwritten function also as the original does, and compare\n"
         "  --sound-twins    with --fast and --skip-intro: do every call of the sound library also as the original does, and compare\n"
         "  --film-twins=FILE  unpack a film of the disc (\\\\STR\\\\WAOP.STR;1) also as the original does, and compare\n"
+        "  --state-test=FRAME:N[:EVERY]  with --fast: keep a save state, play N pictures, take it up, play them again and\n"
+        "                   compare; again every EVERY pictures\n"
+        "  --state-record=FILE   with it: write the state and what came after it to a file, and end\n"
+        "  --state-replay=FRAME:FILE   take up the state of such a file, play its pictures and compare, and end\n"
+        "  --state-parts    print what a save state consists of (port/stateparts.txt)\n"
         "  --play=FILE[,NAME=VALUE...]  let a scripted player play (its commands: port/sys/play.c)\n" );
     exit( 1 );
 }
@@ -245,6 +254,10 @@ int main( int argc, char **argv )
         Window_Init();
         Disc_Open( Package_FindDisc() );
         printf( "Everything is there.\n" );
+        return 0;
+    }
+    if ( argc == 2 && !strcmp( argv[1], "--state-parts" ) ) {
+        State_PrintParts();
         return 0;
     }
     windowFull = packaged;
@@ -285,6 +298,10 @@ int main( int argc, char **argv )
                     && !( !strncmp( a, "--cover=", 8 ) && Cover_Start( a + 8 ) )
                     && !( !strncmp( a, "--twins=", 8 ) && Twins_Start( a + 8 ) )
                     && !( !strncmp( a, "--film-twins=", 13 ) && FilmTwins_Choose( a + 13 ) )
+                    && !( !strncmp( a, "--states=", 9 ) && StateFiles_Choose( a + 9 ) )
+                    && !( !strncmp( a, "--state-test=", 13 ) && StateTest_Choose( a + 13 ) )
+                    && !( !strncmp( a, "--state-record=", 15 ) && StateTest_ChooseRecord( a + 15 ) )
+                    && !( !strncmp( a, "--state-replay=", 15 ) && StateTest_ChooseReplay( a + 15 ) )
                     && !( !strncmp( a, "--play=", 7 ) && Play_Load( a + 7 ) )
                     && !( !strncmp( a, "--press=", 8 ) && Input_ParsePresses( a + 8 ) ) ) {
             Usage();
@@ -296,6 +313,7 @@ int main( int argc, char **argv )
         Package_Start();
     }
     Settings_Load( wantWindow );
+    StateFiles_Init( wantWindow );
     if ( soundTwins && !skipIntro ) {
         fprintf( stderr, "--sound-twins needs --skip-intro: it runs the library that is in WILDARMS.EXE\n" );
         return 2;

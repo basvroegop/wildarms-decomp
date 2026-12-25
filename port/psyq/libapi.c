@@ -4,6 +4,7 @@
 #include <libapi.h>
 #include "port.h"
 #include "interrupt.h"
+#include "state.h"
 
 /* ===== Events ===== */
 
@@ -176,6 +177,7 @@ long ResetRCnt( unsigned long spec )
 long Exec( struct EXEC *exec, long argc, char **argv )
 {
     static unsigned long last;
+    STATE_OUT( "for the log", last );
 
     if ( !Module_IsNative( exec->pc0 ) ) {
         Port_Stop( "Exec: no native program at 0x%08lX (0x%lX bytes at 0x%08lX)", exec->pc0, exec->t_size, exec->t_addr );
@@ -212,6 +214,7 @@ long LoadExec( char *name, unsigned long stack, unsigned long size )
 unsigned long SetSp( unsigned long sp )
 {
     static unsigned long current = 0x801FFFF0;
+    STATE_PART( 1, current );
     unsigned long before = current;
 
     current = sp;
@@ -253,6 +256,7 @@ void ChangeClearPAD( long value )
 void Pad_Refresh( void )
 {
     static unsigned last;
+    STATE_OUT( "for the log", last );
     unsigned        buttons = Input_Buttons( 0 );
 
     if ( !padRunning || !padBuffers[0] ) {
@@ -278,3 +282,8 @@ long Krom2RawAdd( unsigned long code )
     Port_Stub( "Krom2RawAdd", "no kanji font: an empty character" );
     return (long)blank;
 }
+
+/* ===== Save states (state.h) ===== */
+
+STATE_CONSOLE( 1, events, padBuffers );
+STATE_PART( 1, counterStart, padRunning );

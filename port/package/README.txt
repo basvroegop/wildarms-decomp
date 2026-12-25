@@ -14,13 +14,17 @@ tools; left stick or direction pad. While a controller is connected the keyboard
 Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2,
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or open Options in the game's own menu, where they are
-behind Screen, Sound, Controller, Map and Settings: full screen, picture size, picture shape, black strips,
+behind Screen, Sound, Controller, Map, Settings and Save states: full screen, picture size, picture shape, black strips,
 resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the maps, the way into a
 battle, the 255 item fix, fast forward, the start (with or without the film). On the title and where you choose a save, Triangle (Y)
 opens them too.
 "Quit game" at the end of them ends the program: press it twice. What you have not saved is lost.
 They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
 open over a film or while a save is read or written.
+Save states, in the same menu and at the end of the game's Options: "New state" keeps the game as it is at that moment, in
+a battle too; pick one in the list to go on from it, write over it or throw it away. Your saves on the memory card are not
+touched by them, and your settings stay as they are. They lie in the folder "states" beside the saves, 2 MB each, and stay
+good when you unpack a newer version. Not while a film runs or on the screens where you save and load.
 Picture shape: 4:3 is the original's. 16:10, 16:9 and "As the screen" (up to 21:9) show more at the sides of battles,
 the world map and every place that is wide enough. Small rooms, films and the title have nothing there and keep black
 sides. The game itself goes on exactly as in 4:3, so somebody far at the side may stand still until you come nearer.

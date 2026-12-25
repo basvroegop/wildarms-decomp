@@ -14,7 +14,6 @@ typedef struct {
     int             mac0;
     int             mac[3];         // the 32-bit results
     short           sxy[3][2];      // the last three screen places
-    unsigned short  fraction[3][2]; // and what the unit rounds off of them, in 65536ths of a dot: the game never sees it
     int             sz[4];          // the last four depths
     unsigned char   rgb[3][4];      // the last three colours
     int             otz;
@@ -30,12 +29,18 @@ typedef struct {
     int             dqa, dqb;       // depth cueing
     int             zsf3, zsf4;     // the average-z scales
     unsigned        flag;
-
-    const void      *from[3];       // where the three input vectors came from, and
-    void            *corner[3];     // the last three screen places as corners of the scene (between.c): the port's own
 } gteState_t;
 
 extern gteState_t gte;
+
+// What the port notes beside it, for what only the port draws: the game never sees it, and a save state does not have it.
+typedef struct {
+    unsigned short  fraction[3][2]; // what the unit rounds off of the last three screen places, in 65536ths of a dot
+    const void      *from[3];       // where the three input vectors came from, and
+    void            *corner[3];     // the last three screen places as corners of the scene (between.c)
+} gteNotes_t;
+
+extern gteNotes_t gteNotes;
 
 // the matrix and translation Gte_Mvmva takes
 enum { GTE_ROT, GTE_LIGHT, GTE_COLOR };
