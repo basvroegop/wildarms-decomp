@@ -36,10 +36,10 @@ AGAIN = {
     'doors': ('walk', 1700, 600),
     'menu': ('menus', 700, 300),
     'shop': ('menus', 1700, 300),
-    'battle': ('battle', 600, 600),
-    'wipe': ('wipe', 320, 300),
-    'guardian': ('guardian', 500, 250),
-    'spell': ('spell', 380, 200),
+    'battle': ('battle', 600, 230),
+    'wipe': ('wipe', 320, 45),
+    'guardian': ('guardian', 500, 110),
+    'spell': ('spell', 380, 90),
     'flight': ('flight', 1500, 600),
 }
 

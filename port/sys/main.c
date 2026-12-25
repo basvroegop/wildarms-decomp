@@ -134,9 +134,7 @@ void Port_FrameDrawn( void )
     Screen_TakeShots();
     CheckWatches();
     DoPokes();
-    if ( !StateTest_IsAgain() ) {
-        Play_Frame();
-    }
+    StateTest_Play();
     if ( frameLimit && frameCount >= frameLimit ) {
         Port_Exit( 0 );
     }

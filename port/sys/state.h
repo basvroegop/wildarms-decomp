@@ -32,6 +32,7 @@ const char *State_TakeFrom( const stateBody_t *from );
 int  StateTest_Choose( const char *argument );  // --state-test; 0 when it is wrong
 void StateTest_Frame( void );                   // the game waits for the screen: a moment for a state
 void StateTest_Note( unsigned buttons );        // the game has got these
+void StateTest_Play( void );                    // the turn of the scripted player
 int  StateTest_IsAgain( void );                 // it goes through the same pictures a second time: the scripted player waits, and it gets
 unsigned StateTest_Given( void );               // what it got the first time
 

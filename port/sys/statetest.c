@@ -3,7 +3,7 @@
 // It keeps a state and lets the game play N pictures. What the game got from the controller is noted, and after each picture a sum of
 // everything that belongs to a state. Then it takes the state up and gives the game the same buttons: after each picture the sums have to be the
 // same ones. The scripted player stands still meanwhile and goes on after it, for then the game is where it was. So the test can come
-// again and again in one run, and that run has to end like one without the test.
+// again and again in one run, and that run has to end like one without the test. What it writes into the game's memory itself is noted too.
 //
 // Only with --fast, for only then the game does the same thing twice. Some words of the memory may differ: a few functions of the game copy what
 // earlier calls have left on the stack. How many, and where, is said at the end. The picture on the screen is compared as well. Its first ones
@@ -18,6 +18,7 @@
 
 #define MOST_CHUNKS     400
 #define MOST_BUTTONS    100000
+#define MOST_WRITES     200000
 #define EACH            64                      // so many pictures are all compared, and later every eighth
 #define MOST_WORDS      12                      // that are named
 
@@ -57,6 +58,46 @@ void StateTest_Note( unsigned held )
 unsigned StateTest_Given( void )
 {
     return phase == AGAIN && given < buttonCount ? buttons[given++] : 0;
+}
+
+// What the scripted player writes into the game's memory between two pictures, when it gives an order in a battle for example: a word at a time.
+static struct { int number; unsigned at, value; } *writes;
+static int          writeCount, written;
+
+static void PlayAndNote( void )
+{
+    static unsigned before[RAM_SIZE / 4];
+    const unsigned  *memory = (const unsigned *)RAM_BASE;
+    int             i;
+
+    memcpy( before, memory, RAM_SIZE );
+    Play_Frame();
+    if ( !memcmp( before, memory, RAM_SIZE ) ) {
+        return;
+    }
+    if ( !writes && !( writes = malloc( MOST_WRITES * sizeof( *writes ) ) ) ) {
+        Port_Stop( "no memory for --state-test" );
+    }
+    for ( i = 0; i < RAM_SIZE / 4 && writeCount < MOST_WRITES; i++ ) {
+        if ( before[i] != memory[i] ) {
+            writes[writeCount].number = number;
+            writes[writeCount].at = i;
+            writes[writeCount++].value = memory[i];
+        }
+    }
+}
+
+void StateTest_Play( void )
+{
+    if ( phase == FIRST ) {
+        PlayAndNote();
+    } else if ( !StateTest_IsAgain() ) {
+        Play_Frame();
+    } else {
+        for ( ; phase == AGAIN && written < writeCount && writes[written].number == number; written++ ) {
+            ( (unsigned *)RAM_BASE )[writes[written].at] = writes[written].value;
+        }
+    }
 }
 
 static unsigned Sum( const void *data, unsigned size )
@@ -151,7 +192,7 @@ static void Begin( void )
     memset( firstWrong, 0, sizeof( firstWrong ) );
     memset( lastWrong, 0, sizeof( lastWrong ) );
     beginFrame = frameCount;
-    buttonCount = given = number = 0;
+    buttonCount = given = writeCount = written = number = 0;
     phase = FIRST;
 }
 
