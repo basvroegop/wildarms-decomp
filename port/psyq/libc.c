@@ -17,6 +17,13 @@ void *memcpy( unsigned char *to, const unsigned char *from, int n )
     if ( !to ) {
         return NULL;
     }
+    if ( (unsigned)( to - from ) >= sizeof( unsigned ) ) {
+        for ( ; n >= (int)sizeof( unsigned ); n -= sizeof( unsigned ) ) {
+            *(unsigned *)p = *(const unsigned *)from;       // the same, and quicker
+            p += sizeof( unsigned );
+            from += sizeof( unsigned );
+        }
+    }
     while ( n-- > 0 ) {
         *p++ = *from++;                 // upwards, a byte at a time: an overlapping copy depends on it
     }
@@ -29,6 +36,10 @@ void *memset( unsigned char *to, int value, int n )
 
     if ( !to ) {
         return NULL;
+    }
+    for ( ; n >= (int)sizeof( unsigned ); n -= sizeof( unsigned ) ) {
+        *(unsigned *)p = ( value & 0xFF ) * 0x01010101u;
+        p += sizeof( unsigned );
     }
     while ( n-- > 0 ) {
         *p++ = value;

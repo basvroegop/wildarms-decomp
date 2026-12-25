@@ -33,6 +33,7 @@ port/sys/disc.c          the disc
 port/sys/filmtwins.c     for tests
 port/sys/fine.c          the finer picture: made again from the console's video memory and the next pictures
 port/sys/input.c         what the player holds now
+port/sys/laid.c          shapes that wait to be drawn: drawn before a state is made (Laid_Settle), forgotten when one is taken up (Laid_Forget)
 port/sys/largemap.c      while the large map is open, no state is made
 port/sys/log.c           for messages
 port/sys/lowmem.c        of this process

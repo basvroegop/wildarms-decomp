@@ -16,6 +16,7 @@
 #include "raster.h"
 #include "dots.h"
 #include "finer.h"
+#include "laid.h"
 #include "corners.h"
 #include "middle.h"
 
@@ -71,7 +72,7 @@ INLINE void Row( const paint_t *p, int x, int y, int count, const unsigned *valu
                  int gouraud, int block )
 {
     unsigned short  *colours = p->space->colours, *from = p->space->from;
-    unsigned short  *dot = &memory[y][x], *start = dot, *end = dot + count;
+    unsigned short  *dot = &p->memory[y][x], *start = dot, *end = dot + count;
     const int       *dither = ditherTable[y & 3];
     unsigned        red = value[RED], green = value[GREEN], blue = value[BLUE];
     unsigned        u = value[TEX_U], v = value[TEX_V];
@@ -169,6 +170,9 @@ ROW( BlocksGouraud8, TEX_8BIT, 1, 1 )
 ROW( BlocksGouraud15, TEX_15BIT, 1, 1 )
 ROW( BlocksGouraud, TEX_NONE, 1, 1 )
 
+#define WIDE_SCREEN     512                     // drawing for a screen of 640 x 480: that is fine enough as it is
+#define HIGH_SCREEN     256
+
 typedef enum { DOTS, DOTS_AND_BLOCKS } sink_t;     // the console's video memory, or the finer picture as well
 
 static row_t *const rows[2][2][TEX_COUNT] = {
@@ -185,10 +189,31 @@ INLINE int IsFiner( void )
 
 static unsigned short   wrapped[256];           // a colour table that goes on at the other side of video memory
 
+static int              set;                    // which of the pictures the draw area is, for Laid_Add; -1: none of them
+
+// A picture of 320 dots, or something else: a texture that is made, or a screen of 640 x 480.
+static void FindSet( void )
+{
+    int height = draw.clipY1 - draw.clipY0;
+
+    if ( draw.part == DRAW_MIDDLE ) {
+        set = LAID_MIDDLE;
+    } else if ( draw.part == DRAW_STAGE ) {
+        set = LAID_STAGE + ( draw.clipY0 >= VRAM_H + STAGE_STEP );
+    } else {
+        set = draw.clipX1 >= PICTURES_W || draw.clipY1 >= PICTURES_H || height >= HIGH_SCREEN ? -1
+              : LAID_CONSOLE + Stage_Second( draw.clipY0, draw.clipY1 );
+    }
+}
+
+static int              isAtOnce;               // it cannot wait: its colour table will not
+
 static void SetPaint( paint_t *p, int code, unsigned clut )
 {
     int                     depth = draw.mode >> 7 & 3;
 
+    FindSet();
+    isAtOnce = 0;
     p->clipX0 = draw.clipX0;
     p->clipY0 = draw.clipY0;
     p->clipX1 = draw.clipX1;
@@ -206,10 +231,15 @@ static void SetPaint( paint_t *p, int code, unsigned clut )
     p->pageY = ( draw.mode >> 4 & 1 ) * 256;
     if ( p->texture == TEX_4BIT || p->texture == TEX_8BIT ) {
         int x = ( clut & 0x3F ) * 16, i;
-        const unsigned short *line = memory[clut >> 6 & 0x1FF];
+        int row = clut >> 6 & 0x1FF, goesOn = p->texture == TEX_8BIT && x + 256 > VRAM_W;       // at the left
+        const unsigned short *line = memory[row];
 
+        isAtOnce = goesOn || ( x < PICTURES_W && row < PICTURES_H );
+        if ( isAtOnce ) {
+            Laid_Read( 0, row, VRAM_W - 1, row );
+        }
         p->clut = &line[x];
-        if ( p->texture == TEX_8BIT && x + 256 > VRAM_W ) {     // goes on at the left
+        if ( goesOn ) {
             for ( i = 0; i < 256; i++ ) {
                 wrapped[i] = line[( x + i ) & ( VRAM_W - 1 )];
             }
@@ -252,22 +282,6 @@ static void SetTexel( corner_t *c, unsigned long word )
 }
 
 /* ===== The finer picture ===== */
-
-// With a higher resolution every primitive is also drawn into the finer picture (port/sys/fine.c), and here is decided how:
-typedef enum {
-    FINER_NOT,                                  // there is none, nothing of it can be seen, or it needs nothing of its own
-    FINER_COARSE,                               // the finer picture just takes over the console's dots
-    FINER_BLOCKS,                               // the console's dots as blocks
-    FINER_DRAWN,                                // drawn with more dots (finer.c)
-    FINER_FROM_FINE                             // the same, and its texture is a picture that has more dots as well
-} finer_t;
-
-typedef struct {
-    int     x0, y0, x1, y1;                     // the last ones included
-} box_t;
-
-#define WIDE_SCREEN     512                     // drawing for a screen of 640 x 480: that is fine enough as it is
-#define HIGH_SCREEN     256
 
 // The part of the texture page these corners show, the last texels included.
 static box_t TextureBox( const paint_t *p, const corner_t *c, int count, int outside )
@@ -313,19 +327,34 @@ static void TakeFromStage( paint_t *p, const corner_t *c, int count, int outside
     }
 }
 
-// Whether the texture of these corners is a picture that was drawn, not loaded. Then its finer dots are ready to be read.
-static int IsFromFine( const paint_t *p, const corner_t *c, int count, int outside )
+// Whether the texture of these corners is one of the pictures, or has finer dots. Then it is ready to be read. from: at least all that is read.
+static int IsFromPicture( const paint_t *p, const corner_t *c, int count, int outside, box_t *from, int *isFine )
 {
-    box_t box;
+    int shift = p->texture == TEX_4BIT ? 2 : p->texture == TEX_8BIT ? 1 : 0;
 
-    if ( p->texture != TEX_15BIT ) {
+    *isFine = 0;
+    if ( p->texture == TEX_NONE ) {
         return 0;
     }
-    box = TextureBox( p, c, count, outside );
-    if ( box.x0 < 0 || box.x1 >= VRAM_W || !Fine_Any( box.x0, box.y0, box.x1, box.y1 ) ) {
+    *from = TextureBox( p, c, count, outside );
+    if ( p->texture == TEX_15BIT && IsFiner() && from->x0 >= 0 && from->x1 < VRAM_W && Fine_Any( from->x0, from->y0, from->x1, from->y1 ) ) {
+        *isFine = 1;                                    // it was drawn, not loaded
+        Laid_Read( from->x0 & ~15, from->y0 & ~15, from->x1 | 15, from->y1 | 15 );
+        Fine_Need( from->x0, from->y0, from->x1, from->y1 );
+    }
+    // a texel more, for one may be rounded up; and a page goes round after 256
+    from->x0 = from->x1 - p->pageX == 255 ? p->pageX : p->pageX + ( ( from->x0 - p->pageX ) >> shift );
+    from->x1 = p->pageX + ( Min( from->x1 - p->pageX + 1, 255 ) >> shift );
+    from->y0 = from->y1 - p->pageY == 255 ? p->pageY : from->y0;
+    from->y1 = Min( from->y1 + 1, p->pageY + 255 );
+    if ( from->x1 >= VRAM_W ) {                         // so does video memory
+        from->x0 = 0;
+        from->x1 = VRAM_W - 1;
+    }
+    if ( !*isFine && from->y1 < VRAM_H && ( from->x0 >= PICTURES_W || from->y0 >= PICTURES_H ) ) {
         return 0;
     }
-    Fine_Need( box.x0, box.y0, box.x1, box.y1 );
+    Laid_Read( from->x0, from->y0, from->x1, from->y1 );
     return 1;
 }
 
@@ -350,14 +379,28 @@ static int IsFlat( const paint_t *p, const corner_t *c, int count, int gouraud )
            && c[1].v[TEX_U] == c[3].v[TEX_U] && c[0].v[TEX_V] == c[1].v[TEX_V] && c[2].v[TEX_V] == c[3].v[TEX_V];
 }
 
-// Before the primitive is drawn. box: what it may cover, in and out: the same within the draw area.
-static finer_t BeginFiner( box_t *box, int flat, int fromFine )
+static void LayTiles( int x0, int y0, int x1, int y1, int before )
+{
+    const box_t box = { x0, y0, x1, y1 };
+    laid_t      *l = Laid_Add( set, TILES, &box );
+
+    l->count = before;
+}
+
+// box: what a primitive may cover, in and out: the same within the draw area. 0: nothing of it.
+static int Clip( box_t *box )
 {
     box->x0 = Max( box->x0, draw.clipX0 );
     box->y0 = Max( box->y0, draw.clipY0 );
     box->x1 = Min( box->x1, draw.clipX1 );
     box->y1 = Min( box->y1, draw.clipY1 );
-    if ( box->x0 > box->x1 || box->y0 > box->y1 ) {
+    return box->x0 <= box->x1 && box->y0 <= box->y1;
+}
+
+// Before the primitive is drawn, or laid down.
+static finer_t BeginFiner( const box_t *box, int flat, int fromFine )
+{
+    if ( !IsFiner() ) {
         return FINER_NOT;
     }
     if ( draw.part < DRAW_STAGE
@@ -370,29 +413,16 @@ static finer_t BeginFiner( box_t *box, int flat, int fromFine )
         }
         return Fine_Flat( box->x0, box->y0, box->x1, box->y1 ) ? FINER_BLOCKS : FINER_NOT;
     }
-    Fine_Need( box->x0, box->y0, box->x1, box->y1 );
+    if ( set < 0 ) {
+        Fine_Need( box->x0, box->y0, box->x1, box->y1 );
+    } else {
+        Fine_NeedLater( box->x0, box->y0, box->x1, box->y1, LayTiles );
+    }
     return fromFine ? FINER_FROM_FINE : FINER_DRAWN;
 }
 
-typedef enum { POLYGON, LINE, SPRITE } kind_t;
-
-// a primitive that will be drawn later, by several cores (see there)
-typedef struct {
-    box_t       box;                            // the dots it may change
-    kind_t      kind;
-    finer_t     finer;
-    int         count, gouraud;                 // of the corners
-    paint_t     paint;
-    corner_t    corners[4];
-} laid_t;
-
-#define LAID            2048
-#define BAND            16                      // rows of the console's
-
-static laid_t   laid[LAID];
-static int      laidCount;
-
-static void LayDown( kind_t kind, const paint_t *p, const corner_t *corners, int count, int gouraud, finer_t finer, const box_t *box );
+// A shape that goes into one of the pictures is laid down, and drawn with the others of its picture (port/sys/laid.c). Others are drawn at once:
+static void Lay( kind_t kind, const paint_t *p, const corner_t *corners, int count, int gouraud, finer_t finer, const box_t *box, const box_t *from );
 
 /* ===== Polygons ===== */
 
@@ -458,19 +488,18 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
     }
 }
 
-static finer_t BeginPolygon( const paint_t *p, const corner_t *c, int count, int gouraud, box_t *box )
+static box_t PolygonBox( const corner_t *c, int count )
 {
-    int i;
+    box_t   box = { c[0].x, c[0].y, c[0].x, c[0].y };
+    int     i;
 
-    box->x0 = box->x1 = c[0].x;
-    box->y0 = box->y1 = c[0].y;
     for ( i = 1; i < count; i++ ) {
-        box->x0 = Min( box->x0, c[i].x );
-        box->y0 = Min( box->y0, c[i].y );
-        box->x1 = Max( box->x1, c[i].x );               // one more than whole dots cover, for a corner with a fraction
-        box->y1 = Max( box->y1, c[i].y );
+        box.x0 = Min( box.x0, c[i].x );
+        box.y0 = Min( box.y0, c[i].y );
+        box.x1 = Max( box.x1, c[i].x );                 // one more than whole dots cover, for a corner with a fraction
+        box.y1 = Max( box.y1, c[i].y );
     }
-    return BeginFiner( box, IsFlat( p, c, count, gouraud ), IsFromFine( p, c, count, 0 ) );
+    return box;
 }
 
 static void Polygon( const unsigned long *word )
@@ -481,9 +510,9 @@ static void Polygon( const unsigned long *word )
     unsigned    clut = 0;
     corner_t    corners[4];
     paint_t     paint;
-    finer_t     finer = FINER_NOT;
-    box_t       box;
-    sink_t      sink;
+    finer_t     finer;
+    box_t       box, from;
+    int         isFrom, isFine;
     unsigned long colour = *word++;
 
     for ( i = 0; i < count; i++ ) {
@@ -506,24 +535,13 @@ static void Polygon( const unsigned long *word )
     }
     SetPaint( &paint, code, clut );
     TakeFromStage( &paint, corners, count, 0 );
-    if ( IsFiner() ) {
-        finer = BeginPolygon( &paint, corners, count, gouraud, &box );
-        if ( draw.part == DRAW_MIDDLE ) {
-            LayDown( POLYGON, &paint, corners, count, gouraud, finer, &box );
-            return;
-        }
-        if ( finer == FINER_DRAWN || finer == FINER_FROM_FINE ) {
-            Finer_Polygon( &paint, corners, count, gouraud, finer == FINER_FROM_FINE );
-        }
+    box = PolygonBox( corners, count );
+    if ( !Clip( &box ) ) {
+        return;
     }
-    sink = finer == FINER_BLOCKS ? DOTS_AND_BLOCKS : DOTS;
-    Triangle( &paint, &corners[0], &corners[1], &corners[2], gouraud, sink );
-    if ( count == 4 ) {
-        Triangle( &paint, &corners[1], &corners[2], &corners[3], gouraud, sink );
-    }
-    if ( finer == FINER_COARSE ) {
-        Fine_Coarse( box.x0, box.y0, box.x1, box.y1 );
-    }
+    isFrom = IsFromPicture( &paint, corners, count, 0, &from, &isFine );
+    finer = BeginFiner( &box, IsFlat( &paint, corners, count, gouraud ), isFine );
+    Lay( POLYGON, &paint, corners, count, gouraud, finer, &box, isFrom ? &from : NULL );
 }
 
 /* ===== Lines ===== */
@@ -575,7 +593,6 @@ static void Line( const unsigned long *word, int length )
     int                 code = *word >> 24;
     corner_t            from, to;
     paint_t             paint;
-    finer_t             finer;
 
     SetPaint( &paint, code & ~CODE_TEXTURE, 0 );
     SetColour( &from, *word++ );
@@ -586,26 +603,17 @@ static void Line( const unsigned long *word, int length )
             SetColour( &to, *word++ );
         }
         SetPlace( &to, word++ );
-        if ( IsFiner() ) {
-            box_t box = { Min( from.x, to.x ) - 1, Min( from.y, to.y ) - 1, Max( from.x, to.x ) + 1, Max( from.y, to.y ) + 1 };
+        {
+            corner_t    corners[2] = { from, to };
+            box_t       box = PolygonBox( corners, 2 );
 
-            finer = BeginFiner( &box, 0, 0 );
-            if ( draw.part == DRAW_MIDDLE ) {
-                corner_t corners[2] = { from, to };
-
-                LayDown( LINE, &paint, corners, 2, 1, finer, &box );
-                from = to;
-                continue;
+            box.x0--;
+            box.y0--;
+            box.x1++;
+            box.y1++;
+            if ( Clip( &box ) ) {
+                Lay( LINE, &paint, corners, 2, 1, BeginFiner( &box, 0, 0 ), &box, NULL );
             }
-            if ( finer == FINER_DRAWN ) {
-                Finer_Line( &paint, &from, &to );
-            }
-            Segment( &paint, &from, &to );
-            if ( finer == FINER_COARSE ) {
-                Fine_Coarse( box.x0, box.y0, box.x1, box.y1 );
-            }
-        } else {
-            Segment( &paint, &from, &to );
         }
         from = to;
     }
@@ -640,10 +648,11 @@ static void Rectangle( const unsigned long *word )
     int                 code = *word >> 24;
     int                 w = sizes[code >> 3 & 3], h = w, i;
     unsigned            clut = 0;
-    corner_t            corner;
+    corner_t            corner, corners[4];
     paint_t             paint;
-    finer_t             finer = FINER_NOT;
-    box_t               box;
+    finer_t             finer;
+    box_t               box, from;
+    int                 isFrom, isFine;
 
     SetColour( &corner, *word++ );
     SetPlace( &corner, word++ );
@@ -660,110 +669,103 @@ static void Rectangle( const unsigned long *word )
     }
     SetPaint( &paint, code, clut );
     paint.dither = 0;
-    box.x0 = Max( corner.x, draw.clipX0 );
-    box.x1 = Min( corner.x + w - 1, draw.clipX1 );
-    if ( box.x0 > box.x1 ) {
+    box.x0 = corner.x;
+    box.y0 = corner.y;
+    box.x1 = corner.x + w - 1;
+    box.y1 = corner.y + h - 1;
+    if ( !Clip( &box ) ) {
         return;
     }
-    box.y0 = corner.y;
-    box.y1 = corner.y + h - 1;
-    if ( draw.part != DRAW_USUAL ? draw.part != DRAW_CONSOLE : fineBy > 1 ) {
-        corner_t corners[4];
-
-        for ( i = 0; i < 4; i++ ) {
-            corners[i] = corner;
-            corners[i].x += i % 2 * w;
-            corners[i].y += i / 2 * h;
-            corners[i].v[TEX_U] += i % 2 * w;
-            corners[i].v[TEX_V] += i / 2 * h;
-        }
-        TakeFromStage( &paint, corners, 4, 1 );
-        if ( fineBy > 1 ) {
-            finer = BeginFiner( &box, 1, IsFromFine( &paint, corners, 4, 1 ) );
-            if ( draw.part == DRAW_MIDDLE ) {
-                LayDown( SPRITE, &paint, corners, 4, 0, finer, &box );
-                return;
-            }
-        }
-        if ( finer == FINER_FROM_FINE ) {
-            Finer_Polygon( &paint, corners, 4, 0, 1 );
-        }
+    for ( i = 0; i < 4; i++ ) {
+        corners[i] = corner;
+        corners[i].x += i % 2 * w;
+        corners[i].y += i / 2 * h;
+        corners[i].v[TEX_U] += i % 2 * w;
+        corners[i].v[TEX_V] += i / 2 * h;
     }
-    Sprite( &paint, &corner, w, h, finer == FINER_BLOCKS ? DOTS_AND_BLOCKS : DOTS );
-    if ( finer == FINER_COARSE ) {
-        Fine_Coarse( box.x0, box.y0, box.x1, box.y1 );
-    }
+    TakeFromStage( &paint, corners, 4, 1 );
+    isFrom = IsFromPicture( &paint, corners, 4, 1, &from, &isFine );
+    finer = BeginFiner( &box, 1, isFine );
+    Lay( SPRITE, &paint, corners, 4, 0, finer, &box, isFrom ? &from : NULL );
 }
 
-/* ===== Several cores at once ===== */
+/* ===== Now or later ===== */
 
-// A picture between two of the game's (middle.c) has to be ready in what is left of a vertical blank. When it is a finer one, its
-// primitives are only laid down here at first, and then drawn in bands of some rows, each by whatever thread is free. In every
-// band they come in their order, so all dots are the same as when they were drawn one after another. The console's dots of such
-// a picture are of no use: nothing is drawn there, or something that nobody reads.
-static void PaintLaid( const laid_t *l, const paint_t *p )
+static void Paint( const laid_t *l, const paint_t *p )
 {
-    const corner_t *c = l->corners;
+    const corner_t  *c = l->corners;
+    sink_t          sink = l->finer == FINER_BLOCKS ? DOTS_AND_BLOCKS : DOTS;
 
-    if ( l->finer != FINER_BLOCKS ) {
+    if ( l->finer == FINER_DRAWN || l->finer == FINER_FROM_FINE ) {
         if ( l->kind == LINE ) {
             Finer_Line( p, &c[0], &c[1] );
         } else {
             Finer_Polygon( p, c, l->count, l->gouraud, l->finer == FINER_FROM_FINE );
         }
-    } else if ( l->kind == SPRITE ) {
-        Sprite( p, c, c[3].x - c[0].x, c[3].y - c[0].y, DOTS_AND_BLOCKS );
-    } else {
-        Triangle( p, &c[0], &c[1], &c[2], l->gouraud, DOTS_AND_BLOCKS );
-        if ( l->count == 4 ) {
-            Triangle( p, &c[1], &c[2], &c[3], l->gouraud, DOTS_AND_BLOCKS );
-        }
     }
-}
-
-static void PaintBand( const void *on, int who, int from, int to )
-{
-    const laid_t *l = on;
-
-    for ( ; l < &laid[laidCount]; l++ ) {
-        if ( l->box.y0 <= MIDDLE_TOP + to && l->box.y1 >= MIDDLE_TOP + from - 1 ) {     // a row to spare: corners lie between dots
-            paint_t paint = l->paint;
-
-            paint.clipY0 = Max( paint.clipY0, MIDDLE_TOP + from );
-            paint.clipY1 = Min( paint.clipY1, MIDDLE_TOP + to - 1 );
-            paint.space = &spaces[who];
-            PaintLaid( l, &paint );
-        }
-    }
-}
-
-void Raster_DrawLaid( void )
-{
-    if ( laidCount ) {
-        Rows_Do( PaintBand, laid, MIDDLE_ROWS, BAND );
-        laidCount = 0;
-    }
-}
-
-static void LayDown( kind_t kind, const paint_t *p, const corner_t *corners, int count, int gouraud, finer_t finer, const box_t *box )
-{
-    laid_t *l = &laid[laidCount];
-
-    if ( finer == FINER_NOT ) {
+    if ( l->isFinerOnly ) {
         return;
     }
-    l->kind = kind;
+    switch ( l->kind ) {
+    case LINE:
+        Segment( p, &c[0], &c[1] );
+        break;
+    case SPRITE:
+        Sprite( p, c, c[3].x - c[0].x, c[3].y - c[0].y, sink );
+        break;
+    default:
+        Triangle( p, &c[0], &c[1], &c[2], l->gouraud, sink );
+        if ( l->count == 4 ) {
+            Triangle( p, &c[1], &c[2], &c[3], l->gouraud, sink );
+        }
+        break;
+    }
+}
+
+void Raster_Paint( const laid_t *l, int firstRow, int lastRow, int who )
+{
+    paint_t paint;
+
+    firstRow = Max( firstRow, l->box.y0 );
+    lastRow = Min( lastRow, l->box.y1 );
+    if ( l->kind == TILES ) {
+        Fine_Copy( l->box.x0, firstRow, l->box.x1, lastRow );
+        return;
+    }
+    paint = l->paint;
+    paint.clipY0 = Max( paint.clipY0, firstRow );
+    paint.clipY1 = Min( paint.clipY1, lastRow );
+    paint.space = &spaces[who];
+    Paint( l, &paint );
+}
+
+// from: what it reads, when that is a picture or has finer dots; else NULL.
+static void Lay( kind_t kind, const paint_t *p, const corner_t *corners, int count, int gouraud, finer_t finer, const box_t *box, const box_t *from )
+{
+    laid_t  now, *l = &now;
+    int     isNow = set < 0 || isAtOnce || ( from && IsTouching( from, box ) );     // it may take dots it has drawn itself
+
+    if ( isNow ) {
+        Laid_Change( box->x0, box->y0, box->x1, box->y1 );
+        now.box = *box;
+        now.kind = kind;
+    } else {
+        l = Laid_Add( set, kind, box );
+        if ( from ) {
+            Laid_Reads( set, from );
+        }
+    }
     l->finer = finer;
-    l->box = *box;
+    l->isFinerOnly = draw.part == DRAW_MIDDLE && fineBy > 1 && finer != FINER_BLOCKS;
     l->count = count;
     l->gouraud = gouraud;
     l->paint = *p;
     memcpy( l->corners, corners, count * sizeof( *corners ) );
-    if ( ( finer == FINER_FROM_FINE && p->pageY + 255 >= MIDDLE_TOP ) || p->clut == wrapped ) {
-        Raster_DrawLaid();                              // it takes what lies there already, maybe in another band
-        PaintLaid( l, &l->paint );
-    } else if ( ++laidCount == LAID ) {
-        Raster_DrawLaid();
+    if ( isNow ) {
+        Raster_Paint( l, 0, VRAM_ROWS - 1, 0 );
+        if ( finer == FINER_COARSE ) {
+            Fine_Coarse( box->x0, box->y0, box->x1, box->y1 );
+        }
     }
 }
 

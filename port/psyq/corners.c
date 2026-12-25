@@ -12,7 +12,8 @@
 #include "corners.h"
 
 #define NOTES           ( RAM_SIZE / 4 )     // one for every word of the console's memory: no two corners may share one,
-#define OTHER_NOTES     4096                // or a model tears open where one of them is lost
+#define OTHER_NOTES     0x8000              // or a model tears open where one of them is lost. The same for all of strips.c's
+#define PASSING_NOTES   64                  // more than a primitive has words
 
 typedef struct {
     const void      *word;
@@ -21,8 +22,17 @@ typedef struct {
     int             frame;
 } note_t;
 
-static note_t   *notes;                 // NOTES of the console's memory, and OTHER_NOTES of variables of the program, on its stack for example
-static int      frame;
+static note_t       *notes;             // NOTES of the console's memory, OTHER_NOTES of variables of the program, on its stack for example, and
+static const char   *passing;           // PASSING_NOTES for words of which each primitive is drawn as soon as it is noted
+static unsigned     passingSize;
+static int          frame;
+
+// They would take the places of others that are still needed.
+void Corner_Passing( const void *words, unsigned size )
+{
+    passing = words;
+    passingSize = size;
+}
 
 void Corner_NextFrame( void )
 {
@@ -40,7 +50,10 @@ static note_t *NoteFor( const void *word )
     unsigned at = (unsigned)word - RAM_BASE;
 
     if ( !notes ) {
-        notes = Program_Memory( ( NOTES + OTHER_NOTES ) * sizeof( *notes ) );
+        notes = Program_Memory( ( NOTES + OTHER_NOTES + PASSING_NOTES ) * sizeof( *notes ) );
+    }
+    if ( (unsigned)( (const char *)word - passing ) < passingSize ) {
+        return &notes[NOTES + OTHER_NOTES + (unsigned)word / 4 % PASSING_NOTES];
     }
     return &notes[at < RAM_SIZE ? at / 4 : NOTES + (unsigned)word / 4 % OTHER_NOTES];
 }
