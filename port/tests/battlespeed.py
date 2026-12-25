@@ -28,6 +28,7 @@ By the real clock, one after the other:
 
 What it writes goes to build/port/battlespeed/ (never into git); sheet.png has the pictures.
 """
+import itertools
 import os
 import re
 import shutil
@@ -55,6 +56,11 @@ COURSES = ('attack_0', 'arm_3', 'draw_05', 'spell_26', 'item_004', 'mystic_175',
            'high_05', 'skill_017', 'skill_120', 'state_08', 'auto_1_060_1', 'auto_3_240_2', 'encounter_000', 'encounter_150', 'encounter_216',
            'encounter_390', 'event_055', 'scene_menu', 'scene_flee', 'scene_answers', 'scene_level', 'scene_lost', 'scene_revive')
 
+# the entries of the battle's effects (btlEffects: 32 records of 0x40C bytes with 16 entries each): an effect copies one from the stack with
+# only the members set that it uses, and the others get what the last function left there. That may be another one at another speed: the voice
+# from the disc sounds as long as ever, so the game has to end it, or not. What an effect does use shows in the log and the video memory
+UNSET = {0x8016B578 + record * 0x40C + 8 + at for record in range(32) for at in range(0, 0x400, 4)}
+
 
 def run(title, play, *options, card=BEST, slot=0, limit=100, program=PROGRAM, log='sys', **names):
     """without a window; gives the log"""
@@ -74,12 +80,13 @@ def run(title, play, *options, card=BEST, slot=0, limit=100, program=PROGRAM, lo
 # ===== The same battle =====
 
 def look(title, battle, moments, *options, program=PROGRAM):
-    """a battle of battles.py: (its memory at these frames, its video memory, its log without what a speed says, its log), as forward.look"""
+    """a battle of battles.py: (its memory at these frames, its video memory, its log without what a speed says, its log), as forward.look. Without
+    the disc's commands: a voice from the disc lasts as long as it does, and so the game may have to end it before it reads its next file"""
     _, _, script, given, (card, slot) = battle
     memory, video = ([OUT / ('%s-%d%s' % (title, frame, end)) for frame in moments] for end in ('.dump', '.vram.png'))
     more = ['--dump=' + ','.join('%d:%s' % pair for pair in zip(moments, memory)),
             '--shot-vram=' + ','.join('%d:%s' % pair for pair in zip(moments, video))] if moments else []
-    log = run(title, 'port/tests/battle/%s.play' % script, *more, *options, card=battles.CARDS / (card + '.mcd'), log='sys,cd', program=program,
+    log = run(title, 'port/tests/battle/%s.play' % script, *more, *options, card=battles.CARDS / (card + '.mcd'), program=program,
               picture=OUT / title, **{name: value for name, value in given.items() if name != 'slot'}, slot=slot)
     found = [[path.read_bytes() for path in paths] for paths in (memory, video)]
     for path in *memory, *video, *OUT.glob(title + '.*png'), OUT / title:
@@ -89,14 +96,35 @@ def look(title, battle, moments, *options, program=PROGRAM):
     return found[0], found[1], lines, log
 
 
+def length_of(title, battle):
+    return int(re.search(r'end after (\d+)', look(title, battle, ())[3])[1])
+
+
 def course_of(battle, usual, others):
-    """usual, others: (program, options) of the runs that have to be the same; how many of the frames in them went faster"""
+    """usual, others: the options of the runs that have to be the same; how many of the frames in the others went at which speed"""
     title = 'course-' + battle[0]
-    length = int(re.search(r'end after (\d+)', look(title, battle, ())[3])[1])
+    length = length_of(title, battle)
     moments = length // 2, length * 3 // 4, length - 2
-    found = [[look('%s-%d-%d' % (title, kind, i), battle, moments, *options, program=program) for i, (program, options) in enumerate(runs)]
-             for kind, runs in enumerate((usual, others))]
-    forward.compare_scene(battle[0], *found)
+
+    number = itertools.count()
+
+    def more():
+        # (the name of a run may be left on the stack: it must not tell the kind, nor by its length)
+        return [[look('%s-%02d' % (title, next(number)), battle, moments, *options) for options in runs]
+                for runs in (usual, others)]
+
+    found = more()
+    for _ in range(3):
+        try:
+            forward.compare_scene(battle[0], *found, UNSET)
+            break
+        except AssertionError as error:
+            if 'other words differ' not in str(error):
+                raise
+            # places of this program's (forward.compare_scene) that were the same in all runs of a kind by chance
+            found = [one + two for one, two in zip(found, more())]
+    else:
+        forward.compare_scene(battle[0], *found, UNSET)
     return [frames_of(one[3]) for one in found[1]]
 
 
@@ -120,8 +148,8 @@ def courses():
 
 
 def course():
-    usual = [(PROGRAM, ())] * 3
-    others = [(PROGRAM, ('--battle-speed=%d' % speed,)) for speed in (2, 2, 3, 3)]
+    usual = [()] * 3
+    others = [('--battle-speed=%d' % speed,) for speed in (2, 2, 3, 3)]
     found = list(POOL.map(lambda battle: course_of(battle, usual, others), courses()))
     faster = [sum(speeds.get(by, 0) for one in found for speeds in one[i:i + 1]) for i, by in ((0, 2), (2, 3))]
     frames = sum(sum(one[0].values()) for one in found)
@@ -134,8 +162,18 @@ def before():
     if not old:
         return 'left out: no BEFORE=FILE'
     text = quickbattle.before()
-    chosen = courses()[::3]
-    list(POOL.map(lambda battle: course_of(battle, [(old, ())] * 3, [(PROGRAM, ())] * 3), chosen))
+    chosen, places = courses()[::3], quickbattle.symbols()
+
+    def one(battle):
+        """in both programs"""
+        title = 'before-' + battle[0]
+        moments = [length_of(title, battle) - 2]
+        found = [look('%s-%d' % (title, i), battle, moments, program=(old, PROGRAM)[i % 2]) for i in range(8)]
+        assert all(other[1:3] == found[0][1:3] for other in found), battle[0] + ': another log or video memory'
+        _, steady = quickbattle.others([memoryview(other[0][0]).cast('I') for other in found[::2] + found[1::2]], 4, places)
+        assert not steady, '%s: %d words differ: %s' % (battle[0], len(steady), [hex(at * 4) for at in steady[:4]])
+
+    list(POOL.map(one, chosen))
     return '%s; and %d battles' % (text, len(chosen))
 
 

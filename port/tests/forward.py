@@ -122,9 +122,9 @@ def look(title, scene, *options, clock=('--fast',)):
     return found[0], found[1], lines, log
 
 
-def compare_scene(title, usual, fast):
+def compare_scene(title, usual, fast, unset=()):
     """usual, fast: some looks each. Words that differ between two of the same kind are places of this program's, which the system
-    puts somewhere else at each start (resolution.py)"""
+    puts somewhere else at each start (resolution.py). unset: addresses of words that nobody sets before they are kept"""
     places = quickbattle.symbols()
     for other in fast:
         assert other[2] == usual[0][2], '%s: another log: %s' % (title, [pair for pair in zip(usual[0][2], other[2])
@@ -136,7 +136,7 @@ def compare_scene(title, usual, fast):
         for at, word in enumerate(views[0]):
             if any(view[at] != word for view in views):
                 kinds = [{view[at] for view in part} for part in (views[:len(usual)], views[len(usual):])]
-                if len(kinds[0]) > 1 or len(kinds[1]) > 1:
+                if len(kinds[0]) > 1 or len(kinds[1]) > 1 or 0x80000000 + at * 4 in unset:
                     continue
                 name = quickbattle.owner(places, at * 4)[0]
                 name = 'sndTracks' if 0 <= at * 4 - TRACKS < 0x28 else name
