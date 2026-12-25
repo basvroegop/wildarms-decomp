@@ -43,7 +43,7 @@ static int IsNewer( const void *a, const void *b )
     if ( one->number && other->number && one->keptAt != other->keptAt ) {
         return one->keptAt < other->keptAt ? 1 : -1;
     }
-    return !one->number - !other->number ? !one->number - !other->number : one->number - other->number;
+    return !one->number - !other->number ? !one->number - !other->number : other->number - one->number;
 }
 
 static void LookAtFiles( void )

@@ -50,7 +50,7 @@ WINDOWS = 'build/port/windows/wildarms.exe'
 POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44
 LEFTOVERS = 200                                     # words of the memory that may differ in another program: see BY_LEFTOVERS
-SHAPE = ('--aspect=16:10', '--fill-strips', '--resolution=2', '--small-map=upperright', '--buttons=xbox')
+SHAPE = ('--aspect=16:10', '--fill-strips', '--resolution=3', '--small-map=upperright', '--buttons=xbox', '--sixty', '--quick-battle')
 # a scene of resolution.py, the picture at which the state is kept, how many are played twice
 AGAIN = {
     'field': ('field', 1500, 600),
@@ -60,11 +60,16 @@ AGAIN = {
     'menu': ('menus', 700, 300),
     'shop': ('menus', 1700, 300),
     'battle': ('battle', 600, 230),
+    'into': ('battle', 295, 200),                       # also with the quick way into a battle, whose hidden part has no states
     'wipe': ('wipe', 320, 45),
     'guardian': ('guardian', 500, 110),
     'spell': ('spell', 380, 90),
     'flight': ('flight', 1500, 600),
 }
+
+
+def shape_of(name):
+    return [option for option in SHAPE if name != 'wipe' or option != '--quick-battle']
 
 
 def command_of(program):
@@ -122,7 +127,7 @@ def one_again(job):
     scene, at, count = AGAIN[name]
     title = name + '-wide' * wide
     wav = OUT / (title + '.wav')
-    code, log = play(title, scene, '--state-test=%d:%d' % (at, count), '--wav=%s' % wav, *(SHAPE if wide else ()))
+    code, log = play(title, scene, '--state-test=%d:%d' % (at, count), '--wav=%s' % wav, *(shape_of(name) if wide else ()))
     memory, others = differences(log)
     size = re.search(r'state-test: begins at frame (\d+), (\d+) bytes', log)
     screen = re.search(r'state-test: screen: (.*)', log)
@@ -181,21 +186,25 @@ PLACES = {
 }
 
 
-def replayed(name, place, record, first, program):
-    """takes up a record in another program, which is at that place"""
+# what the port notes only with some settings on: the quick way into a battle, and doors for the maps
+BY_SETTINGS = 'psyq/wide.c:wipeQuick', 'game/mapview.c:'
+
+
+def replayed(name, place, record, first, program, shape=()):
+    """takes up a record in another program, which is at that place; with other settings the screen shows another picture of the same"""
     most, but = BY_LEFTOVERS.get(name, (LEFTOVERS, 'nothing'))
     frame, options = PLACES[place]
-    title = '%s-in-%s' % (record.stem, place)
+    title = '%s-in-%s%s' % (record.stem, place, '-wide' * bool(shape))
     wav = OUT / (title + '.wav')
     replay = '--state-replay=%d:%s' % (frame, record)
     same_card = True
     if isinstance(options, str):
-        code, log = play(title, options, replay, '--wav=%s' % wav, program=program)
+        code, log = play(title, options, replay, '--wav=%s' % wav, *shape, program=program)
     else:
         card = OUT / (title + '.mcd')
         shutil.copy(resolution.CARD, card)
         done = subprocess.run(['timeout', '600', *command_of(program), '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none',
-                               replay, '--wav=%s' % wav, '--frames=9000', *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                               replay, '--wav=%s' % wav, '--frames=9000', *options, *shape], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         code, log = done.returncode, done.stdout.decode('latin1')
         (OUT / (title + '.log')).write_text(log)
         same_card = card.read_bytes() == Path(resolution.CARD).read_bytes()
@@ -204,10 +213,10 @@ def replayed(name, place, record, first, program):
     screen = re.search(r'state-test: screen: ([^\r\n]*)', log)
     noise = compare_sounds(first, second_sounds(log, wav))
     wav.unlink(missing_ok=True)
-    fine = (not code and screen and all(line.startswith(but) for line in others) and memory <= most and noise and not noise[0][0]
-            and (others or screen[1].startswith('0 pictures')) and same_card)
-    return bool(fine), 'taken up from the %s %s: memory %d words; screen %s; sound %s%s%s%s' % (
-        place, 'ok' if fine else 'FAILS', memory, screen and screen[1], noise, '; exit %d' % code if code else '',
+    fine = (not code and screen and all(line.startswith(but) or shape and line.startswith(BY_SETTINGS) for line in others) and memory <= most and noise and not noise[0][0]
+            and (others or shape or screen[1].startswith('0 pictures')) and same_card)
+    return bool(fine), 'taken up from the %s%s %s: memory %d words; screen %s; sound %s%s%s%s' % (
+        place, ' in another shape' * bool(shape), 'ok' if fine else 'FAILS', memory, screen and screen[1], noise, '; exit %d' % code if code else '',
         '' if same_card else '; THE CARD HAS CHANGED', ''.join('\n        ' + line for line in others))
 
 
@@ -221,9 +230,10 @@ def one_windows(name):
         code, log = play(path.stem, scene, '--state-test=%d:%d' % (at, count), '--state-record=%s' % path, '--wav=%s' % wav, program=program)
         if code or not path.exists():
             return False, '%s: the run of %s failed: exit %d' % (name, program, code)
-        fine, text = replayed(name, 'saves', path, first_sounds(log, wav), there)
-        good &= fine
-        lines.append('a state of %s %s' % (system.capitalize(), text))
+        for shape in (), SHAPE:
+            fine, text = replayed(name, 'saves', path, first_sounds(log, wav), there, shape and shape_of(name))
+            good &= fine
+            lines.append('a state of %s %s' % (system.capitalize(), text))
         wav.unlink()
         path.unlink()
     return good, name + ''.join('\n    ' + line for line in lines)
@@ -237,6 +247,12 @@ def windows(names):
     parts[1] = sorted(line.rstrip('\r') for line in parts[1])
     good = parts[0] == parts[1] and len(parts[0]) > 100
     print('the parts of both programs: %s' % ('the same' if good else 'DIFFERENT ' + ', '.join(sorted(set(parts[0]) ^ set(parts[1]))[:20])))
+    for program, there in (PROGRAM, WINDOWS), (WINDOWS, PROGRAM):
+        state, same_card = keep(program)
+        for start in 1, 2, 3:                       # the title, the field, the choice of a save
+            ok, text = one_case(('whole-of-' + Path(program).stem + '-' + Path(program).suffix[1:], state, None, start, there))
+            print(text)
+            good &= ok and same_card
     with ThreadPoolExecutor(4) as pool:
         for ok, text in pool.map(one_windows, [name for name in AGAIN if not names or name.startswith(tuple(names))]):
             print(text, flush=True)
@@ -421,7 +437,7 @@ def cases(good):
 def take(title, folder, start=3, program=PROGRAM, *options):
     card = OUT / (title + '.mcd')
     shutil.copy(resolution.CARD, card)
-    done = subprocess.run(['timeout', '300', program, '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none',
+    done = subprocess.run(['timeout', '300', *command_of(program), '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none',
                            '--states=%s' % folder, '--play=port/tests/states/take.play,slot=%d,from=%d,name=%s' % (
                                resolution.FIELD, start, OUT / title), '--intro' if start == 1 else '--skip-intro', *options],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -455,16 +471,23 @@ def one_case(case):
     return not wrong, '%-24s %s' % (title[5:], 'ok: ' + (says or 'taken up') if not wrong else 'FAILS: ' + '; '.join(wrong))
 
 
-def files(names):
+def keep(program=PROGRAM):
+    """the menu keeps a state: the file, and whether the card is as it was"""
     folder = OUT / 'kept'
     shutil.rmtree(folder, ignore_errors=True)
     card = OUT / 'kept.mcd'
     shutil.copy(resolution.CARD, card)
-    subprocess.run(['timeout', '300', PROGRAM, '--headless', '--fast', '--card1=%s' % card, '--card2=none', '--skip-intro', '--states=%s' % folder,
-                    '--play=port/tests/states/keep.play,slot=%d,name=%s' % (resolution.FIELD, OUT / 'kept')], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(['timeout', '300', *command_of(program), '--headless', '--fast', '--card1=%s' % card, '--card2=none', '--skip-intro',
+                    '--states=%s' % folder, '--play=port/tests/states/keep.play,slot=%d,name=%s' % (resolution.FIELD, OUT / 'kept')],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     good = card.read_bytes() == Path(resolution.CARD).read_bytes()
     state = (folder / 'state-01.wastate').read_bytes()
-    print('kept: %d bytes; the card %s' % (len(state), 'as it was' if good else 'HAS CHANGED'))
+    print('kept by %s: %d bytes; the card %s' % (program, len(state), 'as it was' if good else 'HAS CHANGED'))
+    return state, good
+
+
+def files(names):
+    state, good = keep()
     every = [(*case, 3, PROGRAM) for case in cases(state)]
     every += [('whole', state, None, 1, PROGRAM), ('whole', state, None, 2, PROGRAM), ('whole', state, None, 1, OTHER)]
     every += [(*case, 3, OTHER) for case in cases(state) if case[0] in ('turned', 'whole', 'part-newer')]
