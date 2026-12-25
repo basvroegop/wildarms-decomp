@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""battlespeed.py -- the option "Battle Speed": battles at two or three times their speed, menus and messages as ever; about three minutes
+"""battlespeed.py -- the option "Battle Speed": battles at two or three times their speed, menus and messages as ever; five minutes with JOBS=6
 
     port/pk port/tests/battlespeed.py [NAME...]
 
@@ -67,8 +67,8 @@ def run(title, play, *options, card=BEST, slot=0, limit=100, program=PROGRAM, lo
     copy = OUT / (title + '.mcd')
     shutil.copy(card, copy)
     names = dict(names, slot=slot, name=OUT / title)
-    done = subprocess.run(['timeout', str(limit), program, '--headless', '--fast', '--skip-intro', '--log=' + log, '--card2=none', '--card1=%s' % copy,
-                           '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), *options],
+    done = subprocess.run(['timeout', str(limit), program, '--headless', '--fast', '--skip-intro', '--log=' + log, '--card2=none',
+                           '--card1=%s' % copy, '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), *options],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     copy.unlink()
     log = done.stdout.decode('latin1')
