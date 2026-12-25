@@ -293,3 +293,12 @@ usual one is the original's. To find out:
 - Farther off shows more ground than the game draws: more tiles and figures at the sides, above and below, as the wide picture already gets them (`port/game/sides.c`, `strips.c`), and rooms that end inside the picture.
   Nearer needs nothing more, only the finer picture.
 - What lies on the screen and not on the ground (windows, letters, skies, light round the leader) stays as large as it is.
+
+**Battle speed** (user, 2026-12-25). A setting for how fast a battle goes, 1x (the original's, and the default), 1.5x, 2x or 3x, while its menus keep their usual pace. A button changes from one speed to the next during a
+battle: L3 (the left stick pressed) at first, and another one can be chosen beside those of fast forward. A corner of the picture shows the speed. What is known and what to find out:
+- It is fast forward (`port/sys/forward.c`) that lets go by itself: while the battle's menu is open (`RUNF_MENU`) and while a message has to be read, the game goes at its own pace. The music keeps its own as it does there.
+- A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "Battles at 60" has nothing to do then, and it costs less than that does.
+  At 1.5x the pictures come at an uneven pace on a screen of 60: to be looked at, or left out.
+- It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
+- L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
+- The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.
