@@ -301,6 +301,8 @@ static void PaintTile( const mapView_t *view, int x, int z, unsigned dots[TILE][
 
 /* ===== The picture ===== */
 
+#define WORTH_IT        100000                  // dots: a smaller picture is drawn at once, without waking the others
+
 // The middle colour of the game's dots from x0 to x1 - 1 and z0 to z1 - 1. Holes count as nothing.
 static unsigned Middle( unsigned dots[TILE][TILE], int x0, int z0, int x1, int z1 )
 {
@@ -386,27 +388,87 @@ static int IsShown( const mapDrawing_t *to, int x, int z )
 #define DARK            0xFF101018u
 #define LEADER_COLOUR   0xFFF83020u
 
-static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
+// The flat map goes into the picture row by row, over several cores (rows.c). A quarter of a tile is the same all over, so what does not have to be asked
+// of each dot is asked once for it: whether there is ground, whether it has been seen, and whether an edge can be near.
+typedef struct {
+    const mapDrawing_t  *to;
+    const viewRoom_t    *part;
+    int                 thick;                  // of the edge
+} flat_t;
+
+static int IsFree( int x, int z )               // in quarters
 {
-    int x, z, i, j, thick = to->size / 8 > 0 ? to->size / 8 : 1;
+    return x >= 0 && z >= 0 && x < groundW && z < groundH && ground[z][x] == FREE;
+}
 
-    for ( z = 0; z < to->h; z++ ) {
-        for ( x = 0; x < to->w; x++ ) {
-            int         mapX = to->left + x, mapZ = to->top + z, edge = 0;
-            int         tileX = part->x0 + mapX / to->size, tileZ = part->z0 + mapZ / to->size;
-            unsigned    colour;
+static int IsNearEdge( int x, int z, int thick, int size )
+{
+    int i, j;
 
-            if ( !IsGround( mapX, mapZ, to->size ) || !IsShown( to, tileX, tileZ ) ) {
+    for ( j = -thick; j <= thick; j++ ) {
+        for ( i = -thick; i <= thick; i++ ) {
+            if ( i * i + j * j <= thick * thick && !IsGround( x + i, z + j, size ) ) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// from and end: rows of the picture. A dot of free ground is asked for an edge only when one of the quarters around it, as far as an edge is thick, is not free.
+static void DrawGroundRows( const void *on, int who, int from, int end )
+{
+    const flat_t        *flat = on;
+    const mapDrawing_t  *to = flat->to;
+    int                 size = to->size, thick = flat->thick, z, x, next;
+
+    for ( z = to->top + from; z < to->top + end; z++ ) {
+        unsigned    *dots = &to->dots[( z - to->top ) * to->w - to->left];      // of column 0 of the map
+        int         quarterZ = ( 2 * z + 1 ) / size, above = ( 2 * ( z - thick ) + 1 ) / size, below = ( 2 * ( z + thick ) + 1 ) / size;
+
+        if ( z < 0 || quarterZ >= groundH ) {
+            continue;
+        }
+        above = z < thick ? -1 : above;
+        for ( x = to->left < 0 ? 0 : to->left; x < to->left + to->w; x = next ) {
+            int         quarterX = ( 2 * x + 1 ) / size, tileX = flat->part->x0 + quarterX / 2, tileZ = flat->part->z0 + quarterZ / 2, kind, isSeen, isInner;
+            unsigned    floor, edge;
+
+            if ( quarterX >= groundW ) {
+                break;
+            }
+            next = ( quarterX + 1 ) * size / 2;                   // the first dot of the next quarter
+            next = next > to->left + to->w ? to->left + to->w : next;
+            kind = ground[quarterZ][quarterX];
+            if ( kind == WALL || kind == HOLE || !IsShown( to, tileX, tileZ ) ) {
                 continue;
             }
-            for ( j = -thick; j <= thick && !edge; j++ ) {
-                for ( i = -thick; i <= thick && !edge; i++ ) {
-                    edge = i * i + j * j <= thick * thick && !IsGround( mapX + i, mapZ + j, to->size );
+            isSeen = IsSeen( to, tileX, tileZ );
+            floor = Covering( FLOOR_COLOUR, isSeen );
+            edge = Covering( EDGE_COLOUR, isSeen );
+            isInner = kind == FREE && IsFree( quarterX, above ) && IsFree( quarterX, below );
+            for ( ; x < next; x++ ) {
+                int before = x < thick ? -1 : ( 2 * ( x - thick ) + 1 ) / size, behind = ( 2 * ( x + thick ) + 1 ) / size;
+
+                if ( isInner && ( before == quarterX || ( IsFree( before, quarterZ ) && IsFree( before, above ) && IsFree( before, below ) ) )
+                     && ( behind == quarterX || ( IsFree( behind, quarterZ ) && IsFree( behind, above ) && IsFree( behind, below ) ) ) ) {
+                    dots[x] = floor;
+                } else if ( kind == FREE || IsGround( x, z, size ) ) {
+                    dots[x] = IsNearEdge( x, z, thick, size ) ? edge : floor;
                 }
             }
-            colour = edge ? EDGE_COLOUR : FLOOR_COLOUR;
-            to->dots[z * to->w + x] = Covering( colour, IsSeen( to, tileX, tileZ ) );
         }
+    }
+}
+
+static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
+{
+    const flat_t flat = { to, part, to->size / 8 > 0 ? to->size / 8 : 1 };
+
+    if ( to->w * to->h >= WORTH_IT ) {
+        Rows_Do( DrawGroundRows, &flat, to->h, 16 );
+    } else {
+        DrawGroundRows( &flat, 0, 0, to->h );
     }
 }
 
@@ -536,7 +598,6 @@ static int FirstTile( int dot, int size )
 // The tiles go into the picture over several cores (rows.c): first those that are not kept yet are made, then each row of tiles is
 // put into the picture. Two kinds may want the same place among those kept. The second one is made when it is put, by itself.
 #define NEW_MOST        2048                    // tiles of one picture that are made that way; what is more is made when it is put
-#define WORTH_IT        100000                  // dots: a smaller picture is drawn at once, without waking the others
 
 typedef struct {
     const mapDrawing_t  *to;
