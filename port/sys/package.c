@@ -149,7 +149,6 @@ const char *Package_FindDisc( void )
         if ( Port_OnMac() ) {
             // Beside the program, and in its own folder too: a Mac may start a program that was loaded from the network from another place than where it lies.
             Package_DataPath( "disc", folder );
-            *strrchr( folder, '/' ) = 0;
             Package_MakeFolders( folder );
             mkdir( folder, 0755 );
             if ( FindDiscIn( folder, path, other ) || ( Package_Path( "../../..", disc ) && FindDiscIn( disc, path, other ) ) ) {

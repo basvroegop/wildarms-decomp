@@ -9,9 +9,11 @@
 #include "game.h"
 
 // What Linux has and other systems do not is used only here and there, with another way beside it. PLAIN_POSIX (make HOST=plain) takes the other ways on Linux
-// as well, to see that they work.
+// as well, to see that they work, and has its files where a Mac has them.
 #if defined( __linux__ ) && !defined( PLAIN_POSIX )
 #define ON_LINUX
+#else
+#define AS_ON_MAC
 #endif
 
 /* ===== The block (block.c) ===== */

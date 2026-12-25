@@ -58,7 +58,7 @@ u32 Inside_Text( const char *text )
 
 u32 w2c_env_Host_System( struct w2c_env *unused )
 {
-#ifdef __APPLE__
+#ifdef AS_ON_MAC
     return 1;                                           // SYSTEM_MAC of port/wasm/inside/host.h
 #else
     return 0;

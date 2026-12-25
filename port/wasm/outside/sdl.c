@@ -34,7 +34,7 @@ static const char *const systemPlaces[] = {
 
 static void *Load( void )
 {
-#ifdef __APPLE__
+#ifdef AS_ON_MAC
     static const char   own[] = MAC_SDL;
 #else
     static const char   own[] = PACKAGE_SDL;

@@ -21,7 +21,7 @@ int Say_Box( const char *text )
     unsetenv( "LD_PRELOAD" );                   // Steam's, for games; these are programs of the system
     unsetenv( "LD_LIBRARY_PATH" );
 #ifdef __APPLE__
-    execlp( "osascript", "osascript", "-e", "on run words", "-e", "display alert \"Wild Arms\" message (item 1 of words)", "-e", "end run", text, NULL );
+    execlp( "osascript", "osascript", "-e", "on run argv", "-e", "display alert \"Wild Arms\" message (item 1 of argv)", "-e", "end run", text, NULL );
 #else
     execlp( "kdialog", "kdialog", "--title", "Wild Arms", "--error", text, NULL );
     execlp( "zenity", "zenity", "--error", "--title", "Wild Arms", "--text", text, NULL );

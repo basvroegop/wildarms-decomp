@@ -1,5 +1,6 @@
 // crash.c -- what happened when the 64-bit program faults: the place and the calls that led to it, by name
 #include <dlfcn.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -7,6 +8,11 @@
 #include <string.h>
 #include <unistd.h>
 #include <unwind.h>
+#ifdef __APPLE__
+#include <sys/ucontext.h>
+#else
+#include <ucontext.h>
+#endif
 #include "outside.h"
 
 #define CALLS_MOST      40
@@ -32,9 +38,8 @@ static void PrintName( const char *name )
     }
 }
 
-static _Unwind_Reason_Code PrintCall( struct _Unwind_Context *context, void *count )
+static void PrintPlace( void *place )
 {
-    void    *place = (void *)_Unwind_GetIP( context );
     Dl_info info;
 
     if ( dladdr( place, &info ) && info.dli_sname && !strncmp( info.dli_sname, INSIDE_PREFIX, strlen( INSIDE_PREFIX ) ) ) {
@@ -46,14 +51,54 @@ static _Unwind_Reason_Code PrintCall( struct _Unwind_Context *context, void *cou
 
         fprintf( stderr, "    %s (%s)\n", info.dli_sname ? info.dli_sname : "?", file ? file + 1 : info.dli_fname );
     }
+}
+
+static _Unwind_Reason_Code PrintCall( struct _Unwind_Context *context, void *count )
+{
+    PrintPlace( (void *)_Unwind_GetIP( context ) );
     return ++*(int *)count == CALLS_MOST ? _URC_END_OF_STACK : _URC_NO_REASON;
+}
+
+static _Thread_local const ucontext_t *faulted;         // the registers at a fault
+
+// On a Mac the way back need not lead through a signal, but there every function keeps a frame: where its caller's is, and behind that the place to go back to.
+static int PrintFrames( void )
+{
+#ifdef __APPLE__
+    uintptr_t   *frame, *next;
+    int         count;
+
+    if ( !faulted ) {
+        return 0;
+    }
+#ifdef __aarch64__
+    PrintPlace( (void *)__darwin_arm_thread_state64_get_pc( faulted->uc_mcontext->__ss ) );
+    frame = (uintptr_t *)__darwin_arm_thread_state64_get_fp( faulted->uc_mcontext->__ss );
+#else
+    PrintPlace( (void *)faulted->uc_mcontext->__ss.__rip );
+    frame = (uintptr_t *)faulted->uc_mcontext->__ss.__rbp;
+#endif
+    for ( count = 1; count < CALLS_MOST && frame && (uintptr_t)frame % sizeof( *frame ) == 0; count++ ) {
+        next = (uintptr_t *)frame[0];
+        PrintPlace( (void *)frame[1] );
+        if ( next <= frame ) {
+            break;
+        }
+        frame = next;
+    }
+    return 1;
+#else
+    return 0;
+#endif
 }
 
 void Crash_PrintCalls( void )
 {
     int count = 0;
 
-    _Unwind_Backtrace( PrintCall, &count );
+    if ( !PrintFrames() ) {
+        _Unwind_Backtrace( PrintCall, &count );
+    }
     fflush( stderr );
 }
 
@@ -118,6 +163,7 @@ static void OnSignal( int number, siginfo_t *info, void *context )
     u32 address;
 
     signal( number, SIG_DFL );
+    faulted = context;
     if ( number == SIGTERM ) {
         StopQuietly( "%s", strsignal( number ) );       // "timeout" ends a test that hangs: this says where
     }
