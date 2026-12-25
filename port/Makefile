@@ -73,9 +73,9 @@ RC_O      := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/rcheevos/src/*.c por
 
 all: $(PROGRAM) $(OUT)/tools/wavcheck
 
-$(MODTOOL): port/tools/modtool.c
+$(MODTOOL): port/tools/modtool.c port/tools/symbols.c port/tools/symbols.h
 	@mkdir -p $(@D)
-	gcc -O2 -Wall -o $@ $<
+	gcc -O2 -Wall -o $@ $(filter %.c,$^)
 
 $(OUT)/tools/wavcheck: port/tools/wavcheck.c
 	@mkdir -p $(@D)
