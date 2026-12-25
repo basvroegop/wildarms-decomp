@@ -25,14 +25,14 @@ void    Ui_Point( point_t what, float x, float y );
 void    Ui_Wheel( float rows );                                             // up is more than 0
 
 void    Ui_Begin( int isCovered );                                          // a picture; something will lie over it (Ui_Over), so "back" is not for the page
-void    Ui_End( void );                                                     // what was pressed is over
+int     Ui_End( void );                                                     // what was pressed is over. 1: something was, so this picture may be of before it
 void    Ui_Focus( int id );
 int     Ui_HasFocus( int id );
 void    Ui_Over( void );                                                    // what follows lies over the page: nothing of that can be reached
 int     Ui_Back( void );                                                    // whether the player wants to go back
 int     Ui_Extra( void );                                                   // the button X, or F2
 
-// One line about the keys or the buttons of the controller that the player uses; nothing for a pointer. extra: what Ui_Extra is for, or NULL.
+// One line about the keys or the buttons of the controller that the player uses; nothing for a pointer. What Ui_Back and Ui_Extra are for, or NULL.
 void    Ui_Hints( float x, float y, const char *back, const char *extra );
 
 int     Ui_Button( int id, float x, float y, float w, float h, const char *text, button_t kind );

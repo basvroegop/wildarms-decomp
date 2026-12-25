@@ -14,7 +14,7 @@ typedef struct {
 
 static spot_t   spots[MOST_SPOTS];              // of the picture that the player sees
 static int      spotCount;
-static int      focus, chosen = -1, isBack, isExtra, isUnderOther;
+static int      focus, chosen = -1, isBack, isExtra, isUnderOther, wasUsed;
 static device_t device = DEVICE_KEYS;
 static struct {
     float   x, y, downX, downY, downScroll;
@@ -236,13 +236,17 @@ void Ui_Begin( int isCovered )
     rows.count = 0;
 }
 
-void Ui_End( void )
+int Ui_End( void )
 {
+    int was = wasUsed;
+
+    wasUsed = 0;
     chosen = -1;
     isBack = isExtra = 0;
     if ( point.isDown && !SpotOf( point.downId ) ) {
         point.downId = -1;                      // another page: whatever is there now was not meant
     }
+    return was;
 }
 
 void Ui_Focus( int id )
@@ -265,6 +269,7 @@ int Ui_Back( void )
     int was = isBack && !isUnderOther;
 
     isBack &= !was;
+    wasUsed |= was;
     return was;
 }
 
@@ -273,6 +278,7 @@ int Ui_Extra( void )
     int was = isExtra && !isUnderOther;
 
     isExtra &= !was;
+    wasUsed |= was;
     return was;
 }
 
@@ -295,7 +301,9 @@ void Ui_Hints( float x, float y, const char *back, const char *extra )
         return;
     }
     x = Hint( x, y, names[device][0], "Choose" );
-    x = Hint( x, y, names[device][1], back );
+    if ( back ) {
+        x = Hint( x, y, names[device][1], back );
+    }
     if ( extra ) {
         x = Hint( x, y, names[device][2], extra );
     }
@@ -311,6 +319,7 @@ static int AddSpot( int id, float x, float y, float w, float h )
     }
     if ( chosen == id ) {
         chosen = -1;
+        wasUsed = 1;
         return 1;
     }
     return 0;

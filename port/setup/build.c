@@ -344,9 +344,11 @@ static void DiscOfCue( const char *cue, char *to )
     text[size > 0 ? size : 0] = 0;
     name = strstr( text, "FILE \"" );
     end = name ? strchr( name + 6, '"' ) : NULL;
-    if ( end && !memchr( name + 6, '/', end - name - 6 ) && !memchr( name + 6, '\\', end - name - 6 ) ) {
+    if ( end ) {                                                            // a folder in it is of the machine where the image was made
         *end = 0;
-        snprintf( to, PATH_MOST, "%.*s%s", length, cue, name + 6 );
+        for ( name = end; name[-1] != '"' && name[-1] != '/' && name[-1] != '\\'; name-- ) {
+        }
+        snprintf( to, PATH_MOST, "%.*s%s", length, cue, name );
     }
 }
 
@@ -427,15 +429,16 @@ int Build_FolderLooksRight( const char *path, char *message, int size )
     return 1;
 }
 
+// The program itself, for a folder of its name in the player's "Games" is something else.
 int Build_HasGame( const char *folder )
 {
-    static const char *const    programs[] = { "Holmcross", "Holmcross.exe", "Holmcross.app" };
+    static const char *const    programs[] = { "Holmcross", "Holmcross.exe", "Holmcross.app/Contents/MacOS/Holmcross" };
     char                        path[PATH_MOST];
     unsigned                    i;
 
     for ( i = 0; i < sizeof( programs ) / sizeof( programs[0] ); i++ ) {
         snprintf( path, sizeof( path ), "%s/%s", folder, programs[i] );
-        if ( System_Look( path, NULL ) != THERE_NOT ) {
+        if ( System_Look( path, NULL ) == THERE_FILE ) {
             return 1;
         }
     }
@@ -666,14 +669,11 @@ static int MoveIn( build_t *build, const char *from, const char *to, const char 
 // A folder with a game in it may have names of ours, which are replaced. In any other they are somebody's files. "names" gets what the new game has at its top.
 static int CheckNames( build_t *build, names_t *names )
 {
-    const char  *program = build->parts.programTo;
-    char        top[260];
-    int         i;
+    int i, isOurs = Build_HasGame( build->order.game );
 
-    snprintf( top, sizeof( top ), "%.*s", (int)strcspn( program, "/" ), program );
     names->count = 0;
     System_List( build->fresh, AddName, names );
-    for ( i = 0; i < names->count && !Has( build->order.game, top ); i++ ) {
+    for ( i = 0; i < names->count && !isOurs; i++ ) {
         if ( Has( build->order.game, names->names[i] ) ) {
             return Build_Fail( build, "There are other files in the folder for the game, and one of them is called \"%s\", as one of the game's. Please choose an empty folder:\n%s",
                                names->names[i], build->order.game );
@@ -682,16 +682,28 @@ static int CheckNames( build_t *build, names_t *names )
     return 1;
 }
 
+static int NameIn( const names_t *names, const char *name )
+{
+    int i;
+
+    for ( i = 0; i < names->count && strcmp( names->names[i], name ); i++ ) {
+    }
+    return i < names->count;
+}
+
 static int Place( build_t *build )
 {
     const char  *game = build->order.game;
     names_t     *names = calloc( 1, sizeof( *names ) );
     char        disc[PATH_MOST];
+    long long   size = 0;
     int         i, good = 1;
 
     if ( build->order.copyDisc ) {                                          // first what takes long
+        snprintf( disc, sizeof( disc ), "%s/" DISC_NAME, game );
+        System_Look( disc, &size );
         snprintf( disc, sizeof( disc ), "%s/" DISC_NAME, build->fresh );
-        if ( !Has( game, DISC_NAME ) && !CopyFile( build, build->order.disc, disc, 0, DISC_BYTES / MB ) ) {
+        if ( size != DISC_BYTES && !CopyFile( build, build->order.disc, disc, 0, DISC_BYTES / MB ) ) {
             free( names );
             return 0;
         }
@@ -729,6 +741,10 @@ static int Place( build_t *build )
                 Build_Log( build, "%s: cannot be brought back (%s); it is in setup-old\n", names->names[i], System_Why() );
             }
         }
+    }
+    if ( good && build->order.disc && !NameIn( names, DISC_FILE ) ) {       // the older game's, which is of a place that counts no more
+        snprintf( disc, sizeof( disc ), "%s/" DISC_FILE, game );
+        System_RemoveTree( disc );
     }
     free( names );
     if ( good && !System_RemoveTree( build->old ) ) {

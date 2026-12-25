@@ -148,7 +148,7 @@ for system; do
         esac
     } > "$files/parts.txt"
     # README.txt has paragraphs that are for one system only, under a line that names it
-    awk -v system="${system%%-*}" '/^\[.*\]$/ { skip = $0 != "[all]" && index( $0, system ) == 0; next } !skip' port/setup/README.txt > "$out/README.txt"
+    awk -v name="${system%%-*}" '/^\[.*\]$/ { skip = $0 != "[all]" && index( $0, name ) == 0; next } !skip' port/setup/README.txt > "$out/README.txt"
     cp -r "$tree/game/licences" "$files/licences" 2> /dev/null || cp -r "$tools/game/Holmcross.app/Contents/Resources/licences" "$files/licences"
     sh port/setup/licences.sh "$files/licences" "$TOOLS/zig"
     [ "$system" != windows ] || sed -i 's/\r*$/\r/' "$out/README.txt" "$files"/licences/*.txt

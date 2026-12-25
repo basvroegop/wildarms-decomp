@@ -17,7 +17,7 @@ if ($StopId) {      # started by the test stop below, for this gives up its own 
     exit [int](-not $good)
 }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$setup = Join-Path $Download 'holmcross-setup.exe'
+$setup = Join-Path $Download 'files\holmcross-setup.exe'
 $game = Join-Path $In ("My games\W" + [char]0xEF + "ld " + [char]0x8352 + [char]0x91CE)
 New-Item -ItemType Directory -Force $In | Out-Null
 
@@ -72,7 +72,7 @@ foreach ($test in $Tests -split ',') {
         if (Test-Path "$In\x") { throw 'it has made a folder' }
     }
     'long' {            # as long as Windows allows, and one letter more
-        $longest = [int]((Get-Content "$Download\parts.txt" | Where-Object { $_ -match '^longest' }) -split "`t")[1]
+        $longest = [int]((Get-Content "$Download\files\parts.txt" | Where-Object { $_ -match '^longest' }) -split "`t")[1]
         $room = 259 - 1 - $longest - '\setup-work'.Length
         $path = "$In\l"; while ($path.Length -lt $room - 60) { $path += '\' + ('o' * 40) }; $path += '\' + ('p' * ($room - $path.Length - 1))
         Wants (Setup (@("--disc=$Disc", "--to=${path}q") + $more)) '1 letters too long'

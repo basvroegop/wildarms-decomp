@@ -280,10 +280,13 @@ static int DrawHome( void )
     if ( FootButton( ID_BUILD, now.hasGame ? "Build it again" : "Build the game", BUTTON_MAIN ) ) {
         StartBuild();
     }
-    if ( FootButton( ID_QUIT, "Quit", BUTTON_PLAIN ) || Ui_Back() ) {
+    if ( FootButton( ID_QUIT, "Quit", BUTTON_PLAIN ) ) {
         now.isOver = 1;
     }
-    Hints( "Quit", NULL );
+    if ( Ui_Back() ) {                                      // once too often is not to be the end
+        Ui_Focus( ID_QUIT );
+    }
+    Hints( NULL, NULL );
     return moves;
 }
 
@@ -350,9 +353,10 @@ static int IsTop( const char *folder )
     return !strcmp( folder, "/" ) || ( folder[1] == ':' && !folder[2 + ( folder[2] == '/' )] );
 }
 
+// "to" may be "folder" itself.
 static void FolderAbove( const char *folder, char *to )
 {
-    snprintf( to, PATH_MOST, "%s", folder );
+    memmove( to, folder, strlen( folder ) + 1 );
     *strrchr( to, '/' ) = 0;
     if ( !*to || ( to[1] == ':' && !to[2] ) ) {
         strcat( to, "/" );
@@ -453,9 +457,9 @@ static void DrawEntry( int i, float x, float y, float w, int isOn )
 
         Draw_Ring( x + 23, y + 22, 11, 0, isIt ? INK_GREEN : 0xAFB8C1 );
         Draw_Ring( x + 23, y + 22, 3.5f, 0, PAPER_WHITE );
-        snprintf( text, sizeof( text ), entry->size >= 10000000 ? "%.0f MB" : "%.1f MB", entry->size / 1e6 );
-        if ( isIt ) {
-            strcat( text, ", the right size" );
+        *text = 0;
+        if ( entry->size >= 1000000 ) {
+            snprintf( text, sizeof( text ), "%.0f MB%s", entry->size / 1e6, isIt ? ", the right size" : "" );
         }
         wide = Draw_Width( 15, text ) + 16;
         Draw_Text( x + w - wide + 4, y + 11, 15, isIt ? INK_GREEN : INK_PALE, text );
@@ -637,6 +641,7 @@ static int DrawDone( void )
     float       left = Left(), wide = Wide(), y = 116;
     const char  *entry = Desktop_EntryName();
     making_t    making;
+    int         minutes = (int)work.progress.seconds / 60;
     char        text[200], said[sizeof( work.said )];
 
     System_Lock( work.lock );
@@ -644,8 +649,11 @@ static int DrawDone( void )
     strcpy( said, making == ENTRY_IS_OVER ? work.said : "" );
     System_Unlock( work.lock );
 
-    snprintf( text, sizeof( text ), "Built and tried out in %d minute%s and %d seconds.", (int)work.progress.seconds / 60, (int)work.progress.seconds / 60 == 1 ? "" : "s",
-              (int)work.progress.seconds % 60 );
+    if ( minutes ) {
+        snprintf( text, sizeof( text ), "Built and tried out in %d minute%s and %d seconds.", minutes, minutes == 1 ? "" : "s", (int)work.progress.seconds % 60 );
+    } else {
+        snprintf( text, sizeof( text ), "Built and tried out in %d seconds.", (int)work.progress.seconds );
+    }
     Title( "Holmcross is ready", text );
     Draw_Text( left, y, 14, INK_PALE, "The game is in" );
     Draw_Path( left, y + 20, wide, 18, INK, now.game );
@@ -658,7 +666,7 @@ static int DrawDone( void )
         Draw_Text( left, y + 46, 14, INK_PALE, "Leave it there. When you move it, start Setup again and choose it at its new place." );
         y += 84;
     }
-    Draw_Lines( left, y, wide, 16, INK_PALE, "In the game, both sticks pressed together, or F1, open the settings. This folder of Setup can go when you want it to." );
+    Draw_Lines( left, y, wide, 16, INK_PALE, "In the game, press both sticks together, or F1, for the settings. Setup can be deleted now, or kept for the next time." );
     y += 62;
     if ( making == ENTRY_RUNS ) {
         Draw_Text( left, y, 17, INK, "One moment..." );
@@ -683,10 +691,13 @@ static int DrawDone( void )
     if ( FootButton( ID_SHOW, "Show the folder", BUTTON_PLAIN ) ) {
         Desktop_ShowFolder( now.game );
     }
-    if ( FootButton( ID_CLOSE, "Close", BUTTON_PLAIN ) || Ui_Back() ) {
+    if ( FootButton( ID_CLOSE, "Close", BUTTON_PLAIN ) ) {
         now.isOver = 1;
     }
-    Hints( "Close", NULL );
+    if ( Ui_Back() ) {
+        Ui_Focus( ID_CLOSE );
+    }
+    Hints( NULL, NULL );
     return making == ENTRY_RUNS;
 }
 
@@ -794,8 +805,7 @@ int Pages_Draw( float w, float h )
     } else if ( now.page == PAGE_WORK && now.isAsking == 1 ) {
         DrawQuestion();
     }
-    Ui_End();
-    return moves || now.page != page;
+    return Ui_End() || moves || now.page != page;
 }
 
 void Pages_Close( void )
@@ -833,7 +843,8 @@ const char *Pages_Title( void )
         }
         return work.title;
     }
-    return now.page == PAGE_DONE ? "Holmcross is ready" : "Holmcross Setup";
+    return now.page == PAGE_DONE ? "Holmcross is ready" : now.page == PAGE_FAILED ? "That did not work - Holmcross Setup" : now.page != PAGE_BROWSE ? "Holmcross Setup" :
+           browse.forFolder ? "Where the game goes - Holmcross Setup" : "Choose the disc image - Holmcross Setup";
 }
 
 const char *Pages_Name( void )

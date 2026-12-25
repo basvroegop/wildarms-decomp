@@ -30,7 +30,7 @@ How to start it:
 [all]
 3. Setup looks for the disc image by itself, in your folders and on drives that are connected. If it finds none, choose it: the .bin
    file, or the .cue that belongs to it. Choose the folder for the game, and whether the game reads the disc image from where it lies
-   or gets a copy of its own. Then "Build the game". It takes a minute or some, and you can go on using the machine.
+   or gets a copy of its own. Then "Build the game". It takes some minutes, and you can go on using the machine.
 [linux]
 4. When it is ready: "Play", and "Add to Steam", which also puts the game in the application menu. From then on it is in Steam's
    library, on a Steam Deck in the game mode too.
