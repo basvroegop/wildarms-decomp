@@ -1,4 +1,4 @@
-// controller.c -- the game's "Controller Config." with three rows more: the buttons of fast forward and of the maps
+// controller.c -- the game's "Controller Config." with four rows more: the buttons of fast forward, of the speed of battles and of the maps
 //
 // The screen is src/main/menu_controller.c's, and works as it does there. It is written again here, as the rows need room: they
 // stand below "Dash", the window is that much higher and a little wider, and the places for the buttons lie further to the right.
@@ -9,25 +9,26 @@
 // take buttons the game does not know as well, such as the sticks pressed; the game's rows do not.
 //
 // The game's rows go where they always went, into its table of actions and with that into the save. The others are settings of the
-// port (forward.c, minimap.c).
+// port (forward.c, battlespeed.c, minimap.c).
 #include "common.h"
 #include "main/main.h"
 #include "controller.h"
 #include "state.h"
 
-#define PORT_ROWS       3
+#define PORT_ROWS       4
 
 enum {                                          // the game's first, CTRLROW_MENU to CTRLROW_DASH
     ROW_PORTS = CTRLROW_DASH + 1,
+    ROW_BATTLE_SPEED = ROW_PORTS + 2,
     ROW_RESET = ROW_PORTS + PORT_ROWS,
     ROW_EXIT,
     ROW_COUNT
 };
 
 #define PANEL_X         36                      // the game's: 48, 40, 224 x 160
-#define PANEL_Y         17
+#define PANEL_Y         10
 #define PANEL_W         248
-#define PANEL_H         198
+#define PANEL_H         211
 #define COLUMN_X        104                     // 80
 #define COLUMN_W        64
 #define ROW_Y( row )    ( ( row ) * 13 + ( ( row ) >= ROW_RESET ? 39 : 32 ) )
@@ -42,10 +43,11 @@ static s32  buttons[ROW_RESET][2];              // by number, 0 none
 static const struct {
     char        *text;
     int         *buttons;                       // the two, by number
-    const int   *on[2];                         // both 0: what they are for is off in the settings
+    const int   *on[2];                         // both 0: what they are for is off in the settings; NULL: it never is
 } portRows[PORT_ROWS] = {
     { "Fast forward", forwardButtons[0], { &forwardSpeed, &forwardSpeed } },
     { "Fast on/off", forwardButtons[1], { &forwardSpeed, &forwardSpeed } },
+    { "Battle Speed", battleSpeedButtons },
     { "Map", mapButtons, { &largeMap, &smallMap } },
 };
 
@@ -91,6 +93,11 @@ static void DrawExtra( u_long *ot, s32 buf, s32 number, s32 x, s32 y )
     }
 }
 
+static s32 IsOff( s32 row )
+{
+    return portRows[row].on[0] && !*portRows[row].on[0] && !*portRows[row].on[1];
+}
+
 void __wrap_Menu_DrawController( u_long *ot, s32 buf )
 {
     s32     n, i, j, x, colour;
@@ -103,7 +110,7 @@ void __wrap_Menu_DrawController( u_long *ot, s32 buf )
             Menu_Printf( COLUMN_X, ROW_Y( i ), textColour, 0, controllerTexts[CTRLTEXT_RESET + i - ROW_RESET] );
             continue;
         }
-        colour = i >= ROW_PORTS && !*portRows[i - ROW_PORTS].on[0] && !*portRows[i - ROW_PORTS].on[1] ? COLOUR_DIM : textColour;
+        colour = i >= ROW_PORTS && IsOff( i - ROW_PORTS ) ? COLOUR_DIM : textColour;
         Menu_Printf( 16, ROW_Y( i ), colour, 0,
                      i >= ROW_PORTS ? portRows[i - ROW_PORTS].text : controllerTexts[CTRLTEXT_ACTIONS + i] );
         for ( j = 0; j < 2; j++ ) {
@@ -143,6 +150,21 @@ void __wrap_Menu_DrawController( u_long *ot, s32 buf )
 
 /* ===== The screen ===== */
 
+// The buttons of the speed of battles are younger than those of the other port's rows: what an older settings.txt gives to both is not
+// theirs (battlespeed.c).
+static void ClearDouble( s32 row, s32 col )
+{
+    s32     i, j;
+
+    for ( i = ROW_PORTS; i < ROW_RESET; i++ ) {
+        for ( j = 0; j < 2; j++ ) {
+            if ( i != row && buttons[i][j] == buttons[row][col] ) {
+                buttons[row][col] = 0;
+            }
+        }
+    }
+}
+
 void __wrap_Menu_OpenController( void )
 {
     s32     i, j;
@@ -161,6 +183,9 @@ void __wrap_Menu_OpenController( void )
             buttons[i][j] = i >= ROW_PORTS ? portRows[i - ROW_PORTS].buttons[j]
                                           : Menu_GetButtonNumber( padActionMasks[controllerActions[i]][j] );
         }
+    }
+    for ( j = 0; j < 2; j++ ) {
+        ClearDouble( ROW_BATTLE_SPEED, j );
     }
 }
 
@@ -305,7 +330,7 @@ void __wrap_Menu_ControllerInput( s32 pad )
     }
 }
 
-/* ===== For fast forward and the maps ===== */
+/* ===== For fast forward, the speed of battles and the maps ===== */
 
 // The bytes of the controller's sixteen bits, which the game has the other way round.
 static u32 Turned( u32 bits )
@@ -330,5 +355,6 @@ u32 Controller_Needs( u32 wanted )
 
 /* ===== Save states (state.h) ===== */
 
-STATE_PART( 1, controllerOpen, buttons );
+STATE_PART( 1, controllerOpen );
+STATE_PART( 2, buttons );                       // 1 had no row for the speed of battles
 STATE_OUT( "primitives: made for each picture", tiles, lastTile, tileCount );

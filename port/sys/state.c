@@ -122,7 +122,16 @@ static void TurnTestPart( const void *from, void *to )
 }
 #endif
 
+// "Controller Config." while it is open: its row for the speed of battles came between the eighth and the last (port/game/controller.c).
+static void TurnControllerRows( const void *from, void *to )
+{
+    memset( to, 0, 10 * 2 * sizeof( int ) );
+    memcpy( to, from, 8 * 2 * sizeof( int ) );
+    memcpy( (int *)to + 9 * 2, (const int *)from + 8 * 2, 2 * sizeof( int ) );
+}
+
 static const olderPart_t    olderParts[] = {
+    { "game/controller.c:buttons", 1, 9 * 2 * sizeof( int ), TurnControllerRows },
 #ifdef OTHER_BUILD
     { "sys/statetest.c:testPart", 1, 2 * sizeof( int ), TurnTestPart },
 #endif

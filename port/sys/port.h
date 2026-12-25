@@ -281,6 +281,25 @@ int  Forward_IsOn( void );
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
 
+#define SIGN_W              13                      // a sign in the corner, of the console's dots, with its edge
+#define SIGN_H              11
+#define SIGN_MARGIN         6
+#define SIGN_TOP            SIGN_MARGIN
+
+int  Forward_SignLeft( int w );
+void Forward_DrawInCorner( int (*isWhite)( int x, int y ), unsigned *dots, int row, int w, int h, int more, int by );
+
+/* ===== The speed of battles (battlespeed.c) ===== */
+
+extern int  battleSpeed;                            // a setting: one less than the factor
+extern int  battleSpeedButtons[2];                  // settings: they go to the next speed (Input_ButtonOf)
+
+unsigned BattleSpeed_Look( unsigned held );         // the buttons now, on the game's thread; without those it keeps from the game
+int  BattleSpeed_Now( void );                       // the speed for the next vertical blank: 1 to 3
+void BattleSpeed_Frame( void );                     // the game waits for the screen: looks whether a window is in the sign's place
+void BattleSpeed_NextPicture( void );               // the screen gets the picture of the frame before
+void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
+
 /* ===== Input (input.c) ===== */
 
 // the controller's buttons, a set bit is held: the first byte the controller sends, then the second

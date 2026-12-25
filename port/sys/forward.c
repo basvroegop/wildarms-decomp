@@ -142,10 +142,6 @@ int Forward_Speed( void )
 
 /* ===== The sign: two triangles in the upper right corner, white with a dark edge. In the left one, when the small map has the right ===== */
 
-#define SIGN_W          13                              // of the console's dots, with the edge
-#define SIGN_H          11
-#define MARGIN          6
-
 static int IsWhite( int x, int y )
 {
     int away = y < 5 ? 5 - y : y - 5, i;
@@ -158,11 +154,18 @@ static int IsWhite( int x, int y )
     return 0;
 }
 
-// Into one row of a picture for the screen, of w x h of the console's dots, by times as many across and down.
-void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
+// Where a sign begins in a picture of so many of the console's dots.
+int Forward_SignLeft( int w )
+{
+    return smallMap == SMALLMAP_UPPER_RIGHT ? SIGN_MARGIN : w - SIGN_MARGIN - SIGN_W;
+}
+
+// A sign of SIGN_W x SIGN_H of the console's dots, with the edge, into one row of a picture for the screen, of w x h of the console's dots, by
+// times as many across and down.
+void Forward_DrawInCorner( int (*isWhite)( int x, int y ), unsigned *dots, int row, int w, int h, int more, int by )
 {
     int across = by * ( w - more > 320 ? 2 : 1 ), down = by * ( h > 256 ? 2 : 1 );
-    int y = row / down - MARGIN, left = smallMap == SMALLMAP_UPPER_RIGHT ? MARGIN : w * by / across - MARGIN - SIGN_W, x, i, j;
+    int y = row / down - SIGN_TOP, left = Forward_SignLeft( w * by / across ), x, i, j;
 
     if ( y < 0 || y >= SIGN_H || left < 0 ) {
         return;
@@ -172,13 +175,18 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 
         for ( j = -1; j <= 1; j++ ) {
             for ( i = -1; i <= 1; i++ ) {
-                near |= IsWhite( x + i, y + j );
+                near |= isWhite( x + i, y + j );
             }
         }
         for ( i = 0; near && i < across; i++ ) {
-            dots[( left + x ) * across + i] = IsWhite( x, y ) ? 0xF8F8F8 : 0x101010;
+            dots[( left + x ) * across + i] = isWhite( x, y ) ? 0xF8F8F8 : 0x101010;
         }
     }
+}
+
+void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
+{
+    Forward_DrawInCorner( IsWhite, dots, row, w, h, more, by );
 }
 
 /* ===== Save states (state.h) ===== */
