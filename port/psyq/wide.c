@@ -146,8 +146,9 @@ void Wide_BeginFrame( void )
         wipeQuick = quickWipe;
     }
     if ( stageOn ) {
-        const stageRange_t range = { scene.left, scene.right, scene.shift, scene.rise };
+        stageRange_t range = { scene.left, scene.right, scene.shift, scene.rise };
 
+        Zoomed_Say( &range );
         Stage_SetRange( IsSecond(), &range );
         Stage_Settle();
     }

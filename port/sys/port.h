@@ -547,6 +547,7 @@ int  Stage_Down( int second );                      // so many rows further down
 // the console's; the console's own picture lies shift columns further left and rise rows further up.
 typedef struct {
     int     left, right, shift, rise;
+    double  zoom, zoomLeft, zoomTop;                // the field is seen from nearer or farther (zoomed.h), 0: it is not. For the log
 } stageRange_t;
 
 void Stage_SetRange( int second, const stageRange_t *range );

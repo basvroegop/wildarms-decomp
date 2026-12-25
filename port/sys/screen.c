@@ -474,8 +474,13 @@ static void WritePng( const char *path, const displayArea_t *from )
     if ( from->staged ) {
         const stageRange_t *range = Stage_Range( from->y >= VRAM_H + STAGE_STEP );
 
-        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d, %d rows up", path, w, h, range->left + from->more / 2,
-                    range->right + from->more / 2 - 1, from->more / 2 - range->shift, range->rise );
+        char zoom[80] = "";
+
+        if ( range->zoom ) {
+            snprintf( zoom, sizeof( zoom ), ", zoom %.3f from %.3f, %.3f", range->zoom, range->zoomLeft, range->zoomTop );
+        }
+        Log_Always( "picture %s: %d x %d, columns %d to %d, the game's from %d, %d rows up%s", path, w, h, range->left + from->more / 2,
+                    range->right + from->more / 2 - 1, from->more / 2 - range->shift, range->rise, zoom );
     } else {
         Log_Always( "picture %s: %d x %d", path, w, h );
     }

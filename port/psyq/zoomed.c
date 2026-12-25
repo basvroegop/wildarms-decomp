@@ -90,6 +90,15 @@ void Zoomed_Forget( void )
     isThere = 0;
 }
 
+void Zoomed_Say( stageRange_t *range )
+{
+    if ( isThere ) {
+        range->zoom = view.by;
+        range->zoomLeft = view.left;
+        range->zoomTop = view.top;
+    }
+}
+
 int Zoomed_Follows( const unsigned long *word, int *x, int *y )
 {
     if ( !isThere || (const char *)word < (const char *)view.follows || (const char *)word >= (const char *)view.follows + view.followsSize ) {

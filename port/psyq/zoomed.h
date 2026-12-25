@@ -2,6 +2,8 @@
 #ifndef PORT_ZOOMED_H
 #define PORT_ZOOMED_H
 
+#include "../sys/port.h"
+
 // Places are those of the list's shapes, in the console's dots.
 typedef struct {
     double          left, top;                  // what lies at the picture's upper left corner. Its first row is the console's row 0, which the
@@ -32,6 +34,7 @@ void Zoomed_End( void );                        // the list is complete
 int  Zoomed_IsThere( void );                    // the picture that is drawn now has one
 void Zoomed_Draw( void );                       // at the place of the field in the game's list
 void Zoomed_Forget( void );
+void Zoomed_Say( stageRange_t *range );         // where its view stands
 int  Zoomed_Follows( const unsigned long *word, int *x, int *y );
 void Zoomed_Paint( int second, int row0, int row1 );    // these rows of the stage
 
