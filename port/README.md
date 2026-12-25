@@ -1236,7 +1236,7 @@ Nothing in a battle of this game goes by the player's timing: there is no wheel 
 - With R3 it opens the port's menu, so a stick counts when it is let go and the other one was not pressed meanwhile.
 - A `settings.txt` from before may have L3 or F for fast forward or for the maps already. It is theirs then, and "Battle Speed" has only its other one, until the player chooses.
 
-**The sign,** "2 x" or "3 x", stands in the upper right corner for as long as a battle goes, also while its menu is open: it says what is set. After a change to 1 x that is there for a second and a quarter.
+**The sign,** "2x" or "3x", stands in the upper right corner for as long as a battle goes, also while its menu is open: it says what is set. After a change to 1 x that is there for a second and a quarter.
 It makes way for a window in that corner, and for fast forward's two triangles. Like those it is only in the picture for the screen.
 
 **1.5 x** was tried and left out. On a screen of 60 Hz two of three pictures stay for one blank and the third for two, fifteen times a second: walking and the camera stutter, which 30 pictures a second at an even pace
