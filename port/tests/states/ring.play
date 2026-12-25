@@ -42,9 +42,9 @@ press cross                                         # the page once more
 wait 16
 press circle
 wait 16
-press down
+press up
 wait 6
-press cross                                         # "Settings"
+press cross                                         # "Achievements"
 wait 16
 press circle
 wait 16

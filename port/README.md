@@ -233,7 +233,7 @@ real sound and a controller on Windows.
 ## The settings menu
 
 All settings are in one menu, in five parts; before them are the achievements and the save states, which open a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has three icons more, above "Options": "Achievements", "Save states" and "Settings", each with its page. The other parts are pages behind the entries of the game's Options window that they belong to; "Map" is an entry more there.
+of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
@@ -319,13 +319,13 @@ at any moment ends with the same memory as one without; only the three lists of 
 video memory once the game has it there: a window that the player has drawn in the game's editor is the menu's as well.
 
 **The Options window** (`port/game/option.c`). Nothing in the game's source is changed for it: the linker leads the calls of the window's opening, update and drawing there (`WRAPPED` in
-`port/Makefile`), which are written again for ten lines instead of nine, at the original's distance; a line of help there has room for 30 letters. Everything else knows the entries by the original's numbers, so what the window hands on is
+`port/Makefile`), which are written again for eleven lines instead of nine; a line of help there has room for 30 letters. Everything else knows the entries by the original's numbers, so what the window hands on is
 translated. Page and window are not open at the same time: the menu holds the game, closes, and says which of the original's pages was chosen (`SetMenu_TakeOriginal`).
 
 **The icons of the main menu** (`port/game/mainmenu.c`). The same way: the game's function goes on doing all it did for its six, and does not know of ours. While the cursor is on one of those, the
 game's own number stands on "Options", and the light, the growing, the sounds and the line of help are done as the game does them. So everything that counts icons (the windows, the battle's rings) is as it was, and a state
-goes from a port without these icons to one with them and back. Nine do not fit above the line of help at the original's 20 dots, so all stand 18 apart, first to last; that is done while they are drawn. The pictures
-are the game's: the pocket watch from the tools as it is, and the goblet and the gear from its lists on the ground of a tool's icon. In a wider picture they go to its right edge with the others.
+goes from a port without these icons to one with them and back. Eight just fit above the line of help, at the original's distance; "Options" moves down for them while it is drawn. The pictures
+are the game's: the pocket watch from the tools as it is, and the goblet from its lists on the ground of a tool's icon. In a wider picture they go to its right edge with the others.
 
 ## How the data and the overlays work
 
@@ -610,7 +610,7 @@ the leader walks to the edge of the picture as in the original, only further fro
 | | to the left | to the right | in the middle, as before |
 |---|---|---|---|
 | in a battle | the monsters, the status of whose turn it is, the equipment | the party | the ring, messages, items, skills, Force, formation, Auto Battle, the list of equipment |
-| the main menu | the party, and Equip and Auto Battle, which open against its right side | the six icons | items, skills, status, options, Tools, the lists |
+| the main menu | the party, and Equip and Auto Battle, which open against its right side | the eight icons | items, skills, status, options, Tools, the lists |
 
 Text boxes, shops, the results and all whole screens stay in the middle. There is no setting: it goes with the shape of the picture, and at 4:3 nothing moves.
 The game's own places do not change, so all that goes by them (the cursor, the numbers, which window lies over which) is as it was. Only on the wide picture
@@ -1523,7 +1523,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's three icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,

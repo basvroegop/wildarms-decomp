@@ -1,4 +1,4 @@
-// mainmenu.c -- the main menu's column of icons with three of the port's in it: "Achievements", "Save states" and "Settings"
+// mainmenu.c -- the main menu's column of icons with two of the port's in it: "Achievements" and "Save states"
 //
 // They stand between "Auto Battle" and "Options". The game's menu (src/main/menu_main.c) goes on knowing its own six: as long as the cursor
 // is on one of those it does all by itself, and what it keeps is as it was. While the cursor is on one of ours the game's own stands on
@@ -6,20 +6,18 @@
 // leads the calls here: WRAPPED in port/Makefile.) So a state with this menu open is good for a port that does not have these icons, and
 // one from such a port for this.
 //
-// Nine icons are more than the room above the line of help at the game's distance, so all of them stand a little closer together. That is
-// done while they are drawn, and the game's records keep their places.
+// Eight icons just fit above the line of help. "Options" moves down for them; that is done while it is drawn, and the game's record keeps its place.
 //
-// The pictures are the game's: the pocket watch of the tools as it is, and two of the small ones for lists on the ground of a tool's icon.
+// The pictures are the game's: the pocket watch of the tools as it is, and the goblet of the small ones for lists on the ground of a tool's icon.
 #include "common.h"
 #include "main/main.h"
 #include "option.h"
 #include "state.h"
 
-#define STEP            18                      // from one icon to the next; 20 in the original
-#define ICONS           9
-#define OWN             3
+#define STEP            20                      // from one icon to the next, as in the original
+#define ICONS           8
+#define OWN             2
 #define FIRST_OWN       5                       // the place of our first one
-#define GAME_ICONS      6
 #define ICON_OPTIONS    5                       // the game's number of its last one, which is the last here too
 
 #define PAD_UP          0x4000                  // what the pad's buttons are for a menu
@@ -42,18 +40,19 @@ typedef struct {
 #define TOOL_CLUT( n )  ( ( 256 + ( n ) ) << 6 | 1008 >> 4 )
 #define LIST_CLUT( n )  ( 499 << 6 | ( n ) )
 
-// The Tear Drop's icon, and what is ground in it over the drop.
-#define GROUND          { 0, 0, 16, 16, 128, 104, TOOLS, TOOL_CLUT( 8 ) }, { 4, 2, 3, 11, 139, 106, TOOLS, TOOL_CLUT( 8 ) }, \
-                        { 7, 2, 3, 11, 129, 106, TOOLS, TOOL_CLUT( 8 ) }, { 10, 2, 1, 11, 139, 106, TOOLS, TOOL_CLUT( 8 ) }
-
 static const struct {
     s32     page;
     char    *help;                              // 30 letters at most, and the colours: \021 and a number
     part_t  parts[PARTS];                       // from the back to the front
 } own[OWN] = {
-    { PAGE_ACHIEVEMENTS, "\0213Achievements:\0211 See your list", { GROUND, { 2, 2, 12, 12, 13 * 12, 4 * 12, LISTS, LIST_CLUT( 1 ) } } },
+    { PAGE_ACHIEVEMENTS, "\0213Achievements:\0211 See your list", {
+        { 0, 0, 16, 16, 128, 104, TOOLS, TOOL_CLUT( 8 ) },          // the Tear Drop's icon
+        { 4, 2, 3, 11, 139, 106, TOOLS, TOOL_CLUT( 8 ) },           // what is ground in it, over the drop
+        { 7, 2, 3, 11, 129, 106, TOOLS, TOOL_CLUT( 8 ) },
+        { 10, 2, 1, 11, 139, 106, TOOLS, TOOL_CLUT( 8 ) },
+        { 2, 2, 12, 12, 13 * 12, 4 * 12, LISTS, LIST_CLUT( 1 ) },
+    } },
     { PAGE_STATES, "\0213Save states:\0211 Load or save one", { { 0, 0, 16, 16, 144, 104, TOOLS, TOOL_CLUT( 9 ) } } },
-    { PAGE_SETTINGS, "\0213Settings:\0211 Speed, battles, mods", { GROUND, { 2, 2, 12, 12, 3 * 12, 13 * 12, LISTS, LIST_CLUT( 1 ) } } },
 };
 
 // These are in the console's memory, where its BIOS had its own and nothing is now: a state has them as the game has its own (option.c has
@@ -69,8 +68,8 @@ typedef struct {
 #define PRIMS           ( (iconPrims_t (*)[OWN])0x8000F400 )        // [buffer][icon]
 
 static s32  cursorOn = 0;                       // which of ours the cursor is on, from 1; it stays when the menu closes, for "Cursor: Memory"
-static s32  bright[OWN] = { 0x80, 0x80, 0x80 };
-static s32  size[OWN] = { 16, 16, 16 };
+static s32  bright[OWN] = { 0x80, 0x80 };
+static s32  size[OWN] = { 16, 16 };
 
 extern s32  __real_Menu_RunMainMenu( s32 pad );
 extern void __real_Menu_StepSprites( void );
@@ -246,25 +245,21 @@ static void DrawIcon( u_long *ot, iconPrims_t *prims, const part_t *parts, s32 x
 
 void __wrap_Menu_DrawSprites( u_long *ot, s32 buf )
 {
-    s16 y[GAME_ICONS];
-    s32 i;
+    menuSprite_t    *options = &mainMenuSprites[ICON_OPTIONS];
+    s16             y = options->y;
+    s32             i;
 
     if ( !IsShown() || ( runFlags & RUNF_NO_WINDOWS ) ) {
         __real_Menu_DrawSprites( ot, buf );
         return;
     }
-    for ( i = 0; i < GAME_ICONS; i++ ) {
-        y[i] = mainMenuSprites[i].y;
-        mainMenuSprites[i].y = y[0] + ( i == ICON_OPTIONS ? ICONS - 1 : i ) * STEP;
-    }
     // Before the game's: in the list they then come after what sets the texture window for all of them.
     for ( i = 0; i < OWN; i++ ) {
-        DrawIcon( ot, &PRIMS[buf][i], own[i].parts, mainMenuSprites[0].x, y[0] + ( FIRST_OWN + i ) * STEP, size[i], bright[i] );
+        DrawIcon( ot, &PRIMS[buf][i], own[i].parts, options->x, y + i * STEP, size[i], bright[i] );
     }
+    options->y = y + OWN * STEP;
     __real_Menu_DrawSprites( ot, buf );
-    for ( i = 0; i < GAME_ICONS; i++ ) {
-        mainMenuSprites[i].y = y[i];
-    }
+    options->y = y;
 }
 
 /* ===== Save states (state.h) ===== */

@@ -779,7 +779,7 @@ def filled_fights():
 
 # each: the side it goes to and its place on the console
 WINDOWS = {'party': (1, 216, 20, 96, 80), 'status': (-1, 30, 20, 176, 64), 'monsters': (-1, 8, 156, 112, 64), 'gear': (-1, 16, 88, 144, 128),
-           'members': (-1, 16, 24, 128, 192), 'equip': (-1, 144, 24, 144, 128), 'auto': (-1, 144, 24, 96, 112), 'icons': (1, 296, 24, 16, 160)}
+           'members': (-1, 16, 24, 128, 192), 'equip': (-1, 144, 24, 144, 128), 'auto': (-1, 144, 24, 96, 112), 'icons': (1, 296, 24, 16, 156)}
 IN_BATTLE, IN_MENU = ('party', 'status', 'monsters', 'gear'), ('members', 'equip', 'auto', 'icons')
 # pictures in which these stand free
 FREE = {'scene_menu.1': ('party', 'status', 'monsters'), 'scene_menu.2': ('party', 'monsters'), 'scene_menu.6': ('monsters',),
@@ -825,7 +825,7 @@ def windows():
         for title in FREE.get(name, ()):
             side, x, y, w, h = WINDOWS[title]
             was, now = (x + by) * 3, (x + by + side * by) * 3
-            rows = [row for row in range(h) if title != 'icons' or row % 18 < 16]           # between the icons the field is seen
+            rows = [row for row in range(h) if title != 'icons' or row % 20 < 16]           # between the icons the field is seen
             others = sum(before[y + row][was + i:was + i + 3] != after[y + row][now + i:now + i + 3] for row in rows for i in range(0, w * 3, 3))
             if others:
                 wrong.append('%s: %s has %d other dots' % (name, title, others))

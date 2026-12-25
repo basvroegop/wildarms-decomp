@@ -551,7 +551,7 @@ def ring(_):
     log = done.stdout.decode('latin1')
     assert done.returncode == 0, 'exit %d: %s' % (done.returncode, log[-500:])
     opened = re.findall(r'the menu opens(?:, page (.*))?', log)
-    assert opened == ['Save states', '', 'Save states', 'Settings'], 'opened: %s' % opened
+    assert opened == ['Save states', '', 'Save states', 'Achievements'], 'opened: %s' % opened
     kept, again = (compare.read_png(str(folder / ('ring-%s.png' % which))) for which in ('kept', 'again'))
     column = [[row[290:316] for row in rows[20:190]] for rows in (kept, again)]
     assert column[0] == column[1], 'the icons are others'

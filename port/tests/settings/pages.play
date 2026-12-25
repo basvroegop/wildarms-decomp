@@ -1,11 +1,11 @@
-# pages.play -- the pages of the port's settings behind the entries of the game's Options window, the three behind icons of the
+# pages.play -- the pages of the port's settings behind the entries of the game's Options window, the two behind icons of the
 #               main menu, and all of them together: slot=N,name=TEXT.  Pictures: $name-options.png, $name-screen.png ..
 include port/tests/load.play
 wait 60
 press triangle
 until running & 4
 wait 24
-loop 8                                              # to the ring's last entry
+loop 7                                              # to the ring's last entry
     press down
     wait 6
 end
@@ -43,14 +43,17 @@ wait 16
 shot $name-map.png
 press circle
 wait 16
-press circle                                        # to the icons
-wait 16
-press up
-wait 4
+loop 4
+    press down
+    wait 4
+end
+shot $name-options3.png
 press cross                                         # "Settings"
 wait 16
 shot $name-settings.png
 press circle
+wait 16
+press circle                                        # to the icons
 wait 16
 press up
 wait 4

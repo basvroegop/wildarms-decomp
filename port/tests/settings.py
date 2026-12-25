@@ -14,7 +14,7 @@ NAME picks checks by the start of their names; without one, all of them.
     closing         the button that closes the menu, or was held when it opened, does not reach the game
     quit            "Quit game", over the title, at the saves, in the field and in a battle: asked twice, and then as the window's close box:
                     exit code 0, what was changed in the settings file, the card as it was
-    ring            the three icons of the port in the game's main menu: with the cursor on each, each opens its page, and back to the icon
+    ring            the two icons of the port in the game's main menu: with the cursor on each, each opens its page, and back to the icon
     entry           the way in from the game's own Options window
     pages           the pages behind its other entries, and the way on from them to the game's own page and back
     frame           the menu has the windows that the player has drawn in the game's own editor
@@ -376,22 +376,22 @@ def ring():
         name, options = shape
         log = run('ring-' + name, *options, play='ring.play,slot=%d,name=%s/ring-%s' % (SLOT, OUT, name), card=True)
         opened = re.findall(r'the menu opens(?:, page (.*))?', log)
-        assert opened == ['Achievements', 'Save states', 'Settings', 'Settings'], 'opened: %s' % opened
+        assert opened == ['Achievements', 'Save states', 'Settings', 'Save states'], 'opened: %s' % opened
 
     list(POOL.map(one, RINGS.items()))
     for name in RINGS:
-        compare.sheet(OUT / ('ring-%s.png' % name), 3, *(OUT / ('ring-%s-%d.png' % (name, place)) for place in range(9)))
-    return 'nine icons, the last of them "Options"; each of the port\'s opens its page and is left with the cursor on it: ' + ', '.join(RINGS)
+        compare.sheet(OUT / ('ring-%s.png' % name), 3, *(OUT / ('ring-%s-%d.png' % (name, place)) for place in range(8)))
+    return 'eight icons, the last of them "Options"; each of the port\'s opens its page and is left with the cursor on it: ' + ', '.join(RINGS)
 
 
 def entry():
     log = run('entry', play='entry.play,slot=%d' % SLOT, card=True)
     opened = re.findall(r'the menu opens, page (.*)', log)
-    assert opened == ['Map', 'Controller'], 'opened: %s' % opened
+    assert opened == ['Settings', 'Controller'], 'opened: %s' % opened
     before, after = (compare.read_png(str(OUT / name)) for name in ('entry-2.png', 'entry-4.png'))
     changed = [y for y, rows in enumerate(zip(before, after)) if rows[0] != rows[1]]
-    assert not changed or max(changed) - min(changed) < 16, 'the Options window has changed'        # the cursor moves
-    return '"Map" between the original entries opens it, and it closes to the same window'
+    assert not changed or max(changed) - min(changed) < 14, 'the Options window has changed'        # the cursor moves
+    return '"Settings" after the original entries opens it, and it closes to the same window'
 
 
 def pages():

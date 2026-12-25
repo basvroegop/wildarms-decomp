@@ -162,7 +162,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
 | 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own | **done** (2026-12-25): `README.md`, "Save states" |
-| 6 | Achievements, save states and "Settings" as icons in the main menu, above "Options" (not one menu deeper), and the first two at the top of the whole menu; "Load" where it was "Go on from here"; the whole party with names and levels beside a state | **done** (2026-12-25) |
+| 6 | Achievements and save states as icons in the main menu, above "Options" (not one menu deeper), and at the top of the whole menu; "Load" where it was "Go on from here"; the whole party with names and levels beside a state | **done** (2026-12-25) |
 | 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
 | 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; a player has logged in (2026-12-25, Windows) |
 | 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
@@ -218,7 +218,7 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 | "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start, "Quit game" |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
-What the original has behind an entry is a line of the port's page; it opens as it was. "Settings", "Achievements" and "Save states" are icons in the main menu (2026-12-25, user: not one menu deeper), so the Options window has "Map" more than the original's and no other. The column of icons is full now.
+What the original has behind an entry is a line of the port's page; it opens as it was. "Achievements" and "Save states" are icons in the main menu (2026-12-25, user: not one menu deeper), so the Options window has "Map" and "Settings" more than the original's. The column of icons is full now.
 
 **The black strips.** Done (2026-12-24), see `README.md`, "The black strips above and below". There is something to draw there in every battle and in every room, so nothing had to be made
 larger. Films, the title, the choice of a save and the like have nothing there and are as they were.

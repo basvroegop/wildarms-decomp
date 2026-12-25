@@ -9,7 +9,7 @@ loop 3
     press triangle
     until running & 4
     wait 24
-    loop 8
+    loop 7
         press down
         wait 6
     end

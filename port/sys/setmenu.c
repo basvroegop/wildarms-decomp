@@ -7,7 +7,8 @@
 // memory card it does not open.
 //
 // What it opens by: both sticks pressed or F1 (input.c), entries of the game's own Options window (port/game/option.c), and icons of its main
-// menu (port/game/mainmenu.c). The first two give everything, in parts under headings; an entry or icon gives what belongs to it, a page. What is in it: the table in settings.c.
+// menu (port/game/mainmenu.c). The first two give everything, in parts under headings; an entry or icon gives what belongs to it, a page.
+// What is in it: the table in settings.c.
 //
 // The letters, the window's frame and the cursor are the game's, read from the player's disc (SY0.BIN) when it first
 // opens. In the game the frame is the one the player has made of it with the "Window" editor. Everything is drawn in 320 x 240

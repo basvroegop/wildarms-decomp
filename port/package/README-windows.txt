@@ -18,11 +18,11 @@ Start = characters and tools; left stick or direction pad. While a controller is
 (Settings can change that).
 Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2,
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
-Settings: press both sticks (L3 + R3) or F1 at any moment, or open the game's own menu, where they are behind the icon
-Settings and in Options behind Screen, Sound, Controller and Map: full screen, picture size, picture shape, black
-strips, resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the maps, the way
-into a battle, the 255 item fix, fast forward, the start (with or without the film). On the title and where you choose a
-save, Triangle (Y) opens them too.
+Settings: press both sticks (L3 + R3) or F1 at any moment, or open Options in the game's own menu, where they are
+behind Screen, Sound, Controller, Map and Settings: full screen, picture size, picture shape, black strips,
+resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the maps, the way into a
+battle, the 255 item fix, fast forward, the start (with or without the film). On the title and where you choose a save,
+Triangle (Y) opens them too.
 "Quit game" at the end of them ends the program: press it twice. What you have not saved is lost.
 They are kept in settings.txt beside the saves; delete that file to have everything as it came. The menu does not open
 over a film or while a save is read or written.

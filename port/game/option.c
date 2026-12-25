@@ -1,8 +1,8 @@
 // option.c -- the game's Options window with the port's settings in it
 //
 // The window's handlers are src/main/menu_status.c's, and do what they do there. Three of them are written again here (the linker leads the
-// calls here: WRAPPED in port/Makefile), for an entry more: "Map". The developers' version of the window, with its list of all maps, is left
-// as it is.
+// calls here: WRAPPED in port/Makefile), for two entries more: "Map" and "Settings". So the lines are closer together. The
+// developers' version of the window, with its list of all maps, is left as it is.
 //
 // An entry the port has options for opens a page of the port's settings menu over this window. Where the original has a page or a screen
 // of its own as well, that is a line of the port's page.
@@ -13,16 +13,16 @@
 #include "option.h"
 #include "state.h"
 
-#define LINE_H          16
-#define WINDOW_Y        14                      // 40 in the original: the last line stays clear of the line of help
-#define LINES           10
+#define LINE_H          14                      // 16 in the original
+#define WINDOW_Y        11                      // 40: the last line stays clear of the line of help
+#define LINES           11
 
 typedef struct {
     u8      col, row, palette;                  // the icon
     char    text[12];
 } entry_t;
 
-enum { ENTRY_MAP = OPTION_TELEPORT + 1 };       // behind the original's
+enum { ENTRY_MAP = OPTION_TELEPORT + 1, ENTRY_SETTINGS };       // behind the original's
 
 static const struct {
     s32             entry;
@@ -40,6 +40,7 @@ static const struct {
     { OPTION_ICON },
     { OPTION_WINDOW },
     { OPTION_LOAD },
+    { ENTRY_SETTINGS, PAGE_SETTINGS, &(const entry_t) { 3, 13, 1, "Settings" }, "Fast forward, battles, mods." },
 };
 
 static s32  handedOn = 0;                       // the cursor's line + 1 while the cursor is an entry
