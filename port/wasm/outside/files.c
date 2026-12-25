@@ -16,12 +16,26 @@
 #include <sys/uio.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #include "outside.h"
 
 #define ROOT            3
 #define WASI( name )    u32 w2c_wasi__snapshot__preview1_##name
 #define UNUSED          struct w2c_wasi__snapshot__preview1 *unused
 #define PATH_ROOM       ( PATH_MAX + 1 )
+
+// "/" has number 3 inside. Here too, as a rule: it is opened before anything else. Should a system's library have been earlier, that one keeps its 3, and
+// so no file of ours ever gets that number.
+static int  root = ROOT;
+
+#define Folder( number )    ( (number) == ROOT ? root : (int)( number ) )
+
+__attribute__(( constructor )) static void OpenRoot( void )
+{
+    root = open( "/", O_RDONLY | O_DIRECTORY | O_CLOEXEC );
+}
 
 extern char **environ;
 
@@ -99,11 +113,41 @@ u32 w2c_env_Host_Folder( struct w2c_env *unused, u32 to, u32 size )
     return strlen( At( to ) );
 }
 
+int Files_Program( char *to, int size )
+{
+#ifdef __APPLE__
+    char    path[PATH_MAX];
+    u32     room = sizeof( path );
+    char    *real = _NSGetExecutablePath( path, &room ) ? NULL : realpath( path, NULL );
+    int     length = real && strlen( real ) < size ? strlen( real ) : 0;
+
+    memcpy( to, real, length );
+    free( real );
+    return length;
+#else
+    int     length = readlink( "/proc/self/exe", to, size );
+
+    return length > 0 ? length : 0;
+#endif
+}
+
+u32 w2c_env_Host_ProgramFile( struct w2c_env *unused, u32 to, u32 size )
+{
+    return Files_Program( At( to ), size );
+}
+
 /* ===== Clocks ===== */
+
+// A Mac's CLOCK_MONOTONIC goes on while the machine sleeps, Linux's does not: the game is not to find hours gone by when the lid is opened.
+#ifdef __APPLE__
+#define CLOCK_AWAKE     CLOCK_UPTIME_RAW
+#else
+#define CLOCK_AWAKE     CLOCK_MONOTONIC
+#endif
 
 static clockid_t ClockOf( u32 number )
 {
-    static const clockid_t clocks[] = { CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_PROCESS_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID };
+    static const clockid_t clocks[] = { CLOCK_REALTIME, CLOCK_AWAKE, CLOCK_PROCESS_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID };
 
     return clocks[number & 3];
 }
@@ -120,6 +164,15 @@ WASI( clock_time_get )( UNUSED, u32 clock, u64 precision, u32 to )
 {
     DoubleWord( to ) = Now( clock );
     return 0;
+}
+
+// seconds that the clock on the wall is ahead of UTC at that time
+u32 w2c_env_Host_ZoneOffset( struct w2c_env *unused, u64 at )
+{
+    time_t      time = at;
+    struct tm   there;
+
+    return localtime_r( &time, &there ) ? there.tm_gmtoff : 0;
 }
 
 // Waits for one of several things. Ours only ever waits for a time: the first to come.
@@ -162,9 +215,18 @@ WASI( poll_oneoff )( UNUSED, u32 wanted, u32 events, u32 count, u32 happened )
 /* ===== Open files ===== */
 
 WASI( fd_close )( UNUSED, u32 file )                        { return RESULT( close( file ) ); }
-WASI( fd_sync )( UNUSED, u32 file )                         { return RESULT( fsync( file ) ); }
 WASI( fd_renumber )( UNUSED, u32 from, u32 to )             { return dup2( from, to ) < 0 || close( from ) ? Wrong() : 0; }
 WASI( fd_advise )( UNUSED, u32 file, u64 at, u64 size, u32 how )      { return 0; }
+
+WASI( fd_sync )( UNUSED, u32 file )
+{
+#ifdef F_FULLFSYNC
+    if ( fcntl( file, F_FULLFSYNC ) >= 0 ) {            // a Mac's fsync leaves it in the disk's own memory
+        return 0;
+    }
+#endif
+    return RESULT( fsync( file ) );
+}
 
 // a list of pieces: address and size of each
 static ssize_t Move( u32 file, u32 list, u32 count, int isWrite, off_t at )
@@ -177,7 +239,13 @@ static ssize_t Move( u32 file, u32 list, u32 count, int isWrite, off_t at )
         pieces[i].iov_base = At( Word( list + i * 8 ) );
         pieces[i].iov_len = Word( list + i * 8 + 4 );
     }
-    return at >= 0 ? pread( file, pieces[0].iov_base, count ? pieces[0].iov_len : 0, at ) : isWrite ? writev( file, pieces, count ) : readv( file, pieces, count );
+    if ( count == 0 ) {
+        return 0;
+    }
+    if ( count == 1 && at < 0 ) {
+        return isWrite ? write( file, pieces[0].iov_base, pieces[0].iov_len ) : read( file, pieces[0].iov_base, pieces[0].iov_len );
+    }
+    return at >= 0 ? pread( file, pieces[0].iov_base, pieces[0].iov_len, at ) : isWrite ? writev( file, pieces, count ) : readv( file, pieces, count );
 }
 
 static u32 Moved( ssize_t size, u32 to )
@@ -205,9 +273,9 @@ WASI( fd_seek )( UNUSED, u32 file, u64 by, u32 from, u32 to )
 WASI( fd_fdstat_get )( UNUSED, u32 file, u32 to )
 {
     struct stat status;
-    int         flags = fcntl( file, F_GETFL );
+    int         flags = fcntl( Folder( file ), F_GETFL );
 
-    if ( flags < 0 || fstat( file, &status ) ) {
+    if ( flags < 0 || fstat( Folder( file ), &status ) ) {
         return Wrong();
     }
     memset( At( to ), 0, 24 );
@@ -251,7 +319,7 @@ WASI( fd_filestat_get )( UNUSED, u32 file, u32 to )
 {
     struct stat status;
 
-    if ( fstat( file, &status ) ) {
+    if ( fstat( Folder( file ), &status ) ) {
         return Wrong();
     }
     GiveStatus( &status, to );
@@ -288,22 +356,11 @@ WASI( fd_prestat_dir_name )( UNUSED, u32 file, u32 to, u32 size )
     return 0;
 }
 
-__attribute__(( constructor )) static void OpenRoot( void )
-{
-    int folder = open( "/", O_RDONLY | O_DIRECTORY | O_CLOEXEC );
-
-    if ( folder != ROOT ) {
-        dup2( folder, ROOT );
-        close( folder );
-        fcntl( ROOT, F_SETFD, FD_CLOEXEC );
-    }
-}
-
 // The entries of a folder from number "from" on, as many as fit: the last one may be cut off, and is asked for again then.
 WASI( fd_readdir )( UNUSED, u32 file, u32 to, u32 size, u64 from, u32 used )
 {
     enum { HEAD = 24 };
-    int             copy = openat( file, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC );
+    int             copy = openat( Folder( file ), ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC );
     DIR             *folder = copy < 0 ? NULL : fdopendir( copy );
     struct dirent   *entry;
     u64             number = 0;
@@ -348,7 +405,7 @@ WASI( path_open )( UNUSED, u32 folder, u32 follow, u32 path, u32 length, u32 how
     if ( mode & O_DIRECTORY ) {
         mode = O_RDONLY | O_DIRECTORY;
     }
-    file = openat( folder, Path( path, length, name ), mode | O_CLOEXEC, 0644 );
+    file = openat( Folder( folder ), Path( path, length, name ), mode | O_CLOEXEC, 0644 );
     if ( file < 0 ) {
         return Wrong();
     }
@@ -361,7 +418,7 @@ WASI( path_filestat_get )( UNUSED, u32 folder, u32 follow, u32 path, u32 length,
     char        name[PATH_ROOM];
     struct stat status;
 
-    if ( fstatat( folder, Path( path, length, name ), &status, follow & 1 ? 0 : AT_SYMLINK_NOFOLLOW ) ) {
+    if ( fstatat( Folder( folder ), Path( path, length, name ), &status, follow & 1 ? 0 : AT_SYMLINK_NOFOLLOW ) ) {
         return Wrong();
     }
     GiveStatus( &status, to );
@@ -372,35 +429,44 @@ WASI( path_readlink )( UNUSED, u32 folder, u32 path, u32 length, u32 to, u32 siz
 {
     char name[PATH_ROOM];
 
-    return Moved( readlinkat( folder, Path( path, length, name ), At( to ), size ), used );
+    return Moved( readlinkat( Folder( folder ), Path( path, length, name ), At( to ), size ), used );
 }
 
 WASI( path_create_directory )( UNUSED, u32 folder, u32 path, u32 length )
 {
     char name[PATH_ROOM];
 
-    return RESULT( mkdirat( folder, Path( path, length, name ), 0755 ) );
+    return RESULT( mkdirat( Folder( folder ), Path( path, length, name ), 0755 ) );
 }
 
 WASI( path_unlink_file )( UNUSED, u32 folder, u32 path, u32 length )
 {
     char name[PATH_ROOM];
 
-    return RESULT( unlinkat( folder, Path( path, length, name ), 0 ) );
+    return RESULT( unlinkat( Folder( folder ), Path( path, length, name ), 0 ) );
 }
 
 WASI( path_remove_directory )( UNUSED, u32 folder, u32 path, u32 length )
 {
     char name[PATH_ROOM];
 
-    return RESULT( unlinkat( folder, Path( path, length, name ), AT_REMOVEDIR ) );
+    return RESULT( unlinkat( Folder( folder ), Path( path, length, name ), AT_REMOVEDIR ) );
 }
 
 WASI( path_rename )( UNUSED, u32 folder, u32 path, u32 length, u32 toFolder, u32 toPath, u32 toLength )
 {
     char name[PATH_ROOM], toName[PATH_ROOM];
 
-    return RESULT( renameat( folder, Path( path, length, name ), toFolder, Path( toPath, toLength, toName ) ) );
+    return RESULT( renameat( Folder( folder ), Path( path, length, name ), Folder( toFolder ), Path( toPath, toLength, toName ) ) );
+}
+
+u32 w2c_env_Host_SameFile( struct w2c_env *unused, u32 from, u32 to )
+{
+    if ( dup2( from, to ) < 0 ) {
+        return Wrong();
+    }
+    fcntl( to, F_SETFD, FD_CLOEXEC );
+    return 0;
 }
 
 u32 w2c_env_Host_RealPath( struct w2c_env *unused, u32 path, u32 to, u32 size )

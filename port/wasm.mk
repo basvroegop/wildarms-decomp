@@ -4,6 +4,9 @@
 # ordinary 64-bit compiler makes the program of that. What is an operating system's work is not in it: port/wasm/outside/. Nothing of this touches
 # the 32-bit builds, and all of it goes to build/port/wasm.
 #
+# The last arrow is port/wasm/host.mk, which a Mac does with its own compiler. Another processor: make WASM=1 HOST=arm64 (for qemu-aarch64), another way to speak
+# to the system: HOST=plain.
+#
 #     .c  --clang-->  .raw.s  --wasmtool-->  .s  --clang-->  .o  --wasm-ld-->  game.wasm  --wasm2c-->  game_*.c  --cc-->  wildarms
 OUT       := build/port/wasm
 SDK       := /opt/wasi-sdk
@@ -11,14 +14,6 @@ WABT      := /opt/wabt
 WCC       := $(SDK)/bin/clang --target=wasm32-wasip1-threads -pthread -msimd128 -matomics -mbulk-memory -fwrapv -fno-strict-aliasing -fsigned-char -Qunused-arguments
 WASMTOOL  := $(OUT)/tools/wasmtool
 NAMES     := $(OUT)/psyq.names
-
-# The compiler of the program itself. Another processor: make WASM=1 HOST=arm64 (static, so that qemu-aarch64 runs it without libraries of its own)
-HOST      := x86-64
-HOST_CC_x86-64 := gcc -m64
-HOST_CC_arm64  := aarch64-linux-gnu-gcc -static
-HOST_CC   := $(HOST_CC_$(HOST))
-HOST_OUT  := $(OUT)/$(HOST)
-PROGRAM   := $(HOST_OUT)/wildarms
 
 # The game's C, as port/Makefile has it for GCC. A variable that is never set holds 0 here, in every run and on every machine: on the console it
 # holds what an earlier call has left on the stack.
@@ -32,15 +27,16 @@ PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missin
 $(OUT)/ut0/src/ut0/card_files.o: GAME_CFLAGS += -include port/wasm/inside/card_files.h
 PSYQ_CFLAGS := -std=gnu11 -O2 $(PORT_WARN) -fno-builtin \
     -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
-SYS_CFLAGS  := -std=gnu11 -O2 $(PORT_WARN) -Wno-macro-redefined -Wno-parentheses -D_GNU_SOURCE -D_WASI_EMULATED_SIGNAL -Iport/wasm/inside/include
+SYS_CFLAGS  := -std=gnu11 -O2 $(PORT_WARN) -Wno-macro-redefined -Wno-parentheses -D_GNU_SOURCE -D_WASI_EMULATED_SIGNAL -Iport/wasm/inside/include -I/opt/sdl/include
 RC_CFLAGS   := -std=gnu11 -O2 -w -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include -Iport/rcheevos/src
 
 HEADERS   := $(wildcard include/*.h include/*/*.h port/include/*.h)
 PORT_H    := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h port/wasm/inside/*.h port/wasm/inside/include/*.h port/wasm/inside/include/*/*.h)
 MAKEFILES := port/Makefile port/wasm.mk
+all:
 
 # files of port/sys/ that are about an i386 processor or an operating system: port/wasm/inside/ has something for each
-REPLACED  := crash http lowmem cover twins soundtwins filmtwins window memory
+REPLACED  := crash http lowmem cover twins soundtwins filmtwins memory
 SYS_C     := $(filter-out $(REPLACED:%=port/sys/%.c),$(wildcard port/sys/*.c))
 INSIDE_C  := $(filter-out %/before.c %/first.c %/last.c,$(wildcard port/wasm/inside/*.c))
 RC_C      := $(wildcard port/rcheevos/src/*.c port/rcheevos/src/*/*.c)
@@ -48,8 +44,6 @@ PSYQ_O    := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))
 PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c)) $(OUT)/wasm/inside/before.o
 SYS_O     := $(patsubst port/%.c,$(OUT)/%.o,$(SYS_C) $(INSIDE_C) $(RC_C))
 
-.DEFAULT_GOAL := all
-all: $(PROGRAM)
 .PRECIOUS: %.raw.s %.s
 .SECONDARY:
 
@@ -111,7 +105,7 @@ $(OUT)/wasm/inside/%.o: port/wasm/inside/%.c $(PORT_H) $(WASMTOOL) $(MAKEFILES)
 	@$(WCC) $(SYS_CFLAGS) -Iport/sys -S -o $(@:.o=.raw.s) $<
 	@$(call FINISH,own - - -)
 
-$(OUT)/rcheevos/%.o: port/rcheevos/%.c $(MAKEFILES)
+$(OUT)/rcheevos/%.o: port/rcheevos/%.c $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(RC_CFLAGS) -S -o $(@:.o=.raw.s) $<
@@ -131,52 +125,42 @@ $(OUT)/link.o: $(OUT)/link.s
 # (port/README.md, 3). The table of functions grows no more: port/wasm/outside/calls.c reads it once.
 WASM_LDFLAGS := -Wl,--global-base=2097152,--no-stack-first,-z,stack-size=1048576,--import-memory,--import-table,--max-memory=536870912 \
     -Wl,--fatal-warnings,--error-limit=0,--gc-sections,--strip-debug,-Map=$(OUT)/game.map \
-    -Wl,--export=__stack_pointer,--export=lastResult -lwasi-emulated-signal
+    -Wl,--export=__stack_pointer,--export=lastResult,--export=frameCount,--export=malloc,--export=free -lwasi-emulated-signal
 
 $(OUT)/linked.wasm: $(ALL_O) $(OUT)/link.o $(OUT)/wasm/inside/first.o $(OUT)/wasm/inside/last.o
 	@printf '%s\n' $(OUT)/wasm/inside/first.o $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(OUT)/wasm/inside/last.o $(SYS_O) $(OUT)/link.o > $(OUT)/objects.txt
 	$(WCC) -o $@ @$(OUT)/objects.txt $(WASM_LDFLAGS)
 	@$(WASMTOOL) layout < $(OUT)/game.map
 
-# Two things of the threads wasm2c cannot do yet: waiting for a word to change becomes a call of ours (port/wasm/outside/threads.c), and the memory
-# is said not to be shared, which it is all the same: then each access is an ordinary one, and only those that are atomic in our C are so.
+# Two things of the threads wasm2c cannot do yet: waiting for a word to change becomes a call of ours (port/wasm/outside/threads.c), and the memory is said not to
+# be shared, or each and every access would become one that no compiler may move or join. Those that are atomic in our C are made so again (outside/after.h).
 $(OUT)/game.wasm: $(OUT)/linked.wasm $(MAKEFILES)
 	$(WABT)/bin/wasm2wat --enable-threads $< | sed -e 's/memory\.atomic\.wait32\( offset=0\)\?$$/call $$Host_Wait/' -e 's/memory\.atomic\.notify\( offset=0\)\?$$/call $$Host_Wake/' \
 	    -e '/(import "env" "memory"/s/ shared//' > $(OUT)/game.wat
 	! grep -n 'memory.atomic.\(wait\|notify\)\|atomic.*offset=.*wait' $(OUT)/game.wat
 	$(WABT)/bin/wat2wasm --enable-threads --debug-names -o $@ $(OUT)/game.wat
 
-PARTS     := 24
-PART_C    := $(foreach i,$(shell seq 0 $$(( $(PARTS) - 1 ))),$(OUT)/c/game_$(i).c)
-OUTSIDE_H := $(wildcard port/wasm/outside/*.h)
-OUTSIDE_O := $(patsubst port/wasm/outside/%.c,$(HOST_OUT)/%.o,$(wildcard port/wasm/outside/*.c))
-PART_O    := $(patsubst $(OUT)/c/%.c,$(HOST_OUT)/%.o,$(PART_C))
+# From here on it is work for any machine's own compiler.
+include port/wasm/host.mk
 
 $(PART_C) &: $(OUT)/game.wasm $(MAKEFILES)
-	@rm -rf $(OUT)/c; mkdir -p $(OUT)/c
-	$(WABT)/bin/wasm2c --enable-threads --disable-tail-call --num-outputs=$(PARTS) -n game -o $(OUT)/c/game.c $<
+	@rm -rf $(GENERATED); mkdir -p $(GENERATED)
+	$(WABT)/bin/wasm2c --enable-threads --disable-tail-call --num-outputs=$(PARTS) -n game -o $(GENERATED)/game.c $<
 	@sed -i 's/^#include "game-impl.h"$$/&\n#include "after.h"/' $(PART_C)
+	@others="$$(cat $(PART_C) | grep -o 'i[36][24]_atomic_[a-z0-9_]*' | sort -u | while read -r f; do grep -q "define $$f(" port/wasm/outside/after.h || echo $$f; done)"; \
+	    [ -z "$$others" ] || { echo "port/wasm/outside/after.h has none of its own for: $$others"; false; }
 
-# An access outside the block's memory is a fault of the processor, so nothing has to be looked at before one; and one whose result is not used may go.
-HOST_CFLAGS := -std=gnu11 -O2 -fno-strict-aliasing -fwrapv -pthread -I$(WABT)/include -Iport/wasm/outside -I$(OUT)/c \
-    -DWASM_RT_NONCONFORMING_ALLOW_OOB_READ_ELIMINATION=1 -DWASM_RT_USE_MMAP=1 -DWASM_RT_MEMCHECK_GUARD_PAGES=1
+# what the generated C and the outside include of others: the types of wasm2c, the 128-bit numbers for every processor, and SDL2
+$(PART_O) $(OUTSIDE_O): $(LIB_H)/there
+$(LIB_H)/there: $(MAKEFILES)
+	@rm -rf $(LIB_H); mkdir -p $(LIB_H)
+	cp -r $(WABT)/include/wasm-rt*.h /usr/include/simde /opt/sdl/include/SDL2 $(LIB_H)/
+	@touch $@
 
-$(HOST_OUT)/game_%.o: $(OUT)/c/game_%.c $(OUTSIDE_H)
-	@mkdir -p $(@D)
-	@echo "CC $(HOST) $<"
-	@$(HOST_CC) $(HOST_CFLAGS) -w -c -o $@ $<
-$(HOST_OUT)/%.o: port/wasm/outside/%.c $(OUTSIDE_H) $(PART_C)
-	@mkdir -p $(@D)
-	@echo "CC $(HOST) $<"
-	@$(HOST_CC) $(HOST_CFLAGS) -D_GNU_SOURCE -Wall -c -o $@ $<
-
-$(PROGRAM): $(PART_O) $(OUTSIDE_O)
-	$(HOST_CC) -o $@ $^ -lm -pthread -rdynamic
 ifeq ($(HOST),x86-64)
-	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt
+all: parts
+parts: $(PROGRAM)
+	@$< --state-parts | port/tools/stateparts.py port/stateparts.txt
 endif
 
-clean:
-	rm -rf $(OUT)
-
-.PHONY: all clean
+.PHONY: parts

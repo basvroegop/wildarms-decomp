@@ -40,7 +40,7 @@
 //                                  same with it and without; settings 0: no more, and all as they were
 //     map SIZE NAME                writes a map of every room here, SIZE dots for a tile, and a text with what is marked; SIZE 0:
 //                                  only the text (mapsheet.c)
-//     maplook LOOK ALL             the player's maps in another look (mapdraw.h: 0 to 2); ALL 1: also what has not been seen
+//     maplook LOOK ALL             the player's maps in another look (mapdraw.h: 0 or 1); ALL 1: also what has not been seen
 //     include FILE                 stop         fail TEXT
 //
 // VALUE is a number, a name, a place in memory or sums of them (a + b - c, no brackets). PLACE is SYMBOL[+N...]:SIZE

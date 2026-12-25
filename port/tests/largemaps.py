@@ -28,7 +28,7 @@ of a room is looked at in minimap.py.
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
-    world_early     "Have world map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
+    world_early     "Early World Map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
     world_select    it holds the game, which then goes on as if nothing had been
 
 What it writes goes to build/port/minimap/large/ (never into git).
@@ -468,7 +468,7 @@ def world_chest():
 
 
 def world_untold():
-    """The line at the bottom, for the two places without a mark: with "Rooms on maps" on seen only one that the party has been to"""
+    """The line at the bottom, for the two places without a mark: with "Minimap locations" on seen only one that the party has been to"""
     def one(job):
         title, rooms, visited = job
         play = OUT / ('untold-%s.play' % title)
@@ -563,6 +563,35 @@ def world_trail():
     return 'the steps lead to the leader, over %d x %d dots' % (wide, high)
 
 
+def world_explored():
+    """only the land around the party and around the known places, each tile as on the whole map; the marks are the same"""
+    said = []
+    for number in 0, 1:
+        def one(job):
+            kind, known = job
+            pictures, places, _, _ = world('explored-%d-%s-%d' % (number, kind, known), number, '--world-on-map=' + kind, known=known)
+            return pictures['small'], pictures['party'], places['small']
+
+        jobs = [('whole', 0), ('explored', 0), ('explored', KNOWN), ('whole', KNOWN)]
+        whole, few, more, all_known = minimap.POOL.map(one, jobs)
+        beyond = bytes((0x10, 0x10, 0x18))
+
+        def land(rows):
+            return {(x, z) for z in range(len(rows) - LINE) for x in range(len(rows[0]) // 3) if rows[z][x * 3:x * 3 + 3] != beyond}
+
+        size = few[2][0]
+        lit, wider, full = land(few[0]), land(more[0]), land(whole[0])
+        assert all(few[0][z][x * 3:x * 3 + 3] == whole[0][z][x * 3:x * 3 + 3] for x, z in lit), 'world %d: what is there is something else' % number
+        assert all(more[0][z][x * 3:x * 3 + 3] == all_known[0][z][x * 3:x * 3 + 3] for x, z in wider), 'world %d: with known places' % number
+        # a load begins with nothing: only the picture around the party, and what it came by on the way there
+        assert 21 * 17 * size ** 2 / 4 < len(lit) < 4 * 23 * 19 * size ** 2, 'world %d: %d dots around the party' % (number, len(lit))
+        assert len(lit) < len(wider) < len(full), 'world %d: %d, %d and %d dots' % (number, len(lit), len(wider), len(full))
+        x, z, _ = arrow(few[0], 0, 0, len(few[0][0]) // 3, len(few[0]) - LINE)
+        assert (int(x), int(z)) in lit and arrow(whole[0], 0, 0, len(few[0][0]) // 3, len(few[0]) - LINE)[:2] == (x, z), 'the arrow'
+        said.append('%d, %d, %d' % (len(lit), len(wider), len(full)))
+    return 'dots of land with no place known, with those of the spell, and with all of it: ' + '; '.join(said)
+
+
 def world_item():
     for large in 0, 1:
         minimap.run('item-%d' % large, PLAYS + 'item', '--large-map=' + ('off', 'on')[large], large=large, known=KNOWN, **WORLDS[0])
@@ -612,7 +641,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, world_switch, world_trail, world_item, world_early, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, world_switch, world_trail, world_explored, world_item, world_early, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

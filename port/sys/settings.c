@@ -33,18 +33,18 @@ static const choice_t screens[] = {
     { "window", "Window", "--no-fullscreen" }, { "full", "Full screen", "--fullscreen" }, {}
 };
 static const choice_t sizes[] = {
-    { "fill", "Fill the screen", "--scale=fit" }, { "whole", "Whole numbers", "--scale=whole" }, {}
+    { "fill", "Fill the screen", "--scale=fit" }, { "whole", "Integer scale", "--scale=whole" }, {}
 };
 static const choice_t aspects[] = {
     { "4:3", "4:3", "--aspect=4:3" }, { "16:10", "16:10", "--aspect=16:10" }, { "16:9", "16:9", "--aspect=16:9" },
-    { "screen", "As the screen", "--aspect=screen" }, {}
+    { "screen", "Screen Size", "--aspect=screen" }, {}
 };
 static const choice_t resolutions[] = {
-    { "1", "As the original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
+    { "1", "Original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
     { "4", "4 x", "--resolution=4" }, {}
 };
 static const choice_t strips[] = {
-    { "original", "As the original", "--no-fill-strips" }, { "filled", "Filled", "--fill-strips" }, {}
+    { "original", "Original", "--no-fill-strips" }, { "filled", "Filled", "--fill-strips" }, {}
 };
 static const choice_t corners[] = {
     { "on", "On", "--smooth" }, { "off", "Off", "--no-smooth" }, {}
@@ -62,7 +62,7 @@ static const choice_t symbols[] = {
     { "auto", "Automatic", "--buttons=auto" }, {}
 };
 static const choice_t wipes[] = {
-    { "original", "As the original", "--no-quick-battle" }, { "quick", "Quick", "--quick-battle" }, {}
+    { "original", "Original", "--no-quick-battle" }, { "quick", "Fast", "--quick-battle" }, {}
 };
 static const choice_t itemFixes[] = {
     { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
@@ -100,15 +100,17 @@ static const choice_t largeMaps[] = {
 static const choice_t worldMaps[] = {
     { "off", "Off", "--no-early-world-map" }, { "on", "On", "--early-world-map" }, {}
 };
+static const choice_t worldParts[] = {
+    { "whole", "Whole", "--world-on-map=whole" }, { "explored", "Explored", "--world-on-map=explored" }, {}
+};
 static const choice_t mapLooks[] = {
-    { "tiles", "Game's picture", "--map-look=tiles" }, { "flat", "Only the ground", "--map-look=flat" },
-    { "dark", "Rest darkened", "--map-look=dark" }, {}
+    { "tiles", "Game tiles", "--map-look=tiles", "dark", "--map-look=dark" }, { "flat", "Silhouette", "--map-look=flat" }, {}  // "dark": there was a third
 };
 static const choice_t mapRoomKinds[] = {
-    { "seen", "Only what is seen", "--map-rooms=seen" }, { "whole", "Whole rooms", "--map-rooms=whole" }, {}
+    { "seen", "Explored areas", "--map-rooms=seen" }, { "whole", "Entire map", "--map-rooms=whole" }, {}
 };
 static const choice_t chestMarks[] = {
-    { "off", "Off", "--no-map-chests" }, { "on", "Chests", "--map-chests" }, { "hidden", "And hidden items", "--map-chests=hidden" }, {}
+    { "off", "Off", "--no-map-chests" }, { "on", "Chests", "--map-chests" }, { "hidden", "Chests + Items", "--map-chests=hidden" }, {}
 };
 static const choice_t chestCounts[] = {
     { "off", "Off", "--no-map-count" }, { "on", "On", "--map-count" }, {}
@@ -125,11 +127,14 @@ static const choice_t peopleMarks[] = {
 static const choice_t trails[] = {
     { "off", "Off", "--no-map-trail" }, { "on", "On", "--map-trail" }, {}
 };
+static const choice_t mapsInDark[] = {
+    { "off", "Off", "--no-map-dark" }, { "on", "On", "--map-dark" }, {}
+};
 static const choice_t achieves[] = {
     { "off", "Off", "--no-achievements" }, { "on", "On", "--achievements" }, {}
 };
 static const choice_t starts[] = {
-    { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
+    { "intro", "Original", "--intro" }, { "saves", "Skip intro", "--skip-intro" }, {}
 };
 static const choice_t keyboards[] = {
     { "alone", "Alone", "--no-keyboard" }, { "beside", "Beside controller", "--keyboard" }, {}
@@ -137,56 +142,60 @@ static const choice_t keyboards[] = {
 
 static const setting_t settings[] = {
     { .name = "screen", .page = PAGE_SCREEN, .label = "Screen", .value = &windowFull, .choices = screens,
-      .help = { "The full screen or a window.", "F11 does the same." } },
+      .help = { "Fullscreen or windowed. F11 does the", "same." } },
     { .name = "size", .page = PAGE_SCREEN, .label = "Picture size", .value = &windowWhole, .choices = sizes,
-      .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
-    { .name = "aspect", .page = PAGE_SCREEN, .label = "Picture shape", .value = &aspect, .choices = aspects,
+      .help = { "Fully stretched or integer scale. F10", "toggles as well." } },
+    { .name = "aspect", .page = PAGE_SCREEN, .label = "Aspect ratio", .value = &aspect, .choices = aspects,
       .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
     { .name = "strips", .page = PAGE_SCREEN, .label = "Black strips", .value = &stripsFilled, .choices = strips,
-      .help = { "Above and below the picture. Filled:", "maps and battles reach the edge." } },
+      .help = { "Original game cropped the top and", "bottom, this removes those strips." } },
     { .name = "resolution", .page = PAGE_SCREEN, .label = "Resolution", .value = &resolution, .choices = resolutions,
-      .help = { "Sharper models and battles. Flat", "pictures stay as they are." } },
+      .help = { "Sharper models and battles. Mostly", "affects battles." } },
     { .name = "smooth", .page = PAGE_SCREEN, .label = "Smooth movement", .value = &coarseCorners, .choices = corners,
       .help = { "Models no longer tremble when they", "move. From resolution 2 x on." } },
     { .name = "dithering", .page = PAGE_SCREEN, .label = "Dithering", .value = &noDither, .choices = ditherings,
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
-    { .name = "sixty", .page = PAGE_SCREEN, .label = "Battles at 60", .value = &sixty, .choices = rates,
-      .help = { "60 pictures a second instead of 30, if", "there is time. The speed is the same." } },
+    { .name = "sixty", .page = PAGE_SCREEN, .label = "60 fps", .value = &sixty, .choices = rates,
+      .help = { "Renders battles at 60 fps, using", "interpolation." } },
     { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,
       .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
     { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
-    { .name = "smallmap", .page = PAGE_MAP, .label = "Small map", .value = &smallMap, .choices = smallMaps,
-      .help = { "The room you are in, in a corner. With", "no large map, the Map button hides it." } },
-    { .name = "largemap", .page = PAGE_MAP, .label = "Large map", .value = &largeMap, .choices = largeMaps,
-      .help = { "A room, all of them, or the world. For", "its button: Map in Controller Config." } },
-    { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Have world map", .value = &worldMapEarly, .choices = worldMaps,
-      .help = { "Have world map before acquiring it,", "on the large map's button." } },
-    { .name = "maplook", .page = PAGE_MAP, .label = "Look of the maps", .value = &mapLook, .choices = mapLooks,
-      .help = { "The game's picture made small, or only", "the ground, or the rest of it darker." } },
-    { .name = "maprooms", .page = PAGE_MAP, .label = "Rooms on maps", .value = &mapRooms, .choices = mapRoomKinds,
-      .help = { "Whole: all of a room from the start.", "What you have not seen is see-through." } },
+    { .name = "smallmap", .page = PAGE_MAP, .heading = "Location Map", .label = "Minimap", .value = &smallMap, .choices = smallMaps,
+      .help = { "Shows a small minimap in the corner of", "the screen." } },
+    { .name = "maplook", .page = PAGE_MAP, .label = "Map style", .value = &mapLook, .choices = mapLooks,
+      .help = { "Either a silhouette or a miniaturized", "version of the game tiles." } },
+    { .name = "maprooms", .page = PAGE_MAP, .label = "Minimap locations", .value = &mapRooms, .choices = mapRoomKinds,
+      .help = { "Toggle between seeing entire location", "map or only explored areas." } },
     { .name = "mapchests", .page = PAGE_MAP, .label = "Chests on maps", .value = &mapChests, .choices = chestMarks,
-      .help = { "Pink: closed, grey: open or empty.", "Blue: in pots, x: a Fast Draw." } },
+      .help = { "See chest and/or item locations on", "location map." } },
     { .name = "mapcount", .page = PAGE_MAP, .label = "Chest counter", .value = &mapCount, .choices = chestCounts,
-      .help = { "On the maps: how many chests of this", "place are open, and how many it has." } },
-    { .name = "mapplaces", .page = PAGE_MAP, .label = "Count per place", .value = &mapPlaces, .choices = placeCounts,
-      .help = { "The same beside the names on the world", "map. A button there shows or hides it." } },
+      .help = { "Show a counter with remaining items on", "each location map." } },
     { .name = "mapcontents", .page = PAGE_MAP, .label = "Chest contents", .value = &mapContents, .choices = chestContents,
       .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
     { .name = "mappeople", .page = PAGE_MAP, .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
       .help = { "A green dot for a person or an animal.", "" } },
     { .name = "maptrail", .page = PAGE_MAP, .label = "Trail on maps", .value = &mapTrail, .choices = trails,
       .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
-    { .name = "battle", .page = PAGE_SETTINGS, .label = "Into a battle", .value = &quickWipe, .choices = wipes,
-      .help = { "Quick: the field fades into the", "battle, where everybody is ready." } },
+    { .name = "mapdark", .page = PAGE_MAP, .label = "Maps in the dark", .value = &mapDark, .choices = mapsInDark,
+      .help = { "Enabling this allows you to see the", "location map in completely dark rooms." } },
+    { .name = "largemap", .page = PAGE_MAP, .heading = "World Map", .label = "Better World Map", .value = &largeMap, .choices = largeMaps,
+      .help = { "Replaces native world-map with a", "bigger, more interactive alternative." } },
+    { .name = "earlyworldmap", .page = PAGE_MAP, .label = "Early World Map", .value = &worldMapEarly, .choices = worldMaps,
+      .help = { "Have access to world map before", "acquiring Magic Map." } },
+    { .name = "worldonmap", .page = PAGE_MAP, .label = "Locations on map", .value = &mapWorldSeen, .choices = worldParts,
+      .help = { "Toggle between seeing entire map or", "only explored locations." } },
+    { .name = "mapplaces", .page = PAGE_MAP, .label = "Items on world map", .value = &mapPlaces, .choices = placeCounts,
+      .help = { "Show remaining items at each location", "on world map." } },
+    { .name = "battle", .page = PAGE_SETTINGS, .label = "Battle transition", .value = &quickWipe, .choices = wipes,
+      .help = { "Fast: the field fades into the battle,", "where everybody is ready." } },
     { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
       .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
     { .name = "forward", .page = PAGE_SETTINGS, .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
-    { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
+    { .name = "start", .page = PAGE_SETTINGS, .label = "Boot", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
     // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next six are rows of the game's
     // "Controller Config." (port/game/controller.c).

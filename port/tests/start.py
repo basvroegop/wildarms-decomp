@@ -95,6 +95,9 @@ def play(title):
 
 
 def unpack(title, film):
+    with open(PROGRAM, 'rb') as file:
+        if file.read(5)[4] == 2:
+            return 'left out: the 64-bit program does not have the original\'s code'
     log = run(title, '--headless', '--film-twins=' + film)
     assert re.search(r'scales for brightness equal, for colour equal, cosines equal', log), 'the tables differ'
     frames, codes, differ, time = re.search(r'(\d+) frames, (\d+) codes, (\d+) frames differ;.* ([\d.]+) ms a frame',

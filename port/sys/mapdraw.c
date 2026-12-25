@@ -1,10 +1,9 @@
 // mapdraw.c -- draws a map of a place of the game into a picture in memory. It knows nothing of a screen or of the time:
 // it gets what port/game/mapview.c has read, and says nothing about where the picture is shown (minimap.c does).
 //
-// Three looks, of which the player chooses one (settings.c):
+// Two looks, of which the player chooses one (settings.c):
 //   LOOK_TILES  the game's own tiles, made smaller: what the player sees anyway, so it gives no secret away
 //   LOOK_FLAT   only the ground one can walk on, as flat shapes with an edge
-//   LOOK_MIXED  the tiles, and what one cannot walk on darker
 // What the party has not seen yet is left out, or see-through: the program that shows the map mixes such dots with what is behind it.
 //
 // The ground is found by walking: from the doors, the chests, the people, the leader, and where he has come down before.
@@ -356,13 +355,6 @@ static int IsGround( int x, int z, int size )
     return 0;
 }
 
-static unsigned Darker( unsigned colour, int of256 )
-{
-    unsigned rb = ( colour & 0xFF00FF ) * of256 >> 8 & 0xFF00FF, g = ( colour & 0xFF00 ) * of256 >> 8 & 0xFF00;
-
-    return ( colour & OPAQUE ) | rb | g;
-}
-
 // A dot of a tile as it goes into the map. One that is a hole for the greater part is nothing.
 static unsigned Covering( unsigned colour, int isSeen )
 {
@@ -565,9 +557,6 @@ static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const view
                     if ( toX < 0 || toZ < 0 || toX >= to->w || toZ >= to->h ) {
                         continue;
                     }
-                    if ( to->look == LOOK_MIXED && !IsGround( x * size + i, z * size + j, size ) ) {
-                        dot = Darker( dot, 96 );
-                    }
                     to->dots[toZ * to->w + toX] = Covering( dot, isSeen );
                 }
             }
@@ -745,10 +734,8 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
          || part->z1 - part->z0 > MOST || to->size < 1 || to->size > MAP_SIZE_MOST || view->layers[0].cells == NULL ) {
         return;
     }
-    if ( to->look != LOOK_TILES ) {
-        FindGround( view, part, 1, to->starts, to->startCount );
-    }
     if ( to->look == LOOK_FLAT ) {
+        FindGround( view, part, 1, to->starts, to->startCount );
         DrawGround( to, part );
     } else {
         DrawTiles( to, view, part );

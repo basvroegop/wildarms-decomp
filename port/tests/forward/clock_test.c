@@ -26,6 +26,8 @@ static int FakeSleep( int clock, int flags, const struct timespec *until, struct
 #define clock_nanosleep FakeSleep
 #include "../../sys/clock.c"
 
+int drawCost = 1;                           // main.c's
+
 void Log_Print( logKind_t kind, const char *format, ... )
 {
 }

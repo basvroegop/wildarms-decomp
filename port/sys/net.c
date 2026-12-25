@@ -23,15 +23,6 @@ static pthread_cond_t   isAsked = PTHREAD_COND_INITIALIZER;
 static question_t       *asked, *answered;      // the oldest first; the first of "asked" is on its way
 static int              hasThread;
 
-void Net_Wipe( void *secret, unsigned size )
-{
-    volatile char *at = secret;
-
-    while ( size-- ) {
-        *at++ = 0;
-    }
-}
-
 static char *Copy( const char *text )
 {
     return text ? strdup( text ) : NULL;

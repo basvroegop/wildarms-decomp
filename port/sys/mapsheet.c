@@ -18,7 +18,7 @@ static struct { const char *name; int size; } wanted;
 
 static void Write( void )
 {
-    static const char *const looks[LOOKS + 1] = { "tiles", "flat", "mixed", "plain" };   // the last: as dark as it is, without marks
+    static const char *const looks[LOOKS + 1] = { "tiles", "flat", "plain" };   // the last: as dark as it is, without marks
     static const char *const marks[] = { "chest", "open", "hidden", "fastdraw", "person", "town", "unknown" };     // markKind_t
     static mapView_t other;
     char    path[300], contents[40];
@@ -34,7 +34,7 @@ static void Write( void )
         Port_Stop( "map: %s cannot be written", path );
     }
     fprintf( file, "map %d room %d world %d leader %d %d %d height %d shown %d\n", view.map, view.room,
-             view.world, view.leaderX, view.leaderZ, view.direction, view.height, MapView_IsShown() );
+             view.world, view.leaderX, view.leaderZ, view.direction, view.height, MapView_IsShown() && !MapView_IsDark() );
     for ( i = 0; i < view.doorCount; i++ ) {
         viewDoor_t *d = &view.doors[i];
 

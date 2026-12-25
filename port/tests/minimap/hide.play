@@ -38,7 +38,7 @@ end
 wait 10
 press l3+r3
 wait 5
-loop 14                                              # to "Large map"
+loop 22                                              # to "Better World Map"
     press down
 end
 press right

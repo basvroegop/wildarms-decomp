@@ -56,7 +56,8 @@ PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, resolution=0, smooth=0, dithering=0, sixty=0, volume=10, buttons=0, keyboard=0,
-                smallmap=0, largemap=0, earlyworldmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapplaces=1, mapcontents=0, mappeople=0, maptrail=0,
+                smallmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0, mapdark=0,
+                largemap=0, earlyworldmap=0, worldonmap=0, mapplaces=1,
                 battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 
@@ -71,9 +72,9 @@ DEFAULTS.update(achievements=0, mapbutton=9, mapbutton2=0,
                 forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
-             smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), maplook=('flat', 1),
+             smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), worldonmap=('explored', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
-             mappeople=('on', 1), maptrail=('on', 1),
+             mappeople=('on', 1), maptrail=('on', 1), mapdark=('on', 1),
              battle=('quick', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
              achievements=('on', 1), mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
              forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))
@@ -133,6 +134,7 @@ def file_read():
                   'volume = 99999999999999999999\ndithering = off\n', dict(quiet, dithering=1), 9),
         'long': ('volume = ' + '4' * 5000 + '\n' + 'x' * 5000 + ' = 1\nvolume = 5', dict(quiet, volume=5), 2),
         'before': ('mapchests = on           # off, on\nmappeople = on\n', dict(quiet, mapchests=1, mappeople=1), 0),  # it had two choices
+        'darker': ('maplook = dark\n', quiet, 0),                                             # a look that is no more
         'select': ('largemap = select        # off, select\n', dict(quiet, largemap=1), 0),     # and this one another word
         # when each map had two of its own; the small one's are gone, and that is no fault
         'buttons': ('largemapbutton = l3\nlargemapbutton2 = tab\nsmallmapbutton = back1\nsmallmapbutton2 = none\nvolume = 4\n',
@@ -262,12 +264,13 @@ def file_order():
                    battle='--no-quick-battle', itemfix='--no-item-fix', forward='--fast-forward=off',
                    forwardhold='--forward-hold=r3', forwardhold2='--forward-hold2=tab', forwardswitch='--forward-switch=none',
                    forwardswitch2='--forward-switch2=none', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
-                   smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', maplook='--map-look=tiles',
+                   smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', worldonmap='--world-on-map=whole', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count', mapplaces='--map-places',
-                   mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', keyboard='--no-keyboard',
+                   mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', mapdark='--no-map-dark', keyboard='--no-keyboard',
                    achievements='--no-achievements')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found
+    assert in_effect(run('file_order-look', '--map-look=dark', settings=path))['maplook'] == 0, 'the look that is no more'
     # the names of the maps' buttons before, over the file
     found = in_effect(run('file_order-names', '--large-map-button=l3', '--large-map-button2=none', '--small-map-button=back1',
                           '--small-map-button2=none', settings=path))
@@ -692,9 +695,8 @@ ALONE = (clock, desk_keys, desk_quit, desk_window)             # these measure t
 def main():
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', OUT / 'deck_shim.so',
-                    'port/tests/deck_shim.c', '-ldl'], check=True)
     deck.SHIM = OUT / 'deck_shim.so'
+    deck.build_shim()
 
     def attempt(check):
         try:

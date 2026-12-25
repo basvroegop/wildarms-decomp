@@ -529,9 +529,11 @@ int SetMenu_PageJump( int at, int by, int rows, int page )
 typedef enum {
     ROW_OPTION,                                 // of: its number in settings.c's table
     ROW_HEADING,                                // of: a page
+    ROW_SUBHEADING,                             // of: the first option under it, which has its text
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
     ROW_STATES,                                 // the page of the save states
     ROW_ACHIEVEMENTS,                           // that of the achievements
+    ROW_ACCOUNT,                                // that of who is logged in for them
     ROW_MODS,                                   // that of the mods
     ROW_DEFAULTS,
     ROW_QUIT,
@@ -552,6 +554,7 @@ static const struct {
     [PAGE_SETTINGS] = { "Settings" },
     [PAGE_STATES] = { "Save states" },
     [PAGE_ACHIEVEMENTS] = { "Achievements" },
+    [PAGE_ACCOUNT] = { "RetroAchievements" },
     [PAGE_MODS] = { "Mods" },
 };
 
@@ -580,6 +583,21 @@ static void AddRow( rowKind_t kind, int of )
     rows[rowCount++].of = of;
 }
 
+static int IsHeading( int i )
+{
+    return rows[i].kind == ROW_HEADING || rows[i].kind == ROW_SUBHEADING;
+}
+
+// Whether the first option of a page has a heading of its own: among all options those stand in the place of the page's.
+static int HasSubheadings( int part )
+{
+    int i;
+
+    for ( i = 0; Settings_Get( i )->page != part; i++ ) {
+    }
+    return Settings_Get( i )->heading != NULL;
+}
+
 static void MakeRows( void )
 {
     int part, i;
@@ -593,17 +611,21 @@ static void MakeRows( void )
         if ( page != PAGE_ALL && page != part ) {
             continue;
         }
-        if ( page == PAGE_ALL ) {
+        if ( page == PAGE_ALL && !HasSubheadings( part ) ) {
             AddRow( ROW_HEADING, part );
-        } else if ( pages[part].original && pages[part].first ) {
+        } else if ( page != PAGE_ALL && pages[part].original && pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
         }
         for ( i = 0; i < Settings_Count(); i++ ) {
             if ( Settings_Get( i )->page == part ) {
+                if ( Settings_Get( i )->heading ) {
+                    AddRow( ROW_SUBHEADING, i );
+                }
                 AddRow( ROW_OPTION, i );
             }
         }
         if ( part == PAGE_SETTINGS ) {
+            AddRow( ROW_ACCOUNT, part );
             AddRow( ROW_MODS, part );
         }
         if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
@@ -616,7 +638,8 @@ static void MakeRows( void )
     }
     AddRow( ROW_BACK, 0 );
     visible = rowCount < VISIBLE ? rowCount : VISIBLE;
-    row = top = 0;
+    top = 0;
+    row = IsHeading( 0 );
 }
 
 // The option on a row, or NULL.
@@ -630,7 +653,7 @@ static void GoTo( int to )
     int from;
 
     row = to;
-    from = row > 0 && rows[row - 1].kind == ROW_HEADING ? row - 1 : row;        // its heading is to be seen too
+    from = row > 0 && IsHeading( row - 1 ) ? row - 1 : row;        // its heading is to be seen too
     top = from < top ? from : row >= top + visible ? row - visible + 1 : top;
     sure = 0;
     Sound_Blip( TONE_MOVE );
@@ -642,7 +665,7 @@ static void Move( int by )
 
     do {
         to = ( to + by + rowCount ) % rowCount;
-    } while ( rows[to].kind == ROW_HEADING );
+    } while ( IsHeading( to ) );
     GoTo( to );
 }
 
@@ -654,12 +677,12 @@ static void MovePart( int by )
     if ( page != PAGE_ALL ) {
         return;
     }
-    while ( by < 0 && to > 0 && rows[to].kind != ROW_HEADING ) {
+    while ( by < 0 && to > 0 && !IsHeading( to ) ) {
         to--;
     }
     do {
         to = ( to + by + rowCount ) % rowCount;
-    } while ( to > 0 && rows[to].kind != ROW_HEADING );
+    } while ( to > 0 && !IsHeading( to ) );
     GoTo( to + ( to > 0 ) );
     top = to < rowCount - visible ? to : rowCount - visible;
 }
@@ -689,8 +712,8 @@ static void OpenPage( void )
 {
     if ( page == PAGE_STATES ) {
         StateMenu_Open();
-    } else if ( page == PAGE_ACHIEVEMENTS ) {
-        AchieveMenu_Open();
+    } else if ( page == PAGE_ACHIEVEMENTS || page == PAGE_ACCOUNT ) {
+        AchieveMenu_Open( page == PAGE_ACHIEVEMENTS );
     } else if ( page == PAGE_MODS ) {
         ModMenu_Open();
     } else {
@@ -742,6 +765,8 @@ static int Press( unsigned pressed )
         OpenWithin( PAGE_STATES );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ACHIEVEMENTS ) {
         OpenWithin( PAGE_ACHIEVEMENTS );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ACCOUNT ) {
+        OpenWithin( PAGE_ACCOUNT );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_MODS ) {
         OpenWithin( PAGE_MODS );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
@@ -769,11 +794,11 @@ static int PressOwn( unsigned pressed )
     return does == STATES_STAY;
 }
 
-static void DrawHeading( int part, int y )
+static void DrawHeading( const char *title, int y )
 {
-    int x = LIST_X + 10 + strlen( pages[part].title ) * MENU_LETTER_STEP + 6;
+    int x = LIST_X + 10 + strlen( title ) * MENU_LETTER_STEP + 6;
 
-    SetMenu_DrawText( LIST_X + 8, y, HEADING_COLOUR, pages[part].title );
+    SetMenu_DrawText( LIST_X + 8, y, HEADING_COLOUR, title );
     for ( ; x < LIST_X + LIST_W - 12; x++ ) {
         SetMenu_Dot( x, y + 6, 0x101010, MIX );
         SetMenu_Dot( x, y + 7, 0x808080, MIX );
@@ -783,13 +808,13 @@ static void DrawHeading( int part, int y )
 static void DrawRow( int i, int y )
 {
     static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
-                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements",
+                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements", [ROW_ACCOUNT] = "RetroAchievements",
                                               [ROW_MODS] = "Mods" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
-    if ( rows[i].kind == ROW_HEADING ) {
-        DrawHeading( rows[i].of, y );
+    if ( IsHeading( i ) ) {
+        DrawHeading( rows[i].kind == ROW_HEADING ? pages[rows[i].of].title : Settings_Get( rows[i].of )->heading, y );
         return;
     }
     if ( !s ) {
@@ -834,7 +859,8 @@ static void Draw( int frame )
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
     static const char *const    statesHelp[2] = { "Load a moment that you have saved, or", "save this one." };
-    static const char *const    achievementsHelp[2] = { "Of RetroAchievements, on the internet:", "earn them while you play." };
+    static const char *const    achievementsHelp[2] = { "What there is to earn, and what you", "have earned." };
+    static const char *const    accountHelp[2] = { "Achievements, on the internet: on or", "off, and your name there." };
     static const char *const    modsHelp[2] = { "Changes of the game that others have", "made, from the folder \"mods\"." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
@@ -847,7 +873,7 @@ static void Draw( int frame )
         StateMenu_Draw( frame );
         return;
     }
-    if ( page == PAGE_ACHIEVEMENTS ) {
+    if ( page == PAGE_ACHIEVEMENTS || page == PAGE_ACCOUNT ) {
         AchieveMenu_Draw( frame );
         return;
     }
@@ -884,6 +910,7 @@ static void Draw( int frame )
     case ROW_ORIGINAL:  help = pages[page].help; break;
     case ROW_STATES:    help = statesHelp; break;
     case ROW_ACHIEVEMENTS: help = achievementsHelp; break;
+    case ROW_ACCOUNT:   help = accountHelp; break;
     case ROW_MODS:      help = modsHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;

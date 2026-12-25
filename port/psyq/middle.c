@@ -1,4 +1,4 @@
-// middle.c -- the picture between two of a battle's: 60 a second where the game has 30 (option "Battles at 60")
+// middle.c -- the picture between two of a battle's: 60 a second where the game has 30 (option "60 fps")
 //
 // The game draws a picture into the hidden half of its display and shows it two vertical blanks later. By then the other half, the
 // picture before it, has been on the screen for as long. So when the game has drawn, both pictures are there, and one that lies

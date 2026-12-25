@@ -102,7 +102,7 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 
 **Decided by the user** (2026-12-24):
 
-1. The look: the player chooses. The game's picture is the default, the ground alone and the rest darkened are the others.
+1. The look: the player chooses. The game's picture is the default, the ground alone is the other. (A third, the rest darkened, was taken out: user, 2026-12-25.)
 2. Only what has been seen.
 3. It is kept with the save, in a file beside the memory card.
 4. The large map shows the room one is in; since the second round all rooms are one press further.
@@ -144,7 +144,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 1 | World map, wide picture: figures cut at the old edge while a scene moves the view | **mended** (2026-12-24) |
 | 1 | Fast forward on the right stick pressed (`r3`) by default, no longer on R2 | **done** (2026-12-24) |
 | 1 | The quick way into a battle quicker still: without the scene at its start | **done** (2026-12-24); battles of the story keep it |
-| 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | **done** (2026-12-24): "Rooms on maps" |
+| 2 | Maps: the whole room from the start, or only what has been seen; what has not been seen is then see-through | **done** (2026-12-24): "Minimap locations" |
 | 2 | Maps: an open chest has a mark of its own | **done** (2026-12-24), empty ones too |
 | 2 | Maps: how many chests are open, of how many (1/29), on both maps; and on the large one what is in each. An option | **done** (2026-12-24): "Chest counter", "Chest contents" |
 | 2 | Maps: items in pots, crates and on shelves as treasure | **done** (2026-12-24): "Chests on maps", third choice |
@@ -153,7 +153,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | | Maps, from playing (user, 2026-12-24): the houses of a town are missing from the overview | **mended** (2026-12-24): each is a room of its own |
 | | The world map does not repeat: it stops at its edges | **done** (2026-12-24) |
 | | A button on the world map that brings it back to the party | **done** (2026-12-24): triangle |
-| | The world map shows for each place how many of its treasures have been found; Cross switches that on and off | **done** (2026-12-24): "Count per place", on with "Chests on maps" |
+| | The world map shows for each place how many of its treasures have been found; Cross switches that on and off | **done** (2026-12-24): "Items on world map", on with "Chests on maps" |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |
@@ -162,7 +162,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
 | 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own | **done** (2026-12-25): `README.md`, "Save states" |
 | 6 | Achievements and save states as icons in the main menu, above "Options" (not one menu deeper), and at the top of the whole menu; "Load" where it was "Go on from here"; the whole party with names and levels beside a state | **done** (2026-12-25) |
-| 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
+| 7 | 60 pictures a second in battles | **done** (2026-12-24): "60 fps" on the page "Screen", off by default |
 | 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; a player has logged in (2026-12-25, Windows) |
 | 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
@@ -202,7 +202,7 @@ large one, and with that off it hides the small one and brings it back. (First t
 
 **"Quit game"** (user, 2026-12-24): done. At the end of the page "Settings" and of the whole menu, pressed twice.
 
-**"Have world map before acquiring it"** (user, 2026-12-24): done, "Have world map" on the page "Map", off by default. The map of the world on the large map's button without the Magic Map.
+**"Have world map before acquiring it"** (user, 2026-12-24): done, "Early World Map" on the page "Map", off by default. The map of the world on the large map's button without the Magic Map.
 
 **The world map moves at one speed** (user, 2026-12-24): done. It no longer gets faster when the direction is held.
 
@@ -282,7 +282,7 @@ of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the d
 - Only what is seen may move. When an animation has gone on, it may end elsewhere, and what waits for its end comes at another moment. So the port should move it for the picture alone and put the game's own
   back before the battle goes on, without a jump that one sees. Then the course of the battle and the save states stay the same.
 - Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
-- With "Battles at 60" the pictures between need the same: a thing that moves in the menu as well.
+- With "60 fps" the pictures between need the same: a thing that moves in the menu as well.
 - Only in battles (user, 2026-12-25). The menu on the field, in towns and dungeons, goes on standing still, as in the original.
 
 **How near the view is, on the field and on the world map** (user, 2026-12-25). Two settings on the page "Screen", one for the field (towns, dungeons) and one for walking and flying over the world; the
@@ -296,9 +296,15 @@ usual one is the original's. To find out:
 **Battle speed** (user, 2026-12-25). A setting for how fast a battle goes, 1x (the original's, and the default), 1.5x, 2x or 3x, while its menus keep their usual pace. A button changes from one speed to the next during a
 battle: L3 (the left stick pressed) at first, and another one can be chosen beside those of fast forward. A corner of the picture shows the speed. What is known and what to find out:
 - It is fast forward (`port/sys/forward.c`) that lets go by itself: while the battle's menu is open (`RUNF_MENU`) and while a message has to be read, the game goes at its own pace. The music keeps its own as it does there.
-- A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "Battles at 60" has nothing to do then, and it costs less than that does.
+- A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "60 fps" has nothing to do then, and it costs less than that does.
   At 1.5x the pictures come at an uneven pace on a screen of 60: to be looked at, or left out.
 - It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
 - The drawing needs nothing new: `port/sys/laid.c` asks `Clock_Speed()`, and leaves out what the window does not take. That is a whole number of times so far; 1.5x would have to be more than 1 there.
 - L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
 - The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.
+
+**Shops and inns marked on the map** (user, 2026-12-25). A setting on the page "Map", off by default: a mark of its own for inns, weapon shops, item shops and the other kinds of building (Magic Guild, ARM smith, a place to
+save), and for the one who reloads ARMs: often not the smith, but somebody who stands elsewhere, in Milama in the inn, and a player looks for that one in vain. To find out:
+- What a building is follows from the scripts: a map's script opens the screen of a shop or lets the party rest (`Map_RestParty`). So a door leads to a shop when the script of someone behind that door opens such a screen.
+  Whether that can be found for all towns by reading the scripts, or only once the player has been inside, is to be tried.
+- Whether a mark is there from the start or after the first visit: the same choice as with the places on the world map.

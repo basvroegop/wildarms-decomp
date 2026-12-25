@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""quickbattle.py -- the options "Into a battle" and "255 item fix"; eight runs at a time, about a minute
+"""quickbattle.py -- the options "Battle transition" and "255 item fix"; eight runs at a time, about a minute
 
     port/pk port/tests/quickbattle.py [NAME...] [--all]
 

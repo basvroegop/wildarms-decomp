@@ -15,6 +15,11 @@ SHELL       := /bin/bash
 .DELETE_ON_ERROR:
 .SUFFIXES:
 
+# On a Mac only the last step of the 64-bit program is made, from C that came from elsewhere.
+ifeq ($(HOST),mac)
+include port/wasm/host.mk
+else
+
 OUT     := build/port
 PROGRAM := $(OUT)/wildarms
 CC      := gcc -m32
@@ -228,5 +233,6 @@ clean:
 	rm -rf $(OUT)
 
 .PHONY: all clean state-parts other zeroes
+endif
 endif
 endif

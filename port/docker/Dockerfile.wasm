@@ -8,3 +8,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends clang libsimde-
 ADD --checksum=sha256:b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4 https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz /tmp/wasi.tar.gz
 ADD --checksum=sha256:84895407a6bbb80e918f33b16b2fb2206021c150b6bc9ff6f761263a745ab131 https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42-linux-x64.tar.gz /tmp/wabt.tar.gz
 RUN cd /opt && tar xf /tmp/wasi.tar.gz && mv wasi-sdk-* wasi-sdk && tar xf /tmp/wabt.tar.gz && mv wabt-* wabt && rm /tmp/*.tar.gz
+# SDL2's headers, the same for wasm and for every 64-bit system; the program loads the library itself when it opens a window
+ADD --checksum=sha256:24b574f71c87a763f50704bbb630cbe38298d544a1f890f099a4696b1d6beba4 https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz /tmp/sdl.tar.gz
+RUN mkdir -p /opt/sdl/include && tar xf /tmp/sdl.tar.gz -C /tmp && cp -r /tmp/SDL2-2.30.9/include /opt/sdl/include/SDL2 && cp /tmp/SDL2-2.30.9/LICENSE.txt /opt/sdl/ && rm -r /tmp/SDL2-2.30.9

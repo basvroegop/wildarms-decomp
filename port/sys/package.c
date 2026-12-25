@@ -18,12 +18,17 @@
 #elif defined( __wasm__ )
 #include "../wasm/inside/host.h"
 #define SayInBox        Host_Say
+#define ProgramFile     Host_ProgramFile
 #else
 #include <signal.h>
 #include <sys/wait.h>
 #endif
 #include "port.h"
 #include "mods.h"
+
+#ifndef ProgramFile
+#define ProgramFile( to, size )     readlink( "/proc/self/exe", to, size )          // the length of its path, or not more than 0
+#endif
 
 #define DISC_BYTES      637163856       // track 1 of the American release, 2352 bytes a sector
 #define OTHER_MAX       300
@@ -35,7 +40,7 @@ static char     logPath[PATH_MAX];
 
 int Package_Path( const char *name, char *path )
 {
-    ssize_t length = readlink( "/proc/self/exe", path, PATH_MAX - 1 );
+    ssize_t length = ProgramFile( path, PATH_MAX - 1 );
     char    *slash;
 
     if ( length <= 0 ) {
@@ -54,7 +59,7 @@ int Package_IsPackaged( void )
 {
     char path[PATH_MAX];
 
-    return Package_Path( PACKAGE_SDL, path );
+    return Package_Path( Port_OnMac() ? MAC_SDL : PACKAGE_SDL, path );
 }
 
 #ifndef _WIN32                                  // that one is in windows/start.c
@@ -63,7 +68,9 @@ void Package_DataPath( const char *name, char *path )
     const char  *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" );
     int         length;
 
-    if ( data && *data == '/' ) {
+    if ( Port_OnMac() ) {
+        length = snprintf( path, PATH_MAX, "%s/" MAC_DATA "%s", home ? home : ".", name );
+    } else if ( data && *data == '/' ) {
         length = snprintf( path, PATH_MAX, "%s/wildarms/%s", data, name );
     } else {
         length = snprintf( path, PATH_MAX, "%s/.local/share/wildarms/%s", home ? home : ".", name );
@@ -139,6 +146,17 @@ const char *Package_FindDisc( void )
         return chosen;
     }
     if ( Package_IsPackaged() ) {
+        if ( Port_OnMac() ) {
+            // Beside the program, and in its own folder too: a Mac may start a program that was loaded from the network from another place than where it lies.
+            Package_DataPath( "disc", folder );
+            Package_MakeFolders( folder );
+            mkdir( folder, 0755 );
+            if ( FindDiscIn( folder, path, other ) || ( Package_Path( "../../..", disc ) && FindDiscIn( disc, path, other ) ) ) {
+                return path;
+            }
+            Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to the folder in which "
+                       "\"Wild Arms\" itself is, or to this one:\n%s%s\n\n(In the Finder: Go, Go to Folder.)", DISC_BYTES, folder, other );
+        }
         Package_Path( "", folder );
         folder[strlen( folder ) - 1] = 0;
         if ( FindDiscIn( folder, path, other ) || ( Package_Path( "disc", disc ) && FindDiscIn( disc, path, other ) ) ) {

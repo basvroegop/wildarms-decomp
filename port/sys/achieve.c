@@ -198,7 +198,7 @@ void Achieve_Letters( char *to, int size, const char *text )
 #ifdef _WIN32
 #define SYSTEM_NAME         "Windows"
 #else
-#define SYSTEM_NAME         "Linux"
+#define SYSTEM_NAME         ( Port_OnMac() ? "macOS" : "Linux" )
 #endif
 
 #define TRY_FIRST           5000                // milliseconds until the server is asked again
@@ -449,7 +449,7 @@ static void Begin( void )
         rc_client_set_get_time_millisecs_function( client, Now );
         rc_client_set_host( client, server );
         rc_client_get_user_agent_clause( client, library, sizeof( library ) );
-        snprintf( agent, sizeof( agent ), PROGRAM_NAME " (" SYSTEM_NAME ") %s", library );
+        snprintf( agent, sizeof( agent ), PROGRAM_NAME " (%s) %s", SYSTEM_NAME, library );
         state = ACHIEVE_OUT;
     }
     if ( !keyRead ) {

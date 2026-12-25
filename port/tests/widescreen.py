@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""widescreen.py -- the options "Picture shape" and "Black strips": more of the game to be seen, and the same game; about 40 minutes
+"""widescreen.py -- the options "Aspect ratio" and "Black strips": more of the game to be seen, and the same game; about 40 minutes
 
     port/pk port/tests/widescreen.py [NAME...] [--all]
 
@@ -32,6 +32,8 @@ NAME picks checks by the start of their names; without one, all of them.
     speed       what drawing costs in the field, over the world and in battles: 4:3, 16:9 and 21:9 at 3 x; with --all every
                 shape at every resolution, twelve minutes
     cover       the black cover of the scene of map 77 begins at the edge, and ends where it does at 4:3
+    inn         a night at an inn: no black between the picture and its sides while the view moves away, and the window of the morning grows
+                to the edges
     desk_shape  a window takes the shape, and the full screen is filled; needs the image with a desktop, as deck.py's desk_
 
 saves needs the cards in build/port/cards, maps and effects the listings of `tools/dk make maps`. That the shape changes in mid-game
@@ -899,6 +901,54 @@ def cover():
     return '%d pictures in %d shapes: black from the edge up to the same place, and none on the right' % (len(usual), len(runs))
 
 
+def inn():
+    """A night at the inn of Adlehyde. The view moves away while the picture goes black, and in the morning a window grows until all is seen."""
+    def one(name, options):
+        base = OUT / ('inn-' + name.replace(' ', '-').replace(':', '-').replace(',', ''))
+        shutil.copy(CARD_OF_PLACES, base.with_suffix('.mcd'))
+        done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none',
+                               '--card1=%s' % base.with_suffix('.mcd'), '--play=port/tests/widescreen/inn.play,slot=0,name=%s' % base, *options],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        base.with_suffix('.mcd').unlink()
+        log = done.stdout.decode('latin1')
+        assert done.returncode == 0, '%s ends with %d' % (name, done.returncode)
+        windows = [(int(state), int(w)) for state, w in re.findall(r'viewClip:s2 *= *(\d+)[^=]*viewClip\+4:s2 *= *(\d+)', log)]
+        shots = pictures_of(log) if options else [(path, read(path), (0, 320, 0, 0)) for path in sorted(OUT.glob(base.name + '-*.png'))]
+        assert len(windows) == len(shots) == 60, '%s: %d pictures, %d windows' % (name, len(shots), len(windows))
+        return list(zip(windows, shots))
+
+    def lit(rows, start):
+        """the columns with something in them, from the original's first one"""
+        return [at // 3 - start for at in range(0, len(rows[0]), 3) if any(any(row[at:at + 3]) for row in rows)]
+
+    kinds = {'usual': (), **{name: KINDS[name] for name in ('16:10', '16:9', '21:9')}, **{'filled ' + name: more for name, more in FILLED.items()}}
+    runs = dict(zip(kinds, POOL.map(lambda pair: one(*pair), kinds.items())))
+    usual, text = runs.pop('usual'), []
+    for name, found in runs.items():
+        widths = []
+        for number, (((state, w), (path, rows, (left, right, start, rise))), (_, (_, original, _))) in enumerate(zip(found, usual)):
+            columns = lit(rows, start)
+            if not columns:
+                continue
+            own = lit(original, 0)
+            between = columns[-1] - columns[0] + 1 - len(columns)
+            if own and len(own) == own[-1] - own[0] + 1 and (state == 1 or len(own) > 270):    # not so dark that tiles are black
+                assert between == 0, '%s: %d black columns within the picture' % (path.name, between)
+            gone = sum(original[y + rise][x:x + 3] != BLACK and rows[y][start * 3 + x:start * 3 + x + 3] == BLACK
+                       for y in range(max(STRIP, STRIP - rise), min(HIGH, HIGH - rise) - STRIP * 3) for x in range(0, 960, 3)
+                       if 0 <= start * 3 + x < len(rows[0]))
+            assert gone < 200, '%s: %d dots of the original are black' % (path.name, gone)
+            if state == 1:
+                widths.append(len(columns))
+        width = found[-1][1][2][1] - found[-1][1][2][0]
+        steps = [after - before for before, after in zip(widths, widths[1:] + [width])]
+        assert len(widths) > 8 and min(steps) >= 0 and max(steps) <= 10 * width // 320 * 2 + 2, '%s: the window grows by %s' % (name, steps)
+        text.append('%s: %d at most' % (name, max(steps)))
+    for path in OUT.glob('inn-*.png'):
+        path.unlink()
+    return 'no black between the picture and its sides; the window grows to the edges, columns in 5 frames: ' + ', '.join(text)
+
+
 # ===== Time and the screen =====
 
 def slow():
@@ -1004,7 +1054,7 @@ def sheet():
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
           saves, maps, menu, effects, seams, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
-          filled_fights, windows, centred, cover, sheet)
+          filled_fights, windows, centred, cover, inn, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 
 
@@ -1013,8 +1063,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = deck.OUT = OUT
     deck.SHIM = OUT / 'deck_shim.so'
-    subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-Wall', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'],
-                   check=True)
+    deck.build_shim()
     failed = tried = 0
     for check in CHECKS + ALONE:
         if names and not any(check.__name__.startswith(name) for name in names):

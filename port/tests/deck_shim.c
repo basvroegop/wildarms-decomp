@@ -1,6 +1,6 @@
 // deck_shim.c -- the rest of the machine, for deck.py: disks that fail, screens of another pace, controllers that come and go
 //
-// A 32-bit library that is loaded before the port (LD_PRELOAD) and stands between it and the C library and SDL2. What it
+// A library that is loaded before the port (LD_PRELOAD) and stands between it and the C library and SDL2. What it
 // does is chosen with variables:
 //
 //     SHIM_CARD=kill:N       ends the program, as a flat battery would, before the Nth call that changes a card's file
@@ -108,6 +108,19 @@ int rename( const char *from, const char *to )
         return -1;
     }
     return real( from, to );
+}
+
+// the same, as the 64-bit program does it
+int renameat( int folder, const char *from, int toFolder, const char *to )
+{
+    int error = strstr( to, ".mcd" ) ? CardFault( "name", EACCES ) : 0;
+
+    REAL( renameat );
+    if ( error ) {
+        errno = error;
+        return -1;
+    }
+    return real( folder, from, toFolder, to );
 }
 
 /* ===== The screen ===== */
