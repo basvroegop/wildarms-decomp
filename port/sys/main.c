@@ -350,6 +350,7 @@ int main( int argc, char **argv )
     Mods_Start();
     Module_Init();
     Card_Open();
+    Rows_Threads();             // they begin here, so that every run has them, and its log, at the same moment
     Sound_Init();
     if ( wantWindow ) {
         pthread_t game;
