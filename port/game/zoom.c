@@ -1,4 +1,4 @@
-// zoom.c -- the field and the world map from nearer or farther than the original's (the options "Field zoom" and "World map zoom")
+// zoom.c -- the field and the world map from nearer or farther than the original's (the options "Location zoom" and "World map zoom")
 //
 // For the picture alone. The game goes on with its own camera and its own 320 x 224 dots of the ground: what it does with a figure that it
 // can see, where the view stands, how the random numbers go. After its work and before its drawing (sides.c) this file has the game's own functions draw all
@@ -13,6 +13,7 @@
 //   is seen from as far as it fills the picture; when it is too small for that, from where the original has it.
 // - A script that moves, turns or nears the view, takes the leader out of it, or shows a part of the map in a window, has a picture in mind: that is the original's. The
 //   view goes there within EASE vertical blanks, and back afterwards. In a talk it stays as it is.
+// - In the air the ground is a sheet that bends down at the horizon, with a sky before it (ProjectFlight). The sky is as large as ever.
 //
 // The order. The game sorts what it draws by the row it stands on, into tables of 512 entries, and has no room there for rows that are far above or below its
 // picture. So the list has tables of its own (keys_t). Within an entry the order is the game's: what was added last is drawn first.
@@ -193,6 +194,7 @@ static struct {
     s32     blanks;                     // since it set out
     s32     map, rect, setting, x, z;   // as of the last picture
     s32     isLive;                     // the last picture was one of the field
+    s32     isFirst;                    // and this one is the first
 } way;
 
 static s32 Clamp( s32 x, s32 least, s32 most )
@@ -276,6 +278,7 @@ static s32 FindZoom( void )
         zoomFiner = ( resolution + wholeAt[step] ) / wholeAt[step] * wholeAt[step];
         zoomFiner = zoomFiner > 4 ? 4 / wholeAt[step] * wholeAt[step] : zoomFiner;
     }
+    way.isFirst = !way.isLive;
     if ( !way.isLive || way.map != gameState.map || way.rect != currentRect || way.setting != setting || by == 0 ) {
         by = way.from = way.to = to;
         way.blanks = EASE;
@@ -1202,6 +1205,8 @@ static void DrawEffects( u_long **ot, s32 buf )
 
 /* ===== The frame ===== */
 
+#define LOW             19              // rows below the middle: there the game puts the text box at the head (Fld_ScrPlaceTextBox)
+
 // The name of a place under the leader is as large as ever, and goes where the leader is now.
 static void FollowLeader( void )
 {
@@ -1212,6 +1217,7 @@ static void FollowLeader( void )
     view.followsSize = 2 * sizeof( placeNameSprts[0] );
     view.followsX = Down( ( x - view.left ) * view.by ) - wideBy - x;
     view.followsY = Down( ( y - view.top ) * view.by ) - y;
+    Windows_LiftBox( view.by < 1 && pos->vy < LOW && ( y - view.top ) * view.by - gameSettings.screenY >= MIDDLE_Y + LOW, way.isFirst );
 }
 
 // There is no picture of the field in this frame. isBattle: nor of what came before one. While the field fades over into the battle its picture is still seen,

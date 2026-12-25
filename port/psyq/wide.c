@@ -526,6 +526,11 @@ void Wide_Draw( const unsigned long *word, int length )
     } else if ( onScreen && Zoomed_Follows( word, &moved, &down ) ) {
         by += moved;
         rise = -down;
+    } else if ( onScreen && Zoomed_IsThere() && ( rise = Windows_Lift( word ) ) != 0 ) {
+        if ( draw.clipY0 - Top() >= rise ) {        // the inside of the box
+            draw.clipY0 -= rise;
+            draw.clipY1 -= rise;
+        }
     } else if ( onScreen && wideBy ) {
         by += Windows_Shift( word, scene.left, scene.right, &isFree );
     }

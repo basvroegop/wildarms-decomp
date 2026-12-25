@@ -47,6 +47,7 @@ int  Backdrops_Covers( const unsigned long *word );
 void Windows_Entry( const unsigned long *entry );
 void Windows_Packet( const unsigned long *packet );
 int  Windows_Shift( const unsigned long *word, int left, int right, int *isFree );
+int  Windows_Lift( const unsigned long *word );
 void Windows_EndFrame( void );
 
 void List_Copy( const unsigned long *tag, void (*take)( const unsigned long *word, int length ) );      // libgpu.c

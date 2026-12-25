@@ -30,6 +30,7 @@ void Ground_Run( void );                // port/sys/before.S: Ground_Add, not on
 
 // windows.c
 s32 Windows_ShiftOf( const menuPanel_t *panel, s32 left, s32 right );       // for enemies.c
+void Windows_LiftBox( s32 isLow, s32 isFirst );                               // for zoom.c
 
 // the same file: a note of before.S, whenever the game goes on to another window
 typedef struct {
