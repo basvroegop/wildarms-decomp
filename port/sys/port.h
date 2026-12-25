@@ -254,6 +254,8 @@ void Clock_SetSpeed( int to );                      // so many vertical blanks f
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with
+unsigned Clock_Worked( void );                      // microseconds of this thread's own work
+unsigned Clock_Drag( unsigned worked );             // --slow=N: waits for N - 1 times the work since then, and gives that
 
 /* ===== Fast forward (forward.c) ===== */
 
@@ -529,7 +531,8 @@ typedef struct displayArea_s {
 } displayArea_t;
 
 void Screen_SetDisplay( const displayArea_t *shown );
-void Screen_ShowBetween( int x, int down );         // the picture that lies so many columns and rows from the shown one, at the next Screen_VBlank
+void Screen_ShowBetween( int x, int down );         // the picture that lies so many columns and rows from the shown one is shown instead
+void Screen_NextComes( void );                       // before the vertical blank after which the game shows its next picture
 void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
@@ -553,6 +556,8 @@ int  Window_Message( const char *text );            // a box, before Window_Open
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 unsigned *Window_Buffer( void );                    // where the game's thread puts the next picture, then:
 void Window_Show( int w, int h, int more, int by );
+void Window_ShowAhead( int w, int h, int more, int by, int blank, unsigned due );   // later: at that time, which belongs to that vertical blank
+int  Window_TakeBack( int from );                   // 1: one for that vertical blank or a later one had not been shown, and will not be
 extern int  windowSkipped;                          // pictures that the screen was too slow for
 extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
 void Window_TakeText( int on );                     // on: the keyboard's letters are a text now and no buttons

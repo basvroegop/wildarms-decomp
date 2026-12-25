@@ -84,6 +84,9 @@ static void HostVBlank( void )
 
     // The fades around the hidden start of a battle are too short to be shown at twice the speed or more
     Clock_SetSpeed( rushing ? RUSH_SPEED : QuickWipe_IsFading() || !Rush_IsLight() ? 1 : speed );
+    if ( Clock_VBlanks() + 1 >= wantedVBlank || Clock_Speed() > 1 ) {
+        Screen_NextComes();
+    }
     Clock_WaitVBlank();
     Rush_VBlank();
     if ( Clock_VBlanks() < wantedVBlank ) {
@@ -121,13 +124,14 @@ static void EndFrame( void )
 static void BeginFrame( void )
 {
     lastTime = Clock_Microseconds();
+    Middle_NextFrame( frameBlanks );
 }
 
 // The microseconds until the vertical blank after the one that brought the picture on the screen, if the game's next picture comes
-// later than that: it has waited for two or more the last time.
-int VSync_Room( void )
+// later than that: it has waited for two or more the last time. Late: until the one that the game's next picture is for.
+int VSync_Room( int isLate )
 {
-    return frameBlanks < 2 ? 0 : Clock_Until( lastVSync + 1 );
+    return frameBlanks < 2 ? 0 : Clock_Until( lastVSync + ( isLate ? frameBlanks : 1 ) );
 }
 
 int VSync( int mode )
