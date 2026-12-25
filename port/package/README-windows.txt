@@ -73,6 +73,12 @@ that is all of them; Cross (A) hides or shows that. The maps show what you have 
 rooms from the start instead, what is new to you see-through. What you have seen is kept when you save: in
 card1.mcd.maps beside your card. It is a file of this port only. Your saves do not need it: without it the maps begin
 empty again. To take the maps along, copy both files.
+Achievements: off until you switch them on, in Settings, "Achievements". With an account at retroachievements.org what you do
+in the game counts there, in their casual mode. "Log in" asks for your name and password there: type them on a keyboard or
+choose the letters with the direction pad. Your password is not kept; what is kept instead is a key of theirs, in
+achievements.txt beside the settings: do not show that file to anybody. "Log out" removes it. Without a connection the game
+plays as ever; what you earn meanwhile is sent later, but only if you do not close the game before. With the option off the
+game never uses the network. Something wrong with an achievement? Tell the maker of this port, not them.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game".

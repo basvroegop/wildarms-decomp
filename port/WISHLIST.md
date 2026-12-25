@@ -163,7 +163,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
 | 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | **done** (2026-12-25): `README.md`, "Save states"; not tried by a player yet |
 | 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
-| | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
+| 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; not tried with an account yet |
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
@@ -238,20 +238,10 @@ What could still be done: a button that keeps or takes up at once, without the m
 - Not by running the battle twice as fast with half steps, for whoever thinks of it again: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred
   counters in the battle's code and its 34 overlays, counts pictures and would run at double speed.
 
-**RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
-PlayStation's own addresses, so the conditions made for the original could work as they are. Ports are welcome without asking, in their casual mode only
-(https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24). Their rules:
-- Never hardcore, and no leaderboards: `rc_client_set_hardcore_enabled( client, 0 )` right after `rc_client_create`, as the library has it on by itself. What only that mode forbids
-  (save states, fast forward, the maps) can therefore stay.
-- The set of the original game as it is, by the library's own conditions (rcheevos, `rc_client`); none of them written into the port. The game is known by the hash of the player's
-  disc, never by a number in our code.
-- A `User-Agent` of our own, the same with every request (`Name/1.0.0 (Linux)`). The owner of the project can tell them what it is; until then the player sees "Unknown Emulator".
-- The password is only for the first time; after that the name and their token are kept, and the token goes into no log.
-- Players bring faults of achievements to this project, not to them.
-
-To find out: whether there is a set for the US disc, and whether its conditions look at anything that is different here (the stack, addresses of functions, the sound driver's
-words): each address it uses is to be compared with a run of the original. How the disc's hash is made from the .cue the player has. What to use for the network, on Linux and on Windows.
-Which of our options change memory that conditions look at. The page for it in the menu: log in, the list, a message when one is earned. Off by default: without it the port never uses the network.
+**RetroAchievements** (user, 2026-12-24). Done (2026-12-25): `README.md`, "RetroAchievements": their rules, how it works, and what is different in the memory. Left:
+- The owner of the project tells them what `WildArmsPort` is (a message to RAdmin on their site); until then a player gets the warning "Unknown Emulator".
+- Playing with an account: whether each achievement comes when it should. Which addresses they look at only somebody who is logged in can see.
+- What was earned without a connection is lost when the game is closed before the connection is back: the library keeps it only while the program runs. Keeping it in a file is possible, but not something that library does.
 
 **Mods** (user, 2026-12-24). A folder `mods` beside the saves, each mod a folder or a file in it, and a page "Mods" in the menu that lists them, each to be switched on and off, in an
 order. The player's disc image is never written to: the port reads through the mods. Off without any. Nothing of others' mods comes with the port; the player gets them from their makers.

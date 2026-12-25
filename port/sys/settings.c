@@ -188,7 +188,8 @@ static const setting_t settings[] = {
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next six are rows of the game's "Controller Config." (port/game/controller.c).
+    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next six are rows of the game's
+    // "Controller Config." (port/game/controller.c).
     { .name = "achievements", .value = &achievements, .choices = achieves },
     { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
       .oldName = "largemapbutton", .oldOption = "--large-map-button=" },

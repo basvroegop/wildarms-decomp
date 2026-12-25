@@ -42,6 +42,8 @@ so everybody builds their own.
 9. **A higher resolution is a second picture beside the console's, drawn by the processor** ("A higher resolution"). The game
    and the tests go on with the first one, so nothing the game does can depend on it. A wider picture is a third, in the same
    way ("A wider picture").
+10. **The network is for RetroAchievements alone, and only when the player has switched that on** ("RetroAchievements"). Never on the game's thread, by the system's own means (`curl`,
+   WinHTTP) and not with a library for safe connections in the package. Code of others is in one place: `port/rcheevos/`, unchanged.
 
 ## Build and run
 
@@ -103,6 +105,8 @@ the opening film, the title. Options, most of them for tests:
 | `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there, and Cross changes it (`--map-places`, the default) |
 | `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
+| `--achievements` | RetroAchievements, for who is logged in there (`--no-achievements`, the default), see there |
+| `--achievements-server=URL` | for tests: another server than theirs, on this machine only (`http://127.0.0.1:PORT`) |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
@@ -198,7 +202,7 @@ Windows has for them. The player can find it, unlike `AppData`; OneDrive does no
 on Linux.
 
 **What is different** is in `port/windows.mk` and `port/sys/windows/`. The files of `port/sys/` are compiled as they are, against small headers
-(`port/sys/windows/include/`) for what Windows lacks; only `crash.c` and `files.c` have another version there.
+(`port/sys/windows/include/`) for what Windows lacks; only `crash.c`, `files.c` and `http.c` have another version there.
 
 | Linux | Windows |
 |---|---|
@@ -259,6 +263,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
+| | *Achievements* | `achievements = off` or `on`, on a page of its own, see "RetroAchievements" | off |
 | | All defaults | | of all parts; press it twice |
 | | Quit game | | ends the program; press it twice |
 
@@ -932,6 +937,7 @@ gella and the date. One that is picked is gone on from, written over or thrown a
 
 - **They are beside the saves of the memory card, not in place of them.** Keeping, taking up and throwing away never write to a card, and a card that has newer saves keeps them. What is saved
   at a seal after a state has been taken up goes to the card as it is now.
+- **What RetroAchievements has counted so far** is in a state; taking one up earns nothing by itself.
 - **Settings stay as they are now**: picture, sound, buttons, everything of the port's menu. The original's own options (sound effects, cursor, its windows, "Controller Config.") are in the game's
   memory and in every ordinary save, so they are as they were at that moment.
 - **What has been seen of the maps, and the trail, are as they were at that moment** too, as after loading a save.
@@ -960,6 +966,82 @@ that is newer than the running one.
 
 **What cannot be the same.** Some effects of battles read variables that the game never sets, and get what is left on the stack ("A higher resolution"). A state does not have the stack's remains, so taking up
 empties them: one state plays the same every time in one program. In another build or on the other system a few sprites of such an effect play longer or shorter. Nothing else differs.
+
+## RetroAchievements
+
+What the player does in the game counts for their account at retroachievements.org, in that site's casual mode ("softcore") only. Off by default, and then the port never touches the network: no thread, no
+question, no file. Nobody has tried it with the real server yet: the tests have a server of their own (`port/tests/achieve.py`).
+
+**What a player sees.** In the settings menu, under the heading "Settings", the line "Achievements" opens a page of its own:
+
+- on or off; "Log in", with name and password; the list, what is not earned first, with the points, how far a count is, and the date; "Log out", pressed twice.
+- Name and password are typed on a real keyboard, or on one that is drawn: the pad goes about, cross takes a letter, square takes the last one back, L1 and R1 lead to capitals and signs, START goes on, circle
+  goes back. Ctrl+V pastes. The password is shown as stars, but for the letter typed last.
+- What is earned is said over the picture for five seconds, one after another. The place is the top of the picture, beside the small map and the sign of fast forward. In a battle it is below the line with the
+  skills' names, and while the battle's menu is open the message waits. The same box says how many are earned at the start, that the connection is gone, and that it is back.
+
+**Rules** (https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24 and again on 2026-12-25). Ports are welcome in casual mode without asking. Hardcore is switched off right after
+`rc_client_create`, and nothing in the port turns it on; so there are no leaderboards either. The set is the original game's, found by the sum of the player's own disc. Only the name and their key ("token") are
+kept, never the password. Every question carries a name of our own, `WildArmsPort/1.0.0 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
+the owner of the project tells them (a message to RAdmin on their site), a player gets a warning "Unknown Emulator", shown as a message and not as an achievement. Faults of achievements in this port are
+reported to this project, not to them.
+
+**What is where**
+
+| | where | who sees it |
+|---|---|---|
+| on or off | `achievements = on` in `settings.txt`; `--achievements`, `--no-achievements` | |
+| name and key | `achievements.txt` beside the settings; logging out removes it | the player's user only (mode 0600; on Windows the player's own folder). The key is as good as the password there |
+| the password | nowhere: it goes to their login once and is wiped from memory | |
+| what is earned | on their server | |
+| how far a count is | in memory, and in a save state as a part of its own | |
+
+Neither name, password nor key goes to the log, a report of a crash, a save state or a command line; nor does any text of the library or the server, for one of them could be in it. The log has numbers: "107 is earned".
+
+**How it works**
+
+- *The library* is rcheevos 12.5.0 (`rc_client`; MIT, https://github.com/RetroAchievements/rcheevos), as it is, in `port/rcheevos/` with its licence, which goes into the packages too. `port/sys/achieve.c` joins it to the port.
+- *Moments.* It looks at the memory (`rc_client_do_frame`) after each vertical blank that the game gets, also at fast forward and in the scenes that the quick way into a battle does not show: those run, only
+  faster. While the port's own menu or map holds the game it is told so (`rc_client_idle`). The slowest look in a test was 0.3 ms.
+- *The disc's sum* is made by the library (`rc_hash`) from the image that is open: the boot program's path and bytes, without what the port puts over the game's code. It is not written in the code. The sum of our disc is
+  known there, as game 11310, and is the only one of that game; that was looked up in their public list of all PlayStation sums (`dorequest.php?r=hashlibrary&c=12`), not asked for by name. The set has 154 achievements according to
+  search results; the page itself refuses programs.
+- *Save states* have how far each count is as the part `achievements`. Taking one up earns nothing: without that part, or with one that does not fit, all begin anew, and an achievement whose condition is already met has
+  to see it unmet first.
+
+**The network** (`port/sys/net.c`, `http.c`, `windows/http.c`). One thread asks, one question after another; the game takes the answers up at a blank. So a server that is slow costs no picture.
+
+- *Linux:* the system's `curl` program, run by the port. The port is a 32-bit program, and a Steam Deck does not promise a 32-bit libcurl; a library for safe connections of our own would have to be
+  kept up to date with each package. Address, name and what is sent go in through a pipe, never on the command line, which every user of a machine can read. `~/.curlrc` is left out (`-q`), and what Steam puts
+  in a game's surroundings (`LD_PRELOAD`, `LD_LIBRARY_PATH`) too. SteamOS and nearly every desktop have curl; without it the page says so.
+- *Windows:* WinHTTP, which is part of it.
+- Certificates are looked at by both, and a bad one is refused. Plain `http` goes to this machine only, for the tests (`--achievements-server=`).
+
+**Without a connection** the game plays as ever.
+
+- *None at the start:* the port asks again after 5, 10, 20 seconds and so on, up to every two minutes. Until it is through, nothing can be earned: which there are only the server knows.
+- *Gone in the middle:* what is earned is kept by the library, which tries again after 1, 2, 4 seconds and so on up to two minutes, and says how long ago it was.
+- *Closing the game* gives what is on its way three seconds. **What has not arrived by then is lost**: the library keeps it only while the program runs. The log says so.
+- *An answer that makes no sense* (the page of a hotel's network, half an answer, an error of the server) counts as none. The library alone would take some of them for a no.
+
+**The memory it looks at.** They count the PlayStation's 2 MB from 0x000000 and the scratch pad from 0x200000 (`rc_consoles`), and the port has both at the console's own addresses. What is different here, at the end of a frame:
+
+- *The same:* all of the game's variables (`gameState`, the flags, the units of a battle, the maps' scripts) lie at the original's addresses, for that is where the disc's programs have them, and pointers between them have the original's
+  values. The library looks after every blank, as an emulator does. A battle and a walk of 900 frames end with the same memory, but for what the next points say.
+- *The first 64 KB* belong to the console's own system, which the port does not have. A question for them gets no answer, and the library then counts the achievement as one that "cannot be earned here"; the list says so.
+- *The top of the 2 MB:* the original has its stack there, from 0x801FFFFC down. Ours lies elsewhere, so nothing is ever written there. A condition on a variable of a function on the stack would never come true, or always.
+- *The code* of the game: over the first instructions of each function is a jump to ours. Nobody has a reason to look there. A pointer to a function has the original's address where the disc's data
+  holds it.
+- *The sound driver's lists* (`voiceSlots`, `voiceSfx`, `voiceFrames`, `sndTracks`) go by the clock of our own sound: which voice has which effect, and to the frame when a track has ended, can differ. Which track plays does not.
+- *Pointers in the lists of things to draw* are our own in places. Nobody looks there either.
+- *Our options.* Measured with 900 frames of walking and a turn of a battle, each option alone: the wider picture, the resolution, the black strips, battles at 60, the button symbols, all the maps and the 255 item
+  fix leave every word as it is without them, and so does no sound. Fast forward changes the sound driver's lists alone ("Fast forward"). "Into a battle: quick" changes counters of time and the sound driver's lists, as the way there is shorter. Five words of an effect in
+  a battle's working memory differ from run to run anyway: remains of a stack (see "A higher resolution").
+- *What options change for the player,* and with that for conditions about it: with the 255 item fix the trick gives nothing; at fast forward the time played runs on faster; "Controller Config." is the game's own.
+- *Save states* bring back memory of another moment, so a value can jump. The count of each condition is brought back with it.
+
+Each achievement of the set uses addresses that only the server tells, to who is logged in. So whether one of them looks at such a place has not been seen; the 154 have to be played, or their addresses compared with this list by
+somebody with an account.
 
 ## Maps for the player
 
@@ -1284,6 +1366,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
+| `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine); damaged, foreign, older and newer files, with card and settings as they were (`files`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
@@ -1356,9 +1439,10 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
+- `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
 - `port/sys/windows/`: what Windows does differently; see "For Windows".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
