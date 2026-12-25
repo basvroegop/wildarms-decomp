@@ -400,7 +400,8 @@ static void Shape( void )
         word[k] = PLACE( x + Random( 60 ), y + Random( 60 ) );
         if ( ( word[0] >> 26 & 1 ) && ( isRectangle ? k == 2 : ( word[0] >> 28 & 1 ? k % 3 == 2 : k % 2 == 0 ) ) ) {
             word[k] = Random( 0x10000 ) | ( k == ( isRectangle ? 0 : word[0] >> 28 & 1 ? 5 : 4 ) ? draw.mode
-                                            : ( texture == 1 ? Random( 512 ) : 480 + Random( 32 ) ) << 6 | ( texture == 1 ? Random( 64 ) : 20 + Random( 44 ) ) ) << 16;
+                                            : ( texture == 1 ? Random( 512 ) : 480 + Random( 32 ) ) << 6
+                                              | ( texture == 1 ? Random( 64 ) : 20 + Random( 44 ) ) ) << 16;
         } else if ( isRectangle && k > 1 ) {
             word[k] = PLACE( 1 + Random( 60 ), 1 + Random( 60 ) );
         }
@@ -481,7 +482,8 @@ static unsigned Pictures( int factor, int number, int withThreads, int atSpeed )
         Laid_EndList();
         if ( frame % 4 == 3 ) {                                 // the window looks at the one that is ready, or at that of the frame before
             y = ( Random( 2 ) ? second : !second );
-            sum = stageOn ? SumOf( sum, STAGE_X - wideBy, VRAM_H + y * STAGE_STEP, PICTURES_W + 2 * wideBy, 240 ) : SumOf( sum, 0, y * SECOND_TOP, 320, 240 );
+            sum = stageOn ? SumOf( sum, STAGE_X - wideBy, VRAM_H + y * STAGE_STEP, PICTURES_W + 2 * wideBy, 240 )
+                  : SumOf( sum, 0, y * SECOND_TOP, 320, 240 );
         }
     }
     sum = SumOf( sum, 0, 0, VRAM_W, VRAM_ROWS );

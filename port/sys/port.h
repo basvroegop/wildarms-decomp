@@ -458,7 +458,7 @@ void Fine_Settle( void );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 
 // rows.c
-#define ROWS_THREADS        6                       // at most, the game's own among them
+#define ROWS_THREADS        4                       // at most, the game's own among them
 
 typedef void ( *rowsWork_t )( const void *on, int who, int from, int to );      // rows from to to - 1; who: 0 to ROWS_THREADS - 1
 

@@ -53,8 +53,7 @@ Done: 2, 3 or 4 times as fast, with a button to hold or to switch with. How, whe
 - Decided (user, 2026-12-24) and done: the button on a controller is the right stick pressed; any other can be given in "Controller Config.". What R2 does in the original, and what is lost, is in `README.md`: only a page down in lists.
 - Proposed while R2 was the button, not built: R2 turns the page while a window with a list is open, and is fast forward's everywhere else. Then nothing is lost but the
   fast forward in lists. It needs a list of the windows that turn pages, and a rule for a button that is held while one opens.
-- What could still be done: leaving out the drawing of pictures that are never shown (it would only help a machine that is too slow
-  for the speed at a high resolution).
+- Pictures that are never shown are not drawn any more (user, 2026-12-25), for a real 4 x on a Steam Deck at a high resolution: `README.md`, "Fast forward".
 
 ## Quick battle transition
 
@@ -300,5 +299,6 @@ battle: L3 (the left stick pressed) at first, and another one can be chosen besi
 - A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "Battles at 60" has nothing to do then, and it costs less than that does.
   At 1.5x the pictures come at an uneven pace on a screen of 60: to be looked at, or left out.
 - It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
+- The drawing needs nothing new: `port/sys/laid.c` asks `Clock_Speed()`, and leaves out what the window does not take. That is a whole number of times so far; 1.5x would have to be more than 1 there.
 - L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
 - The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.

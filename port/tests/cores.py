@@ -8,7 +8,7 @@ What is compared is a sum of every picture of a run, of every one between two of
 (--log=dots). In fast forward the program looks at one picture in four, as the window does. CHECK is one of:
 
     scenes  the scenes of resolution.py: the field, menus, a battle, the ways into one, a Guardian, a spell, a flight, a save, film and title. NAME
-            picks some. Each at 1, 2, 3 or 4 x and in one of the shapes below: one core, four, six, and fast forward at 4 x. ALL=1:
+            picks some. Each at 1, 2, 3 or 4 x and in one of the shapes below: one core, two, four, and fast forward at 4 x. ALL=1:
             each at every resolution in every shape, a quarter of an hour
     battles the battles of battles.py, at 3 x and 16:10 with the strips filled and "Battles at 60" (RESOLUTION, ASPECT; FILL=no). NAME picks
             some by the start of their names; without one all of them, which takes an hour. One core, four, and fast forward at 4 x
@@ -19,6 +19,7 @@ What is compared is a sum of every picture of a run, of every one between two of
 
 What it writes goes to build/port/cores/ (never into git).
 """
+import hashlib
 import itertools
 import os
 import re
@@ -46,7 +47,7 @@ SHAPES = {
 }
 BY = 4
 FORWARD = ('--fast-forward=%d' % BY, '--press=1:tab*10000000')
-WAYS = {'one core': ('--cores=1',), 'four': ('--cores=4',), 'six': ('--cores=6',), 'fast forward': ('--cores=4', *FORWARD),
+WAYS = {'one core': ('--cores=1',), 'two': ('--cores=2',), 'four': ('--cores=4',), 'fast forward': ('--cores=4', *FORWARD),
         'fast forward, one core': ('--cores=1', *FORWARD)}
 
 
@@ -143,7 +144,7 @@ def before(names):
         run(title, scene, '--shot=' + ','.join('%d:%s' % pair for pair in zip(frames, files)),
             '--shot-vram=' + ','.join('%d:%s' % pair for pair in zip(frames[::6], videos)),
             '--resolution=%d' % factor, *SHAPES[shape], program=program)
-        looks = [path.read_bytes() if path.exists() else None for path in files + videos]
+        looks = [hashlib.md5(path.read_bytes()).digest() if path.exists() else None for path in files + videos]
         for path in files + videos:
             path.unlink(missing_ok=True)
         return looks
@@ -172,7 +173,8 @@ def speed(names):
     deck.build_shim()
     for slow in 1, 2, 3:
         for place in names or ('field', 'battle'):
-            print('%s%s: times as fast at 4 x, and at 3 and 2 x if that is not reached' % (place, ', drawing %d times as slow' % slow if slow > 1 else ''))
+            print('%s%s: times as fast at 4 x, and at 3 and 2 x if that is not reached' % (
+                place, ', drawing %d times as slow' % slow if slow > 1 else ''))
             for factor in range(1, 5):
                 found = []
                 for by in 4, 3, 2:

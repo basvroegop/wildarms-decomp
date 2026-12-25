@@ -59,7 +59,8 @@ static void *Help( void *which )
     return NULL;
 }
 
-int                     rowsThreads;
+int                     rowsThreads;            // for tests: so many, whatever the cores; 0: by the cores
+static int              helpers = -1;           // not started yet
 
 static int Cores( void )
 {
@@ -86,8 +87,7 @@ static int StartHelpers( void )
     return count;
 }
 
-static int helpers = -1;
-
+// The game's own among them.
 int Rows_Threads( void )
 {
     if ( helpers < 0 ) {

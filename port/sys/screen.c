@@ -259,14 +259,16 @@ static void ShowBetweenLate( void )
     }
 }
 
-// For tests: what is in a picture of the game's, and in the console's video memory. In fast forward only of some, for most pictures are never drawn there.
+// For tests: what is in a picture of the game's, and in the console's video memory. In fast forward only of some, for most pictures are never
+// drawn there.
 static void LogDots( void )
 {
     static unsigned *dots;
     unsigned        sum = 2166136261u;
     int             w, h, more, by, i;
 
-    if ( frameCount % Clock_Speed() == 0 && ( dots || ( dots = malloc( PICTURE_DOTS * sizeof( *dots ) ) ) ) && Screen_Read( dots, &w, &h, &more, &by ) ) {
+    if ( frameCount % Clock_Speed() == 0 && ( dots || ( dots = malloc( PICTURE_DOTS * sizeof( *dots ) ) ) )
+         && Screen_Read( dots, &w, &h, &more, &by ) ) {
         for ( i = 0; i < w * by * h * by; i++ ) {
             sum = ( sum ^ dots[i] ) * 16777619u;
         }
