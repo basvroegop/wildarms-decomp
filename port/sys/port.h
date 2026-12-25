@@ -593,6 +593,10 @@ unsigned MiniMap_Look( unsigned held );             // the buttons now; without 
 unsigned MiniMap_Buttons( void );                   // those of the maps
 extern int  mapButtons[2];                          // settings: they open the large map or, without one, hide the small one (Input_ButtonOf)
 void MiniMap_TakenUp( void );                       // another game is taken up
+void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
+void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
+int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
+void MapSheet_Write( const char *name, int size );
 
 /* ===== The bars of the enemies' HP (hpbars.c) ===== */
 
@@ -601,10 +605,6 @@ void HpBars_Frame( void );                          // the game waits for the sc
 void HpBars_NextPicture( void );                    // the screen gets the picture of the frame before
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
 void HpBars_TakenUp( void );                        // another game is taken up
-void Seen_Load( const unsigned char *data );        // what has been seen, kept beside the cards (seen.c): a save was loaded,
-void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
-int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
-void MapSheet_Write( const char *name, int size );
 
 /* ===== "Settings" on the title and where a save is chosen (startline.c) ===== */
 

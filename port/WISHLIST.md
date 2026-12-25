@@ -273,7 +273,7 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
 
 **Bars for the enemies' HP** (user, 2026-12-24 and 25). Done: "Enemy HP bars" with "Off", "After Analyze" and "Always"; see `README.md`. What was found out:
 - The original does tell the HP, once: the spell Analyze does, but not of bosses. So "After Analyze" has none for those.
-- No boss hides anything behind its HP: another shape is another battle, and each ends at 0.
+- No boss hides anything behind its HP: another shape is another battle. Only Boomerang and Luceid leave with the one beside them, with what they have left.
 
 **Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
 of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
