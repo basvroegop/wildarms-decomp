@@ -105,7 +105,7 @@ $(OUT)/wasm/inside/%.o: port/wasm/inside/%.c $(PORT_H) $(WASMTOOL) $(MAKEFILES)
 	@$(WCC) $(SYS_CFLAGS) -Iport/sys -S -o $(@:.o=.raw.s) $<
 	@$(call FINISH,own - - -)
 
-$(OUT)/rcheevos/%.o: port/rcheevos/%.c $(MAKEFILES)
+$(OUT)/rcheevos/%.o: port/rcheevos/%.c $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(RC_CFLAGS) -S -o $(@:.o=.raw.s) $<
