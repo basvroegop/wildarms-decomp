@@ -9,9 +9,9 @@
 #
 #     .c  --clang-->  .raw.s  --wasmtool-->  .s  --clang-->  .o  --wasm-ld-->  game.wasm  --wasm2c-->  game_*.c  --cc-->  wildarms
 OUT       := build/port/wasm
-SDK       := /opt/wasi-sdk
+WASI      := /opt/wasi-sdk
 WABT      := /opt/wabt
-WCC       := $(SDK)/bin/clang --target=wasm32-wasip1-threads -pthread -msimd128 -matomics -mbulk-memory -fwrapv -fno-strict-aliasing -fsigned-char -Qunused-arguments
+WCC       := $(WASI)/bin/clang --target=wasm32-wasip1-threads -pthread -msimd128 -matomics -mbulk-memory -fwrapv -fno-strict-aliasing -fsigned-char -Qunused-arguments
 WASMTOOL  := $(OUT)/tools/wasmtool
 
 # The game's C, as port/Makefile has it for GCC. A variable that is never set holds 0 here, in every run and on every machine: on the console it
@@ -19,18 +19,18 @@ WASMTOOL  := $(OUT)/tools/wasmtool
 GAME_CFLAGS := -std=gnu89 -O2 -w -Wno-error -Wno-int-conversion -Wno-incompatible-function-pointer-types -Wno-implicit-function-declaration \
     -Wno-return-type -Wno-return-mismatch -Wno-implicit-int -Wno-incompatible-pointer-types \
     -fno-builtin -fno-delete-null-pointer-checks -ftrivial-auto-var-init=zero \
-    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
+    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -I$(SDK) -Isrc \
     -include port/include/game.h
 PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers
 # an old way to write C that clang refuses: a function used above its definition
 $(OUT)/ut0/src/ut0/card_files.o: GAME_CFLAGS += -include port/wasm/inside/card_files.h
 PSYQ_CFLAGS := -std=gnu11 -O2 $(PORT_WARN) -fno-builtin \
-    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
+    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem $(SDK) -Iport/sys
 SYS_CFLAGS  := -std=gnu11 -O2 $(PORT_WARN) -Wno-macro-redefined -Wno-parentheses -D_GNU_SOURCE -D_WASI_EMULATED_SIGNAL -Iport/wasm/inside/include -I/opt/sdl/include
 RC_CFLAGS   := -std=gnu11 -O2 -w -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include -Iport/rcheevos/src
 
-HEADERS   := $(wildcard include/*.h include/*/*.h port/include/*.h)
-PORT_H    := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h port/wasm/inside/*.h port/wasm/inside/include/*.h port/wasm/inside/include/*/*.h)
+HEADERS   := $(wildcard include/*.h include/*/*.h port/include/*.h $(SDK)/*.h $(SDK)/*/*.h)
+PORT_H    := $(wildcard port/include/*.h $(SDK)/*.h $(SDK)/*/*.h port/sys/*.h port/psyq/*.h port/wasm/inside/*.h port/wasm/inside/include/*.h port/wasm/inside/include/*/*.h)
 MAKEFILES := port/Makefile port/wasm.mk
 all:
 

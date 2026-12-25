@@ -23,6 +23,8 @@ include port/wasm/host.mk
 else
 
 OUT     := build/port
+# the headers of the console's library: the port's own, or Sony's, SDK=include/psyq (port/include/psyq/README.md)
+SDK     := port/include/psyq
 PROGRAM := $(OUT)/wildarms
 CC      := gcc -m32
 OBJCOPY := objcopy
@@ -58,21 +60,21 @@ else
 GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-aggressive-loop-optimizations \
     -fno-builtin -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
     -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
-    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
+    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -I$(SDK) -Isrc \
     -include port/include/game.h
-# The port's own code. port/psyq/ sees the SDK's headers, port/sys/ the host's.
+# The port's own code. port/psyq/ sees the headers of the console's library, port/sys/ the host's.
 PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers
 PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-builtin -fno-tree-loop-distribute-patterns -fno-pic -fno-pie \
     -fno-omit-frame-pointer \
-    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
+    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem $(SDK) -Iport/sys
 SYS_CFLAGS  := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer
 
 # The variables of the game's C and of the libraries go to two sections of their own, which port/sys/program.c brings
 # back to their first state when a program starts. port/sys/ keeps its own: it is the console and the player's machine.
 RENAME_DATA := --rename-section .data=program_data --rename-section .bss=program_bss
 
-HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h)
-PORT_H   := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h)
+HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h $(SDK)/*.h $(SDK)/*/*.h)
+PORT_H   := $(wildcard port/include/*.h $(SDK)/*.h $(SDK)/*/*.h port/sys/*.h port/psyq/*.h)
 MODTOOL  := $(OUT)/tools/modtool
 
 PSYQ_O   := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))

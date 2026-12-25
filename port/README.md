@@ -3,9 +3,9 @@
 The game's own C (`src/`) compiled for x86 Linux, with native versions of the 177 PsyQ library functions it calls. No
 MIPS code is run or translated. The matching decompilation stays what it is: **the port never changes a byte of it**.
 
-You bring your own disc (BIN/CUE) and the PsyQ headers, as for the decompilation. Nothing of the game, the SDK or
-the console goes into this repository or into a published build: a built program holds the game's code and its texts,
-so everybody builds their own.
+You bring your own disc (BIN/CUE); the port builds without the matching build and without Sony's headers. Nothing of the
+game, the SDK or the console goes into this repository or into a published build: a built program holds the game's code
+and its texts, so everybody builds their own.
 
 ## Decisions
 
@@ -1712,6 +1712,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
 - `port/names.txt`: where everything of the game lies in the console's memory ("Build and run").
 - `port/layout.ld`: where the variables lie (decision 3).
+- `port/include/psyq/`: the port's own headers in place of Sony's; its `README.md` says how to compare the two.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
