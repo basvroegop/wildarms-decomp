@@ -1,6 +1,6 @@
-# For the packages of the 64-bit program: its SDL2 for Linux, built as in Dockerfile, SDL2 for a Mac as SDL's makers give it out, and the licences of
+# For the packages of the 64-bit program: its SDL2 for Linux, built as in Dockerfile, SDL2 for a Mac and for Windows as SDL's makers give it out, and the licences of
 # what is in the program.
-#     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
+#     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package          (after wildarms-wasm and wildarms-zig)
 FROM wildarms-wasm
 RUN apt-get update && apt-get install -y --no-install-recommends cmake pkg-config 7zip \
     libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
@@ -17,6 +17,11 @@ ADD --checksum=sha256:e8f69d97dcab8faf41654d915ee1451d38a155e31c20945e974643d8d7
 RUN mkdir -p /opt/package/mac && cd /tmp && 7zz x -snld -osdlmac sdl.dmg > /dev/null && cp -a sdlmac/SDL2/SDL2.framework /opt/package/mac/ \
     && rm -r sdlmac && find /opt/package/mac ! -path '*/Headers/*'
 
+# for Windows: the 64-bit one of the archive that Dockerfile.windows has the 32-bit one from
+ADD --checksum=sha256:b188d165dc4a0372042bff3d0c18e9bb90772581e92a7b8b47b521b47714f75c https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz /tmp/sdl-windows.tar.gz
+RUN mkdir -p /opt/package/windows && cd /tmp && tar xf sdl-windows.tar.gz SDL2-2.30.9/x86_64-w64-mingw32/bin/SDL2.dll \
+    && mv SDL2-2.30.9/x86_64-w64-mingw32/bin/SDL2.dll /opt/package/windows/ && rm -r SDL2-2.30.9 && chmod -R a+rX /opt/package
+
 # licences
 ADD --checksum=sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 https://raw.githubusercontent.com/WebAssembly/wabt/1.0.42/LICENSE /opt/package/licences/wabt.txt
 ADD --checksum=sha256:2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/LICENSE /opt/package/licences/wasi-libc.txt
@@ -25,3 +30,6 @@ ADD --checksum=sha256:b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da
 ADD --checksum=sha256:c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0 https://raw.githubusercontent.com/WebAssembly/wasi-libc/wasi-sdk-34/libc-bottom-half/cloudlibc/LICENSE /opt/package/licences/cloudlibc.txt
 RUN cp /usr/share/doc/libsimde-dev/copyright /opt/package/licences/simde.txt && cp /opt/sdl/LICENSE.txt /opt/package/licences/SDL2.txt \
     && chmod -R a+rX /opt/package && ls -lR /opt/package
+# what zig puts into a program for Windows: mingw-w64's start and libraries, and functions of its own
+COPY --from=wildarms-zig /opt/zig/LICENSE /opt/package/windows/zig.txt
+COPY --from=wildarms-zig /opt/zig/lib/libc/mingw/COPYING /opt/package/windows/mingw-w64.txt

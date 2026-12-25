@@ -37,7 +37,7 @@ import resolution                                   # noqa: E402
 from deck import CARD, PROGRAM                      # noqa: E402
 
 OUT = Path('build/port/mods')
-WINDOWS = 'build/port/windows/wildarms.exe'
+WINDOWS = os.environ.get('WINDOWS', 'build/port/windows/wildarms.exe')      # or build/port/wasm/windows/wildarms.exe, the 64-bit one
 POOL = ThreadPoolExecutor(8)
 EXE = 'EXE/WILDARMS.EXE'
 MAPS = 'BIN/CDSTG.BIN'
