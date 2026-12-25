@@ -9,6 +9,8 @@
 #include <time.h>
 #include "outside.h"
 
+#define MACHINE_STACK   0x400000        // a Mac gives a thread 512 KB when nothing is said; the game runs in one that has a window beside it
+
 _Thread_local w2c_game  *running;
 
 typedef struct {
@@ -31,16 +33,22 @@ u32 w2c_wasi_thread0x2Dspawn( struct w2c_wasi *unused, u32 argument )
 {
     static _Atomic u32  count;
     thread_t            *thread = malloc( sizeof( *thread ) );
+    pthread_attr_t      how;
     pthread_t           id;
+    int                 error;
 
     thread->instance = *running;
     thread->number = ++count;
     thread->argument = argument;
-    if ( pthread_create( &id, NULL, RunThread, thread ) ) {
+    pthread_attr_init( &how );
+    pthread_attr_setstacksize( &how, MACHINE_STACK );
+    pthread_attr_setdetachstate( &how, PTHREAD_CREATE_DETACHED );
+    error = pthread_create( &id, &how, RunThread, thread );
+    pthread_attr_destroy( &how );
+    if ( error ) {
         free( thread );
         return (u32)-1;
     }
-    pthread_detach( id );
     return thread->number;
 }
 

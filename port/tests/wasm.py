@@ -25,7 +25,7 @@ too (make -C port zeroes); the first five with the ordinary one.
 PROGRAM=... tries another one, such as that for arm64: "qemu-aarch64 build/port/wasm/arm64/wildarms".
 
 NAME picks runs by the start of their names: start, title, field, fine, wide; map_ (every entrance of every map, some minutes), save_ (a walk from every
-save), battle_ (all 1108, a quarter of an hour). Without one, the first five. What it writes goes to build/port/wasm-test/, and is taken away when it
+save), battle_ (all 1108, at most 3000 frames of each; a quarter of an hour). Without one, the first five. What it writes goes to build/port/wasm-test/, and is taken away when it
 is the same.
 """
 import argparse
