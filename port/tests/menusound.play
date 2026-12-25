@@ -5,7 +5,7 @@ loop 3
     press triangle
     until running & 4
     wait 24
-    loop 6
+    loop 8
         press down
         wait 10
         press cross

@@ -27,6 +27,14 @@ extern groundFace_t groundFace;
 
 void Ground_Run( void );                // port/sys/before.S: Ground_Add, not on the game's stack
 
+// windows.c: a note of before.S, whenever the game goes on to another window
+typedef struct {
+    u_long      *ot;            // the entry
+    u_long      front;          // what it pointed at
+    menuPanel_t *panel;         // what comes now is of the window with this panel, or of one of the two below, or of none
+    s32         frames;         // the records of panelPrims used so far
+} windowMark_t;
+
 void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans );
 
 #endif

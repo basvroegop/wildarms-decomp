@@ -1,0 +1,51 @@
+# ring.play -- a save state that is made from the icon in the main menu, and taken up when that menu is closed: it is open again, with the cursor on
+#              that icon:  slot=N,name=TEXT.  Pictures: $name-kept.png, $name-again.png
+include port/tests/load.play
+wait 60
+press triangle
+until running & 4
+wait 24
+loop 6                                              # to "Save states"
+    press down
+    wait 6
+end
+until mainMenuRing+4:s2 == 8                        # lit up
+shot $name-kept.png
+press cross
+wait 16
+press cross                                         # "Save new state"
+wait 4
+press circle
+wait 16
+press circle                                        # out of the main menu
+wait 30
+if running & 4
+    fail the main menu stays
+end
+press l3+r3
+wait 10
+press down
+press cross
+wait 4
+press down                                          # to the state
+wait 4
+press cross
+wait 4
+press cross                                         # "Load"
+wait 60
+if running !& 4
+    fail the main menu is not open
+end
+until mainMenuRing+4:s2 == 8
+shot $name-again.png
+press cross                                         # the page once more
+wait 16
+press circle
+wait 16
+press up
+wait 6
+press cross                                         # "Achievements"
+wait 16
+press circle
+wait 16
+stop

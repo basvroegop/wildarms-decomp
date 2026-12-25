@@ -161,13 +161,16 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
-| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | **done** (2026-12-25): `README.md`, "Save states"; not tried by a player yet |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own | **done** (2026-12-25): `README.md`, "Save states" |
+| 6 | Achievements and save states as icons in the main menu, above "Options" (not one menu deeper), and at the top of the whole menu; "Load" where it was "Go on from here"; the whole party with names and levels beside a state | **done** (2026-12-25) |
 | 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
-| 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; not tried with an account yet |
+| 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; a player has logged in (2026-12-25, Windows) |
+| 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
 | last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; not begun; see below |
+| last | Fighters and monsters go on moving while a menu of the battle is open, off by default | user, 2026-12-25; not begun; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -216,7 +219,7 @@ Done (2026-12-24), see `README.md`, "The settings menu"; the last two of "Screen
 | "Settings", the port's | what has no such place: the quick transition, the 255 items, fast forward's speed, the start, "Quit game" |
 
 F1 and both sticks pressed open all of them together, in the same groups: before a save is loaded the Options window cannot be reached.
-What the original has behind an entry is a line of the port's page; it opens as it was. With "Save states" the Options window has twelve lines, two rows closer together than the original's; it is full now.
+What the original has behind an entry is a line of the port's page; it opens as it was. "Achievements" and "Save states" are icons in the main menu (2026-12-25, user: not one menu deeper), so the Options window has "Map" and "Settings" more than the original's. The column of icons is full now.
 
 **The black strips.** Done (2026-12-24), see `README.md`, "The black strips above and below". There is something to draw there in every battle and in every room, so nothing had to be made
 larger. Films, the title, the choice of a save and the like have nothing there and are as they were.
@@ -272,3 +275,30 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
 (`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
 picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
 ends before it is at nothing.
+- A second choice in the setting (user, 2026-12-25): "Off", "After Analyze", "Always". With the middle one a bar is there only for the kinds of enemy on which the player has cast Analyze at some time. The port has to
+  remember which kinds those are, per game as it does with what has been seen of the maps (`port/sys/seen.c`), since the original keeps no list of it.
+
+**Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
+of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
+- Only what is seen may move. When an animation has gone on, it may end elsewhere, and what waits for its end comes at another moment. So the port should move it for the picture alone and put the game's own
+  back before the battle goes on, without a jump that one sees. Then the course of the battle and the save states stay the same.
+- Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
+- With "Battles at 60" the pictures between need the same: a thing that moves in the menu as well.
+- Only in battles (user, 2026-12-25). The menu on the field, in towns and dungeons, goes on standing still, as in the original.
+
+**How near the view is, on the field and on the world map** (user, 2026-12-25). Two settings on the page "Screen", one for the field (towns, dungeons) and one for walking and flying over the world; the
+usual one is the original's. To find out:
+- The game zooms by itself in some scenes and at places on the world map (`viewZoom`, `Fld_StepViewZoom`). The player's choice should be a factor over that, for the picture alone, so that scripts, meetings and save
+  states stay the same.
+- Farther off shows more ground than the game draws: more tiles and figures at the sides, above and below, as the wide picture already gets them (`port/game/sides.c`, `strips.c`), and rooms that end inside the picture.
+  Nearer needs nothing more, only the finer picture.
+- What lies on the screen and not on the ground (windows, letters, skies, light round the leader) stays as large as it is.
+
+**Battle speed** (user, 2026-12-25). A setting for how fast a battle goes, 1x (the original's, and the default), 1.5x, 2x or 3x, while its menus keep their usual pace. A button changes from one speed to the next during a
+battle: L3 (the left stick pressed) at first, and another one can be chosen beside those of fast forward. A corner of the picture shows the speed. What is known and what to find out:
+- It is fast forward (`port/sys/forward.c`) that lets go by itself: while the battle's menu is open (`RUNF_MENU`) and while a message has to be read, the game goes at its own pace. The music keeps its own as it does there.
+- A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "Battles at 60" has nothing to do then, and it costs less than that does.
+  At 1.5x the pictures come at an uneven pace on a screen of 60: to be looked at, or left out.
+- It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
+- L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
+- The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.

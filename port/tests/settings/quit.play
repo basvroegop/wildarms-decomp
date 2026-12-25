@@ -21,11 +21,12 @@ end
 wait 20
 press l3+r3
 wait 16
+press r1
 press r1                                            # "Sound", and its first row, the volume
 wait 4
 press right
 wait 4
-loop 8                                              # to the first row,
+loop 10                                             # to the first row,
     press up
 end
 press up                                            # round to "Back"

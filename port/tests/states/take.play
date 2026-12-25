@@ -14,7 +14,7 @@ if from == 3
 end
 press l3+r3
 wait 10
-press l1
+press down
 press cross
 wait 4
 if from == 2                                        # elsewhere there can be no new one, and the cursor is on the first that is there
@@ -25,7 +25,7 @@ shot $name-list.png
 press cross
 wait 4
 shot $name-choice.png
-press cross                                         # "Go on from here", or "Throw it away" for one that cannot be
+press cross                                         # "Load", or "Delete" for one that cannot be loaded
 wait 4
 shot $name-pressed.png
 press circle

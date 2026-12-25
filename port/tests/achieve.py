@@ -17,6 +17,7 @@ NAME picks checks by the start of their names; without one, all that the image c
     slow        by the real clock, with answers that take seconds: no picture is late
     secrets     name, password and key are in no log, no command line, no state, no report of a crash
     scenes      the message in four shapes of the picture, in the field and in a battle; look at sheet-message.png
+    order       the list: what is earned first, the last at the top
     pages       every page of the menu; look at sheet-menu.png
 
     curl        (an image with curl) the real one: it asks, and refuses a server without a good certificate
@@ -51,8 +52,8 @@ deck.OUT = OUT
 # ===== What the scripts are made of (port/sys/play.c) =====
 
 BEGIN = 'include port/tests/load.play\nwait 60\n'
-# to the last part of the settings menu: save states, four options, and it
-PAGE = 'press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 5 + 'press cross\nwait 4\n'
+# the first line of the settings menu
+PAGE = 'press l3+r3\nwait 10\npress cross\nwait 4\n'
 CLOSE = 'press circle\nwait 4\npress circle\nwait 20\n'
 SWITCH = PAGE + 'press right\nwait 4\n' + CLOSE
 
@@ -321,7 +322,7 @@ def secrets():
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
     # logs in, keeps a state in a file, and then crashes
-    state = 'press l3+r3\nwait 10\npress l1\npress cross\nwait 4\npress cross\nwait 4\n' + CLOSE
+    state = 'press l3+r3\nwait 10\npress down\npress cross\nwait 4\npress cross\nwait 4\n' + CLOSE
     log = run('secrets', PAGE + log_in() + CLOSE + gella(1000) + state + 'say kept\n', '--log=all', '--states=%s' % folder, server=server, settings=settings)
     assert list(folder.iterdir()), 'no state was kept'
     with open(OUT / 'secrets-crash.log', 'wb') as to:
@@ -369,18 +370,32 @@ def scenes():
 def pages():
     def one(shape):
         title = 'pages-' + shape
-        script = ('press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 5 + shot('row') + 'press cross\nwait 4\n' + shot('out')
+        script = ('press l3+r3\nwait 10\n' + shot('row') + 'press cross\nwait 4\n' + shot('out')
                   + 'press down\npress cross\nwait 2\n' + typing(NAME, 'name') + 'press l1\nwait 2\n' + shot('signs') + 'press r1\n' + typing(PASSWORD, 'password') + 'wait 4\n' + shot('in')
                   + 'press cross\nwait 4\n' + shot('list') + 'press down\n' * 2 + shot('long') + 'press r1\npress r1\n' + shot('end')
                   + 'press circle\nwait 2\npress down\npress cross\nwait 2\n' + shot('leave'))
         server = Server()
-        server.unlocked = {102: 1700000000, 104: 1700000000}
+        server.unlocked = {104: 1600000000, 102: 1700000000}
         settings = fresh(title, None)
         settings.write_text('achievements = on\n')
         run(title, script, *SHAPES[shape], server=server, settings=settings, on=False)
     list(POOL.map(one, ('1x', '3x')))
     names = 'row', 'out', 'name', 'signs', 'password', 'in', 'list', 'long', 'end', 'leave'
     sheet('sheet-menu.png', 4, [OUT / ('pages-1x-%s.png' % name) for name in names] + [OUT / ('pages-3x-%s.png' % name) for name in names[2:4]])
+
+
+def order():
+    """what has been earned stands at the top of the list, the last at the very top; also when the list is opened again"""
+    server = Server()
+    server.unlocked = {104: 1600000000, 102: 1700000000}
+    look = PAGE + 'press down\npress cross\nwait 4\n%s' + CLOSE + 'press circle\nwait 20\n'
+    log = run('order', 'wait 60\n' + look % shot('before') + gella(1000, 100) + look % ( shot('after') + 'press right\n' + shot('right') + 'press left\n' + shot('left')),
+              '--log=all', server=server)
+    before, after = ([int(number) for number in row.split()] for row in re.findall(r'the list: (.*)', log))
+    expect('the first of the list', before[:2], [102, 104])
+    expect('the first after two more', (set(after[:2]), after[2:4]), ({101, 107}, [102, 104]))
+    expect('all of them', sorted(after), sorted(before))
+    sheet('sheet-order.png', 4, [OUT / ('order-%s.png' % name) for name in ('before', 'after', 'right', 'left')])
 
 
 def curl():
@@ -436,7 +451,7 @@ def desk_type():
         try:
             game.wait('port program', limit=20)
             time.sleep(5)
-            for key in ['F1', 'q'] + ['Down'] * 5 + ['Return', 'Down', 'Return']:
+            for key in ['F1', 'Return', 'Down', 'Return']:
                 desk.do('xdotool', 'keydown', key)
                 time.sleep(0.05)
                 desk.do('xdotool', 'keyup', key)
@@ -489,7 +504,7 @@ def main(names):
     OUT.mkdir(parents=True, exist_ok=True)
     deck.SHIM = OUT / 'deck_shim.so'
     subprocess.run(['gcc', '-m32', '-shared', '-fPIC', '-O2', '-o', deck.SHIM, 'port/tests/deck_shim.c', '-ldl'], check=True)
-    checks = [login, earn, away, nonsense, states, same, exits, slow, scenes, pages, curl, desk_type, windows, secrets]
+    checks = [login, earn, away, nonsense, states, same, exits, slow, scenes, order, pages, curl, desk_type, windows, secrets]
     wrong = 0
     for check in checks:
         if names and not any(check.__name__.startswith(name) for name in names):

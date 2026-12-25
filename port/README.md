@@ -230,13 +230,99 @@ bit. With SDL's screen and sound that show nothing: 60 pictures a second, all ev
 any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
 real sound and a controller on Windows.
 
+## 64 bits
+
+Macs with Apple's processors and phones run 64-bit programs only, and give a program no memory at 0x80000000. The game's data and the overlays on the disc are full of
+pointers of 4 bytes to just there. So for those systems the port goes a way round: **C → WebAssembly → C → any 64-bit compiler.** In wasm a pointer has 4 bytes, and
+all memory is one block that begins at 0; `wasm2c` makes C of it again, in which each access is "the place of the block + the address". The console's addresses stay as they are in the block.
+
+    docker build -t wildarms-wasm -f port/docker/Dockerfile.wasm port/docker       # clang for wasm32, wabt, a compiler for arm64, qemu
+    WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 -j8                   # build/port/wasm/x86-64/wildarms
+    WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 HOST=arm64 -j8        # build/port/wasm/arm64/wildarms, for Linux
+
+**Linux and Windows keep the 32-bit program**, built as before; it is the answer key for this one. **What there is now** (2026-12-25) is the whole game without a window: all 165 programs and overlays,
+battles, save states, mods, the settings menu, the maps. A window, sound that can be heard, a controller and a way to the network are still to be made (`port/wasm/inside/window.c`, `http.c`).
+
+### Where the line is
+
+**The whole port is inside the block, `port/sys` too.** Outside is only what an operating system does: memory, threads, files, faults, the clock (`port/wasm/outside/`, 1000 lines). The plan was to
+leave `port/sys` outside, as 64-bit code. Against that:
+
+- It has 20,000 lines, and they and the library look at each other's variables in both directions. Every pointer over that border would need the place of the block added or taken away by hand, and one
+  that is forgotten shows only when it is used.
+- Inside, a pointer and a `long` have 4 bytes, on Linux, a Mac and Windows alike. So save states, the settings, the maps, mods and achievements are the same code with the same sizes; a state goes from the
+  32-bit program to this one and back.
+- It costs no speed (below), so drawing need not be outside for that.
+
+Of `port/sys`, nine files are about an i386 processor or an operating system. Six have another version in `port/wasm/inside/`; the three that compare the port with the original's own code (`twins.c` ..) are left out.
+
+### How it goes
+
+    .c --clang--> .raw.s --wasmtool--> .s --clang--> .o --wasm-ld--> game.wasm --wasm2c--> 24 files of C --gcc--> wildarms
+
+`port/wasm.mk` has the steps, and `port/tools/wasmtool.c` is to them what `modtool.c` is to the 32-bit program. All programs and overlays go the same way; none has a special case.
+
+| what | how |
+|---|---|
+| variables of the game | a number, their address on the console. Before clang optimises they are told to be somewhere else: else it takes the place that it would choose itself for granted, a multiple of 16, and leaves out bits of the address |
+| calls through pointers | the tables of the disc hold MIPS addresses, and over each function on the disc `modules.c` writes a jump, as for the 32-bit program. The number in it is the function's number in wasm. `port/wasm/outside/calls.c` stands in place of `wasm2c`'s own call: a small number is a function, anything else is an address of the console, where it reads the jump. So whichever overlay is loaded is called |
+| calls with other arguments than the function has | wasm stops at those. A direct call names how it calls (`Btl_ShowMessage$iiii_i`), and where that is not how the function is, `wasmtool link` writes a bridge; there are 13. For pointers `calls.c` has bridges for up to 12 arguments. What is too much is left out, what is missing is 0 |
+| a result that a function does not give | the game's windows are run by a function that returns nothing, and the caller takes what is in the register, which is what the last call gave. So a function without a result that ends with a call keeps it for such a bridge (`lastResult`) |
+| variables that are read before they are set | 0, always. On the console, and in the 32-bit program, they hold what earlier calls have left on the stack |
+| a table on the stack that is read in a later call (`Btl_PartyAttack`) | tables with values are filled in at every call, whether anything reads them there or not |
+| own stacks | wasm keeps on its stack only the variables that have an address, and the place of that stack is a variable. `Port_CallOnStack` sets it. The calls themselves stay on the machine's stack |
+| `setjmp` | the machine's, called by the function itself (`after.h`), with the place of wasm's stack beside it (`jumps.c`). Only `main` uses it |
+| functions of the game that the port gets in before (`before.S`) | `port/wasm/inside/before.c`, in C |
+| threads (the sound, work shared out over the cores) | wasm's own: WASI's C library with pthreads. A new thread gets a copy of the instance, for its own stack and variables; the memory is the same. Waiting is `threads.c` |
+| files | WASI's calls, answered by `files.c` with the same numbers for open files on both sides |
+| memory | `block.c`: 8 GB of addresses, of which some megabytes are used. The console's RAM is at 0 and at 0x80000000, as on the console, so there is nothing to do for reads through NULL. All else is closed, and an access there is a fault with a report as ever; so no access has to be checked before |
+
+**What must be so for a function of the port:** nothing but C. A file with assembly, or for one processor, needs an `#ifdef __wasm__` (seven files have one). Vectors: clang's own types go through wasm to SSE and to NEON.
+
+**What is in the program that is not ours.** Of wabt (Apache 2.0) one header, `wasm-rt.h`, and what `wasm2c` writes around our code; its own C files are not used, `port/wasm/outside/` has those functions. SIMDe's headers (MIT) for the vectors. WASI's C library (mostly musl, MIT; its malloc is public domain;
+parts by the WASI project under Apache 2.0 with LLVM's exception). No file of theirs is in the repository; a package has to have the licences beside it.
+
+### Whether it is the same game
+
+`port/tests/wasm.py` plays the same scripts in both programs and compares, at a row of moments, the video memory, the screen, the console's 2 MB, and all the sound, to the last bit. What may differ is listed at its top: the jumps, `setjmp`, pointers to
+the game's stack, half of one angle, one variable of the scripts.
+
+| | the same |
+|---|---|
+| x86-64: the start, both other programs of the disc, the field, 3 times as fine, 16:9 | 5 of 5 |
+| x86-64: every battle of `battles.py` (at most 3000 frames of each), every entrance of every map, a walk from every save | 1419 of 1419 |
+| arm64, under `qemu`: those five, the battle scenes, the Guardians, and 11 maps with their entrances | 66 of 66 |
+
+**One battle goes another way than in the ordinary 32-bit program**, for the variables that the game reads before it sets them: in `scene_menu` the monsters run away before the second round, and the script waits for a menu that
+does not come. The 32-bit program with zeroes there does the same. So it is 1107 of 1108 of `battles.py`, and the same script fails in `sixty.py`, `sound.py` and `widescreen.py`.
+
+The other suites run with `PROGRAM=build/port/wasm/x86-64/wildarms`. These pass but for that script: `battles.py`, `resolution.py same`, `sixty.py same`, `states.py` (`again`, `files`, `save`; and `wasm`: states of either program in the other),
+`widescreen.py`, `minimap.py`, `largemaps.py`. Of the others all passes that needs no window, no network, and no comparison with the original's own code (`--sound-twins`, `--film-twins`: that is for an i386): `settings.py`, `mods.py`, `quickbattle.py`, `forward.py`, `start.py`, `sound.py`.
+
+**Two Guardians have another light.** Gurdijeff (rune 0) and Zephyr (rune 20) tell the light where to stand with a pointer to the place instead of the place. The console takes the pointer itself for a coordinate, and whatever comes behind it for the others. In
+this program a struct is always handed over as a pointer, so the light stands where it was meant to. The colours of some models differ for that; nothing else does.
+
+**What it costs.** Milliseconds a picture of `speed.sh` on an 8-core PC (Ryzen 7 7800X3D), usual / most; the same program differs by a tenth from run to run:
+
+| | 32 bits, 1 x | 64 bits, 1 x | 32 bits, 3 x | 64 bits, 3 x |
+|---|---|---|---|---|
+| field | 0.83 / 2.0 | 0.79 / 1.8 | 1.14 / 2.8 | 1.22 / 3.2 |
+| menus | 0.79 / 1.6 | 0.77 / 1.7 | 1.22 / 4.1 | 1.14 / 2.7 |
+| the world from the air | 0.88 / 2.3 | 0.91 / 2.8 | 3.12 / 7.6 | 3.29 / 8.1 |
+| battle | 0.64 / 1.6 | 0.59 / 1.6 | 1.96 / 5.9 | 1.92 / 5.7 |
+| a Guardian | 0.79 / 2.3 | 0.74 / 1.9 | 2.80 / 9.0 | 2.78 / 8.6 |
+
+The program has 5.5 MB (32 bits: 5.3), and is made from nothing in 40 seconds with 6 cores; the C for another processor in 16 seconds more.
+
 ## The settings menu
 
-All settings are in one menu, in five parts. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. In the game's own Options window each part is a page behind the entry it belongs to; "Map", "Settings" and "Save states" are entries more.
+All settings are in one menu, in five parts; before them are the achievements and the save states, which open a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
+of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
+| Achievements | | `achievements = off` or `on`, on a page of its own, see "RetroAchievements" | off |
+| Save states | | a page of its own, see "Save states" | |
 | Screen | Screen | `screen = window` or `full` | window; full in a package |
 | | Picture size | `size = fill` or `whole` | fill |
 | | Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
@@ -262,20 +348,18 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | | People on maps | `mappeople = off` or `on` | off |
 | | Trail on maps | `maptrail = off` or `on` | off |
-| Settings | *Save states* | | a page of its own, see "Save states" |
-| | Into a battle | `battle = original` or `quick` | original |
+| Settings | Into a battle | `battle = original` or `quick` | original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
-| | *Achievements* | `achievements = off` or `on`, on a page of its own, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
-| | All defaults | | of all parts, and every mod off; press it twice |
+| | All defaults | | of all parts, the achievements off too, and every mod off; press it twice |
 | | Quit game | | ends the program; press it twice |
 
 Up and down choose a line, left and right change it, cross goes to the next choice; circle, F1 or both sticks close. L1 and R1 go from part to part when all are
-shown. An option works at once, except the start of the game.
+shown, and in the lists of achievements, save states and mods a page up or down; so do left and right in the first two. An option works at once, except the start of the game.
 
-The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, it goes back to the Options window.
+The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
 Without a line here: the buttons of fast forward and of the maps, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
 `forwardswitch`, `forwardswitch2`, `mapbutton` and `mapbutton2`, with the words of the options above.
@@ -319,8 +403,13 @@ at any moment ends with the same memory as one without; only the three lists of 
 video memory once the game has it there: a window that the player has drawn in the game's editor is the menu's as well.
 
 **The Options window** (`port/game/option.c`). Nothing in the game's source is changed for it: the linker leads the calls of the window's opening, update and drawing there (`WRAPPED` in
-`port/Makefile`), which are written again for twelve lines instead of nine. Everything else knows the entries by the original's numbers, so what the window hands on is
+`port/Makefile`), which are written again for eleven lines instead of nine; a line of help there has room for 30 letters. Everything else knows the entries by the original's numbers, so what the window hands on is
 translated. Page and window are not open at the same time: the menu holds the game, closes, and says which of the original's pages was chosen (`SetMenu_TakeOriginal`).
+
+**The icons of the main menu** (`port/game/mainmenu.c`). The same way: the game's function goes on doing all it did for its six, and does not know of ours. While the cursor is on one of those, the
+game's own number stands on "Options", and the light, the growing, the sounds and the line of help are done as the game does them. So everything that counts icons (the windows, the battle's rings) is as it was, and a state
+goes from a port without these icons to one with them and back. Eight just fit above the line of help, at the original's distance; "Options" moves down for them while it is drawn. The pictures
+are the game's: the pocket watch from the tools as it is, and the goblet from its lists on the ground of a tool's icon. In a wider picture they go to its right edge with the others.
 
 ## How the data and the overlays work
 
@@ -594,6 +683,8 @@ the leader walks to the edge of the picture as in the original, only further fro
   Single things that a program moves about (clouds and birds over the world, snowflakes, leaves, bats, sparks) are the same ones at the sides:
   the strip draws those whose place is there, so one that crosses the old edge does it whole. The others were looked at too, each in the widest room of its map, and need nothing. A few do not run outside
   their scene and have not been seen wide: `TiledScroll` of map 89, `RushBand` and `RushPoints` of 76, some of 19.
+  One is no backdrop but a cover: in the funeral of map 77 black comes in from the left, up to half of the picture, for the names on it. It begins at the wide picture's edge
+  and ends where the original's does (`Cover` in `wide.c`; `widescreen.py cover`).
 - Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on. How far depends on how near the view is:
   the strip begins at or within the old edge (else there is a black bar while a place on the world is entered).
 - Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
@@ -605,7 +696,7 @@ the leader walks to the edge of the picture as in the original, only further fro
 | | to the left | to the right | in the middle, as before |
 |---|---|---|---|
 | in a battle | the monsters, the status of whose turn it is, the equipment | the party | the ring, messages, items, skills, Force, formation, Auto Battle, the list of equipment |
-| the main menu | the party, and Equip and Auto Battle, which open against its right side | the six icons | items, skills, status, options, Tools, the lists |
+| the main menu | the party, and Equip and Auto Battle, which open against its right side | the eight icons | items, skills, status, options, Tools, the lists |
 
 Text boxes, shops, the results and all whole screens stay in the middle. There is no setting: it goes with the shape of the picture, and at 4:3 nothing moves.
 The game's own places do not change, so all that goes by them (the cursor, the numbers, which window lies over which) is as it was. Only on the wide picture
@@ -961,9 +1052,10 @@ was drawn before.
 
 ## Save states
 
-The game kept at any moment, also in a battle, and taken up again there. The page "Save states" is an entry of its own, below "Settings" in the game's Options window, and the first
-line below the heading "Settings" of the menu behind F1. "New state" keeps one; of those that are there, the newest first, it shows a picture, the place (or "In a battle"), the time played, the level, the
-gella and the date. One that is picked is gone on from, written over or thrown away; the last two ask once more. There is room for 40.
+The game saved at any moment, also in a battle, and loaded again there. The page "Save states" has an icon in the game's main menu, and the second line of the menu behind F1, so it is
+there on the title too. "Save new state" saves one. Of those that are there, the newest first, it shows a picture, the party as the game's own save screen does (each with a picture, the name the player gave,
+and the level), the time played, the gella (or "In a battle") and the date. Cross on one offers "Load", "Overwrite" and "Delete"; the last two ask once more. Where no state can be saved, as on the title, the
+cursor begins on the newest. There is room for 40.
 
 **What a player has to know**
 
@@ -977,10 +1069,11 @@ gella and the date. One that is picked is gone on from, written over or thrown a
 - **They go on being good after an update**, and go from Linux to Windows and back: copy the file.
 - **Not everywhere:** none over the logos, the films and the title, on the screens of the memory card, while a card is written, and in the moment of a change of map or on the hidden way into a battle:
   the page says why, or waits some pictures. One is taken up from everywhere, also from the title.
-- One that was kept while the game's Options window was open begins in that window. With F1 there is none.
+- One that was kept from the icon in the main menu begins with that menu open. With F1 it is not.
 
 **The files** are `state-01.wastate` to `state-40.wastate` in the folder `states` beside the memory cards (`--states=FOLDER`: another one; without a window there is none unless this names it), 1.9 to 2.0 MB each. They are
-written as the cards are: beside their place, to the disk, then the name (`port/sys/statefile.c`). A file that is cut off, changed, of another disc or no state is said to be so, and left alone. So is one from a port
+written as the cards are: beside their place, to the disk, then the name (`port/sys/statefile.c`). Who is in the party is not in the file's head: it is read from the game's memory in the state when the
+cursor comes to it (some 10 ms), so states of older versions show it too. A file that is cut off, changed, of another disc or no state is said to be so, and left alone. So is one from a port
 that is newer than the running one.
 
 **How it works** (`port/sys/state.c`)
@@ -1003,15 +1096,15 @@ empties them: one state plays the same every time in one program. In another bui
 ## RetroAchievements
 
 What the player does in the game counts for their account at retroachievements.org, in that site's casual mode ("softcore") only. Off by default, and then the port never touches the network: no thread, no
-question, no file. Nobody has tried it with the real server yet: the tests have a server of their own (`port/tests/achieve.py`).
+question, no file. A player has logged in at the real server (2026-12-25, on Windows); the tests have a server of their own (`port/tests/achieve.py`).
 
-**What a player sees.** In the settings menu, under the heading "Settings", the line "Achievements" opens a page of its own:
+**What a player sees.** The first line of the settings menu, and an icon in the game's main menu, "Achievements", open a page of its own:
 
-- on or off; "Log in", with name and password; the list, what is not earned first, with the points, how far a count is, and the date; "Log out", pressed twice.
+- on or off; "Log in", with name and password; the list, what is earned at the top, the last first, with the points, how far a count is, and the date; "Log out", pressed twice.
 - Name and password are typed on a real keyboard, or on one that is drawn: the pad goes about, cross takes a letter, square takes the last one back, L1 and R1 lead to capitals and signs, START goes on, circle
   goes back. Ctrl+V pastes. The password is shown as stars, but for the letter typed last.
-- What is earned is said over the picture for five seconds, one after another. The place is the top of the picture, beside the small map and the sign of fast forward. In a battle it is below the line with the
-  skills' names, and while the battle's menu is open the message waits. The same box says how many are earned at the start, that the connection is gone, and that it is back.
+- What is earned is said over the picture for five seconds, "Achievement (5)" with its points and below that its title, one after another. The place is always the upper left (the user, 2026-12-25), beside the sign
+  of fast forward, and beside the small map when that has this corner. In a battle it may lie over a skill's name for that long; while the battle's menu is open the message waits. The same box says how many are earned at the start, that the connection is gone, and that it is back.
 
 **Rules** (https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24 and again on 2026-12-25). Ports are welcome in casual mode without asking. Hardcore is switched off right after
 `rc_client_create`, and nothing in the port turns it on; so there are no leaderboards either. The set is the original game's, found by the sum of the player's own disc. Only the name and their key ("token") are
@@ -1476,10 +1569,11 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `battle60.sh` | battles at 60 on a player's machine, in the real window at the game's pace, two minutes: pictures a second, how many of those between came in time, late or not at all, what they took, the processor's clock meanwhile. `battle60.sh pack` makes `build/port/wildarms-battle60.tar.gz` to take along |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
-| `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
+| `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", the icons in the main menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
-| `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine); damaged, foreign, older and newer files, with card and settings as they were (`files`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
+| `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
+| `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
@@ -1539,12 +1633,12 @@ Ideas for after that, all optional: `WISHLIST.md`.
 ## Layout
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
-  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`.
+  desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs.
 - `port/layout.ld`: where the variables lie (decision 3).
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
@@ -1556,8 +1650,9 @@ Ideas for after that, all optional: `WISHLIST.md`.
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
 - `port/sys/windows/`: what Windows does differently; see "For Windows".
+- `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
-- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `compare.py`, for pictures and
+- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: what both know of the matching build); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
 - `port/package/`: the packages for Linux and Windows: SDL2, the script that brings it into Steam, the texts for the player.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

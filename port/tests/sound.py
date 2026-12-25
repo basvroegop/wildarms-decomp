@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OUT = Path('build/port/sound')
-PROGRAM = 'build/port/wildarms'
+PROGRAM = os.environ.get('PROGRAM', 'build/port/wildarms')
 WAVCHECK = 'build/port/tools/wavcheck'
 CARDS = Path('build/port/cards')
 DISC = Path('disc/Wild Arms (USA).bin')

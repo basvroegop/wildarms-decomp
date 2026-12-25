@@ -310,6 +310,13 @@ void State_ReadMoment( const stateBody_t *from, moment_t *to )
     *to = ( (const when_t *)( State_FindChunk( from, "when" ) + 1 ) )->moment;
 }
 
+const unsigned char *State_Memory( const stateBody_t *in )
+{
+    const stateChunk_t *chunk = State_FindChunk( in, areas[AREA_MEMORY].name );
+
+    return chunk && chunk->size == areas[AREA_MEMORY].size ? (const unsigned char *)( chunk + 1 ) : NULL;
+}
+
 // The game goes on with this. NULL, or why not: then nothing has happened.
 const char *State_TakeFrom( const stateBody_t *from )
 {
@@ -469,11 +476,14 @@ int State_Frame( int mode )
         if ( leftoversGo ) {
             // Some of the game's effects read variables that it never sets (port/README.md, "A higher resolution"): they get what earlier calls
             // have left on the stack. A state does not have that, so all below this function is made empty, and it plays the same every time.
+            // (In the 64-bit program there are no such variables, port/wasm.mk.)
+#ifndef __wasm__
             void        *from = gameStack;
             unsigned    words;
 
             __asm__ volatile( "movl %%esp, %%ecx; subl %%edi, %%ecx; shrl $2, %%ecx; rep stosl"
                               : "+D"( from ), "=&c"( words ) : "a"( 0 ) : "memory", "cc" );
+#endif
             leftoversGo = 0;
         }
         return *(const int *)places.vsyncMode;

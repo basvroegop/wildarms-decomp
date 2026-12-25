@@ -29,8 +29,9 @@ int  Strips_Has( const unsigned long *word );
 void Strips_TakeOut( void );
 void Strips_Forget( void );
 
-// port/game/backdrops.c: whether this is a piece of a sky that lies on the screen
+// port/game/backdrops.c: whether this is a piece of a sky that lies on the screen, or the black cover from the left of map 77
 int  Backdrops_Stays( const unsigned long *word );
+int  Backdrops_Covers( const unsigned long *word );
 
 // port/game/windows.c: the game's windows at the sides of a wider picture
 void Windows_Entry( const unsigned long *entry );
