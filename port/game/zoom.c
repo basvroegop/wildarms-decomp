@@ -938,13 +938,12 @@ typedef enum {
 typedef struct {
     s32     count;                      // of its shapes, 0: none
     s16     x[SHAPES], y[SHAPES];       // the first corners
-    s32     hasAnim, animX, animY;
     s32     isKnown;                    // backdrops.c knows it
 } look_t;
 
 static struct {
     s32     id;
-    place_t prims, anim;
+    place_t prims;
 } places[RECORDS];
 static s32      placesMap = -1;
 static look_t   looks[2][RECORDS];
@@ -993,16 +992,12 @@ static void Look( s32 buf, look_t *at )
 
     Backdrops_Begin( buf );
     for ( rec = progRecs, i = 0; i < RECORDS; i++, rec++, at++ ) {
-        at->count = at->hasAnim = at->isKnown = 0;
+        at->count = at->isKnown = 0;
         if ( rec->id == 0 ) {
             continue;
         }
         ClearTables( spare );
-        if ( Backdrops_Step( rec, spare ) ) {
-            at->hasAnim = 1;
-            at->animX = rec->anim->pos.vx;
-            at->animY = rec->anim->pos.vy;
-        }
+        Backdrops_Step( rec, spare );
         looking = at;
         LookAtTables( spare );
     }
@@ -1050,9 +1045,6 @@ static void Learn( s32 buf, s32 x, s32 y )
         if ( places[i].prims == UNKNOWN && ( a->count || b->count ) ) {
             places[i].prims = PlaceOf( a, b );
         }
-        if ( places[i].anim == UNKNOWN && a->hasAnim ) {
-            places[i].anim = Backdrops_IsOverGround( &progRecs[i] ) || ABS( a->animX - b->animX - TEST_X ) + ABS( a->animY - b->animY - TEST_Y ) <= 3 ? GROUND : SCREEN;
-        }
     }
 }
 
@@ -1066,7 +1058,7 @@ static s32 AnyRecord( void )
 
         if ( placesMap != gameState.map || places[i].id != id ) {
             places[i].id = id;
-            places[i].prims = places[i].anim = UNKNOWN;
+            places[i].prims = UNKNOWN;
         }
         any |= id;
     }
@@ -1118,11 +1110,8 @@ static s32 RunProgram( u_long **ot, s32 buf, place_t which, s32 part, s32 rows, 
             }
         }
         if ( hasAnim && anims ) {
-            s32 isOnGround = places[i].anim == GROUND;
+            s32 isOnGround = Backdrops_IsOnGround( rec );
 
-            if ( places[i].anim == UNKNOWN ) {
-                return 0;
-            }
             viewZoom = isOnGround && !isFlying ? 0 : zoom;
             quadLists[0].count = quadLists[1].count = 0;
             Gfx_SetView( gameState.player->layer->view );

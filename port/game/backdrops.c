@@ -345,10 +345,30 @@ static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32
     }
 }
 
-// Whether this record's animations are over the ground, though they take no notice of a camera that has moved: they go by the leader's steps.
-s32 Backdrops_IsOverGround( const progRec_t *rec )
+// Whether this record's animations lie on the ground, for the field from nearer or farther (zoom.c). Most do: they are at a place of the map, or go by
+// the leader's steps, or are where a script wants them in a picture that stands still. On the screen lies what comes back over all of it, and
+// what these few have.
+s32 Backdrops_IsOnGround( const progRec_t *rec )
 {
-    return SwarmOf( MapNow(), ABS( rec->id ) )->end != 0;
+    static const struct {
+        u8  map, handler;
+    } onScreen[] = {
+        { 0,   3 }, { 2,  1 },                              // Map_StepSwayRisers: from the lower edge to the upper one
+        { 68,  6 }, { 86, 6 },                              // the flashes of Map_StepFlashSource, anywhere in the picture
+        { 73,  2 }, { 73, 3 }, { 73, 5 }, { 73, 6 },        // Map_StepCentreAnim and others, before the sky
+        { 125, 2 }, { 125, 3 }, { 125, 5 }, { 125, 6 },
+        { 76, 11 }, { 77, 3 },                              // Map_StepMiddleFallers, Map_StepScrollFallers
+        { 83,  2 }                                          // Map_StepFlashTimeline
+    };
+    s32             i, map = MapNow(), handler = ABS( rec->id );
+    const swarm_t   *swarm = SwarmOf( map, handler );
+
+    for ( i = 0; i < sizeof( onScreen ) / sizeof( onScreen[0] ); i++ ) {
+        if ( onScreen[i].map == map && onScreen[i].handler == handler ) {
+            return 0;
+        }
+    }
+    return swarm->period == 0;
 }
 
 // The same for the field from nearer or farther (zoom.c): the camera is the game's own, and all of what is seen is drawn at once. A swarm on
