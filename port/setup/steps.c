@@ -97,6 +97,29 @@ static void FreeList( list_t *list )
     free( list->text );
 }
 
+// The step waits for every other one that makes one of these files; "@3" stands for the files of the third set.
+static void AddAfter( list_t *list, step_t *step, char **names, int count )
+{
+    int i, k;
+
+    for ( i = 0; i < count; i++ ) {
+        made_t  key = { .name = names[i] }, *from;
+        int     set = *names[i] == '@' ? atoi( names[i] + 1 ) : 0;
+
+        if ( set > 0 && set <= list->setCount ) {
+            AddAfter( list, step, list->sets[set - 1].words + 2, list->sets[set - 1].count - 2 );
+            continue;
+        }
+        from = bsearch( &key, list->made, list->madeCount, sizeof( made_t ), CompareMade );
+        for ( k = 0; from && k < step->afterCount && step->after[k] != from->step; k++ ) {
+        }
+        if ( from && k == step->afterCount ) {
+            step->after = realloc( step->after, ( step->afterCount + 1 ) * sizeof( int ) );
+            step->after[step->afterCount++] = from->step;
+        }
+    }
+}
+
 static int ReadList( build_t *build, const char *path, list_t *list )
 {
     char    *line, *next;
@@ -158,14 +181,7 @@ static int ReadList( build_t *build, const char *path, list_t *list )
     for ( i = 0; i < list->stepCount; i++ ) {
         step_t *step = &list->steps[i];
 
-        step->after = malloc( ( step->reads.count + 1 ) * sizeof( int ) );
-        for ( k = 1; k < step->reads.count; k++ ) {
-            made_t key = { .name = step->reads.words[k] }, *from = bsearch( &key, list->made, list->madeCount, sizeof( made_t ), CompareMade );
-
-            if ( from ) {
-                step->after[step->afterCount++] = from->step;
-            }
-        }
+        AddAfter( list, step, step->reads.words + 1, step->reads.count - 1 );
     }
     return 1;
 }

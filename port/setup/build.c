@@ -575,11 +575,30 @@ static int MoveIn( build_t *build, const char *from, const char *to, const char 
     return System_Move( a, b );
 }
 
+// A folder with a game in it may have names of ours, which are replaced. In any other they are somebody's files. "names" gets what the new game has at its top.
+static int CheckNames( build_t *build, names_t *names )
+{
+    const char  *program = build->parts.programTo;
+    char        top[260];
+    int         i;
+
+    snprintf( top, sizeof( top ), "%.*s", (int)strcspn( program, "/" ), program );
+    names->count = 0;
+    System_List( build->fresh, AddName, names );
+    for ( i = 0; i < names->count && !Has( build->order.game, top ); i++ ) {
+        if ( Has( build->order.game, names->names[i] ) ) {
+            return Build_Fail( build, "There are other files in the folder for the game, and one of them is called \"%s\", as one of the game's. Please choose an empty folder:\n%s",
+                               names->names[i], build->order.game );
+        }
+    }
+    return 1;
+}
+
 static int Place( build_t *build )
 {
     const char  *game = build->order.game;
     names_t     *names = calloc( 1, sizeof( *names ) );
-    char        top[260], disc[PATH_MOST];
+    char        disc[PATH_MOST];
     int         i, good = 1;
 
     if ( build->order.copyDisc ) {                                          // first what takes long
@@ -589,16 +608,9 @@ static int Place( build_t *build )
             return 0;
         }
     }
-    System_List( build->fresh, AddName, names );
-    snprintf( top, sizeof( top ), "%.*s", (int)strcspn( build->parts.programTo, "/" ), build->parts.programTo );
-    // A folder with a game in it may have names of ours. In any other they are somebody's files.
-    for ( i = 0; i < names->count && !Has( game, top ); i++ ) {
-        if ( Has( game, names->names[i] ) ) {
-            Build_Fail( build, "There are other files in the folder for the game, and one of them is called \"%s\", as one of the game's. Please choose an empty folder:\n%s",
-                        names->names[i], game );
-            free( names );
-            return 0;
-        }
+    if ( !CheckNames( build, names ) ) {
+        free( names );
+        return 0;
     }
     if ( !System_MakeFolders( build->old ) ) {
         free( names );
@@ -643,6 +655,7 @@ static int RunAll( build_t *build )
 {
     char    path[PATH_MOST], path2[PATH_MOST];
     char    message[1000];
+    names_t *names;
     time_t  now = time( NULL );
     int     i, before = 0, whole = 0;
 
@@ -678,6 +691,13 @@ static int RunAll( build_t *build )
             return 0;
         }
         before += build->parts.sizes[i] / MB;
+    }
+
+    names = calloc( 1, sizeof( *names ) );
+    i = CheckNames( build, names );
+    free( names );
+    if ( !i ) {
+        return 0;
     }
 
     SetStage( build, STAGE_BUILD );

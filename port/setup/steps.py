@@ -51,7 +51,7 @@ def commands_of(texts):
     for text in texts:
         words = words_of(text)
         while words:
-            end = words.index('&&') if '&&' in words else len(words)
+            end = next((at for at, word in enumerate(words) if word in ('&&', ';')), len(words))
             one, words = words[:end], words[end + 1:]
             if one[0] == 'printf' and one[1] == '%s\\n' and one[-2] == '>':
                 yield 'list', [one[-1]] + one[2:-2]

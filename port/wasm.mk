@@ -171,7 +171,6 @@ endif
 ifdef STEPS
 SHELL := port/setup/note.sh
 export STEPS
-export STEP_WRITES = $@
+export STEP_WRITES = $(if $(filter $@,$(PART_C)),$(PART_C) $(GENERATED)/game-impl.h,$@)
 export STEP_READS  = $^
-$(PART_C): export STEP_WRITES = $(PART_C) $(GENERATED)/game-impl.h
 endif

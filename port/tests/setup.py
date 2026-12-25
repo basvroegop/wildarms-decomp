@@ -13,9 +13,15 @@ import hashlib
 import io
 import os
 import re
+import shutil
+import signal
+import struct
 import subprocess
 import sys
 import tarfile
+import tempfile
+import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -48,6 +54,366 @@ def pictures():
         text += ['\t'.join(['play'] + options)] + chosen
         print('%s: %d pictures, %d differ from the one before; %d taken, %s to %s' % (options, len(lines), len(new), wanted, chosen[0], chosen[-1]))
     PICTURES.write_text('\n'.join(text) + '\n')
+
+
+# ===== what is in the downloads =====
+
+def files_in(name, data):
+    """(name, bytes) of every file in an archive, and of those in archives in it"""
+    if name.endswith('.zip'):
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            inner = [(entry.filename, archive.read(entry)) for entry in archive.infolist() if not entry.is_dir()]
+    else:
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            inner = [(entry.name, archive.extractfile(entry).read() if entry.isfile() else entry.linkname.encode()) for entry in archive if not entry.isdir()]
+    for path, content in inner:
+        yield name + ':' + path, content
+        if re.search(r'\.(zip|tar\.gz|tar\.xz)$', path):
+            yield from files_in(name + ':' + path, content)
+
+
+PIECE = 32                                          # so many bytes the same as in a file of the game are a find
+
+
+def pieces_of(folder, names, step):
+    """{piece: file} for pieces of the files in the folder, those with some variety in them"""
+    found = {}
+    for path in sorted(Path(folder).rglob('*')):
+        if path.is_file() and re.search(names, path.name, re.I):
+            data = path.read_bytes()
+            for at in range(0, len(data) - PIECE, step):
+                piece = data[at:at + PIECE]
+                if len(set(piece)) >= 12:
+                    found[piece] = str(path)
+    return found
+
+
+def lines_of(text):
+    """what is written in a C file, without what every header has"""
+    return {re.sub(r'\s+', ' ', line).strip() for line in text.splitlines() if len(line.strip()) >= 40 and not line.strip().startswith('#')}
+
+
+def contents():
+    downloads = sorted(path for path in Path('build/port/setup').iterdir() if re.search(r'\.(zip|tar\.gz)$', path.name))
+    assert downloads, 'there are no downloads: port/setup/make-setup.sh'
+    # A piece out of every 2048 bytes of the disc's files; each is looked for at every place of ours.
+    pieces = pieces_of('extracted', r'\.(bin|exe|ovr|ixa|str|08|cnf)$', 2048)
+    assert len(pieces) > 1000, 'the files of the disc are not here (extracted/)'
+    first = {}
+    for piece, path in pieces.items():
+        first.setdefault(piece[:4], []).append(piece)
+    sony = {}
+    for path in Path('include/psyq').rglob('*'):
+        if path.is_file():
+            for line in lines_of(path.read_text(errors='replace')):
+                sony.setdefault(line, str(path))
+    assert len(sony) > 1000, "Sony's headers are not here (include/psyq/)"
+    private = [word for word in (os.environ.get('PRIVATE') or '').split(',') if word]
+    finds, seen = [], set()
+    for download in downloads:
+        count = size = 0
+        for name, data in files_in(download.name, download.read_bytes()):
+            count, size = count + 1, size + len(data)
+            path = name.split(':')[-1]
+            if re.search(r'(^|/)(asm|extracted|disc|build)/|include/psyq/(?!.*README)|\.(bin|cue|chd|mcd|mcr|elf|exe\.elf|png|wav|ixa|ovr|str)$|SCUS|SCPH', path) and 'port/include/psyq/' not in path:
+                finds.append('%s: such a file does not belong here' % name)
+            for word in private:
+                if word.encode() in data:
+                    finds.append('%s: has "%s" in it' % (name, word))
+            key = hashlib.md5(data).digest()
+            if key in seen or re.search(r'\.(tar\.xz|zip)$', path):
+                continue
+            seen.add(key)
+            for piece in find_pieces(data, first):
+                finds.append('%s: has %d bytes of %s' % (name, PIECE, pieces[piece]))
+                break
+            if re.search(r'\.[ch]$', path) and '/zig/' not in path:
+                same = [line for line in lines_of(data.decode(errors='replace')) if line in sony]
+                if len(same) > 2:
+                    finds.append('%s: %d lines as in %s, such as: %s' % (name, len(same), sony[same[0]], same[0][:80]))
+        print('%s: %d files, %.0f MB' % (download.name, count, size / 1e6))
+    assert not finds, '\n'.join(finds)
+    print('nothing of the game, of Sony or of this machine')
+
+
+def find_pieces(data, first):
+    keys = {int.from_bytes(key, 'little'): pieces for key, pieces in first.items()}
+    for shift in range(4):
+        words = struct.unpack_from('<%dI' % ((len(data) - shift) // 4), data, shift)
+        for hit in keys.keys() & set(words):
+            for piece in keys[hit]:
+                if piece in data:
+                    yield piece
+
+
+# ===== building with one =====
+
+BUILDER = 'holmcross-setup'
+AT = Path('/tmp/setup test/Wïld Ärms 荒野')          # the game's folder: a space, and letters of more than one byte
+
+
+def tree(folder):
+    """{path: checksum} of all there is in a folder"""
+    return {str(path.relative_to(folder)): 'folder' if path.is_dir() else hashlib.md5(path.read_bytes()).hexdigest() for path in sorted(Path(folder).rglob('*'))}
+
+
+def ours():
+    """the processes that are not this one and not from before the test"""
+    found = []
+    for path in Path('/proc').glob('[0-9]*'):
+        try:
+            command = (path / 'cmdline').read_bytes().replace(b'\0', b' ').decode(errors='replace')
+            state = (path / 'stat').read_text().rsplit(')', 1)[1].split()[0]
+        except OSError:
+            continue
+        if state != 'Z' and re.search(r'zig|wasm|holmcross|Holmcross', command) and 'setup.py' not in command:
+            found.append(command[:100])
+    return found
+
+
+class Watch(threading.Thread):
+    """the most memory that all processes together have had, and the most that lay in a folder's disk"""
+    def __init__(self, folder):
+        super().__init__(daemon=True)
+        self.folder, self.memory, self.disk, self.on = folder, 0, 0, True
+        self.before = os.statvfs(folder).f_bfree
+
+    def run(self):
+        while self.on:
+            now = 0
+            for path in Path('/proc').glob('[0-9]*'):
+                try:
+                    if int(path.name) != os.getpid():
+                        now += int(re.search(r'RssAnon:\s+(\d+)', (path / 'status').read_text()).group(1))
+                except (OSError, AttributeError):
+                    pass
+            at = os.statvfs(self.folder)
+            self.memory = max(self.memory, now // 1024)
+            self.disk = max(self.disk, (self.before - at.f_bfree) * at.f_frsize >> 20)
+            time.sleep(0.2)
+
+
+def start(download, *options, user=0, **more):
+    def become():
+        if user:
+            os.setgid(user)
+            os.setuid(user)
+    return subprocess.Popen([str(Path(download) / BUILDER)] + list(options), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, preexec_fn=become, env={}, **more)
+
+
+def setup(download, *options, user=0):
+    process = start(download, *options, user=user)
+    text = process.communicate(timeout=1500)[0].decode()
+    return process.returncode, text
+
+
+def until(process, words):
+    """reads what it prints until there is a line with these words"""
+    text = ''
+    while words not in text:
+        line = process.stdout.readline().decode()
+        assert line, 'it ends without "%s":\n%s' % (words, text)
+        text += line
+    return text
+
+
+def changed(download, name, change):
+    """a copy of the download in which the source has another file"""
+    copy = Path(tempfile.mkdtemp())
+    for path in Path(download).iterdir():
+        if path.is_file():
+            shutil.copy(path, copy)
+    with tarfile.open(copy / 'source.tar.xz') as old:
+        files = [(entry, old.extractfile(entry).read() if entry.isfile() else None) for entry in old]
+    with tarfile.open(copy / 'source.tar.xz', 'w:xz', preset=1, format=tarfile.USTAR_FORMAT) as new:
+        for entry, data in files:
+            if entry.name.lstrip('./') == name:
+                data = change(data)
+                entry.size = len(data)
+            new.addfile(entry, io.BytesIO(data) if data is not None else None)
+    data = (copy / 'source.tar.xz').read_bytes()
+    parts = (copy / 'parts.txt').read_text()
+    parts = re.sub(r'archive\tsource.tar.xz\t.*', 'archive\tsource.tar.xz\t%d\t%s' % (len(data), hashlib.md5(data).hexdigest()), parts)
+    (copy / 'parts.txt').write_text(parts)
+    return copy
+
+
+def build(system, disc, *names):
+    download = Path('build/port/setup') / system
+    good = '--disc=' + disc
+    here = AT.parent
+    shutil.rmtree(here, ignore_errors=True)
+    here.mkdir(parents=True)
+    if os.environ.get('SETUP_BARE'):                # a container that is thrown away: nothing is left that a build could call but Setup's own
+        for path in Path('/usr/bin').iterdir():
+            path.unlink()
+        shutil.rmtree('/usr/sbin', ignore_errors=True)
+    done = []
+
+    def test(function):
+        if not names or function.__name__ in names or function.__name__ == 'plain':
+            function()
+            assert not ours(), '%s: these still run: %s' % (function.__name__, ours())
+            print('%-10s ok' % function.__name__, flush=True)
+            done.append(function.__name__)
+
+    def refuses(words, *options, user=0, at=download, to=here / 'other'):
+        code, text = setup(at, '--to=%s' % to, *options, user=user)
+        assert code == 1 and words in text, 'it should have said "%s": %d\n%s' % (words, code, text[-1500:])
+        assert not (to / 'Holmcross').exists() and not (to / 'setup-new').exists()
+
+    @test
+    def plain():
+        watch = Watch(here)
+        watch.start()
+        begun = time.time()
+        code, text = setup(download, good, '--to=%s' % AT)
+        watch.on = False
+        assert code == 0, text
+        print('built in %.0f s; at most %d MB of memory and %d MB on the disk' % (time.time() - begun, watch.memory, watch.disk))
+        there = sorted(path.name for path in AT.iterdir())
+        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'lib', 'licences', 'setup-log.txt'], there
+        assert (AT / 'lib/libSDL2-2.0.so.0').stat().st_size > 1000000 and 'Wïld' not in (AT / 'setup-log.txt').read_text()
+        said = subprocess.run([AT / 'Holmcross', '--check', good], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': '/tmp'})
+        print('    ' + said.stdout.decode().strip().replace('\n', '\n    '))
+        (AT / 'mine.txt').write_text('of the player')
+
+    before = tree(AT)
+
+    def same():
+        assert {name: sum for name, sum in tree(AT).items() if not name.startswith('setup-')} == {name: sum for name, sum in before.items() if not name.startswith('setup-')}
+
+    @test
+    def words():
+        """whatever can be wrong before it begins"""
+        refuses('There is no such file', '--disc=/nowhere/x.bin')
+        refuses('This is a folder', '--disc=/tmp')
+        small = here / 'game.cue'
+        small.write_text('FILE')
+        refuses('The large .bin file is beside it', '--disc=%s' % small)
+        small = here / 'game.chd'
+        small.write_text('FILE')
+        refuses('another kind of disc image', '--disc=%s' % small)
+        refuses('has 4 bytes, so it is another release', '--disc=%s' % small.rename(here / 'x.bin'))
+        wrong = here / 'wrong.bin'
+        with open(wrong, 'wb') as file:
+            file.truncate(637163856)
+        refuses('something in it is different', '--disc=%s' % wrong)
+        wrong.unlink()
+        refuses('the system does not allow it', good, to=Path('/root-only/game'), user=1000)
+        refuses('letters too long', good, to=here / '/'.join(['x' * 200] * 5))
+        refuses('too little room on the disk', good, to=Path('/small/game'))
+        (here / 'mine').mkdir()
+        (here / 'mine/README.txt').write_text('of the player')
+        refuses('one of them is called "README.txt"', good, to=here / 'mine')
+        assert (here / 'mine/README.txt').read_text() == 'of the player'
+        (here / 'mine2').mkdir()
+        (here / 'mine2/x').write_text('of the player')
+        refuses('There are other files in the folder where the game would be built', good, '--work=%s' % (here / 'mine2'))
+        assert (here / 'mine2/x').read_text() == 'of the player'
+        code, text = setup(download, '--what')
+        assert code == 2 and 'usage' in text
+
+    @test
+    def damaged():
+        """a download that did not come whole"""
+        copy = Path(tempfile.mkdtemp())
+        for path in download.iterdir():
+            if path.is_file():
+                shutil.copy(path, copy)
+        data = bytearray((copy / 'tools.tar.xz').read_bytes())
+        data[len(data) // 2] ^= 1
+        (copy / 'tools.tar.xz').write_bytes(data)
+        refuses('is damaged', good, at=copy)
+        (copy / 'tools.tar.xz').unlink()
+        refuses('is missing', good, at=copy)
+        (copy / 'parts.txt').unlink()
+        refuses('Files of the download are missing', good, at=copy)
+
+    @test
+    def stop():
+        """Ctrl+C while it builds, over an older game; and a second Setup meanwhile"""
+        process = start(download, good, '--to=%s' % AT)
+        until(process, ' of 5')
+        code, text = setup(download, good, '--to=%s' % AT)
+        assert code == 1 and 'building the game in this folder already' in text, text
+        assert ours()
+        begun = time.time()
+        process.send_signal(signal.SIGINT)
+        text = process.communicate(timeout=30)[0].decode()
+        assert process.returncode == 3 and 'Stopped' in text, text
+        print('stopped after %.1f s' % (time.time() - begun))
+        same()
+        assert not list(AT.glob('setup-[!l]*'))
+        process = start(download, good, '--to=%s' % (here / 'new'))
+        until(process, 'Unpacking')
+        process.send_signal(signal.SIGTERM)
+        process.communicate(timeout=30)
+        assert process.returncode == 3 and not (here / 'new').exists()
+
+    @test
+    def killed():
+        """Setup itself is killed: nothing of it goes on, and the next one begins anew"""
+        process = start(download, good, '--to=%s' % AT)
+        until(process, ' of 5')
+        process.kill()
+        process.communicate()
+        time.sleep(3)
+        assert not ours(), ours()
+        same()
+        assert (AT / 'setup-work').is_dir()
+
+    @test
+    def again():
+        """over an older game, in what a killed Setup has left"""
+        (AT / 'Holmcross').write_text('an older one')
+        (AT / 'licences/of-before.txt').write_text('an older one')
+        code, text = setup(download, good, '--to=%s' % AT, '--copy-disc')
+        assert code == 0, text
+        disc = AT / 'Wild Arms (USA).bin'
+        assert disc.stat().st_size == 637163856
+        disc.unlink()
+        same()
+
+    @test
+    def full():
+        """the disk becomes full while it builds"""
+        def fill():
+            until(process, ' of 5')
+            try:
+                with open('/larger/filler', 'wb') as file:
+                    while True:
+                        file.write(bytes(1 << 20))
+            except OSError:
+                pass
+        process = start(download, good, '--to=/larger/game')
+        fill()
+        text = process.communicate(timeout=300)[0].decode()
+        assert process.returncode == 1 and 'The disk is full' in text, text
+        print('    ' + text.strip().replace('\n', '\n    '))
+        os.unlink('/larger/filler')
+
+    @test
+    def picture():
+        """a game that shows something else"""
+        def other(data):
+            lines = data.decode().split('\n')
+            lines[200] = lines[200][:-1] + ('0' if lines[200][-1] != '0' else '1')
+            return '\n'.join(lines).encode()
+        code, text = setup(changed(download, 'pictures.txt', other), good, '--to=%s' % AT)
+        assert code == 1 and 'it looks different after' in text, text
+        assert 'it should be "frame' in (AT / 'setup-work/log.txt').read_text() and not (AT / 'setup-work/tools').exists()
+        same()
+
+    @test
+    def broken():
+        """a file of the source that cannot be compiled"""
+        code, text = setup(changed(download, 'src/main/btl_turn.c', lambda data: data + b'\nthis is no C\n'), good, '--to=%s' % AT)
+        assert code == 1 and 'has failed at "CC main src/main/btl_turn.c"' in text, text
+        assert 'btl_turn.c' in (AT / 'setup-work/log.txt').read_text()
+        same()
+
+    print('%d tests ok' % len(done))
 
 
 if __name__ == '__main__':

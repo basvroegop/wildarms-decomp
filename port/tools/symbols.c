@@ -118,15 +118,26 @@ static char *TakeNumbers( char *line, int count, unsigned *to )
 // Reads the whole list. Its form is explained at its top (makenames.c writes it).
 static void ReadList( void )
 {
-    char                *line, *text = ReadFile( NAMES_FILE, NULL );
+    char                *line, *next, *text = ReadFile( NAMES_FILE, NULL );
     module_t            *m = NULL;
 
-    for ( line = strtok( text, "\r\n" ); line; line = strtok( NULL, "\r\n" ) ) {
-        char        *space = strchr( line, ' ' ), *rest = space ? space + 1 : line + strlen( line );
+    // Not with strtok: that of the C library that zig puts into Setup's tools looks through the whole rest of the text for each line.
+    for ( line = text; *line; line = next ) {
+        char        *space, *rest;
         unsigned    n[3];
         int         i;
 
-        if ( *line == '#' ) {
+        next = line;
+        while ( *next && *next != '\n' ) {
+            next++;
+        }
+        if ( *next ) {
+            *next++ = 0;
+        }
+        line[strcspn( line, "\r" )] = 0;
+        space = strchr( line, ' ' );
+        rest = space ? space + 1 : line + strlen( line );
+        if ( *line == '#' || !*line ) {
             continue;
         }
         if ( space ) {

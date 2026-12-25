@@ -38,17 +38,23 @@ static long long Number( const unsigned char *text, int size )
 // One of the archive's names is in two parts. It may not go up, nor begin anywhere else.
 static int TakePath( tar_t *tar )
 {
-    char        name[260];
+    char        whole[260], *name = whole;
     const char  *at;
 
-    snprintf( name, sizeof( name ), "%.155s%s%.100s", tar->head[345] ? (char *)&tar->head[345] : "", tar->head[345] ? "/" : "", (char *)tar->head );
+    snprintf( whole, sizeof( whole ), "%.155s%s%.100s", tar->head[345] ? (char *)&tar->head[345] : "", tar->head[345] ? "/" : "", (char *)tar->head );
+    while ( !strncmp( name, "./", 2 ) ) {
+        name += 2;
+    }
     for ( at = name; at; at = strchr( at, '/' ) ) {
         at += *at == '/';
         if ( !strncmp( at, "..", 2 ) && ( !at[2] || at[2] == '/' ) ) {
             return 0;
         }
     }
-    if ( !*name || *name == '/' || strpbrk( name, ":\\" ) ) {
+    if ( !*name ) {                                     // "./", the folder itself
+        return snprintf( tar->path, sizeof( tar->path ), "%s", tar->folder ) < (int)sizeof( tar->path );
+    }
+    if ( *name == '/' || strpbrk( name, ":\\" ) ) {
         return 0;
     }
     if ( name[strlen( name ) - 1] == '/' ) {

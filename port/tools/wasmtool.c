@@ -717,18 +717,20 @@ static void ReadCalls( const char *list )
     has = malloc( 100000 * sizeof( *has ) );
     calls = malloc( 1000000 * sizeof( *calls ) );
     for ( ; *path; path = next ) {
-        char *line, *text;
+        char *line, *nextLine;
 
         next = path + strcspn( path, "\r\n" );
         while ( *next == '\r' || *next == '\n' ) {
             *next++ = 0;
         }
-        text = ReadFile( path, NULL );
-
-        for ( line = strtok( text, "\n" ); line; line = strtok( NULL, "\n" ) ) {
+        for ( line = ReadFile( path, NULL ); *line; line = nextLine ) {
             char        *name = strchr( line, ' ' ) + 1, *shape = strchr( name, ' ' ) + 1;
             shaped_t    *to = *line == 'h' ? &has[hasCount++] : &calls[callCount++];
 
+            nextLine = shape + strcspn( shape, "\n" );
+            if ( *nextLine ) {
+                *nextLine++ = 0;
+            }
             shape[-1] = 0;
             to->name = name;
             to->shape = shape;

@@ -17,7 +17,14 @@ set -e
 cd "$(dirname "$0")/../.."
 root="$PWD"; to="$root/build/port/setup"; tmp="$(mktemp -d)"
 trap 'chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT
-pack() { tar --format=ustar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=go=rX,u+rw -cf - -C "$1" . | xz -T1 -9e > "$2"; }
+# FOLDER ARCHIVE; packing takes most of the time, so what has the same in it as before is taken from build/port/setup/kept
+pack() {
+    tar --format=ustar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --mode=go=rX,u+rw -cf "$2.tar" -C "$1" .
+    kept="$to/kept/$(md5sum < "$2.tar" | cut -d' ' -f1).xz"
+    [ -f "$kept" ] || { xz -T1 -9e < "$2.tar" > "$kept.new" && mv "$kept.new" "$kept"; }
+    rm "$2.tar"; cp "$kept" "$2"
+}
+mkdir -p "$to/kept"
 say() { printf '\n== %s\n' "$*"; }
 
 # the source: what a build reads, and the scripts that made it all. Sony's headers are not in it: the port has its own (port/include/psyq/).
@@ -33,7 +40,7 @@ cp port/setup/pictures.txt "$source/"
 for system; do
     exe=; host="$system"; more=
     case "$system" in
-    linux)      target=x86_64-linux-musl; host=x86-64
+    linux)      target=x86_64-linux-gnu.2.17; host=x86-64
                 cc="tools/zig/zig cc -target x86_64-linux-gnu.2.34 -g0"
                 more="HOST_LD_x86-64=-ldl -rdynamic -lunwind"
                 libc="glibc include/generic-glibc include/x86-linux-gnu include/x86-linux-any include/any-linux-any" ;;
