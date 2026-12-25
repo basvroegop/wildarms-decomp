@@ -265,5 +265,6 @@ int CdRead2( long mode )
 
 /* ===== Save states (state.h) ===== */
 
-STATE_PART( 1, seekSector, lastResult, sector, sectorAt, filterFile, filterChannel );
+STATE_PART( 1, seekSector, lastResult, filterFile, filterChannel );
+STATE_OUT( "a read is over when CdControl returns", sector, sectorAt );
 STATE_CONSOLE( 1, readyCallback );

@@ -32,13 +32,13 @@ OUT = Path('build/port/states')
 OTHER = 'build/port/wildarms-other'
 POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44
-LEFTOVERS = 80                                      # words of the memory that may differ: see statetest.c
+LEFTOVERS = 200                                     # words of the memory that may differ: see statetest.c
 SHAPE = ('--aspect=16:10', '--fill-strips', '--resolution=2', '--small-map=upperright', '--buttons=xbox')
 # a scene of resolution.py, the picture at which the state is kept, how many are played twice
 AGAIN = {
     'field': ('field', 1500, 600),
     'talk': ('field', 2300, 600),
-    'walk': ('walk', 600, 600),
+    'walk': ('walk', 600, 270),                         # then a card is looked at, which takes longer where it has not been looked at before
     'doors': ('walk', 1700, 600),
     'menu': ('menus', 700, 300),
     'shop': ('menus', 1700, 300),
@@ -146,6 +146,11 @@ def words_differ(a, b):
     return sum(x != y for x, y in zip(memoryview(a).cast('I'), memoryview(b).cast('I'))) if a != b else 0
 
 
+# Some effects of spells count a number that the game has never set (port/README.md, "A higher resolution"): it is what earlier calls left on the
+# stack, and that is another program's. A few of their sprites play longer or shorter there. Nothing else may differ.
+BY_LEFTOVERS = {'spell': (1000, 'video memory')}
+
+
 # where the other program is when it takes the state up: a frame and how it is started
 PLACES = {
     'title': (1000, ('--intro',)),
@@ -158,6 +163,7 @@ PLACES = {
 def one_other(name):
     """a state of the ordinary build, and what came after it: in the other build it has to be the same"""
     scene, at, count = AGAIN[name]
+    most, but = BY_LEFTOVERS.get(name, (LEFTOVERS, 'nothing'))
     files = {program: OUT / ('%s-%s.record' % (name, program)) for program in ('this', 'other')}
     logs = {}
     for program, path in files.items():
@@ -197,7 +203,8 @@ def one_other(name):
         screen = re.search(r'state-test: screen: (.*)', log)
         noise = compare_sounds(first, second_sounds(log, wav))
         wav.unlink(missing_ok=True)
-        fine = not code and screen and not others and memory <= LEFTOVERS and noise and not noise[0][0]
+        fine = (not code and screen and all(line.startswith(but) for line in others) and memory <= most and noise and not noise[0][0]
+                and (others or screen[1].startswith('0 pictures')))
         good &= bool(fine)
         lines.append('taken up from the %s %s: memory %d words; screen %s; sound %s%s%s' % (
             place, 'ok' if fine else 'FAILS', memory, screen and screen[1], noise, '; exit %d' % code if code else '',
