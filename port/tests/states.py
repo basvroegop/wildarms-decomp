@@ -481,7 +481,7 @@ def save(_):
     card, to = folder / 'card1.mcd', 9
 
     def run(script, *options):
-        done = subprocess.run(['timeout', '300', PROGRAM, '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none', '--skip-intro',
+        done = subprocess.run(['timeout', '300', PROGRAM, '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none', '--skip-intro', '--small-map=upperright',
                                '--play=port/tests/' + script, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         log = done.stdout.decode('latin1')
         assert done.returncode == 0, '%s: exit %d: %s' % (script, done.returncode, log[-500:])
@@ -530,7 +530,7 @@ def both_ways(title, run, options):
     ended, begun, wrong, screens = tests_in(log)
     # that script goes through the port's own settings, which are not in a state: resolution, shape
     wrong += [] if title == 'options' else screens
-    wrong += ['exit %d %s' % (code, ''.join(re.findall(r'STOP.*', log)[-1:]))] if code != plain_code else []
+    wrong += ['exit %d %s' % (code, ''.join(re.findall(r'STOP.*', log)[-1:]))] if code or plain_code else []
     wrong += ['it ends in another way: %s, not %s' % (came, plain)] if came != plain else []
     return not wrong, '%-24s %s' % (title, ('ok' if not wrong else 'FAILS: ' + '; '.join(wrong)) + ': %d states' % ended
                                     + (', and one not yet at its end' if begun > ended else '')), ended
