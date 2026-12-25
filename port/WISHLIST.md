@@ -176,6 +176,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | | wish | state |
 |---|---|---|
 | port 3 | How near the view is, on the field and on the world map | see below |
+| port 3b | Quick save and quick load on buttons of their own | user, 2026-12-25; short, right after the zoom; see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
 | port 6 | Android, with two screens | needs the 64-bit program, which is there |
@@ -319,3 +320,11 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
 - What a building is follows from the scripts: a map's script opens the screen of a shop or lets the party rest (`Map_RestParty`). So a door leads to a shop when the script of someone behind that door opens such a screen.
   Whether that can be found for all towns by reading the scripts, or only once the player has been inside, is to be tried.
 - Whether a mark is there from the start or after the first visit: the same choice as with the places on the world map.
+
+**Quick save and quick load** (user, 2026-12-25). One save state more, apart from the 40, that a button writes and a button takes up at once, without a menu. The buttons are set as the others are.
+- It stands first on the page "Save states", as "Quick save", whatever its age, and can be loaded or deleted there like any other. A new one takes the place of the old one without a question.
+- Two rows more in "Controller Config.": "Quick save" and "Quick load", with F5 and F9 on the keyboard. The window there is as high as the picture now: closer rows, or a list that scrolls.
+- On a controller hardly a button is free (fast forward has R3 by default, the speed of battles L3, the maps Select). Proposed: one button is enough. A short press saves, held for a moment it loads, with a sign that
+  fills up meanwhile. So nobody loads by mistake and loses what is not saved. A button of its own for "Quick load" works at once.
+- A short word in the corner says that it is done, or why not ("not now": the logos, the films, a card being written). Neither may be missed in the middle of a battle, and the game must not stop for the writing (15 to 18 ms).
+- What the page says of a state holds here too: the memory card is not touched, and one with other mods than now asks for the page.
