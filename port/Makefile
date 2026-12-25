@@ -65,6 +65,12 @@ PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c))
 SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(HOST_C)) \
             $(patsubst port/%.S,$(OUT)/%.o,$(wildcard port/sys/*.S))
 
+# rcheevos, the library of RetroAchievements (port/rcheevos/PORT.txt), for port/sys/achieve.c. Its variables are no part of a save state: what it
+# has to say about one it says itself (rc_client_serialize_progress).
+RC_CFLAGS := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g -w -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer \
+    -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include -Iport/rcheevos/src
+RC_O      := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/rcheevos/src/*.c port/rcheevos/src/*/*.c))
+
 all: $(PROGRAM) $(OUT)/tools/wavcheck
 
 $(MODTOOL): port/tools/modtool.c
@@ -126,6 +132,13 @@ $(OUT)/sys/%.o: port/sys/%.c $(PORT_H) port/Makefile
 	@echo "CC $<"
 	@$(CC) $(SYS_CFLAGS) -c -o $@ $<
 
+$(OUT)/sys/achieve.o: SYS_CFLAGS += -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include
+
+$(OUT)/rcheevos/%.o: port/rcheevos/%.c $(wildcard port/rcheevos/include/*.h port/rcheevos/src/*.h port/rcheevos/src/*/*.h) port/Makefile
+	@mkdir -p $(@D)
+	@echo "CC $<"
+	@$(CC) $(RC_CFLAGS) -c -o $@ $<
+
 $(OUT)/sys/%.o: port/sys/%.S port/Makefile
 	@mkdir -p $(@D)
 	@$(CC) -c -o $@ $<
@@ -168,14 +181,14 @@ CHECK_LAYOUT = $(NM) -n $@ | awk -v lead='$(LEAD)' -v end=$(LOW_END) '\
 LDFLAGS := -no-pie -Wl,-z,now -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
     $(WRAPPED:%=-Wl,--wrap=%)
 
-$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/stateless.txt port/stateparts.txt port/Makefile
+$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(RC_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/stateless.txt port/stateparts.txt port/Makefile
 	@objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$2 !~ /rel\.ro/ && $$3 !~ /^0*$$/ ) || / \*COM\*/ { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
 	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
 	@$(CHECK_LAYOUT)
-	@$(MODTOOL) states port/stateless.txt $(filter-out $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
+	@$(MODTOOL) states port/stateless.txt $(filter-out $(RC_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
 	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt $(ADD_PARTS)
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
 

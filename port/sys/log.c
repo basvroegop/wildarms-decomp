@@ -128,6 +128,7 @@ void Port_Exit( int code )
     Middle_LogTimes();
     Window_LogPictures();
     Settings_Save();
+    Achievements_End();
     Sound_Finish();
     Between_Report();
     MiddleTest_Report();

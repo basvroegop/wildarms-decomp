@@ -1,0 +1,20 @@
+# scenes.play -- the message over a battle and over the field:  slot=N,name=TEXT.  Somebody is logged in already
+include port/tests/load.play
+wait 60
+poke gameState+0x404:4 = 4000                        # the longest one there is
+wait 30
+shot $name-field.png
+battle 20
+wait 40
+shot $name-wipe.png
+menu
+wait 30
+poke gameState+0x404:4 = 1000
+wait 10
+shot $name-battle.png
+heal lasting
+order 0 1 0
+order 1 1 0
+order 2 3 24                                        # a spell, whose name is shown
+turn max 3000 $name-turn.png
+stop

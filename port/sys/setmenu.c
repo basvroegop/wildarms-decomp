@@ -477,6 +477,7 @@ typedef enum {
     ROW_HEADING,                                // of: a page
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
     ROW_STATES,                                 // the page of the save states
+    ROW_ACHIEVEMENTS,                           // that of the achievements
     ROW_DEFAULTS,
     ROW_QUIT,
     ROW_BACK
@@ -495,6 +496,7 @@ static const struct {
     [PAGE_MAP] = { "Map" },
     [PAGE_SETTINGS] = { "Settings" },
     [PAGE_STATES] = { "Save states" },
+    [PAGE_ACHIEVEMENTS] = { "Achievements" },
 };
 
 #define MOST_ROWS       64
@@ -506,7 +508,8 @@ static struct {
 static int          rowCount, visible;
 
 static int          page;                       // PAGE_ALL or one of them
-static int          isWithin;                   // PAGE_STATES has been opened from PAGE_ALL, and goes back there
+static int          isWithin;                   // the page of a row has been opened from here, and goes back:
+static int          pageBefore, rowBefore, topBefore;
 static int          row, top;                   // under the cursor; the first one that is shown
 static int          sure;                       // "All defaults" or "Quit game" has been picked once
 static const char   *problem;                   // why the settings could not be kept
@@ -542,6 +545,9 @@ static void MakeRows( void )
             if ( Settings_Get( i )->page == part ) {
                 AddRow( ROW_OPTION, i );
             }
+        }
+        if ( part == PAGE_SETTINGS ) {
+            AddRow( ROW_ACHIEVEMENTS, part );
         }
         if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
@@ -623,6 +629,28 @@ static void Change( int by, int round )
     Sound_Blip( TONE_CHANGE );
 }
 
+static void OpenPage( void )
+{
+    if ( page == PAGE_STATES ) {
+        StateMenu_Open();
+    } else if ( page == PAGE_ACHIEVEMENTS ) {
+        AchieveMenu_Open();
+    } else {
+        MakeRows();
+    }
+}
+
+static void OpenWithin( int which )
+{
+    pageBefore = page;
+    rowBefore = row;
+    topBefore = top;
+    isWithin = 1;
+    page = which;
+    OpenPage();
+    Sound_Blip( TONE_CHANGE );
+}
+
 // What a press does; 0 closes the menu.
 static int Press( unsigned pressed )
 {
@@ -652,10 +680,9 @@ static int Press( unsigned pressed )
         sure = 1;
         Sound_Blip( TONE_CHANGE );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_STATES ) {
-        page = PAGE_STATES;
-        isWithin = 1;
-        StateMenu_Open();
-        Sound_Blip( TONE_CHANGE );
+        OpenWithin( PAGE_STATES );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ACHIEVEMENTS ) {
+        OpenWithin( PAGE_ACHIEVEMENTS );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
         original = page;
         return 0;
@@ -665,12 +692,16 @@ static int Press( unsigned pressed )
     return 1;
 }
 
-static int PressStates( unsigned pressed )
+// On a page that is no list of options.
+static int PressOwn( unsigned pressed )
 {
-    int does = StateMenu_Press( pressed );
+    int does = page == PAGE_STATES ? StateMenu_Press( pressed ) : AchieveMenu_Press( pressed );
 
     if ( does == STATES_BACK && isWithin ) {
-        page = PAGE_ALL;
+        page = pageBefore;
+        row = rowBefore;
+        top = topBefore;
+        isWithin = 0;
         Sound_Blip( TONE_CHANGE );
         return 1;
     }
@@ -691,7 +722,7 @@ static void DrawHeading( int part, int y )
 static void DrawRow( int i, int y )
 {
     static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
-                                              [ROW_STATES] = "Save states" };
+                                              [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
@@ -741,6 +772,7 @@ static void Draw( int frame )
     static const char *const    givenHelp[2] = { "The command line sets this. A change", "here lasts until the next start." };
     static const char *const    backHelp[2] = { "On with the game. What you changed", "is kept." };
     static const char *const    statesHelp[2] = { "The game as it is at one moment, kept", "beside the saves of the memory card." };
+    static const char *const    achievementsHelp[2] = { "Of RetroAchievements, on the internet:", "earn them while you play." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
     int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
@@ -750,6 +782,10 @@ static void Draw( int frame )
     SetMenu_DrawText( LIST_X + 14, 12, WHITE, pages[page].title );
     if ( page == PAGE_STATES ) {
         StateMenu_Draw( frame );
+        return;
+    }
+    if ( page == PAGE_ACHIEVEMENTS ) {
+        AchieveMenu_Draw( frame );
         return;
     }
     if ( s && s->value == &buttonSymbols ) {
@@ -780,6 +816,7 @@ static void Draw( int frame )
     switch ( rows[row].kind ) {
     case ROW_ORIGINAL:  help = pages[page].help; break;
     case ROW_STATES:    help = statesHelp; break;
+    case ROW_ACHIEVEMENTS: help = achievementsHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;
     case ROW_OPTION:    help = Settings_IsGiven( rows[row].of ) ? givenHelp : s->help; break;
@@ -797,17 +834,14 @@ static void Run( void )
     wanted = sure = 0;
     problem = NULL;
     isWithin = 0;
-    if ( page == PAGE_STATES ) {
-        StateMenu_Open();
-    } else {
-        MakeRows();
-    }
+    OpenPage();
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
         Screen_ShowInstead( canvas, CANVAS_W / detail, HEIGHT * scaleY / detail, 2 * beside, detail );
         Port_FrameDrawn();
         Clock_WaitVBlank();
         Sound_VBlank();
+        Achievements_Idle();
 
         held = Input_Buttons( 0 );
         pressed = held & ~last;
@@ -818,12 +852,13 @@ static void Run( void )
         last = held;
         if ( problem && ( pressed || wanted ) ) {
             open = 0;                                   // it has been read
-        } else if ( !( page == PAGE_STATES ? PressStates( pressed ) : Press( pressed ) ) || wanted ) {
+        } else if ( !( page >= PAGE_STATES ? PressOwn( pressed ) : Press( pressed ) ) || wanted ) {
             problem = Settings_Save();
             open = problem != NULL;
         }
         wanted = 0;
     }
+    AchieveMenu_Close();
 }
 
 /* ===== The way in and out ===== */

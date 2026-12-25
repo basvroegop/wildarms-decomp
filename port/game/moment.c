@@ -40,6 +40,14 @@ void Moment_Places( momentPlaces_t *to )
     to->roots[1] = (unsigned)( rootOts[1] + 9 );
 }
 
+int Moment_MessageRoom( void )
+{
+    if ( !( runFlags & RUNF_BATTLE ) ) {
+        return ROOM_ON_TOP;
+    }
+    return btlLoadState == -1 && btlCtx->state == BTL_STATE_INPUT ? ROOM_NONE : ROOM_IN_BATTLE;
+}
+
 void Moment_Read( moment_t *to )
 {
     s32 i;

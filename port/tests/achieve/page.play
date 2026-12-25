@@ -1,0 +1,15 @@
+# page.play -- loads the save and opens the page "Achievements":  slot=N
+include port/tests/load.play
+poke gameState+0x404:4 = 5
+wait 60
+press l3+r3
+wait 10
+press l1                                            # to the last part: save states, four options, and it
+loop 5
+    press down
+end
+if shots == 1
+    shot $name-menu.png
+end
+press cross
+wait 4

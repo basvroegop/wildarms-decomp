@@ -1,0 +1,15 @@
+# login.play -- logs in on the page "Achievements", on the drawn keyboard:  slot=N,name=TEXT,shots=0|1
+# From the choice of a save on: loads one, and then earns something
+include port/tests/achieve/page.play
+if shots == 1
+    shot $name-page.png
+end
+press down
+wait 2
+include typing.play                                 # written by achieve.py (write_typing)
+wait 4
+if shots == 1
+    shot $name-in.png
+end
+include port/tests/achieve/earn.play
+stop

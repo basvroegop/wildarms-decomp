@@ -173,6 +173,11 @@ void Disc_ReadSector( int sector, void *data )
     Module_PatchSector( sector, data );
 }
 
+void Disc_ReadOriginal( int sector, void *data )
+{
+    ReadData( sector, data );
+}
+
 int Disc_ReadPart( const char *file, int offset, void *to, int size )
 {
     unsigned char   data[SECTOR_BYTES];

@@ -70,3 +70,9 @@ int File_Replace( const char *target, int folder, const void *data, unsigned siz
     errno = wrong;
     return done;
 }
+
+// The player's folder Saved Games is closed to other users, and so is every file that is made in it.
+int File_ReplaceSecret( const char *target, int folder, const void *data, unsigned size )
+{
+    return File_Replace( target, folder, data, size );
+}

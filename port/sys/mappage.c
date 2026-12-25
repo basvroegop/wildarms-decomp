@@ -192,6 +192,7 @@ pageEnd_t MapPage_Show( mapPage_t *page )
     Port_FrameDrawn();
     Clock_WaitVBlank();
     Sound_VBlank();
+    Achievements_Idle();
     page->held = Input_Buttons( 0 );
     page->pressed = page->held & ~before;
     page->frames++;

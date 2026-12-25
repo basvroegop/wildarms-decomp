@@ -125,6 +125,9 @@ static const choice_t peopleMarks[] = {
 static const choice_t trails[] = {
     { "off", "Off", "--no-map-trail" }, { "on", "On", "--map-trail" }, {}
 };
+static const choice_t achieves[] = {
+    { "off", "Off", "--no-achievements" }, { "on", "On", "--achievements" }, {}
+};
 static const choice_t starts[] = {
     { "intro", "With the intro", "--intro" }, { "saves", "At the saves", "--skip-intro" }, {}
 };
@@ -185,7 +188,8 @@ static const setting_t settings[] = {
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Start of the game", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first six are rows of the game's "Controller Config." (port/game/controller.c).
+    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next six are rows of the game's "Controller Config." (port/game/controller.c).
+    { .name = "achievements", .value = &achievements, .choices = achieves },
     { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
       .oldName = "largemapbutton", .oldOption = "--large-map-button=" },
     { .name = "mapbutton2", .value = &mapButtons[1], .choices = buttonNames, .option = "--map-button2=",
@@ -348,6 +352,24 @@ int Settings_ChooseFile( const char *file )
     }
     pathChosen = 1;
     strcpy( path, strcmp( file, "none" ) ? file : "" );
+    return 1;
+}
+
+// The path of another file in the folder of the settings; 0 when this run keeps nothing.
+int Settings_Beside( const char *name, char *to )
+{
+    const char *p, *end = path;
+
+    for ( p = path; *p; p++ ) {
+#ifdef _WIN32
+        end = *p == '\\' ? p + 1 : end;
+#endif
+        end = *p == '/' ? p + 1 : end;
+    }
+    if ( !*path || end - path + strlen( name ) >= PATH_MAX - 40 ) {
+        return 0;
+    }
+    sprintf( to, "%.*s%s", (int)( end - path ), path, name );
     return 1;
 }
 

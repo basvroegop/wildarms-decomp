@@ -103,6 +103,7 @@ static void *AreaAt( int area )
 /* ===== The parts ===== */
 
 #define JUMPS       "jumps"                         // jump_t
+#define PROGRESS    "achievements"                  // the library's own (achieve.c); only in states that were made with it on
 
 // Parts that were laid out in another way before: what makes today's out of such a one, so that the states of then can still be taken up. When
 // a part gets the next version its old one goes in here, or states with it are refused.
@@ -238,6 +239,10 @@ void State_KeepIn( stateBody_t *to )
     count = Seen_Keep( &maps );
     memcpy( AddChunk( to, "seen maps", STATE_IS_PART, 1, count ), maps, count );
     free( maps );
+    count = Achievements_ProgressSize();
+    if ( count ) {
+        Achievements_KeepProgress( AddChunk( to, PROGRESS, STATE_IS_PART, 1, count ), count );
+    }
     count = Module_TakeJumps( (unsigned char *)RAM_BASE, NULL );
     AddChunk( to, JUMPS, STATE_IS_PART, 1, count * sizeof( jump_t ) );
     memory = (unsigned char *)( State_FindChunk( to, areas[AREA_MEMORY].name ) + 1 );
@@ -340,6 +345,8 @@ const char *State_TakeFrom( const stateBody_t *from )
     } else {
         Seen_Forget();
     }
+    chunk = State_FindChunk( from, PROGRESS );
+    Achievements_TakeUp( chunk && chunk->version == 1 ? chunk + 1 : NULL, chunk ? chunk->size : 0 );
     Fine_Coarse( 0, 0, VRAM_W - 1, VRAM_ROWS - 1 );
     Stage_TakenUp();
     Middle_Forget();

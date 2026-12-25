@@ -17,6 +17,9 @@ typedef struct moment {
     int         levels[3];                      // of the party, in its order; 0: nobody
 } moment_t;
 
+enum { ROOM_NONE, ROOM_ON_TOP, ROOM_IN_BATTLE };   // where a message of the port's (sys/achievemessage.c) lies over no window: nowhere, at the top, below it
+int  Moment_MessageRoom( void );
+
 const char *Moment_Objection( void );           // why there can be no state of now, or NULL
 void Moment_Places( momentPlaces_t *to );
 void Moment_Read( moment_t *to );

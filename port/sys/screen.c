@@ -126,6 +126,9 @@ static void PutOver( const displayArea_t *from, int by, int row, unsigned *to )
     if ( from == &area && ( Rush_IsLight() ? Clock_Speed() > 1 : Forward_IsOn() ) ) {
         Forward_DrawSign( to, row, from->w, from->h, from->more, by );
     }
+    if ( from == &area ) {
+        AchieveMessage_Draw( to, row, from->w, from->h, from->more, by );
+    }
     if ( from == &area && !Rush_IsLight() ) {
         Rush_Fade( to, from->w * by, kept ? &kept[row * keptHeight / ( from->h * by ) * keptWidth] : NULL, keptWidth );
     }
@@ -167,7 +170,7 @@ static void ShowInWindow( int repetition )
         return;                                     // the window has the kept picture (rush.c), and time is what counts now
     }
     Stage_Settle();
-    changed = HasChanged();
+    changed = HasChanged() | AchieveMessage_HasChanged();
     if ( repetition && !changed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
          && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
