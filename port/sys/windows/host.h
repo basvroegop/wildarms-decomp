@@ -11,6 +11,7 @@ void Windows_TurnSlashes( char *path );             // \ to /
 void Windows_TakeOptions( int argc, char **argv );  // the paths in them, and what SDL2 is told before all else
 void Windows_Say( const char *text, int wait );     // a box, by a new run of this program: wait for the player, or leave it there
 int  Windows_ShowBox( const char *text );           // what that run does; returns its exit code
+void Windows_NeedSdl( void );                       // says so and ends when SDL2 is not beside the program
 
 /* ===== faults.c ===== */
 

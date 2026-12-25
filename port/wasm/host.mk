@@ -39,6 +39,8 @@ OUTSIDE_O := $(patsubst %,$(HOST_OUT)/%.o,calls jumps main network sdl stop thre
     $(patsubst %,sys/%,nettext $(patsubst %,windows/%,faults http posix shell threads)))
 OUTSIDE_CFLAGS := -Iport/wasm/outside/windows -Iport/sys/windows/include -DSDL_MAIN_HANDLED -D_FILE_OFFSET_BITS=64 -I$(HOST_OUT)
 RESOURCE  := $(HOST_OUT)/resource.res
+# no time in the program: the same source gives the same file, on Linux and on Windows
+export SOURCE_DATE_EPOCH := 0
 endif
 
 # An access outside the block's memory is a fault of the processor, so nothing has to be looked at before one; and one whose result is not used may go.

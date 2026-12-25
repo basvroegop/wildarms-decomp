@@ -36,6 +36,9 @@ static void FindTerminal( void )
     if ( ( !now || now == INVALID_HANDLE_VALUE ) && AttachConsole( ATTACH_PARENT_PROCESS ) ) {
         freopen( "CONOUT$", "w", stdout );
         freopen( "CONOUT$", "w", stderr );
+    } else if ( !now || now == INVALID_HANDLE_VALUE ) {
+        _close( _fileno( stderr ) >= 0 ? _fileno( stderr ) : 2 );   // else the C library says that it is a terminal, and there would be no log (package.c)
+        Windows_NeedSdl();
     }
     setvbuf( stderr, NULL, _IONBF, 0 );
 }

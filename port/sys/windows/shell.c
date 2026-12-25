@@ -100,6 +100,20 @@ int Windows_ShowBox( const char *text )
     return 1;
 }
 
+// For who starts it in the Explorer: a program inside a zip is started there without what lies beside it, and nobody would see why nothing comes.
+void Windows_NeedSdl( void )
+{
+    wchar_t path[MAX_PATH * 2], *name;
+
+    if ( GetModuleFileNameW( NULL, path, MAX_PATH ) && ( name = wcsrchr( path, L'\\' ) ) != NULL ) {
+        wcscpy( name + 1, WIDE( WINDOWS_SDL ) );
+        if ( GetFileAttributesW( path ) == INVALID_FILE_ATTRIBUTES ) {
+            Windows_ShowBox( WINDOWS_SDL " is not beside the program. Unpack the whole zip into a folder, and start wildarms.exe there." );
+            exit( 2 );
+        }
+    }
+}
+
 /* ===== The options ===== */
 
 void Windows_TakeOptions( int argc, char **argv )

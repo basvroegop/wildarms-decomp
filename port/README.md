@@ -198,6 +198,9 @@ through Steam; those of step 6 and 7 not yet.
 
 ## For Windows
 
+**Players get the 64-bit program** (2026-12-25; "The program for Windows" under "64 bits"). The one of this section is the answer key for it, and most of what Windows needs is
+the same files in both.
+
 The same program for 32-bit Windows (10 or later, on any 64-bit one), built on Linux with mingw. It takes the same files:
 
     docker build -t wildarms-windows -f port/docker/Dockerfile.windows port/docker
@@ -233,9 +236,8 @@ things of Windows may lie; a pointer of the game that is wrong in just that way 
 
 **Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts of now nineteen, from the logos and the film
 through maps, menus and a save to battles, give the same video memory, main memory, sound, card and log as on Linux, to the last
-bit. With SDL's screen and sound that show nothing: 60 pictures a second, all evenly; saves, settings and folders with letters of
-any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
-real sound and a controller on Windows.
+bit. On its screen of 60 Hz (2026-12-25): the full screen, a window, made larger and minimized, keys, sound (WASAPI), 1167 pictures of the logos and the film of which 11 came
+unevenly and 3 not; the boxes; a log for who starts it in the Explorer (until then there was none). Nobody has held a controller at it for a test.
 
 ## 64 bits
 
@@ -247,14 +249,36 @@ all memory is one block that begins at 0; `wasm2c` makes C of it again, in which
     WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 -j8                   # build/port/wasm/x86-64/wildarms
     WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 HOST=arm64 -j8        # build/port/wasm/arm64/wildarms, for Linux
 
-**Linux and Windows keep the 32-bit program**, built as before; it is the answer key for this one. **What there is now** (2026-12-25) is the whole port: the game with all 165 programs and overlays, window, sound,
+**The 32-bit programs for Linux and Windows stay**, built as before: they are the answer key for this one. **What there is now** (2026-12-25) is the whole port: the game with all 165 programs and overlays, window, sound,
 controllers, settings, save states, mods, maps, achievements. A package for Linux, as that of the 32-bit program:
 
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
 
-**With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out. The program for Windows (`HOST=windows`, `port/wasm/outside/windows/`) is a
-first version without a window.
+**With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out.
+
+### The program for Windows
+
+    docker build -t wildarms-zig -f port/docker/Dockerfile.zig port/docker                 # after wildarms-wasm
+    WILDARMS_IMAGE=wildarms-zig port/pk make -C port WASM=1 HOST=windows -j8               # build/port/wasm/windows/wildarms.exe
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-windows64.sh               # build/port/wildarms-windows64.zip
+
+It does all that the 32-bit one does, with the same cards, settings and states in the same folder, and much of it is the same code: `port/sys/windows/` has the threads and clocks, folders, boxes, options,
+WinHTTP and the names of faults for both. In `port/wasm/outside/windows/` is only what is otherwise here:
+
+| | |
+|---|---|
+| `block.c` | the 8 GB of addresses and the console's memory, seen at both of its places: one section, mapped twice into a placeholder. Windows wants to be told which pages are used, so it is told as the inside's heap grows |
+| `files.c` | the inside's files with Windows' own calls: names in any language (the program's code page is UTF-8, by the manifest), a file put in place while a virus scanner holds it, the lock on a folder that the 32-bit program knows too |
+| `crash.c` | a fault: the calls with the inside's names, from a list that the build takes out of the generated C, for Windows has no `dladdr` |
+| `start.c` | where the messages go: a terminal, a file, or the log |
+
+The name of the game's window, of the boxes and in the file's properties is `GAME_TITLE` in `port/sys/places.h`, for every system. The same source gives the same `wildarms.exe`, byte for byte (no time is written into it);
+on Windows itself another one, which plays the same.
+
+**Tested** on Windows 11 (2026-12-25): `windows.py 64`, 19 of 19 the same as on Linux, in every byte of memory; save states of twelve scenes from Linux there and back; achievements against a server of our own, and none asked
+whose certificate is no good; the window, sound, keys and boxes as above (1192 pictures, 12 unevenly, 2 not); from a folder `Spiel für 日本`; four times as fast in fast forward, in the field and in battle, at 1 x and 3 x.
+In Wine: `wasm.py`, `states.py windows`, `achieve.py windows`, `mods.py windows` (`WINDOWS=build/port/wasm/windows/wildarms.exe`). A controller has not been tried by hand.
 
 ### Where the line is
 
@@ -1742,7 +1766,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
-| `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
+| `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout. `windows.py 64` does it with the 64-bit programs |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -1801,7 +1825,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
   desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs,
-  `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
+  `Dockerfile.zig` zig, for the one for Windows, `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
 - `port/names.txt`: where everything of the game lies in the console's memory ("Build and run").
 - `port/layout.ld`: where the variables lie (decision 3).
 - `port/include/psyq/`: the port's own headers in place of Sony's; its `README.md` says how to compare the two.
@@ -1819,10 +1843,10 @@ Ideas for after that, all optional: `WISHLIST.md`.
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
-- `port/sys/windows/`: what Windows does differently; see "For Windows".
+- `port/sys/windows/`: what Windows does differently; see "For Windows". Its icon is drawn by `port/tools/makeicon.py`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
-- `port/package/`: the packages for Linux (32 and 64 bits) and Windows: SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
+- `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

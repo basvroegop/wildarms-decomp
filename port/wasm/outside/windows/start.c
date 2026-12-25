@@ -32,11 +32,14 @@ static void OpenFirstFiles( void )
     } else {
         if ( AttachConsole( ATTACH_PARENT_PROCESS ) ) {
             to = "CONOUT$";
+        } else {
+            Windows_NeedSdl();
         }
+        // "w+", or Windows does not tell files.c that it is a terminal: then a log would be made
         for ( i = 0; i < 3; i++ ) {
             _close( i );                                    // the C library has kept their numbers free
         }
-        if ( !freopen( "NUL", "r", stdin ) || !freopen( to, "w", stdout ) || !freopen( to, "w", stderr ) || _fileno( stderr ) != 2 ) {
+        if ( !freopen( "NUL", "r", stdin ) || !freopen( to, "w+", stdout ) || !freopen( to, "w+", stderr ) || _fileno( stderr ) != 2 ) {
             _dup2( _fileno( stderr ), 2 );
         }
     }

@@ -36,7 +36,7 @@ steps to wasm, `zig cc` the last one. From one Linux container came programs for
 | Linux, with a window, SDL2 and a controller | `deck.py window_buttons` good |
 | the Mac's and arm64's | built, not run in this lane; the ones built before with zig 0.14.1 and gcc run (`README.md`) |
 
-For Windows the outside of the 64-bit program did not exist. A first version is there now, `port/wasm/outside/windows/` (`HOST=windows`): enough to play without a window, and no more. It has not run on a real Windows yet.
+For Windows the outside of the 64-bit program did not exist when this study was made. It is finished now (lane 1): "The program for Windows" in `README.md`.
 
 **Time and memory** on the test PC (Ryzen 7 7800X3D, other work beside it), from nothing:
 
@@ -48,7 +48,25 @@ For Windows the outside of the 64-bit program did not exist. A first version is 
 | or C to Windows | 39 s | 24 to 28 s | 148 s | 0.6 / 1.0 GB |
 | **together** | **43 s, Windows 56 s** | **34 s, Windows 40 s** | | |
 
-A Steam Deck has 4 slower cores: one to two minutes is an estimate, not measured. Nor was it measured with 8 whole processors (the PC had other work), or with zig running on Windows itself.
+A Steam Deck has 4 slower cores: one to two minutes is an estimate, not measured. Nor was it measured with 8 whole processors (the PC had other work).
+
+**On Windows itself** (lane 1, the same PC with Windows 11, zig from its zip in a folder, Windows' virus scanner on as it comes, the cache empty), the last step, C to Windows:
+
+| | 6 at a time | 3 at a time |
+|---|---|---|
+| first file, for which zig also builds what it needs | 5 s | 5 s |
+| all 41 files | 19 s | 34 s |
+| icon and manifest (`zig rc`) | 27 s, or none | none |
+| linking, with Windows' import libraries made from their lists | 17 to 25 s | 30 s |
+| **together, without `zig rc`** | **45 s** | **64 s** |
+| memory of all zig processes at most | 1.65 GB | 1.3 GB |
+| processor time of the virus scanner | 55 s | 58 s |
+
+- `zig rc` builds itself a resource compiler first, 27 s for 50 KB that have nothing of the game in them: so Setup should bring `resource.res` ready made. The time above is with one.
+- The scanner looks at every file that is made. It took as much processor time as a third of the build, beside it, and stopped nothing.
+- The cache was 63 MB (84 with `zig rc`), and can go afterwards.
+- Two builds on Windows give the same file, but another one than on Linux: a checksum of the program that Setup compares with has to come from Windows. Better is what step 3 below does, a checksum of the pictures; both files play 6000 frames the same.
+- The first two steps, to wasm and back to C, have not been run on Windows.
 
 **Speed of the game**, milliseconds a picture at 1 x / 3 x (`speed.sh`, the better of two rounds):
 
@@ -57,7 +75,8 @@ A Steam Deck has 4 slower cores: one to two minutes is an estimate, not measured
 | 32 bits, gcc | 0.79 / 1.13 | 0.78 / 1.13 | 0.84 / 2.98 | 0.63 / 1.85 | 0.86 / 2.73 |
 | 64 bits, zig | 0.80 / 1.16 | 0.76 / 1.10 | 0.78 / 2.90 | 0.55 / 1.74 | 0.71 / 2.51 |
 
-It is not slower: within what the same program differs from run to run.
+It is not slower: within what the same program differs from run to run. On the real Windows, 32 bits (mingw) against 64 (zig): field 0.36 / 0.45 and 0.34 / 0.46, battle 0.32 / 0.67 and 0.28 / 0.64, a Guardian
+0.38 / 0.96 and 0.32 / 0.94. Both reach the 4 x of fast forward, in the field and in battle, at 1 x and at 3 x, with a fifth to three fifths of one processor.
 
 **What comes along.** SDL2 (the port uses 2.30.9, not SDL3) is loaded when the window opens, so nothing is linked against it: the library lies ready beside the program, as in today's packages. rcheevos is in the repository and is compiled with the rest, into the wasm.
 
@@ -70,7 +89,7 @@ programs made by zig, for Linux and (in Wine) for Windows: field, menus, battles
   `objdump`, and `modtool` reads GCC's assembly.
 - With zig's clang in place of GCC 529 of 533 files compile at once, but I went no further: it would be one more program to compare and to look after.
 - On Linux it wants 32-bit system libraries; for a Mac it is no way at all, so the 64-bit one is needed in any case.
-- For it: it has been played most, and for Windows it is finished, which the 64-bit one is not (lane 1 below).
+- For it: it has been played most.
 
 ## What the player sees
 
@@ -86,7 +105,7 @@ Make, a shell, `sed`, `awk` and Python are not on a player's machine: Setup runs
 
 ## Lanes
 
-1. **Windows, 64 bits, finished:** the window, sound, boxes, WinHTTP, file names in any language, the clock in sleep, reports of faults; `windows.py` on the real Windows. Most of it lies in `port/sys/windows/`.
+1. **Done (2026-12-25). Windows, 64 bits, finished:** the window, sound, boxes, WinHTTP, file names in any language, the clock in sleep, reports of faults; `windows.py` on the real Windows. Most of it lies in `port/sys/windows/`.
 2. **The build without make:** the list of steps, the program that runs them (several at a time, progress, stop, a log), the `sed` step on the wasm done by `wasmtool`, one archive per system with its licences. On a clean Linux, Windows and Mac without anything.
 3. **Setup's window:** finding and checking the disc, progress, messages, putting in place, entries, the test after the build.
 4. **Update, repair, remove**, and the download page with its texts. The Deck in both modes, measured there.
