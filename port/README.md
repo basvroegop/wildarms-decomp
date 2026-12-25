@@ -1493,8 +1493,9 @@ right thing there. The mark is its own, not the diamond: often there is somethin
 
 **The counter** ("Chest counter") says how many of the chests are open: on the small map in a strip at its edge, on the large one above it. With hidden items on the map they have a number of their own.
 - It is of all rooms of the map, seen or not. In all of the game's places the chests are on one map, but for Malduke, which has them on four (25 chests); there the four are
-  counted together, and the port reads the data of the other three from the disc. Other maps of one place are the same place at another time, with the same flags.
+  counted together, and the port reads the data of the other three from the disc. The other way round the six Elw Pyramids are one map: there each has a count of its own rooms. Other maps of one place are the same place at another time, with the same flags.
 - It counts flags and not actors. In the Volcannon Trap eight chests share one: who opens one of them has emptied all. They are 21 on the map and 14 in the number.
+- Ten chests of Adlehyde Castle are thanks, each for one of the townspeople brought to safety in the attack on the town. Those that will never come are not counted.
 - What is there again at the next visit has no flag and is marked but not counted: three chests of the Ghost Ship and an animal in Surf Village.
 - A place without chests has no counter.
 
@@ -1598,12 +1599,12 @@ on maps" off there are none, and Cross closes the map as well. It does not hang 
   10 ms on the test PC, over three frames, and 2 ms at each later opening, for some depend on the story (below). Until then the names stand alone. No list of treasures is in the
   port, but for the places with a Fast Draw. How many the party has is looked up in the game's flags each time, so it is right for any save.
 - *What belongs to a place:* what is behind its mark. That is the map its door leads to, and from there each map that a door, a shelf or a person leads on to, up to one that has a
-  mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, each Elw Pyramid all of them and the Abyss, Port Timney its
+  mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, Port Timney its
   harbour. The names of the maps do not tell that, the doors do. No treasure is in two places.
 - *The same place at another time of the story* is a map of its own (Adlehyde has eight), nearly always with the same flags: a treasure counts once. Only the castle of Adlehyde
   gets ten chests more. There the script of the door is followed as the game would now, so the number is that of the castle the player would find, and it grows when the later one
   comes. Nothing announces that beforehand.
-- *Places without a mark.* No door leads to Malduke and the Gate Generator from the world: only scenes bring the party there. They stand on a line of their own at the bottom, under
+- *Places without a mark.* No door leads to Malduke and the Gate Generator from the world: only scenes bring the party there. And the teleporters of any Elw Pyramid now and then lead to the Abyss. They stand on a line of their own at the bottom, under
   the same condition as a name: the party has been there, or "Minimap locations" is on whole. What lies about in the world itself is on that line too, with the blue mark, when hidden
   items are marked.
 - *What it tells.* The number is there where the name is. That a known place has more than the party has seen of it is told, as the counter does on the other maps, whose number is
