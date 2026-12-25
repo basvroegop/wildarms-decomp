@@ -58,7 +58,7 @@ SLOT, SEAL = 12, 1                                  # a save on a map with fight
 DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, resolution=0, smooth=0, dithering=0, sixty=0, volume=10, buttons=0, keyboard=0,
                 smallmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0, mapdark=0,
                 largemap=0, earlyworldmap=0, worldonmap=0, mapplaces=1,
-                battle=0, itemfix=0, forward=0, start=0)
+                battle=0, enemyhp=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
 
 

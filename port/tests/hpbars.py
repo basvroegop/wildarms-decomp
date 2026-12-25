@@ -443,15 +443,16 @@ def sheet():
             act_play(path.stem, encounter, who, kind, number, ALWAYS, *options, '--shot=%d:%s' % (frame, path), **names)
         return make
 
-    jobs = {'small': menu(1, '--resolution=2', backdrop=3), 'large': menu(HYDRA, '--resolution=2', backdrop=12, hp=(9000, -1, -1)),
+    jobs = {'small': menu(1, '--resolution=2', backdrop=3), 'large': menu(HYDRA, '--resolution=2', backdrop=12, hp=(1400, -1, -1)),
             'group': menu(HECARDES, '--resolution=2', which='pick', backdrop=8, hp=(-1, 900, 100)),
             'boss': menu(BOSS, '--resolution=2', backdrop=15, hp=(40000, -1, -1)),
-            'blow': moment(MINATOUS, 466, RUDY, 1, 0, '--resolution=2', hp=4000), 'after': moment(MINATOUS, 480, RUDY, 1, 0, '--resolution=2', hp=4000),
+            'blow': moment(HYDRA, 470, RUDY, 1, 0, '--resolution=2', hp=2000, backdrop=12),
+            'after': moment(HYDRA, 486, RUDY, 1, 0, '--resolution=2', hp=2000, backdrop=12),
             'guardian': moment(HECARDES, 520, CECILIA, 5, 2, '--resolution=2', force=2, backdrop=8),
             'console': menu(GOBLINS, hp=(-1, 60, 20))}
     paths = list(POOL.map(one, jobs.items()))
     wide = {'wide-21x9': menu(HECARDES, '--resolution=2', *WIDEST, '--fill-strips', backdrop=8, hp=(-1, 900, 100)),
-            'wide-16x9': menu(HYDRA, '--resolution=2', '--aspect=16:9', '--fill-strips', backdrop=5, hp=(9000, -1, -1))}
+            'wide-16x9': menu(HYDRA, '--resolution=2', '--aspect=16:9', '--fill-strips', backdrop=5, hp=(900, -1, -1))}
     wides = list(POOL.map(one, wide.items()))
     compare.sheet(str(OUT / 'sheet.png'), 4, *map(str, paths))
     compare.sheet(str(OUT / 'sheet-wides.png'), 1, *map(str, wides))
@@ -464,17 +465,26 @@ def before():
     old = os.environ.get('BEFORE')
     if not old:
         return 'left out: BEFORE=FILE says which program'
-    found = []
-    for title, program in ('before-old', old), ('before-new', PROGRAM):
+    names, small = dict(SEAL, state=0, to=3), '--small-map=upperright'
+
+    def play(title, program, card, maps, **more):
         keep = OUT / (title + '.mcd')
-        shutil.copy(BEST, keep)
+        shutil.copy(card, keep)
         beside(keep).unlink(missing_ok=True)
-        run(title, 'kept', keep=keep, program=program, state=0, tell=1, save=1, to=3, **SEAL)
-        found.append((kept_pictures(title), keep.read_bytes(), keep))
-    assert found[0][:2] == found[1][:2], 'other pictures or another card'
-    log = run('before-reads', 'kept', keep=found[1][2], program=old, state=0, tell=0, save=0, to=3, **dict(SEAL, slot=3))
-    assert not re.search('maps: .*(damaged|empty)', log), 'the program from before does not take the file: %s' % re.findall('maps: .*', log)
-    return 'pictures and card are the same, and it reads the file'
+        if maps:
+            shutil.copy(maps, beside(keep))
+        log = run(title, 'kept', small, keep=keep, program=program, **{**names, **more})
+        return kept_pictures(title), keep, log
+
+    one, two = (play(title, program, BEST, None, tell=1, save=1) for title, program in (('before-old', old), ('before-new', PROGRAM)))
+    assert one[0] == two[0] and one[1].read_bytes() == two[1].read_bytes(), 'other pictures or another card'
+    card, maps = two[1], beside(two[1])
+    reads = [play(title, old, card, file, slot=3, tell=0, save=0)[0]['5'] for title, file in (
+        ('before-reads', maps), ('before-own', beside(one[1])), ('before-none', None))]
+    assert reads[0] == reads[1] != reads[2], 'the program from before does not take the maps of the file'
+    for path in OUT.glob('before-*.mcd*'):
+        path.unlink()
+    return 'pictures and card are the same, and it takes the maps from the file with the new record as from its own'
 
 
 CHECKS = [alone, place, blow, begin, analyze, kept, states, same_battle, same_guardian, same_analyze, same_wipe, same_menus, same_save, sound, sheet, before]

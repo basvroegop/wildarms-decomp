@@ -169,7 +169,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
-| last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; not begun; see below |
+| last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; **done** (2026-12-25): "Enemy HP bars" in the settings menu |
 | last | Fighters and monsters go on moving while a menu of the battle is open, off by default | user, 2026-12-25; not begun; see below |
 
 **The maps, second round.**
@@ -271,12 +271,9 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
   letting a compiler do it for all of the game's code (built for a 32-bit machine such as WebAssembly's, and that turned into C).
 - *A quick one* could be the Windows program with Wine in one package; Wine runs on Apple's processors through Rosetta, which Apple is going to phase out.
 
-**Bars for the enemies' HP** (user, 2026-12-24). A setting, off by default. The original never tells how much an enemy has left. The game knows it: `hp` and `maxHp` of each unit
-(`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
-picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
-ends before it is at nothing.
-- A second choice in the setting (user, 2026-12-25): "Off", "After Analyze", "Always". With the middle one a bar is there only for the kinds of enemy on which the player has cast Analyze at some time. The port has to
-  remember which kinds those are, per game as it does with what has been seen of the maps (`port/sys/seen.c`), since the original keeps no list of it.
+**Bars for the enemies' HP** (user, 2026-12-24 and 25). Done: "Enemy HP bars" with "Off", "After Analyze" and "Always"; see `README.md`. What was found out:
+- The original does tell the HP, once: the spell Analyze does, but not of bosses. So "After Analyze" has none for those.
+- No boss hides anything behind its HP: another shape is another battle, and each ends at 0.
 
 **Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
 of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:

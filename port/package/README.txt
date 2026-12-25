@@ -44,6 +44,8 @@ triangle. All others go by the places. When Steam stands in between (Steam Input
 Nintendo controller: then B, below, says yes; "Nintendo", chosen by hand, shows it so.
 Battle transition: "Fast" lets the field fade over into the battle, where everybody stands ready: without the picture that
   breaks up, and without the scene at the start of a battle. Battles that belong to the story fade to black and keep that scene.
+Enemy HP bars: a small bar over each enemy in a battle shows how much HP it has left, always or, with "After Analyze", only
+for the kinds of enemy on which you have cast that spell. It tells nothing about bosses, so they have a bar with "Always" only.
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
 Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold
