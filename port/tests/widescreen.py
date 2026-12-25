@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""widescreen.py -- the options "Picture shape" and "Black strips": more of the game to be seen, and the same game; about 40 minutes
+"""widescreen.py -- the options "Aspect ratio" and "Black strips": more of the game to be seen, and the same game; about 40 minutes
 
     port/pk port/tests/widescreen.py [NAME...] [--all]
 

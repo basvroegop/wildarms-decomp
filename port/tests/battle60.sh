@@ -1,5 +1,5 @@
 #!/bin/sh
-# battle60.sh -- "Battles at 60" on a player's machine: a battle in the real window at the game's own pace, at 1 x, 2 x and 3 x
+# battle60.sh -- "60 fps" on a player's machine: a battle in the real window at the game's own pace, at 1 x, 2 x and 3 x
 #
 #     port/tests/battle60.sh pack                       makes build/port/wildarms-battle60.tar.gz for another machine
 #     ./battle60.sh "/path/to/Wild Arms (USA).bin"      there, in the unpacked folder: two minutes

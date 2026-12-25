@@ -529,6 +529,7 @@ int SetMenu_PageJump( int at, int by, int rows, int page )
 typedef enum {
     ROW_OPTION,                                 // of: its number in settings.c's table
     ROW_HEADING,                                // of: a page
+    ROW_SUBHEADING,                             // of: the first option under it, which has its text
     ROW_ORIGINAL,                               // the page the game has itself; of: the port's page it is on
     ROW_STATES,                                 // the page of the save states
     ROW_ACHIEVEMENTS,                           // that of the achievements
@@ -582,6 +583,21 @@ static void AddRow( rowKind_t kind, int of )
     rows[rowCount++].of = of;
 }
 
+static int IsHeading( int i )
+{
+    return rows[i].kind == ROW_HEADING || rows[i].kind == ROW_SUBHEADING;
+}
+
+// Whether the first option of a page has a heading of its own: among all options those stand in the place of the page's.
+static int HasSubheadings( int part )
+{
+    int i;
+
+    for ( i = 0; Settings_Get( i )->page != part; i++ ) {
+    }
+    return Settings_Get( i )->heading != NULL;
+}
+
 static void MakeRows( void )
 {
     int part, i;
@@ -595,13 +611,16 @@ static void MakeRows( void )
         if ( page != PAGE_ALL && page != part ) {
             continue;
         }
-        if ( page == PAGE_ALL ) {
+        if ( page == PAGE_ALL && !HasSubheadings( part ) ) {
             AddRow( ROW_HEADING, part );
-        } else if ( pages[part].original && pages[part].first ) {
+        } else if ( page != PAGE_ALL && pages[part].original && pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
         }
         for ( i = 0; i < Settings_Count(); i++ ) {
             if ( Settings_Get( i )->page == part ) {
+                if ( Settings_Get( i )->heading ) {
+                    AddRow( ROW_SUBHEADING, i );
+                }
                 AddRow( ROW_OPTION, i );
             }
         }
@@ -619,7 +638,8 @@ static void MakeRows( void )
     }
     AddRow( ROW_BACK, 0 );
     visible = rowCount < VISIBLE ? rowCount : VISIBLE;
-    row = top = 0;
+    top = 0;
+    row = IsHeading( 0 );
 }
 
 // The option on a row, or NULL.
@@ -633,7 +653,7 @@ static void GoTo( int to )
     int from;
 
     row = to;
-    from = row > 0 && rows[row - 1].kind == ROW_HEADING ? row - 1 : row;        // its heading is to be seen too
+    from = row > 0 && IsHeading( row - 1 ) ? row - 1 : row;        // its heading is to be seen too
     top = from < top ? from : row >= top + visible ? row - visible + 1 : top;
     sure = 0;
     Sound_Blip( TONE_MOVE );
@@ -645,7 +665,7 @@ static void Move( int by )
 
     do {
         to = ( to + by + rowCount ) % rowCount;
-    } while ( rows[to].kind == ROW_HEADING );
+    } while ( IsHeading( to ) );
     GoTo( to );
 }
 
@@ -657,12 +677,12 @@ static void MovePart( int by )
     if ( page != PAGE_ALL ) {
         return;
     }
-    while ( by < 0 && to > 0 && rows[to].kind != ROW_HEADING ) {
+    while ( by < 0 && to > 0 && !IsHeading( to ) ) {
         to--;
     }
     do {
         to = ( to + by + rowCount ) % rowCount;
-    } while ( to > 0 && rows[to].kind != ROW_HEADING );
+    } while ( to > 0 && !IsHeading( to ) );
     GoTo( to + ( to > 0 ) );
     top = to < rowCount - visible ? to : rowCount - visible;
 }
@@ -774,11 +794,11 @@ static int PressOwn( unsigned pressed )
     return does == STATES_STAY;
 }
 
-static void DrawHeading( int part, int y )
+static void DrawHeading( const char *title, int y )
 {
-    int x = LIST_X + 10 + strlen( pages[part].title ) * MENU_LETTER_STEP + 6;
+    int x = LIST_X + 10 + strlen( title ) * MENU_LETTER_STEP + 6;
 
-    SetMenu_DrawText( LIST_X + 8, y, HEADING_COLOUR, pages[part].title );
+    SetMenu_DrawText( LIST_X + 8, y, HEADING_COLOUR, title );
     for ( ; x < LIST_X + LIST_W - 12; x++ ) {
         SetMenu_Dot( x, y + 6, 0x101010, MIX );
         SetMenu_Dot( x, y + 7, 0x808080, MIX );
@@ -793,8 +813,8 @@ static void DrawRow( int i, int y )
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
-    if ( rows[i].kind == ROW_HEADING ) {
-        DrawHeading( rows[i].of, y );
+    if ( IsHeading( i ) ) {
+        DrawHeading( rows[i].kind == ROW_HEADING ? pages[rows[i].of].title : Settings_Get( rows[i].of )->heading, y );
         return;
     }
     if ( !s ) {

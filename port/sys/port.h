@@ -95,7 +95,8 @@ typedef struct {
 // An option: either a list of choices, the last one empty, whose places are the values 0, 1, ... or a number from 0 to most.
 typedef struct {
     const char      *name;                          // in the file
-    const char      *label;                         // in the menu, at most 17 letters
+    const char      *label;                         // in the menu, at most 18 letters
+    const char      *heading;                       // over it, for it and those after it on its page; or NULL
     const char      *help[2];                       // two lines of at most 38 letters
     int             page;                           // of the menu: PAGE_SCREEN .. (port/include/option.h); 0: it has no line there
     int             *value;                         // the variable; what it holds at the start is the default

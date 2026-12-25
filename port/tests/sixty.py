@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sixty.py -- battles at 60 pictures a second (option "Battles at 60"): the pictures between two of the game's own (port/psyq/middle.c)
+"""sixty.py -- battles at 60 pictures a second (option "60 fps"): the pictures between two of the game's own (port/psyq/middle.c)
 
     port/pk port/tests/sixty.py CHECK [NAME...]
 

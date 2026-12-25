@@ -1,4 +1,4 @@
-// quickwipe.c -- the way into a battle as a short fade, instead of the picture that breaks up (option "Into a battle")
+// quickwipe.c -- the way into a battle as a short fade, instead of the picture that breaks up (option "Battle transition")
 //
 // The game starts its wipe (Btl_StartWipe, src/main/fld_encounter.c), calls Btl_DrawWipe in every frame, and enters the battle
 // when the wipe has gone dark, 48 frames later. With the option these calls come here (port/sys/before.S). The game's own wipe

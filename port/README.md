@@ -99,7 +99,7 @@ the opening film, the title. Options, most of them for tests:
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
 | `--early-world-map` | the large map shows the world also before the party has the Magic Map (`--no-early-world-map`, the default) |
 | `--world-on-map=explored` | on the map of the world only the land and sea that the party has been near (`--world-on-map=whole`, the default) |
-| `--map-look=LOOK` | of both maps: `tiles` (the default), `flat` or `dark` |
+| `--map-look=LOOK` | of both maps: `tiles` (the default) or `flat` |
 | `--map-rooms=whole` | both maps show all of a room from the start, what has not been seen see-through (`--map-rooms=seen`, the default: only what has been seen) |
 | `--map-chests`, `--map-people`, `--map-trail` | marks for chests and for people, and the party's last steps on both maps; each is off by default (`--no-map-...`) |
 | `--map-dark` | both maps also in dark rooms, where a light shows only what is around the party (`--no-map-dark`, the default). What counts as seen there is what the light has shown |
@@ -188,7 +188,7 @@ through Steam; those of step 6 and 7 not yet.
 7. **Closing from Steam's menu** right after a save, then starting again: the save is there.
 8. **The battery and the heat** in half an hour of play, beside another small game.
 9. **The settings menu:** press both sticks in a town, in a battle, on the title; and the pages behind Menu, Options. The hero must not move or
-   act when it closes. Change the volume and "Start of the game", close the game, start it again. "Window" does nothing useful in
+   act when it closes. Change the volume and "Boot", close the game, start it again. "Window" does nothing useful in
    gaming mode.
 
 ## For Windows
@@ -383,35 +383,35 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | Save states | | a page of its own, see "Save states" | |
 | Screen | Screen | `screen = window` or `full` | window; full in a package |
 | | Picture size | `size = fill` or `whole` | fill |
-| | Picture shape | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
+| | Aspect ratio | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
 | | Black strips | `strips = original` or `filled` | original: black above and below the picture |
 | | Resolution | `resolution = 1` to `4` | 1: as the original |
 | | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | | Dithering | `dithering = on` or `off` | on |
-| | Battles at 60 | `sixty = off` or `on` | off: 30 pictures a second, as the original |
+| | 60 fps | `sixty = off` or `on` | off: 30 pictures a second, as the original |
 | | *Position* | | the original's page |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
 | Controller | *Controller Config.* | | the original's screen, with the buttons of fast forward and of the maps |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
-| Map | Small map | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
-| | Large map | `largemap = off` or `on` | off: its button is the game's, and Select does nothing in the field, as in the original |
-| | Have world map | `earlyworldmap = off` or `on` | off: only for a party that has the Magic Map |
-| | World on map | `worldonmap = whole` or `explored` | whole |
-| | Look of the maps | `maplook = tiles`, `flat` or `dark` | tiles: the game's own picture |
-| | Rooms on maps | `maprooms = seen` or `whole` | seen: only what has been seen |
+| Map, under "Location Map" | Minimap | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
+| | Map style | `maplook = tiles` or `flat` | tiles: the game's own picture |
+| | Minimap locations | `maprooms = seen` or `whole` | seen: only what has been seen |
 | | Chests on maps | `mapchests = off`, `on` (chests) or `hidden` (and hidden items) | off |
 | | Chest counter | `mapcount = off` or `on` | off |
-| | Count per place | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
 | | Chest contents | `mapcontents = off` or `on` | off: it tells what the player does not know |
 | | People on maps | `mappeople = off` or `on` | off |
 | | Trail on maps | `maptrail = off` or `on` | off |
 | | Maps in the dark | `mapdark = off` or `on` | off: no maps in a room where a candle or a lamp lights only what is near |
-| Settings | Into a battle | `battle = original` or `quick` | original |
+| Map, under "World Map" | Better World Map | `largemap = off` or `on` | off: its button is the game's, and Select does nothing in the field, as in the original |
+| | Early World Map | `earlyworldmap = off` or `on` | off: only for a party that has the Magic Map |
+| | Locations on map | `worldonmap = whole` or `explored` | whole |
+| | Items on world map | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
+| Settings | Battle transition | `battle = original` or `quick` | original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
-| | Start of the game | `start = intro` or `saves` | intro |
+| | Boot | `start = intro` or `saves` | intro |
 | | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
 | | All defaults | | of all parts, the achievements off too, and every mod off; press it twice |
@@ -442,14 +442,15 @@ the name. A file that is damaged (no text, or too long) counts for nothing and i
 `settings[]` of `port/sys/settings.c`:
 
     { .page = PAGE_SCREEN, .name = "size", .label = "Picture size", .value = &windowWhole, .choices = sizes,
-      .help = { "As high as the screen, or the largest", "whole multiple of the original (F10)." } },
+      .help = { "Fully stretched or integer scale. F10", "toggles as well." } },
 
 - `.page` is the part it is in; the table is in the menu's order, part by part. Without one it has no line and is only in the file.
 - `.choices` is a list in the order of the variable's values 0, 1, ...: the word in the file, the text on the screen (17 letters
   at most), the command line's option. Or a number: `.most = 10, .option = "--volume="`.
-- `.label` has room for 17 letters, each line of `.help` for 38; the game's letters have no semicolon.
+- `.label` has room for 18 letters, each line of `.help` for 38; the game's letters have no semicolon.
+- `.heading` is a line over it, for it and those after it on the same page ("Location Map"). Among all options such headings stand in the place of the page's.
 - `.apply` is called after a change, for what does not look at its variable all the time. It runs on the game's thread, in the menu.
-- When it only works from the next start, the help line has to say so ("Start of the game").
+- When it only works from the next start, the help line has to say so ("Boot").
 
 The screen, the file, the command line and "All defaults" follow. With more than eight lines the menu scrolls. Then add the option to the
 text of `--help` (`port/sys/main.c`) and to `DEFAULTS` and `OTHER` in `port/tests/settings.py`, which then tests its line in the file.
@@ -697,7 +698,7 @@ smaller. With whole numbers only the picture is 960 x 720, and 3 x fits it dot f
 
 ## A wider picture
 
-`--aspect=16:10`, `16:9` or `screen`, the line "Picture shape" of the settings menu; 4:3 without it. A wider picture shows more at the
+`--aspect=16:10`, `16:9` or `screen`, the line "Aspect ratio" of the settings menu; 4:3 without it. A wider picture shows more at the
 sides: 384 dots across for 16:10, 426 for 16:9, at most 576 (21:9) with "as the screen". Nothing is stretched, and the height
 stays what it is. It works at every resolution.
 
@@ -906,7 +907,7 @@ Nintendo's layout on as well, A is on the right for the port too, but as Xbox's 
 
 ## Into a battle
 
-The original breaks the picture of the field up into tiles, or whirls it round before special battles; both take 48 frames. "Quick"
+The original breaks the picture of the field up into tiles, or whirls it round before special battles; both take 48 frames. "Fast"
 (`port/game/quickwipe.c`) keeps the last picture of the field instead, and lets it fade over into the battle, with everybody in their place, in 8 vertical
 blanks; the menu opens meanwhile. Each of these has a step and a picture of its own, though a battle has only 30 pictures a second, and
 fast forward goes on after them: at its speed two steps would be left. Battles that begin without a wipe
@@ -951,7 +952,7 @@ second) from the encounter to the menu, in five battles:
 
 ## Battles at 60 pictures a second
 
-A battle of the original has 30 pictures a second, the field 60. With "Battles at 60" the port draws one more between every two of the game's.
+A battle of the original has 30 pictures a second, the field 60. With "60 fps" the port draws one more between every two of the game's.
 Nothing of the game runs twice or faster: its battles, its sound, its memory and what it saves are the same to the last bit.
 
 **In time, there is no delay.** The game draws a picture (B) while the one before it (A) stands on the screen for two vertical blanks. So both are there in time for the blank between:
@@ -1147,7 +1148,7 @@ that is newer than the running one.
   it had just waited, with other memory. Only which of its two pictures it is at has to be the same; the running game waits one picture for that. From the title `WILDARMS.EXE` is started first.
 - *What.* The console's 2 MB, its scratch pad and video memory, and 120 variables of our libraries and of the port, among them the sound chip with its music and echo, the geometry unit, where the disc is read, and
   the vertical blank it was at: 3.8 MB, kept in 1 ms and taken up in 3; packed and written in 15 to 18.
-- *What not.* The cards, the settings, and all that only the port draws or notes for that: the finer and the wider picture, the pictures between of "Battles at 60", the corners they go by, the maps' pictures. Those begin
+- *What not.* The cards, the settings, and all that only the port draws or notes for that: the finer and the wider picture, the pictures between of "60 fps", the corners they go by, the maps' pictures. Those begin
   anew. The last picture before stays on the screen until they have.
 - *No address of ours is in one.* The program's functions stand in the game's memory by the console's addresses; the jumps over the game's own code are named by program and address, and made anew; no
   variable that is kept has a pointer to one of ours. Functions of the port that the game keeps, like a line of help, first go to a place in the console's memory.
@@ -1228,7 +1229,7 @@ Neither name, password nor key goes to the log, a report of a crash, a save stat
 - *The sound driver's lists* (`voiceSlots`, `voiceSfx`, `voiceFrames`, `sndTracks`) go by the clock of our own sound: which voice has which effect, and to the frame when a track has ended, can differ. Which track plays does not.
 - *Pointers in the lists of things to draw* are our own in places. Nobody looks there either.
 - *Our options.* Measured with 900 frames of walking and a turn of a battle, each option alone: the wider picture, the resolution, the black strips, battles at 60, the button symbols, all the maps and the 255 item
-  fix leave every word as it is without them, and so does no sound. Fast forward changes the sound driver's lists alone ("Fast forward"). "Into a battle: quick" changes counters of time and the sound driver's lists, as the way there is shorter. Five words of an effect in
+  fix leave every word as it is without them, and so does no sound. Fast forward changes the sound driver's lists alone ("Fast forward"). "Battle transition: Fast" changes counters of time and the sound driver's lists, as the way there is shorter. Five words of an effect in
   a battle's working memory differ from run to run anyway: remains of a stack (see "A higher resolution").
 - *What options change for the player,* and with that for conditions about it: with the 255 item fix the trick gives nothing; at fast forward the time played runs on faster; "Controller Config." is the game's own.
 - *Save states* bring back memory of another moment, so a value can jump. The count of each condition is brought back with it.
@@ -1350,15 +1351,15 @@ So the town is the same from inside, and "seen" holds for each house by itself.
 
 **What it looks like** (`port/sys/mapdraw.c`). The player chooses:
 
-| "Look of the maps" | what it is |
+| "Map style" | what it is |
 |---|---|
-| Game's picture (`tiles`, the default) | the game's own tiles, smaller, and in dark places up to 2.5 times as light |
-| Only the ground (`flat`) | what one can walk on, as a shape in one colour with an edge |
-| Rest darkened (`dark`) | the tiles, with everything one cannot walk on darker |
+| Game tiles (`tiles`, the default) | the game's own tiles, smaller, and in dark places up to 2.5 times as light |
+| Silhouette (`flat`) | what one can walk on, as a shape in one colour with an edge |
 
 The ground is found by walking from every door, from the leader and from every place where the party has stood, with the attributes that stop
 them in the game. So a part that is only reached by a jump, a platform or a switch joins the ground once the party
-has been there; until then it is missing from the flat map and dark in the third look. The first look has no such fault. `MapDraw` draws into a
+has been there; until then it is missing from the silhouette. The tiles have no such fault. A third look, the tiles with
+the rest darker, was taken out (user, 2026-12-25); its word `dark` in a file gives the tiles. `MapDraw` draws into a
 buffer and does not know where that is shown, so a second screen can have it too.
 
 **The marks**, the same in every look, each with its own line in the settings:
@@ -1374,7 +1375,7 @@ buffer and does not know where that is shown, so a second screen can have it too
 Marks only show where the player has been able to see the place, or everywhere with whole rooms (below). A hidden actor has no mark, but for
 the hidden items: most of those are actors without a picture, in front of the pot or the shelf that is a part of the map.
 
-**Whole rooms** ("Rooms on maps", `maprooms = whole`). All of the room is on both maps from the start, and what has not been seen is see-through:
+**Whole rooms** ("Minimap locations", `maprooms = whole`). All of the room is on both maps from the start, and what has not been seen is see-through:
 half its own colour, half the darkened picture behind it. Doors, chests, hidden items and people in those parts are marked too, like the others: who asks for the whole room wants to
 know where to go, and each kind of mark has its own line in the settings for who does not. What has been seen is noted
 as ever, so one can go back to the other choice.
@@ -1425,7 +1426,7 @@ game saves, just before the card, and read when it loads. So:
 - a card without the file, from another emulator for instance, loads as ever, and the maps begin empty; a file without its card harms nothing;
 - parts that no save on the card has are kept too, the newest 15, for a card may be swapped for an older one and back;
 - a file that is damaged counts for nothing and the next save writes a new one; when it cannot be written the save itself goes on. The log says so;
-- with the maps off nothing is noted, but what a save had is kept through the next one. The world is noted too, with either choice of "World on map".
+- with the maps off nothing is noted, but what a save had is kept through the next one. The world is noted too, with either choice of "Locations on map".
 
 **When** (`port/sys/minimap.c`). Only while the party walks about: `MapView_IsShown` looks at the game's own state, so there is none in battles
 and on the way into them, menus, scripts, fades, a change of maps, and where a scene shows only a part of the picture. None in the programs
@@ -1465,7 +1466,7 @@ the upper wall has its room above it wherever that can be, but not always.
 - The direction pad or the left stick goes from room to room. The chosen one has a white frame and bright ways, the one the party is in a red one. Cross shows
   the chosen room close up, circle or triangle goes back, the map's button or Start closes everything.
 - L1 and R1 change the size, up to four steps. It opens with all rooms in the picture; where that would be too small to see anything, larger and at the party's room.
-- "Rooms on maps" holds here too. Seen: only rooms the party has been in, each as far as it has been seen; a way to another room is not told. Whole: every room
+- "Minimap locations" holds here too. Seen: only rooms the party has been in, each as far as it has been seen; a way to another room is not told. Whole: every room
   that a door leads to; those that are new to the player are darker and bluish.
 - In a town the houses are around it, each near its door.
 - The marks and the counters are those of the other maps. "Chest contents" writes what is in the chosen room in a line at the bottom: names beside the marks have no room here.
@@ -1477,7 +1478,7 @@ the spell Teleport can go to. It opens from the item in the menu, and on the wor
 port's comes in its place, both ways (`before.S` leads the game's call of `Menu_EnterScreen` for that screen there); off, the game's comes as ever. Without the item there is none.
 It is Select that the game has for this, whatever button the large map has; both open it then.
 
-**"Have world map"** (user, 2026-12-24: "Have world map before acquiring it") opens the port's map on the world map without the item. The party gets none: no item, no flag,
+**"Early World Map"** (user, 2026-12-24: "Have world map before acquiring it") opens the port's map on the world map without the item. The party gets none: no item, no flag,
 the same save (`largemaps.py world_early`). The rules below stay, so it shows what it would with the item: in a save of level 1 the two places that the party has been to. As with the item
 all of the world's land and sea is there from the start, also where nobody can go yet.
 
@@ -1485,16 +1486,16 @@ all of the world's land and sea is there from the start, also where nobody can g
   original for a tile. The direction pad moves it, always at the same speed. Triangle brings it back to the party, at the size it has.
 - It is one sheet and stops at the edges of its tiles, with arrows at the sides where it goes on (user, 2026-12-24). In the game Filgaia goes round there, Elw does not.
 - The names are those the game shows when one stands in a place (actors with `ACTF_PLACE`, `placeNames`). Yellow ones are known: the game's own map would show
-  them, or the party has been on a map of that name since the maps are on (`seen.c`). The others are there only with "Rooms on maps" on whole, in grey, for they tell
+  them, or the party has been on a map of that name since the maps are on (`seen.c`). The others are there only with "Minimap locations" on whole, in grey, for they tell
   what is still to come. A place that the story has not put on the world yet is on neither.
 - On the smallest size there is no room for 47 names: only the place nearest to the party has its own.
 - The arrows at the edges stand in the middle, or beside it when a name or a mark is there: they cover nothing that is to be read.
 - With "Chests on maps" on, how many treasures of each place the party has stands beside its name, see below.
-- The world is always drawn as the game has it: "Look of the maps" is for rooms. All of it is there, as on the game's own map; with "World on map" on explored (the user, 2026-12-25) only what the party has been
-  near: as many tiles to each side as the picture shows on foot. That has nothing to do with the names, which "Rooms on maps" rules. What was crossed before the port noted it cannot be known, so the land around
+- The world is always drawn as the game has it: "Map style" is for rooms. All of it is there, as on the game's own map; with "Locations on map" on explored (the user, 2026-12-25) only what the party has been
+  near: as many tiles to each side as the picture shows on foot. That has nothing to do with the names, which "Minimap locations" rules. What was crossed before the port noted it cannot be known, so the land around
   every known place counts as explored.
 
-**The treasures of each place** ("Count per place", `port/game/mapplaces.c`). Beside a name on the map of the world is "3/12": as many as the counter of the maps would count there,
+**The treasures of each place** ("Items on world map", `port/game/mapplaces.c`). Beside a name on the map of the world is "3/12": as many as the counter of the maps would count there,
 by the same rules and with the same code, in one number; hidden items and Fast Draws are in it only when those are marked. With everything found the name is green. A place without
 treasures has only its name. Cross hides the numbers and shows them again, and that is kept in the settings file; Circle and the button that opened the map close it. With "Chests
 on maps" off there are none, and Cross closes the map as well. It does not hang on "Chest counter": it has a switch of its own, and a player may well want only one of them.
@@ -1509,7 +1510,7 @@ on maps" off there are none, and Cross closes the map as well. It does not hang 
   gets ten chests more. There the script of the door is followed as the game would now, so the number is that of the castle the player would find, and it grows when the later one
   comes. Nothing announces that beforehand.
 - *Places without a mark.* No door leads to Malduke and the Gate Generator from the world: only scenes bring the party there. They stand on a line of their own at the bottom, under
-  the same condition as a name: the party has been there, or "Rooms on maps" is on whole. What lies about in the world itself is on that line too, with the blue mark, when hidden
+  the same condition as a name: the party has been there, or "Minimap locations" is on whole. What lies about in the world itself is on that line too, with the blue mark, when hidden
   items are marked.
 - *What it tells.* The number is there where the name is. That a known place has more than the party has seen of it is told, as the counter does on the other maps, whose number is
   of all rooms, seen or not.
