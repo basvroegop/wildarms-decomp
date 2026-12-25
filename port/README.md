@@ -1069,7 +1069,17 @@ next one, which it does with nearly every one, they are forgotten: their dots wo
 
 It goes by `Clock_Speed() > 1`: whatever lets the game run faster than the screen's pictures only has to say so there.
 
-FFTABLE
+How fast 4 x really is (`cores.py speed`: by the real clock, in a window of 60 Hz, 16:10 with the strips filled). The Ryzen gets 4.00 by itself, before and after, so drawing was made
+slower with `--slow`; twice is about a Steam Deck, whose own pace in the rest of the game this leaves out:
+
+| in a battle | | 1 x | 2 x | 3 x | 4 x |
+|---|---|---|---|---|---|
+| drawing twice as slow | before | 4.0 | 4.0 | 2.8 | 2.2 |
+| | now | 4.0 | 4.0 | 4.0 | 4.0 |
+| three times as slow | before | 4.0 | 2.6 | 1.7 | 2.2, for it had gone down to 3 x |
+| | now | 4.0 | 4.0 | 4.0 | 4.0, the same |
+
+In the field it was 4.0 everywhere already. A picture that nobody sees costs 0.4 to 0.6 ms on the Ryzen, at every resolution: walking its list, and working its shapes out.
 
 ## Save states
 
