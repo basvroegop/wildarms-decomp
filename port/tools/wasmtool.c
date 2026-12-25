@@ -19,7 +19,7 @@
 // goes to "name$ii_i", where ii_i says how it is called: two arguments, one result. Each function has such a second name for how it really is, and
 // where the two differ "link" writes a bridge, which leaves out what is too much and gives 0 for what is missing.
 //
-// "ir" does two things that are easier there. In wasm a caller has to give a small number (u16) with all 32 bits right, and a caller without a prototype
+// "ir" does three things that are easier there. The game's static variables stay as they are written, in one piece each, for they are parts of a save state. In wasm a caller has to give a small number (u16) with all 32 bits right, and a caller without a prototype
 // does not know that: so the function no longer counts on it, as the PlayStation's compiler had it. And within one file, clang takes a function
 // without a prototype to be as one of its calls is: here each call gets the name for how it calls already.
 #include <ctype.h>
@@ -146,7 +146,10 @@ static void RewriteIr( void )
     size_t  size = 0, room = 1 << 20;
     char    *text = malloc( room ), *line, *next;
     char    **said = malloc( 10000 * sizeof( char * ) );
-    int     i, saidCount = 0, isIn = 0;
+    int     i, saidCount = 0, isIn = 0, keptCount = 0;
+    char    *kept;
+    size_t  keptSize;
+    FILE    *keep = open_memstream( &kept, &keptSize );         // the static variables
 
     while ( ( i = fread( text + size, 1, room - size - 1, stdin ) ) > 0 ) {
         size += i;
@@ -161,6 +164,9 @@ static void RewriteIr( void )
 
         next = strchr( line, '\n' );
         *next++ = 0;
+        if ( *line == '@' && strstr( line, " = internal global " ) ) {
+            fprintf( keep, "%sptr %.*s", keptCount++ ? ", " : "", (int)strcspn( line, " " ), line );
+        }
         if ( StartsWith( line, "define " ) ) {
             static const char *const promises[] = { " signext", " zeroext" };
             char *from = strchr( line, '(' );
@@ -199,6 +205,10 @@ static void RewriteIr( void )
     }
     for ( i = 0; i < saidCount; i++ ) {
         printf( "%s\n", said[i] );
+    }
+    fclose( keep );
+    if ( keptCount ) {
+        printf( "@llvm.compiler.used = appending global [%d x ptr] [%s], section \"llvm.metadata\"\n", keptCount, kept );
     }
 }
 
@@ -390,10 +400,19 @@ static void WriteOperands( FILE *f, const char *line, int isSigned )
     fputc( '\n', f );
 }
 
-// The game's own static variables are parts of a save state (modtool.c, WriteStateParts)
+// The game's own static variables are parts of a save state (modtool.c, WriteStateParts). Those that nothing reads are not in the 32-bit
+// program, for GCC leaves them out: then the list of all parts (port/stateparts.txt) does not have them, and they are none here either.
 static void WriteStatePart( FILE *f, const char *in, const char *symbol, unsigned size )
 {
-    const char *unit = strrchr( in, '/' ) + 1;
+    static char *list;
+    const char  *unit = strrchr( in, '/' ) + 1;
+    char        line[NAME_MOST];
+
+    list = list ? list : ReadFile( "port/stateparts.txt", NULL );
+    snprintf( line, sizeof( line ), "\n%s/%.*s:%s 1 %u\n", module.name, (int)strcspn( unit, "." ), unit, symbol, size );
+    if ( !strstr( list, line ) ) {
+        return;
+    }
 
     fprintf( f, "\t.section\t.rodata.%s.partName,\"S\",@\n\t.type\t%s.partName,@object\n%s.partName:\n\t.asciz\t\"%s/%.*s:%s\"\n\t.size\t%s.partName, . - %s.partName\n",
              symbol, symbol, symbol, module.name, (int)strcspn( unit, "." ), unit, symbol, symbol, symbol );
@@ -419,7 +438,7 @@ static int IsAboutVariable( const char *line, char *name )
 static void RewriteAsm( const char *in, const char *out, const char *callsPath )
 {
     char        *text = ReadFile( in, NULL ), *line, *next;
-    char        name[NAME_MOST], leavingOut[NAME_MOST] = "";
+    char        name[NAME_MOST], leavingOut[NAME_MOST] = "", label[NAME_MOST] = "";
     char        *body, *typesText;
     size_t      bodySize, typesSize;
     FILE        *file = fopen( out, "w" ), *calls = fopen( callsPath, "w" ), *f = open_memstream( &body, &bodySize );
@@ -490,7 +509,7 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
                 continue;                           // the size of one that the file only uses
             }
             fprintf( f, "%.*s%s%s\n", (int)( at - line ), line, FindFunction( name ) ? Named( name ) : name, p );
-            if ( !strncmp( line, "\t.size\t", 7 ) && isGameFile && !FindFunction( name ) && changes ) {
+            if ( !strncmp( line, "\t.size\t", 7 ) && isGameFile && !FindFunction( name ) && changes && !strcmp( name, label ) ) {
                 WriteStatePart( f, in, name, strtoul( p + 1, NULL, 0 ) );
             }
             continue;
@@ -503,6 +522,7 @@ static void RewriteAsm( const char *in, const char *out, const char *callsPath )
             const char *p = TakeName( line, name );
 
             if ( *p == ':' ) {
+                strcpy( label, name );
                 isInMain = FindFunction( name ) ? !strcmp( Named( name ), "main_main" ) : isInMain;
                 fprintf( f, "%s%s\n", FindFunction( name ) ? Named( name ) : name, p );
                 continue;

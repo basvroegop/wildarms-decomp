@@ -67,7 +67,7 @@ FINISH = $(WASMTOOL) asm $(1) $(@:.o=.raw.s) $(@:.o=.s) $(@:.o=.calls) && $(WCC)
 define WASM_MODULE_RULES
 $(1)_O := $$(patsubst build/$(1)/%,$(OUT)/$(1)/%,$$(sort $$(shell grep -o 'build/$(1)/src/[^ ()]*\.o' build/$(1).ld)))
 
-$(OUT)/$(1)/%.o: %.c build/$(1).elf $(WASMTOOL) $(NAMES) $$(HEADERS) $(MAKEFILES)
+$(OUT)/$(1)/%.o: %.c build/$(1).elf port/stateparts.txt $(WASMTOOL) $(NAMES) $$(HEADERS) $(MAKEFILES)
 	@mkdir -p $$(@D)
 	@echo "CC $(1) $$<"
 	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o - $$< | $(WASMTOOL) ir | $(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir -
@@ -172,6 +172,9 @@ $(HOST_OUT)/%.o: port/wasm/outside/%.c $(OUTSIDE_H) $(PART_C)
 
 $(PROGRAM): $(PART_O) $(OUTSIDE_O)
 	$(HOST_CC) -o $@ $^ -lm -pthread -rdynamic
+ifeq ($(HOST),x86-64)
+	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt
+endif
 
 clean:
 	rm -rf $(OUT)
