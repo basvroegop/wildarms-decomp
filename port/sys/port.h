@@ -598,6 +598,14 @@ void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is 
 int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
 void MapSheet_Write( const char *name, int size );
 
+/* ===== The bars of the enemies' HP (hpbars.c) ===== */
+
+extern int  enemyBars;                              // 0: none, 1: of those the spell Analyze has told of, 2: of all
+void HpBars_Frame( void );                          // the game waits for the screen: looks where the enemies are
+void HpBars_NextPicture( void );                    // the screen gets the picture of the frame before
+void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
+void HpBars_TakenUp( void );                        // another game is taken up
+
 /* ===== "Settings" on the title and where a save is chosen (startline.c) ===== */
 
 unsigned StartLine_Look( unsigned held );           // the buttons now; without the one that opens the settings there

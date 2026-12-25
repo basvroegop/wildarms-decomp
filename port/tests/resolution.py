@@ -135,7 +135,7 @@ def same(scene, kinds=KINDS):
             path.unlink()
         tidy(title)
         lines = [re.sub(r'0x[0-9a-f]{5,}', '', line) for line in log.splitlines()
-                 if not re.search('resolution: |drawing: |picture[: ]|memory |port battle: |disc/', line)]
+                 if not re.search('resolution: |drawing: |between: |picture[: ]|memory |port battle: |disc/', line)]
         return found, lines
 
     first, *others = POOL.map(lambda pair: one(pair[0], *pair[1]), enumerate([()] * 4 + list(kinds.values())))

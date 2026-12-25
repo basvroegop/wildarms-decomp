@@ -1,0 +1,23 @@
+# end.play -- a battle from its beginning to the map after it:  slot encounter backdrop end=0 (it is won) or 1 (the party runs away)
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+wait 30
+if end == 0
+    fight max 3000
+end
+if end == 1
+    loop 12
+        if running & 0x40000000
+            until battleMenuRing:s2 == 1 max 900
+            hold right 6
+            press right+cross                       # Run
+            wait 300
+        end
+    end
+end
+until running !& 0x20000000 max 900
+wait 60
+stop
