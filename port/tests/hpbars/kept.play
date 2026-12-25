@@ -1,13 +1,24 @@
 # kept.play -- what Analyze has told, and a save:  slot encounter backdrop tell=0|1 (casts it) save=0|1 to=M (the leader looks up, at a seal)
-#     state=0|1 (a state kept before the spell is taken up after it, then one kept after it) name
-# $name-5.png: the field after the load; $name-0.png, -1.png ..: the battle's menu at the start of a battle, after the spell, in the next battle, with the first state, with the second
+#     look=0|1 (goes to another map first, and looks round there) state=0|1 (a state kept before the spell is taken up after it, then one kept after it) name
+# $name-5.png: that other map; $name-0.png, -1.png ..: the battle's menu at the start of a battle, after the spell, in the next battle, with the first state, with the second
 include port/tests/load.play
 wait 60
 random 7
 let homeMap = map
 let homeX = leaderX
 let homeZ = leaderZ
-shot $name-5.png
+if look == 1
+    let toMap = 14
+    let toX = 1016
+    let toZ = 900
+    let toDir = 0
+    include port/tests/goto.play
+    wait 90
+    shot $name-5.png
+    hold left 60
+    hold right 90
+    hold down 60
+end
 battle encounter backdrop
 menu
 wait 8
@@ -43,9 +54,6 @@ fight max 6000
 until running !& 0x20000000 max 900
 wait 60
 if save == 1
-    hold left 60                                    # looks round, for the maps
-    hold right 90
-    hold down 60
     let toMap = homeMap
     let toX = homeX
     let toZ = homeZ

@@ -310,7 +310,7 @@ def beside(card):
     return card.with_name(card.name + '.maps')
 
 
-SEAL = dict(slot=0, encounter=GOBLINS, backdrop=5)  # a save in front of a seal, of a party that has Cecilia
+SEAL = dict(slot=0, encounter=GOBLINS, backdrop=5, look=0)  # a save in front of a seal, of a party that has Cecilia
 
 
 def kept_pictures(title):
@@ -465,7 +465,7 @@ def before():
     old = os.environ.get('BEFORE')
     if not old:
         return 'left out: BEFORE=FILE says which program'
-    names, small = dict(SEAL, state=0, to=3), '--small-map=upperright'
+    names, small = dict(SEAL, state=0, to=3, look=1), '--small-map=upperright'
 
     def play(title, program, card, maps, **more):
         keep = OUT / (title + '.mcd')
@@ -481,7 +481,8 @@ def before():
     card, maps = two[1], beside(two[1])
     reads = [play(title, old, card, file, slot=3, tell=0, save=0)[0]['5'] for title, file in (
         ('before-reads', maps), ('before-own', beside(one[1])), ('before-none', None))]
-    assert reads[0] == reads[1] != reads[2], 'the program from before does not take the maps of the file'
+    assert reads[0] == reads[1], 'the program from before does not take the maps of the file'
+    assert reads[0] != reads[2], 'the maps show nothing that is not in the picture anyway'
     for path in OUT.glob('before-*.mcd*'):
         path.unlink()
     return 'pictures and card are the same, and it takes the maps from the file with the new record as from its own'
