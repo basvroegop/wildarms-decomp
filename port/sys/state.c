@@ -122,7 +122,28 @@ static void TurnTestPart( const void *from, void *to )
 }
 #endif
 
+// "Controller Config." while it is open (port/game/controller.c): the game's six rows, then the port's, of which that of the maps is the last.
+// Those between are one row now, and it gets what is in force.
+static void TurnRows( const void *from, void *to, int last )
+{
+    memcpy( to, from, 6 * 2 * sizeof( int ) );
+    memcpy( (int *)to + 6 * 2, speedButtons, sizeof( speedButtons ) );
+    memcpy( (int *)to + 7 * 2, (const int *)from + last * 2, 2 * sizeof( int ) );
+}
+
+static void TurnNineRows( const void *from, void *to )
+{
+    TurnRows( from, to, 8 );
+}
+
+static void TurnTenRows( const void *from, void *to )
+{
+    TurnRows( from, to, 9 );
+}
+
 static const olderPart_t    olderParts[] = {
+    { "game/controller.c:buttons", 1, 9 * 2 * sizeof( int ), TurnNineRows },
+    { "game/controller.c:buttons", 2, 10 * 2 * sizeof( int ), TurnTenRows },
 #ifdef OTHER_BUILD
     { "sys/statetest.c:testPart", 1, 2 * sizeof( int ), TurnTestPart },
 #endif

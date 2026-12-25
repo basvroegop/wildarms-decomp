@@ -15,12 +15,12 @@ Making the app
 
 What there is
 It starts on the full screen. Everything of the 32-bit version for the Steam Deck is there, also what its settings menu has: resolution, picture shape, save
-states, mods, maps, achievements, fast forward. Saves, settings, states and log.txt lie in
+states, mods, maps, achievements, fast forward, faster battles. Saves, settings, states and log.txt lie in
        ~/Library/Application Support/Wild Arms
 (in the Finder: Go, Go to Folder). Memory cards and save states are the same files as on a PC and can be copied either way.
 
 Keys: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = triangle, Q W 1 2 = L1 R1 L2 R2, Space = Start, Backspace = Select, Tab = fast
-forward when it is switched on in the settings.
+forward on and off when it has a speed in the settings, and in a battle the next speed of battles.
 Command + comma (or F1): the settings. Option + Enter (or F11): full screen and back. F10: enlarge by whole numbers. Command + Q: ends the game. The F-keys
 need fn held on most Macs. Controllers of Xbox, PlayStation and Nintendo work over Bluetooth and USB; both sticks pressed open the settings.
 

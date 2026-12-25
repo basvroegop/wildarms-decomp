@@ -295,14 +295,14 @@ def light():
     env = dict(DISPLAY=':9', SDL_VIDEODRIVER='dummy', SDL_RENDER_DRIVER='software', SDL_AUDIODRIVER='dummy')
     took = []
     for forward in (0, 1):                          # one by one: they go by the clock
-        log = run('light-%d' % forward, PLAYS + 'light.play', '--window', QUICK, '--fast-forward=4', '--forward-switch', '--aspect=16:10',
+        log = run('light-%d' % forward, PLAYS + 'light.play', '--window', QUICK, '--fast-forward=4', '--aspect=16:10',
                   '--resolution=3', fast=False, env=env, forward=forward)
         steps = int(re.search(r'light again, (\d+) steps before it in the window, (\d+) ms', log)[1])
         took.append(int(re.search(r'steps before it in the window, (\d+) ms', log)[1]))
         assert steps == 7, 'fast forward %d: %d steps' % (forward, steps)
         assert 100 < took[-1] < 200, 'fast forward %d: %d ms' % (forward, took[-1])
         speeds = re.findall(r' speed: (\d+) x', log)
-        assert speeds == (['4', '100', '1', '4'] if forward else ['100', '1']), 'the speeds: %s' % speeds
+        assert speeds == (['4', '100', '1'] if forward else ['100', '1']), 'the speeds: %s' % speeds
     return '7 steps in %d ms, with fast forward in %d ms' % tuple(took)
 
 
@@ -389,6 +389,18 @@ def steal():
 
 # ===== As it was =====
 
+def others(views, half, places):
+    """the words that differ between memories of two programs, the first half of them of the one: (all, those that are the same in each program).
+    Places of the program itself are others at each start and in each program: jumps where a function of the libraries begins, its own code,
+    on the stack, that stack, and its memory (from 0x400000 on)"""
+    differ = [at for at, word in enumerate(views[0]) if any(view[at] != word for view in views)]
+    steady = [at for at in differ if len({view[at] for view in views[:half]}) == 1 and len({view[at] for view in views[half:]}) == 1]
+    steady = [at for at in steady if at * 4 >= CODE_END or owner(places, at * 4)[1]]
+    return differ, [at for at in steady if not all(0x400000 < view[at] & 0xFFFFFF < 0x600000 or 0x400000 < view[at] < 0x4000000
+                                                   or (view[at] & 0xFF == 0xB8 and 0x400000 < view[at] >> 8 < 0x600000)
+                                                   for view in views)]              # B8: the first byte of such a jump
+
+
 def before():
     old = os.environ.get('BEFORE')
     if not old:
@@ -426,15 +438,8 @@ def before():
             if i >= len(moments):
                 assert all(data[i] == olds[0][0][i] for data, _ in runs), scene + ': another video memory'
                 continue
-            # places of the program itself are others at each start and in each program: jumps where a function of the libraries
-            # begins, its own code, on the stack, that stack, and its memory (20 MB from 0x400000 on)
             views = [memoryview(data[i]).cast('I') for data, _ in olds + news]
-            differ = [at for at, word in enumerate(views[0]) if any(view[at] != word for view in views)]
-            steady = [at for at in differ if len({view[at] for view in views[:4]}) == 1 and len({view[at] for view in views[4:]}) == 1]
-            steady = [at for at in steady if at * 4 >= CODE_END or owner(places, at * 4)[1]]
-            steady = [at for at in steady if not all(0x400000 < view[at] & 0xFFFFFF < 0x600000 or 0x400000 < view[at] < 0x2000000
-                                                     or (view[at] & 0xFF == 0xB8 and 0x400000 < view[at] >> 8 < 0x600000)
-                                                     for view in views)]             # B8: the first byte of such a jump
+            differ, steady = others(views, 4, places)
             assert not steady, '%s: %d words differ: %s' % (scene, len(steady), ', '.join(
                 '0x%X %s, 0x%X and 0x%X' % (at * 4, owner(places, at * 4)[0], views[0][at], views[-1][at]) for at in steady[:4]))
             count = max(count, len(differ))

@@ -80,10 +80,10 @@ static int wantedVBlank;                    // the one the game waits for: then 
 
 static void HostVBlank( void )
 {
-    int speed = Forward_Speed();                // it has to hear of every one
+    int ofBattle = BattleSpeed_Now(), speed = Forward_Speed();      // they have to hear of every one, the battle first
 
     // The fades around the hidden start of a battle are too short to be shown at twice the speed or more
-    Clock_SetSpeed( rushing ? RUSH_SPEED : QuickWipe_IsFading() || !Rush_IsLight() ? 1 : speed );
+    Clock_SetSpeed( rushing ? RUSH_SPEED : QuickWipe_IsFading() || !Rush_IsLight() ? 1 : speed > ofBattle ? speed : ofBattle );
     if ( Clock_VBlanks() + 1 >= wantedVBlank || Clock_Speed() > 1 ) {
         Screen_NextComes();
     }
@@ -152,6 +152,7 @@ int VSync( int mode )
     State_Look( __builtin_frame_address( 0 ) );
     MiniMap_Frame( !running && !Film_IsPlaying() );
     HpBars_Frame();
+    BattleSpeed_Frame();
     SetMenu_Look( !running && !Film_IsPlaying() );
     Mods_Frame();
     Pause_NextFrame();

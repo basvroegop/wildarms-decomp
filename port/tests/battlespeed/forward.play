@@ -1,0 +1,32 @@
+# forward.play -- fast forward is switched on, rests in a battle, and is on again after it:  slot=N. The test reads the speeds between the words
+include port/tests/load.play
+wait 40
+random 7
+press r3                                            # fast forward; and in a battle, when it has that button there, the next speed
+say on
+wait 60
+battle 40 3
+menu max 2500
+wait 4
+say fight
+wait 20
+press r3
+wait 20
+heal lasting
+order 2 3 26
+turn max 2500
+let i = 3
+loop 6
+    try health i 1
+    let i = i + 1
+end
+try fight max 6000
+until running !& 0x60000000 max 900
+wait 20
+say again
+wait 60
+press r3
+wait 4
+say off
+wait 30
+stop

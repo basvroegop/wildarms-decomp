@@ -94,11 +94,10 @@ the opening film, the title. Options, most of them for tests:
 | `--buttons=SET` | `playstation` (the default), `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--enemy-hp=KIND` | `off` (the default), `analyzed` or `always`: a bar over each enemy in a battle with the HP it has left, see "Bars for the enemies' HP" |
+| `--battle-speed=N` | 1 (the default), 2, 3 or 4: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
-| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while one of its buttons says so, see "Fast forward" |
-| `--forward-hold=B`, `--forward-hold2=B` | the two buttons to hold for it: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
-| `--forward-switch=B`, `--forward-switch2=B` | the two that switch it on and off; `none` |
-| `--forward-button=B`, `--forward-key=KEY`, `--forward-hold`, `--forward-switch` | as it was before: a button and a key, both to hold or both to switch with |
+| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast outside battles while it is switched on, see "Fast forward" |
+| `--speed-button=B`, `--speed-button2=B` | the two buttons that switch it on and off, and in a battle go to the next speed of battles: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
@@ -138,7 +137,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
-| fast forward, when it is on in the settings | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config." |
+| fast forward on and off, when it has a speed in the settings; in a battle: the next speed of battles | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config.", "Speed" |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
 | the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
 
@@ -341,7 +340,7 @@ the game's stack, half of one angle, one variable of the scripts.
 | arm64, under `qemu`: those five, the battle scenes, the Guardians, and 11 maps with their entrances | 66 of 66 |
 
 **One battle goes another way than in the ordinary 32-bit program**, for the variables that the game reads before it sets them: in `scene_menu` the monsters run away before the second round, and the script waits for a menu that
-does not come. The 32-bit program with zeroes there does the same. So it is 1107 of 1108 of `battles.py`, and the same script fails in `sixty.py`, `sound.py` and `widescreen.py`.
+does not come. The 32-bit program with zeroes there does the same. So it is 1107 of 1108 of `battles.py`, and the same script fails in `sixty.py`, `sound.py`, `widescreen.py` and `battlespeed.py`.
 
 The other suites run with `PROGRAM=build/port/wasm/x86-64/wildarms`; those with a window or a desktop in an image that has a 64-bit SDL2 as well:
 
@@ -510,7 +509,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | *Position* | | the original's page |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
-| Controller | *Controller Config.* | | the original's screen, with the buttons of fast forward and of the maps |
+| Controller | *Controller Config.* | | the original's screen, with the buttons of the speed and of the maps |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | Map, under "Location Map" | Minimap | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
@@ -527,9 +526,10 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Locations on map | `worldonmap = whole` or `explored` | whole |
 | | Items on world map | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
 | Settings | Battle transition | `battle = original` or `quick` | original |
+| | Battle Speed | `battlespeed = 1`, `2`, `3` or `4`; its button in a battle changes it too | 1 |
 | | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
-| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
+| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button works in battles only |
 | | Boot | `start = intro` or `saves` | intro |
 | | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
@@ -541,8 +541,8 @@ shown, and in the lists of achievements, save states and mods a page up or down;
 
 The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
-Without a line here: the buttons of fast forward and of the maps, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
-`forwardswitch`, `forwardswitch2`, `mapbutton` and `mapbutton2`, with the words of the options above.
+Without a line here: the buttons of the speed and of the maps, which are in the game's own "Controller Config.": `speedbutton`,
+`speedbutton2`, `mapbutton` and `mapbutton2`, with the words of the options above.
 
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
@@ -1236,19 +1236,22 @@ With the fix off the game's own function is called as before.
 
 The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
 
-**The buttons** are two of the three rows that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the third: "Maps for the player"): "Fast forward" as long as it is held, "Fast on/off" from one
-press to the next. Each has two places, as the other rows. At first R3, the right stick pressed (decided by the user after an evening with R2, 2026-12-24),
-and Tab are there to be held. The rows are dark as long as the speed is "Off" in the settings; they can be filled all the same.
+**The button** switches it on and off: R3, the right stick pressed, or Tab on the keyboard. There is only this one way (user, 2026-12-25); until then a button could also be held for it.
+
+**Not in battles** (user, 2026-12-25): "The speed of battles" is for that, and the same button changes it. What was switched on is on again after the battle.
+
+So one row is enough for both: "Speed", one of the two that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the other: "Map", see "Maps for the player"). It has two places, as the other
+rows, and is never dark: in a battle the button always works.
 
 - **Which.** All twelve the game knows, both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
   DualSense), the touchpad pressed, and the keys Tab, F and the right Ctrl. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
   Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
 - **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
-  "Dash" shares with the game's other five, not with the port's three. "Exit" does not leave while an action of the game has no button.
-- **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts for a row when it is let go, and never when it was the press of both.
+  "Dash" shares with the game's other five, not with the port's two. "Exit" does not leave while an action of the game has no button.
+- **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts when it is let go, for a row and for what it does in the game, and never when it was the press of both.
 - **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Those of the port's rows in `settings.txt`. "Reset" puts both back.
   So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
-- **A file from before** has `forwardbutton`, `forwardkey` and `forwardway`. They still count, for each place that no new line is about (`TakeOldNames` in `settings.c`).
+- **A file from before** may have lines about buttons to hold (`forwardhold`, `forwardbutton`, ..) and about one for battles alone. They stay in it and mean nothing any more.
 
 The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F and Ctrl do not count
 while a controller plays (why: "Build and run").
@@ -1259,13 +1262,13 @@ A button of the game that fast forward has does nothing else any more, except in
 | | R2 in the original | while it is fast forward's |
 |---|---|---|
 | lists: items, spells, equipment, shops | a page down (L2: a page up, L1 and R1: the member before and the next) | lost. Down goes line by line, faster when held |
-| the field, battles | nothing beyond the lists there | nothing lost |
+| the field | nothing beyond the lists there | nothing lost |
 | the editors for icon and window | one of the four shoulder buttons that all do the same | the other three do it |
 | the way back to the title: Start, Select and all four | one of the six | works: with the other five held the game gets it |
 
 **How.** Only the vertical blanks come faster. While it is on, the game's clock stands still as with `--fast`, and waiting for a blank takes a half, a third or
 a quarter of the real time. So every frame has just the blanks it waits for. A machine that is too slow for the speed goes as
-fast as it can: what it is behind is dropped, not made up for. When the button is let go the real clock takes over with
+fast as it can: what it is behind is dropped, not made up for. When it is switched off the real clock takes over with
 the next blank, at the same number.
 
 | | at 2 to 4 x |
@@ -1275,8 +1278,8 @@ the next blank, at the same number.
 | pictures | the first of each real blank is shown, 60 a second; the others are not drawn |
 | resolution | does not go down by itself meanwhile |
 | the time played, in the save | the game counts blanks, so an hour at 4 x counts as four; so does the time until its screen saver. Left as it is: it is the time as the game lived it |
-| the settings menu | the game stands still as always. What was switched on goes on afterwards; a button that was held has to be let go first |
-| another window, Steam's overlay, a controller that goes | ends it, also when it was switched on |
+| the settings menu | the game stands still as always. What was switched on goes on afterwards |
+| another window, Steam's overlay, a controller that goes | ends it; in a battle, where it rests, it is on again afterwards |
 | the machine sleeps | goes on where it was, without a burst |
 
 **The sign,** two small triangles in the upper right corner, is only in the picture for the screen (and in `--shot`), never in video memory.
@@ -1319,6 +1322,48 @@ slower with `--slow`; twice is about a Steam Deck, whose own pace in the rest of
 | | now | 4.0 | 4.0 | 4.0 | 4.0, the same |
 
 In the field it was 4.0 everywhere already. A picture that nobody sees costs 0.4 to 0.6 ms on the Ryzen, at every resolution: walking its list, and working its shapes out.
+
+## The speed of battles
+
+"Battle Speed" (user, 2026-12-25) lets battles go at 2, 3 or 4 times their speed, while their menus and messages keep their pace. At 1 x, the default, nothing is other than
+in the original. `port/sys/battlespeed.c` has the button and the sign, `port/game/battlepace.c` knows when the player has something to choose or to read.
+
+**How.** It is fast forward's clock (above): only the vertical blanks come sooner, so a battle goes frame by frame as it would have gone, and the music keeps its own pace.
+Fast forward rests meanwhile. A battle has 30 pictures a second, so at 2 x it has 60 by itself: "60 fps" makes nothing up meanwhile, and goes on wherever the pace is the usual one.
+
+**At the usual pace,** whatever the speed:
+
+| | known by |
+|---|---|
+| the battle's menu: the ring, items, spells, ARMs, Fast Draws, Force, the formation, the status, and the choice of the target | `RUNF_MENU` |
+| a text of the map's script, in a battle of the story, and a screen of its own (a name to be entered) | `RUNF_TEXTBOX`, `RUNF_SCREEN` |
+| a message that waits for a button, or lets one close it: what was won, a new level, a skill mastered, a defeat | the box's `BOXF_HOLD` and `BOXF_SKIP` |
+| a message that tells something: an ambush, what a spell did or did not do, who runs away, what was stolen | its text |
+| the way into a battle and out of it, and everything outside battles | `RUNF_BATTLE`, `RUNF_WIPE` |
+
+Everything else goes faster, and some messages with it: the names of skills, Force commands and Guardians, "A Critical Hit!!!" and "Counterattack!". The names are there in nearly every turn, over the skill itself:
+at the usual pace a battle would be slow, fast and slow again. A name stays for 1.3 seconds in the original, 0.7 at 2 x, 0.4 at 3 x and 0.3 at 4 x. The other two stand over a blow, which would be in slow motion.
+
+Nothing in a battle of this game goes by the player's timing: there is no wheel for the ARMs, whether one hits is a matter of random numbers.
+
+**The button** goes to the next speed, 1, 2, 3, 4 and 1 again: R3, the right stick pressed, or Tab on the keyboard. It is fast forward's, which does nothing in a battle (user, 2026-12-25), so "Controller Config." has one row for both, "Speed".
+- It changes the setting itself, and `settings.txt` with it. So the next battle has that speed too, and there are not two speeds to keep apart.
+- It works in a battle only, its menus included. Elsewhere the button does what it always did; in a battle it does nothing else, unless it is the only one of an action of the game.
+- With L3 it opens the port's menu, so a stick counts when it is let go and the other one was not pressed meanwhile.
+- A `settings.txt` from before may have R3 for the maps. It is theirs then, and the speed has only its other one, until the player chooses.
+
+**The sign,** "2x", "3x" or "4x", stands in the upper right corner for as long as a battle goes, also while its menu is open: it says what is set. After a change to 1 x that is there for a second and a quarter.
+It makes way for a window in that corner. Like fast forward's two triangles it is only in the picture for the screen.
+
+**1.5 x** was tried and left out. On a screen of 60 Hz two of three pictures stay for one blank and the third for two, fifteen times a second: walking and the camera stutter, which 30 pictures a second at an even pace
+do not. (At 3 x every third picture is left out and at 4 x every second one, as with fast forward. At 90 Hz, on a Steam Deck with that screen, 1.5 x and 3 x are even.)
+
+**The same battle.** Memory, video memory, log and length at the end, and at two moments before it, are the same at 1, 2, 3 and 4 x for the same input in the game's frames (`battlespeed.py course`). What differs:
+- the sound driver's lists, as with fast forward;
+- how often the game has to end a voice from the disc before it reads a file: the voice lasts as long as ever;
+- after that, members of an effect that it never sets nor uses. It copies them from the stack, with what the last function left there.
+
+A save state from the middle of a turn can be kept at one speed and taken up at another. The time played counts the game's frames, as with fast forward.
 
 ## Save states
 
@@ -1433,9 +1478,9 @@ Neither name, password nor key goes to the log, a report of a crash, a save stat
 - *The sound driver's lists* (`voiceSlots`, `voiceSfx`, `voiceFrames`, `sndTracks`) go by the clock of our own sound: which voice has which effect, and to the frame when a track has ended, can differ. Which track plays does not.
 - *Pointers in the lists of things to draw* are our own in places. Nobody looks there either.
 - *Our options.* Measured with 900 frames of walking and a turn of a battle, each option alone: the wider picture, the resolution, the black strips, battles at 60, the button symbols, all the maps and the 255 item
-  fix leave every word as it is without them, and so does no sound. Fast forward changes the sound driver's lists alone ("Fast forward"). "Battle transition: Fast" changes counters of time and the sound driver's lists, as the way there is shorter. Five words of an effect in
+  fix leave every word as it is without them, and so does no sound. Fast forward and the speed of battles change the sound driver's lists alone ("Fast forward"). "Battle transition: Fast" changes counters of time and the sound driver's lists, as the way there is shorter. Five words of an effect in
   a battle's working memory differ from run to run anyway: remains of a stack (see "A higher resolution").
-- *What options change for the player,* and with that for conditions about it: with the 255 item fix the trick gives nothing; at fast forward the time played runs on faster; "Controller Config." is the game's own.
+- *What options change for the player,* and with that for conditions about it: with the 255 item fix the trick gives nothing; at fast forward and in faster battles the time played runs on faster; "Controller Config." is the game's own.
 - *Save states* bring back memory of another moment, so a value can jump. The count of each condition is brought back with it.
 
 Each achievement of the set uses addresses that only the server tells, to who is logged in. So whether one of them looks at such a place has not been seen; the 154 have to be played, or their addresses compared with this list by
@@ -1840,7 +1885,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; a minute with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
-| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
+| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
+| `battlespeed.py` | the speed of battles: 26 battles of every kind, the same at 1, 2, 3 and 4 x to the byte (`ALL=1`: every tenth of the 1108), the button, in a battle and outside, its row in "Controller Config.", the sign in every shape, beside fast forward and "60 fps", save states, one from before this option, and by the real clock which parts go at which pace; `sheet.png` to look at; five minutes with `JOBS=6` (needs the image with a desktop for the last two); its scripts are in `battlespeed/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, with a large map and without, their row in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
@@ -1920,14 +1966,14 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
-  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `treasure.c`, the chests and hidden items of a map, `mapscript.c`, which reads scripts for both.
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward, of the speed of battles and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP (`hpbars.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP (`hpbars.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).

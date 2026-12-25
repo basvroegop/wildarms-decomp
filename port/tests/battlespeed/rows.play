@@ -1,0 +1,35 @@
+# rows.play -- the row "Speed" in "Controller Config.":  slot=N,name=PATH.
+include port/tests/buttons/open.play
+loop 3                                              # from "Exit" to "Speed"
+    press up
+end
+wait 10
+shot $name-1.png                                    # it has R3 and Tab
+press right
+press f
+press left
+press back2
+wait 10
+shot $name-2.png
+loop 3
+    press down
+end
+press cross
+wait 20
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+battle 40 3
+menu max 2500
+say r3
+press r3
+wait 10
+say tab
+press tab
+wait 10
+say back2
+press back2
+wait 10
+say f
+press f
+wait 80
+stop

@@ -1,0 +1,25 @@
+# pace.play -- a menu that stays open, a turn, a message to be read, the end:  slot=N,encounter=N
+include port/tests/load.play
+wait 40
+random 7
+battle encounter 3
+menu max 2500
+say menu
+wait 60
+heal lasting
+say turn
+order 2 3 26                                        # a spell; the monsters fight as they do
+turn max 2500
+say item
+order 1 4 item                                      # tells something
+turn max 2500
+let i = 3
+loop 6
+    try health i 1
+    let i = i + 1
+end
+try fight max 6000
+until running !& 0x60000000 max 900
+say field
+wait 60
+stop
