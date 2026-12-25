@@ -302,3 +302,9 @@ battle: L3 (the left stick pressed) at first, and another one can be chosen besi
 - It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
 - L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
 - The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.
+
+**Shops and inns marked on the map** (user, 2026-12-25). A setting on the page "Map", off by default: a mark of its own for inns, weapon shops, item shops and the other kinds of building (Magic Guild, ARM smith, a place to
+save), and for the one who reloads ARMs: often not the smith, but somebody who stands elsewhere, in Milama in the inn, and a player looks for that one in vain. To find out:
+- What a building is follows from the scripts: a map's script opens the screen of a shop or lets the party rest (`Map_RestParty`). So a door leads to a shop when the script of someone behind that door opens such a screen.
+  Whether that can be found for all towns by reading the scripts, or only once the player has been inside, is to be tried.
+- Whether a mark is there from the start or after the first visit: the same choice as with the places on the world map.

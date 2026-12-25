@@ -41,7 +41,7 @@ int  StateMenu_Press( unsigned pressed );
 
 /* ===== The achievements (achievemenu.c), in the same way ===== */
 
-void AchieveMenu_Open( void );
+void AchieveMenu_Open( int isList );                         // of the two pages
 void AchieveMenu_Draw( int frame );
 int  AchieveMenu_Press( unsigned pressed );                 // every frame, also when nothing is pressed
 void AchieveMenu_Close( void );                             // the menu is closed, whatever the page was doing

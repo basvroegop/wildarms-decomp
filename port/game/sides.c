@@ -472,13 +472,48 @@ static void DrawStrips( u_long **ot, s32 buf )
     Strips_Link( ot, 1 );
 }
 
+// A script can leave a window of the field, round the leader (viewClip): a small one in the dark, or one that grows until all is
+// seen, as after a night at an inn. The game's grows to the 320 dots of its picture and is taken away then. This picture is
+// wider, so from WINDOW_USUAL dots on the window grows faster here, and at 320 it has reached the edges.
+#define WINDOW_USUAL    160
+
+static void WindowOf( s32 left, s32 right, s32 shift, s32 *from, s32 *to )
+{
+    s32 middle = gameSettings.screenX + gameState.player->anim.pos.vx + gameSettings.screenW / 2 - shift, w = viewClip.w, more;
+
+    if ( viewClip.state != VIEWCLIP_HELD ) {        // the step that Gfx_RunFades takes before the window is drawn
+        STEP_DOWN( w, viewClip.wTo, viewClip.step );
+        STEP_UP( w, viewClip.wTo, viewClip.step );
+    }
+    more = Clamp( w - WINDOW_USUAL, 0, PICTURE_W - WINDOW_USUAL );
+    *from = middle - w / 2;
+    *to = *from + w;
+    *from += ( left - *from ) * more / ( PICTURE_W - WINDOW_USUAL );
+    *to += ( right - *to ) * more / ( PICTURE_W - WINDOW_USUAL );
+}
+
+// A view that moves away, as when the party falls asleep at an inn, no longer fills the game's picture: its tiles end within it, with
+// black round them. The sides have to begin there and not at the edge of the picture. from, to: the game's own tiles.
+static void TilesInView( s32 *from, s32 *to )
+{
+    s32 x = viewW / 2, y = viewH / 2, top, bottom;
+
+    top = Project( -x, -y );
+    bottom = Project( -x, y );
+    *from = Clamp( top > bottom ? top : bottom, 0, PICTURE_W / 2 );
+    top = Project( x, -y );
+    bottom = Project( x, y );
+    *to = Clamp( top < bottom ? top : bottom, PICTURE_W / 2, PICTURE_W );
+}
+
 static void DrawField( u_long **ot, s32 buf )
 {
     way_t   way = worldMode || Gfx_IsViewMoved( &fldView ) || viewZoom != 0 ? DEEP : FLAT;
     s32     scroll = gameState.player->layer->scrollX;
     s32     width = PICTURE_W + 2 * wideBy;
     s32     roomLeft = -PLENTY, roomRight = PLENTY;     // columns of the screen
-    s32     shift = 0, left, right;
+    s32     shift = 0, left, right, seenFrom, seenTo;
+    s32     from = 0, to = PICTURE_W;           // what the game draws of its own picture
 
     Keep();
     if ( !worldMode && scrollBounds[2] - scrollBounds[0] <= PICTURE_W ) {
@@ -488,6 +523,9 @@ static void DrawField( u_long **ot, s32 buf )
         Gfx_SetView( &fldView );
         roomLeft = OnScreen( scrollBounds[0] - scroll, way );
         roomRight = OnScreen( scrollBounds[2] - scroll, way );
+        if ( way == DEEP ) {
+            TilesInView( &from, &to );
+        }
         if ( roomRight - roomLeft >= width ) {
             shift = Clamp( -wideBy, roomLeft, roomRight - width ) + wideBy;
         } else {
@@ -505,11 +543,19 @@ static void DrawField( u_long **ot, s32 buf )
         PutBack();
     }
     Wide_SetScene( WIDE_FIELD, left, right, shift, rise );
-    if ( left < -shift && viewClip.state == VIEWCLIP_OFF ) {
-        DrawSide( ot, buf, way, -SIDE_BY, left, -shift );
+    seenFrom = left;
+    seenTo = right;
+    if ( viewClip.state != VIEWCLIP_OFF ) {
+        WindowOf( left, right, shift, &seenFrom, &seenTo );
+        Wide_SetWindow( seenFrom, seenTo );
     }
-    if ( right > PICTURE_W - shift && viewClip.state == VIEWCLIP_OFF ) {
-        DrawSide( ot, buf, way, SIDE_BY, PICTURE_W - shift, right );
+    from -= shift;
+    to -= shift;
+    if ( left < -shift && seenFrom < from ) {
+        DrawSide( ot, buf, way, -SIDE_BY, left, from );
+    }
+    if ( right > PICTURE_W - shift && seenTo > to ) {
+        DrawSide( ot, buf, way, SIDE_BY, to, right );
     }
     if ( tallBy ) {
         DrawStrips( ot, buf );          // last, for putting the game's memory back would take them out of its list

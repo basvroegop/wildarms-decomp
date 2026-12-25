@@ -573,7 +573,7 @@ enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also wh
 
 extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
 extern int  worldMapEarly;                          // setting
-extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapTrail;     // settings
+extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapTrail, mapDark, mapWorldSeen;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map

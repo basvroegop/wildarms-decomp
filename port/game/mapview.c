@@ -555,14 +555,21 @@ void MapView_ReadLayers( mapView_t *view, int room )
     ReadLayer( &view->layers[1], 1, &Rects()[rect], house );
 }
 
-// Only while the party walks about: no menu, script, battle, fade or part of a scene, and the picture shows the field as it is.
+// Where it is dark, the game draws only the part of the field around the leader that a candle or a lamp lights (Gfx_AddDrawArea).
+int MapView_IsDark( void )
+{
+    return viewClip.state != VIEWCLIP_OFF;
+}
+
+// Only while the party walks about: no menu, script, battle, fade or part of a scene, and the picture shows the field, in the dark
+// a part of it.
 int MapView_IsShown( void )
 {
     return !( runFlags & ( RUNF_TEXTBOX | RUNF_SCRIPT | RUNF_MENU | RUNF_FIELD_HELD | RUNF_WIPE | RUNF_SCREEN | RUNF_BATTLE
                            | RUNF_DEBUG_VIEW ) )
            && startState == 0 && mapChange == 0 && gameState.leader != NULL && gameState.player != NULL
            && fldMap.rects != NULL && fldLayers[0].cells != NULL && ( gameState.leader->body.flags & BODYF_IN_VIEW )
-           && viewClip.state == VIEWCLIP_OFF && !Gfx_IsFading();
+           && !Gfx_IsFading();
 }
 
 // The leader dashes, or slides on: from the momentum the game gives them on slippery ground and to a vehicle that flies.
@@ -612,10 +619,30 @@ int MapView_ReadPlace( viewPlace_t *place )
     return 1;
 }
 
+// The tiles in the picture. In the dark: the lit ones, as Gfx_AddDrawArea places its window.
+static viewRoom_t TilesInPicture( s32 homeX, s32 homeZ )
+{
+    const fldLayer_t    *layer = gameState.player->layer;
+    const SVECTOR       *at = &gameState.player->anim.pos;
+    s32                 left = 0, top = 0, w = viewW, h = viewH;
+    viewRoom_t          tiles;
+
+    if ( MapView_IsDark() ) {
+        w = MIN( viewClip.w, viewW );
+        h = MIN( viewClip.h, viewH );
+        left = at->vx + ( viewW - w ) / 2;
+        top = at->vy - 16 + ( viewH - h ) / 2;
+    }
+    tiles.x0 = ( layer->scrollX + homeX + left ) >> 4;
+    tiles.z0 = ( layer->scrollY + homeZ + top ) >> 4;
+    tiles.x1 = ( layer->scrollX + homeX + left + w + 15 ) >> 4;
+    tiles.z1 = ( layer->scrollY + homeZ + top + h + 15 ) >> 4;
+    return tiles;
+}
+
 void MapView_Read( mapView_t *view )
 {
     const fldBody_t     *body = &gameState.leader->body;
-    const fldLayer_t    *layer = gameState.player->layer;
     s32                 house = HouseNow(), homeX = HomeX( house ), homeZ = HomeZ( house );
 
     view->map = gameState.map;
@@ -625,10 +652,8 @@ void MapView_Read( mapView_t *view )
     view->bounds = view->rooms[view->room];
     view->leaderX = body->x + body->centreX + homeX;
     view->leaderZ = body->z + body->centreZ + homeZ;
-    view->seen.x0 = ( layer->scrollX + homeX ) >> 4;
-    view->seen.z0 = ( layer->scrollY + homeZ ) >> 4;
-    view->seen.x1 = ( layer->scrollX + homeX + viewW + 15 ) >> 4;
-    view->seen.z1 = ( layer->scrollY + homeZ + viewH + 15 ) >> 4;
+    view->dark = MapView_IsDark();
+    view->seen = TilesInPicture( homeX, homeZ );
     view->direction = gameState.player->dir / 3 & 7;
     view->height = worldMode ? 0 : body->layer;
     view->leaderStands = body->y == 0 && !( body->flags & BODYF_FALLING );

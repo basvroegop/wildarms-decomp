@@ -1,4 +1,5 @@
-// achievemenu.c -- the page "Achievements" of the settings menu: RetroAchievements on and off, who is logged in, and the list of them (achieve.c)
+// achievemenu.c -- two pages about achievements (achieve.c): "Achievements", the list and nothing else, which the main menu's icon opens too,
+//                  and "RetroAchievements" in the settings: on and off, and who is logged in
 //
 // Nothing here waits for the server: a question goes on its way, and the page shows what has come of it.
 #include <stdio.h>
@@ -15,20 +16,19 @@
 #define TEXT_LETTERS    37                      // of a line
 #define VALUE_X         152
 
-typedef enum { ROW_SWITCH, ROW_LOG_IN, ROW_LIST, ROW_LOG_OUT, ROW_BACK, ROWS } rowKind_t;
+typedef enum { ROW_SWITCH, ROW_LOG_IN, ROW_LOG_OUT, ROW_BACK, ROWS } rowKind_t;
 
 static enum { MAIN, NAME, PASSWORD, LIST } view;
 static rowKind_t    rows[ROWS];
 static int          rowCount, row;
 static int          sure;                       // "Log out" has been picked once
-static int          isLoggingIn;                // from here: the cursor goes to the list when it has worked
 
 static char         name[40], password[130];
 
 static const achieveOne_t   *list;
 static int                  listCount, listRow, listTop;
 
-/* ===== The first view ===== */
+/* ===== "RetroAchievements" ===== */
 
 static void MakeRows( void )
 {
@@ -41,13 +41,6 @@ static void MakeRows( void )
     rows[rowCount++] = ROW_SWITCH;
     if ( achievements && look.state == ACHIEVE_OUT ) {
         rows[rowCount++] = ROW_LOG_IN;
-    }
-    if ( achievements && look.state == ACHIEVE_IN ) {
-        rows[rowCount++] = ROW_LIST;
-        at = isLoggingIn ? ROW_LIST : at;
-    }
-    if ( look.state != ACHIEVE_ASKS ) {
-        isLoggingIn = 0;
     }
     if ( achievements && *look.name ) {
         rows[rowCount++] = ROW_LOG_OUT;
@@ -67,19 +60,15 @@ static int SettingNumber( void )
     return i;
 }
 
-void AchieveMenu_Open( void )
+void AchieveMenu_Open( int isList )
 {
-    view = MAIN;
+    view = isList ? LIST : MAIN;
     rowCount = sure = 0;
-    MakeRows();
-}
-
-static void OpenList( void )
-{
-    listCount = Achieve_List( &list );
-    listRow = listTop = 0;
-    if ( listCount ) {
-        view = LIST;
+    listCount = listRow = listTop = 0;
+    if ( isList ) {
+        listCount = Achieve_List( &list );
+    } else {
+        MakeRows();
     }
 }
 
@@ -109,8 +98,6 @@ static int PressMain( unsigned pressed )
     if ( rows[row] == ROW_LOG_IN ) {
         view = NAME;
         Typing_Open( "Your name at RetroAchievements", name, sizeof( name ), 0, "Next" );
-    } else if ( rows[row] == ROW_LIST ) {
-        OpenList();
     } else if ( rows[row] == ROW_LOG_OUT ) {
         if ( sure ) {
             Achieve_LogOut();
@@ -135,7 +122,6 @@ static void PressTyping( unsigned pressed )
     }
     if ( view == PASSWORD && does == TYPING_DONE ) {
         Achieve_LogIn( name, password );
-        isLoggingIn = 1;
     }
     if ( view == PASSWORD && does == TYPING_BACK ) {
         view = NAME;
@@ -146,31 +132,34 @@ static void PressTyping( unsigned pressed )
     Net_Wipe( password, sizeof( password ) );
 }
 
-/* ===== The list ===== */
+/* ===== "Achievements" ===== */
 
 #define LIST_ROWS       6
 #define DETAILS_Y       ( LIST_Y + LIST_ROWS * ROW_H + 16 + 4 )
 #define DETAIL_LINES    4
 
-static void PressList( unsigned pressed )
+static int PressList( unsigned pressed )
 {
     int to = listRow;
 
     if ( pressed & BUTTON_CIRCLE ) {
-        view = MAIN;
-        Sound_Blip( TONE_CHANGE );
-        return;
+        return STATES_BACK;
+    }
+    if ( !listCount ) {                         // the server may have answered since
+        listCount = Achieve_List( &list );
+        return STATES_STAY;
     }
     if ( pressed & ( BUTTON_UP | BUTTON_DOWN ) ) {
         to = ( to + ( pressed & BUTTON_UP ? -1 : 1 ) + listCount ) % listCount;
     } else if ( pressed & ( BUTTON_LEFT | BUTTON_RIGHT | BUTTON_L1 | BUTTON_R1 ) ) {
         to = SetMenu_PageJump( to, pressed & ( BUTTON_LEFT | BUTTON_L1 ) ? -1 : 1, listCount, LIST_ROWS );
     } else {
-        return;
+        return STATES_STAY;
     }
     listRow = to;
     listTop = listRow < listTop ? listRow : listRow >= listTop + LIST_ROWS ? listRow - LIST_ROWS + 1 : listTop;
     Sound_Blip( TONE_MOVE );
+    return STATES_STAY;
 }
 
 // STATES_STAY or STATES_BACK, as the page of the save states.
@@ -180,10 +169,9 @@ int AchieveMenu_Press( unsigned pressed )
         return PressMain( pressed );
     }
     if ( view == LIST ) {
-        PressList( pressed );
-    } else {
-        PressTyping( pressed );
+        return PressList( pressed );
     }
+    PressTyping( pressed );
     return STATES_STAY;
 }
 
@@ -199,6 +187,27 @@ void AchieveMenu_Close( void )
 
 /* ===== Drawing ===== */
 
+static void WriteState( const achieveLook_t *look, char *text, int size )
+{
+    switch ( look->state ) {
+    case ACHIEVE_OUT:
+        snprintf( text, size, "%s", look->problem ? look->problem : "Nobody is logged in." );
+        break;
+    case ACHIEVE_ASKS:
+        snprintf( text, size, "The server is asked." );
+        break;
+    case ACHIEVE_AWAY:
+        snprintf( text, size, "The server cannot be reached now. It is asked again by itself." );
+        break;
+    case ACHIEVE_UNKNOWN:
+        snprintf( text, size, "The server does not know this disc." );
+        break;
+    case ACHIEVE_IN:
+        snprintf( text, size, "%d of %d earned, %d of %d points", look->earned, look->count, look->pointsEarned, look->points );
+        break;
+    }
+}
+
 static void DrawState( const achieveLook_t *look )
 {
     char    text[100] = "", more[40];
@@ -207,23 +216,7 @@ static void DrawState( const achieveLook_t *look )
     if ( !achievements ) {
         return;
     }
-    switch ( look->state ) {
-    case ACHIEVE_OUT:
-        snprintf( text, sizeof( text ), "%s", look->problem ? look->problem : "Nobody is logged in." );
-        break;
-    case ACHIEVE_ASKS:
-        snprintf( text, sizeof( text ), "The server is asked." );
-        break;
-    case ACHIEVE_AWAY:
-        snprintf( text, sizeof( text ), "The server cannot be reached now. It is asked again by itself." );
-        break;
-    case ACHIEVE_UNKNOWN:
-        snprintf( text, sizeof( text ), "The server does not know this disc." );
-        break;
-    case ACHIEVE_IN:
-        snprintf( text, sizeof( text ), "%d of %d earned, %d of %d points", look->earned, look->count, look->pointsEarned, look->points );
-        break;
-    }
+    WriteState( look, text, sizeof( text ) );
     if ( *look->name ) {
         snprintf( more, sizeof( more ), "Logged in as %.20s", look->name );
         SetMenu_DrawText( LIST_X + 14, y, WHITE, more );
@@ -237,11 +230,10 @@ static void DrawState( const achieveLook_t *look )
 
 static void DrawMain( int frame )
 {
-    static const char *const names[ROWS] = { "RetroAchievements", "Log in", "List of achievements", "Log out", "Back" };
+    static const char *const names[ROWS] = { "RetroAchievements", "Log in", "Log out", "Back" };
     static const char *const help[ROWS][2] = {
         { "What you achieve counts for your", "account at retroachievements.org." },
         { "With the name and the password that", "you have there." },
-        { "What there is to earn, and what you", "have earned." },
         { "This computer forgets your name. What", "has not been sent is lost." },
         { "Back to where you came from.", "" }
     };
@@ -285,14 +277,44 @@ static void DrawTyping( int frame )
     SetMenu_DrawText( LIST_X + 10, HELP_Y + 21, WHITE, "keyboard. START goes on." );
 }
 
+// Why there is no list, and where to go for one.
+static void DrawNoList( void )
+{
+    achieveLook_t   look;
+    char            text[100] = "";
+    int             isOut;
+
+    Achieve_Look( &look );
+    isOut = !achievements || look.state == ACHIEVE_OUT;
+    if ( !achievements ) {
+        snprintf( text, sizeof( text ), "RetroAchievements are switched off." );
+    } else {
+        WriteState( &look, text, sizeof( text ) );
+    }
+    SetMenu_DrawWindow( LIST_X, LIST_Y, LIST_W, LIST_ROWS * ROW_H + 16 );
+    SetMenu_DrawLines( LIST_X + 14, LIST_Y + 11, 3, TEXT_LETTERS, text );
+    if ( isOut ) {
+        SetMenu_DrawLines( LIST_X + 14, LIST_Y + 11 + 3 * 13, 3, TEXT_LETTERS,
+                           "You switch them on and log in at \"RetroAchievements\", in the settings (Options, Settings)." );
+    }
+}
+
 static void DrawList( int frame )
 {
     const achieveOne_t  *one = &list[listRow];
     char                text[60];
-    time_t              at = one->earnedAt;
-    int                 i;
+    time_t              at;
+    int                 earned = 0, i;
 
-    snprintf( text, sizeof( text ), "%d of %d", listRow + 1, listCount );
+    if ( !listCount ) {
+        DrawNoList();
+        return;
+    }
+    at = one->earnedAt;
+    for ( i = 0; i < listCount; i++ ) {
+        earned += list[i].isEarned != 0;
+    }
+    snprintf( text, sizeof( text ), "%d of %d earned", earned, listCount );
     SetMenu_DrawText( LIST_X + LIST_W - 14 - strlen( text ) * MENU_LETTER_STEP, 12, WHITE, text );
     SetMenu_DrawWindow( LIST_X, LIST_Y, LIST_W, LIST_ROWS * ROW_H + 16 );
     SetMenu_DrawCursor( LIST_X + 8, LIST_Y + 10 + ( listRow - listTop ) * ROW_H, LIST_W - 16, frame );
