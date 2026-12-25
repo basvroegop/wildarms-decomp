@@ -274,10 +274,16 @@ unsigned Clock_Drag( unsigned worked );             // --slow=N: waits for N - 1
 /* ===== Fast forward (forward.c) ===== */
 
 extern int  forwardSpeed;                           // a setting: 0 off, 1 to 3 one less than the factor
-extern int  forwardButtons[2][2];                   // settings too: two buttons to hold, and two that switch it (Input_ButtonOf)
+extern int  forwardButtons[2];                      // settings too: they switch it on and off (Input_ButtonOf)
 
 unsigned Forward_Look( unsigned held );             // the buttons now, on the game's thread; without those it keeps from the game
 unsigned Forward_Taken( void );                     // those it keeps from the game, held or not
+typedef struct {
+    unsigned    before;                             // held at the last look
+    unsigned    sticks;                             // pressed since both were free
+} press_t;
+
+int  Press_Counts( press_t *press, unsigned held, unsigned own );
 int  Forward_FoundButton( void );                   // while "Controller Config." is open: a button the game does not know, or 0
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 int  Forward_IsOn( void );
@@ -298,7 +304,8 @@ extern int  battleSpeed;                            // a setting: one less than 
 extern int  battleSpeedButtons[2];                  // settings: they go to the next speed (Input_ButtonOf)
 
 unsigned BattleSpeed_Look( unsigned held );         // the buttons now, on the game's thread; without those it keeps from the game
-int  BattleSpeed_Now( void );                       // the speed for the next vertical blank: 1 to 3
+int  BattleSpeed_Now( void );                       // the speed for the next vertical blank: 1 to 4
+int  BattleSpeed_InBattle( void );                  // at the last vertical blank
 void BattleSpeed_Frame( void );                     // the game waits for the screen: looks whether a window is in the sign's place
 void BattleSpeed_NextPicture( void );               // the screen gets the picture of the frame before
 void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );

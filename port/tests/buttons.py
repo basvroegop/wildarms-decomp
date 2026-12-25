@@ -39,10 +39,10 @@ SETS = 'playstation', 'ps5', 'xbox', 'deck', 'nintendo', 'keyboard'
 KINDS = {**{name: ('--buttons=' + name,) for name in (*SETS[1:], 'auto')},
          'xbox at 16:9, 4 x': ('--buttons=xbox', '--aspect=16:9', '--resolution=4')}
 POOL = ThreadPoolExecutor(8)
-# without the buttons of fast forward and of "Battle Speed": those are drawn in dots, not with a picture from video memory, and L3 is LS on
+# without the buttons of fast forward and of "Battle Speed": those are drawn in dots, not with a picture from video memory, and R3 is RS on
 # another controller
-SCENES['controller'] = (PLAYS + 'controller.play,slot=0,name=$', BEST, (300, 360, 400, 440, 480), '--skip-intro', '--forward-hold=none',
-                        '--forward-hold2=none', '--battle-speed-button=none', '--battle-speed-button2=none')
+SCENES['controller'] = (PLAYS + 'controller.play,slot=0,name=$', BEST, (300, 360, 400, 440, 480), '--skip-intro', '--fast-forward-button=none',
+                        '--fast-forward-button2=none', '--battle-speed-button=none', '--battle-speed-button2=none')
 SCENES['prompt'] = PLAYS + 'title.play,name=$', BEST, (780, 800, 820, 835, 850, 867), '--intro'
 
 
@@ -83,8 +83,8 @@ def run(title, play, *options, intro=False, limit=100):
 
 
 # where symbols may be, in the console's dots: x0, y0, x1, y1
-CONTROLLER = [(148 + 64 * column, 42 + 13 * row, 196 + 64 * column, 54 + 13 * row)
-              for column in range(2) for row in range(10)]
+CONTROLLER = [(148 + 64 * column, 49 + 13 * row, 196 + 64 * column, 61 + 13 * row)
+              for column in range(2) for row in range(9)]
 TITLE = [(144, 392, 370, 410), (32, 450, 100, 478)]  # the line and its shadow, and triangle for the port's settings
 
 

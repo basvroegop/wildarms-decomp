@@ -1,6 +1,6 @@
 # ways.play -- the ways into and out of pictures that come late, for sixty.py:  slot=N menu=1 state=1 forward=1
 #
-# A battle with a turn; in its second turn the settings menu opens and closes, a save state is taken up, fast forward is held; it is won;
+# A battle with a turn; in its second turn the settings menu opens and closes, a save state is taken up, a turn goes at twice the speed; it is won;
 # some time in the field, and another battle.
 include port/tests/load.play
 wait 40
@@ -31,9 +31,16 @@ if state == 1
 end
 if forward == 1
     say forward
-    hold r3
-    wait 120
-    hold none
+    press r3
+    order 0 1 0
+    order 1 1 0
+    order 2 1 0
+    turn max 4000
+    menu max 2500
+    loop 3
+        press r3
+        wait 4
+    end
     say after forward
     wait 60
 end

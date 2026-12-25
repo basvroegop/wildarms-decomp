@@ -10,7 +10,7 @@ int  Buttons_DrawExtra( int number, unsigned char picture[12][40] );
 void ButtonArt_Colours( unsigned short *to );
 int  Forward_FoundButton( void );
 int  Settings_Default( const int *value );
-extern int  forwardSpeed, forwardButtons[2][2];
+extern int  forwardSpeed, forwardButtons[2];
 extern int  battleSpeedButtons[2];
 extern int  largeMap, smallMap, mapButtons[2];
 
