@@ -14,8 +14,9 @@ NAME picks checks by the start of their names; without one, all of them.
     longer      files that are longer or shorter than the disc's, and films and sound
     order       two that change the same bytes: the later one wins. The choices are kept, and one that is gone is told
     hostile     thousands of damaged ones, in a program with the compiler's guards against reading and writing where nothing is (mods_test.c)
-    page        the page of the menu; look at sheet-page.png
+    page        the page of the menu, and the game that begins anew; look at sheet-page.png
     states      a save state with other mods than now: told, and refused where the files lie elsewhere
+    achievements  the server is asked with the sum of the disc as it is with the mods
     windows     (image wildarms-wine) the same with the program for Windows
 
 What it writes goes to build/port/mods/ (never into git): patches have bytes of the game in them.
@@ -457,7 +458,94 @@ def page():
     return 'look at %s' % (OUT / 'sheet-page.png')
 
 
-CHECKS = formats, xdelta, before, code, other, longer, order, hostile, page
+# ===== With the rest of the port =====
+
+STATES = 'press l3+r3\nwait 10\npress l1\npress cross\nwait 4\n'
+TAKE = STATES + 'press down\nwait 4\npress cross\nwait 4\npress cross\nwait 4\n'
+
+
+def states():
+    folder = fresh('states')
+    item = item_name()
+    put(folder, 'berry.ppf', patches.ppf1(disc.raw_changes(EXE, [item])))
+    make('ppf1', folder, 'texts')
+    put(folder, 'longer/CDSTG.BIN', disc.read(MAPS) + b'more')
+    addr = item[0] - 0x800 + 0x80011420
+    kept = {name: fresh('states-' + name) for name in ('none', 'berry', 'longer')}
+
+    def keep(name, *options):
+        run('states-keep-' + name, STATES + 'press cross\nwait 4\n', '--states=%s' % kept[name], '--mods=%s' % folder, *options)
+        assert (kept[name] / 'state-01.wastate').exists(), name + ': not kept'
+
+    list(POOL.map(lambda job: keep(*job), (('none',), ('berry', '--mod=berry.ppf'), ('longer', '--mod=longer'))))
+
+    # state, what is on when it is taken up, the presses it needs: 1, 2, or 0 for not at all
+    def take(job):
+        state, on, presses = job
+        title = 'states-%s-%s' % (state, '-'.join(on) or 'none')
+        copy = fresh(title)
+        shutil.copy(kept[state] / 'state-01.wastate', copy)
+        log = run(title, TAKE + 'say one press\nshot $name.png\npress cross\nwait 30\nshow 0x%08x:1\n' % addr, '--states=%s' % copy, '--mods=%s' % folder,
+                  *('--mod=' + name for name in on))
+        before, after = log.split('play: one press')
+        found = 1 if 'is taken up' in before else 2 if 'is taken up' in after else 0
+        assert found == presses, '%s with %s: %d presses' % (state, on, found)
+        letter = chr(int(re.search(r'play: 0x.*\(0x(\w+)\)', after).group(1), 16))
+        assert not presses or letter == ('M' if state == 'berry' else 'H'), '%s with %s: the memory is not that of the state' % (state, on)
+        assert presses or 'had the files elsewhere' in log, '%s with %s: not told why' % (state, on)
+
+    jobs = (('none', (), 1), ('none', ('berry.ppf',), 2), ('berry', ('berry.ppf',), 1), ('berry', (), 2), ('berry', ('texts.ppf',), 2), ('berry', ('texts.ppf', 'berry.ppf'), 2),
+            ('none', ('longer',), 0), ('longer', (), 0), ('longer', ('longer',), 1))
+    list(POOL.map(take, jobs))
+    compare.sheet(OUT / 'sheet-states.png', 2, OUT / 'states-berry-none.png', OUT / 'states-longer-none.png')
+    old, said = os.environ.get('BEFORE'), ''
+    if old:                                         # a port from before there were mods
+        for name, words in ('none', 'is taken up'), ('berry', 'from a newer port'):
+            log = run('states-old-' + name, TAKE + 'press cross\nwait 30\n', '--states=%s' % kept[name], program=(old,))
+            assert words in log, 'the port from before: not "%s"' % words
+        said = '; the port from before takes one without mods, and says of the other that it is newer'
+    return '%d ways: at once with the same mods, after being told with others, not at all where the files lie elsewhere%s' % (len(jobs), said)
+
+
+def achievements():
+    """the sum by which the server knows the game is that of the disc with the mods: it is over the program that the disc starts"""
+    import achieve
+    from achieve_server import Server
+    achieve.OUT = OUT
+    folder = fresh('achievements')
+    boot = 'EXE/SCUS_946.08'
+    data = disc.read(boot)
+    at = next(m.start() for m in re.finditer(rb'[A-Za-z ]{8,}', data) if m.start() > 0x800)
+    put(folder, 'boot.ppf', patches.ppf1(disc.raw_changes(boot, [(at, bytes((data[at] ^ 0x20,)))])))
+    make('ppf1', folder, 'texts')
+    sums = {}
+
+    def one(on):
+        server = Server()
+        try:
+            title = 'achievements-' + (on or 'none').split('.')[0]
+            log = achieve.run(title, 'wait 200\n', '--mods=%s' % folder, *(['--mod=' + on] if on else []), server=server, settings=achieve.fresh(title))
+        finally:
+            server.close()
+        sums[on] = re.findall(r"the disc's sum is (\w+)", log)
+        assert len(sums[on]) == 1 and sums[on][0] in str(server.of('achievementsets')), '%s: %s' % (on, sums[on])
+
+    list(POOL.map(one, (None, 'boot.ppf', 'texts.ppf')))
+    assert sums[None] == sums['texts.ppf'] != sums['boot.ppf'], sums
+    # by the page, while the game runs: the server is asked anew
+    server = Server()
+    try:
+        settings = achieve.fresh('achievements-page')
+        log = achieve.run('achievements-page', 'wait 100\n' + PAGE + 'press right\nwait 4\npress down 2\npress down 2\nwait 2\npress cross\nwait 4\npress cross\nwait 300\n',
+                          '--mods=%s' % folder, server=server, settings=settings)
+    finally:
+        server.close()
+    found = re.findall(r"the disc's sum is (\w+)", log)
+    assert found == [sums[None][0], sums['boot.ppf'][0]], 'by the page: %s' % found
+    return 'other texts leave the sum as it is, another program that the disc starts does not; the server is asked again when the game begins anew'
+
+
+CHECKS = formats, xdelta, before, code, other, longer, order, hostile, page, states, achievements
 
 
 def main(names):
@@ -471,10 +559,10 @@ def main(names):
             continue
         done += 1
         try:
-            print('%-12sok: %s' % (check.__name__, check()), flush=True)
+            print('%-13sok: %s' % (check.__name__, check()), flush=True)
         except AssertionError as error:
             failed += 1
-            print('%-12sFAILS: %s' % (check.__name__, error), flush=True)
+            print('%-13sFAILS: %s' % (check.__name__, error), flush=True)
     print('\n%d of %d ok' % (done - failed, done))
     return failed != 0
 
