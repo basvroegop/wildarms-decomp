@@ -108,7 +108,7 @@ static void ReadTowns( void )
 
         for ( j = 0; j < townCount && !IsSamePlace( &town, &towns[j] ); j++ ) {
         }
-        town.isKnown = IsKnown( town.map );
+        town.isKnown = town.part ? Seen_HasSeen( town.leadsTo, town.toX / TILE, town.toZ / TILE ) : IsKnown( town.map );    // a pyramid
         if ( j == townCount && ( town.isKnown || mapRooms ) ) {
             towns[townCount++] = town;
             known += town.isKnown;
@@ -174,6 +174,7 @@ static int Count( void )
     unsigned        began = Clock_Microseconds();
     viewTreasure_t  of;
     int             all, i;
+    char            part[8];
     viewCount_t     chests, hidden;
 
     if ( isCounted || mapChests == MAPCHESTS_OFF ) {
@@ -190,9 +191,10 @@ static int Count( void )
     Log_Print( LOG_SYS, "map: the maps of all places read in %u us, over %u frames", took, frames );
     took = frames = 0;
     for ( i = 0; i < townCount; i++ ) {
-        MapView_CountPlace( towns[i].leadsTo, &of );
+        MapView_CountPlace( &towns[i], &of );
         counts[i] = Sum( &of.chests, &of.hidden );
-        Log_Print( LOG_SYS, "map: %s has %d of %d chests, %d of %d hidden", MapView_PlaceName( towns[i].map ), of.chests.found,
+        snprintf( part, sizeof( part ), towns[i].part ? " %d" : "", towns[i].part );
+        Log_Print( LOG_SYS, "map: %s%s has %d of %d chests, %d of %d hidden", MapView_PlaceName( towns[i].map ), part, of.chests.found,
                    of.chests.all, of.hidden.found, of.hidden.all );
     }
     MapView_Count( &chests, &hidden );

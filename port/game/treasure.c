@@ -277,7 +277,7 @@ void Treasure_Count( const treasures_t *of, viewCount_t *chests, viewCount_t *hi
     }
 }
 
-// A place is one map, with all its floors; only Malduke's chests are on four. Other maps of one place are the place at another time
+// A place is one map, with all its floors; only Malduke's chests are on four, and the six Elw Pyramids are on one (mapplaces.c). Other maps of one place are the place at another time
 // of the story, with the same flags. (The names of the maps do not tell: more than one of these has another place's.)
 static const u8 malduke[] = { 67, 69, 71, 72 };
 
@@ -292,10 +292,15 @@ static s32 IsOfMalduke( s32 map )
     return i < sizeof( malduke ) || map == MALDUKE_AGAIN;
 }
 
+static s32 PartOf( const fldBody_t *body )
+{
+    return MapPlaces_PartAt( gameState.map, body->x + body->centreX, body->z + body->centreZ );
+}
+
 void MapView_Count( viewCount_t *chests, viewCount_t *hidden )
 {
     static treasures_t  all;
-    s32                 i;
+    s32                 part = PartOf( &gameState.leader->body ), i;
 
     memset( &all, 0, sizeof( all ) );
     for ( i = 0; i < sizeof( malduke ) && IsOfMalduke( gameState.map ); i++ ) {
@@ -304,7 +309,7 @@ void MapView_Count( viewCount_t *chests, viewCount_t *hidden )
         }
     }
     for ( i = 0; i < actorCount; i++ ) {
-        if ( fldActors[i].def != NULL && !MapView_IsLeftOver( &fldActors[i] ) ) {
+        if ( fldActors[i].def != NULL && !MapView_IsLeftOver( &fldActors[i] ) && PartOf( &fldActors[i].body ) == part ) {
             Treasure_Add( &all, fldActors[i].def );
         }
     }

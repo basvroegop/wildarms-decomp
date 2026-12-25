@@ -72,6 +72,14 @@ int Seen_HasBeenOn( int map )
     return map >= 0 && map < MAPS && seen[map].tiles != NULL;
 }
 
+int Seen_HasSeen( int map, int col, int row )
+{
+    const seenMap_t *of = &seen[map];
+    int             at = row * of->cols + col;
+
+    return Seen_HasBeenOn( map ) && col >= 0 && col < of->cols && row >= 0 && row < of->rows && of->tiles[at >> 3] >> ( at & 7 ) & 1;
+}
+
 void Seen_NoteAnalyzed( int kind )
 {
     if ( kind >= 0 && kind < KINDS ) {

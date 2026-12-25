@@ -15,6 +15,7 @@ typedef struct {
 
 seenMap_t *Seen_Map( int map, int cols, int rows );     // begins one; NULL when there cannot be one of that size
 int Seen_HasBeenOn( int map );                          // whether the party has
+int Seen_HasSeen( int map, int col, int row );          // a tile of it
 void Seen_Forget( void );                               // all of it: a new game
 void Seen_NoteAnalyzed( int kind );                     // the spell Analyze has told the HP of this kind of monster
 int Seen_HasAnalyzed( int kind );
