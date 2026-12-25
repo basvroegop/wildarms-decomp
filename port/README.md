@@ -818,7 +818,7 @@ takes 9 to 13 ms at the game's pace, where the processor saves power, and then t
 
 - *Only the window comes later,* by 16.7 ms. The game asks for its picture at blank 2 as always and knows of nothing;
   its course, memory, sound and cards are the same.
-- *How* (`ShowLate` in `port/sys/screen.c`). At blank 2 both pictures are there. They are brought into the window's colours at once, with all that the port lays over them, and the second one is
+- *How* (`ShowBetweenLate` in `port/sys/screen.c`). At blank 2 both pictures are there. They are brought into the window's colours at once, with all that the port lays over them, and the second one is
   handed to the window ahead of its time (`Window_ShowAhead`). So nobody has to look at video memory at blank 3, when the game is busy with C, and nothing can have changed there. The window's queue
   counts it only when its time has come, so a screen that is too slow is told as before.
 - *When* (`port/psyq/middle.c`). It begins in time. One that does not fit is left out; when that is more than now and then (three close to each other, or one in 15 for a while) they come late from that

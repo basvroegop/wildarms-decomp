@@ -225,7 +225,7 @@ static int shownRow;                            // of the console's video memory
 
 // The pictures between come late (port/psyq/middle.c): now it is the turn of that one, and the game's has the next vertical blank. Both are
 // put together at once. Later the game would be busy with its next picture; and what the port lays over them belongs to this moment.
-static void ShowLate( void )
+static void ShowBetweenLate( void )
 {
     displayArea_t own = area;
 
@@ -233,7 +233,6 @@ static void ShowLate( void )
         ShowInWindow( BETWEEN );
         area = own;
     }
-    ShowInWindow( OWN_LATE );
 }
 
 void Screen_SetDisplay( const displayArea_t *shown )
@@ -247,10 +246,9 @@ void Screen_SetDisplay( const displayArea_t *shown )
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
         if ( middleLate ) {
-            Port_Apart( ShowLate );
-        } else {
-            ShowInWindow( OWN );
+            Port_Apart( ShowBetweenLate );      // what the game finds on its stack is as without it
         }
+        ShowInWindow( middleLate ? OWN_LATE : OWN );
         shownSinceVBlank = 1;
     }
 }
@@ -277,7 +275,7 @@ void Screen_VBlank( int nextComes )
 }
 
 // There is a picture between the one that is shown and the game's next (port/psyq/middle.c). The window gets it at the vertical blank
-// that comes now, and it stays until the game's. Or the shown one is that next one, and it comes before it (ShowLate).
+// that comes now, and it stays until the game's. Or the shown one is that next one, and it comes before it (ShowBetweenLate).
 void Screen_ShowBetween( int x, int down )
 {
     if ( windowOpen ) {

@@ -290,8 +290,8 @@ def course_of(log):
     """what a log with --log=win says, in its order: ('put', kind, blank it is for) when the game's thread hands a picture over, ('shown',
     microseconds, blank, microseconds after that)"""
     for line in log.splitlines():
-        # (two threads write: a message may stand on a line of its own, without its beginning)
-        put = re.search(r"(?:win +|^[\d. ]*)blank (\d+): (the game's.*|a picture between.*|again)$", line)
+        # (two threads write: a message may stand on a line without its beginning, or have the next one behind it)
+        put = re.search(r"(?:win +|^[\d. ]*)blank (\d+): (the game's, late|the game's|a picture between, late|a picture between|again)(?=$|[[\d])", line)
         seen = re.search(r'blank (\d+) shown at (\d+): -?\d+ late, (-?\d+) after', line)
         if put:
             yield 'put', put.group(2), int(put.group(1)) + (put.group(2) == OWN_LATE)
@@ -455,7 +455,7 @@ def late(names):
         # The game counts vertical blanks, and a frame that the machine misses is one more. So runs with as many are compared
         for number in range(0, 18, 3):
             with ThreadPoolExecutor(3) as pool:
-                looks += pool.map(look, [(option, number + i) for option in ([], ['--sixty']) for i in range(3)])
+                looks += pool.map(look, [(option, number + i) for i in range(3) for option in ([], ['--sixty'])])
             for blanks in {one[0] for one in looks}:
                 kinds = [[one[2] for one in looks if one[0] == blanks and one[1] == kind] for kind in (False, True)]
                 if min(map(len, kinds)) > 1:
