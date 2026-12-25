@@ -16,6 +16,8 @@ NAME picks scenes by the start of their names. CHECK is one of:
     files   files that are damaged, cut off, changed, foreign, of another disc, of older and newer ports: each is said to be what it is, or taken up,
             and the game goes on; the player's card, settings and the file are the same afterwards
 
+    windows  (image wildarms-wine, with both programs) a state of Linux in the program for Windows, and the other way round
+
 What it writes goes to build/port/states/ (never into git).
 """
 import os
@@ -35,6 +37,7 @@ import resolution                                   # noqa: E402
 
 OUT = Path('build/port/states')
 OTHER = 'build/port/wildarms-other'
+WINDOWS = 'build/port/windows/wildarms.exe'
 POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44
 LEFTOVERS = 200                                     # words of the memory that may differ: see statetest.c
@@ -55,12 +58,16 @@ AGAIN = {
 }
 
 
+def command_of(program):
+    return ['wine', program] if program == WINDOWS else [program]
+
+
 def play(title, scene, *options, limit=600, program=PROGRAM):
     script, card, _, *more = resolution.SCENES[scene]
     base = OUT / title
     copy = OUT / (title + '.mcd')
     shutil.copy(card, copy)
-    done = subprocess.run(['timeout', str(limit), program, '--headless', '--fast', '--log=sys', '--card2=none', '--card1=%s' % copy,
+    done = subprocess.run(['timeout', str(limit), *command_of(program), '--headless', '--fast', '--log=sys', '--card2=none', '--card1=%s' % copy,
                            '--play=' + script.replace('$title', title).replace('$', str(base)).replace('build/port/resolution', str(OUT)),
                            *(more or ['--skip-intro']), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     copy.unlink()
@@ -165,10 +172,72 @@ PLACES = {
 }
 
 
+def replayed(name, place, record, first, program):
+    """takes up a record in another program, which is at that place"""
+    most, but = BY_LEFTOVERS.get(name, (LEFTOVERS, 'nothing'))
+    frame, options = PLACES[place]
+    title = '%s-in-%s' % (record.stem, place)
+    wav = OUT / (title + '.wav')
+    replay = '--state-replay=%d:%s' % (frame, record)
+    same_card = True
+    if isinstance(options, str):
+        code, log = play(title, options, replay, '--wav=%s' % wav, program=program)
+    else:
+        card = OUT / (title + '.mcd')
+        shutil.copy(resolution.CARD, card)
+        done = subprocess.run(['timeout', '600', *command_of(program), '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none',
+                               replay, '--wav=%s' % wav, '--frames=9000', *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        code, log = done.returncode, done.stdout.decode('latin1')
+        (OUT / (title + '.log')).write_text(log)
+        same_card = card.read_bytes() == Path(resolution.CARD).read_bytes()
+        card.unlink()
+    memory, others = differences(log)
+    screen = re.search(r'state-test: screen: ([^\r\n]*)', log)
+    noise = compare_sounds(first, second_sounds(log, wav))
+    wav.unlink(missing_ok=True)
+    fine = (not code and screen and all(line.startswith(but) for line in others) and memory <= most and noise and not noise[0][0]
+            and (others or screen[1].startswith('0 pictures')) and same_card)
+    return bool(fine), 'taken up from the %s %s: memory %d words; screen %s; sound %s%s%s%s' % (
+        place, 'ok' if fine else 'FAILS', memory, screen and screen[1], noise, '; exit %d' % code if code else '',
+        '' if same_card else '; THE CARD HAS CHANGED', ''.join('\n        ' + line for line in others))
+
+
+def one_windows(name):
+    """a state of each system and what came after it, in the program of the other one"""
+    scene, at, count = AGAIN[name]
+    lines, good = [], True
+    for system, program, there in ('linux', PROGRAM, WINDOWS), ('windows', WINDOWS, PROGRAM):
+        path = OUT / ('%s-%s.record' % (name, system))
+        wav = path.with_suffix('.wav')
+        code, log = play(path.stem, scene, '--state-test=%d:%d' % (at, count), '--state-record=%s' % path, '--wav=%s' % wav, program=program)
+        if code or not path.exists():
+            return False, '%s: the run of %s failed: exit %d' % (name, program, code)
+        fine, text = replayed(name, 'saves', path, first_sounds(log, wav), there)
+        good &= fine
+        lines.append('a state of %s %s' % (system.capitalize(), text))
+        wav.unlink()
+        path.unlink()
+    return good, name + ''.join('\n    ' + line for line in lines)
+
+
+def windows(names):
+    os.environ.update(WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=', WINEPREFIX='/tmp/wine')
+    subprocess.run(['wineboot', '-i'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    parts = [sorted(subprocess.run([*command_of(program), '--state-parts'], stdout=subprocess.PIPE, check=True).stdout.decode().split('\n'))
+             for program in (PROGRAM, WINDOWS)]
+    parts[1] = sorted(line.rstrip('\r') for line in parts[1])
+    good = parts[0] == parts[1] and len(parts[0]) > 100
+    print('the parts of both programs: %s' % ('the same' if good else 'DIFFERENT ' + ', '.join(sorted(set(parts[0]) ^ set(parts[1]))[:20])))
+    with ThreadPoolExecutor(4) as pool:
+        for ok, text in pool.map(one_windows, [name for name in AGAIN if not names or name.startswith(tuple(names))]):
+            print(text, flush=True)
+            good &= ok
+    return good
+
+
 def one_other(name):
     """a state of the ordinary build, and what came after it: in the other build it has to be the same"""
     scene, at, count = AGAIN[name]
-    most, but = BY_LEFTOVERS.get(name, (LEFTOVERS, 'nothing'))
     files = {program: OUT / ('%s-%s.record' % (name, program)) for program in ('this', 'other')}
     logs = {}
     for program, path in files.items():
@@ -189,31 +258,10 @@ def one_other(name):
         lines.append('%s of both builds %s: %d words of the memory%s' % (what, 'ok' if fine else 'FAILS', leftovers,
                                                                        ''.join(', %s %d' % item for item in wrong.items())))
     first = first_sounds(logs['this'], files['this'].with_suffix('.wav'))
-    for place, (frame, options) in PLACES.items():
-        title = '%s-in-%s' % (name, place)
-        wav = OUT / (title + '.wav')
-        replay = '--state-replay=%d:%s' % (frame, files['this'])
-        if isinstance(options, str):
-            code, log = play(title, options, replay, '--wav=%s' % wav, program=OTHER)
-        else:
-            card = OUT / (title + '.mcd')
-            shutil.copy(resolution.CARD, card)
-            done = subprocess.run(['timeout', '600', OTHER, '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none', replay,
-                                   '--wav=%s' % wav, '--frames=9000', *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            code, log = done.returncode, done.stdout.decode('latin1')
-            (OUT / (title + '.log')).write_text(log)
-            good &= card.read_bytes() == Path(resolution.CARD).read_bytes()
-            card.unlink()
-        memory, others = differences(log)
-        screen = re.search(r'state-test: screen: (.*)', log)
-        noise = compare_sounds(first, second_sounds(log, wav))
-        wav.unlink(missing_ok=True)
-        fine = (not code and screen and all(line.startswith(but) for line in others) and memory <= most and noise and not noise[0][0]
-                and (others or screen[1].startswith('0 pictures')))
-        good &= bool(fine)
-        lines.append('taken up from the %s %s: memory %d words; screen %s; sound %s%s%s' % (
-            place, 'ok' if fine else 'FAILS', memory, screen and screen[1], noise, '; exit %d' % code if code else '',
-            ''.join('\n        ' + line for line in others)))
+    for place in PLACES:
+        fine, text = replayed(name, place, files['this'], first, OTHER)
+        good &= fine
+        lines.append(text)
     for path in files.values():
         path.with_suffix('.wav').unlink()
         path.unlink()
@@ -308,6 +356,12 @@ def set_part(name, version=None, size=None):
     return change
 
 
+def change_jump(rows):
+    """to a function that there is not"""
+    row = next(row for row in rows if row[0] == 'jumps')
+    row[3] = row[3][:4] + b'\x01\0\0\x80' + row[3][8:]
+
+
 def without(name):
     def change(rows):
         rows[:] = [row for row in rows if row[0] != name]
@@ -351,6 +405,7 @@ def cases(good):
     yield 'no-when', rebuilt(good, without('when')), 'This state is damaged.'
     yield 'small-memory', rebuilt(good, set_part('memory', size=4096)), 'This state is damaged.'
     yield 'jumps', rebuilt(good, set_part('jumps', size=1003)), 'This state is damaged.'
+    yield 'jump-to-none', rebuilt(good, change_jump), 'This state is damaged.'
     yield 'turned', rebuilt(good, lambda rows: rows.append(['sys/statetest.c:testPart', 1, 1, bytes(8)])), None
 
 
@@ -411,7 +466,7 @@ def files(names):
 
 
 def main():
-    checks = dict(again=again, other=other, files=files)
+    checks = dict(again=again, other=other, files=files, windows=windows)
     if len(sys.argv) < 2 or sys.argv[1] not in checks:
         print(__doc__)
         return 2

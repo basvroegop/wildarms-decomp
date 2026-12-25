@@ -58,6 +58,7 @@ static struct {
     mapIface_t  mapIface;
     char        scratch[SCRATCH_SIZE];
     gteState_t  gte;
+    gteNotes_t  gteNotes;
     unsigned    randomSeed;
 } *kept;
 
@@ -70,6 +71,7 @@ static void Keep( void )
     kept->mapIface = mapIface;
     Copy( kept->scratch, SCRATCH, SCRATCH_SIZE );
     kept->gte = gte;
+    kept->gteNotes = gteNotes;
     kept->randomSeed = randomSeed;
 }
 
@@ -79,6 +81,7 @@ static void PutBack( void )
     mapIface = kept->mapIface;
     Copy( SCRATCH, kept->scratch, SCRATCH_SIZE );
     gte = kept->gte;
+    gteNotes = kept->gteNotes;
     randomSeed = kept->randomSeed;
 }
 

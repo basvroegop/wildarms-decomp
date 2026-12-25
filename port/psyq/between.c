@@ -158,7 +158,7 @@ static struct { int x, y, h; } screen, screenBefore;
 
 vertex_t *Between_NoteCorner( int vectorNumber )
 {
-    const void  *vector = gte.from[vectorNumber];
+    const void  *vector = gteNotes.from[vectorNumber];
     const short *v = gte.v[vectorNumber];
     unsigned    at;
     vertex_t    *c;
@@ -706,6 +706,7 @@ static void Forget( void )
 void Between_Forget( void )
 {
     betweenOn = isKnown = isRemembered = 0;
+    memset( &gteNotes, 0, sizeof( gteNotes ) );
 }
 
 void Between_NextList( const unsigned long *list )

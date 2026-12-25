@@ -26,7 +26,7 @@ main/fld_encounter:wipeJitter 1 4
 main/fld_encounter:wipeRot 1 8
 main/fld_encounter:wipeSpin 1 4
 main/menu_screen:screenReenter 1 2
-psyq/gte.c:gte 1 264
+psyq/gte.c:gte 1 228
 psyq/gte.c:table 1 257
 psyq/libapi.c:counterStart 1 4
 psyq/libapi.c:current 1 4
@@ -38,8 +38,6 @@ psyq/libcd.c:filterChannel 1 4
 psyq/libcd.c:filterFile 1 4
 psyq/libcd.c:lastResult 1 8
 psyq/libcd.c:readyCallback 1 4
-psyq/libcd.c:sector 1 2048
-psyq/libcd.c:sectorAt 1 4
 psyq/libcd.c:seekSector 1 4
 psyq/libetc.c:blocked 1 4
 psyq/libetc.c:delivered 1 4

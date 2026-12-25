@@ -171,9 +171,9 @@ void Btl_DrawFieldBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, 
     ( *(long *)&( p )->x0 = *(long *)gte.sxy[0],                    \
       *(long *)&( p )->x1 = *(long *)gte.sxy[1],                    \
       *(long *)&( p )->x2 = *(long *)gte.sxy[2],                    \
-      Between_Store( &( p )->x0, gte.corner[0] ),                   \
-      Between_Store( &( p )->x1, gte.corner[1] ),                   \
-      Between_Store( &( p )->x2, gte.corner[2] ) )
+      Between_Store( &( p )->x0, gteNotes.corner[0] ),                   \
+      Between_Store( &( p )->x1, gteNotes.corner[1] ),                   \
+      Between_Store( &( p )->x2, gteNotes.corner[2] ) )
 
 void Btl_DrawShadowBlock( btlMeshBlock_t *hdr, u8 *verts, u_long *ot, s32 depth, s32 flag )
 {

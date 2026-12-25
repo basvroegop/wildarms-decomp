@@ -8,6 +8,7 @@
 #include "state.h"
 
 gteState_t gte;
+gteNotes_t gteNotes;
 
 /* ===== The flag word ===== */
 
@@ -80,8 +81,8 @@ static int SetMac0( long long value )
 void Gte_StorePlace( void *to, int i )
 {
     *(int *)to = *(int *)gte.sxy[i];
-    Corner_Note( to, gte.fraction[i][0], gte.fraction[i][1] );
-    Between_Store( to, gte.corner[i] );
+    Corner_Note( to, gteNotes.fraction[i][0], gteNotes.fraction[i][1] );
+    Between_Store( to, gteNotes.corner[i] );
 }
 
 /* ===== Loading ===== */
@@ -93,7 +94,7 @@ void Gte_LoadVector( int i, const void *sv )
     gte.v[i][0] = v[0];
     gte.v[i][1] = v[1];
     gte.v[i][2] = v[2];
-    gte.from[i] = sv;
+    gteNotes.from[i] = sv;
 }
 
 void Gte_LoadColumn( const void *m )
@@ -204,16 +205,16 @@ static void Project( int i, int last )
 
     *(int *)gte.sxy[0] = *(int *)gte.sxy[1];
     *(int *)gte.sxy[1] = *(int *)gte.sxy[2];
-    *(int *)gte.fraction[0] = *(int *)gte.fraction[1];
-    *(int *)gte.fraction[1] = *(int *)gte.fraction[2];
-    gte.fraction[2][0] = SetMac0( gte.ofx + gte.ir[0] * scale );
+    *(int *)gteNotes.fraction[0] = *(int *)gteNotes.fraction[1];
+    *(int *)gteNotes.fraction[1] = *(int *)gteNotes.fraction[2];
+    gteNotes.fraction[2][0] = SetMac0( gte.ofx + gte.ir[0] * scale );
     gte.sxy[2][0] = Limit( gte.mac0 >> 16, -0x400, 0x3FF, FLAG_SX );
-    gte.fraction[2][1] = SetMac0( gte.ofy + gte.ir[1] * scale );
+    gteNotes.fraction[2][1] = SetMac0( gte.ofy + gte.ir[1] * scale );
     gte.sxy[2][1] = Limit( gte.mac0 >> 16, -0x400, 0x3FF, FLAG_SY );
     if ( betweenOn ) {
-        gte.corner[0] = gte.corner[1];
-        gte.corner[1] = gte.corner[2];
-        gte.corner[2] = Between_Corner( i );
+        gteNotes.corner[0] = gteNotes.corner[1];
+        gteNotes.corner[1] = gteNotes.corner[2];
+        gteNotes.corner[2] = Between_Corner( i );
     }
     if ( last ) {
         gte.ir0 = Limit( SetMac0( gte.dqb + gte.dqa * scale ) >> 12, 0, 0x1000, FLAG_IR0 );
@@ -356,3 +357,4 @@ void Gte_Dpcs( void )
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, gte );
+STATE_OUT( "of what only the port draws", gteNotes );

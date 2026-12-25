@@ -127,14 +127,37 @@ typedef struct {
     const function_t    *function;
 } place_t;
 
-static place_t  *byNative;                          // all with a native function, in the order of that
+static place_t  *byNative;                          // all with a native function, in the order of that. Several programs may share one: then the first
 static int      nativeCount;
 
 static int CompareNative( const void *a, const void *b )
 {
-    unsigned na = ( (const place_t *)a )->function->native, nb = ( (const place_t *)b )->function->native;
+    const place_t   *pa = a, *pb = b;
 
-    return na < nb ? -1 : na > nb;
+    if ( pa->function->native != pb->function->native ) {
+        return pa->function->native < pb->function->native ? -1 : 1;
+    }
+    if ( pa->module != pb->module ) {
+        return pa->module < pb->module ? -1 : 1;
+    }
+    return pa->function < pb->function ? -1 : pa->function > pb->function;
+}
+
+// the first of those with this native function, so that every build says the same of a jump; NULL: none has it
+static const place_t *PlaceOf( unsigned native )
+{
+    int low = 0, high = nativeCount;
+
+    while ( low < high ) {
+        int mid = ( low + high ) / 2;
+
+        if ( byNative[mid].function->native < native ) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    return low < nativeCount && byNative[low].function->native == native ? &byNative[low] : NULL;
 }
 
 static void SortNative( void )
@@ -163,14 +186,14 @@ unsigned Module_TakeJumps( unsigned char *memory, jump_t *to )
     }
     for ( at = 0; at < RAM_SIZE - JUMP_SIZE; at += 4 ) {
         unsigned char   *jump = memory + at;
-        function_t      wanted;
-        place_t         key = { NULL, &wanted }, *found;
+        const place_t   *found;
+        unsigned        native;
 
         if ( jump[0] != 0xB8 || jump[5] != 0xFF || jump[6] != 0xE0 ) {
             continue;
         }
-        memcpy( &wanted.native, &jump[1], 4 );
-        found = bsearch( &key, byNative, nativeCount, sizeof( *byNative ), CompareNative );
+        memcpy( &native, &jump[1], 4 );
+        found = PlaceOf( native );
         if ( !found ) {
             continue;
         }
@@ -209,10 +232,12 @@ int Module_GiveJumps( unsigned char *memory, const jump_t *from, unsigned count 
         while ( f->addr && f->addr != from->function ) {
             f++;
         }
-        if ( !f->native ) {
+        if ( !f->addr ) {
             return 0;
         }
-        Module_WriteJump( memory + ( from->at - RAM_BASE ), f->native );
+        if ( memory ) {
+            Module_WriteJump( memory + ( from->at - RAM_BASE ), f->native );    // one that only the program of the state had: as from the disc
+        }
     }
     return 1;
 }

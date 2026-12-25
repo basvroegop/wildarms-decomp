@@ -192,7 +192,7 @@ typedef struct {
 } jump_t;
 
 unsigned Module_TakeJumps( unsigned char *memory, jump_t *to );     // out of the copy; how many. to NULL: only counts them
-int  Module_GiveJumps( unsigned char *memory, const jump_t *from, unsigned count );     // 0: there is no such function
+int  Module_GiveJumps( unsigned char *memory, const jump_t *from, unsigned count );     // 0: there is no such function. memory NULL: only looks
 int  Module_IsNative( unsigned addr );              // whether a jump to a native function is at addr
 const char *Module_FunctionAt( unsigned addr );     // the name of the MIPS function that starts at addr, or 0
 void Module_WriteJump( unsigned char *code, unsigned native );

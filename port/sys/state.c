@@ -264,7 +264,7 @@ const char *State_Objection( const stateBody_t *from )
         }
     }
     chunk = State_FindChunk( from, JUMPS );
-    if ( !chunk || chunk->size % sizeof( jump_t ) ) {
+    if ( !chunk || chunk->size % sizeof( jump_t ) || !Module_GiveJumps( NULL, (const jump_t *)( chunk + 1 ), chunk->size / sizeof( jump_t ) ) ) {
         return damaged;
     }
     for ( part = __start_state_parts; part < __stop_state_parts; part++ ) {

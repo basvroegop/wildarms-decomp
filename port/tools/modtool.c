@@ -311,7 +311,7 @@ static char *UseConsoleFunctions( module_t *m, char *line )
 // all (port/include/state.h). The name is the module, the unit and the variable.
 static void WriteStateParts( module_t *m, FILE *f, const char *in, const char *text )
 {
-    const char  *unit = strrchr( in, '/' ) + 1, *line, *word = windows ? "\n\t.lcomm\t" : "\n\t.comm\t";
+    const char  *unit = strrchr( in, '/' ) + 1, *line, *word = windows ? "\n.lcomm " : "\n\t.comm\t";
     int         count = 0;
 
     for ( line = strstr( text, word ); line; line = strstr( line + 1, word ) ) {
