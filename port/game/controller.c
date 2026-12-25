@@ -1,4 +1,4 @@
-// controller.c -- the game's "Controller Config." with four rows more: the buttons of fast forward, of the speed of battles and of the maps
+// controller.c -- the game's "Controller Config." with two rows more: the buttons of the speed (fast forward, and in battles theirs) and of the maps
 //
 // The screen is src/main/menu_controller.c's, and works as it does there. It is written again here, as the rows need room: they
 // stand below "Dash", the window is that much higher and a little wider, and the places for the buttons lie further to the right.
@@ -9,26 +9,26 @@
 // take buttons the game does not know as well, such as the sticks pressed; the game's rows do not.
 //
 // The game's rows go where they always went, into its table of actions and with that into the save. The others are settings of the
-// port (forward.c, battlespeed.c, minimap.c).
+// port (forward.c, minimap.c).
 #include "common.h"
 #include "main/main.h"
 #include "controller.h"
 #include "state.h"
 
-#define PORT_ROWS       4
+#define PORT_ROWS       2
 
 enum {                                          // the game's first, CTRLROW_MENU to CTRLROW_DASH
     ROW_PORTS = CTRLROW_DASH + 1,
-    ROW_BATTLE_SPEED = ROW_PORTS + 2,
+    ROW_SPEED = ROW_PORTS,
     ROW_RESET = ROW_PORTS + PORT_ROWS,
     ROW_EXIT,
     ROW_COUNT
 };
 
 #define PANEL_X         36                      // the game's: 48, 40, 224 x 160
-#define PANEL_Y         10
+#define PANEL_Y         24
 #define PANEL_W         248
-#define PANEL_H         211
+#define PANEL_H         185
 #define COLUMN_X        104                     // 80
 #define COLUMN_W        64
 #define ROW_Y( row )    ( ( row ) * 13 + ( ( row ) >= ROW_RESET ? 39 : 32 ) )
@@ -45,9 +45,7 @@ static const struct {
     int         *buttons;                       // the two, by number
     const int   *on[2];                         // both 0: what they are for is off in the settings; NULL: it never is
 } portRows[PORT_ROWS] = {
-    { "Fast forward", forwardButtons[0], { &forwardSpeed, &forwardSpeed } },
-    { "Fast on/off", forwardButtons[1], { &forwardSpeed, &forwardSpeed } },
-    { "Battle Speed", battleSpeedButtons },
+    { "Speed", speedButtons },
     { "Map", mapButtons, { &largeMap, &smallMap } },
 };
 
@@ -150,8 +148,13 @@ void __wrap_Menu_DrawController( u_long *ot, s32 buf )
 
 /* ===== The screen ===== */
 
-// The buttons of the speed of battles are younger than those of the other port's rows: what an older settings.txt gives to both is not
-// theirs (battlespeed.c).
+// Whether two rows may have the same button.
+static s32 MayShare( s32 row, s32 other )
+{
+    return ( row == CTRLROW_DASH && other < CTRLROW_DASH ) || ( other == CTRLROW_DASH && row < CTRLROW_DASH );
+}
+
+// An older settings.txt may give the map a button that the speed has by itself now. It stays the map's.
 static void ClearDouble( s32 row, s32 col )
 {
     s32     i, j;
@@ -185,14 +188,8 @@ void __wrap_Menu_OpenController( void )
         }
     }
     for ( j = 0; j < 2; j++ ) {
-        ClearDouble( ROW_BATTLE_SPEED, j );
+        ClearDouble( ROW_SPEED, j );
     }
-}
-
-// Whether two rows may have the same button.
-static s32 MayShare( s32 row, s32 other )
-{
-    return ( row == CTRLROW_DASH && other < CTRLROW_DASH ) || ( other == CTRLROW_DASH && row < CTRLROW_DASH );
 }
 
 static s32 IsInGame( s32 button )
@@ -330,7 +327,7 @@ void __wrap_Menu_ControllerInput( s32 pad )
     }
 }
 
-/* ===== For fast forward, the speed of battles and the maps ===== */
+/* ===== For the speed and the maps ===== */
 
 // The bytes of the controller's sixteen bits, which the game has the other way round.
 static u32 Turned( u32 bits )
@@ -356,5 +353,5 @@ u32 Controller_Needs( u32 wanted )
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, controllerOpen );
-STATE_PART( 2, buttons );                       // 1 had no row for the speed of battles
+STATE_PART( 3, buttons );                       // 1 had two rows for fast forward, 2 one more for the speed of battles
 STATE_OUT( "primitives: made for each picture", tiles, lastTile, tileCount );

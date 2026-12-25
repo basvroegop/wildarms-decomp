@@ -2,7 +2,7 @@
 # Pictures: $name-0.png as it opens, $name-1.png with a button more for each action, $name-2.png as it closes, $name-3.png the field
 include open.play
 shot $name-0.png
-loop 6                                          # from "Exit" to "Dash", and into the second column
+loop 4                                          # from "Exit" to "Dash", and into the second column
     press up
 end
 press right
@@ -24,7 +24,7 @@ dump $name-1.dump
 press circle                                    # the same again takes it away
 press down
 press r1
-loop 10
+loop 8
     press down
 end
 press circle                                    # leaves everything as it was

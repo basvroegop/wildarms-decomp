@@ -295,14 +295,14 @@ def light():
     env = dict(DISPLAY=':9', SDL_VIDEODRIVER='dummy', SDL_RENDER_DRIVER='software', SDL_AUDIODRIVER='dummy')
     took = []
     for forward in (0, 1):                          # one by one: they go by the clock
-        log = run('light-%d' % forward, PLAYS + 'light.play', '--window', QUICK, '--fast-forward=4', '--forward-switch', '--aspect=16:10',
+        log = run('light-%d' % forward, PLAYS + 'light.play', '--window', QUICK, '--fast-forward=4', '--aspect=16:10',
                   '--resolution=3', fast=False, env=env, forward=forward)
         steps = int(re.search(r'light again, (\d+) steps before it in the window, (\d+) ms', log)[1])
         took.append(int(re.search(r'steps before it in the window, (\d+) ms', log)[1]))
         assert steps == 7, 'fast forward %d: %d steps' % (forward, steps)
         assert 100 < took[-1] < 200, 'fast forward %d: %d ms' % (forward, took[-1])
         speeds = re.findall(r' speed: (\d+) x', log)
-        assert speeds == (['4', '100', '1', '4'] if forward else ['100', '1']), 'the speeds: %s' % speeds
+        assert speeds == (['4', '100', '1'] if forward else ['100', '1']), 'the speeds: %s' % speeds
     return '7 steps in %d ms, with fast forward in %d ms' % tuple(took)
 
 

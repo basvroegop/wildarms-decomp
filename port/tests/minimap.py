@@ -301,7 +301,7 @@ def sign():
     def one(job):
         kind, corner, held = job
         title = 'sign-%s-%s-%d' % (kind.replace(':', 'x'), corner, held)
-        more = ('--fast-forward=2', '--forward-button=rstick', '--press=1:rstick*1000000') if held else ()
+        more = ('--fast-forward=2', '--press=100:tab*2') if held else ()
         run(title, 'place', '--small-map=' + corner, *kinds[kind][1], *more, doors=0, large=0, **entrance(37))
         clear(title)
         return take(OUT / (title + '-0.png'))
@@ -1269,7 +1269,7 @@ def rows():
     file.write_text('smallmap = upperleft\nlargemap = select\nlargemapbutton = select\nsmallmapbutton = back1\nvolume = 4\n')
     log = run('rows', 'rows', '--settings=%s' % file)
     want = ['smallmap = upperleft', 'largemap = select', 'mapbutton = none', 'smallmapbutton = back1', 'volume = 4', 'mapbutton2 = r3',
-            'forwardhold = square']
+            'speedbutton = square']
     assert forward.lines(file) == want, 'the file: %s' % forward.lines(file)
     assert 'settings: line' not in log, 'a complaint about an old name'
     return 'chosen, taken from another row, kept in the file, the line of the old name too, and they work'

@@ -71,7 +71,8 @@ static const choice_t itemFixes[] = {
     { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
 };
 static const choice_t battleSpeeds[] = {
-    { "1", "1 x", "--battle-speed=1" }, { "2", "2 x", "--battle-speed=2" }, { "3", "3 x", "--battle-speed=3" }, {}
+    { "1", "1 x", "--battle-speed=1" }, { "2", "2 x", "--battle-speed=2" }, { "3", "3 x", "--battle-speed=3" },
+    { "4", "4 x", "--battle-speed=4" }, {}
 };
 static const choice_t speeds[] = {
     { "off", "Off", "--fast-forward=off" }, { "2", "2 x", "--fast-forward=2" }, { "3", "3 x", "--fast-forward=3" },
@@ -83,18 +84,6 @@ static const choice_t buttonNames[] = {
     { "r3" }, { "start" }, { "rstick" }, { "back1" }, { "back2" }, { "back3" }, { "back4" }, { "misc" }, { "touchpad" }, { "tab" },
     { "f" }, { "rctrl" }, {}
 };
-// as fast forward's buttons were kept before they had their rows in "Controller Config." (TakeOldNames)
-static const choice_t oldButtons[] = {
-    { "r3", .option = "--forward-button=r3" }, { "r2", .option = "--forward-button=r2" },
-    { "rstick", .option = "--forward-button=rstick" }, { "l3", .option = "--forward-button=l3" }, {}
-};
-static const choice_t oldKeys[] = {
-    { "tab", .option = "--forward-key=tab" }, { "f", .option = "--forward-key=f" }, { "rctrl", .option = "--forward-key=rctrl" }, {}
-};
-static const choice_t oldWays[] = {
-    { "hold", .option = "--forward-hold" }, { "switch", .option = "--forward-switch" }, {}
-};
-static int              oldButton, oldKey, oldWay;
 static const choice_t smallMaps[] = {
     { "off", "Off", "--small-map=off" }, { "upperright", "Upper right", "--small-map=upperright" },
     { "upperleft", "Upper left", "--small-map=upperleft" }, { "lowerright", "Lower right", "--small-map=lowerright" },
@@ -198,38 +187,34 @@ static const setting_t settings[] = {
     { .name = "battle", .page = PAGE_SETTINGS, .label = "Battle transition", .value = &quickWipe, .choices = wipes,
       .help = { "Fast: the field fades into the battle,", "where everybody is ready." } },
     { .name = "battlespeed", .page = PAGE_SETTINGS, .label = "Battle Speed", .value = &battleSpeed, .choices = battleSpeeds,
-      .help = { "Fights go faster, menus and messages", "do not. L3 in a battle changes it." } },
+      .help = { "Fights go faster, menus and messages", "do not. R3 in a battle changes it." } },
     { .name = "enemyhp", .page = PAGE_SETTINGS, .label = "Enemy HP bars", .value = &enemyBars, .choices = hpBars,
       .help = { "A bar at each enemy with what is left.", "Or only once Analyze has told its HP." } },
     { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
       .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
     { .name = "forward", .page = PAGE_SETTINGS, .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,
-      .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
+      .help = { "R3 switches it on and off, but not in", "a battle. The music keeps its pace." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Boot", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next eight are rows of the game's
+    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next four are rows of the game's
     // "Controller Config." (port/game/controller.c).
     { .name = "achievements", .value = &achievements, .choices = achieves },
     { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
       .oldName = "largemapbutton", .oldOption = "--large-map-button=" },
     { .name = "mapbutton2", .value = &mapButtons[1], .choices = buttonNames, .option = "--map-button2=",
       .oldName = "largemapbutton2", .oldOption = "--large-map-button2=" },
-    { .name = "battlespeedbutton", .value = &battleSpeedButtons[0], .choices = buttonNames, .option = "--battle-speed-button=" },
-    { .name = "battlespeedbutton2", .value = &battleSpeedButtons[1], .choices = buttonNames, .option = "--battle-speed-button2=" },
-    { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
-    { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
-    { .name = "forwardswitch", .value = &forwardButtons[1][0], .choices = buttonNames, .option = "--forward-switch=" },
-    { .name = "forwardswitch2", .value = &forwardButtons[1][1], .choices = buttonNames, .option = "--forward-switch2=" },
-    { .name = "forwardbutton", .value = &oldButton, .choices = oldButtons },
-    { .name = "forwardkey", .value = &oldKey, .choices = oldKeys },
-    { .name = "forwardway", .value = &oldWay, .choices = oldWays },
+    { .name = "speedbutton", .value = &speedButtons[0], .choices = buttonNames, .option = "--speed-button=" },
+    { .name = "speedbutton2", .value = &speedButtons[1], .choices = buttonNames, .option = "--speed-button2=" },
 };
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
-#define OLD_NAMES       3                       // the last ones
 
-// For a day the small map had buttons of its own, now it shares the large one's. Nobody is told off for them.
-#define IS_GONE( name ) ( !strcasecmp( name, "smallmapbutton" ) || !strcasecmp( name, "smallmapbutton2" ) )
+// For a day the small map had buttons of its own, now it shares the large one's. And fast forward had some to hold and some that switched
+// it, and the speed of battles its own. Nobody is told off for them.
+static const char *const gone[] = {
+    "smallmapbutton", "smallmapbutton2", "forwardbutton", "forwardkey", "forwardway", "forwardhold", "forwardhold2", "forwardswitch",
+    "forwardswitch2", "battlespeedbutton", "battlespeedbutton2",
+};
 #define GONE_OPTION     "--small-map-button"
 
 static int              defaults[COUNT];
@@ -483,25 +468,16 @@ static const char *NextLine( const char **at, int *length )
     return line;
 }
 
-// At first fast forward had one button of a controller and one key, which were both to be held or both switched it. A
-// file from then keeps its lines, and they say what is in the rows as long as no new line does.
-static void TakeOldNames( const int *found )
+static int IsGone( const char *name )
 {
-    static const int    numbers[] = { NUMBER_R3, 2, NUMBER_RSTICK, NUMBER_L3 }, keyNumbers[] = { 20, 21, 22 };
-    const int           old = COUNT - OLD_NAMES, now = old - 4;
-    int                 i, isGiven = 0, isFound = 0, values[4] = { 0 };
+    int i;
 
-    for ( i = old; i < COUNT; i++ ) {
-        isGiven |= given[i];
-        isFound |= given[i] || found[i];
-    }
-    values[oldWay * 2] = numbers[oldButton];
-    values[oldWay * 2 + 1] = keyNumbers[oldKey];
-    for ( i = 0; i < 4; i++ ) {
-        if ( isFound && !given[now + i] && ( isGiven || !found[now + i] ) ) {
-            *settings[now + i].value = filed[now + i] = values[i];
+    for ( i = 0; i < (int)( sizeof( gone ) / sizeof( gone[0] ) ); i++ ) {
+        if ( !strcasecmp( gone[i], name ) ) {
+            return 1;
         }
     }
+    return 0;
 }
 
 // After the command line. playerFile: the run may use the player's own file.
@@ -510,13 +486,12 @@ void Settings_Load( int playerFile )
     char        name[40], word[40];
     fileText_t  file;
     const char  *at, *line;
-    int         number = 0, length, i, value, found[COUNT] = { 0 };
+    int         number = 0, length, i, value;
 
     if ( !pathChosen && playerFile ) {
         Package_DataPath( "settings.txt", path );
     }
     if ( !*path ) {
-        TakeOldNames( found );
         return;
     }
     if ( !ReadText( path, &file ) ) {
@@ -532,18 +507,16 @@ void Settings_Load( int playerFile )
             }
             i = FindByName( name );
             value = i < 0 ? -1 : FindWord( i, word );
-            if ( i < 0 && !IS_GONE( name ) ) {
+            if ( i < 0 && !IsGone( name ) ) {
                 Log_Always( "settings: line %d: there is no option \"%s\"; the line is left alone", number, name );
             } else if ( i >= 0 && value < 0 ) {
                 Log_Always( "settings: line %d: \"%s\" cannot be \"%s\"; it stays as it was", number, name, word );
             } else if ( i >= 0 && !given[i] ) {
                 *settings[i].value = filed[i] = value;
-                found[i] = 1;
             }
         }
     }
     free( file.text );
-    TakeOldNames( found );
     for ( i = 0; i < COUNT; i++ ) {
         if ( *settings[i].value != defaults[i] ) {
             Log_Print( LOG_SYS, "settings: %s is %d%s", settings[i].name, *settings[i].value,

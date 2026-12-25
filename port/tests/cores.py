@@ -13,9 +13,9 @@ What is compared is a sum of every picture of a run, of every one between two of
     battles the battles of battles.py, at 3 x and 16:10 with the strips filled and "Battles at 60" (RESOLUTION, ASPECT; FILL=no). NAME picks
             some by the start of their names; without one all of them, which takes three hours. One core, four, and fast forward at 4 x
     before  the same pictures of the scenes as another program makes: BEFORE=FILE
-    speed   how fast fast forward really is, by the real clock with a window: in the field and in a battle, at 2, 3 and 4 x, at each resolution,
-            16:10 with the strips filled; as it is, and with drawing 2 (about a Steam Deck) and 3 times as slow. NAME: field, battle. Alone on
-            the machine, six minutes
+    speed   how fast fast forward really is, by the real clock with a window: in the field, at 2, 3 and 4 x, at each resolution (a battle: battlespeed.py pace),
+            16:10 with the strips filled; as it is, and with drawing 2 (about a Steam Deck) and 3 times as slow. Alone on
+            the machine, three minutes
 
 What it writes goes to build/port/cores/ (never into git).
 """
@@ -47,7 +47,7 @@ SHAPES = {
 }
 BY = 4
 AGAIN = 8
-FORWARD = ('--fast-forward=%d' % BY, '--press=1:tab*10000000')
+FORWARD = ('--fast-forward=%d' % BY, '--battle-speed=%d' % BY, '--press=100:tab*2')     # the second in battles
 WAYS = {'one core': ('--cores=1',), 'two': ('--cores=2',), 'four': ('--cores=4',), 'fast forward': ('--cores=4', *FORWARD),
         'fast forward, one core': ('--cores=1', *FORWARD)}
 
@@ -183,7 +183,7 @@ def speed(names):
     deck.SHIM = OUT / 'deck_shim.so'
     deck.build_shim()
     for slow in 1, 2, 3:
-        for place in names or ('field', 'battle'):
+        for place in ('field',):
             print('%s%s: times as fast at 4 x, and at 3 and 2 x if that is not reached' % (
                 place, ', drawing %d times as slow' % slow if slow > 1 else ''))
             for factor in range(1, 5):
@@ -192,7 +192,7 @@ def speed(names):
                     if found and found[-1] > by + 0.95:
                         break
                     game = forward.beat('speed', '--fast-forward=%d' % by, '--resolution=%d' % factor, '--slow=%d' % slow,
-                                        *SHAPES['16:10 filled'], fight=place == 'battle', each=1)
+                                        *SHAPES['16:10 filled'], each=1)
                     try:
                         forward.push(game, 1)
                         time.sleep(0.5)

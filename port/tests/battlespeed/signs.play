@@ -1,4 +1,5 @@
-# signs.play -- pictures with the sign and without:  slot=N,name=PATH (the pictures: $name-field.png, ...),usual=0|1 (1: the speed is 1 x)
+# signs.play -- pictures with the sign and without:  slot=N,name=PATH (the pictures: $name-field.png, ...),usual=0|1 (1: the speed is 1 x),
+#   down=N,up=N (how often the button goes to 1 x, and back)
 include port/tests/load.play
 let y : gameSettings+10:s2
 wait 60
@@ -7,11 +8,6 @@ battle 40 3
 menu max 2500
 wait 20
 shot $name-menu.png
-hold r3
-wait 4
-shot $name-forward.png                              # fast forward's sign, when that is on
-hold none
-wait 4
 let old = y
 poke gameSettings+10:2 = 0 - 12              # a player's own place of the picture: now a window is there
 wait 6
@@ -19,17 +15,15 @@ shot $name-covered.png
 poke gameSettings+10:2 = old
 wait 6
 if usual == 0
-    press l3
-    if one == 0                                     # from 2 x over 3 x
-        press l3
+    loop down
+        press r3
     end
     wait 4
     shot $name-changed.png                          # 1 x, for a moment
     wait 50
     shot $name-later.png
-    press l3
-    if one == 0
-        press l3
+    loop up
+        press r3
     end
     wait 4
 end
