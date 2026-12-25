@@ -16,7 +16,15 @@ NAME picks scenes by the start of their names. CHECK is one of:
     files   files that are damaged, cut off, changed, foreign, of another disc, of older and newer ports: each is said to be what it is, or taken up,
             and the game goes on; the player's card, settings and the file are the same afterwards
 
-    windows  (image wildarms-wine, with both programs) a state of Linux in the program for Windows, and the other way round
+    save    a state is taken up and then the game is saved at a seal: that save is good and loads, with the maps that the party has seen in it, and the
+            others on the card are as they were
+
+    windows (image wildarms-wine, with both programs) a state of Linux in the program for Windows, and the other way round
+
+    maps    a walk through every map (as tour.sh; it needs the listings of tools/dk make maps), with "again" every few seconds. The walk has to end as
+            it does without: at the same place, with the same words in the log
+    battles the same with every battle of battles.py: every action, state, group of monsters. NAME: as there. About 15 minutes
+    plays   the same with other long scripts: menus, editors, saving, a new game, the title and the films
 
 What it writes goes to build/port/states/ (never into git).
 """
@@ -33,6 +41,7 @@ from pathlib import Path
 
 sys.path[:0] = ['port/tests', 'port/tools']
 from deck import PROGRAM                            # noqa: E402
+import cards                                        # noqa: E402
 import resolution                                   # noqa: E402
 
 OUT = Path('build/port/states')
@@ -40,7 +49,7 @@ OTHER = 'build/port/wildarms-other'
 WINDOWS = 'build/port/windows/wildarms.exe'
 POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44
-LEFTOVERS = 200                                     # words of the memory that may differ: see statetest.c
+LEFTOVERS = 200                                     # words of the memory that may differ in another program: see BY_LEFTOVERS
 SHAPE = ('--aspect=16:10', '--fill-strips', '--resolution=2', '--small-map=upperright', '--buttons=xbox')
 # a scene of resolution.py, the picture at which the state is kept, how many are played twice
 AGAIN = {
@@ -119,7 +128,7 @@ def one_again(job):
     screen = re.search(r'state-test: screen: (.*)', log)
     noise = compare_sounds(first_sounds(log, wav), second_sounds(log, wav)) if wav.exists() else []
     wav.unlink(missing_ok=True)
-    good = code == 0 and size and screen and not others and noise and not noise[0][0] and memory <= LEFTOVERS
+    good = code == 0 and size and screen and not others and noise and not noise[0][0] and not memory
     return good, '%-14s %s: %s bytes; memory %d words; screen %s; sound %s%s%s' % (
         title, 'ok' if good else 'FAILS', size and size[2], memory, screen and screen[1], noise,
         '; exit %d' % code if code else '', ''.join('\n    ' + line for line in others))
@@ -465,8 +474,157 @@ def files(names):
     return good
 
 
+def save(_):
+    folder = OUT / 'seal'
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir()
+    card, to = folder / 'card1.mcd', 9
+
+    def run(script, *options):
+        done = subprocess.run(['timeout', '300', PROGRAM, '--headless', '--fast', '--log=sys', '--card1=%s' % card, '--card2=none', '--skip-intro',
+                               '--play=port/tests/' + script, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        log = done.stdout.decode('latin1')
+        assert done.returncode == 0, '%s: exit %d: %s' % (script, done.returncode, log[-500:])
+        return log
+
+    shutil.copy(resolution.CARD, card)
+    states = '--states=%s' % (folder / 'states')
+    run('states/keep.play,slot=%d,name=%s' % (resolution.SEAL, folder / 'kept'), states)
+    maps = Path(str(card) + '.maps')
+    assert not maps.exists() and card.read_bytes() == Path(resolution.CARD).read_bytes(), 'a file of the player has changed'
+    before = cards.files(card.read_bytes())
+    log = run('states/seal.play,to=%d' % to, states)
+    assert 'state: taken up' in log and 'saved to slot' in log, 'not saved'
+    subprocess.run([sys.executable, 'port/tools/cards.py', 'check', str(card)], check=True, stdout=subprocess.DEVNULL)
+    after = cards.files(card.read_bytes())
+    changed = sorted(name for name in {*before, *after} if before.get(name) != after.get(name))
+    assert len(changed) == 1 and maps.exists(), 'changed on the card: %s' % changed
+    log = run('load.play,slot=%d' % to, '--dump=700:%s' % (folder / 'later.ram'), '--frames=701')
+    found = re.search(r'maps: (\d+) bytes for this save', log)
+    assert found and int(found[1]) > 0, 'the save has no maps'
+    print('a save after a state: one more on the card, the others the same; it loads, with %s bytes of maps' % found[1])
+    shutil.rmtree(folder)
+    return True
+
+
+# ===== All over the game =====
+
+OFTEN = '--state-test=%d:%d:%d'                     # from this picture on, so many are played twice, every so many
+
+
+def tests_in(log):
+    """how many states were taken up in a run, and what was wrong with them"""
+    begun, ended = (len(re.findall('state-test: ' + word, log)) for word in ('begins', 'ends'))
+    _, others = differences(log)
+    wrong = sorted(set(re.sub(r':? \d+ words.*', '', line) for line in others))
+    most = max([int(n) for n in re.findall(r'state-test: differs: memory: (\d+) words', log)], default=0)
+    screens = [line for line in re.findall(r'state-test: screen: (\d+) pictures', log) if line != '0']
+    wrong += ['%d words of the memory' % most] if most else []
+    return ended, begun, wrong, ['the screen in %d of them' % len(screens)] if screens else []
+
+
+def both_ways(title, run, options):
+    """run( title, options ) gives the exit code, the log and what the run came to: with states and without them"""
+    code, log, came = run(title + '-states', [OFTEN % options])
+    plain_code, _, plain = run(title + '-plain', [])
+    ended, begun, wrong, screens = tests_in(log)
+    # that script goes through the port's own settings, which are not in a state: resolution, shape
+    wrong += [] if title == 'options' else screens
+    wrong += ['exit %d %s' % (code, ''.join(re.findall(r'STOP.*', log)[-1:]))] if code != plain_code else []
+    wrong += ['it ends in another way: %s, not %s' % (came, plain)] if came != plain else []
+    return not wrong, '%-24s %s' % (title, ('ok' if not wrong else 'FAILS: ' + '; '.join(wrong)) + ': %d states' % ended
+                                    + (', and one not yet at its end' if begun > ended else '')), ended
+
+
+def count(jobs):
+    good, states = True, 0
+    for ok, text, ended in POOL.map(lambda job: both_ways(*job), jobs):
+        print(text, flush=True)
+        good &= ok
+        states += ended
+    print('%d runs, %d states%s' % (len(jobs), states, '' if good else '; SOME FAIL'))
+    return good
+
+
+def said(log):
+    """what the script and the game said, without the numbers of pictures"""
+    return re.findall(r'port (?:play: (?!memory).*|program .*)', log.replace('-states', '').replace('-plain', ''))
+
+
+def run_play(title, script, card, options, limit=300):
+    copy = OUT / (title + '.mcd')
+    shutil.copy(card, copy)
+    done = subprocess.run(['timeout', str(limit), PROGRAM, '--headless', '--fast', '--log=sys', '--card2=none', '--card1=%s' % copy,
+                           '--play=' + script, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log = done.stdout.decode('latin1')
+    (OUT / (title + '.log')).write_text(log)
+    came = said(log) + [zlib.crc32(copy.read_bytes())]
+    copy.unlink()
+    for path in OUT.glob(title + '*.png'):
+        path.unlink()
+    return done.returncode, log, came
+
+
+def maps(names):
+    places = {}
+    for path in sorted(Path('build/maps').glob('map*.txt')):
+        for to in re.findall(r'GoTo (\d+), (\d+), (\d+), (-?\d+)', path.read_text()):
+            number, x, z, direction = map(int, to)
+            if number < 128 and x < 65534 and z < 65534:
+                places.setdefault(number, set()).add((x, z, max(direction, 0)))
+    Path('build/port/shots/tour').mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for number, found in sorted(places.items()):
+        if not names or str(number) in names:
+            x, z, direction = min(found)
+            script = 'port/tests/tour.play,slot=%d,toMap=%d,toX=%d,toZ=%d,toDir=%d,frames=700' % (resolution.FIELD, number, x, z, direction)
+            jobs.append(('map-%d' % number, lambda title, options, script=script: run_play(
+                title, script, resolution.CARD, ['--skip-intro', *options]), (430, 70, 190)))
+    return count(jobs)
+
+
+def battles_(names):
+    import battles
+
+    battles.OUT = OUT / 'battles'
+    battles.OUT.mkdir(parents=True, exist_ok=True)
+
+    def one(action):
+        def run(title, options):
+            verdict = battles.run((title, *action[1:]), False, None, 1, None, options)
+            log = (battles.OUT / (title + '.log')).read_text()
+            for path in battles.OUT.glob(title + '.*'):
+                if path.suffix != '.log':
+                    path.unlink()
+            return int('FAILS' in verdict), log, re.search(r'(ok|FAILS).*', verdict)[0].replace(title, '')
+        return action[0], run, (400, 50, 170)
+    return count([one(action) for action in battles.actions() + battles.scenes() if not names or action[0].startswith(tuple(names))])
+
+
+PLAYS = {                                           # script, card, how the program begins
+    'menus': ('menus.play,slot=%d,save=$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
+    'options': ('options.play,slot=%d,save=$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
+    'editors': ('editors.play,slot=%d,save=$name' % resolution.FIELD, resolution.CARD, '--skip-intro'),
+    'save': ('save.play,slot=%d,to=5' % resolution.SEAL, resolution.CARD, '--skip-intro'),      # the card is compared as well
+    'explore': ('explore.play,slot=%d,save=$name,seed=3,frames=6000' % resolution.FIELD, resolution.CARD, '--skip-intro'),
+    'monkey': ('monkey.play,slot=%d,save=$name,seed=5,frames=9000' % resolution.FIELD, resolution.CARD, '--skip-intro'),
+    'world': ('explore.play,slot=6,save=$name,seed=2,frames=6000', resolution.WORLD, '--skip-intro'),
+    'newgame-0': ('newgame.play,who=0,seed=1,frames=900', resolution.CARD, '--skip-intro'),
+    'newgame-1': ('newgame.play,who=1,seed=2,frames=900', resolution.CARD, '--skip-intro'),
+    'newgame-2': ('newgame.play,who=2,seed=3,frames=900', resolution.CARD, '--skip-intro'),
+}
+
+
+def plays(names):
+    for folder in 'menus', 'explore', 'monkey', 'newgame':
+        Path('build/port/shots', folder).mkdir(parents=True, exist_ok=True)
+    return count([(name, lambda title, options, given=given: run_play(
+        title, 'port/tests/' + given[0].replace('$name', title), given[1], [given[2], *options]), (260, 60, 170))
+                  for name, given in PLAYS.items() if not names or name.startswith(tuple(names))])
+
+
 def main():
-    checks = dict(again=again, other=other, files=files, windows=windows)
+    checks = dict(again=again, other=other, files=files, save=save, windows=windows, maps=maps, battles=battles_, plays=plays)
     if len(sys.argv) < 2 or sys.argv[1] not in checks:
         print(__doc__)
         return 2

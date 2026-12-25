@@ -348,6 +348,7 @@ const char *State_TakeFrom( const stateBody_t *from )
     MiniMap_TakenUp();
     CardFiles_Forget();
     Display_TakenUp();
+    State_ForgetLeftovers();
     Input_IgnoreHeld();
     Log_Print( LOG_SYS, "state: taken up, %u us", Clock_Microseconds() - began );
     return NULL;
@@ -389,7 +390,7 @@ const char *State_NotNow( const stateBody_t *take )
 {
     const char *objection;
 
-    if ( rushing || sidesRunning || Screen_ShowsFilm() ) {
+    if ( rushing || sidesRunning || Screen_ShowsFilm() || SetMenu_IsAsked() ) {
         return "the game is in the middle of something";
     }
     if ( Card_IsBusy() ) {
@@ -447,10 +448,27 @@ static void DoWhatIsAsked( void )
     asked.then( wrong );
 }
 
+static int  leftoversGo;
+
+void State_ForgetLeftovers( void )
+{
+    leftoversGo = 1;
+}
+
 int State_Frame( int mode )
 {
     if ( isInLoop ) {
         Port_Apart( DoWhatIsAsked );
+        if ( leftoversGo ) {
+            // Some of the game's effects read variables that it never sets (port/README.md, "A higher resolution"): they get what earlier calls
+            // have left on the stack. A state does not have that, so all below this function is made empty, and it plays the same every time.
+            void        *from = gameStack;
+            unsigned    words;
+
+            __asm__ volatile( "movl %%esp, %%ecx; subl %%edi, %%ecx; shrl $2, %%ecx; rep stosl"
+                              : "+D"( from ), "=&c"( words ) : "a"( 0 ) : "memory", "cc" );
+            leftoversGo = 0;
+        }
         return *(const int *)places.vsyncMode;
     }
     // the title, or a screen with a loop of its own: such a one may be over in a moment

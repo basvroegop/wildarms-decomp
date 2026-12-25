@@ -264,6 +264,7 @@ static void Begin( void )
     memset( firstWrong, 0, sizeof( firstWrong ) );
     memset( lastWrong, 0, sizeof( lastWrong ) );
     beginFrame = frameCount;
+    State_ForgetLeftovers();                    // for that is what it is like the second time
     buttonCount = given = writeCount = written = number = 0;
     phase = FIRST;
 }
@@ -335,7 +336,7 @@ void StateTest_Play( void )
         State_AskTake( &begin, TakenUp );
     }
     if ( phase == FIRST ) {
-        PlayAndNote();
+        Port_Apart( PlayAndNote );                  // it has to leave nothing on the game's stack: it does not run the second time
     } else if ( !StateTest_IsAgain() ) {
         Play_Frame();
     } else {

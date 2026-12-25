@@ -163,7 +163,9 @@ CHECK_LAYOUT = $(NM) -n $@ | awk -v lead='$(LEAD)' -v end=$(LOW_END) '\
     $$3 == lead "gameStack" { seen += isIn } \
     END { if ( seen != 3 ) { print "the variables do not lie as in port/layout.ld"; bad = 1 } exit bad }'
 
-LDFLAGS := -no-pie -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
+# now: every function of the system's libraries is looked up at the start. Later it would be done at its first call, on the game's stack, and leave
+# addresses of the system there, for effects of the game that read what is left (port/README.md, "A higher resolution").
+LDFLAGS := -no-pie -Wl,-z,now -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
     $(WRAPPED:%=-Wl,--wrap=%)
 
 $(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/stateless.txt port/stateparts.txt port/Makefile

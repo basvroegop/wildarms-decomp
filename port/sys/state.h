@@ -34,6 +34,7 @@ void State_ReadMoment( const stateBody_t *from, struct moment *to );
 const char *State_NotNow( const stateBody_t *take );        // why not, or NULL; take NULL: why one cannot be kept
 void State_KeepIn( stateBody_t *to );
 const char *State_TakeFrom( const stateBody_t *from );
+void State_ForgetLeftovers( void );             // what the game's calls have left on its stack is gone when it goes on, as after State_TakeFrom
 
 // statetest.c
 int  StateTest_Choose( const char *argument );  // --state-test; 0 when it is wrong

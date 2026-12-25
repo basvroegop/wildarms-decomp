@@ -908,7 +908,7 @@ def desk_shape():
                 time.sleep(0.4)
 
             key('F1')
-            for _ in range(settings.ROWS.index('aspect')):
+            for _ in range(settings.line_of('aspect')):
                 key('Down')
             for _ in range({'16:10': 1, '16:9': 2, 'screen': 3}[aspect]):
                 key('Right')

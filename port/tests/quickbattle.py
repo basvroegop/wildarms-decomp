@@ -325,7 +325,7 @@ def groups():
 
 
 def change():
-    row = settings.ROWS.index('battle')
+    row = settings.line_of('battle')
     text = []
     for title, on, at, options, frames in ('change-on', 1, 10, (), ORIGINAL), ('change-off', 0, 2, (QUICK,), FRAMES):
         log = run(title, PLAYS + 'change.play', *options, at=at, row=row, on=on, script=int(not on))

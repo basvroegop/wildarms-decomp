@@ -853,7 +853,7 @@ int SetMenu_TakeOriginal( void )
 
 int SetMenu_IsAsked( void )
 {
-    return wanted;
+    return wanted || original;
 }
 
 void SetMenu_AskNow( void )

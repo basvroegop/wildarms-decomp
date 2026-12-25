@@ -58,6 +58,13 @@ DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, resolution=0, smooth=0, di
                 smallmap=0, largemap=0, earlyworldmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapplaces=1, mapcontents=0, mappeople=0, maptrail=0,
                 battle=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
+
+
+def line_of(name):
+    """how often down it is to that option from the first line: "Save states" is before those of the last part"""
+    return ROWS.index(name) + (ROWS.index(name) >= ROWS.index('battle'))
+
+
 # numbers of buttons; these have no line there
 DEFAULTS.update(mapbutton=9, mapbutton2=0,
                 forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)
@@ -173,7 +180,7 @@ def file_write():
     mine = '# my own remarks\nwidescreen = 16:9\n\nVolume=4 # not too loud\ngarbage\nvolume = 6\n'
 
     def one(name):
-        row, path = ROWS.index(name), OUT / ('write-%s.txt' % name)
+        row, path = line_of(name), OUT / ('write-%s.txt' % name)
         path.write_text(mine)
         # to the right, to the other choice, or one louder; from the last choice (on) that is the first one (off)
         value = OTHER[name][1]
@@ -193,7 +200,7 @@ def file_write():
     # all the way round is no change, and nothing is written
     path = OUT / 'write-round.txt'
     path.write_text(mine)
-    log = change('file_write-round', ROWS.index('size'), 2, path)
+    log = change('file_write-round', line_of('size'), 2, path)
     assert path.read_text() == mine and 'written to' not in log, 'written without a change'
     # all defaults
     path = OUT / 'write-defaults.txt'
@@ -265,7 +272,7 @@ def file_order():
     assert found == dict({name: value for name, (_, value) in OTHER.items()}, mapbutton=10, mapbutton2=0), found
     # changed in the menu it is written, and the command line's other options are not
     log = run('file_order-change', *options.values(), settings=path,
-              play='change.play,row=%d,steps=1,picture=build/port/settings/file_order' % ROWS.index('volume'))
+              play='change.play,row=%d,steps=1,picture=build/port/settings/file_order' % line_of('volume'))
     assert 'volume is 10 now' in log, 'not changed'
     assert re.sub(' +#.*', '', path.read_text()) == text.replace('volume = 3', 'volume = 10'), path.read_text()
     for wrong in '--volume=11', '--volume=', '--scale=2', '--resolution=5', '--aspect=4:4', '--screen=16:9', '--settings=':
@@ -415,7 +422,7 @@ def startline():
 def dithering():
     def one(name, change, *options):
         run('dithering-' + name, *options, card=True,
-            play='pictures.play,slot=%d,dither=%d,row=%d,name=%s' % (SLOT, change, ROWS.index('dithering'), name))
+            play='pictures.play,slot=%d,dither=%d,row=%d,name=%s' % (SLOT, change, line_of('dithering'), name))
 
     list(POOL.map(lambda args: one(*args), (('on', 0), ('menu', 1), ('option', 0, '--no-dither'))))
     assert is_picture_same('battle-menu.png', 'battle-option.png'), 'the menu and --no-dither differ'
@@ -432,7 +439,7 @@ def volume():
     def one(name, change, *options):
         path = OUT / ('volume-%s.wav' % name)
         run('volume-' + name, '--wav=%s' % path, *options, card=True,
-            play='volume.play,slot=%d,change=%d,row=%d' % (SLOT, change, ROWS.index('volume')))
+            play='volume.play,slot=%d,change=%d,row=%d' % (SLOT, change, line_of('volume')))
         return sound_of(path)
 
     full, ten, seven, one_, none, menu = POOL.map(lambda args: one(*args), (
@@ -557,7 +564,7 @@ def desk_keys():
         # with a controller the keyboard is silent, but not in the menu
         game.wait('controller: ', game.tell('plug'))
         key('F1', 'the menu opens')
-        for name in ['Down'] * ROWS.index('dithering') + ['Right'] + ['Down'] * (ROWS.index('volume') - ROWS.index('dithering')):
+        for name in ['Down'] * line_of('dithering') + ['Right'] + ['Down'] * (line_of('volume') - line_of('dithering')):
             key(name)
         for name in 'Left', 'Left':
             key(name)
@@ -571,7 +578,7 @@ def desk_keys():
         assert not any(when > begin and 'buttons 4000' in line for when, line in game.lines), 'the keyboard plays'
         # the option for that, and the program ends with the menu open: kept all the same
         key('F1', 'the menu opens')
-        for name in ['Down'] * ROWS.index('keyboard') + ['Right']:
+        for name in ['Down'] * line_of('keyboard') + ['Right']:
             key(name)
         desk.do('wmctrl', '-c', 'Wild Arms')
         game.end(0)
