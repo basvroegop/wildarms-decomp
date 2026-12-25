@@ -4,7 +4,10 @@ set -e
 mkdir -p "$1"
 cp /opt/package/licences/*.txt "$1/"
 cp port/rcheevos/LICENSE "$1/rcheevos.txt"
+cp LICENSE "$1/LICENSE.txt"
 cat > "$1/README.txt" <<'END'
+LICENSE.txt         the port's own code: MIT; and what it is not about, the game itself
+
 What others have made and what of it is here:
 
 SDL2.txt            SDL 2.30.9: the library for the window, sound and controllers, beside the program

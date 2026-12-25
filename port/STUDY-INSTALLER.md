@@ -100,8 +100,7 @@ Lanes 1 and 2 can go side by side.
 2. One download per system, with the compiler in it.
 3. The Mac is in the first version.
 4. No signature for Windows; the page says what SmartScreen will show and what to do.
-5. An open licence for our own code (which one: to be confirmed before the first download). It can only be about what is ours: `port/` and the tools. `src/` and `include/` are the game's source put together again, and we
-   have no right to give a licence for that; the text has to say so.
+5. The licence of our own code is MIT, for `port/` and the tools: `LICENSE` in the root. It says that `src/` and `include/` are not ours to license: they are the game's source put together again.
 6. The name is **Wild Arms: Holmcross Edition** (as a file or folder "Wild Arms - Holmcross Edition", for a colon is not allowed there). The folders of saves and settings keep their names, so that nobody loses anything.
-
-Not answered yet: the disc image. Until then: Setup asks, and offers to leave it where it is. Nor whether an Apple developer account is wanted; without one the page has to explain how to allow Setup on a Mac.
+7. No Apple developer account: the page explains how to allow Setup on a Mac.
+8. The disc image: Setup lets the player choose whether it is read where it lies now or is put into the game's folder.
