@@ -43,7 +43,6 @@ static int              coarseCount;
 // The game waits for nothing but its own clock. When drawing does not fit in the time of a frame the resolution goes
 // down a step, and up again when there is room. A frame is late when the game's work and the drawing took longer than
 // the vertical blanks it wants to wait for.
-#define BLANK_TIME      16683                   // microseconds
 #define FRAMES          16                      // looked at together
 #define LATE            5                       // so many of them
 #define PATIENCE        600                     // frames before going up again; twice as many each time that fails
@@ -185,6 +184,17 @@ void Fine_Need( int x0, int y0, int x1, int y1 )
                 }
             }
         }
+    }
+}
+
+// Everything in these tiles will be drawn anew, in the finer picture alone.
+void Fine_Fill( int x0, int y0, int x1, int y1 )
+{
+    int y;
+
+    Settle();
+    for ( y = y0 / TILE; y <= y1 / TILE; y++ ) {
+        memset( &tiles[y][x0 / TILE], FINE, x1 / TILE - x0 / TILE + 1 );
     }
 }
 

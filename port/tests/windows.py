@@ -21,6 +21,7 @@ is not to be passed on, and belongs below build/port/.
                      first in a wider picture with more dots
     controller       "Controller Config.", with our rows and buttons
     world            the large map: the map of the world, with the treasures of all places read off the disc
+    sixty            a battle with 60 pictures a second, and the pictures between
     fight_...        battles with one action each: an ARM, spells, a Guardian, monsters' skills, whole Auto Battles
 Compared are, to the last bit: the console's video memory at some moments and at the end, its main memory at the end, the sound, the
 card, and the log with every call of the libraries. In memory a word may differ when it is an address in the program itself, or
@@ -86,6 +87,10 @@ for plan in (1, 4):
     RUNS['fight_auto_%d' % plan] = (BEST, 'port/tests/battle/auto.play,slot=0,plan=%d,encounter=330,backdrop=40,seed=3,hurt=1,'
                                     'lasting=0,picture=out/fight_auto_%d.png' % (plan, plan), (500, 800, 1100, 1500, 2000),
                                     ('--skip-intro',))
+# the pictures between two of a battle's, which have the most of our own arithmetic, with more dots and the sides.
+# Not with the strips filled: in the pieces of the ground (port/game/ground.c) the two compilers round some textures' dots differently
+RUNS['sixty'] = (*RUNS['fight_arm'][:3], ('--skip-intro', '--sixty', '--aspect=16:10', '--resolution=2',
+                                          '--shot-middle=380-560:out/sixty-between'))
 
 
 def options(name):
@@ -162,7 +167,7 @@ def clean(log):
     """a log without what may differ: times, addresses in the program, and how the two C libraries write %p"""
     lines, maps = [], set()                         # what the maps say: in which frame a machine is done with reading hangs on the machine
     for line in log.decode('latin1').replace('\r', '').replace('(nil)', '00000000').split('\n'):
-        if ' ms a frame' in line or ' without a native version' in line or line.startswith('    0x'):
+        if ' ms a frame' in line or ' ms each' in line or ' without a native version' in line or line.startswith('    0x'):
             continue
         line = re.sub(r'(vertical blanks in|in the window,) \d+ ms', r'\1 so many ms', line)       # rush.c
         line = re.sub(r'(, in|read in) \d+ us', r'\1 so many us', line)                                 # the maps

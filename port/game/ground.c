@@ -11,6 +11,7 @@
 #include "gte.h"
 #include "sides.h"
 #include "../psyq/corners.h"
+#include "../psyq/between.h"
 
 #define MARGIN          16              // dots beyond the picture, which may shake
 #define SIDEWAYS        256             // the widest picture and more
@@ -145,6 +146,14 @@ static void AddPiece( u_long *entry, const POLY_FT3 *face, const corner_t *a, co
     PutPlace( &p->x1, b );
     PutPlace( &p->x2, c );
     setUV3( p, a->u, a->v, b->u, b->v, c->u, c->v );
+    if ( betweenOn ) {
+        static double eye[3][3];                // not on the game's stack, see between.h
+
+        eye[0][0] = a->x, eye[0][1] = a->y, eye[0][2] = a->z;
+        eye[1][0] = b->x, eye[1][1] = b->y, eye[1][2] = b->z;
+        eye[2][0] = c->x, eye[2][1] = c->y, eye[2][2] = c->z;
+        Between_Piece( (u_long *)p + 1, eye );
+    }
 }
 
 static void Divide( u_long *entry, const POLY_FT3 *face, const corner_t *a, const corner_t *b, const corner_t *c, s32 depth )

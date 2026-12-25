@@ -14,7 +14,7 @@ Each run loads a save from build/port/cards/, mostly the first of SCEVMC0-SCUS94
 What it writes goes to build/port/battles/ (never into git): NAME.log, NAME.png, with --sheets sheet_*.png with 40
 pictures each in the order of the list, with --cover NAME.hits for port/tools/cover.py. --twins N compares every Nth call of a handwritten
 drawing function with the original's (port/sys/twins.c). --resolution N draws N times as fine (2 to 4), --aspect 16:10 or
-16:9 wider, --aspect 3440x1440 as wide as that screen. PROGRAM=FILE tries another program.
+16:9 wider, --aspect 3440x1440 as wide as that screen. --log sys,mid logs more. PROGRAM=FILE tries another program.
 """
 import argparse
 import os
@@ -26,7 +26,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-OUT = Path('build/port/battles')
+OUT = Path(os.environ.get('OUT', 'build/port/battles'))
 PROGRAM = os.environ.get('PROGRAM', 'build/port/wildarms')
 CARDS = Path('build/port/cards')
 BEST = ('SCEVMC0-SCUS94608', 0)                     # (card, save): a party of level 99
@@ -171,7 +171,7 @@ def single_actions():
 OPTIONS = []                                        # more of them, from widescreen.py
 
 
-def run(action, cover, twins, resolution, aspect, options=None):
+def run(action, cover, twins, resolution, aspect, options=None, log='sys', keep=False):
     title, label, script, given, (card_name, slot) = action
     base = OUT / title
     for old in OUT.glob(title + '.*'):
@@ -179,20 +179,21 @@ def run(action, cover, twins, resolution, aspect, options=None):
     card = base.with_suffix('.mcd')
     shutil.copy(CARDS / (card_name + '.mcd'), card)
     names = dict(given, slot=slot, picture=base.with_suffix('.png') if script in ONE_PICTURE else base)
-    command = ['timeout', str(100 * resolution), PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
-               '--card2=none', '--log=sys',
+    command = ['timeout', str(200 * resolution), PROGRAM, '--skip-intro', '--headless', '--fast', '--card1=%s' % card,
+               '--card2=none', '--log=' + log,
                '--play=port/tests/battle/%s.play,' % script + ','.join('%s=%s' % item for item in names.items())]
     if resolution > 1:
         command.insert(3, '--resolution=%d' % resolution)
     if aspect:
         command[3:3] = ['--aspect=' + aspect] if ':' in aspect else ['--aspect=screen', '--screen=' + aspect]
-    command[3:3] = OPTIONS if options is None else options
+    command[3:3] = [option.replace('NAME', str(base)) for option in (OPTIONS if options is None else options)]
     if twins:
         command.insert(3, '--twins=%d' % twins)
     if cover:
         command.insert(3, '--cover=%s:%s' % (OUT / 'places', base.with_suffix('.hits')))
     done = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    card.unlink()
+    if not keep:
+        card.unlink()
     log = done.stdout.decode('latin1')
     base.with_suffix('.log').write_text(log)
     turns = re.findall(r'battle: (?:\S+\.png|alone): (.*)', log)
@@ -234,6 +235,8 @@ def main():
     parser.add_argument('--twins', type=int, metavar='N')
     parser.add_argument('--resolution', type=int, metavar='N', default=1)
     parser.add_argument('--aspect', metavar='W:H')
+    parser.add_argument('--log', metavar='KINDS', default='sys')
+    parser.add_argument('--option', action='append', default=[], help='for the program; NAME in it is the place of what it writes')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     chosen = [a for a in actions() + scenes() if not args.names or any(a[0].startswith(n) for n in args.names)]
@@ -241,7 +244,7 @@ def main():
         subprocess.run([sys.executable, 'port/tools/cover.py', 'places', PROGRAM, str(OUT / 'places')], check=True)
     with ThreadPoolExecutor(8) as pool:
         lines = []
-        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect), chosen):
+        for line in pool.map(lambda action: run(action, args.cover, args.twins, args.resolution, args.aspect, args.option, args.log), chosen):
             print(line, flush=True)
             lines.append(line)
     if args.twins:

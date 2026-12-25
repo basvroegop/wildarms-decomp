@@ -27,6 +27,7 @@ typedef enum {
     LOG_PAD,
     LOG_CARD,
     LOG_WIN,                // every picture shown in the window, and when
+    LOG_MID,                // the shapes of a battle found again in the next picture
     LOG_PRIM,               // every primitive drawn: a lot
     LOG_COUNT
 } logKind_t;
@@ -109,6 +110,7 @@ void Settings_VBlank( void );
 
 // settings whose work is done in port/game/, where a new program makes every variable new
 extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
+extern int  sixty;                                  // battles at 60 pictures a second (port/psyq/middle.c)
 extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
 
 extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
@@ -227,6 +229,8 @@ void Clock_Hold( int on );                          // the game's time stands st
 extern int  drawCost;                               // --slow=N, for tests: drawing takes N times as long
 int  Clock_Lines( void );                           // horizontal blanks since the start
 void Clock_WaitVBlank( void );                      // returns after the next one
+int  Clock_Until( int vblank );                     // the microseconds until that one of the game's; less than 0 when it has been
+unsigned Clock_BlankTime( int hostVBlank );         // in microseconds
 void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
 void Clock_Pause( void );                           // sleeps for a millisecond
@@ -411,10 +415,13 @@ extern int              fineStride;
 extern int              coarseCorners;              // a setting: corners of polygons on whole dots, as on the console
 
 void Fine_Follow( void );                           // the setting may have changed
+#define BLANK_TIME          16683                   // microseconds from one vertical blank to the next
+
 void Fine_Drawn( unsigned microseconds );           // so long did the drawing take
 void Fine_Pace( unsigned microseconds, int blanks );    // the whole frame, and what the game waits for: down when it is late
 // Places are the console's dots, the last ones included.
 void Fine_Need( int x0, int y0, int x1, int y1 );   // before drawing there, or reading there
+void Fine_Fill( int x0, int y0, int x1, int y1 );   // before every dot there is drawn: what it held is not needed
 void Fine_Coarse( int x0, int y0, int x1, int y1 ); // the console's video memory has new dots there and the finer one not
 int  Fine_Flat( int x0, int y0, int x1, int y1 );   // before drawing blocks; whether they are to be drawn in the finer one too
 int  Fine_Any( int x0, int y0, int x1, int y1 );    // whether anything was drawn there since it was loaded
@@ -423,9 +430,11 @@ void Fine_Settle( void );
 void Fine_ReadRow( int x, int y, int row, int w, unsigned short *to );
 
 // rows.c
-typedef void ( *rowsWork_t )( const void *on, int from, int to );       // rows from to to - 1
+#define ROWS_THREADS        4                       // at most, the game's own among them
 
-void Rows_Do( rowsWork_t todo, const void *on, int rows );
+typedef void ( *rowsWork_t )( const void *on, int who, int from, int to );      // rows from to to - 1; who: 0 to ROWS_THREADS - 1
+
+void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce );
 
 /* ===== The wider picture (stage.c; port/psyq/wide.c says what is drawn there) ===== */
 
@@ -475,7 +484,9 @@ int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1
 
 #define VRAM_W              1024
 #define VRAM_H              512
-#define VRAM_ROWS           ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c)
+#define MIDDLE_TOP          ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c),
+#define MIDDLE_ROWS         240
+#define VRAM_ROWS           ( MIDDLE_TOP + MIDDLE_ROWS )    // and a picture between two of the game's (port/psyq/middle.c)
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
 #define PICTURE_DOTS        ( STAGE_W * FINE_MOST * 256 * FINE_MOST )   // more than the two above
@@ -495,6 +506,7 @@ typedef struct displayArea_s {
 } displayArea_t;
 
 void Screen_SetDisplay( const displayArea_t *shown );
+void Screen_ShowBetween( int x, int down );         // the picture that lies so many columns and rows from the shown one, at the next Screen_VBlank
 void Screen_VBlank( int nextComes );                 // nextComes: the game shows its next picture right after it
 int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
@@ -518,6 +530,7 @@ int  Window_Message( const char *text );            // a box, before Window_Open
 void Window_OpenSound( void (*fill)( short *out, int count ) );     // without a device it only says so
 unsigned *Window_Buffer( void );                    // where the game's thread puts the next picture, then:
 void Window_Show( int w, int h, int more, int by );
+extern int  windowSkipped;                          // pictures that the screen was too slow for
 extern volatile int screenW, screenH;               // what the picture has to fill, 0 without a window
 void Window_LogPictures( void );                    // at the end: how evenly they came
 void Window_Run( void ) __attribute__(( noreturn ));        // on the program's first thread

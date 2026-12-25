@@ -102,7 +102,7 @@ GAME_O := $(foreach m,$(MODULES),$($(m)_O))
 
 # functions of the game written again for the port, and what the scripted player needs of the game: they are compiled as
 # a part of main, so they see its headers, its globals and its functions
-$(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game/*.h) port/Makefile
+$(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game/*.h port/psyq/*.h) port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(CC) $(GAME_CFLAGS) -S -o $(@:.o=.gcc.s) $<

@@ -161,8 +161,8 @@ In the order of building; each is an option and off by default, as all of the ab
 | 4 | No black strips above and below in battles | **done** (2026-12-24), in the field as well: "Black strips" on the page "Screen" |
 | 4 | The game's windows at the sides of a wide picture: in a battle the monsters' to the left, the party's to the right | **done** (2026-12-24), without a setting |
 | 5 | A study of a 64-bit port: what it takes, and what it means for save states | **done** (2026-12-24): `STUDY-64BIT-AND-STATES.md`. Save states need not wait for it; the Mac and phones later by way of wasm, with the 32-bit program kept for Linux and Windows |
-| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun, waits for the 60 pictures a second |
-| 7 | 60 pictures a second in battles | begun; before the save states (user, 2026-12-24, in the evening); the largest of these |
+| 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | begun (`port/31-states`), the next |
+| 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
 | | RetroAchievements | user, 2026-12-24; proposed after 7; see below |
 | | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
@@ -235,13 +235,11 @@ before one is written over. Beside the saves of the memory card, never in place 
   find out: whether they can be translated, or whether a state also gets an ordinary save, from which a later version can at least go on. The player must be told, not met by a crash.
 - The test: keep, go on for some hundreds of pictures, take up and go on again: pictures, sound and memory must be the same. In the field, menus, battles, scenes and films.
 
-**60 pictures a second.** The field already has 60 (1104 pictures in 1105 vertical blanks); battles have 30 (`Btl_SetVSyncMode( 2 )`).
-- Not by running the battle twice as fast with half steps: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred counters in the
-  battle's code and its 34 overlays, counts pictures and would run at double speed.
-- So a picture in between: the corners of the same shape in two pictures that follow each other, half way. The game itself runs on unchanged. The work is in knowing which shape
-  is the same one, and in leaving out what jumps (a cut of the camera, a new effect, numbers and windows).
-- Its price: what one sees is one picture of the battle later (1/30 second), and twice the drawing. On the Deck a battle at 3 times the resolution takes about 10 of
-  the 16.7 milliseconds there are, a Guardian at its worst 27. So it has to give way by itself when there is no time.
+**60 pictures a second.** Done (2026-12-24): `README.md`, "Battles at 60 pictures a second". Left, if a player should miss it:
+- Colours in the middle: a flash or a fade goes by steps of 30 a second.
+- Rows of sprites that the game uses again and again (3 % of the sprites) have only the camera's half step.
+- Not by running the battle twice as fast with half steps, for whoever thinks of it again: only the animations of the models go by the clock (`btlFrameSteps`). Everything else, over a hundred
+  counters in the battle's code and its 34 overlays, counts pictures and would run at double speed.
 
 **RetroAchievements** (user, 2026-12-24). An achievement is a set of conditions on the console's memory, looked at after every picture. The port keeps the game's data at the
 PlayStation's own addresses, so the conditions made for the original could work as they are. Ports are welcome without asking, in their casual mode only

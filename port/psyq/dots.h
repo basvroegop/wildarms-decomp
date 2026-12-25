@@ -18,8 +18,22 @@ typedef struct {
 
 enum { RED, GREEN, BLUE, TEX_U, TEX_V, VALUES };
 
-// how the dots of a primitive are made
+#define FINE_W          ( VRAM_W * FINE_MOST )
+#define AT_ONCE         8                       // dots that finer.c works on together
+
+// where rows are put together; each thread that draws has its own
 typedef struct {
+    unsigned short  texels[FINE_W + AT_ONCE] __attribute__(( aligned( 16 ) ));      // finer.c
+    unsigned short  lit[FINE_W + AT_ONCE] __attribute__(( aligned( 16 ) ));
+    int             across[2][FINE_W];
+    unsigned short  colours[VRAM_W], from[VRAM_W];                                  // raster.c
+} rowSpace_t;
+
+// how the dots of a primitive are made, and which may change
+typedef struct {
+    int                     clipX0, clipY0, clipX1, clipY1;     // the last ones included
+    unsigned                mask;               // command E6 (raster.h)
+    rowSpace_t              *space;
     texture_t               texture;
     int                     raw, semi, blend, dither;
     unsigned short          (*memory)[VRAM_W];  // the video memory with the texture
@@ -86,7 +100,7 @@ INLINE int Blend( int mode, int back, int front )
 // r, g, b: 5 bits each; high: bit 15 of the new dot
 INLINE void PutDot( const paint_t *p, unsigned short *dot, int r, int g, int b, int semi, unsigned high )
 {
-    if ( ( draw.mask & 2 ) && ( *dot & 0x8000 ) ) {
+    if ( ( p->mask & 2 ) && ( *dot & 0x8000 ) ) {
         return;
     }
     if ( semi ) {
@@ -94,7 +108,7 @@ INLINE void PutDot( const paint_t *p, unsigned short *dot, int r, int g, int b, 
         g = Blend( p->blend, *dot >> 5 & 31, g );
         b = Blend( p->blend, *dot >> 10 & 31, b );
     }
-    *dot = r | g << 5 | b << 10 | high | ( draw.mask & 1 ) << 15;
+    *dot = r | g << 5 | b << 10 | high | ( p->mask & 1 ) << 15;
 }
 
 #endif

@@ -95,10 +95,11 @@ typedef struct {
     unsigned            *dots;
 } reading_t;
 
-static void ReadShare( const void *on, int row, int end )
+static void ReadShare( const void *on, int who, int row, int end )
 {
     const reading_t *r = on;
 
+    (void)who;
     for ( ; row < end; row++ ) {
         ReadRow( r->from, r->by, row, &r->dots[row * r->from->w * r->by] );
     }
@@ -112,7 +113,7 @@ static void ReadRows( const displayArea_t *from, int by, unsigned *dots )
     reading.by = by;
     reading.dots = dots;
     Fine_Settle();
-    Rows_Do( ReadShare, &reading, from->h * by );
+    Rows_Do( ReadShare, &reading, from->h * by, 32 );
 }
 
 // What the port puts over a row for the player, only on the screen. In the order of the rows.
@@ -177,7 +178,9 @@ static void ShowInWindow( int repetition )
     for ( row = 0; row < area.h * by; row++ ) {
         PutOver( &area, by, row, &dots[row * area.w * by] );
     }
-    Fine_Drawn( Clock_Microseconds() - began );         // a higher resolution costs time here as well
+    if ( !repetition ) {
+        Fine_Drawn( Clock_Microseconds() - began );     // a higher resolution costs time here as well. The others come while the game waits
+    }
     Window_Show( area.w, area.h, area.more, by );
     Rush_Shown();
     last = area;
@@ -212,6 +215,18 @@ void Screen_VBlank( int nextComes )
         ShowInWindow( 1 );
     }
     shownSinceVBlank = 0;
+}
+
+// There is a picture between the one that is shown and the game's next (port/psyq/middle.c). The window gets it at the vertical blank
+// that comes now, and it stays until the game's.
+void Screen_ShowBetween( int x, int down )
+{
+    if ( windowOpen ) {
+        area.x += area.staged ? 0 : x;
+        area.y += down;
+        area.staged = 1;
+        shownSinceVBlank = 0;
+    }
 }
 
 int Screen_ShowsFilm( void )

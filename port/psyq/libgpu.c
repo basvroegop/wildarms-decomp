@@ -15,6 +15,8 @@
 #include "wide.h"
 #include "film.h"
 #include "corners.h"
+#include "between.h"
+#include "middle.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -42,6 +44,9 @@ int ResetGraph( int mode )
 int DrawSync( int mode )
 {
     if ( !sidesRunning ) {
+        if ( mode == 0 ) {
+            Port_Apart( Middle_Draw );          // the game's work for the next picture is done
+        }
         Interrupt_Deliver();
     }
     return 0;                                   // everything is drawn when DrawOTag returns
@@ -556,8 +561,12 @@ static void DrawFrame( void )
         ShowDisplay();
     }
     Corner_NextFrame();
+    Between_NextList( list );
     Wide_BeginFrame();
+    Middle_BeginList();
     DrawList();
+    Middle_EndList( ( Clock_Microseconds() - start ) * drawCost );
+    Between_ListDrawn();
     Wide_EndFrame();
     took = Clock_Microseconds() - start;
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", list, tags, packets, commands );
@@ -591,6 +600,8 @@ DRAWENV *PutDrawEnv( DRAWENV *env )
     if ( env->isbg ) {
         Fill( &env->clip, env->r0, env->g0, env->b0 );
     }
+    Middle_Background( env->isbg, env->clip.x, env->clip.y, env->clip.w, env->clip.h,
+                       env->r0 >> 3 | env->g0 >> 3 << 5 | env->b0 >> 3 << 10 );
     Log_Print( LOG_GPU, "PutDrawEnv( %d, %d, %d x %d, offset %d, %d, clear %d )", env->clip.x, env->clip.y,
                env->clip.w, env->clip.h, env->ofs[0], env->ofs[1], env->isbg );
     return env;

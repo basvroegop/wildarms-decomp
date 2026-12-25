@@ -5,6 +5,7 @@
 #include "interrupt.h"
 #include "../include/quickwipe.h"
 #include "film.h"
+#include "middle.h"
 
 static void (*vsyncCallback)( void );
 static int  delivered;                      // vertical blanks the game has had
@@ -80,6 +81,9 @@ static void HostVBlank( void )
     Clock_SetSpeed( rushing ? RUSH_SPEED : QuickWipe_IsFading() || !Rush_IsLight() ? 1 : speed );
     Clock_WaitVBlank();
     Rush_VBlank();
+    if ( Clock_VBlanks() < wantedVBlank ) {
+        Middle_Show();
+    }
     Screen_VBlank( Clock_VBlanks() >= wantedVBlank );
     Card_VBlank();
     Settings_VBlank();
@@ -106,12 +110,19 @@ static int frameBlanks;                     // what the game waits for now
 
 static void EndFrame( void )
 {
-    Fine_Pace( Clock_Microseconds() - lastTime, frameBlanks );
+    Fine_Pace( Clock_Microseconds() - lastTime - Middle_Took(), frameBlanks );
 }
 
 static void BeginFrame( void )
 {
     lastTime = Clock_Microseconds();
+}
+
+// The microseconds until the vertical blank after the one that brought the picture on the screen, if the game's next picture comes
+// later than that: it has waited for two or more the last time.
+int VSync_Room( void )
+{
+    return frameBlanks < 2 ? 0 : Clock_Until( lastVSync + 1 );
 }
 
 int VSync( int mode )

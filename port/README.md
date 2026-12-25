@@ -56,7 +56,7 @@ the opening film, the title. Options, most of them for tests:
 
 | option | what it does |
 |---|---|
-| `--log=all` or `sys,cd,gpu,snd,pad,card,prim,win` | shows library calls; `prim` (every primitive) and `win` (the pace of every picture) are not in `all` |
+| `--log=all` or `sys,cd,gpu,snd,pad,card,prim,win,mid` | shows library calls; `prim` (every primitive), `win` (the pace of every picture) and `mid` (how many shapes of a battle are found again in its next picture, `between.c`) are not in `all` |
 | `--check` | looks for the disc and the libraries, says what is missing, and ends |
 | `--skip-intro` | straight to the choice of a save, without the logos, the films and the title |
 | `--fast` | time passes only in `VSync`: every run is the same, as fast as it can be |
@@ -102,6 +102,8 @@ the opening film, the title. Options, most of them for tests:
 | `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there, and Cross changes it (`--map-places`, the default) |
 | `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
+| `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
+| `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
 
@@ -213,7 +215,7 @@ on Linux.
 **One limit.** Windows gives no memory below 64 KB, so a use of a NULL pointer is caught as on Linux. Between that and the program other
 things of Windows may lie; a pointer of the game that is wrong in just that way would hit those. None is known.
 
-**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts of now eighteen, from the logos and the film
+**Tested** on Windows 11, without a window (`port/tests/windows.py`, which says how): fourteen scripts of now nineteen, from the logos and the film
 through maps, menus and a save to battles, give the same video memory, main memory, sound, card and log as on Linux, to the last
 bit. With SDL's screen and sound that show nothing: 60 pictures a second, all evenly; saves, settings and folders with letters of
 any language. The window, the full screen, the keyboard, the sound device and the boxes ran under Wine on a virtual screen. Not tried yet: a real screen,
@@ -233,6 +235,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Resolution | `resolution = 1` to `4` | 1: as the original |
 | | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | | Dithering | `dithering = on` or `off` | on |
+| | Battles at 60 | `sixty = off` or `on` | off: 30 pictures a second, as the original |
 | | *Position* | | the original's page |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
@@ -408,7 +411,7 @@ loaded when a window opens; without one it is not needed. Before each picture th
 screen slower than the game they would queue up otherwise. When it loses the keyboard it lets go of all buttons.
 
 The picture is 4:3 (or wider, see "A wider picture"), enlarged by whole numbers with sharp edges and then made to fit smoothly, so all dots look equally wide.
-It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second, in a battle half as many.
+It fills the height of 800, 1080 and 2160 lines. The game has 59.94 pictures a second, in a battle half as many (but see "Battles at 60 pictures a second").
 Measured with a simulated screen, 35 seconds in the field:
 
 | screen | pictures at an uneven pace | left out |
@@ -776,6 +779,57 @@ second) from the encounter to the menu, in five battles:
   sound, are at another moment. 220 frames into the battle nothing else in the console's memory differs, but for the field's old
   lists for drawing; whole fights on Auto Battle last as long to the frame.
 - A change in the settings menu in the middle of a wipe counts from the next one on.
+
+## Battles at 60 pictures a second
+
+A battle of the original has 30 pictures a second, the field 60. With "Battles at 60" the port draws one more between every two of the game's.
+Nothing of the game runs twice or faster: its battles, its sound, its memory and what it saves are the same to the last bit.
+
+**There is no delay.** The game draws a picture (B) while the one before it (A) stands on the screen for two vertical blanks. So both are there in time for the blank between:
+
+| vertical blank | the game | the screen |
+|---|---|---|
+| 0 | draws B; then the port draws the one between | A |
+| 1 | waits | between A and B |
+| 2 | draws C | B, at the same moment as without the option |
+
+**What is where in the middle.**
+
+- *Which corner is which* (`port/psyq/between.c`). A primitive does not tell where it was before: the game gives them out anew for every picture. But nearly every corner comes out of the
+  geometry unit, and there it is noted: the address of its vector and the thing it belongs to (the last rotation that was made into a matrix) are its name. Kept is where it stands before the
+  eye, so the middle is right in perspective too. In 1.29 million pictures no name stood for two corners.
+- *The camera* moves everything, so also what is new, or was put elsewhere, goes along by half of the camera's step: the ground's matrix tells how the camera went. A thing that turns over from one
+  picture to the next keeps its new shape and has only its place in the middle.
+- *What was put elsewhere* is told from what moves by the game's own moves (`port/game/scene.c`): it goes much further than the step of its move, and than in the picture before. Nothing flies across the screen.
+- *A cut of the camera* is found in the same way, by the two points of its move. Between two such pictures there is none; 0.8 % of all.
+- *Numbers of damage and the cursor on a fighter* go half of the way that their fighter goes on the screen.
+- *How it is drawn* (`port/psyq/middle.c`). While the game's list is drawn it is written down as it goes into the picture, with the sides, the strips and the port's pieces of the ground. The same is then drawn once
+  more with other corners, into rows of video memory that the game does not have. So the list itself runs only once.
+  With a higher resolution several processor cores share the work (`port/psyq/raster.c`, `port/sys/rows.c`): each draws bands of 16 rows, in every band all shapes in their order. The dots are
+  the same as with one core, and it takes a third of the time.
+
+**What stays at 30:** windows, texts and gauges; colours, so flashes and fades, and pictures that change within a texture (the picture between has those of the next one); sprites of
+an effect that are used again elsewhere (3 %), but for the camera's step; the picture that breaks up on the way into a battle, and the hidden scene of the quick one. Fast forward shows the game's own only.
+
+**When there is no time** it gives way. The one between is drawn when the game's work is done, and only if it should be ready by its blank, going by what the last ones took. If not, it is
+left out; and when that happens twice within 30 pictures, there is none for 15 pictures, and for twice as many each time up to 240: 30 even pictures look better than now 60 and then 30. The game's own always come first and never later. The resolution goes down only for those. On
+a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
+
+**What it takes** at 3 x and 16:10, on the Ryzen: 1.0 to 1.1 ms a picture between, at most 2.0 to 3.3, beside 4.2 to 5.0 ms for one of the game's own, and 0.1 ms a picture to note the corners. In a battle at
+the game's pace with a Guardian none of 553 was left out, 111 on a machine half as fast (`--slow=2`, about a Deck), nearly all at a third. There the game's own picture takes most of the 16.7 ms. On a Deck:
+`OPTIONS=--sixty ASPECT=16:10 FACTORS=3 SCENES="battle guardian" ./speed.sh DISC` (see "A higher resolution"); with `REAL=1` before it at the game's pace, and then it says how many were left out.
+In a window (`sixty.py pace`), vertical blanks and pictures by the real clock:
+
+| screen | without: pictures a second | with | the game's own come after their blank, without and with |
+|---|---|---|---|
+| 60 Hz | 30.0 | 59.6 | 8.6 and 7.5 ms: it is the screen's turn that they wait for, 0 to 17 |
+| 90 Hz | 30.0 | 59.7 | 6.3 and 6.0 ms |
+| 40 Hz | 30.0 | 30.5 | 12.5 and 13.6 ms |
+| 60 Hz, drawing three times as slow | 29.9 | 59.7 | 10.0 and 8.0 ms |
+| 60 Hz, eight times as slow | 29.9 | 30.0 | 8.0 and 9.9 ms |
+
+**The notes lie beside the game's stack.** Some effects of the game read variables that were never set, for example how often a sprite plays: they get what earlier calls have left on the stack. So what is noted within
+the game's own calls runs on a stack of the port (`Beside`, `between.h`), like all drawing.
 
 ## The "255 item trick"
 
@@ -1181,6 +1235,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
+| `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `pace` in a window at 60, 90 and 40 Hz and on slow machines; `found`, how many shapes are found again |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, with a large map and without, their row in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
@@ -1251,15 +1306,15 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `controller.c`, its "Controller Config." with the rows of fast forward and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `treasure.c`, its chests and hidden items, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
-  `film.c` and `libpress.c` show the films.
+  `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
-  one that explores (`explore.c`), and two for tests: which code has run (`cover.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
+  one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/sys/windows/`: what Windows does differently; see "For Windows".
 - `port/tests/`: what the players do, and the scripts that run them.

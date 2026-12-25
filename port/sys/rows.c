@@ -10,36 +10,35 @@
 #endif
 #include "port.h"
 
-#define HELPERS         3
-#define AT_ONCE         32                      // rows
+#define HELPERS         ( ROWS_THREADS - 1 )
 
 static pthread_mutex_t  lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t   begins = PTHREAD_COND_INITIALIZER, ends = PTHREAD_COND_INITIALIZER;
 static rowsWork_t       work;                   // NULL: there is none
 static const void       *workOn;
-static int              workRows, nextRow;      // nextRow is taken without the lock
+static int              workRows, workAtOnce, nextRow;      // nextRow is taken without the lock
 static unsigned         number;                 // of the work: a helper joins in once
 static int              busy;                   // helpers that have joined in and not left yet
 
-static void DoShare( rowsWork_t todo, const void *on, int rows )
+static void DoShare( rowsWork_t todo, const void *on, int who, int rows, int atOnce )
 {
     int from;
 
-    while ( ( from = __atomic_fetch_add( &nextRow, AT_ONCE, __ATOMIC_RELAXED ) ) < rows ) {
-        todo( on, from, from + AT_ONCE < rows ? from + AT_ONCE : rows );
+    while ( ( from = __atomic_fetch_add( &nextRow, atOnce, __ATOMIC_RELAXED ) ) < rows ) {
+        todo( on, who, from, from + atOnce < rows ? from + atOnce : rows );
     }
 }
 
-static void *Help( void *unused )
+static void *Help( void *which )
 {
-    unsigned done = 0;
+    int         who = (int)which;
+    unsigned    done = 0;
 
-    (void)unused;
     pthread_mutex_lock( &lock );
     for ( ;; ) {
         rowsWork_t  todo;
         const void  *on;
-        int         rows;
+        int         rows, atOnce;
 
         while ( !work || number == done ) {
             pthread_cond_wait( &begins, &lock );
@@ -48,9 +47,10 @@ static void *Help( void *unused )
         todo = work;
         on = workOn;
         rows = workRows;
+        atOnce = workAtOnce;
         busy++;
         pthread_mutex_unlock( &lock );
-        DoShare( todo, on, rows );
+        DoShare( todo, on, who, rows, atOnce );
         pthread_mutex_lock( &lock );
         if ( --busy == 0 ) {
             pthread_cond_signal( &ends );
@@ -74,15 +74,15 @@ static int StartHelpers( void )
     int         wanted = Cores() - 2, count = 0;
     pthread_t   thread;
 
-    while ( count < wanted && count < HELPERS && pthread_create( &thread, NULL, Help, NULL ) == 0 ) {
+    while ( count < wanted && count < HELPERS && pthread_create( &thread, NULL, Help, (void *)( count + 1 ) ) == 0 ) {
         count++;
     }
     Log_Print( LOG_SYS, "rows: %d helpers", count );
     return count;
 }
 
-// Calls todo( on, from, to ) for all rows, some at a time, on several threads at once. Only from the game's thread.
-void Rows_Do( rowsWork_t todo, const void *on, int rows )
+// Calls todo( on, who, from, to ) for all rows, atOnce at a time, on several threads at once. Only from the game's thread.
+void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce )
 {
     static int helpers = -1;
 
@@ -90,18 +90,19 @@ void Rows_Do( rowsWork_t todo, const void *on, int rows )
         helpers = StartHelpers();
     }
     nextRow = 0;
-    if ( helpers == 0 || rows <= AT_ONCE ) {
-        DoShare( todo, on, rows );
+    if ( helpers == 0 || rows <= atOnce ) {
+        DoShare( todo, on, 0, rows, atOnce );
         return;
     }
     pthread_mutex_lock( &lock );
     work = todo;
     workOn = on;
     workRows = rows;
+    workAtOnce = atOnce;
     number++;
     pthread_cond_broadcast( &begins );
     pthread_mutex_unlock( &lock );
-    DoShare( todo, on, rows );
+    DoShare( todo, on, 0, rows, atOnce );
     pthread_mutex_lock( &lock );
     work = NULL;                                // who comes now is too late
     while ( busy > 0 ) {

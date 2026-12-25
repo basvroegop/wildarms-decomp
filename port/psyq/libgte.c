@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include "gte.h"
+#include "between.h"
 #include "port.h"
 #include "tables.h"
 
@@ -301,6 +302,7 @@ MATRIX *RotMatrix( SVECTOR *r, MATRIX *m )
 {
     int sx, cx, sy, cy, sz, cz, t;
 
+    Between_Thing( r );
     SineAndCosine( r->vx, &sx, &cx );
     SineAndCosine( r->vy, &sy, &cy );
     SineAndCosine( r->vz, &sz, &cz );
@@ -323,6 +325,7 @@ MATRIX *RotMatrixYXZ( SVECTOR *r, MATRIX *m )
 {
     int sx, cx, sy, cy, sz, cz, t;
 
+    Between_Thing( r );
     SineAndCosine( r->vx, &sx, &cx );
     SineAndCosine( r->vy, &sy, &cy );
     SineAndCosine( r->vz, &sz, &cz );

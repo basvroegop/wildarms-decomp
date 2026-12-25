@@ -25,7 +25,7 @@ press r1                                            # "Sound", and its first row
 wait 4
 press right
 wait 4
-loop 7                                              # to the first row,
+loop 8                                              # to the first row,
     press up
 end
 press up                                            # round to "Back"

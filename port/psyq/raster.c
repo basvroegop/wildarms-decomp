@@ -11,11 +11,13 @@
 // - A texel times a colour counts 0x80 as 1. Texel 0 is not drawn. Bit 15 of a texel says whether it blends, when the
 //   primitive is semi-transparent.
 // - Dithering is only for what is shaded: gouraud or a texture times a colour, never for rectangles.
+#include <string.h>
 #include "port.h"
 #include "raster.h"
 #include "dots.h"
 #include "finer.h"
 #include "corners.h"
+#include "middle.h"
 
 #define FRACTION        12              // bits behind the point of the running values
 #define ONE             ( 1 << FRACTION )
@@ -31,6 +33,7 @@
 #define MODE_PAGE       0x9FF           // what a textured polygon brings itself
 
 static unsigned short   (*memory)[VRAM_W] = vram;       // where the textures are, and where the dots go
+static rowSpace_t       spaces[ROWS_THREADS];           // the first is the game's thread's
 
 /* ===== A row of dots ===== */
 
@@ -39,7 +42,7 @@ static unsigned short   (*memory)[VRAM_W] = vram;       // where the textures ar
 INLINE void Copy( const paint_t *p, unsigned short *dot, int count, unsigned u, unsigned v, texture_t texture, int keep )
 {
     const unsigned short    *line = p->memory[p->pageY + v];
-    const unsigned          set = ( draw.mask & 1 ) << 15;
+    const unsigned          set = ( p->mask & 1 ) << 15;
     int                     i;
 
     for ( i = 0; i < count; i++ ) {
@@ -67,7 +70,7 @@ INLINE int IsCopy( const paint_t *p, const unsigned *value, const int *step )
 INLINE void Row( const paint_t *p, int x, int y, int count, const unsigned *value, const int *step, texture_t texture,
                  int gouraud, int block )
 {
-    static unsigned short colours[VRAM_W], from[VRAM_W];
+    unsigned short  *colours = p->space->colours, *from = p->space->from;
     unsigned short  *dot = &memory[y][x], *start = dot, *end = dot + count;
     const int       *dither = ditherTable[y & 3];
     unsigned        red = value[RED], green = value[GREEN], blue = value[BLUE];
@@ -79,7 +82,7 @@ INLINE void Row( const paint_t *p, int x, int y, int count, const unsigned *valu
         if ( block ) {
             Finer_FlatRow( p, x, y, count, r, g, b );
         }
-        if ( !p->semi && !draw.mask ) {
+        if ( !p->semi && !p->mask ) {
             unsigned short colour = r | g << 5 | b << 10;
 
             while ( dot < end ) {
@@ -94,7 +97,7 @@ INLINE void Row( const paint_t *p, int x, int y, int count, const unsigned *valu
     if ( ( texture == TEX_4BIT || texture == TEX_8BIT ) && !gouraud && !block && IsCopy( p, value, step ) ) {
         u = u >> FRACTION & 0xFF;
         v = v >> FRACTION & 0xFF;
-        if ( draw.mask & 2 ) {
+        if ( p->mask & 2 ) {
             Copy( p, dot, count, u, v, texture, 1 );
         } else {
             Copy( p, dot, count, u, v, texture, 0 );
@@ -180,12 +183,20 @@ INLINE int IsFiner( void )
 
 /* ===== What a primitive is painted with ===== */
 
+static unsigned short   wrapped[256];           // a colour table that goes on at the other side of video memory
+
 static void SetPaint( paint_t *p, int code, unsigned clut )
 {
-    static unsigned short   wrapped[256];
     int                     depth = draw.mode >> 7 & 3;
 
+    p->clipX0 = draw.clipX0;
+    p->clipY0 = draw.clipY0;
+    p->clipX1 = draw.clipX1;
+    p->clipY1 = draw.clipY1;
+    p->mask = draw.mask;
+    p->space = &spaces[0];
     p->memory = memory;
+    p->clut = NULL;
     p->texture = !( code & CODE_TEXTURE ) ? TEX_NONE : depth == 0 ? TEX_4BIT : depth == 1 ? TEX_8BIT : TEX_15BIT;
     p->raw = ( code & CODE_TEXTURE ) && ( code & CODE_RAW );
     p->semi = ( code & CODE_SEMI ) != 0;
@@ -284,6 +295,14 @@ static box_t TextureBox( const paint_t *p, const corner_t *c, int count, int out
 // On the stage, a texture that lies in the game's picture is taken from the stage as well: from the wider one.
 static void TakeFromStage( paint_t *p, const corner_t *c, int count, int outside )
 {
+    if ( draw.part == DRAW_MIDDLE && p->texture == TEX_15BIT && p->pageX < 320 ) {
+        box_t box = TextureBox( p, c, count, outside );
+
+        if ( box.x1 < 320 ) {
+            Middle_TakePicture( box.y0, box.y1, &p->pageX, &p->pageY );
+        }
+        return;
+    }
     if ( draw.part == DRAW_STAGE && p->texture == TEX_15BIT && p->pageX < 320 ) {
         box_t box = TextureBox( p, c, count, outside );
 
@@ -341,16 +360,39 @@ static finer_t BeginFiner( box_t *box, int flat, int fromFine )
     if ( box->x0 > box->x1 || box->y0 > box->y1 ) {
         return FINER_NOT;
     }
-    if ( draw.part != DRAW_STAGE
+    if ( draw.part < DRAW_STAGE
          && ( draw.clipX1 - draw.clipX0 >= WIDE_SCREEN || draw.clipY1 - draw.clipY0 >= HIGH_SCREEN ) ) {
         return FINER_COARSE;
     }
     if ( flat && !fromFine ) {
+        if ( draw.part == DRAW_MIDDLE ) {
+            return FINER_BLOCKS;
+        }
         return Fine_Flat( box->x0, box->y0, box->x1, box->y1 ) ? FINER_BLOCKS : FINER_NOT;
     }
     Fine_Need( box->x0, box->y0, box->x1, box->y1 );
     return fromFine ? FINER_FROM_FINE : FINER_DRAWN;
 }
+
+typedef enum { POLYGON, LINE, SPRITE } kind_t;
+
+// a primitive that will be drawn later, by several cores (see there)
+typedef struct {
+    box_t       box;                            // the dots it may change
+    kind_t      kind;
+    finer_t     finer;
+    int         count, gouraud;                 // of the corners
+    paint_t     paint;
+    corner_t    corners[4];
+} laid_t;
+
+#define LAID            2048
+#define BAND            16                      // rows of the console's
+
+static laid_t   laid[LAID];
+static int      laidCount;
+
+static void LayDown( kind_t kind, const paint_t *p, const corner_t *corners, int count, int gouraud, finer_t finer, const box_t *box );
 
 /* ===== Polygons ===== */
 
@@ -379,7 +421,7 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
     if ( right - left >= 1024 || low->y - top->y >= 512 ) {
         return;                                         // too big for the chip
     }
-    if ( left > draw.clipX1 || right <= draw.clipX0 || top->y > draw.clipY1 || low->y <= draw.clipY0 ) {
+    if ( left > p->clipX1 || right <= p->clipX0 || top->y > p->clipY1 || low->y <= p->clipY0 ) {
         return;
     }
     // twice the area; its sign says on which side of the long edge the middle corner lies
@@ -398,12 +440,12 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
     if ( c1->x <= from->x ) { from = c1; }
     if ( c2->x < from->x || ( c2->x == from->x && from == c1 ) ) { from = c2; }
 
-    last = Min( low->y - 1, draw.clipY1 );
-    for ( y = Max( top->y, draw.clipY0 ); y <= last; y++ ) {
+    last = Min( low->y - 1, p->clipY1 );
+    for ( y = Max( top->y, p->clipY0 ); y <= last; y++ ) {
         int         edge = EdgeAt( top, low, y );
         int         bend = y < mid->y ? EdgeAt( top, mid, y ) : EdgeAt( mid, low, y );
-        int         x0 = Max( area > 0 ? edge : bend, draw.clipX0 );
-        int         x1 = Min( ( area > 0 ? bend : edge ) - 1, draw.clipX1 );
+        int         x0 = Max( area > 0 ? edge : bend, p->clipX0 );
+        int         x1 = Min( ( area > 0 ? bend : edge ) - 1, p->clipX1 );
         unsigned    value[VALUES];
 
         if ( x0 > x1 ) {
@@ -466,6 +508,10 @@ static void Polygon( const unsigned long *word )
     TakeFromStage( &paint, corners, count, 0 );
     if ( IsFiner() ) {
         finer = BeginPolygon( &paint, corners, count, gouraud, &box );
+        if ( draw.part == DRAW_MIDDLE ) {
+            LayDown( POLYGON, &paint, corners, count, gouraud, finer, &box );
+            return;
+        }
         if ( finer == FINER_DRAWN || finer == FINER_FROM_FINE ) {
             Finer_Polygon( &paint, corners, count, gouraud, finer == FINER_FROM_FINE );
         }
@@ -513,7 +559,7 @@ static void Segment( const paint_t *p, const corner_t *a, const corner_t *b )
         int         y = a->y + ( steps ? NearestDown( dy * i, steps ) : 0 );
         unsigned    value[VALUES] = { 0 };
 
-        if ( x < draw.clipX0 || x > draw.clipX1 || y < draw.clipY0 || y > draw.clipY1 ) {
+        if ( x < p->clipX0 || x > p->clipX1 || y < p->clipY0 || y > p->clipY1 ) {
             continue;
         }
         for ( k = RED; k <= BLUE; k++ ) {
@@ -544,6 +590,13 @@ static void Line( const unsigned long *word, int length )
             box_t box = { Min( from.x, to.x ) - 1, Min( from.y, to.y ) - 1, Max( from.x, to.x ) + 1, Max( from.y, to.y ) + 1 };
 
             finer = BeginFiner( &box, 0, 0 );
+            if ( draw.part == DRAW_MIDDLE ) {
+                corner_t corners[2] = { from, to };
+
+                LayDown( LINE, &paint, corners, 2, 1, finer, &box );
+                from = to;
+                continue;
+            }
             if ( finer == FINER_DRAWN ) {
                 Finer_Line( &paint, &from, &to );
             }
@@ -560,22 +613,42 @@ static void Line( const unsigned long *word, int length )
 
 /* ===== Rectangles ===== */
 
+// w x h dots from the corner on, which has the first texel
+static void Sprite( const paint_t *p, const corner_t *corner, int w, int h, sink_t sink )
+{
+    static const int    step[VALUES] = { 0, 0, 0, ONE, 0 };
+    int                 x0 = Max( corner->x, p->clipX0 ), x1 = Min( corner->x + w - 1, p->clipX1 );
+    int                 last = Min( corner->y + h - 1, p->clipY1 ), i;
+    unsigned            value[VALUES];
+
+    if ( x0 > x1 ) {
+        return;
+    }
+    for ( i = 0; i < VALUES; i++ ) {
+        value[i] = corner->v[i] * ONE;
+    }
+    value[TEX_U] += ( x0 - corner->x ) * ONE;
+    for ( i = Max( corner->y, p->clipY0 ); i <= last; i++ ) {
+        value[TEX_V] = ( corner->v[TEX_V] + i - corner->y ) * ONE;
+        rows[sink][0][p->texture]( p, x0, i, x1 - x0 + 1, value, step );
+    }
+}
+
 static void Rectangle( const unsigned long *word )
 {
     static const int    sizes[4] = { 0, 1, 8, 16 };
-    static const int    step[VALUES] = { 0, 0, 0, ONE, 0 };
     int                 code = *word >> 24;
-    int                 w = sizes[code >> 3 & 3], h = w;
-    int                 x, y, x0, x1, last, i;
-    unsigned            clut = 0, value[VALUES];
+    int                 w = sizes[code >> 3 & 3], h = w, i;
+    unsigned            clut = 0;
     corner_t            corner;
     paint_t             paint;
     finer_t             finer = FINER_NOT;
+    box_t               box;
 
     SetColour( &corner, *word++ );
     SetPlace( &corner, word++ );
-    x = Signed11( corner.x - draw.stageX ) + draw.stageX;
-    y = Signed11( corner.y - draw.stageY ) + draw.stageY;
+    corner.x = Signed11( corner.x - draw.stageX ) + draw.stageX;
+    corner.y = Signed11( corner.y - draw.stageY ) + draw.stageY;
     corner.v[TEX_U] = corner.v[TEX_V] = 0;
     if ( code & CODE_TEXTURE ) {
         SetTexel( &corner, *word );
@@ -587,41 +660,110 @@ static void Rectangle( const unsigned long *word )
     }
     SetPaint( &paint, code, clut );
     paint.dither = 0;
-    x0 = Max( x, draw.clipX0 );
-    x1 = Min( x + w - 1, draw.clipX1 );
-    last = Min( y + h - 1, draw.clipY1 );
-    if ( x0 > x1 ) {
+    box.x0 = Max( corner.x, draw.clipX0 );
+    box.x1 = Min( corner.x + w - 1, draw.clipX1 );
+    if ( box.x0 > box.x1 ) {
         return;
     }
-    if ( draw.part != DRAW_USUAL ? draw.part == DRAW_STAGE : fineBy > 1 ) {
-        box_t       box = { x, y, x + w - 1, y + h - 1 };
-        corner_t    corners[4];
+    box.y0 = corner.y;
+    box.y1 = corner.y + h - 1;
+    if ( draw.part != DRAW_USUAL ? draw.part != DRAW_CONSOLE : fineBy > 1 ) {
+        corner_t corners[4];
 
         for ( i = 0; i < 4; i++ ) {
             corners[i] = corner;
-            corners[i].x = x + i % 2 * w;
-            corners[i].y = y + i / 2 * h;
+            corners[i].x += i % 2 * w;
+            corners[i].y += i / 2 * h;
             corners[i].v[TEX_U] += i % 2 * w;
             corners[i].v[TEX_V] += i / 2 * h;
         }
         TakeFromStage( &paint, corners, 4, 1 );
         if ( fineBy > 1 ) {
             finer = BeginFiner( &box, 1, IsFromFine( &paint, corners, 4, 1 ) );
+            if ( draw.part == DRAW_MIDDLE ) {
+                LayDown( SPRITE, &paint, corners, 4, 0, finer, &box );
+                return;
+            }
         }
         if ( finer == FINER_FROM_FINE ) {
             Finer_Polygon( &paint, corners, 4, 0, 1 );
         }
     }
-    for ( i = 0; i < VALUES; i++ ) {
-        value[i] = corner.v[i] * ONE;
-    }
-    value[TEX_U] += ( x0 - x ) * ONE;
-    for ( i = Max( y, draw.clipY0 ); i <= last; i++ ) {
-        value[TEX_V] = ( corner.v[TEX_V] + i - y ) * ONE;
-        rows[finer == FINER_BLOCKS ? DOTS_AND_BLOCKS : DOTS][0][paint.texture]( &paint, x0, i, x1 - x0 + 1, value, step );
-    }
+    Sprite( &paint, &corner, w, h, finer == FINER_BLOCKS ? DOTS_AND_BLOCKS : DOTS );
     if ( finer == FINER_COARSE ) {
-        Fine_Coarse( x0, Max( y, draw.clipY0 ), x1, last );
+        Fine_Coarse( box.x0, box.y0, box.x1, box.y1 );
+    }
+}
+
+/* ===== Several cores at once ===== */
+
+// A picture between two of the game's (middle.c) has to be ready in what is left of a vertical blank. When it is a finer one, its
+// primitives are only laid down here at first, and then drawn in bands of some rows, each by whatever thread is free. In every
+// band they come in their order, so all dots are the same as when they were drawn one after another. The console's dots of such
+// a picture are of no use: nothing is drawn there, or something that nobody reads.
+static void PaintLaid( const laid_t *l, const paint_t *p )
+{
+    const corner_t *c = l->corners;
+
+    if ( l->finer != FINER_BLOCKS ) {
+        if ( l->kind == LINE ) {
+            Finer_Line( p, &c[0], &c[1] );
+        } else {
+            Finer_Polygon( p, c, l->count, l->gouraud, l->finer == FINER_FROM_FINE );
+        }
+    } else if ( l->kind == SPRITE ) {
+        Sprite( p, c, c[3].x - c[0].x, c[3].y - c[0].y, DOTS_AND_BLOCKS );
+    } else {
+        Triangle( p, &c[0], &c[1], &c[2], l->gouraud, DOTS_AND_BLOCKS );
+        if ( l->count == 4 ) {
+            Triangle( p, &c[1], &c[2], &c[3], l->gouraud, DOTS_AND_BLOCKS );
+        }
+    }
+}
+
+static void PaintBand( const void *on, int who, int from, int to )
+{
+    const laid_t *l = on;
+
+    for ( ; l < &laid[laidCount]; l++ ) {
+        if ( l->box.y0 <= MIDDLE_TOP + to && l->box.y1 >= MIDDLE_TOP + from - 1 ) {     // a row to spare: corners lie between dots
+            paint_t paint = l->paint;
+
+            paint.clipY0 = Max( paint.clipY0, MIDDLE_TOP + from );
+            paint.clipY1 = Min( paint.clipY1, MIDDLE_TOP + to - 1 );
+            paint.space = &spaces[who];
+            PaintLaid( l, &paint );
+        }
+    }
+}
+
+void Raster_DrawLaid( void )
+{
+    if ( laidCount ) {
+        Rows_Do( PaintBand, laid, MIDDLE_ROWS, BAND );
+        laidCount = 0;
+    }
+}
+
+static void LayDown( kind_t kind, const paint_t *p, const corner_t *corners, int count, int gouraud, finer_t finer, const box_t *box )
+{
+    laid_t *l = &laid[laidCount];
+
+    if ( finer == FINER_NOT ) {
+        return;
+    }
+    l->kind = kind;
+    l->finer = finer;
+    l->box = *box;
+    l->count = count;
+    l->gouraud = gouraud;
+    l->paint = *p;
+    memcpy( l->corners, corners, count * sizeof( *corners ) );
+    if ( ( finer == FINER_FROM_FINE && p->pageY + 255 >= MIDDLE_TOP ) || p->clut == wrapped ) {
+        Raster_DrawLaid();                              // it takes what lies there already, maybe in another band
+        PaintLaid( l, &l->paint );
+    } else if ( ++laidCount == LAID ) {
+        Raster_DrawLaid();
     }
 }
 
@@ -631,6 +773,9 @@ void Raster_Draw( const unsigned long *word, int length )
 {
     int code = *word >> 24;
 
+    if ( middleTakes ) {
+        Middle_Take( word, length );
+    }
     if ( code < 0x40 ) {
         Polygon( word );
     } else if ( code < 0x60 ) {
