@@ -19,7 +19,7 @@ folder="$(mktemp -d)"
 out="$folder/wildarms-mac"
 mkdir -p "$out/build/port/wasm" "$out/port/sys" "$out/port/wasm" "$out/port/tests" "$out/ready"
 cp -r build/port/wasm/c build/port/wasm/include "$out/build/port/wasm/"
-cp build/main.elf build/ut0.elf "$out/build/"                       # for the scripted player of check.sh: where the game's variables are
+cp port/names.txt "$out/port/"                                      # for the scripted player of check.sh: where the game's variables are
 cp -r port/wasm/outside port/wasm/host.mk "$out/port/wasm/"
 cp port/sys/http.c port/sys/nettext.c port/sys/net.h port/sys/sdl.h port/sys/places.h "$out/port/sys/"
 cp port/tests/newgame.play port/tests/names.play "$out/port/tests/"
@@ -37,7 +37,7 @@ program="$PWD/build/port/wasm/x86-64/wildarms"
 export WILDARMS_DISC="$PWD/disc/Wild Arms (USA).bin"
 . port/package/mac/runs.sh
 played="$folder/played"
-mkdir -p "$played/build" && ln -s "$out/port" "$played/port" && ln -s "$out"/build/*.elf "$played/build/"
+mkdir "$played" && ln -s "$out/port" "$played/port"
 ( cd "$played" && runs "$program" && find . \( -name '*.png' -o -name '*.wav' \) | sort | xargs sha256sum > "$out/port/package/mac/sums.txt" )
 wc -l "$out/port/package/mac/sums.txt"
 

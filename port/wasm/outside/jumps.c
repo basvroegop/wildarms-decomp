@@ -45,5 +45,5 @@ void w2c_env_Host_LongJump( struct w2c_env *unused, u32 address, u32 gives )
     }
     *w2c_game_0x5F_stack_pointer( running ) = places[i].stack;
     value = gives;
-    _longjmp( places[i].jump, 1 );
+    LONGJMP( places[i].jump, 1 );
 }

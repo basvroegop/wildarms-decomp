@@ -64,7 +64,7 @@ SHAPES = {
     '16x9-4x-plain': ('--aspect=16:9', '--resolution=4', '--no-smooth', '--no-dither'),
 }
 # what may differ 220 frames into the battle, which has come 46 frames sooner: clocks, voices, and the field's lists for drawing
-CODE_END = 0xC7000                                  # the functions lie below it (build/main.elf)
+CODE_END = 0xC7000                                  # the functions lie below it (port/names.txt)
 CLOCKS = {'layerTilePrims', 'voiceFrames', 'voiceSlots', 'voiceSfx', 'frameTimer'}
 
 
@@ -161,9 +161,9 @@ def fade():
 
 def symbols():
     """[(address, name)] of the game's functions and variables"""
-    text = subprocess.run(['nm', '-n', 'build/main.elf'], stdout=subprocess.PIPE, check=True).stdout.decode()
-    found = [(int(line.split()[0], 16), line.split()[2]) for line in text.splitlines() if len(line.split()) == 3]
-    return [(at, name) for at, name in found if 0x80010000 <= at < 0x80200000 and '.' not in name]
+    lines = Path('port/names.txt').read_text().partition('\nmodule main\n')[2].partition('\nmodule ')[0].splitlines()
+    words = [line.split() for line in lines]
+    return sorted((int(word[1], 16), word[-1]) for word in words if word[0] in 'fvaFVA')
 
 
 def owner(places, at):

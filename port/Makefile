@@ -1,7 +1,9 @@
 # The native port: port/pk make -C port -j8. Output: build/port/wildarms.
 #
-# Needs a finished matching build (tools/dk make split, tools/dk make -j8): the symbol tables of build/<module>.elf
-# say where the game's data lives in memory (port/README.md, "How the data and the overlays work").
+# port/names.txt says where the game's data lives in memory (port/README.md, "How the data and the overlays work"). It is made from
+# the finished matching build, which nothing else here needs:
+#     make -C port names          writes it anew: after a name, a type's size or a source file of the game has changed
+#     make -C port check-names    says whether it is what the matching build gives
 ROOT    := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 ifneq ($(CURDIR),$(ROOT))
 # everything runs from the root of the checkout, as in the matching build
@@ -21,6 +23,8 @@ include port/wasm/host.mk
 else
 
 OUT     := build/port
+# the headers of the console's library: the port's own, or Sony's, SDK=include/psyq (port/include/psyq/README.md)
+SDK     := port/include/psyq
 PROGRAM := $(OUT)/wildarms
 CC      := gcc -m32
 OBJCOPY := objcopy
@@ -40,7 +44,10 @@ endif
 
 MODULES := boot opening main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 'cdgd%02g' 0 20) \
            $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
-$(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf is missing: run tools/dk make split && tools/dk make -j8)))
+LIST    := port/names.txt
+# the C files of a module, as the list has them
+SOURCES  = $(patsubst source=%,%,$(filter source=%,$(LINES_$(1))))
+$(foreach w,$(shell sed -n -e 's/^module //p' -e 's/^source /source=/p' $(LIST)),$(if $(filter source=%,$(w)),$(eval LINES_$(now) += $(w)),$(eval now := $(w))))
 
 # make -C port WASM=1: a 64-bit program, in build/port/wasm (port/README.md, "64 bits")
 ifdef WASM
@@ -53,23 +60,22 @@ else
 GAME_CFLAGS := -std=gnu89 -O1 -g1 -w -fcommon -fwrapv -fno-strict-aliasing -fno-aggressive-loop-optimizations \
     -fno-builtin -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-delete-null-pointer-checks -fno-asynchronous-unwind-tables \
     -ffunction-sections -fcf-protection=none -mno-sse -mno-mmx \
-    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -Iinclude/psyq -Isrc \
+    -DNON_MATCHING -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -Iinclude -I$(SDK) -Isrc \
     -include port/include/game.h
-# The port's own code. port/psyq/ sees the SDK's headers, port/sys/ the host's.
+# The port's own code. port/psyq/ sees the headers of the console's library, port/sys/ the host's.
 PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers
 PSYQ_CFLAGS := -std=gnu11 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-builtin -fno-tree-loop-distribute-patterns -fno-pic -fno-pie \
     -fno-omit-frame-pointer \
-    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem include/psyq -Iport/sys
+    -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem $(SDK) -Iport/sys
 SYS_CFLAGS  := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g $(PORT_WARN) -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer
 
 # The variables of the game's C and of the libraries go to two sections of their own, which port/sys/program.c brings
 # back to their first state when a program starts. port/sys/ keeps its own: it is the console and the player's machine.
 RENAME_DATA := --rename-section .data=program_data --rename-section .bss=program_bss
 
-HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h)
-PORT_H   := $(wildcard port/include/*.h port/sys/*.h port/psyq/*.h)
+HEADERS  := $(wildcard include/*.h include/*/*.h port/include/*.h $(SDK)/*.h $(SDK)/*/*.h)
+PORT_H   := $(wildcard port/include/*.h $(SDK)/*.h $(SDK)/*/*.h port/sys/*.h port/psyq/*.h)
 MODTOOL  := $(OUT)/tools/modtool
-NAMES    := $(OUT)/psyq.names
 
 PSYQ_O   := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))
 PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c))
@@ -92,19 +98,18 @@ $(OUT)/tools/wavcheck: port/tools/wavcheck.c
 	@mkdir -p $(@D)
 	gcc -O2 -Wall -o $@ $< -lm
 
-# every function of the PsyQ libraries, in main, boot, opening and the map programs' start-up code
-$(NAMES): build/main.elf
-	@mkdir -p $(@D)
-	cat asm/*/psyq/*.s asm/*/psyq/*/*.s | sed -n 's/^glabel \([^ ,]*\).*/\1/p' | sort -u > $@
+# the library functions get "psx_" in front
+$(OUT)/psyq.names: $(LIST) $(MODTOOL)
+	@$(MODTOOL) $(MODFLAGS) psyq > $@
 
-# One module: its C files (the ones its linker script names) compiled, the globals made absolute, the functions
+# One module: its C files compiled, the globals made absolute, the functions
 # renamed. The object is build/port/<module>/<path>.o.
 define MODULE_RULES
-$(1)_O := $$(patsubst build/$(1)/%,$(OUT)/$(1)/%,$$(sort $$(shell grep -o 'build/$(1)/src/[^ ()]*\.o' build/$(1).ld)))
+$(1)_O := $$(patsubst %.c,$(OUT)/$(1)/%.o,$$(call SOURCES,$(1)))
 
-$(OUT)/$(1)/names: build/$(1).elf $(MODTOOL) $(NAMES)
+$(OUT)/$(1)/names: $(LIST) $(MODTOOL)
 	@mkdir -p $$(@D)
-	@$(MODTOOL) $(MODFLAGS) names $(NAMES) $(1) > $$@
+	@$(MODTOOL) $(MODFLAGS) names $(1) > $$@
 
 $(OUT)/$(1)/%.o: %.c $(OUT)/$(1)/names $$(HEADERS) port/Makefile
 	@mkdir -p $$(@D)
@@ -131,12 +136,11 @@ $(OUT)/game/%.o: port/game/%.c $(OUT)/main/names $(HEADERS) $(wildcard port/game
 $(OUT)/psyq/finer.o: PSYQ_CFLAGS += -O3 -fomit-frame-pointer -msse2 -mfpmath=sse -mstackrealign
 $(OUT)/sys/fine.o $(OUT)/sys/screen.o: SYS_CFLAGS += -O3 -msse2 -mstackrealign
 
-$(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(NAMES) port/Makefile
+$(OUT)/psyq/%.o: port/psyq/%.c $(PORT_H) $(OUT)/psyq.names port/Makefile
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(CC) $(PSYQ_CFLAGS) -c -o $@ $<
-	@sed 's/\(.*\)/$(LEAD)\1 $(LEAD)psx_\1/' $(NAMES) > $@.names
-	@$(OBJCOPY) $(RENAME_DATA) --redefine-syms=$@.names $@
+	@$(OBJCOPY) $(RENAME_DATA) --redefine-syms=$(OUT)/psyq.names $@
 
 $(OUT)/sys/%.o: port/sys/%.c $(PORT_H) port/Makefile
 	@mkdir -p $(@D)
@@ -154,8 +158,8 @@ $(OUT)/sys/%.o: port/sys/%.S port/Makefile
 	@mkdir -p $(@D)
 	@$(CC) -c -o $@ $<
 
-$(OUT)/modules.s: $(MODTOOL) $(NAMES) $(foreach m,$(MODULES),build/$(m).elf)
-	$(MODTOOL) $(MODFLAGS) table $(NAMES) $(MODULES) > $@
+$(OUT)/modules.s: $(MODTOOL) $(LIST)
+	$(MODTOOL) $(MODFLAGS) table $(MODULES) > $@
 
 $(OUT)/modules.o: $(OUT)/modules.s
 	$(CC) -c -o $@ $<
@@ -229,10 +233,25 @@ other: $(OUT)/wildarms-other
 zeroes:
 	@$(MAKE) --no-print-directory -C port ZEROES=1 OUT=build/port/zeroes CC="$(CC) -ftrivial-auto-var-init=zero"
 
+# The list, from the matching build (tools/dk make split, tools/dk make -j8). The names of the library functions are in its assembly alone.
+MAKENAMES := $(OUT)/tools/makenames
+$(MAKENAMES): port/tools/makenames.c port/tools/symbols.c port/tools/symbols.h
+	@mkdir -p $(@D)
+	gcc -O2 -Wall -o $@ $(filter %.c,$^)
+$(OUT)/names.txt: $(MAKENAMES) $(foreach m,$(MODULES),$(wildcard build/$(m).elf build/$(m).ld))
+	@$(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,echo "build/$(m).elf is missing: run tools/dk make split && tools/dk make -j8"; exit 1;)) true
+	@cat asm/*/psyq/*.s asm/*/psyq/*/*.s | sed -n 's/^glabel \([^ ,]*\).*/\1/p' | sort -u > $(OUT)/library.txt
+	@$(MAKENAMES) $(OUT)/library.txt $(MODULES) > $@
+names: $(OUT)/names.txt
+	@cmp -s $< $(LIST) && echo "$(LIST) stays as it is" || { cp $< $(LIST); echo "$(LIST) is new: look at it with git diff, and commit it"; }
+check-names: $(OUT)/names.txt
+	@diff $(LIST) $< > $(OUT)/names.diff && echo "$(LIST) is what the matching build gives: OK" || \
+	    { head -20 $(OUT)/names.diff; echo "$(LIST) is behind (< it, > the matching build): make -C port names"; exit 1; }
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all clean state-parts other zeroes
+.PHONY: all clean state-parts other zeroes names check-names
 endif
 endif
 endif

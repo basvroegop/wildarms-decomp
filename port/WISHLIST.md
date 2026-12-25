@@ -180,7 +180,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
 | port 6 | Android, with two screens | needs the 64-bit program, which is there |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
-| installer | It builds the game on the player's machine, from their own disc | begins in the place of the first lane that ends; see below |
+| installer | It builds the game on the player's machine, from their own disc | the build needs nothing any more that a player lacks but a compiler; next come the lanes of `STUDY-INSTALLER.md` |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -271,17 +271,14 @@ What could still be done: a button that keeps or takes up at once, without the m
 - *Within `CDSTG.BIN`* a change in one map refuses the whole mod when another part of it is code. One could offer the rest without that part; it was left out, for half a mod is not what its maker made.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away: the player brings the disc image, and nothing else has to be found or
-installed by hand. A build takes four things today that a player does not have:
-- *Sony's headers* (PsyQ), which we may not give: some 25 of them are used. In their place come headers of our own, with the same names, types and macros, written from what the port's `port/psyq/` does and not
-  copied. The matching build goes on with the real ones; that the port is the same with either is to be shown by comparing the programs.
-- *The finished matching build*: the port reads the names and addresses from `build/<module>.elf`, all 165 of them, and the names of the library from `asm/`. A list made once from them can go into the repository when it has only names,
-  addresses and sizes, and nothing of the game's content. With it the player needs no splat, no old compiler and no byte gate.
-- *The pieces of data* that `src/` takes from `asm/` by `INCLUDE_ASM` and `INCLUDE_RODATA`: what the port needs of them has to come from the player's disc.
-- *A compiler*: a Steam Deck and a Windows PC have none. To look at: one that is a single download, needs no installation and builds for every system from every system (zig, which is clang; its licence allows it). Then the
-  question is also whether the 32-bit program stays for Linux and Windows, or the 64-bit one (C, wasm, C) becomes the only one.
+installed by hand. A build took four things that a player does not have (2026-12-25):
+- *Sony's headers* (PsyQ): done. The port has its own, `port/include/psyq/`, and gives the same program with either.
+- *The finished matching build*: done. `port/names.txt` has the names, addresses and sizes that the port took from it, and nothing of the game's content.
+- *The pieces of data* that `src/` takes from `asm/` by `INCLUDE_ASM` and `INCLUDE_RODATA`: none are needed, the port reads them from the disc while it runs.
+- *A compiler*: studied and tried, with a proposal, the lanes that are left and what the user has to decide: `STUDY-INSTALLER.md`. In short: zig, and the 64-bit program for every system.
 
 What the player sees: one thing to start, which asks for the disc image (or finds it), checks it, says how far it is, puts the finished game where it belongs with an entry for Steam or the desktop, and can do the same again for a
-newer version without touching saves and settings. How long it takes on a Steam Deck is to be measured.
+newer version without touching saves and settings.
 
 **The Mac** (user, 2026-12-24; to be tried on an Apple M2 with macOS 26). Not a matter of compiling once more:
 - macOS runs no 32-bit programs, and ours is one because the files of the disc hold addresses of 4 bytes (`README.md`, "Decisions").

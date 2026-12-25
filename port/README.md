@@ -3,9 +3,9 @@
 The game's own C (`src/`) compiled for x86 Linux, with native versions of the 177 PsyQ library functions it calls. No
 MIPS code is run or translated. The matching decompilation stays what it is: **the port never changes a byte of it**.
 
-You bring your own disc (BIN/CUE) and the PsyQ headers, as for the decompilation. Nothing of the game, the SDK or
-the console goes into this repository or into a published build: a built program holds the game's code and its texts,
-so everybody builds their own.
+You bring your own disc (BIN/CUE); the port builds without the matching build and without Sony's headers. Nothing of the
+game, the SDK or the console goes into this repository or into a published build: a built program holds the game's code
+and its texts, so everybody builds their own.
 
 ## Decisions
 
@@ -48,11 +48,15 @@ so everybody builds their own.
 
 ## Build and run
 
-The port needs a finished matching build: its symbol tables (`build/<module>.elf`) say where the data lives.
-
-    tools/dk make split && tools/dk make -j8
     port/pk make -C port -j8
     port/pk timeout 60 build/port/wildarms --headless --fast --log=all --frames=300
+
+**No matching build is needed.** Where the game's data lives in memory says `port/names.txt`: the names, addresses and sizes of every program and overlay, the C files of each, and which parts of a program
+are no data. It holds nothing of what the game has at those addresses. The list is made from the matching build, so after a change of names, types or files in `src/`, `include/` or `config/`:
+
+    tools/dk make split && tools/dk make -j8       # the matching build
+    port/pk make -C port check-names               # is the list what the matching build gives?
+    port/pk make -C port names                     # writes it anew; then commit it
 
 The disc is `disc/Wild Arms (USA).bin`, or `--disc=PATH` or `$WILDARMS_DISC`. The game starts as on the console: the logos,
 the opening film, the title. Options, most of them for tests:
@@ -194,7 +198,7 @@ through Steam; those of step 6 and 7 not yet.
 
 ## For Windows
 
-The same program for 32-bit Windows (10 or later, on any 64-bit one), built on Linux with mingw. It takes the same finished matching build:
+The same program for 32-bit Windows (10 or later, on any 64-bit one), built on Linux with mingw. It takes the same files:
 
     docker build -t wildarms-windows -f port/docker/Dockerfile.windows port/docker
     WILDARMS_IMAGE=wildarms-windows port/pk make -C port WINDOWS=1 -j8            # build/port/windows/wildarms.exe
@@ -248,6 +252,9 @@ controllers, settings, save states, mods, maps, achievements. A package for Linu
 
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
+
+**With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out. The program for Windows (`HOST=windows`, `port/wasm/outside/windows/`) is a
+first version without a window.
 
 ### Where the line is
 
@@ -478,8 +485,8 @@ are the game's: the pocket watch from the tools as it is, and the goblet from it
 ## How the data and the overlays work
 
 **Data.** 2 MB at 0x80000000 is the console's RAM. The program loader reads `WILDARMS.EXE` into it, as the BIOS did, so
-all tables, texts and variables are where retail has them. `port/tools/modtool.c` reads the symbol table of each
-matching `build/<module>.elf` and makes every global in the compiled C an absolute address. So nothing is converted,
+all tables, texts and variables are where retail has them. `port/tools/modtool.c` takes the names of each
+module from `port/names.txt` and makes every global in the compiled C an absolute address. So nothing is converted,
 commons shared with the libraries need no care, pointers inside the data are right, and loading an overlay again
 resets its data. String literals and the few `static`s that have no symbol are native.
 
@@ -1363,7 +1370,7 @@ the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still pa
 **What cannot work**
 
 - **Machine code.** The game's code is compiled into the port from C, and the disc's is never run. So a mod that changes code would do nothing, or half of what it should, and is refused, with the name of the file on the disc where that is.
-  `modtool` writes down, from the matching build, which bytes of all 165 programs and overlays are functions, tables of a `switch` and other parts between them; the rest is the game's data. A word that leads to a function may be changed so that it leads to another
+  the build writes down (`makenames.c`, in `port/names.txt`) which bytes of all 165 programs and overlays are functions, tables of a `switch` and other parts between them; the rest is the game's data. A word that leads to a function may be changed so that it leads to another
   one that the game has. One that leads anywhere else is new code. So a mod of numbers, texts, pictures, scripts, sound and films works, and one with new behaviour needs that behaviour written here.
 - **What the port has in itself.** Some 160 short texts of the program are compiled in too, nearly all patterns such as `%4d`. On the screen one sees "OK?", "MISS!", "No" with a number, "O T D E ?" and
   "DEBUG MODE". They stay as they are; a mod that changes nothing else is refused, and otherwise the page says how many bytes do nothing.
@@ -1795,7 +1802,9 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
   desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs,
   `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
+- `port/names.txt`: where everything of the game lies in the console's memory ("Build and run").
 - `port/layout.ld`: where the variables lie (decision 3).
+- `port/include/psyq/`: the port's own headers in place of Sony's; its `README.md` says how to compare the two.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
@@ -1813,7 +1822,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/sys/windows/`: what Windows does differently; see "For Windows".
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
-- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: what both know of the matching build); `compare.py`, for pictures and
+- `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
 - `port/package/`: the packages for Linux (32 and 64 bits) and Windows: SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.
