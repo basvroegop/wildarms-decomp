@@ -1,0 +1,35 @@
+# given.play -- who gets a button of the game's that is the one of the speed too:  slot=N,bit=2|128 (R2 or square),taken=0|1 (in a battle)
+include port/tests/load.play
+let held : padHeld:4
+wait 60
+if bit == 2
+    hold r2
+else
+    hold square
+end
+wait 6
+if held !& bit
+    fail the game does not get it on the field
+end
+hold none
+wait 10
+battle 40 3
+menu max 2500
+if bit == 2
+    hold r2
+else
+    hold square
+end
+wait 6
+if taken == 1
+    if held & bit
+        fail the game gets it in a battle
+    end
+else
+    if held !& bit
+        fail the game does not get the only button of an action
+    end
+end
+hold none
+wait 10
+stop

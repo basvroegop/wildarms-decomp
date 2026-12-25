@@ -16,8 +16,8 @@ Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole num
 Settings: press both sticks (L3 + R3) or F1 at any moment, or open Options in the game's own menu, where they are
 behind Screen, Sound, Controller, Map and Settings: full screen, picture size, picture shape, black strips,
 resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the maps, the way into a
-battle, the 255 item fix, fast forward, the start (with or without the film). On the title and where you choose a save,
-Triangle (Y) opens them too.
+battle, the speed of battles, the 255 item fix, fast forward, the start (with or without the film). On the title and
+where you choose a save, Triangle (Y) opens them too.
 "Quit game" at the end of them ends the program: press it twice. What you have not saved is lost.
 They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
 open over a film or while a save is read or written.
@@ -46,6 +46,9 @@ Battle transition: "Fast" lets the field fade over into the battle, where everyb
   breaks up, and without the scene at the start of a battle. Battles that belong to the story fade to black and keep that scene.
 Enemy HP bars: a small bar over each enemy in a battle shows how much HP it has left, always or, with "After Analyze", only
 for the kinds of enemy on which you have cast that spell. It tells nothing about bosses, so they have a bar with "Always" only.
+Battle Speed: battles go 2 or 3 times as fast; their menus and messages keep their pace, and so does the music. In a battle
+the left stick pressed (L3; keyboard: F) changes it, for the next battles too. The upper right corner shows it. Another
+button: Options, Controller, "Controller Config.".
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
 Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold

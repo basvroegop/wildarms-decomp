@@ -70,6 +70,9 @@ static const choice_t hpBars[] = {
 static const choice_t itemFixes[] = {
     { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
 };
+static const choice_t battleSpeeds[] = {
+    { "1", "1 x", "--battle-speed=1" }, { "2", "2 x", "--battle-speed=2" }, { "3", "3 x", "--battle-speed=3" }, {}
+};
 static const choice_t speeds[] = {
     { "off", "Off", "--fast-forward=off" }, { "2", "2 x", "--fast-forward=2" }, { "3", "3 x", "--fast-forward=3" },
     { "4", "4 x", "--fast-forward=4" }, {}
@@ -194,6 +197,8 @@ static const setting_t settings[] = {
       .help = { "Show remaining items at each location", "on world map." } },
     { .name = "battle", .page = PAGE_SETTINGS, .label = "Battle transition", .value = &quickWipe, .choices = wipes,
       .help = { "Fast: the field fades into the battle,", "where everybody is ready." } },
+    { .name = "battlespeed", .page = PAGE_SETTINGS, .label = "Battle Speed", .value = &battleSpeed, .choices = battleSpeeds,
+      .help = { "Fights go faster, menus and messages", "do not. L3 in a battle changes it." } },
     { .name = "enemyhp", .page = PAGE_SETTINGS, .label = "Enemy HP bars", .value = &enemyBars, .choices = hpBars,
       .help = { "A bar at each enemy with what is left.", "Or only once Analyze has told its HP." } },
     { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
@@ -202,13 +207,15 @@ static const setting_t settings[] = {
       .help = { "The game, not the music. Its buttons:", "Options, Controller Config." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Boot", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next six are rows of the game's
+    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next eight are rows of the game's
     // "Controller Config." (port/game/controller.c).
     { .name = "achievements", .value = &achievements, .choices = achieves },
     { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
       .oldName = "largemapbutton", .oldOption = "--large-map-button=" },
     { .name = "mapbutton2", .value = &mapButtons[1], .choices = buttonNames, .option = "--map-button2=",
       .oldName = "largemapbutton2", .oldOption = "--large-map-button2=" },
+    { .name = "battlespeedbutton", .value = &battleSpeedButtons[0], .choices = buttonNames, .option = "--battle-speed-button=" },
+    { .name = "battlespeedbutton2", .value = &battleSpeedButtons[1], .choices = buttonNames, .option = "--battle-speed-button2=" },
     { .name = "forwardhold", .value = &forwardButtons[0][0], .choices = buttonNames, .option = "--forward-hold=" },
     { .name = "forwardhold2", .value = &forwardButtons[0][1], .choices = buttonNames, .option = "--forward-hold2=" },
     { .name = "forwardswitch", .value = &forwardButtons[1][0], .choices = buttonNames, .option = "--forward-switch=" },

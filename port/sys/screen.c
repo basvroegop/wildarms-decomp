@@ -149,10 +149,12 @@ static void PutOver( const displayArea_t *from, int by, int row, unsigned *to )
         MiniMap_DrawSmall( to, row, from->w, from->h, by );
         StartLine_Draw( to, row, from->w, from->h, from->more, by );
     }
-    if ( from == &area && ( Rush_IsLight() ? Clock_Speed() > 1 : Forward_IsOn() ) ) {
-        Forward_DrawSign( to, row, from->w, from->h, from->more, by );
-    }
     if ( from == &area ) {
+        if ( Forward_IsOn() && ( Clock_Speed() > 1 || !Rush_IsLight() ) ) {
+            Forward_DrawSign( to, row, from->w, from->h, from->more, by );
+        } else {
+            BattleSpeed_DrawSign( to, row, from->w, from->h, from->more, by );
+        }
         AchieveMessage_Draw( to, row, from->w, from->h, from->more, by );
     }
     if ( from == &area && !Rush_IsLight() ) {
@@ -316,6 +318,7 @@ void Screen_SetDisplay( const displayArea_t *shown )
     }
     MiniMap_NextPicture();
     HpBars_NextPicture();
+    BattleSpeed_NextPicture();
     // The buffer is complete now. The picture of the vertical blank would come a frame later.
     if ( windowOpen ) {
         if ( middleLate ) {

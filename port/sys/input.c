@@ -130,7 +130,7 @@ unsigned Input_Buttons( int port )
     if ( ignored & DIRECTIONS ) {
         ignored |= DIRECTIONS;              // a stick that is held passes from one direction to the next
     }
-    given = Forward_Look( StartLine_Look( held & ~ignored ) );
+    given = BattleSpeed_Look( Forward_Look( StartLine_Look( held & ~ignored ) ) );
     pressedInDark = rushing ? ~0u : pressedInDark & held;
     if ( pressedInDark & DIRECTIONS ) {
         pressedInDark |= DIRECTIONS;

@@ -1,0 +1,36 @@
+# older.play -- a save state in the middle of "Controller Config.":  slot=N,name=PATH,take=0|1. 0: made by the program before there was the row of
+# the speed of battles; 1: taken up by this one
+if take == 0
+    include port/tests/buttons/open.play
+    loop 2                                          # from "Exit" to "Map"
+        press up
+    end
+    press right
+    press back1
+    wait 10
+else
+    include port/tests/load.play
+    wait 60
+end
+press l3+r3
+wait 10
+press down                                          # to "Save states"
+press cross
+wait 4
+if take == 1
+    press down
+    wait 4
+end
+press cross
+wait 4
+if take == 1
+    press cross
+    wait 60
+    shot $name.png
+    loop 4
+        press down
+    end
+    press cross                                     # "Exit"
+    wait 100
+end
+stop

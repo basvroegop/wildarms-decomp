@@ -1,0 +1,52 @@
+# signs.play -- pictures with the sign and without:  slot=N,name=PATH (the pictures: $name-field.png, ...),usual=0|1 (1: the speed is 1 x)
+include port/tests/load.play
+let y : gameSettings+10:s2
+wait 60
+shot $name-field.png
+battle 40 3
+menu max 2500
+wait 20
+shot $name-menu.png
+hold r3
+wait 4
+shot $name-forward.png                              # fast forward's sign, when that is on
+hold none
+wait 4
+let old = y
+poke gameSettings+10:2 = 0 - 12              # a player's own place of the picture: now a window is there
+wait 6
+shot $name-covered.png
+poke gameSettings+10:2 = old
+wait 6
+if usual == 0
+    press l3
+    if one == 0                                     # from 2 x over 3 x
+        press l3
+    end
+    wait 4
+    shot $name-changed.png                          # 1 x, for a moment
+    wait 50
+    shot $name-later.png
+    press l3
+    if one == 0
+        press l3
+    end
+    wait 4
+end
+heal lasting
+order 2 3 26
+turn max 2500 $name-turn.png
+let i = 3
+loop 3
+    try health i 1
+    let i = i + 1
+end
+order 0 1 0
+order 1 1 0
+order 2 1 0
+turn max 4000
+try fight max 6000
+until running !& 0x60000000 max 900
+wait 60
+shot $name-after.png
+stop

@@ -168,13 +168,13 @@ In the order of building; each is an option and off by default, as all of the ab
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
 | | Bars for the HP of the enemies in battles, off by default | **done** (2026-12-25): "Enemy HP bars" in the settings menu; see below |
 | | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
+| | Battle speed: battles at 2 or 3 times their speed, their menus and messages not | **done** (2026-12-25): "Battle Speed" in the settings menu, L3 in a battle; `README.md`, "The speed of battles". Without 1.5 x: at 60 Hz its pictures come unevenly |
 | | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
 
 What is still to come, in this order (user, 2026-12-25). Two lanes run side by side: one for the port, one for the installer, so that it can go to others as soon as the features are what they should be.
 
 | | wish | state |
 |---|---|---|
-| port 2 | Battle speed | see below |
 | port 3 | How near the view is, on the field and on the world map | see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
@@ -313,16 +313,6 @@ usual one is the original's. To find out:
 - Farther off shows more ground than the game draws: more tiles and figures at the sides, above and below, as the wide picture already gets them (`port/game/sides.c`, `strips.c`), and rooms that end inside the picture.
   Nearer needs nothing more, only the finer picture.
 - What lies on the screen and not on the ground (windows, letters, skies, light round the leader) stays as large as it is.
-
-**Battle speed** (user, 2026-12-25). A setting for how fast a battle goes, 1x (the original's, and the default), 1.5x, 2x or 3x, while its menus keep their usual pace. A button changes from one speed to the next during a
-battle: L3 (the left stick pressed) at first, and another one can be chosen beside those of fast forward. A corner of the picture shows the speed. What is known and what to find out:
-- It is fast forward (`port/sys/forward.c`) that lets go by itself: while the battle's menu is open (`RUNF_MENU`) and while a message has to be read, the game goes at its own pace. The music keeps its own as it does there.
-- A battle has 30 pictures a second. At 2x each of them is shown for one blank, so there are 60 with nothing made up between them: "60 fps" has nothing to do then, and it costs less than that does.
-  At 1.5x the pictures come at an uneven pace on a screen of 60: to be looked at, or left out.
-- It must not change the battle. Whoever is quick with a button (the wheel of an ARM, a target) has less time at 2x: what waits for the player goes at the usual pace too.
-- The drawing needs nothing new: `port/sys/laid.c` asks `Clock_Speed()`, and leaves out what the window does not take. That is a whole number of times so far; 1.5x would have to be more than 1 there.
-- L3 is half of L3+R3, which opens the port's menu: alone it may only count when it is let go without R3.
-- The speed is kept from battle to battle. Fast forward works beside it as before; the two are not multiplied, the faster one counts.
 
 **Shops and inns marked on the map** (user, 2026-12-25). A setting on the page "Map", off by default: a mark of its own for inns, weapon shops, item shops and the other kinds of building (Magic Guild, ARM smith, a place to
 save), and for the one who reloads ARMs: often not the smith, but somebody who stands elsewhere, in Milama in the inn, and a player looks for that one in vain. To find out:
