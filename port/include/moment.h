@@ -10,11 +10,11 @@ typedef struct {
 } momentPlaces_t;                               // addresses in the console's memory
 
 typedef struct moment {
-    int         map;                            // MapView_PlaceName has its name
+    char        place[28];                      // the game's name of it, or ""
     int         seconds;                        // played
     int         gella;
     int         inBattle;
-    int         levels[3];                      // of Rudy, Jack and Cecilia; 0: not in the party
+    int         levels[3];                      // of the party, in its order; 0: nobody
 } moment_t;
 
 const char *Moment_Objection( void );           // why there can be no state of now, or NULL

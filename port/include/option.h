@@ -11,6 +11,7 @@ enum {
     PAGE_CONTROLLER,
     PAGE_MAP,
     PAGE_SETTINGS,
+    PAGE_STATES,                        // the save states: no options, but a list of its own (port/sys/statemenu.c)
     PAGES
 };
 

@@ -60,6 +60,7 @@ port/sys/stage.c         the wider picture, which the game's next pictures make 
 port/sys/startline.c     on the title and where a save is chosen
 port/sys/state.c         itself
 port/sys/statefile.c     where the files are, the disc's sum
+port/sys/statemenu.c     a screen of the port's own
 port/sys/statetest.c     for tests
 port/sys/twins.c         for tests
 port/sys/window.c        the window

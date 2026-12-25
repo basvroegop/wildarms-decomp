@@ -44,11 +44,11 @@ void Moment_Read( moment_t *to )
 {
     s32 i;
 
-    to->map = gameState.map;
+    strncpy( to->place, MapView_PlaceName( gameState.map ), sizeof( to->place ) - 1 );
     to->seconds = gameState.playTime / 60;
     to->gella = gameState.gella;
     to->inBattle = ( runFlags & RUNF_BATTLE ) != 0;
     for ( i = 0; i < 3; i++ ) {
-        to->levels[i] = gameState.partyRoles[i] != 0 ? gameState.chars[i].level : 0;
+        to->levels[i] = i < partySize ? gameState.chars[gameState.party.ids[i]].level + 1 : 0;
     }
 }
