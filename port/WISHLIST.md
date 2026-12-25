@@ -167,13 +167,13 @@ In the order of building; each is an option and off by default, as all of the ab
 | 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
 | | Bars for the HP of the enemies in battles, off by default | **done** (2026-12-25): "Enemy HP bars" in the settings menu; see below |
+| | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
 | | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
 
 What is still to come, in this order (user, 2026-12-25). Two lanes run side by side: one for the port, one for the installer, so that it can go to others as soon as the features are what they should be.
 
 | | wish | state |
 |---|---|---|
-| port 1 | More cores, and a fast forward that is as fast as it says | running |
 | port 2 | Battle speed | see below |
 | port 3 | How near the view is, on the field and on the world map | see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
