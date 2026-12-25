@@ -168,6 +168,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
 | last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; not begun; see below |
+| last | Fighters and monsters go on moving while a menu of the battle is open, off by default | user, 2026-12-25; not begun; see below |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,
@@ -272,3 +273,11 @@ Sony's (PsyQ), which a player does not have and we may not give, and a ready lis
 (`btlUnit_t`). So the port only has to read them and draw a small bar over or under each enemy, over the picture as it does with the maps. To find out: where a monster stands in the
 picture while the camera moves; when to show it (all the time, or only while one chooses and after a hit); bosses that hide something behind their HP, such as a second shape or a battle that
 ends before it is at nothing.
+
+**Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
+of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
+- Only what is seen may move. When an animation has gone on, it may end elsewhere, and what waits for its end comes at another moment. So the port should move it for the picture alone and put the game's own
+  back before the battle goes on, without a jump that one sees. Then the course of the battle and the save states stay the same.
+- Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
+- With "Battles at 60" the pictures between need the same: a thing that moves in the menu as well.
+- The menu on the field, in towns and dungeons, stands still in the same way. Whether people should walk on there too is the user's to say.
