@@ -14,6 +14,10 @@
 #include <unistd.h>
 #ifdef _WIN32
 #include "windows/host.h"
+#define SayInBox        Windows_Say
+#elif defined( __wasm__ )
+#include "../wasm/inside/host.h"
+#define SayInBox        Host_Say
 #else
 #include <signal.h>
 #include <sys/wait.h>
@@ -168,10 +172,10 @@ void Package_Start( void )
     setvbuf( stderr, NULL, _IOLBF, 0 );
 }
 
-#ifdef _WIN32
+#ifdef SayInBox
 static void SayMessage( char *message )
 {
-    Windows_Say( message, 0 );
+    SayInBox( message, 0 );
 }
 
 void Package_Warn( const char *format, ... )
@@ -184,7 +188,7 @@ void Package_Warn( const char *format, ... )
     va_end( args );
     Log_Always( "%s", text );
     if ( boxes ) {
-        Windows_Say( text, 1 );
+        SayInBox( text, 1 );
     }
 }
 #else

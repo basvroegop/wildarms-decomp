@@ -33,14 +33,22 @@ typedef short dotsAt_t __attribute__(( vector_size( 16 ), aligned( 2 ), may_alia
 
 #define ALL( n )        ( (dots_t){ n, n, n, n, n, n, n, n } )
 
+#ifdef __wasm__                                 // the 64-bit program: port/wasm.mk
+#define LEAST           __builtin_elementwise_min
+#define MOST            __builtin_elementwise_max
+#else
+#define LEAST           __builtin_ia32_pminsw128
+#define MOST            __builtin_ia32_pmaxsw128
+#endif
+
 INLINE dots_t Least( dots_t a, dots_t b )
 {
-    return __builtin_ia32_pminsw128( a, b );
+    return LEAST( a, b );
 }
 
 INLINE dots_t Most( dots_t a, dots_t b )
 {
-    return __builtin_ia32_pmaxsw128( a, b );
+    return MOST( a, b );
 }
 
 // one where mask is all ones, other where it is 0

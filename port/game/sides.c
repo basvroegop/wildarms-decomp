@@ -46,9 +46,13 @@ extern unsigned randomSeed;                 // port/psyq/libc.c
 // memcpy is the game's own here, which goes byte by byte. The sizes are multiples of 4.
 static void Copy( void *to, const void *from, unsigned size )
 {
+#ifdef __wasm__
+    __builtin_memcpy( to, from, size );         // one instruction there
+#else
     unsigned words = size / 4;
 
     __asm__ volatile( "rep movsl" : "+D"( to ), "+S"( from ), "+c"( words ) : : "memory" );
+#endif
 }
 
 /* ===== The console as it was ===== */

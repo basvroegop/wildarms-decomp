@@ -36,6 +36,11 @@ MODULES := boot opening main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 
            $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
 $(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf is missing: run tools/dk make split && tools/dk make -j8)))
 
+# make -C port WASM=1: a 64-bit program, in build/port/wasm (port/README.md, "64 bits")
+ifdef WASM
+include port/wasm.mk
+else
+
 # The game's C, as the PlayStation's compiler saw it: old C, pointers that alias, shifts and sums that wrap, tentative
 # definitions, char signed. -O1 keeps the drafts' and the originals' evaluation order close to what is written.
 # Loops may read past an array's end, as the original does: the tables lie where they lay on the console.
@@ -217,4 +222,5 @@ clean:
 	rm -rf $(OUT)
 
 .PHONY: all clean state-parts other
+endif
 endif
