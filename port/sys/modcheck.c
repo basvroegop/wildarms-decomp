@@ -102,7 +102,10 @@ static int CheckModule( check_t *c, int number, const modulePlace_t *in )
     unsigned                size = in->end - in->base, done, i;
 
     if ( !was || !is || in->offset + size > (unsigned)is->size ) {
-        return Content_Refuse( c->of, "It leaves out a part of %s that the game needs.", strrchr( in->file, '\\' ) + 1 );
+        char name[64];
+
+        NameIt( name, sizeof( name ), in->file );
+        return Content_Refuse( c->of, "It leaves out a part of %s that the game needs.", name );
     }
     // the modules begin at the start of a sector
     for ( done = in->isProgram ? 0 : HEAD_BYTES; done < size + HEAD_BYTES; done += SECTOR_BYTES ) {

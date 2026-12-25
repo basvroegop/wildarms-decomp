@@ -44,6 +44,7 @@ so everybody builds their own.
    way ("A wider picture").
 10. **The network is for RetroAchievements alone, and only when the player has switched that on** ("RetroAchievements"). Never on the game's thread, by the system's own means (`curl`,
    WinHTTP) and not with a library for safe connections in the package. Code of others is in one place: `port/rcheevos/`, unchanged.
+11. **The player's disc image is only ever read.** Mods are put over it while reading, and a mod that needs machine code is refused as a whole ("Mods").
 
 ## Build and run
 
@@ -107,6 +108,9 @@ the opening film, the title. Options, most of them for tests:
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 | `--achievements` | RetroAchievements, for who is logged in there (`--no-achievements`, the default), see there |
 | `--achievements-server=URL` | for tests: another server than theirs, on this machine only (`http://127.0.0.1:PORT`) |
+| `--mods=FOLDER` | another folder with mods than `mods` beside the memory cards; without a window there is none unless this names it, see "Mods" |
+| `--mod=NAME`, `--no-mods` | this one is on in this run, or none; what the player has chosen is left alone |
+| `--check-mods` | says of every mod in the folder what it is and whether it can be used, and ends |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
@@ -264,7 +268,8 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
 | | Start of the game | `start = intro` or `saves` | intro |
 | | *Achievements* | `achievements = off` or `on`, on a page of its own, see "RetroAchievements" | off |
-| | All defaults | | of all parts; press it twice |
+| | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
+| | All defaults | | of all parts, and every mod off; press it twice |
 | | Quit game | | ends the program; press it twice |
 
 Up and down choose a line, left and right change it, cross goes to the next choice; circle, F1 or both sticks close. L1 and R1 go from part to part when all are
@@ -941,6 +946,7 @@ gella and the date. One that is picked is gone on from, written over or thrown a
 - **Settings stay as they are now**: picture, sound, buttons, everything of the port's menu. The original's own options (sound effects, cursor, its windows, "Controller Config.") are in the game's
   memory and in every ordinary save, so they are as they were at that moment.
 - **What has been seen of the maps, and the trail, are as they were at that moment** too, as after loading a save.
+- **Mods**: a state made with others than now is told and wants a second press; it is refused only when the files lay elsewhere on the disc then ("Mods").
 - **They go on being good after an update**, and go from Linux to Windows and back: copy the file.
 - **Not everywhere:** none over the logos, the films and the title, on the screens of the memory card, while a card is written, and in the moment of a change of map or on the hidden way into a battle:
   the page says why, or waits some pictures. One is taken up from everywhere, also from the title.
@@ -1003,7 +1009,7 @@ Neither name, password nor key goes to the log, a report of a crash, a save stat
 - *The library* is rcheevos 12.5.0 (`rc_client`; MIT, https://github.com/RetroAchievements/rcheevos), as it is, in `port/rcheevos/` with its licence, which goes into the packages too. `port/sys/achieve.c` joins it to the port.
 - *Moments.* It looks at the memory (`rc_client_do_frame`) after each vertical blank that the game gets, also at fast forward and in the scenes that the quick way into a battle does not show: those run, only
   faster. While the port's own menu or map holds the game it is told so (`rc_client_idle`). The slowest look in a test was 0.3 ms.
-- *The disc's sum* is made by the library (`rc_hash`) from the image that is open: the boot program's path and bytes, without what the port puts over the game's code. It is not written in the code. The sum of our disc is
+- *The disc's sum* is made by the library (`rc_hash`) from the image that is open, through the mods that are on: the boot program's path and bytes, without what the port puts over the game's code. It is not written in the code. The sum of our disc is
   known there, as game 11310, and is the only one of that game; that was looked up in their public list of all PlayStation sums (`dorequest.php?r=hashlibrary&c=12`), not asked for by name. The set has 154 achievements according to
   search results; the page itself refuses programs.
 - *Save states* have how far each count is as the part `achievements`. Taking one up earns nothing: without that part, or with one that does not fit, all begin anew, and an achievement whose condition is already met has
@@ -1042,6 +1048,83 @@ Neither name, password nor key goes to the log, a report of a crash, a save stat
 
 Each achievement of the set uses addresses that only the server tells, to who is logged in. So whether one of them looks at such a place has not been seen; the 154 have to be played, or their addresses compared with this list by
 somebody with an account.
+
+## Mods
+
+Changes of the game that somebody has made, a romhack or a translation, put over the player's disc while it is read. The disc image itself is never written to. None come with the port, and every one is off until
+the player switches it on. Without one that is on, nothing is between the game and its disc.
+
+**What a player does.** Put a mod's file or folder into the folder `mods` beside the memory cards (the page "Mods" makes that folder and says where it is), and switch it on there: F1, "Settings", "Mods".
+
+- The list shows each with on or off. One that is opened says its kind, how much it changes, and what it says of itself; there it is switched on, and moved up or down when there are more.
+- Where two change the same bytes **the one further down wins**, and the page names the other one.
+- A choice works **when the game begins anew**: at the next start, or at once by the line "Begin anew with this choice", pressed twice. It goes to the choice of a save. The game keeps what it has loaded in its memory
+  (its program, the tables, the place of every file), so a change in the middle would be half of the old and half of the new.
+- One that cannot be used cannot be switched on, and the page says why. One that is on and is gone or changed for the worse at the next start is left out, and a box says so.
+
+**What can be a mod**
+
+| | what is read | how it is seen that it is for this disc |
+|---|---|---|
+| PPF 1 | all | nothing in it says so; see "check bytes" below |
+| PPF 2 | the block of 1024 bytes, `FILE_ID.DIZ` | by the block. The size it gives is not held against it: images differ at their end |
+| PPF 3 | the block, the undo data, `FILE_ID.DIZ` | by the block; and the bytes to undo it with have to be what is there, or what comes there |
+| IPS | runs, and the shorter size at the end | nothing in it says so |
+| xdelta, VCDIFF | version 3 as `xdelta3` writes it, also packed with LZMA | by the check sum of each part that changes something, and the size |
+| a file, a folder | files by their names on the disc: `CDSTG.BIN` or `BIN/CDSTG.BIN`; patches for one file as `WILDARMS.EXE.ips` | |
+
+A patch for the whole disc is for the raw image (2352 bytes a sector), as all emulators have it. In a folder of its own it may lie beside its maker's notes; several in one folder are several mods. A folder with files of
+the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still packed.
+
+- *IPS* has places of three bytes, so it reaches the first 16 MB: of a disc that is every program and `SYS` file, and the first sixth of the maps (`CDSTG.BIN`), but none of the battles; of
+  a file nearly every one whole, and the first fifth of `CDSTG.BIN`. So it is best as a patch for one file, named after it.
+- *Check bytes.* A tool that writes into a raw image also writes new sums for each sector it touches (EDC and ECC). The port does not need them and leaves them out, with sync and headers: they do not count
+  as a change. But they tell something: a patch whose sums are all wrong with this disc's bytes was made for other ones. That is how a PPF 1 is recognised. One without sums cannot be, and a patch that
+  only makes sense elsewhere may then be taken; the page can only say that it changes so many bytes.
+- *A file that is longer* than the disc's gets a place behind the end of the disc, and the directory leads there. The game finds its files by name at the start, so that works; but it reads most of them by sizes in its own tables, so what
+  is behind the original's end is mostly never read. *A shorter one* is good as long as nothing is missing that the game needs. *Films and speech* (`.STR`, `.IXA`) have to be raw copies, with 2352 or 2336 bytes a sector.
+- *A patch that builds the disc anew*, with files in other places, works alone and not with others.
+
+**What cannot work**
+
+- **Machine code.** The game's code is compiled into the port from C, and the disc's is never run. So a mod that changes code would do nothing, or half of what it should, and is refused, with the name of the file on the disc where that is.
+  `modtool` writes down, from the matching build, which bytes of all 165 programs and overlays are functions, tables of a `switch` and other parts between them; the rest is the game's data. A word that leads to a function may be changed so that it leads to another
+  one that the game has. One that leads anywhere else is new code. So a mod of numbers, texts, pictures, scripts, sound and films works, and one with new behaviour needs that behaviour written here.
+- **What the port has in itself.** Some 160 short texts of the program are compiled in too, nearly all patterns such as `%4d`. On the screen one sees "OK?", "MISS!", "No" with a number, "O T D E ?" and
+  "DEBUG MODE". They stay as they are; a mod that changes nothing else is refused, and otherwise the page says how many bytes do nothing.
+- **Other discs.** The port plays the US disc. A patch for the European one, for the Japanese one or for another dump is refused where it can be seen (above).
+
+**With the rest of the port**
+
+- *Save states.* One that was made with other mods than now says so when it is picked, and wants a second press. It holds what the game had loaded, so the old mod's texts are there until they are loaded again; nothing breaks. It is refused
+  only when the files lay elsewhere on the disc then ("Its mods had the files elsewhere"): the game has their places in its memory. States without mods are the same as before, byte for byte, and an older port reads them; one made with mods it calls newer than itself.
+- *Memory cards* know nothing of mods. A save made with one loads without it. What a mod gives numbers of its own, such as an item, is then what the original has under that number.
+- *RetroAchievements* gets the sum of the disc as it is with the mods, as an emulator would send it. That sum covers the program that starts first (`SCUS_946.08`) and its name, so a mod of the maps' texts or of
+  `WILDARMS.EXE` keeps the set, and one of `SCUS_946.08` is a game they do not know. Their rules for changed games are theirs.
+- *The maps for the player*, the number of treasures and what is in them are read through the mods, anew each time the program starts. What has been seen belongs to a save and stays; with a mod that builds a room
+  differently the seen part is that of the old room.
+- *Reports of a stop* name the mods that were on.
+
+**How it works**
+
+- *Pieces* (`port/sys/layer.c`). A mod becomes a list of pieces, each a place in the image, a length and where the bytes are: elsewhere in the disc image, in the mod's file, in memory, or one byte again and again. All the mods that are on become one list without overlaps.
+  A read looks up its place there by halves. The list does not change while it is in use, so any thread may read, the sound's too. The mods' files stay open; nothing is copied, neither the disc nor a patch.
+  Only bytes that are really different are kept.
+- *What it costs.* With 41 571 pieces, all in the maps, a sector of the maps takes 1.0 microseconds instead of 0.55, and one elsewhere 0.1 more. To look a patch of that size over takes 70 ms, at the start and
+  when the page opens.
+- *xdelta* (`modvcdiff.c`, `unxz.c`). Such a patch describes the whole new image, 637 MB. The port does not make it: it reads the instructions once, and every "copy" that leaves bytes where they are is no
+  change and costs nothing; one from elsewhere is a piece that points into the disc. So only what is new is in memory. The check sum covers the bytes made, so it can only be had by making them: that is done for the parts
+  that change something, up to 64 MB. The second packing that `xdelta3` uses by default is LZMA (in the xz form), which `unxz.c` unpacks. The two others that it can (DJW, FGK) and tables of codes of one's own
+  are refused with the advice to write it with `-S none`; nobody seems to use them.
+- *Nothing in a mod's file is believed.* Every length and place is compared with what is there before it is used. There are at most 64 mods, 2 000 000 pieces and 192 MB of unpacked bytes for one.
+- *The formats* are written from descriptions: RFC 3284 for VCDIFF, that of the xz format, `PPF3.txt` of PPF's makers, UniPatcher's page on IPS. No code of others is in it. For PPF 1 and 2 no such text was found, only
+  what is commonly known of them, so those two want a try with a real patch first. xdelta was tried with what `xdelta3` itself writes.
+
+**The choice** is in `mods.txt` beside the settings, a line for each, in the order: `on NAME` or `off NAME`. "All defaults" switches all of them off. `--mods=FOLDER` takes another folder, `--mod=NAME` (more than once: in that order) and
+`--no-mods` count for one run and leave the file alone, and `--check-mods` prints of every mod what it is and why it cannot be used.
+
+**What mods there are** (looked for on the web on 2026-12-25): no finished one for the US disc was found. The Spanish patch (number 2040 at romhacking.net) corrects the Spanish PAL disc. There is a tool that takes the texts out of the game's files and puts them back, with the
+original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no real mod has been tried yet: the tests make their own.
 
 ## Maps for the player
 
@@ -1367,6 +1450,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
+| `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine); damaged, foreign, older and newer files, with card and settings as they were (`files`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout |
@@ -1439,7 +1523,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).

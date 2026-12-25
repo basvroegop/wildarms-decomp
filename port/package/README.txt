@@ -75,6 +75,12 @@ achievements.txt beside the settings: do not show that file to anybody. "Log out
 plays as ever; what you earn meanwhile is sent later, but only if you do not close the game before. With the option off the
 game never uses the network. Something wrong with an achievement? Tell the maker of this port, not them.
 The connection is made by the program "curl", which SteamOS and most systems have.
+Mods: changes of the game that others have made, such as a translation. None come with this port: you get them from their
+makers, made for the US disc (SCUS-94608). Put the file (.ppf, .ips, .xdelta), unpacked, or a folder with changed files of
+the disc, into ~/.local/share/wildarms/mods and switch it on in Settings, "Mods". It works
+when the game begins anew; the page can do that at once. Your disc image is not changed. A mod with new program code cannot
+work here, nor one for another disc: the page then says so. Of two that change the same, the one further down wins. Saves on
+the memory card know nothing of mods; a save state from before a change says that it was made with others.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Start of the game", or "./wildarms --skip-intro" in a terminal.

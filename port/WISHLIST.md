@@ -164,7 +164,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 6 | Save states: the game kept at any moment and taken up again there, from an entry of its own under "Settings" | **done** (2026-12-25): `README.md`, "Save states"; not tried by a player yet |
 | 7 | 60 pictures a second in battles | **done** (2026-12-24): "Battles at 60" on the page "Screen", off by default |
 | 8 | RetroAchievements | **done** (2026-12-25): `README.md`, "RetroAchievements"; not tried with an account yet |
-| | Mods: the player adds changes to the game, such as a fan translation or a romhack | user, 2026-12-24; not begun, its place in the order is open; see below |
+| 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
 | | An installer that builds the game from the player's own disc | when everything else is done |
 | | A build for the Mac | needs the 64-bit port, see 5 and below |
 | last | Bars for the HP of the enemies in battles, off by default | user, 2026-12-24; not begun; see below |
@@ -243,21 +243,19 @@ What could still be done: a button that keeps or takes up at once, without the m
 - Playing with an account: whether each achievement comes when it should. Which addresses they look at only somebody who is logged in can see.
 - What was earned without a connection is lost when the game is closed before the connection is back: the library keeps it only while the program runs. Keeping it in a file is possible, but not something that library does.
 
-**Mods** (user, 2026-12-24). A folder `mods` beside the saves, each mod a folder or a file in it, and a page "Mods" in the menu that lists them, each to be switched on and off, in an
-order. The player's disc image is never written to: the port reads through the mods. Off without any. Nothing of others' mods comes with the port; the player gets them from their makers.
-- *Patches of the disc* are what exists today (PPF, xdelta, and IPS for small ones): bytes for places in the image. The port reads sectors from it, so such a patch can be
-  laid over them while reading. Changes of a sector's check bytes are to be left out.
-- *What can work*: all that comes from the disc: the maps with their scripts and dialogue (`CDSTG.BIN`), pictures, letters, sound, films, and the tables and texts of the programs, which
-  the port takes from the disc as well. *What cannot*: a change of the original's machine code, for the port has the game's code compiled from C. A romhack of numbers and texts works,
-  one with new code needs its change made here. The port can see which it is (a patch that falls on code) and say so, and not start half of it.
-- *A patch fits one disc.* It must say, or be found out, for which one it was made; a patch on another one only destroys. The example the user gave shows it (the Spanish one, number 2040 at
-  romhacking.net): it holds 2815 bytes, corrections of letters and texts, for the Spanish PAL disc, not a translation of the US one. The places it changes are none of its texts on the US
-  disc, nor on the English PAL one. The port plays the US disc only.
-- So for *translations*, beside patches: whether the texts can be taken from another disc the player has (the Spanish, French, German or Italian one) and put into the US game. The maps are the same
-  programs; their scripts and the lengths of the texts are to be compared. The same way would do for a list of texts of a translator's own, a plain file that is far easier to
-  make than a patch: longer texts than the original's then need room that the original does not have.
-- *Later*: replacements by name (a picture, a piece of music), and pictures in a higher resolution.
-- To find out: accents in the game's letters; saves made with a mod and played without it; mods and achievements together (their sets are for known discs).
+**Mods** (user, 2026-12-24). Done (2026-12-25): `README.md`, "Mods": patches (PPF, IPS, xdelta) and files, on a page of their own, each off until the player switches it on. Left, and what was found out:
+- *A real mod.* None for the US disc was found on the web. The first one that a player has should be tried, PPF 1 and 2 above all: no description of those two by their makers was found.
+- *A list of texts of a translator's own*, a plain file that is far easier to make than a patch. WA1Tools (https://github.com/cebix/wa1tools) can take the texts out of `CDSTG.BIN`, `WILDARMS.EXE`, `OPENING.EXE`, `CDFLR.BIN` and the
+  `SYS` files and put them back, and what comes out works here as a folder of files. But each text has to fit where the original's was: names have 8 letters, spells 10, a window of dialogue 3 rows of 32. The texts of the maps lie
+  within each map's block, with the scripts that point to them by their place. Longer ones need a place that the original does not have: the port could keep them itself and lead a script's text there, which is a lane of its own.
+- *Texts from another disc that the player has.* `CDSTG.BIN` of the English PAL disc has the same size as the US one, and 0.9 of its 76 MB are different. As a mod it is refused: 50 KB of that lie where the US disc
+  has machine code, from map 3 on. So whole files cannot be taken over, only texts, map by map, and there where both have the same script. The Spanish, French, German and Italian discs were not looked at (only the English one is here).
+- *Accents.* The US disc's letters are the 96 of ASCII and nothing else; the discs of the other languages have more. The letters are a picture on the disc, so a mod can put others in the place of signs that a language does
+  not need. More letters than there are places need the port's help: its own printing of texts, with a wider table.
+- *Texts in the port itself*, such as "OK?" and "MISS!" (`README.md`): a translation cannot reach them. They could be looked up on the disc instead; there are about 160, and the disc has each.
+- *Replacements by name* (a picture, a piece of music), and pictures in a higher resolution: not begun. Pictures and music lie packed or in blocks inside the disc's files, so this needs a list of what lies where first.
+- *New code.* A romhack with new behaviour cannot work. Whoever wants one has the source here.
+- *Within `CDSTG.BIN`* a change in one map refuses the whole mod when another part of it is code. One could offer the rest without that part; it was left out, for half a mod is not what its maker made.
 
 **The installer.** It builds the program on the player's machine, so that no code or text of the game is given away. Needed first: headers of our own in place of
 Sony's (PsyQ), which a player does not have and we may not give, and a ready list of the addresses that now come from a finished build of the decompilation.

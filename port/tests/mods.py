@@ -358,6 +358,7 @@ def longer():
     good = 'same.ppf', 'long', 'maps', 'tail', 'film', 'film 2336'
     for name, one in found.items():
         assert is_good(one) == (name in good), '%s: %s' % (name, one)
+    assert 'a part of WILDARMS.EXE that' in found['short'][4], found['short']
     assert found['film'][1:3] == found['film 2336'][1:3] and found['film'][1] == 1, found
     put(folder, 'same.ppf', patches.ppf1(disc.raw_changes(EXE, [item])))
     list(POOL.map(lambda name: run('longer-' + name[:4], TALK, '--mods=%s' % folder, '--mod=' + name), ('long', 'same.ppf')))
