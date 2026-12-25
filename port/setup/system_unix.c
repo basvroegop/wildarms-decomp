@@ -275,6 +275,47 @@ int System_Letters( const char *path )
     return strlen( path );
 }
 
+int System_IsSystems( const char *path )
+{
+    // what is within one of the second kind may be the player's own all the same
+#ifdef __APPLE__
+    static const char *const    systems[] = { "/System", "/bin", "/sbin", "/usr", "/etc", "/dev", "/cores", "/private/etc", "/private/var", "/Library", NULL };
+    static const char *const    own[] = { "/System/Volumes/Data/Users", "/usr/local", "/private/var/folders", "/private/var/tmp", NULL };
+    static const char *const    tops[] = { "/", "/private", "/Users", "/Volumes", "/usr/local", "/System/Volumes/Data/Users", NULL };
+#else
+    static const char *const    systems[] = { "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/usr", "/etc", "/boot", "/dev", "/proc", "/sys", "/run", "/var", "/efi", "/nix", "/snap", NULL };
+    static const char *const    own[] = { "/usr/local/games", "/run/media", "/run/user", "/dev/shm", "/var/home", "/var/mnt", "/var/tmp", NULL };
+    static const char *const    tops[] = { "/", "/home", "/run/media", "/run/user", "/media", "/mnt", "/var/home", "/var/mnt", NULL };
+#endif
+    char                        there[PATH_MOST], whole[PATH_MAX];
+    int                         i, isSystems = 0;
+
+    // the last folder of it that is there already: links may lead anywhere
+    snprintf( there, sizeof( there ), "%s", path );
+    while ( !realpath( *there ? there : "/", whole ) && strrchr( there, '/' ) ) {
+        *strrchr( there, '/' ) = 0;
+    }
+    if ( strlen( there ) < strlen( path ) && strlen( whole ) + strlen( path ) - strlen( there ) < sizeof( whole ) ) {
+        strcat( strcmp( whole, "/" ) ? whole : strcpy( whole, "" ), path + strlen( there ) );
+    }
+    for ( i = 0; tops[i]; i++ ) {
+        isSystems |= !strcmp( whole, tops[i] );
+    }
+    for ( i = 0; systems[i]; i++ ) {
+        int length = strlen( systems[i] );
+
+        isSystems |= !strncmp( whole, systems[i], length ) && ( !whole[length] || whole[length] == '/' );
+    }
+    for ( i = 0; own[i]; i++ ) {
+        int length = strlen( own[i] );
+
+        if ( !strncmp( whole, own[i], length ) && whole[length] == '/' ) {
+            isSystems = 0;
+        }
+    }
+    return isSystems;
+}
+
 /* ===== The machine ===== */
 
 int System_Processors( void )

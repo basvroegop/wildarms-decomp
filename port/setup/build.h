@@ -9,8 +9,8 @@ typedef struct {
     const char  *download;                      // the folder with parts.txt and the two archives
     const char  *game;                          // the folder that the game goes to; it is made. What else is in it stays
     const char  *work;                          // where it is built; NULL: "setup-work" in the game's folder
-    const char  *disc;                          // the disc image; NULL: the game is not tried out
-    int         copyDisc;                       // the disc image is copied to the game's folder, where the game looks for one
+    const char  *disc;                          // the disc image, or its .cue; NULL: the game is not tried out
+    int         copyDisc;                       // the disc image is copied to the game's folder; else the game remembers where it lies
     int         jobs;                           // programs at a time; 0: as many as the machine has processors and memory for
     int         keep;                           // the folder where it was built stays as it is, for who looks for a fault
 } order_t;
@@ -49,5 +49,13 @@ const char  *Build_StageName( stage_t stage );          // "Checking the disc im
 // Whether a file can be the right disc image, by its name and its size: at once, for a player who has just chosen it. The checksum comes with the building.
 // 1, or 0 with why in "message".
 int         Build_DiscLooksRight( const char *path, char *message, int size );
+void        Build_FindDisc( const char *path, char *to );               // the whole path of a disc image, or of the one that a .cue is about; to: PATH_MOST
+
+// Whether the game may go to a folder: not to one of the system's, whoever Setup is run by. 1, or 0 with why in "message".
+int         Build_FolderLooksRight( const char *path, char *message, int size );
+int         Build_HasGame( const char *folder );                        // an older one is there
+
+#define GAME_FOLDER     "Holmcross"                                     // what the folder of the game is called where the player leaves that to Setup
+#define DISC_BYTES      637163856LL
 
 #endif

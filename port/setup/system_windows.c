@@ -6,6 +6,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -248,7 +249,7 @@ int System_List( const char *folder, void (*each)( const char *name, void *data 
     WIN32_FIND_DATAW    found;
     HANDLE              find;
 
-    sprintf( inner, "%s/*", folder );
+    sprintf( inner, "%s%s*", folder, *folder && folder[strlen( folder ) - 1] == '/' ? "" : "/" );        // "C:/" has its stroke already
     wide = WidePath( inner );
     find = FindFirstFileW( wide, &found );
     free( inner );
@@ -379,6 +380,80 @@ int System_LongestPath( void )
 int System_Letters( const char *path )
 {
     return MultiByteToWideChar( CP_UTF8, 0, path, -1, NULL, 0 ) - 1;
+}
+
+// The path as Windows itself has it: without links, and with the long names. "path" may end in folders that are not there yet.
+static wchar_t *RealPath( const wchar_t *path )
+{
+    wchar_t *there = malloc( 32768 * sizeof( *there ) ), *whole = malloc( 32768 * sizeof( *whole ) ), *to = whole;
+    HANDLE  folder;
+    size_t  length;
+
+    wcscpy( there, path );
+    while ( ( folder = CreateFileW( there, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL ) ) == INVALID_HANDLE_VALUE ) {
+        wchar_t *stroke = wcsrchr( there, L'\\' );
+
+        if ( !stroke || stroke < there + 7 ) {                       // the drive itself is not there
+            break;
+        }
+        *stroke = 0;
+        if ( stroke[-1] == L':' ) {
+            wcscpy( stroke, L"\\" );
+            folder = CreateFileW( there, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL );
+            *stroke = 0;
+            break;
+        }
+    }
+    length = wcslen( there );
+    if ( folder == INVALID_HANDLE_VALUE || !GetFinalPathNameByHandleW( folder, whole, 32000, FILE_NAME_NORMALIZED ) ) {
+        wcscpy( whole, there );
+    }
+    if ( folder != INVALID_HANDLE_VALUE ) {
+        CloseHandle( folder );
+    }
+    to += wcslen( whole );
+    if ( to > whole && to[-1] == L'\\' ) {
+        *--to = 0;
+    }
+    if ( wcslen( path ) > length ) {
+        snwprintf( to, 700, L"%ls%ls", path[length] == L'\\' ? L"" : L"\\", path + length );
+    }
+    free( there );
+    return whole;
+}
+
+// Windows' own folder and what is beside it for everybody. The folders for programs are not among them: who may write there may have the game there.
+int System_IsSystems( const char *path )
+{
+    static const GUID *const    ids[] = { &FOLDERID_Windows, &FOLDERID_ProgramData };
+    wchar_t                     *wide = WidePath( path ), *whole = RealPath( wide );
+    size_t                      length = wcslen( whole );
+    unsigned                    i;
+    int                         isSystems = length < 7 || !whole[6] || !wcscmp( whole + 6, L"\\" );      // \\?\C:, a drive itself
+
+    for ( i = 0; i < sizeof( ids ) / sizeof( ids[0] ); i++ ) {
+        PWSTR folder = NULL;
+
+        if ( SUCCEEDED( SHGetKnownFolderPath( ids[i], 0, NULL, &folder ) ) && length >= wcslen( folder ) + 4 ) {
+            wchar_t behind = whole[4 + wcslen( folder )];
+
+            isSystems |= !_wcsnicmp( whole + 4, folder, wcslen( folder ) ) && ( !behind || behind == L'\\' );
+        }
+        CoTaskMemFree( folder );
+    }
+    // of every drive, for there may be another Windows on it
+    if ( length > 7 && whole[5] == L':' ) {
+        static const wchar_t *const names[] = { L"Windows", L"$Recycle.Bin", L"System Volume Information", L"Recovery" };
+
+        for ( i = 0; i < sizeof( names ) / sizeof( names[0] ); i++ ) {
+            wchar_t behind = length >= 7 + wcslen( names[i] ) ? whole[7 + wcslen( names[i] )] : L'x';
+
+            isSystems |= !_wcsnicmp( whole + 7, names[i], wcslen( names[i] ) ) && ( !behind || behind == L'\\' );
+        }
+    }
+    free( wide );
+    free( whole );
+    return isSystems;
 }
 
 /* ===== The machine ===== */

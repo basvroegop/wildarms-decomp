@@ -7,12 +7,13 @@
 # They come to build/port/setup/: SYSTEM/ is the folder as the player has it unpacked, Holmcross-setup-SYSTEM.zip or .tar.gz the archive to give out. Nothing of the
 # game is in them, nor of Sony: port/tests/setup.py contents looks through them for that. port/setup/pictures.txt has to be there (port/tests/setup.py pictures).
 #
-# What a download has beside Setup's program:
+# What a download has beside Setup's program, in the folder files/, or on a Mac within the app:
 #   parts.txt       what Setup has to know of the download: build.c
 #   source.tar.xz   src/, include/ and port/, and the list of steps that our makefiles have written for this system. It changes with every version of the game
 #   tools.tar.xz    the compiler and what does not change: zig, cut to what this system needs; WASI's C library; SIMDe; WABT's programs and our wasmtool, compiled for
 #                   the system by zig. They are brought ready made, for Setup itself has to be, and so a player's machine has only the game to compile
-# What is called game/ in them goes to the game's folder as it is.
+#   SDL2, font.ttf, letters.xz      for the window: there before anything is unpacked
+# What is called game/ in the archives goes to the game's folder as it is.
 set -e
 cd "$(dirname "$0")/../.."
 root="$PWD"; to="$root/build/port/setup"; tmp="$(mktemp -d)"
@@ -25,6 +26,8 @@ pack() {
     rm "$2.tar"; cp "$kept" "$2"
 }
 mkdir -p "$to/kept"
+letters=/opt/setup/letters
+python3 port/setup/letters.py "$letters/unifont.hex.gz" "$tmp/letters.xz"
 say() { printf '\n== %s\n' "$*"; }
 
 # the source: what a build reads, and the scripts that made it all. Sony's headers are not in it: the port has its own (port/include/psyq/).
@@ -57,6 +60,11 @@ for system; do
     *)          echo "which system is $system?" >&2; exit 2 ;;
     esac
     out="$to/$system"; rm -rf "$out"; mkdir -p "$out"
+    case "$system" in
+    mac*)       app="$out/Holmcross Setup.app/Contents"; files="$app/Resources"; mkdir -p "$app/MacOS" "$app/Frameworks" ;;
+    *)          files="$out/files" ;;
+    esac
+    mkdir -p "$files"
 
     say "$system: the list of steps"
     tree="$tmp/$system/source"; tools="$tmp/$system/tools"
@@ -103,36 +111,56 @@ for system; do
     find "$tools" -name '*.pdb' -delete
 
     say "$system: Setup"
-    zig cc -target $target -std=gnu11 -O2 -s -Wall -Wextra -Wno-unused-parameter -o "$out/holmcross-setup$exe" port/setup/main.c port/setup/build.c port/setup/unpack.c port/setup/steps.c \
-        port/setup/trial.c "port/setup/system_$([ $system = windows ] && echo windows || echo unix).c" port/sys/unxz.c port/rcheevos/src/rhash/md5.c \
-        -Iport/setup -Iport/sys -Iport/rcheevos/include
-    pack "$tools" "$out/tools.tar.xz" &
-    pack "$tree" "$out/source.tar.xz"
+    compile() {
+        zig cc -target $target -std=gnu11 -O2 -s -Wall -Wextra -Wno-unused-parameter -o "$@" port/setup/{main,build,unpack,steps,trial,find,draw,ui,pages,window,rehearse}.c \
+            port/setup/{system,desktop}_"$([ $system = windows ] && echo windows || echo unix)".c port/sys/unxz.c port/rcheevos/src/rhash/md5.c \
+            -Iport/setup -Iport/sys -Iport/rcheevos/include -I"$letters" -I/opt/sdl/include
+    }
+    case "$system" in
+    windows)
+        SOURCE_DATE_EPOCH=0 zig rc /i . -- port/setup/windows/setup.rc "$tmp/setup.res"
+        libs="-lole32 -lshell32 -luuid -luser32"
+        compile "$files/holmcross-setup.exe" "$tmp/setup.res" $libs
+        compile "$out/Holmcross Setup.exe" "$tmp/setup.res" $libs -Wl,--subsystem,windows
+        cp /opt/package/windows/SDL2.dll "$files/" ;;
+    linux)
+        compile "$out/holmcross-setup" -ldl -lm -lpthread
+        cp /opt/package/linux/libSDL2-2.0.so.0 "$files/" ;;
+    mac*)
+        compile "$app/MacOS/holmcross-setup"
+        cp -a /opt/package/mac/SDL2.framework "$app/Frameworks/"
+        cp port/setup/mac/Info.plist "$app/"
+        printf 'APPL????' > "$app/PkgInfo" ;;
+    esac
+    cp "$letters/font.ttf" "$tmp/letters.xz" "$files/"
+    pack "$tools" "$files/tools.tar.xz" &
+    pack "$tree" "$files/source.tar.xz"
     wait
 
     longest=$( { sed -n 's/^longest\t//p' "$tree/steps.txt"; ( cd "$tree" && find . -printf '%P\n'; cd "$tools" && find . -printf '%P\n' ) | awk '{ print length }'; } | sort -n | tail -1)
     {
         printf 'system\t%s\nlongest\t%d\ndisk\t%s\n' "$system" "$longest" "$(cat port/setup/room.txt | sed -n "s/^$system	//p")"
-        for file in tools source; do printf 'archive\t%s\t%s\t%s\n' $file.tar.xz "$(stat -c %s "$out/$file.tar.xz")" "$(md5sum < "$out/$file.tar.xz" | cut -d' ' -f1)"; done
+        for file in tools source; do printf 'archive\t%s\t%s\t%s\n' $file.tar.xz "$(stat -c %s "$files/$file.tar.xz")" "$(md5sum < "$files/$file.tar.xz" | cut -d' ' -f1)"; done
         case "$system" in
         mac*)   printf 'program\tbuild/port/wasm/mac/wildarms\tHolmcross.app/Contents/MacOS/Holmcross\n'
                 printf 'finish\t/usr/bin/codesign\t--force\t--sign\t-\tHolmcross.app\n' ;;
         *)      printf 'program\tbuild/port/wasm/%s/wildarms%s\tHolmcross%s\n' $host "$exe" "$exe" ;;
         esac
-    } > "$out/parts.txt"
-    cp port/setup/README.txt "$out/README.txt"
-    cp -r "$tree/game/licences" "$out/licences" 2> /dev/null || cp -r "$tools/game/Holmcross.app/Contents/Resources/licences" "$out/licences"
-    sh port/setup/licences.sh "$out/licences" "$TOOLS/zig"
-    [ "$system" != windows ] || sed -i 's/\r*$/\r/' "$out/README.txt" "$out"/licences/*.txt
+    } > "$files/parts.txt"
+    # README.txt has paragraphs that are for one system only, under a line that names it
+    awk -v system="${system%%-*}" '/^\[.*\]$/ { skip = $0 != "[all]" && index( $0, system ) == 0; next } !skip' port/setup/README.txt > "$out/README.txt"
+    cp -r "$tree/game/licences" "$files/licences" 2> /dev/null || cp -r "$tools/game/Holmcross.app/Contents/Resources/licences" "$files/licences"
+    sh port/setup/licences.sh "$files/licences" "$TOOLS/zig"
+    [ "$system" != windows ] || sed -i 's/\r*$/\r/' "$out/README.txt" "$files"/licences/*.txt
+    case "$system" in mac*) rcodesign sign "$out/Holmcross Setup.app" ;; esac
 
     say "$system: the archive"
     name="Holmcross-setup-$system"
-    ln -s "$out" "$tmp/$name"
     if [ "$system" = windows ]; then
-        rm -f "$to/$name.zip"; ( cd "$tmp" && zip -q -r -X "$to/$name.zip" "$name" )
+        rm -f "$to/$name.zip"; ln -s "$out" "$tmp/$name"; ( cd "$tmp" && zip -q -r -X "$to/$name.zip" "$name" )
     else
-        tar czhf "$to/$name.tar.gz" --owner=0 --group=0 -C "$tmp" "$name"
+        tar czf "$to/$name.tar.gz" --owner=0 --group=0 --transform "flags=r;s|^$system|$name|" -C "$to" "$system"
     fi
-    cat "$out/parts.txt"; ls -l "$out" "$to"; du -sm "$tools" "$tree" | sed "s|$tmp||"
+    cat "$files/parts.txt"; ls -l "$out" "$files" "$to"; du -sm "$tools" "$tree" | sed "s|$tmp||"
     chmod -R u+w "$tmp/$system"; rm -rf "${tmp:?}/$system"
 done

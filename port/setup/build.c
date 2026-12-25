@@ -2,16 +2,18 @@
 //
 // Three folders come to be in the game's folder while it works, and are gone afterwards: setup-work, where it is built; setup-new, the finished game; setup-old, where
 // what is replaced waits until the new one is in its place. An older game is not touched before the last stage, and comes back when that one fails.
+//
+// The game finds its disc image beside itself, when it has been copied there, or by a text of ours with the path of it (disc.txt; port/sys/package.c).
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "parts.h"
+#include "../sys/places.h"
 #include "../rcheevos/src/rhash/md5.h"
 
 #define DISC_NAME       "Wild Arms (USA).bin"
-#define DISC_BYTES      637163856LL
 #define DISC_SUM        "19f6de83eb8b7525d7bf8eb27566ce30"
 #define MARK            "setup-lock.txt"        // in the folder where it is built: whoever has it open builds, and what lies beside it is Setup's own
 #define MB              1048576
@@ -329,6 +331,39 @@ static int EndsWith( const char *path, const char *end )
     return at >= 0;
 }
 
+// The first file that a .cue names, which lies beside it: FILE "Wild Arms (USA).bin" BINARY
+static void DiscOfCue( const char *cue, char *to )
+{
+    file_t  *file = System_Open( cue, 0, 0 );
+    char    text[4096], *name, *end;
+    int     size = file ? System_Read( file, text, sizeof( text ) - 1 ) : 0, length = strrchr( cue, '/' ) ? strrchr( cue, '/' ) + 1 - cue : 0;
+
+    if ( file ) {
+        System_Close( file );
+    }
+    text[size > 0 ? size : 0] = 0;
+    name = strstr( text, "FILE \"" );
+    end = name ? strchr( name + 6, '"' ) : NULL;
+    if ( end && !memchr( name + 6, '/', end - name - 6 ) && !memchr( name + 6, '\\', end - name - 6 ) ) {
+        *end = 0;
+        snprintf( to, PATH_MOST, "%.*s%s", length, cue, name + 6 );
+    }
+}
+
+void Build_FindDisc( const char *path, char *to )
+{
+    System_Whole( path, to );
+    if ( EndsWith( to, ".cue" ) ) {
+        char cue[PATH_MOST];
+
+        strcpy( cue, to );
+        DiscOfCue( cue, to );
+        if ( System_Look( to, NULL ) == THERE_NOT ) {
+            strcpy( to, cue );                                              // and Build_DiscLooksRight says what is wrong with it
+        }
+    }
+}
+
 int Build_DiscLooksRight( const char *path, char *message, int size )
 {
     static const char wanted[] = "It has to be the .bin file of your own disc of Wild Arms, the American release: 637,163,856 bytes.";
@@ -352,7 +387,8 @@ int Build_DiscLooksRight( const char *path, char *message, int size )
     } else if ( !file ) {
         snprintf( message, size, "This file cannot be read (%s):\n%s", System_Why(), path );
     } else if ( EndsWith( path, ".cue" ) ) {
-        snprintf( message, size, "This is the small .cue file, which only describes the disc. The large .bin file is beside it: please choose that one." );
+        snprintf( message, size, "This is the small .cue file, which only describes the disc. The large .bin file that belongs to it is not beside it. Please choose that one.\n\n%s",
+                  wanted );
     } else if ( EndsWith( path, ".zip" ) || EndsWith( path, ".7z" ) || EndsWith( path, ".rar" ) ) {
         snprintf( message, size, "This file is packed. Please unpack it first, and choose the .bin file in it.\n\n%s", wanted );
     } else if ( EndsWith( path, ".chd" ) || EndsWith( path, ".pbp" ) || EndsWith( path, ".iso" ) || EndsWith( path, ".img" ) || EndsWith( path, ".ecm" ) ) {
@@ -379,8 +415,34 @@ static int CheckDisc( build_t *build )
 
 /* ===== The folders ===== */
 
+int Build_FolderLooksRight( const char *path, char *message, int size )
+{
+    char whole[PATH_MOST];
+
+    System_Whole( path, whole );
+    if ( System_IsSystems( whole ) ) {
+        snprintf( message, size, "This folder belongs to the system, and Setup leaves those alone:\n%s\n\nPlease choose a folder of your own, such as one in your home folder.", whole );
+        return 0;
+    }
+    return 1;
+}
+
+int Build_HasGame( const char *folder )
+{
+    static const char *const    programs[] = { "Holmcross", "Holmcross.exe", "Holmcross.app" };
+    char                        path[PATH_MOST];
+    unsigned                    i;
+
+    for ( i = 0; i < sizeof( programs ) / sizeof( programs[0] ); i++ ) {
+        snprintf( path, sizeof( path ), "%s/%s", folder, programs[i] );
+        if ( System_Look( path, NULL ) != THERE_NOT ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 typedef struct {
-    build_t *build;
     int     count;
     char    names[MOST_NAMES][260];
 } names_t;
@@ -425,10 +487,14 @@ static void EmptyWork( build_t *build, const char *except )
 static int MakeWork( build_t *build )
 {
     const char  *work = build->order.work, *game = build->order.game;
-    char        path[PATH_MOST];
+    char        path[PATH_MOST], message[1000];
     names_t     *names = calloc( 1, sizeof( *names ) );
     int         good;
 
+    if ( !Build_FolderLooksRight( game, message, sizeof( message ) ) || !Build_FolderLooksRight( work, message, sizeof( message ) ) ) {
+        free( names );
+        return Build_Fail( build, "%s", message );
+    }
     build->madeGame = System_Look( game, NULL ) == THERE_NOT;
     if ( !System_MakeFolders( game ) ) {
         free( names );
@@ -520,6 +586,28 @@ static int CopyFile( build_t *build, const char *from, const char *to, int progr
     return good && !Build_IsStopped( build );
 }
 
+// Where the disc image stays: a text beside the program, or on a Mac within the app, which goes with it wherever the player puts it.
+static int WriteDiscFile( build_t *build )
+{
+    static const char   remark[] = "# The game reads your disc image from this place. If you move it, run Holmcross Setup once more, or write the new place here.\n";
+    const char          *disc = build->order.disc, *game = build->order.game;
+    char                path[PATH_MOST];
+    const char          *inApp = strstr( build->parts.programTo, "MacOS/" );
+    int                 length = strlen( game ), good;
+    file_t              *file;
+
+    if ( !disc || build->order.copyDisc || ( !strncmp( disc, game, length ) && disc[length] == '/' && !strchr( disc + length + 1, '/' ) ) ) {
+        return 1;                                                           // the game finds one beside itself
+    }
+    snprintf( path, sizeof( path ), "%s/%.*s%s", build->fresh, inApp ? (int)( inApp - build->parts.programTo ) + 6 : 0, build->parts.programTo, inApp ? MAC_DISC_FILE : DISC_FILE );
+    file = System_Open( path, 1, 0 );
+    good = file && System_Write( file, remark, sizeof( remark ) - 1 ) && System_Write( file, disc, strlen( disc ) ) && System_Write( file, "\n", 1 );
+    if ( file ) {
+        good &= System_Close( file );
+    }
+    return good || Build_FailFile( build, "cannot be written", path );
+}
+
 // The program goes to the rest of the new game, which has been unpacked already; and what the system wants done to it.
 static int Finish( build_t *build )
 {
@@ -528,7 +616,7 @@ static int Finish( build_t *build )
 
     snprintf( from, sizeof( from ), "%s/%s", build->order.work, build->parts.program );
     snprintf( to, sizeof( to ), "%s/%s", build->fresh, build->parts.programTo );
-    if ( !CopyFile( build, from, to, 1, 0 ) ) {
+    if ( !CopyFile( build, from, to, 1, 0 ) || !WriteDiscFile( build ) ) {
         return 0;
     }
     snprintf( output, sizeof( output ), "%s/said-finish.txt", build->order.work );
@@ -784,7 +872,7 @@ build_t *Build_Start( const order_t *order )
         System_Whole( order->work, build->paths[2] );
     }
     if ( order->disc ) {
-        System_Whole( order->disc, build->paths[3] );
+        Build_FindDisc( order->disc, build->paths[3] );
     }
     for ( i = 0; i < 4; i++ ) {                                             // without a stroke behind them
         int length = strlen( build->paths[i] );

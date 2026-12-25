@@ -1,4 +1,5 @@
-# For Setup's downloads (port/setup/setup.mk): zig for every system that they are for, and WABT's three programs, compiled by zig from their source for each.
+# For Setup's downloads (port/setup/make-setup.sh): zig for every system that they are for, WABT's three programs, compiled by zig from their source for each, and what
+# Setup's window is drawn with.
 #     docker build -t wildarms-setup -f port/package/Dockerfile.setup port/package          (after wildarms-zig and wildarms-package64)
 FROM wildarms-package64
 RUN apt-get update && apt-get install -y --no-install-recommends xz-utils zip unzip && rm -rf /var/lib/apt/lists/*
@@ -15,3 +16,13 @@ ADD --checksum=sha256:9af07b20319fbd0c92ee46ad23e81d6a782b1aaea2cfb8dcbff35f1d2c
 ADD --checksum=sha256:a76cda3c174a43097863a07fc0b0c202f770f53e21806ea2636f167d1ffb1e30 https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42.tar.xz /opt/setup/wabt.tar.xz
 COPY make-wabt.sh /opt/setup/
 RUN sh /opt/setup/make-wabt.sh && chmod -R a+rX /opt/setup
+
+# the letters of the window: a font, what draws it, and the dots of GNU Unifont for the names of files in scripts that the font has not
+ADD --checksum=sha256:ecd30b05e0dd4fea3a13c26810dd9e1992dc379049482c393d5a19e6b5090aab https://raw.githubusercontent.com/nothings/stb/f58f558c120e9b32c217290b80bad1a0729fbb2c/stb_truetype.h /opt/setup/letters/stb_truetype.h
+ADD --checksum=sha256:478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823 https://raw.githubusercontent.com/notofonts/notofonts.github.io/1409e184a48efb0d93ce4513f9ae5b4e07716afd/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf /opt/setup/letters/font.ttf
+ADD --checksum=sha256:f2095b08bed08b23a6fe26112fcd679a2bee3f002eef077eb05d215ed1051bd8 https://raw.githubusercontent.com/notofonts/notofonts.github.io/1409e184a48efb0d93ce4513f9ae5b4e07716afd/fonts/LICENSE /opt/setup/letters/noto.txt
+ADD --checksum=sha256:cc1e389bb3a473f7b0edca4356e5b04db5d96a997140898e35d88a49c5a4f476 https://ftp.gnu.org/gnu/unifont/unifont-18.0.02/unifont_all-18.0.02.hex.gz /opt/setup/letters/unifont.hex.gz
+
+# signs the Mac's app here, with no one's name: without any signature a Mac says that the app is damaged
+ADD --checksum=sha256:dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002 https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz /tmp/sign.tar.gz
+RUN tar xzf /tmp/sign.tar.gz -C /tmp && mv /tmp/apple-codesign-*/rcodesign /usr/local/bin/ && rm -rf /tmp/*sign* && chmod -R a+rX /opt/setup

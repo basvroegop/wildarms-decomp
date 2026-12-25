@@ -1,11 +1,14 @@
-// main.c -- Setup for a terminal: holmcross-setup --disc=FILE --to=FOLDER
+// main.c -- Setup: with a window for the player, or for a terminal: holmcross-setup --disc=FILE --to=FOLDER
 //
-// All it does is to start the building (build.h) and to print how far it is. A window would do the same.
+// The building is the same (build.h). On Windows there are two programs of the same sources, for one with a window cannot say anything in a terminal: "Holmcross Setup.exe",
+// and files/holmcross-setup.exe.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "build.h"
+#include "desktop.h"
 #include "system.h"
+#include "window.h"
 
 static build_t *volatile building;
 
@@ -20,14 +23,16 @@ static int Usage( void )
 {
     fprintf( stderr, "Setup builds the game out of its source. It wants this download, all of it in one folder, and the image of your own disc:\n"
         "Wild Arms, the American release, the .bin file of 637,163,856 bytes. Nothing has to be installed.\n\n"
+        "Without options it opens a window. For a terminal:\n\n"
         "usage: holmcross-setup --disc=FILE --to=FOLDER [options]\n"
         "  --disc=FILE      the disc image; --disc=none: the game is built, but not tried out\n"
         "  --to=FOLDER      where the game goes. An older one there is replaced, and only when the new one is ready\n"
-        "  --copy-disc      the disc image is copied to that folder, where the game looks for it\n"
+        "  --copy-disc      the disc image is copied to that folder; without it the game reads it from where it lies now\n"
         "  --work=FOLDER    where it is built, 1 GB for some minutes (default: a folder in that of the game)\n"
         "  --jobs=N         N programs at a time (default: what the machine has processors and memory for)\n"
         "  --keep           the folder where it was built stays\n"
-        "  --from=FOLDER    where the download is (default: where this program is)\n" );
+        "  --from=FOLDER    where the download is (default: where this program is)\n"
+        "  --window         the window all the same, with these options chosen already\n" );
     return 2;
 }
 
@@ -38,45 +43,54 @@ static const char *Value( const char *word, const char *name )
     return !strncmp( word, name, length ) ? word + length : NULL;
 }
 
-int main( int argc, char **argv )
-{
-    static progress_t   now;
-    order_t             order = {};
-    char                own[PATH_MOST];
-    const char          *value;
-    int                 i, stage = -1, tenth = -1;
-    double              said = 0;
+/* ===== Where the download is ===== */
 
-    argv = System_Words( &argc, argv );
+#ifdef _WIN32
+#define LIBRARY     "SDL2.dll"
+#else
+#define LIBRARY     "libSDL2-2.0.so.0"
+#endif
+
+// The folder with parts.txt: "files" beside this program, or its own, or on a Mac the one in the app for such things. "library": where SDL2 is. "beside": where the
+// player sees Setup.
+static void FindDownload( char *to, char *library, char *beside )
+{
+    static const char *const folders[][2] = {
+        { "/files", "/files/" LIBRARY }, { "", "/" LIBRARY }, { "/../Resources", "/../Frameworks/SDL2.framework/Versions/A/SDL2" }
+    };
+    char        own[PATH_MOST], path[PATH_MOST + 64];
+    unsigned    i;
+
     System_OwnFolder( own );
-    order.download = own;
-    for ( i = 1; i < argc; i++ ) {
-        if ( ( value = Value( argv[i], "--disc=" ) ) ) {
-            order.disc = value;
-        } else if ( ( value = Value( argv[i], "--to=" ) ) ) {
-            order.game = value;
-        } else if ( ( value = Value( argv[i], "--work=" ) ) ) {
-            order.work = value;
-        } else if ( ( value = Value( argv[i], "--from=" ) ) ) {
-            order.download = value;
-        } else if ( ( value = Value( argv[i], "--jobs=" ) ) ) {
-            order.jobs = atoi( value );
-        } else if ( !strcmp( argv[i], "--copy-disc" ) ) {
-            order.copyDisc = 1;
-        } else if ( !strcmp( argv[i], "--keep" ) ) {
-            order.keep = 1;
-        } else {
-            return Usage();
+    strcpy( to, own );
+    strcpy( beside, own );
+    *library = 0;
+    for ( i = 0; i < sizeof( folders ) / sizeof( folders[0] ); i++ ) {
+        snprintf( path, sizeof( path ), "%s%s/parts.txt", own, folders[i][0] );
+        if ( System_Look( path, NULL ) == THERE_FILE ) {
+            snprintf( path, sizeof( path ), "%s%s", own, folders[i][0] );
+            System_Whole( path, to );
+            snprintf( path, sizeof( path ), "%s%s", own, folders[i][1] );
+            System_Whole( path, library );
+            break;
         }
     }
-    if ( !order.disc || !*order.disc || !order.game || !*order.game ) {
-        return Usage();
+    if ( i == 2 ) {                                         // Holmcross Setup.app/Contents/MacOS
+        for ( i = 0; i < 3 && strrchr( beside, '/' ) > beside; i++ ) {
+            *strrchr( beside, '/' ) = 0;
+        }
     }
-    if ( !strcmp( order.disc, "none" ) ) {
-        order.disc = NULL;
-    }
+}
 
-    building = Build_Start( &order );
+/* ===== In a terminal ===== */
+
+static int InTerminal( const order_t *order )
+{
+    static progress_t   now;
+    int                 stage = -1, tenth = -1;
+    double              said = 0;
+
+    building = Build_Start( order );
     System_OnStop( Stop );
     do {
         System_Sleep( 100 );
@@ -97,8 +111,8 @@ int main( int argc, char **argv )
     Build_Close( building );
 
     if ( now.result == BUILD_DONE ) {
-        printf( "\nDone, in %.0f seconds. The game is in: %s\n%s", now.seconds, order.game,
-                order.copyDisc ? "" : "It looks for the disc image in the same folder: please copy it there.\n" );
+        printf( "\nDone, in %.0f seconds. The game is in: %s\n%s", now.seconds, order->game,
+                order->copyDisc ? "" : order->disc ? "It reads the disc image from where it lies now: please leave it there.\n" : "It looks for the disc image in the same folder.\n" );
         return 0;
     }
     if ( now.result == BUILD_STOPPED ) {
@@ -110,4 +124,64 @@ int main( int argc, char **argv )
         printf( "\nWhat was done is in: %s\n", now.log );
     }
     return 1;
+}
+
+int main( int argc, char **argv )
+{
+    static char     download[PATH_MOST], library[PATH_MOST], beside[PATH_MOST];
+    order_t         order = { .download = download };
+    const char      *value, *script = NULL, *why;
+    int             i, wantsWindow = 0, options = 0, result;
+
+    argv = System_Words( &argc, argv );
+    FindDownload( download, library, beside );
+    for ( i = 1; i < argc; i++, options++ ) {
+        if ( ( value = Value( argv[i], "--disc=" ) ) ) {
+            order.disc = value;
+        } else if ( ( value = Value( argv[i], "--to=" ) ) ) {
+            order.game = value;
+        } else if ( ( value = Value( argv[i], "--work=" ) ) ) {
+            order.work = value;
+        } else if ( ( value = Value( argv[i], "--from=" ) ) ) {
+            order.download = value;
+        } else if ( ( value = Value( argv[i], "--jobs=" ) ) ) {
+            order.jobs = atoi( value );
+        } else if ( ( value = Value( argv[i], "--script=" ) ) ) {       // rehearse.c
+            script = value;
+        } else if ( !strcmp( argv[i], "--copy-disc" ) ) {
+            order.copyDisc = 1;
+        } else if ( !strcmp( argv[i], "--keep" ) ) {
+            order.keep = 1;
+        } else if ( !strcmp( argv[i], "--window" ) ) {
+            wantsWindow = 1;
+        } else if ( Value( argv[i], "-psn_" ) ) {                       // an older Finder says who it has started
+            options--;
+        } else {
+            return Usage();
+        }
+    }
+    if ( script || wantsWindow || !options ) {
+        wishes_t wishes = { .download = order.download, .beside = beside, .disc = order.disc, .game = order.game, .copyDisc = order.copyDisc, .jobs = order.jobs, .keep = order.keep };
+
+        if ( script ) {
+            return Rehearse_Run( &wishes, order.download, script );
+        }
+        if ( !Desktop_HasScreen() ) {
+            return Usage();
+        }
+        result = Window_Run( &wishes, order.download, library, &why );
+        if ( result < 0 ) {
+            fprintf( stderr, "%s\n", why );
+            Desktop_Say( why );
+            return 1;
+        }
+        return result;
+    }
+    if ( !order.disc || !*order.disc || !order.game || !*order.game ) {
+        return Usage();
+    }
+    if ( !strcmp( order.disc, "none" ) ) {
+        order.disc = NULL;
+    }
+    return InTerminal( &order );
 }
