@@ -8,6 +8,12 @@
 #include "host.h"
 #include "port.h"
 
+// what a clock is in WASI's C library: its number in the calls to the outside (files.c, ClockOf)
+struct __clockid {
+    unsigned number;
+};
+const struct __clockid _CLOCK_THREAD_CPUTIME_ID = { 3 };
+
 int Port_OnMac( void )
 {
     static int system = -1;
