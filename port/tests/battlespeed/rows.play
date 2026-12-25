@@ -1,0 +1,36 @@
+# rows.play -- the row of the speed of battles in "Controller Config.":  slot=N,name=PATH. Fast forward has L3 and Tab at first
+include port/tests/buttons/open.play
+loop 3                                              # from "Exit" to "Battle Speed"
+    press up
+end
+wait 10
+shot $name-1.png                                    # it has only F: L3 is fast forward's
+press l3                                            # now it has L3, and fast forward none
+press right
+press tab                                           # and this is fast forward's second one, which gets F
+press left
+press back2
+wait 10
+shot $name-2.png
+loop 3
+    press down
+end
+press cross
+wait 20
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+battle 40 3
+menu max 2500
+say l3
+press l3
+wait 10
+say f
+press f
+wait 10
+say back2
+press back2
+wait 10
+say tab
+press tab
+wait 80
+stop

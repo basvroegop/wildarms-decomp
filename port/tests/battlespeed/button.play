@@ -1,0 +1,67 @@
+# button.play -- the button of the speed of battles, on the field and in one:  slot=N. The test reads what the log says between the words
+include port/tests/load.play
+wait 60
+say field
+press l3
+press f
+wait 10
+hold l3                                             # goes into the battle with the stick pressed
+battle 40 3
+menu max 2500
+say held from before
+hold none
+wait 10
+say stick
+hold l3 20
+say let go
+wait 10
+say key
+hold f
+wait 4
+say key held
+wait 20
+hold none
+wait 10
+say both sticks                                     # they open the port's menu, whichever comes first
+hold l3
+wait 3
+hold l3+r3
+wait 3
+hold l3
+wait 3
+hold none
+wait 20
+press circle
+wait 20
+hold r3
+wait 3
+hold l3+r3
+wait 3
+hold none
+wait 20
+press l3                                            # in there it does nothing
+press f
+press circle
+wait 20
+say around
+press l3
+wait 10
+press l3
+wait 10
+say beaten
+let i = 3
+loop 3
+    try health i 1
+    let i = i + 1
+end
+order 0 1 0
+order 1 1 0
+order 2 1 0
+turn max 4000
+fight max 6000
+until running !& 0x60000000 max 900
+wait 60
+say field again
+press l3
+wait 10
+stop

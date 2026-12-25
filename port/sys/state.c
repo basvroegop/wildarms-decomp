@@ -125,8 +125,8 @@ static void TurnTestPart( const void *from, void *to )
 // "Controller Config." while it is open: its row for the speed of battles came between the eighth and the last (port/game/controller.c).
 static void TurnControllerRows( const void *from, void *to )
 {
-    memset( to, 0, 10 * 2 * sizeof( int ) );
     memcpy( to, from, 8 * 2 * sizeof( int ) );
+    memcpy( (int *)to + 8 * 2, battleSpeedButtons, sizeof( battleSpeedButtons ) );
     memcpy( (int *)to + 9 * 2, (const int *)from + 8 * 2, 2 * sizeof( int ) );
 }
 
