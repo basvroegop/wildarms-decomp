@@ -39,7 +39,7 @@ typedef u32 maps_t[MAPS / 32];                      // a bit for each
 
 typedef struct {
     s32         isRead;
-    s32         changes;                            // a door of it leads to another map later in the story
+    s32         changes;                            // later in the story a door of it leads to another map, or a chest comes
     treasures_t treasures;
     maps_t      leadsTo, everLeadsTo;               // now, and at any time
 } mapFacts_t;
@@ -169,7 +169,8 @@ static void ReadMap( s32 map )
             if ( pass == 1 ) {
                 s32 part = MapPlaces_PartAt( map, x, z );
 
-                if ( !MapView_IsInAreas( x, z, left ) ) {
+                of->changes |= Treasure_IsLost( map, def );
+                if ( !MapView_IsInAreas( x, z, left ) && !Treasure_IsLost( map, def ) ) {
                     Treasure_Add( &of->treasures, def );
                     if ( part >= 1 && part <= PYRAMID_COUNT ) {
                         Treasure_Add( &pyramids[part - 1], def );

@@ -1495,6 +1495,7 @@ right thing there. The mark is its own, not the diamond: often there is somethin
 - It is of all rooms of the map, seen or not. In all of the game's places the chests are on one map, but for Malduke, which has them on four (25 chests); there the four are
   counted together, and the port reads the data of the other three from the disc. The other way round the six Elw Pyramids are one map: there each has a count of its own rooms. Other maps of one place are the same place at another time, with the same flags.
 - It counts flags and not actors. In the Volcannon Trap eight chests share one: who opens one of them has emptied all. They are 21 on the map and 14 in the number.
+- Ten chests of Adlehyde Castle are thanks, each for one of the townspeople brought to safety in the attack on the town. Those that will never come are not counted.
 - What is there again at the next visit has no flag and is marked but not counted: three chests of the Ghost Ship and an animal in Surf Village.
 - A place without chests has no counter.
 

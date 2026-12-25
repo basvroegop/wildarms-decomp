@@ -89,6 +89,34 @@ static int IsSamePlace( const viewTown_t *a, const viewTown_t *b )
     return abs( a->x - b->x ) < NEAR && abs( a->z - b->z ) < NEAR && HasName( a->map, MapView_PlaceName( b->map ) );
 }
 
+// The Isolated Guilds are four places, and only two maps: what has been seen of a map does not tell where the party went in. Nor does the
+// name. So of such a place it has to have been near in the world as well.
+static int HasTwin( const viewTown_t *town, const viewTown_t *all, int count )
+{
+    int i;
+
+    for ( i = 0; i < count; i++ ) {
+        if ( !IsSamePlace( town, &all[i] ) && HasName( town->map, MapView_PlaceName( all[i].map ) )
+             && ( all[i].leadsTo != town->leadsTo || ( all[i].toX == town->toX && all[i].toZ == town->toZ ) ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int IsTownKnown( const viewTown_t *town, const viewTown_t *all, int count )
+{
+    int at = town->z / TILE * explored->cols + town->x / TILE;
+
+    if ( town->part ) {                                 // an Elw Pyramid
+        return Seen_HasSeen( town->leadsTo, town->toX / TILE, town->toZ / TILE );
+    }
+    if ( HasTwin( town, all, count ) ) {
+        return Seen_HasBeenOn( town->leadsTo ) && explored->tiles[at >> 3] >> ( at & 7 ) & 1;
+    }
+    return IsKnown( town->map );
+}
+
 // The known ones come first: they are the first to get their names.
 static int CompareTowns( const void *a, const void *b )
 {
@@ -100,22 +128,23 @@ static int CompareTowns( const void *a, const void *b )
 
 static void ReadTowns( void )
 {
-    int all = MapView_ReadTowns( towns, TOWNS ), known = 0, i, j;
+    static viewTown_t   all[TOWNS];
+    int                 found = MapView_ReadTowns( all, TOWNS ), known = 0, i, j;
 
     townCount = 0;
-    for ( i = 0; i < all; i++ ) {
-        viewTown_t town = towns[i];
+    for ( i = 0; i < found; i++ ) {
+        viewTown_t town = all[i];
 
         for ( j = 0; j < townCount && !IsSamePlace( &town, &towns[j] ); j++ ) {
         }
-        town.isKnown = town.part ? Seen_HasSeen( town.leadsTo, town.toX / TILE, town.toZ / TILE ) : IsKnown( town.map );    // a pyramid
+        town.isKnown = IsTownKnown( &town, all, found );
         if ( j == townCount && ( town.isKnown || mapRooms ) ) {
             towns[townCount++] = town;
             known += town.isKnown;
         }
     }
     qsort( towns, townCount, sizeof( *towns ), CompareTowns );
-    Log_Print( LOG_SYS, "map: the world, %d of its %d places, %d known", townCount, all, known );
+    Log_Print( LOG_SYS, "map: the world, %d of its %d places, %d known", townCount, found, known );
 }
 
 /* ===== What has been explored ===== */

@@ -585,9 +585,10 @@ def treasures(ram, number, listing):
         own, adds, money, given = listing.get(kind, (False, False, False, []))
         isChest = low & 0x4000 and (alt > 0 or item >= 0)
         isEmpty = item == -1 and not given
-        isHidden = not low & 0x5800 and item != -1
+        isHidden = not low & 0x5800 and item != -1 and (own or adds or money or given)      # the force field of the world gives nothing
         flag = show if isChest and show >= 0 else hide
-        if flag >= 0 and (isHidden or isChest and not isEmpty):
+        isLost = (number, kind) in THANKS and not flag_of(ram, places, THANKS[number, kind])     # that person was not saved
+        if flag >= 0 and (isHidden or isChest and not isEmpty) and not isLost:
             flags['chests' if isChest else 'hidden'].add(flag)
         draw = next((n for what, n in given if what.lower().endswith('draw')), None)
         isPlace = draw is not None and not isChest and (number, kind) not in NO_PLACES
@@ -619,6 +620,7 @@ def treasures(ram, number, listing):
 
 # where they are in the game's records, as include/main/game_state.h and fld_actor.h have them
 LISTED = dict(kindScripts=64, baseEntry=0x1E)
+THANKS = {(28, 122 + i): flag for i, flag in enumerate((0x74, 0x75, 0x7A, 0x78, 0x76, 0x7B, 0x73, 0x79, 0x77, 0x7C))}
 MALDUKE = 67, 69, 71, 72
 PYRAMIDS = 18
 ADLEHYDE = 4, 23, 27, 29, 30, 31, 32, 33, 117        # the town, and later in the story

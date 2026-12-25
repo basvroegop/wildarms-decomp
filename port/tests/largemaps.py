@@ -403,6 +403,8 @@ def world_counts():
         return number, flags['chests'], flags['hidden']
 
     maps = {number: sets for number, *sets in minimap.POOL.map(flags_of, numbers)}
+    thanks = {0xCB + kind - 122: flag for (_, kind), flag in minimap.THANKS.items()}      # ten chests that not everybody gets
+    maps[28][0].update(thanks)
     every = {flag for sets in maps.values() for flag in sets[0] | sets[1]}
     chance = random.Random(3)
 
@@ -433,6 +435,7 @@ def world_counts():
         path.unlink()
         drawn = {n % 16 for n in ram[(symbols['gameState'] & 0x1FFFFF) + minimap.FASTDRAWS:][:32:2] if n != 0xFF}
         done = {flag for flag in every if (flag - minimap.FASTDRAW in drawn if flag >= minimap.FASTDRAW else minimap.flag_of(ram, symbols, flag))}
+        lost = {chest for chest, flag in thanks.items() if not minimap.flag_of(ram, symbols, flag)}
         isLater = any(minimap.flag_of(ram, symbols, flag) for flag in LATER)
         said, = said_counts(log)
         for name, numbers in said.items():
@@ -442,6 +445,7 @@ def world_counts():
                 continue
             own = (WITHOUT_MARK.get(name) or PLACES[name]) + (CASTLES[isLater] if name == 'Adlehyde' else [])
             chests, hidden = (set().union(*(maps[n][i] for n in own if n in maps)) for i in (0, 1))
+            chests -= lost
             wanted = [len(chests & done), len(chests), len(hidden & done), len(hidden)]
             assert numbers == wanted, 'world %d, flags %d: %s has %s, and its maps %s' % (world_number, kind, name, numbers, wanted)
         return set(said)
@@ -478,7 +482,8 @@ def world_chest():
 def world_untold():
     """The line at the bottom, for the places without a mark: with "Minimap locations" on seen only one that the party has been to"""
     def one(job):
-        title, rooms, visited = job
+        title, rooms, visited, *place = job
+        place = dict(WORLDS[0], **(place[0] if place else {}))
         play = OUT / ('untold-%s.play' % title)
         lines = ['include port/tests/load.play\n']
         if visited is not None:
@@ -489,20 +494,25 @@ def world_untold():
             lines += ['let to%s = world%s\n' % (a, a) for a in 'XZ']
         lines += ['include port/tests/largemaps/toworld.play\npress select\nwait 60\npress circle\nwait 10\nstop\n']
         play.write_text(''.join(lines))
-        names = dict(name=OUT / 'untold', slot=minimap.FIELD, known=KNOWN, **WORLDS[0])
+        names = dict(name=OUT / 'untold', slot=minimap.FIELD, known=KNOWN, **place)
         log = forward.run('untold-' + title, '--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=' + rooms,
                           '--play=%s,%s' % (play, ','.join('%s=%s' % pair for pair in names.items())), program=minimap.PROGRAM, card=minimap.CARD)
         play.unlink()
         assert 'without a mark' in log, title + ': nothing was read'
-        return set(re.findall('map: (.*) is told at the bottom', log)), set(re.findall(r'map: (.*?)(?: \d+/\d+)? at -?\d+ -?\d+, its mark', log))
+        return (set(re.findall('map: (.*) is told at the bottom', log)), set(re.findall(r'map: (.*?)(?: \d+/\d+)? at -?\d+ -?\d+, its mark', log)),
+                int(re.search(r'places, (\d+) known', log)[1]))
 
-    jobs = ('seen', 'seen', None), ('malduke', 'seen', 67), ('gate', 'seen', 58), ('pyramid', 'seen', PYRAMIDS), ('whole', 'whole', None)
-    (seen, names), (malduke, _), (gate, _), (pyramid, more), (whole, every) = minimap.POOL.map(one, jobs)
+    jobs = ('seen', 'seen', None), ('malduke', 'seen', 67), ('gate', 'seen', 58), ('pyramid', 'seen', PYRAMIDS), \
+        ('far', 'seen', 21), ('guild', 'seen', 21, dict(toX=448, toZ=2540)), ('whole', 'whole', None)
+    (seen, names, known), (malduke, _, _), (gate, _, _), (pyramid, more, one_more), (_, _, far), (_, near, guild), (whole, every, _) = minimap.POOL.map(one, jobs)
     assert not seen, 'told without having been there: %s' % seen
     assert malduke == {'Malduke'} and gate == {'Gate Generator'}, 'after a visit: %s, %s' % (malduke, gate)
-    assert not pyramid and 'Elw Pyramid' in more - names, 'after a pyramid: %s, %s' % (pyramid, more)
+    assert not pyramid and 'Elw Pyramid' in more - names and one_more == known + 1, 'after one of six pyramids: %s, %d and then %d places' % (
+        more, known, one_more)
+    assert far == known and guild == known + 1 and 'Isolated Guild' in near - names, 'after one of four guilds: %d, far from it %d, beside it %d' % (
+        known, far, guild)
     assert whole == set(WITHOUT_MARK), 'with whole rooms: %s' % whole
-    return 'none by itself, each after a visit, all three with whole rooms; names on the map %d and %d' % (len(names), len(every))
+    return 'none by itself, each after a visit, all three with whole rooms; names on the map %d and %d; one pyramid and one guild for a visit to one' % (len(names), len(every))
 
 
 def world_arrows():

@@ -15,6 +15,9 @@
 // Jack's Fast Draws are not in that table: only scripts give them. Nothing in the data tells the places where one is to be found from
 // the people who teach one, so those places are listed by hand (below).
 //
+// Ten chests of Adlehyde Castle are there only for each of the townspeople that the party brought to safety in the attack on the town.
+// When that is over they come or never will, so the others are not counted.
+//
 // What is not here: other items that only a script gives, as those that people hand over.
 #include "common.h"
 #include "main/main.h"
@@ -95,6 +98,13 @@ static gift_t FindGift( const actorDef_t *def )
     return gift;
 }
 
+static s32 GivesAnything( const actorDef_t *def )
+{
+    gift_t gift = FindGift( def );
+
+    return gift.isActors || gift.addsItem || gift.addsMoney || gift.what;
+}
+
 /* ===== Which there are ===== */
 
 static s32 HasScript( const actorDef_t *def )
@@ -113,9 +123,10 @@ static s32 IsChestKind( const actorDef_t *def )
     return ( FlagsOf( def ) & ACTF_CHEST ) && ( def->altAnim > 0 || def->item >= 0 );
 }
 
+// The table has an item for the force field on the world map too (the first one, number 0), and its script gives nothing.
 static s32 IsHiddenKind( const actorDef_t *def )
 {
-    return !( FlagsOf( def ) & ( ACTF_CHEST | ACTF_PLACE | ACTF_VEHICLE ) ) && def->item != NO_ITEM;
+    return !( FlagsOf( def ) & ( ACTF_CHEST | ACTF_PLACE | ACTF_VEHICLE ) ) && def->item != NO_ITEM && GivesAnything( def );
 }
 
 // One that the table calls empty is not (Gemini's Corpse, at two times): its script gives a Fast Draw.
@@ -214,6 +225,20 @@ s32 Treasure_HasFastDraw( const fldActor_t *actor )
     return place != NULL && !IsDrawKnown( place->draw ) && !( place->doneFlag && Game_TestFlag( place->doneFlag ) );
 }
 
+/* ===== The thanks of the townspeople ===== */
+
+#define CASTLE_LATER    28                          // Adlehyde Castle after the attack
+#define FIRST_THANKS    122                         // the kind of the first of the ten chests
+
+static const u8 savedFlags[] = { 0x74, 0x75, 0x7A, 0x78, 0x76, 0x7B, 0x73, 0x79, 0x77, 0x7C };     // as its script tests them
+
+s32 Treasure_IsLost( s32 map, const actorDef_t *def )
+{
+    s32 i = def->kind - FIRST_THANKS;
+
+    return map == CASTLE_LATER && i >= 0 && i < sizeof( savedFlags ) && !Game_TestFlag( savedFlags[i] );
+}
+
 /* ===== How many ===== */
 
 // Eight chests of the Volcannon Trap have one flag between them: it is set for all at once. So flags are counted, not chests.
@@ -309,7 +334,8 @@ void MapView_Count( viewCount_t *chests, viewCount_t *hidden )
         }
     }
     for ( i = 0; i < actorCount; i++ ) {
-        if ( fldActors[i].def != NULL && !MapView_IsLeftOver( &fldActors[i] ) && PartOf( &fldActors[i].body ) == part ) {
+        if ( fldActors[i].def != NULL && !MapView_IsLeftOver( &fldActors[i] ) && PartOf( &fldActors[i].body ) == part
+             && !Treasure_IsLost( gameState.map, fldActors[i].def ) ) {
             Treasure_Add( &all, fldActors[i].def );
         }
     }
