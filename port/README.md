@@ -681,6 +681,22 @@ field's tiles are left as they are (above), rows of plain texels have a short wa
 cores. A dash through a town, all of that on, 16:10, the whole of the game's thread on the Ryzen, usual / one in a hundred is slower: 3.9 / 4.6 ms before and
 1.9 / 2.6 after at 3 x, 2.3 / 3.5 at 4 x and 1.5 / 1.9 at 1 x. The pictures are the same to the dot.
 
+**Since then the game's own list is shared out over the cores as well** ("How the picture gets on the screen"), at every resolution. The same scenes on the Ryzen, held to so many of its cores, at 16:10
+with the strips filled, usual milliseconds a frame, before / now:
+
+| | cores | field | battle | a Guardian | over the world |
+|---|---|---|---|---|---|
+| 1 x | 1 | 1.9 / 2.0 | 1.5 / 1.6 | 1.9 / 2.1 | 2.0 / 2.2 |
+| | 2 | 2.0 / 2.3 | 1.6 / 1.8 | 1.9 / 2.2 | 2.0 / 2.4 |
+| | 4 | 2.7 / 1.1 | 1.8 / 0.9 | 2.1 / 1.1 | 2.3 / 1.3 |
+| | 6 | 2.4 / 1.0 | 2.2 / 0.8 | 2.7 / 1.0 | 2.3 / 1.0 |
+| 3 x | 1 | 2.4 / 2.3 | 3.0 / 3.5 | 4.2 / 4.3 | 4.7 / 5.3 |
+| | 2 | 2.7 / 3.5 | 3.5 / 3.5 | 5.1 / 5.4 | 5.7 / 6.4 |
+| | 4 | 2.8 / 1.6 | 3.6 / 1.6 | 4.8 / 2.3 | 5.7 / 2.1 |
+| | 6 | 2.6 / 1.1 | 3.5 / 1.3 | 4.8 / 1.7 | 5.3 / 1.8 |
+
+One or two cores have nobody to share with, and laying the shapes down first costs them about a tenth. Before, four cores and more shared only the finer picture of the one between two, and the window's colours.
+
 `port/tests/speed.sh` measures this, on any machine; its top says how to take it along.
 
 **On the screen** the finer picture goes the same way as the console's: enlarged by a whole number, then smoothly to size.
@@ -1020,9 +1036,9 @@ and 3 ms to spare, for there it would hold up the game's next one). If not, it i
 120: 30 even pictures look better than now 60 and then 30. The resolution goes down only for the game's own. On
 a screen of fewer than some 60 Hz, or one that is held to 40, there is none either: they would queue up before it, and the game's would come 40 ms later. It tries again after 4 seconds, 8, up to 2 minutes.
 
-**What it takes** at 3 x and 16:10, on the Ryzen: 1.0 to 1.1 ms a picture between, at most 2.0 to 3.3, beside 4.2 to 5.0 ms for one of the game's own, and 0.1 ms a picture to note the corners. In a battle at
-the game's pace with a Guardian none of 553 was left out. At 1 x one core draws it: 1.2 ms beside 1.5. On a Deck or another machine: `port/tests/battle60.sh`, whose top says how to take it along.
-In a window (`sixty.py pace`), 20 seconds of a battle by the real clock. "Like a Deck": `--slow` is as large as it takes for the game's own picture to need 9 to 13 ms, at 16:10 with the strips filled:
+**What it takes** at 16:10 with the strips filled, on six cores of the Ryzen: 1.1 to 1.2 ms a picture between at 3 x, beside 1.8 to 2.0 ms for one of the game's own, and 0.5 to 0.6 beside 1.0 to 1.2 at 1 x; on
+four cores 1.3 to 1.7 beside 2.3 to 3.0, and 0.6 to 0.8 beside 1.1 to 1.5. Noting the corners takes 0.1 ms a picture. On a Deck or another machine: `port/tests/battle60.sh`, whose top says how to take it along.
+In a window (`sixty.py pace`), 20 seconds of a battle by the real clock. These are from before the game's own list was shared out over the cores. "Like a Deck": `--slow` is as large as it takes for the game's own picture to need 9 to 13 ms, at 16:10 with the strips filled:
 
 | screen, resolution, machine | without: pictures a second | with | the game's own picture and one between take |
 |---|---|---|---|
