@@ -11,7 +11,7 @@
 //   are the same size; zoomFiner asks for it.
 // - Most rooms are little larger than the original's picture, and many just as wide. From farther off there would be black round them. So a room
 //   is seen from as far as it fills the picture; when it is too small for that, from where the original has it.
-// - A script that moves, turns or nears the view, or shows a part of the map in a window, has a picture in mind: that is the original's. The
+// - A script that moves, turns or nears the view, takes the leader out of it, or shows a part of the map in a window, has a picture in mind: that is the original's. The
 //   view goes there within EASE vertical blanks, and back afterwards. In a talk it stays as it is.
 //
 // The order. The game sorts what it draws by the row it stands on, into tables of 512 entries, and has no room there for rows that are far above or below its
@@ -254,7 +254,7 @@ static s32 IsTurned( void )
 
 static s32 IsScene( void )
 {
-    return fldMap.scrollTime != 0 || IsTurned() || ABS( OffLeader( 0 ) ) > ASIDE || ABS( OffLeader( 1 ) ) > ( isFlying ? 4 * ASIDE : ASIDE )
+    return fldMap.scrollTime != 0 || IsTurned() || !( gameState.leader->body.flags & BODYF_IN_VIEW ) || ABS( OffLeader( 0 ) ) > ASIDE || ABS( OffLeader( 1 ) ) > ( isFlying ? 4 * ASIDE : ASIDE )
            || screenEntry != 0 || ( ( fldLayers[1].flags & LAYERF_WINDOWS ) && windowsOn != 0 );
 }
 
@@ -745,7 +745,7 @@ static void TakeQuads( s32 buf, s32 part, s32 rows )
                 continue;
             }
             odd = ABS( depth - 0x200 - own ) < ABS( depth - own );
-            LinkLater( 1, n * 2 + odd, RowKey( depth - odd * 0x200 + rows ), item );
+            LinkLater( 1, n * 2 + odd, RowKey( depth - odd * 0x200 - rows ), item );
         }
         quadLists[n].count = 0;
     }
