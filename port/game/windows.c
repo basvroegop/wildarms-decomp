@@ -14,14 +14,8 @@
 #include "common.h"
 #include "main/main.h"
 #include "option.h"
+#include "sides.h"
 #include "../psyq/wide.h"
-
-typedef struct {
-    u_long      *ot;            // the entry
-    u_long      front;          // what it pointed at
-    menuPanel_t *panel;         // what comes now is of the window with this panel, or of one of the two below, or of none
-    s32         frames;         // the records of panelPrims used so far
-} windowMark_t;
 
 enum { MIDDLE, LEFT, RIGHT };
 

@@ -141,11 +141,33 @@ static void WaitForButtons( int blanks )
     }
 }
 
+#ifdef __wasm__
+// There are no frames to follow there, so main's calls of VSync say it themselves: port/tools/wasmtool.c puts a call of this before each.
+static int              isFromLoop;
+
+void Program_CallsVSync( void )
+{
+    isFromLoop = 1;
+}
+
+int Program_IsInLoop( const void *frame )
+{
+    int is = isFromLoop;
+
+    isFromLoop = 0;
+    return is && !strcmp( Program_Name(), "main" );
+}
+
+#define KEEP_FRAME()
+#else
+#define KEEP_FRAME()    programFrame = __builtin_frame_address( 0 )
+
 static const void       *programFrame;      // RunProgram's, on the game's stack
+#endif
 
 static void RunProgram( void )
 {
-    programFrame = __builtin_frame_address( 0 );
+    KEEP_FRAME();
     ( (void (*)( void ))programEntry )();
     Port_Stop( "the program %s returned", programName );
 }
@@ -167,6 +189,7 @@ int Program_IsPlayed( void )
     return !strcmp( Program_Name(), "main" ) && !*attract;
 }
 
+#ifndef __wasm__
 // frame: of a function of ours that has been called with the frame pointer in use. Whether WILDARMS.EXE's main() has called it, and
 // nobody else: a frame begins with the address of its caller's.
 int Program_IsInLoop( const void *frame )
@@ -175,6 +198,7 @@ int Program_IsInLoop( const void *frame )
 
     return !strcmp( Program_Name(), "main" ) && *caller == programFrame;
 }
+#endif
 
 int Program_IsEntry( unsigned entry )
 {

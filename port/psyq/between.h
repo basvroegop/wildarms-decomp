@@ -28,16 +28,24 @@ extern int  betweenOn;                          // the corners are noted
 
 // The notes. They are taken in the middle of the game's work, where some of its variables hold what earlier calls left on the stack
 // (Port_Apart). So these run on a stack of their own and leave the game's exactly as it is without them.
+#ifdef __wasm__                 // the 64-bit program (port/wasm.mk): there no variable ever holds what an earlier call left
+#define Between_Thing( turn )           ( betweenOn ? Between_NoteThing( turn ) : (void)0 )
+#define Between_Corner( i )             Between_NoteCorner( i )
+#define Between_Store( word, corner )   ( betweenOn ? Between_NoteStore( word, corner ) : (void)0 )
+#define Between_Piece( word, eye )      Between_NotePiece( word, eye )
+#else
 #define Between_Thing( turn )           ( (void)( betweenOn && Beside( Between_NoteThing, turn, 0 ) ) )
 #define Between_Corner( i )             ( (vertex_t *)Beside( Between_NoteCorner, (const void *)( i ), 0 ) )
 #define Between_Store( word, corner )   ( (void)( betweenOn && Beside( Between_NoteStore, word, corner ) ) )
 #define Between_Piece( word, eye )      Beside( Between_NotePiece, word, eye )
+#endif
 
 void Between_NoteThing( const void *turn );     // what is projected from here on belongs to the thing with this rotation
 vertex_t *Between_NoteCorner( int i );          // the geometry unit has projected its vector i
 void Between_NoteStore( const void *word, vertex_t *corner );   // its place now stands in word, of a primitive for example
 void Between_NotePiece( const unsigned long *word, const double eye[3][3] );    // a triangle of the ground that the port has made
 
+#ifndef __wasm__
 #define BESIDE_WORDS    4096
 extern unsigned besideStack[BESIDE_WORDS], *besideGame;
 
@@ -50,6 +58,7 @@ static inline void *Beside( void *function, const void *a, const void *b )
                       : "memory", "cc", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)" );
     return function;
 }
+#endif
 
 void Between_NextList( const unsigned long *list );         // a list is about to be drawn
 void Between_Forget( void );                    // another game is taken up

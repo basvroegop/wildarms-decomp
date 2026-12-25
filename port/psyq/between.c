@@ -26,7 +26,9 @@
 #define SHAPE_WORDS     12
 
 int             betweenOn;
+#ifndef __wasm__
 unsigned        besideStack[BESIDE_WORDS] __attribute__(( aligned( 16 ) )), *besideGame;
+#endif
 
 typedef struct {
     const unsigned long *word;

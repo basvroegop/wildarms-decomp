@@ -1,0 +1,10 @@
+# The build image with what the 64-bit program needs (port/README.md, "64 bits"): clang for wasm32 with its C library, wasm2c, and compilers for the C
+# that comes out of it, for this PC and for arm64 (which qemu runs).
+#     docker build -t wildarms-wasm -f port/docker/Dockerfile.wasm port/docker
+# Then: WILDARMS_IMAGE=wildarms-wasm port/pk make -C port WASM=1 -j8
+FROM wildarms-port
+RUN apt-get update && apt-get install -y --no-install-recommends clang libsimde-dev gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user \
+    && rm -rf /var/lib/apt/lists/*
+ADD --checksum=sha256:b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4 https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-linux.tar.gz /tmp/wasi.tar.gz
+ADD --checksum=sha256:84895407a6bbb80e918f33b16b2fb2206021c150b6bc9ff6f761263a745ab131 https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42-linux-x64.tar.gz /tmp/wabt.tar.gz
+RUN cd /opt && tar xf /tmp/wasi.tar.gz && mv wasi-sdk-* wasi-sdk && tar xf /tmp/wabt.tar.gz && mv wabt-* wabt && rm /tmp/*.tar.gz

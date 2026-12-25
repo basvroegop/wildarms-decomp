@@ -25,6 +25,7 @@ NAME picks scenes by the start of their names. CHECK is one of:
             others on the card are as they were
 
     windows (image wildarms-wine, with both programs) a state of Linux in the program for Windows, and the other way round
+    wasm    the same with the 64-bit program (make -C port WASM=1) in place of the one for Windows
 
     maps    a walk through every map (as tour.sh; it needs the listings of tools/dk make maps), with "again" every few seconds. The walk has to end as
             it does without: at the same place, with the same words in the log
@@ -53,6 +54,7 @@ import resolution                                   # noqa: E402
 OUT = Path('build/port/states')
 OTHER = 'build/port/wildarms-other'
 WINDOWS = 'build/port/windows/wildarms.exe'
+WASM = 'build/port/wasm/x86-64/wildarms'
 POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44
 LEFTOVERS = 200                                     # words of the memory that may differ in another program: see BY_LEFTOVERS
@@ -231,11 +233,11 @@ def replayed(name, place, record, first, program, shape=()):
         '' if same_card else '; THE CARD HAS CHANGED', ''.join('\n        ' + line for line in others))
 
 
-def one_windows(name):
-    """a state of each system and what came after it, in the program of the other one"""
+def one_across(name, second):
+    """a state of each program and what came after it, in the other one"""
     scene, at, count = AGAIN[name]
     lines, good = [], True
-    for system, program, there in ('linux', PROGRAM, WINDOWS), ('windows', WINDOWS, PROGRAM):
+    for system, program, there in ('linux', PROGRAM, second), ('windows' if second == WINDOWS else 'wasm', second, PROGRAM):
         path = OUT / ('%s-%s.record' % (name, system))
         wav = path.with_suffix('.wav')
         code, log = play(path.stem, scene, '--state-test=%d:%d' % (at, count), '--state-record=%s' % path, '--wav=%s' % wav, program=program)
@@ -253,19 +255,27 @@ def one_windows(name):
 def windows(names):
     os.environ.update(WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=', WINEPREFIX='/tmp/wine')
     subprocess.run(['wineboot', '-i'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return across(names, WINDOWS)
+
+
+def wasm(names):
+    return across(names, WASM)
+
+
+def across(names, second):
     parts = [sorted(subprocess.run([*command_of(program), '--state-parts'], stdout=subprocess.PIPE, check=True).stdout.decode().split('\n'))
-             for program in (PROGRAM, WINDOWS)]
+             for program in (PROGRAM, second)]
     parts[1] = sorted(line.rstrip('\r') for line in parts[1])
     good = parts[0] == parts[1] and len(parts[0]) > 100
     print('the parts of both programs: %s' % ('the same' if good else 'DIFFERENT ' + ', '.join(sorted(set(parts[0]) ^ set(parts[1]))[:20])))
-    for program, there in (PROGRAM, WINDOWS), (WINDOWS, PROGRAM):
+    for program, there in (PROGRAM, second), (second, PROGRAM):
         state, same_card = keep(program)
         for start in 1, 2, 3:                       # the title, the field, the choice of a save
             ok, text = one_case(('whole-of-' + Path(program).stem + '-' + Path(program).suffix[1:], state, None, start, there))
             print(text)
             good &= ok and same_card
     with ThreadPoolExecutor(4) as pool:
-        for ok, text in pool.map(one_windows, [name for name in AGAIN if not names or name.startswith(tuple(names))]):
+        for ok, text in pool.map(lambda name: one_across(name, second), [name for name in AGAIN if not names or name.startswith(tuple(names))]):
             print(text, flush=True)
             good &= ok
     return good
@@ -716,7 +726,7 @@ def plays(names):
 
 
 def main():
-    checks = dict(again=again, other=other, files=files, look=look, ring=ring, save=save, windows=windows, maps=maps, battles=battles_, plays=plays)
+    checks = dict(again=again, other=other, files=files, look=look, ring=ring, save=save, windows=windows, wasm=wasm, maps=maps, battles=battles_, plays=plays)
     if len(sys.argv) < 2 or sys.argv[1] not in checks:
         print(__doc__)
         return 2

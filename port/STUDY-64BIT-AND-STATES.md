@@ -8,6 +8,9 @@ How sure something is, is always said:
 - **read**: from a source on the web or from the code (section 7);
 - **guess**: a judgement. All hours are guesses; the port's lanes so far took 1 to 3 hours each.
 
+**Since then (2026-12-25):** the save states are built, and the first step of "64 bits by wasm", the one that decides, is done: the whole game runs that way, without a window.
+Section 9 says what came out, what was otherwise than guessed here, and what is left. `README.md`, "64 bits", says how it works.
+
 ## 1. Conclusions
 
 1. **Save states can be made now.** They do not have to wait for 64 bits. A state kept in one build was taken up in another build and gave the
@@ -415,3 +418,51 @@ About 400 lines, in C and Python. The patch is not in the repository; this is wh
 - Whether Android leaves 0x80000000 free. It does not matter for the wasm way.
 - States in films, on the card's screens and in the seconds of a change of program: by reading, not possible or not wise; not tried.
 - States over many hours, with all maps and all battles. Seven moments were tried.
+
+## 9. What came of "64 bits by wasm" (2026-12-25)
+
+**It works, and I would go on.** Lane W1 was to bring `main` into the field. The way that was needed for it (calls through the disc's own jumps) goes for every program and overlay alike, so all 165 came with it:
+W2 is in it, and most of W3 and W4. On x86-64 the program does the same as the 32-bit one, to the bit, in all scenes, maps, saves and battles that were compared (`port/tests/wasm.py`); on arm64, under
+`qemu`, in those that were tried there. States go from one to the other.
+
+### What was otherwise than guessed
+
+| guessed (2.5) | came out |
+|---|---|
+| `port/sys` stays native; each pointer over the border gets the block's place | the border lies at the operating system. All of `port/sys` is in the block; outside are 1100 lines (`README.md` says why) |
+| drawing should stay native, for speed: 16 against 11 to 13 ms, 54 against 42 to 52 | not needed. In the game the 64-bit program is as fast as the 32-bit one, at 3 times as fine too. The guess was made with an older `wasm2c`, and with a copy of one file; which of the two it was, was not looked into |
+| 7 functions called with other arguments | 13 bridges in all programs, and more shapes through pointers |
+| a look-up of addresses for calls through pointers | the jumps that `modules.c` writes on the disc's functions anyway hold the number |
+| memory "may differ only in the jumps and in the leftovers" | true for a 32-bit program in which variables that are never set are 0 as well (`make -C port zeroes`). Against the ordinary one the battles go apart, as two builds of it do from each other |
+| reads at 0: nothing to do | right |
+
+**Four faults that only the comparison showed**, each in the way C is meant to be and this game's is not. All are mended in the tool, for all programs at once:
+- a result that is taken from a function that gives none (the windows of the battle's menu);
+- a table on the stack that is read in a later call (`Btl_PartyAttack`: a plain attack never ended);
+- an address of the console with bits that clang took for 0, because it would have placed the variable at a multiple of 16 (the backdrop of map 100, and the way there from a save);
+- functions without a prototype that clang took to be as the first call was.
+
+That is also the main risk: another such habit in a place that no test reaches. The 32-bit program has the same kind of risk with a new GCC.
+
+### What is left, with new guesses
+
+This lane took two and a half hours.
+
+| lane | what | hours (guess) |
+|---|---|---|
+| W2 | done | 0 |
+| W3 | speed: done on the PC. On a real arm64 machine nothing was measured; if it is too slow there, `raster.c` and `finer.c` can still go outside | 0 to 1 |
+| W4 | the window, sound, keyboard and controllers: `port/sys/window.c` inside, with SDL's functions called outside (some 40 functions, structs of events to copy); the way to a network (`http.c`); the box that says why it stopped; the suites with a window (`deck.py`, `sixty.py pace`), `achieve.py` | 2 to 3 |
+| M1 | the Mac: building the C there or with a cross compiler, SDL2 for it, an app bundle, signing (a free account can only sign for its own Mac; for others Apple's paid one, or the player allows it by hand), the folders for saves and mods, the Command key, controllers, trying it by hand | 3 to 5 |
+| A1 | Android: as before, with W4's window as its beginning | 5 to 9 |
+
+### Risks that are left
+
+- **Apple's own.** Pages of 16 KB (all pieces of the block are multiples of 64 KB), no `memfd` (`block.c` has `shm_open` for it, never run), 8 GB of addresses set aside (allowed as far as is known), signals on another stack, `futimens` and the like in `files.c`. It makes no
+  code while it runs, so it needs none of the permissions that 2.4 names.
+- **Speed on Apple's processors and phones** is not measured. `qemu` says nothing about it.
+- **64-bit Windows** is not tried and nobody needs it: the 32-bit program runs there. `long` is no matter, for it has 4 bytes inside; outside no `long` is used for an address. It would want `VirtualAlloc2` for the memory that stands at two places.
+- **Two ways to build.** A change in `port/sys` or `port/game` must go through both. `wasm.py` without a name takes half a minute.
+- **The compilers.** wasi-sdk 34, wabt 1.0.42, pinned with their sums. A new clang can find another thing to take for granted; then `wasm.py` with `battle_ map_ save_` (half an hour) shows it.
+- **Crash reports** name functions as `wasm2c` does, without lines, and without what was in the variables.
+- **What was compared is without a window**, and mostly not at 60 pictures a second.

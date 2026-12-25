@@ -37,6 +37,11 @@ MODULES := boot opening main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 
            $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
 $(foreach m,$(MODULES),$(if $(wildcard build/$(m).elf),,$(error build/$(m).elf is missing: run tools/dk make split && tools/dk make -j8)))
 
+# make -C port WASM=1: a 64-bit program, in build/port/wasm (port/README.md, "64 bits")
+ifdef WASM
+include port/wasm.mk
+else
+
 # The game's C, as the PlayStation's compiler saw it: old C, pointers that alias, shifts and sums that wrap, tentative
 # definitions, char signed. -O1 keeps the drafts' and the originals' evaluation order close to what is written.
 # Loops may read past an array's end, as the original does: the tables lie where they lay on the console.
@@ -74,9 +79,9 @@ RC_O      := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/rcheevos/src/*.c por
 
 all: $(PROGRAM) $(OUT)/tools/wavcheck
 
-$(MODTOOL): port/tools/modtool.c
+$(MODTOOL): port/tools/modtool.c port/tools/symbols.c port/tools/symbols.h
 	@mkdir -p $(@D)
-	gcc -O2 -Wall -o $@ $<
+	gcc -O2 -Wall -o $@ $(filter %.c,$^)
 
 $(OUT)/tools/wavcheck: port/tools/wavcheck.c
 	@mkdir -p $(@D)
@@ -189,7 +194,7 @@ $(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(RC_O) $(OUT)/modul
 	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
 	@$(CHECK_LAYOUT)
-	@$(MODTOOL) states port/stateless.txt $(filter-out $(RC_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
+	@$(if $(ZEROES),:,$(MODTOOL) states) port/stateless.txt $(filter-out $(RC_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
 	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt $(ADD_PARTS)
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
 
@@ -214,8 +219,14 @@ $(OUT)/wildarms-other: $(PROGRAM) $(OTHER_O)
 	@$(CHECK_LAYOUT)
 other: $(OUT)/wildarms-other
 
+# For port/tests/wasm.py: the same port once more, with 0 in every variable that a function reads before it has put something in it. The console's
+# functions find there what the last function left on the stack, and copy it into their tables now and then. The 64-bit program (WASM=1) has 0 there.
+zeroes:
+	@$(MAKE) --no-print-directory -C port ZEROES=1 OUT=build/port/zeroes CC="$(CC) -ftrivial-auto-var-init=zero"
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all clean state-parts other
+.PHONY: all clean state-parts other zeroes
+endif
 endif

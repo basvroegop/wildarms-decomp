@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 OUT = Path('build/port/start')
-PROGRAM = 'build/port/wildarms'
+PROGRAM = os.environ.get('PROGRAM', 'build/port/wildarms')
 CARD = Path('build/port/cards/wild-arms.14496.mcd')
 SLOT = 12                                           # a save of the first hours, on a map with fights
 SECTORS = 150                                       # the disc passes that many a second while a film plays
