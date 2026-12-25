@@ -953,12 +953,18 @@ What to know:
 - Changing it shows as soon as the menu closes, as with the picture's shape.
 - What waits just outside the original's picture for its moment can be seen earlier from farther off: somebody who stands ready for a scene, or a chest that one was to come upon.
 - From nearer, somebody who talks to the leader from far off can be outside the picture.
+- The light round the leader in a dark cave (maps 16, 45, 50) lies on the screen, in its middle. At the end of a room, where the leader is not in the middle, he stands beside it: in the original too, from farther off more often.
 - Clouds and birds over the world exist only near the original's picture, so from farther off they come and go within it.
 - After a save state is taken up, figures that only the port's picture sees may be at another step of their walk.
 
 What it costs, milliseconds a frame on the Ryzen at 16:10 with the strips filled, usual / most (`OPTIONS="--fill-strips --field-zoom=1/2 --world-zoom=1/2" ASPECT=16:10 port/tests/speed.sh`):
 
-SPEEDTABLE
+| scene | original, 3 x | 4 x | 1/2 x, 3 x (becomes 4 x) | 4 x | 2 x, 3 x | 4 x |
+|---|---|---|---|---|---|---|
+| field | 1.0 / 2.3 | 1.2 / 4.6 | 2.3 / 9.0 | 2.0 / 6.0 | 1.0 / 1.8 | 1.1 / 2.6 |
+| flight | 1.8 / 7.4 | 2.3 / 7.0 | 2.6 / 5.3 | 2.6 / 4.6 | 2.0 / 7.8 | 3.1 / 16.6 |
+
+Of 331 places and effects of the maps the slowest from the farthest takes 2.7 ms usually and 5.0 at most (map 45 in its dark: 1.3 / 2.5 from the original's place).
 
 ## Button symbols
 
