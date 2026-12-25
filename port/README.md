@@ -691,6 +691,10 @@ the leader walks to the edge of the picture as in the original, only further fro
   and ends where the original's does (`Cover` in `wide.c`; `widescreen.py cover`).
 - Views that are turned, nearer or in the air keep the camera, and only the tiles are fetched from further on. How far depends on how near the view is:
   the strip begins at or within the old edge (else there is a black bar while a place on the world is entered).
+  When the view moves away instead, as at an inn when the night falls, the game's tiles end within its picture, and the strips begin there.
+- **A window of the field** (`viewClip`). In a dark room the game shows a small square round the leader, and here it is the same square. After a night at
+  an inn it grows until all is seen: up to 160 dots it is the game's, then it grows faster, so that it reaches the edges of the wide picture when the
+  game's reaches 320 (`WindowOf` in `sides.c`; `widescreen.py inn`).
 - Figures are drawn wherever their place is in the wide picture, but **what moves and what waits is decided by the game's own 320 dots**. A person
   whom the original leaves standing because nobody can see them stands still at the side until they come near the
   middle. Anything else would change random numbers, meetings and scripts.
