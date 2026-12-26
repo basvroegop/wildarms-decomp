@@ -97,6 +97,7 @@ finger-lower at 500 700 500 300 12
 wait 40
 shot-lower $name-items1-lower.png
 press down
+shot-lower $name-items2-lower.png               # back with the cursor
 press up
 finger-lower line 1                             # for the whole party
 wait 12

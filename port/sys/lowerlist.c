@@ -510,7 +510,7 @@ static void Join( const lowerSheet_t *to )
 
     layout = making;
     Rows_Do( JoinShare, to, to->h, 64 );
-    Mark( to, layout.list.held, 2 * by, HELD );
+    Mark( to, layout.list.held, 4 * by, HELD );      // both can be seen when it is the same one
     Mark( to, layout.list.chosen, 2 * by, CHOSEN );
     Mark( to, LowerTouch_PressedLine(), by, PRESSED );
     DrawBar( to );
