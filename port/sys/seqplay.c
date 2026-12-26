@@ -1,7 +1,7 @@
-// wa2play.c -- makes the sound of a tune of Wild Arms 2, as that game does it: its sequencer, on the port's own sound chip (spu.c)
+// seqplay.c -- makes the sound of a tune of another game: the sequencer of the later form of Sony's library, on the port's own sound chip (spu.c)
 //
-// This game's library is in port/psyq/; the other's is a later one of Sony's with formats of its own, so this is another sequencer. It was written after reading that
-// game's: what the numbers of its data mean and how it counts is the same, down to its rounding, as a note that comes a tick early is another
+// This game's library is in port/psyq/; the later one has formats of its own, so this is another sequencer. It was written after reading that of Wild Arms 2:
+// what the numbers of its data mean and how it counts is the same, down to its rounding, as a note that comes a tick early is another
 // rhythm. Only what the tunes of that disc use is here: no volume or pitch that slides by itself, no noise, no pedal.
 //
 // The bank ("SShd"), offsets from its start:
@@ -13,11 +13,13 @@
 // The tune ("SSsq"): 16 bytes with units a beat and beats a minute, 16 for each channel, and from 0x110 on what happens, in the way of a MIDI file. Three things
 // are another way: the wait stands behind an event, not before it; a bend has one byte; and a new speed is in beats a minute.
 // Controller 99 says 20 where the tune is to begin again, and 30 where it goes back there.
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
-#include "wa2music.h"
+#include "makechip.h"
+#include "seqplay.h"
 #include "../include/state.h"
 
 #define TICKS_NUMBER    147147                  // a tick is a picture of the television: 735.735 samples
@@ -90,12 +92,10 @@
 #define BEND_NONE       64
 #define UNIT_ONE        4096
 
-/* ===== How that game sets up the sound ===== */
+/* ===== How the sound is set up ===== */
 
 #define MAIN_VOLUME     0x3000
 #define HALF            2                       // but every voice half as loud: with all of it the sum is cut off now and then, on the console as well
-#define ECHO_DEPTH      0x2000
-#define ECHO_KIND       3
 #define ECHO_REGISTERS  32
 #define SAMPLES_AT      0x1000                  // in the chip's memory. Anywhere does
 #define VOICE_OVER      0x10                    // as good as silent
@@ -114,7 +114,7 @@ typedef struct {
 } voice_t;
 
 typedef struct {
-    const wa2Music_t    *music;
+    const notes_t       *music;
     channel_t           channels[CHANNELS];
     voice_t             voices[SPU_VOICES];
     int                 busy, last;             // voices; the one that was taken last
@@ -129,8 +129,9 @@ typedef struct {
 
 static play_t   play;                           // one at a time, as there is one chip
 static int      isSetUp;                        // the chip has been, for a piece before
+static int      pitches[12 * 16];               // of an octave, 16 a semitone
 
-STATE_OUT( "no game runs with --make-music", play, isSetUp );
+STATE_OUT( "music of another game is made with it, never anything of this one", play, isSetUp, pitches );
 
 // Its place in the bank.
 static int Instrument( int number )             // 0: there is none
@@ -152,15 +153,34 @@ static int InBank( int at )
 
 /* ===== Pitch and volume ===== */
 
+#define PITCH_ONE       0x1000                  // the sample as it is
+#define OCTAVE          ( 12 * 16 )
+
+static void MakePitches( void )
+{
+    int i;
+
+    for ( i = 0; i < OCTAVE; i++ ) {
+        pitches[i] = pow( 2, (double)i / OCTAVE ) * PITCH_ONE * 16;     // the 16: so that the octaves above are as exact
+    }
+}
+
+// The library has a table for this, over three octaves. In Wild Arms 2 it is what is computed here, but for one step here and there.
+static int PitchOf( int sixteenths )
+{
+    int octave = ( sixteenths + 64 * OCTAVE ) / OCTAVE - 64, pitch = pitches[sixteenths - octave * OCTAVE];
+
+    return octave > 4 ? 0xFFFF : octave < -12 ? 0 : octave > 0 ? pitch << octave >> 4 : pitch >> ( 4 - octave );
+}
+
 static int Pitch( int key, int own, int fine, int bend, int range )
 {
-    part_t  table = play.music->pitches;
-    int     more = 0xD0 + fine + ( range * ( bend - BEND_NONE ) >> 2 ), down = own - key;
+    int     more = fine + ( range * ( bend - BEND_NONE ) >> 2 ), down = own - key;
 
     if ( down > 0 ) {
-        return Part_Half( table, 2 * ( ( 12 - down % 12 ) * 16 + more ) ) >> ( down / 12 + 1 );
+        return PitchOf( ( 12 - down % 12 ) * 16 + more ) >> ( down / 12 + 1 );
     }
-    return Part_Half( table, 2 * ( -down % 12 * 16 + more ) ) << -down / 12 & 0xFFFF;
+    return PitchOf( -down % 12 * 16 + more ) << -down / 12 & 0xFFFF;
 }
 
 static int Fine( int tone )
@@ -175,18 +195,30 @@ static void SetPitch( int number, int range )
     Spu_Set( SPU_VOICE( number ) + SPU_PITCH, Pitch( v->key, InBank( v->tone + TONE_KEY ), Fine( v->tone ), v->bend, range ) );
 }
 
+// Two of them put together, each from 0 (left) to 127. Of the library's steps of four.
+static int Pan( int a, int b )
+{
+    int pan = ( a >> 2 ) * 4 + ( b >> 2 ) * 4 - 60;
+
+    return pan < 0 ? 0 : pan > 127 ? 127 : pan;
+}
+
+// How loud that is to the right, or the other way round to the left. In the middle both are nearly all of it.
+static int Side( int step )                     // 0 to 31
+{
+    return step > 16 ? 128 : step == 16 ? 120 : step * 8;
+}
+
 static void SetVolume( int number )
 {
     const voice_t   *v = &play.voices[number];
     const channel_t *c = &play.channels[v->channel];
-    part_t          pans = play.music->pans;
     int             side, loud, pan;
 
     loud = ( c->volume * MASTER >> 7 ) * InBank( v->program + PROGRAM_VOLUME ) * v->touch * InBank( v->tone + TONE_VOLUME ) >> 14;
-    pan = Part_Byte( pans, ( InBank( v->tone + TONE_PAN ) >> 2 ) + ( InBank( v->program + PROGRAM_PAN ) >> 2 << 5 ) );
-    pan = Part_Byte( pans, ( pan >> 2 ) + ( c->pan >> 2 << 5 ) );
+    pan = Pan( Pan( InBank( v->tone + TONE_PAN ) & 0x7F, InBank( v->program + PROGRAM_PAN ) & 0x7F ), c->pan & 0x7F ) >> 2;
     for ( side = 0; side < 2; side++ ) {
-        Spu_Set( SPU_VOICE( number ) + 2 * side, ( ( loud * Part_Byte( play.music->sides, ( pan >> 2 ) * 2 + side ) >> 7 ) / HALF ) & 0x3FFF );
+        Spu_Set( SPU_VOICE( number ) + 2 * side, ( ( loud * Side( side ? pan : 31 - pan ) >> 7 ) / HALF ) & 0x3FFF );
     }
 }
 
@@ -525,17 +557,48 @@ static void Render( short *to, int frames )
     }
 }
 
-// The chip as that game sets it up, with nothing in it of the piece before.
+// The kinds of echo that Sony's library has: where in the chip's memory they begin, and the chip's registers. Every description of the console lists them.
+static const unsigned short echoes[OTHER_ECHO_KINDS][1 + ECHO_REGISTERS] = {
+    // a room
+    { 0xFB28, 0x007D, 0x005B, 0x6D80, 0x54B8, 0xBED0, 0x0000, 0x0000, 0xBA80, 0x5800, 0x5300, 0x04D6, 0x0333, 0x03F0, 0x0227, 0x0374, 0x01EF,
+      0x0334, 0x01B5, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x01B4, 0x0136, 0x00B8, 0x005C, 0x8000, 0x8000 },
+    // a studio: small, medium, large
+    { 0xFC18, 0x0033, 0x0025, 0x70F0, 0x4FA8, 0xBCE0, 0x4410, 0xC0F0, 0x9C00, 0x5280, 0x4EC0, 0x03E4, 0x031B, 0x03A4, 0x02AF, 0x0372, 0x0266,
+      0x031C, 0x025D, 0x025C, 0x018E, 0x022F, 0x0135, 0x01D2, 0x00B7, 0x018F, 0x00B5, 0x00B4, 0x0080, 0x004C, 0x0026, 0x8000, 0x8000 },
+    { 0xF6F8, 0x00B1, 0x007F, 0x70F0, 0x4FA8, 0xBCE0, 0x4510, 0xBEF0, 0xB4C0, 0x5280, 0x4EC0, 0x0904, 0x076B, 0x0824, 0x065F, 0x07A2, 0x0616,
+      0x076C, 0x05ED, 0x05EC, 0x042E, 0x050F, 0x0305, 0x0462, 0x02B7, 0x042F, 0x0265, 0x0264, 0x01B2, 0x0100, 0x0080, 0x8000, 0x8000 },
+    { 0xF204, 0x00E3, 0x00A9, 0x6F60, 0x4FA8, 0xBCE0, 0x4510, 0xBEF0, 0xA680, 0x5680, 0x52C0, 0x0DFB, 0x0B58, 0x0D09, 0x0A3C, 0x0BD9, 0x0973,
+      0x0B59, 0x08DA, 0x08D9, 0x05E9, 0x07EC, 0x04B0, 0x06EF, 0x03D2, 0x05EA, 0x031D, 0x031C, 0x0238, 0x0154, 0x00AA, 0x8000, 0x8000 },
+    // a hall
+    { 0xEA44, 0x01A5, 0x0139, 0x6000, 0x5000, 0x4C00, 0xB800, 0xBC00, 0xC000, 0x6000, 0x5C00, 0x15BA, 0x11BB, 0x14C2, 0x10BD, 0x11BC, 0x0DC1,
+      0x11C0, 0x0DC3, 0x0DC0, 0x09C1, 0x0BC4, 0x07C1, 0x0A00, 0x06CD, 0x09C2, 0x05C1, 0x05C0, 0x041A, 0x0274, 0x013A, 0x8000, 0x8000 },
+    // space
+    { 0xE128, 0x033D, 0x0231, 0x7E00, 0x5000, 0xB400, 0xB000, 0x4C00, 0xB000, 0x6000, 0x5400, 0x1ED6, 0x1A31, 0x1D14, 0x183B, 0x1BC2, 0x16B2,
+      0x1A32, 0x15EF, 0x15EE, 0x1055, 0x1334, 0x0F2D, 0x11F6, 0x0C5D, 0x1056, 0x0AE1, 0x0AE0, 0x07A2, 0x0464, 0x0232, 0x8000, 0x8000 },
+    // it comes again and again, or once
+    { 0xE000, 0x0001, 0x0001, 0x7FFF, 0x7FFF, 0x0000, 0x0000, 0x0000, 0x8100, 0x0000, 0x0000, 0x1FFF, 0x0FFF, 0x1005, 0x0005, 0x0000, 0x0000,
+      0x1005, 0x0005, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x1004, 0x1002, 0x0004, 0x0002, 0x8000, 0x8000 },
+    { 0xE000, 0x0001, 0x0001, 0x7FFF, 0x7FFF, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x1FFF, 0x0FFF, 0x1005, 0x0005, 0x0000, 0x0000,
+      0x1005, 0x0005, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x1004, 0x1002, 0x0004, 0x0002, 0x8000, 0x8000 },
+    // a pipe
+    { 0xFC8C, 0x0017, 0x0013, 0x70F0, 0x4FA8, 0xBCE0, 0x4510, 0xBEF0, 0x8500, 0x5F80, 0x54C0, 0x0371, 0x02AF, 0x02E5, 0x01DF, 0x02B0, 0x01D7,
+      0x0358, 0x026A, 0x01D6, 0x011E, 0x012D, 0x00B1, 0x011F, 0x0059, 0x01A0, 0x00E3, 0x0058, 0x0040, 0x0028, 0x0014, 0x8000, 0x8000 },
+    // none
+    { 0xFFFE },
+};
+
+// The chip as the console's library sets it up, with nothing in it of the piece before.
 static int SetUpChip( void )
 {
-    int echo = 66 * ECHO_KIND, start = Part_Half( play.music->echoes, echo ), i;
+    const unsigned short *echo = echoes[play.music->echoKind];
+    int                  start = echo[0], i;
 
     if ( !isSetUp ) {
         Spu_Init();
+        MakePitches();
         isSetUp = 1;
     }
-    if ( SAMPLES_AT + play.music->samples.size > start * 8 || 0x10000 - start < Part_Half( play.music->echoes, echo + 2 )
-         || 0x10000 - start < Part_Half( play.music->echoes, echo + 4 ) ) {
+    if ( SAMPLES_AT + play.music->samples.size > start * 8 ) {
         return 0;
     }
     for ( i = 0; i < SPU_VOICES; i++ ) {
@@ -551,17 +614,17 @@ static int SetUpChip( void )
     Spu_Write( SAMPLES_AT, play.music->samples.data, play.music->samples.size );
     Spu_Set( SPU_ECHO_START, start );
     for ( i = 0; i < ECHO_REGISTERS; i++ ) {
-        Spu_Set( SPU_ECHO_SHAPE + 2 * i, Part_Half( play.music->echoes, echo + 2 + 2 * i ) );
+        Spu_Set( SPU_ECHO_SHAPE + 2 * i, echo[1 + i] );
     }
     for ( i = 0; i < 2; i++ ) {
         Spu_Set( SPU_MAIN_LEFT + 2 * i, MAIN_VOLUME );
-        Spu_Set( SPU_ECHO_LEFT + 2 * i, ECHO_DEPTH );
+        Spu_Set( SPU_ECHO_LEFT + 2 * i, play.music->echoDepth );
     }
     Spu_Set( SPU_CONTROL, SPU_ECHO_ON );
     return 1;
 }
 
-static void Begin( const wa2Music_t *music )
+static void Begin( const notes_t *music )
 {
     int i;
 
@@ -590,7 +653,7 @@ static void Begin( const wa2Music_t *music )
 // Where a repeat can be taken out so that nobody hears it. The notes are the same each time round, but what still sounds when one begins is not: at first it is what
 // came before, later the end of the tune itself. So the third time round is held against the second: from the place on where both are the same to
 // the end, either can follow the other.
-static void Repeat( madePiece_t *of, const int *passes )
+static void Repeat( otherSound_t *of, const int *passes )
 {
     int second = passes[0], third = passes[1], length = passes[2] - third, at, side;
 
@@ -621,7 +684,7 @@ static void Repeat( madePiece_t *of, const int *passes )
     of->to = of->frames = third + at;
 }
 
-int Wa2_Play( const wa2Music_t *music, madePiece_t *to, char *why, int size )
+int SeqPlay_Make( const notes_t *music, const volatile int *stop, otherSound_t *to, char *why, int size )
 {
     int passes[PASSES], pass = 0, room = 0, begin = 0, ticks = 0, all, silent = 0;
 
@@ -636,6 +699,9 @@ int Wa2_Play( const wa2Music_t *music, madePiece_t *to, char *why, int size )
 
         if ( goesBack ) {
             next += next & 1;                   // each time round begins at the same place of the ticks, and of the echo, which takes every other sample
+        }
+        if ( stop && *stop ) {
+            break;
         }
         if ( next > room ) {
             short *more;
@@ -662,11 +728,11 @@ int Wa2_Play( const wa2Music_t *music, madePiece_t *to, char *why, int size )
         Repeat( to, passes );
         return 1;
     }
-    if ( all < MOST_TICKS ) {
+    if ( silent >= SILENCE_AFTER ) {
         return 1;                               // it ends
     }
     free( to->samples );
     to->samples = NULL;
-    snprintf( why, size, "it is longer than a piece of music can be" );
+    snprintf( why, size, all < MOST_TICKS ? "it was not wanted any more" : "it is longer than a piece of music can be" );
     return 0;
 }

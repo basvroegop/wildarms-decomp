@@ -1,8 +1,8 @@
-// wa2music.h -- a piece of Wild Arms 2 as its disc has it (wa2disc.c), for who plays it (wa2play.c)
-#ifndef SYS_WA2MUSIC_H
-#define SYS_WA2MUSIC_H
+// seqplay.h -- a tune as notes and instruments in the later form of Sony's library (othermusic.c finds it on a disc), for who plays it (seqplay.c)
+#ifndef SYS_SEQPLAY_H
+#define SYS_SEQPLAY_H
 
-#include "makemusic.h"
+#include "othermusic.h"
 
 // Bytes of the disc. They are read through these only: what is not there is 0.
 typedef struct { const unsigned char *data; int size; } part_t;
@@ -30,16 +30,13 @@ static inline part_t Part_From( part_t of, int at, int size )
 }
 
 typedef struct {
-    part_t  tune;                               // its notes ("SSsq"), unpacked
+    part_t  tune;                               // its notes ("SSsq"), not packed
     part_t  bank;                               // the instruments ("SShd")...
     part_t  samples;                            // ...and what they are made of, in the console's packing
-    // four tables of that game's program
-    part_t  pitches;                            // 16 a semitone
-    part_t  pans;                               // two of them put together: 32 by 32
-    part_t  sides;                              // how loud a pan is left and right
-    part_t  echoes;                             // the kinds of echo: 33 halfwords each, where its memory begins and its registers
-} wa2Music_t;
+    int     echoKind, echoDepth;                // as in otherPiece_t
+} notes_t;
 
-int Wa2_Play( const wa2Music_t *music, madePiece_t *to, char *why, int size );      // 0, and why
+// 0: it could not be made, and why.
+int SeqPlay_Make( const notes_t *notes, const volatile int *stop, otherSound_t *to, char *why, int size );
 
 #endif
