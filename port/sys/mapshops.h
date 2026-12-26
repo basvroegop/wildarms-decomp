@@ -13,6 +13,7 @@ void MapShops_Symbol( unsigned *dots, int w, int h, service_t service, int x, in
 
 // Those of a room, onto its map; to->shops says which.
 void MapShops_Draw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
+void MapShops_DrawOnto( mapPage_t *page, int left, int top, const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );   // of a map that lies there on a page
 unsigned MapShops_In( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );      // a bit for each service that has one there
 // The part of a room with all of its symbols in it, when those are told that the player has not seen yet.
 viewRoom_t MapShops_Widen( const mapDrawing_t *how, const mapView_t *view, const viewRoom_t *room, viewRoom_t part );

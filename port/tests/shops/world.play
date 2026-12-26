@@ -1,0 +1,16 @@
+# world.play -- the map of the world, as it opens, close up, and all of it
+#     slot=N name=PATH and toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+press select
+wait 120                                             # the maps behind the places are read from the disc, some in each picture
+shot $name-open.png
+press r1
+wait 6
+shot $name-near.png
+loop 3
+    press l1
+    wait 6
+end
+shot $name-all.png
+stop

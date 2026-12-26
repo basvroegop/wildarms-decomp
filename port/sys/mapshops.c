@@ -189,7 +189,7 @@ static box_t FindRoom( const mapDrawing_t *to, box_t box, const box_t *others, i
     return best;
 }
 
-void MapShops_Draw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+void MapShops_DrawOnto( mapPage_t *page, int left, int top, const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
     place_t places[PLACES];
     box_t   boxes[PLACES];
@@ -211,12 +211,19 @@ void MapShops_Draw( const mapDrawing_t *to, const mapView_t *view, const viewRoo
         x = box->x;
         for ( k = 0; k < SERVICES; k++ ) {
             if ( places[i].services >> k & 1 ) {
-                MapShops_Symbol( to->dots, to->w, to->h, k, x, box->z, by );
+                MapShops_Symbol( page->dots, page->w, page->h, k, left + x, top + box->z, by );
                 x += SYMBOL_STEP * by;
             }
         }
         drawn++;
     }
+}
+
+void MapShops_Draw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
+    mapPage_t only = { .dots = to->dots, .w = to->w, .h = to->h };
+
+    MapShops_DrawOnto( &only, 0, 0, to, view, part );
 }
 
 /* ===== What they mean ===== */

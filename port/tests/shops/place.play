@@ -1,0 +1,20 @@
+# place.play -- a place of a map: what is marked there, as text and in pictures of the small map, the large one and all rooms
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D pages=0..3 (0: only the text)
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+map 0 $name
+let step = 0
+include port/tests/minimap/state.play
+if pages > 1
+    press select
+    wait 30
+    shot $name-large.png
+end
+if pages > 2
+    press triangle
+    wait 30
+    shot $name-rooms.png
+end
+stop

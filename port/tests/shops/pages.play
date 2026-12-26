@@ -1,0 +1,14 @@
+# pages.play -- place.play's three pictures and no text, for programs from before the marks too
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+let step = 0
+include port/tests/minimap/state.play
+press select
+wait 30
+shot $name-large.png
+press triangle
+wait 30
+shot $name-rooms.png
+stop

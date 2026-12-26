@@ -1,0 +1,28 @@
+# enter.play -- a town, through a door into a house of it, and out again: the small map and the large one at each
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=0: just below the door
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+let step = 0
+map 0 $name
+loop 3
+    include port/tests/minimap/state.play
+    press select
+    wait 30
+    shot $name-large$step.png
+    press circle
+    wait 20
+    if step == 1
+        hold up
+        wait 40
+    end
+    if step == 2
+        hold down
+        wait 60
+    end
+    hold none
+    until changing == 0 and running !& 0x60000107 max 600
+    wait 60
+end
+stop
