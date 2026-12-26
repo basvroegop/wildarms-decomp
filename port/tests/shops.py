@@ -594,7 +594,7 @@ def world():
         found[kind] = [symbols_in(take(OUT / ('world-%s-%s.png' % (kind, page))), 4) for page in ('open', 'near', 'all')]
     assert not any(found['off']), 'symbols without the option'
     count = [Counter(one[0] for one in page) for page in found['all']]
-    assert all(page['reload'] > 1 and page['inn'] > 1 for page in count), 'few of them: %s' % count
+    assert all(page['reload'] and page['inn'] for page in count) and count[0]['inn'] > 1, 'few of them: %s' % count     # smallest: one place has its name
     assert not any(page['save'] for page in count), 'places to save in the world'
     return 'opened, close up and all of it: %s symbols, and with "visited" %s' % tuple(
         '/'.join(str(len(page)) for page in found[kind]) for kind in ('all', 'visited'))

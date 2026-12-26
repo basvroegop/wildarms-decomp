@@ -155,6 +155,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | | The world map does not repeat: it stops at its edges | **done** (2026-12-24) |
 | | A button on the world map that brings it back to the party | **done** (2026-12-24): triangle |
 | | The world map shows for each place how many of its treasures have been found; Cross switches that on and off | **done** (2026-12-24): "Items on world map", on with "Chests on maps" |
+| | "Legend" on Cross, on the map of a place and of the world: what all signs mean; on the world the numbers of found items come with it | **done** (2026-12-26): closed at first, then as it was left |
 | 3 | Fast forward in "Controller Config.": a button to hold and one to switch with, and every button of the controller there | **done** (2026-12-24) |
 | 3 | The port's settings where the game has a place for them; the maps get an entry of their own between "Screen" and "Icon" | **done** (2026-12-24) |
 | 3 | Button symbols of the PS5: the PlayStation's, all in white | **done** (2026-12-24): "PlayStation 5" |

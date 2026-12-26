@@ -82,15 +82,16 @@ map what is in each: that one gives secrets away. In dark rooms, where a candle 
 no maps; "Maps in the dark" brings them there too.
 "Shops and inns" puts symbols on both maps, on the door and on the person inside: a bed for an inn, a flask for items, a
 sword for weapons and armour, a star for the Magic Guild, a hammer for the ARM smith, bullets for whoever reloads your
-ARMs (often somebody in the inn), a cross for a healer, a disk for a place to save. The large map says what each means,
-and on the world map they are under the names of the towns. "Visited" shows those you have seen, "all" every one.
+ARMs (often somebody in the inn), a cross for a healer, a disk for a place to save. The large map's legend says what each
+means, and on the world map they are under the names of the towns. "Visited" shows those you have seen, "all" every one.
 World Map. "Better World Map" gives you a large map, with Select (keyboard: Backspace); the direction pad moves it, Select
-or B closes it. In a room it shows that one; Triangle (Y) shows all rooms of the place with the ways between them: go from
-one to the next, A shows it close up, B goes back, L1 and R1 zoom. On the world map it shows the world if you have the
-Magic Map, in place of the game's own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow
-places are those you know. "Early World Map" shows it before you have found the Magic Map; you do not get the item by
-that. "Locations on map" can hide the land where you have not been. With chests marked, "Items on world map" shows beside
-each name how many of the chests there you have, green when that is all of them; Cross (A) hides or shows that. Other
+or B closes it. Cross (A) opens and closes the legend: what each sign on the map means. In a room it shows that one;
+Triangle (Y) shows all rooms of the place with the ways between them: go from one to the next, Triangle (Y) shows it close
+up, B goes back, L1 and R1 zoom. On the world map it shows the world if you have the Magic Map, in place of the game's
+own: L1 and R1 make it larger and smaller, Triangle (Y) brings it back to you, yellow places are those you know. "Early
+World Map" shows it before you have found the Magic Map; you do not get the item by that. "Locations on map" can hide the
+land where you have not been. With chests marked and "Items on world map" on, the legend there comes with how many of the
+chests of each place you have, beside its name, green when that is all of them. Other
 buttons for the large map are in Options, Controller, "Controller Config.", as for fast forward. Without a large map
 that button hides the small one and brings it back.
 What you have seen is kept when you save: in card1.mcd.maps beside your card. It is a file of this port only. Your saves
