@@ -5,11 +5,14 @@
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=8 runs so many games at a time (else one).
 
-    same_...    with it, with the menu of a battle there alone, and in a shape of its own the game is the same: memory, video memory, log and length
-    above       the pictures above do not change by it, and a window of a battle has its small icons below too. With --second-takes they do in a battle, and there only
+    same_...    with it, also in a shape of its own, the game is the same: memory, video memory, log and length
+    above       of the pictures above only those of a battle change by it, and there what has a frame is gone: the menu, a skill's name, the party's names and HP,
+                what a victory brings. The arrow at a target and the numbers of the hits are where they were. The menu and the messages are below, with the small icons
     enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
                 With a save state from before the spell it is as before it
     map         the map below follows the settings too: what has not been explored, chests, hidden items, people
+    sides       the cards of a battle stand as the figures above: with the left button the arrow above and the mark below both go to the left, over the enemies and over the party
+    rests       after a minute without anything new it has half the light, after ten it is black, but not while a battle's menu waits
     dark        a dark room: only its name, and the party
     row         its line is in the settings menu only when there is a second screen; the setting gets into the file
     sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
@@ -42,8 +45,8 @@ OUT = Path('build/port/lower')
 POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 1)))
 THOR = '--second=1240x1080'
 ON = THOR, '--second-screen'
-TAKES = *ON, '--second-takes'
 ONE, FOUR = dict(kind=43, group=5), dict(kind=390, group=5)         # one monster that says little, and four of a kind
+WEAK = dict(kind=350, group=5)                      # four that are soon beaten
 CAVE = dict(toMap=37, toX=2424, toZ=1320, toDir=0, dark=0)
 TOWN = dict(toMap=14, toX=1016, toZ=900, toDir=0, dark=0)
 SHOP = dict(toMap=14, toX=1200, toZ=672, toDir=0)
@@ -72,13 +75,18 @@ def colours(rows):
     return {bytes(row[x:x + 3]) for row in rows for x in range(0, len(row), 3)}
 
 
+def outside(rows):
+    """without the places of a battle's two boxes: the message and, at the foot, the party's names and HP"""
+    return [row for y, row in enumerate(rows) if not 24 <= y < 56 and not 200 <= y < 232]
+
+
 def part(rows, y0, y1):
     return rows[len(rows) * y0 // 100:len(rows) * y1 // 100]
 
 
 # ===== The game above =====
 
-KINDS = {'on': ON, 'the menu below': TAKES, 'on, upright': ('--second=480x854', '--second-screen')}
+KINDS = {'on': ON, 'on, upright': ('--second=480x854', '--second-screen')}
 
 
 def same_field():
@@ -102,7 +110,7 @@ def same_title():
 
 
 def above():
-    jobs = [(scene, name, options) for scene in ('field', 'menus', 'battle', 'guardian', 'title') for name, options in (('off', ()), ('on', ON), ('takes', TAKES))]
+    jobs = [(scene, name, options) for scene in ('field', 'menus', 'title') for name, options in (('off', ()), ('on', ON))]
 
     def one(job):
         scene, name, options = job
@@ -117,18 +125,26 @@ def above():
 
     found = dict(zip([job[:2] for job in jobs], POOL.map(one, jobs)))
     count = 0
-    for scene in 'field', 'menus', 'battle', 'guardian', 'title':
+    for scene in 'field', 'menus', 'title':
         assert found[scene, 'off'] == found[scene, 'on'], scene + ': another picture above'
         count += len(found[scene, 'off'])
-        if scene in ('field', 'title'):
-            assert found[scene, 'off'] == found[scene, 'takes'], scene + ': something is taken'
-    battle = run('above-ring', 'battle', *TAKES, **FOUR), run('above-ring-on', 'battle', *ON, **FOUR)
-    assert battle[0]['ring'] != battle[1]['ring'], 'the ring is still there'
-    red = sum(row[x] > 150 and row[x + 1] < 60 and row[x + 2] < 60 for row in part(battle[1]['item-lower'], 30, 74) for x in range(0, len(row), 3))
+
+    def both(play, monsters):
+        return POOL.map(lambda job: run('above-%s-%s' % (play, job[0]), play, *job[1], **monsters), (('off', (THOR,)), ('on', ON)))
+
+    off, on = both('battle', FOUR)
+    for name in 'ring', 'fight', 'aim', 'skill', 'item', 'action', 'action2':
+        assert off[name] != on[name], name + ': the windows are still above'
+    assert outside(off['action2']) == outside(on['action2']), 'more has gone than the names and the HP'     # there are numbers in it
+    arrow = sum(row[x] < 60 and row[x + 1] > 170 and 90 < row[x + 2] < 200 for row in on['aim'] for x in range(0, len(row), 3))
+    assert arrow > 20, 'no arrow at the target: %d of its dots' % arrow
+    red = sum(row[x] > 150 and row[x + 1] < 60 and row[x + 2] < 60 for row in part(on['item-lower'], 30, 74) for x in range(0, len(row), 3))
     assert red > 100, 'the window of the items has no icons: %d red dots' % red
-    lower = [name for name in battle[0] if name.endswith('lower') and battle[0][name] != battle[1][name]]
-    assert not lower, 'other pictures below: %s' % lower
-    return '%d pictures are the same with it; --second-takes takes the menu of a battle away and nothing else' % count
+    off, on = both('won', WEAK)
+    for name in 'message', 'won1', 'won2':
+        assert off[name] != on[name] and outside(off[name]) == outside(on[name]), name + ': not only the boxes have gone'
+        assert len(colours(part(on[name + '-lower'], 30, 74))) > 8, name + ': no message below'
+    return '%d pictures are the same with it; in a battle the windows are gone and the arrow and the numbers are not; menu, messages and spoils are below' % count
 
 
 # ===== What the player may know =====
@@ -182,6 +198,40 @@ def dark():
     return 'no map, but the name and the party'
 
 
+def sides():
+    def where(rows, y0, y1, like):
+        """how far to the right the dots of a colour are, on average"""
+        found = [x // 3 for row in part(rows, y0, y1) for x in range(0, len(row), 3) if like(*row[x:x + 3])]
+        assert len(found) > 20, 'nothing is pointed at'
+        return sum(found) / len(found) / (len(rows[0]) // 3)
+
+    def arrow(r, g, b):
+        return r < 60 and g > 170 and 90 < b < 200
+
+    def mark(r, g, b):
+        return (r, g, b) == (255, 224, 112)
+
+    def one(kind):
+        found = run('sides-%d' % kind, 'sides', *ON, kind=kind, group=5)
+        above_ = [where(found['foe%d' % i], 0, 100, arrow) for i in range(3)], [where(found['friend%d' % i], 0, 100, arrow) for i in range(3)]
+        below = [where(found['foe%d-lower' % i], 0, 30, mark) for i in range(3)], [where(found['friend%d-lower' % i], 74, 100, mark) for i in range(3)]
+        for what, places in ('above', above_), ('below', below):
+            for list_ in places:
+                assert list_[0] > list_[1] > list_[2], '%d, %s: %s' % (kind, what, list_)
+
+    kinds = 390, 350                # three, and four in two rows
+    list(POOL.map(one, kinds))
+    return 'the arrow and the mark go to the left together'
+
+
+def rests():
+    found = run('rests', 'rests', *ON)
+    light = {name[:-6]: sum(map(sum, rows)) for name, rows in found.items()}
+    assert 0.4 < light['map1'] / light['map'] < 0.51 and not light['map11'], 'the map: %s' % light
+    assert 0.4 < light['menu11'] / light['menu'] < 1.1, 'the menu of a battle: %s' % light
+    return 'half the light after a minute, black after ten; awake for a battle, and its menu stays'
+
+
 # ===== The setting =====
 
 def row():
@@ -215,13 +265,13 @@ def sizes():
 
 def gone():
     sizes_ = {}
-    for title_, options in ('gone', TAKES), ('gone-off', (THOR,)):
+    for title_, options in ('gone', ON), ('gone-off', (THOR,)):
         found = run(title_, 'gone', *options)
         sizes_[title_] = {name: (len(rows[0]) // 3, len(rows)) for name, rows in found.items() if name.endswith('lower')}
         sizes_[title_ + ' above'] = found['without']
     assert set(sizes_['gone'].values()) == {(1240, 1080)} and len(sizes_['gone']) == 2, sizes_['gone']
     assert sizes_['gone above'] == sizes_['gone-off above'], 'without the screen the menu is not above again'
-    return 'a hundred times gone and back with other sizes, on a map, into a battle and in its menu; when it is gone the menu is above, also with --second-takes'
+    return 'a hundred times gone and back with other sizes, on a map, into a battle and in its menu; when it is gone the menu is above'
 
 
 def title():
@@ -286,7 +336,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, dark, row, sizes, gone, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, sides, rests, dark, row, sizes, gone, title, pace, desk]
 
 
 def main():

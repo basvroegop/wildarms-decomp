@@ -17,9 +17,11 @@ typedef struct {
 typedef enum { STEP_MORE, STEP_DONE, STEP_GIVEN_UP } lowerStep_t;
 
 // What a page shows is made in small steps, one in each frame of the game, so that none of them is long. Key tells whether there is something new:
-// a number for all that it shows now. Begin takes that up, and Step is called until it is done; it may give up when the game has gone on.
+// a number for all that it shows now. Stir is one for what the player does or has to see: the screen stays light as long as that changes. Begin takes
+// up what Key has seen, and Step is called until it is done; it may give up when the game has gone on.
 typedef struct {
     unsigned    (*Key)( const lowerSheet_t *to );
+    unsigned    (*Stir)( void );                // after Key; NULL: the same as that
     void        (*Begin)( const lowerSheet_t *to );
     lowerStep_t (*Step)( const lowerSheet_t *to );
     unsigned    pause;                          // microseconds from one picture to the next, at least
@@ -42,6 +44,7 @@ void LowerMap_EndFrame( void );                 // of the game: what it had for 
 void LowerMap_Forget( void );
 // lowerbattle.c
 void LowerBattle_Forget( void );
+int  LowerBattle_HasMenu( void );                // the menu of a battle is there, or a message
 void LowerBattle_Take( void );                  // of the list that has just been drawn
 
 #endif

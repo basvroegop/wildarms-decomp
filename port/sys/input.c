@@ -79,6 +79,11 @@ void Input_SetHeld( unsigned buttons )
     __atomic_fetch_or( &heldSince, buttons, __ATOMIC_SEQ_CST );
 }
 
+int Input_IsHeld( void )
+{
+    return __atomic_load_n( &heldNow, __ATOMIC_SEQ_CST ) != 0;
+}
+
 // Both sticks pressed, or F1 (window.c), ask for the port's menu; one way of the two alone does nothing.
 #define DIRECTIONS      ( BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT )
 

@@ -333,10 +333,10 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
         next = AddNumber( next, end, &btlCtx->nums[i], numOffsets[i] );
     }
     next = AddArrows( next, end );
-    if ( btlMsgBox.state ) {
+    if ( btlMsgBox.state && !lowerTakes ) {
         next = AddWindow( next, end, &btlMsgBox.panel.rect, 0 );
     }
-    if ( btlStatusBox.state ) {
+    if ( btlStatusBox.state && !lowerTakes ) {
         next = AddWindow( next, end, &btlStatusBox.panel.rect, 0 );
     }
     return next - to;

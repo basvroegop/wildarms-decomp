@@ -381,6 +381,7 @@ void Leave_Finish( void );                          // waits until that state is
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
+int  Input_IsHeld( void );                          // any button of the window's, now
 unsigned Input_Buttons( int port );
 void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
 void Input_HeedHeld( void );                        // and this takes it back
@@ -597,7 +598,7 @@ extern int  fieldZoom, worldZoom;                   // the settings: how near th
 extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
 extern int  stageOn;                                // the window shows the stage: one of these is in force
 extern int  windowsNoted;                           // before.S writes down which window the game draws (port/game/windows.c)
-extern int  lowerTakes;                             // a battle's menu is on the second screen alone (lower.c)
+extern int  lowerTakes;                             // a battle's windows are on the second screen alone (lower.c)
 // The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
 #define ZOOM_USUAL          2
 
@@ -747,7 +748,6 @@ unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its u
 /* ===== The second screen (lower.c) ===== */
 
 extern int  secondScreen;                           // the setting
-extern int  secondTakes;                            // --second-takes: then a battle's menu is only there
 void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
 int  Lower_IsOn( void );                            // there is one, and it is used
 int  Lower_IsPossible( void );                      // there is one: the settings menu has its line

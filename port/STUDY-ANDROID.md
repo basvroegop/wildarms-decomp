@@ -136,7 +136,7 @@ has to be parted from the page. They cost 1 to 5 ms for a picture on the test PC
 
 The game's memory may be read only between two frames, by the game's own thread. So that one takes a small copy (place, party, what is seen), and the second thread draws from it.
 
-**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below; in the field and on the world the map, as large as it goes.
+**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below, and only there: above are only the figures and, if switched on, their HP bars; in the field and on the world the map, as large as it goes.
 
 | the game shows | the lower screen |
 |---|---|
@@ -146,8 +146,14 @@ The game's memory may be read only between two frames, by the game's own thread.
 | the game's menus, shops | the last map, darker |
 | title, films, loading | dark, the name only |
 
-**Built (2026-12-26)**, but not yet seen on a Thor: `README.md`, "A second screen". It is as above, with these answers: the port draws it, some of it in each frame of the game, and Java only shows it, from a thread of its own; in a battle at most 30 pictures a second; one line in the settings, on or off.
-What only the device can say: whether the display is marked for presentations and its size is right; that the controller stays with the game after a touch below; the launcher, the system's bars and another app on that screen; dark, away and back; the pace above over half an hour; how light it is beside the upper one.
+**Built (2026-12-26)**: `README.md`, "A second screen". It is as above, with these answers: the port draws it, some of it in each frame of the game, and Java only shows it, from a thread of its own; in a battle at most 30 pictures a second; one line in the settings, on or off.
+**On the Thor (2026-12-26)**, by `android_device.py` and with touches that `adb` sends:
+
+- Android gives the display as number 4, 1240 x 1080, marked for presentations. The launcher has a page of its own there; ours lies over it, goes with the game to the start screen and comes back with it, also after both screens were dark.
+- A touch below does not take the focus from the game, and the buttons go on working.
+- No picture above was skipped, in 55 seconds of a battle each: at 30 a second 98 of 1468 came unevenly without it and 30 with it, with 60 fps battles 35 and 31 of 2577. One of its steps takes 0.2 ms, the longest 11.
+
+Not tried: a real finger, another app on that screen, that screen alone off and on, the warmth after half an hour, and how light it is beside the upper one.
 
 - **Touch**, as a second step: a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
 - It redraws only on a change, at most 10 times a second (guess: enough), is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
@@ -198,7 +204,7 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 2. **The first settings on Android** (end of chapter 3): the original's, as everywhere, the proposal there, or a page that asks once. *Advice: the page that asks.*
 3. **Back where one was without a question** (chapter 3): it is made so. *Advice: leave it.*
 4. **Google's SDK terms**: not needed for the package. The emulator is not worth them, nor a change of the PC's kernel.
-5. **The lower screen**: decided, see the table above. Open: whether the ring and the windows then leave the upper screen.
+5. **The lower screen**: decided, see the table above: the ring and the windows leave the upper one.
 6. **A name for the package**, which can never change afterwards: *advice: one that names neither the game nor a person, such as `app.holmcross`.*
 7. **Registering with Google**: only when others are to get it. *Advice: wait until lane 6; the free account ends at 50 devices, the full one wants money and an identity document.*
 

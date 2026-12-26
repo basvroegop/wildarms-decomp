@@ -50,6 +50,7 @@ static counter_t        counters[2];
 static int              counterCount;
 static int              placeMap = -1;          // where the party is
 static int              isMenu, hasMap;
+static int              partyX, partyZ;
 static unsigned         elsewhereAt;            // since when they are not on the map that is shown
 static int              isElsewhere;
 
@@ -206,6 +207,8 @@ static unsigned Key( const lowerSheet_t *to )
             have->view.leaderX = all[4] = place.x;      // they may have walked on before the talk began, or walk in a scene
             have->view.leaderZ = all[5] = place.z;
         }
+        partyX = place.x;
+        partyZ = place.z;
     }
     if ( seenLast ) {
         mapDrawing_t how = HowFor( to, have );
@@ -228,6 +231,13 @@ static unsigned Key( const lowerSheet_t *to )
     all[2] = hasMap;
     all[3] = placeMap;
     return Lower_Sum( Lower_Sum( Lower_Sum( LOWER_SUM, all, sizeof( all ) ), counters, sizeof( counters ) ), party, partyCount * sizeof( *party ) );
+}
+
+static unsigned Stir( void )
+{
+    int all[] = { isMenu, placeMap, partyX, partyZ };
+
+    return Lower_Sum( Lower_Sum( LOWER_SUM, all, sizeof( all ) ), party, partyCount * sizeof( *party ) );
 }
 
 /* ===== The picture ===== */
@@ -385,7 +395,7 @@ static lowerStep_t Step( const lowerSheet_t *to )
     return STEP_DONE;
 }
 
-const lowerPage_t lowerFieldPage = { Key, Begin, Step, 100000 };
+const lowerPage_t lowerFieldPage = { Key, Stir, Begin, Step, 100000 };
 
 void LowerMap_Forget( void )
 {

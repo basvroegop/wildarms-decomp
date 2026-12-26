@@ -11,9 +11,11 @@
 // There is no line for it in the settings menu where there is no second screen. --second=1240x1080 says that there is one, for tests and for a look at it
 // on a desktop.
 //
-// lowerTakes: the menu of a battle can be there alone, and no longer above. That is decided here and done in port/psyq/wide.c.
+// lowerTakes: what a battle draws in a window (its menu, its messages, the party's names and HP) is there alone and no longer above, as long as there
+// is one. That is decided here, before each picture, and done in port/psyq/wide.c; so when the screen goes, all of it is above again with the next picture.
 //
-// Nobody looks at the same map for long, and the screen may be one that burns in: after a minute without anything new it is half as light, and after ten it is black.
+// Nobody looks at the same map for long, and the screen may be one that burns in: after a minute without a button and without anything new it is half as
+// light, and after ten it is black, until there is one. Tiles that move and people that walk about do not count. It is never black while a battle's menu waits there, for that is nowhere else.
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,15 +24,14 @@
 #include "lowerpage.h"
 
 int                     secondScreen;           // the setting
-int                     secondTakes;            // --second-takes: see lowerTakes
 int                     lowerTakes;
 
 #define SIDE_LEAST      320                     // smaller ones cannot be read
 #define SIDE_MOST       2160
 #define UNITS_W         310                     // of the console's dots that the pages need, across and down
 #define UNITS_H         270
-#define LIGHT_FOR       ( 60 * 1000000u )       // microseconds
-#define HALF_FOR        ( 600 * 1000000u )
+#define LIGHT_FOR       ( 60 * 60 )             // vertical blanks
+#define HALF_FOR        ( 600 * 60 )
 
 static volatile int     wantedW, wantedH;       // of the screen, 0: there is none
 
@@ -122,6 +123,7 @@ void Lower_Bar( const lowerSheet_t *to, int x, int y, int w, int h, float part )
     Lower_Fill( to, x + line, y + line, has, ( h - 2 * line ) / 2, HpBars_Colour( part, 1 ) );
 }
 
+#define STATES          9
 #define STATES_X        896                     // in video memory: a row of symbols, 8 x 8 dots of 16 colours each
 #define STATES_Y        ( 256 + 56 )
 #define STATES_COLOURS  &vram[257][976]
@@ -131,8 +133,8 @@ void Lower_States( const lowerSheet_t *to, int x, int y, int states, int most )
     const unsigned short    *colours = STATES_COLOURS;
     int                     by = to->by, i, k;
 
-    for ( i = 0; i < 8 && most; i++ ) {
-        if ( !( states & 0x80 >> i ) ) {
+    for ( i = 0; i < STATES && most; i++ ) {
+        if ( !( states & 1 << ( STATES - 1 ) >> i ) ) {
             continue;
         }
         for ( k = 0; k < 64; k++ ) {
@@ -174,7 +176,7 @@ static lowerStep_t TitleStep( const lowerSheet_t *to )
     return STEP_DONE;
 }
 
-const lowerPage_t lowerTitlePage = { TitleKey, TitleBegin, TitleStep, 100000 };
+const lowerPage_t lowerTitlePage = { TitleKey, NULL, TitleBegin, TitleStep, 100000 };
 
 /* ===== From the game's thread to the one that shows it ===== */
 
@@ -258,7 +260,8 @@ static const lowerPage_t    *page;              // that is being made, or has be
 static int                  isMaking, isShown;  // steps are left; there is a complete picture
 static unsigned             madeKey;            // of the one being made or the last
 static unsigned             doneAt;             // when that was complete
-static unsigned             newKey, newAt;      // since when there has been nothing new
+static unsigned             stir;
+static int                  stirredAt;          // the vertical blank since when there has been nothing new
 static int                  darker;             // 0, 1 half, 2 black
 static const char           *shotPath;
 static unsigned             longest, steps, all;        // of the steps, in microseconds: for the log
@@ -331,9 +334,14 @@ static void Frame( void )
     static int          wasOn, lastW, lastH;
     const lowerPage_t   *wanted;
     lowerSheet_t        to;
-    unsigned            key, now = Clock_Microseconds();
+    unsigned            key, stirs, now = Clock_Microseconds();
+    int                 blank = Clock_HostVBlanks();
 
-    lowerTakes = secondTakes && Lower_IsOn();
+    lowerTakes = Lower_IsOn();
+    if ( Input_IsHeld() ) {
+        stirredAt = blank;
+        darker = 0;
+    }
     if ( !Lower_IsOn() ) {
         if ( wasOn ) {
             wasOn = isMaking = isShown = 0;
@@ -376,12 +384,13 @@ static void Frame( void )
         return;
     }
     key = Lower_Sum( page->Key( &to ), &to.w, 2 * sizeof( int ) );
-    if ( key != newKey ) {
-        newKey = key;
-        newAt = now;
+    stirs = page->Stir ? page->Stir() : key;
+    if ( stirs != stir ) {
+        stir = stirs;
+        stirredAt = blank;
         darker = 0;
     }
-    darker = now - newAt > HALF_FOR ? 2 : now - newAt > LIGHT_FOR && !darker ? 1 : darker;
+    darker = blank - stirredAt > HALF_FOR && !LowerBattle_HasMenu() ? 2 : blank - stirredAt > LIGHT_FOR && !darker ? 1 : darker;
     key += darker;
     if ( !shotPath && isShown && key == madeKey ) {
         return;

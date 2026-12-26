@@ -128,7 +128,6 @@ the opening film, the title. Options, most of them for tests:
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--second-screen` | there is a picture on a second screen too (`--no-second-screen`, the default), see "A second screen" |
 | `--second=1240x1080` | there is a second screen, of that size: on a desktop in a window of its own, in a test for `shot-lower` |
-| `--second-takes` | in a battle the ring of commands and its windows are on the second screen only |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -1178,17 +1177,18 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
 | the game shows | below |
 |---|---|
 | a town, a dungeon, the world | the map, as large as it fits, its name above it and the party's HP below. A room that is larger moves along when the party comes near the edge |
-| a battle | the monsters, the ring of commands with the windows that open from it, enlarged, and the party: HP, MP, states, Force. Who chooses has a light frame |
+| a battle | the monsters, the ring of commands with the windows that open from it, enlarged, and the party: HP, MP, states, Force. Who chooses has a light frame. The cards stand as the figures do above while the player chooses, so left and right move the mark to the same side on both. In the place of the ring the messages: a skill's name, what an action does, what a victory brings |
 | a menu, a shop | the last map, darker; in a talk as it is |
 | the logos, a film, the title | the name |
 
 - **It tells no more than the settings do for the picture above**: the explored part only, chests, hidden items, people and shops when they are switched on, a dark room not at all, of a monster the name, and HP and weakness always, never or after Analyze. Two things are its own:
   of the world without the Magic Map it shows what the party has been near, and the party's HP is always there, for the game's own window has it too.
-- **The ring stays above as well.** With `--second-takes` it and its windows are below only. That is one place in the code, `port/psyq/wide.c`, by `lowerTakes`; the windows of the monsters, the party and whoever chooses go with it, for they are below as cards.
+- **In a battle everything with a frame round it is below only** (user, 2026-12-26). Above are the figures and what belongs to them: their HP bars and marks if they are switched on, the arrow at a target, the numbers of the hits, and for a moment the number of the round. The names of the monsters, the party's names and HP and
+  the label "Force level up" have no copy below, for the cards tell it. When there is no second screen any more, all of it is above again with the next picture. That is one place in the code, `port/psyq/wide.c`, by `lowerTakes`; `Lower_IsBattles` (`port/game/lower.c`) says what goes.
 - **The game does not wait for it** (`port/sys/lower.c`). A picture is made only when something on it is new, a map at most 10 times a second and a battle 30 times, and in small steps, one while the game waits for the screen: 0.3 ms each on the Ryzen, 1 ms the longest. The picture above came as evenly with it as without (35 seconds
   each in the field and in battles: none skipped). Another thread shows it.
 - **The menu of a battle** is the game's own: its primitives are drawn once more, without the field behind them, into memory of their own (`List_DrawInto`), and that is enlarged a whole number of times.
-- **It rests.** After a minute without anything new it has half the light, after ten it is black, until something changes: the Thor's is an AMOLED.
+- **It rests.** After a minute without a button and without anything new it has half the light, after ten it is black, until there is one: the Thor's is an AMOLED. Tiles that move and people that walk about do not count. Not black while a battle's menu waits there, for that is nowhere else.
 - **On Android** (`Second.java`) it is a `Presentation` on the first display marked for one, without the focus: else a touch below would take the controller away from the game. It goes when the setting is switched off, the game is not seen or the display goes, and then everything is above as before.
 
 `port/tests/lower.py` tries it, without a device.

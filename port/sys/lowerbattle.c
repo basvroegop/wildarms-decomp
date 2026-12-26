@@ -4,8 +4,9 @@
 // The cards are the port's own. Of a monster they have what the player may see by the settings: its name always, for the game shows that too; the
 // bar, the number and the mark of its weakness by "Enemy HP bars" and "Enemy weakness" (hpbars.c). Whoever the cursor points at has a bright edge.
 //
-// The menu is the game's: the ring of commands and the windows that open from it are drawn a second time, out of the list the game has just drawn, into a
-// copy of the console's video memory (List_DrawInto, port/psyq/libgpu.c), and then enlarged. So it is always what the game has there, letter for letter.
+// The menu is the game's: the ring of commands, the windows that open from it, and the messages while somebody acts and after a victory. They are drawn a
+// second time, out of the list the game has just drawn, into a copy of the console's video memory (List_DrawInto, port/psyq/libgpu.c), and then enlarged.
+// So it is always what the game has there, letter for letter.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -207,13 +208,19 @@ static int RowsOf( int count )
     return ( count + COLS - 1 ) / COLS;
 }
 
-// Where the card number i of count is, in the screen's dots. A row that is not full stands in the middle.
-static int LeftOf( const lowerSheet_t *to, int i, int count )
+// Where the card number i of count is. Only the first row may not be full, and then it stands in the middle: so the cursor, which begins with the last
+// card, goes along the lowest row first.
+static int RowOf( int i, int count )
 {
-    int inRow = count - i / COLS * COLS < COLS ? count - i / COLS * COLS : COLS;
+    return ( i + RowsOf( count ) * COLS - count ) / COLS;
+}
+
+static int LeftOf( const lowerSheet_t *to, int i, int count )       // in the screen's dots
+{
+    int missing = RowsOf( count ) * COLS - count, isFirst = RowOf( i, count ) == 0, inRow = isFirst ? COLS - missing : COLS;
     int all = inRow * CARD_W + ( inRow - 1 ) * CARD_GAP;
 
-    return ( to->w - all * to->by ) / 2 + i % COLS * ( CARD_W + CARD_GAP ) * to->by;
+    return ( to->w - all * to->by ) / 2 + ( isFirst ? i : ( i + missing ) % COLS ) * ( CARD_W + CARD_GAP ) * to->by;
 }
 
 static unsigned FoesKey( void )
@@ -341,7 +348,7 @@ static lowerStep_t Step( const lowerSheet_t *to )
 
             Lower_Fill( &on, 0, 0, to->w, ( rows > boardRows ? rows : boardRows ) * ( CARD_H + CARD_GAP ) * by + CARD_GAP * by, LOWER_BACK );
             for ( i = 0; i < foeCount; i++ ) {
-                DrawFoe( &on, &foes[i], LeftOf( to, i, foeCount ), ( CARD_GAP + i / COLS * ( CARD_H + CARD_GAP ) ) * by );
+                DrawFoe( &on, &foes[i], LeftOf( to, i, foeCount ), ( CARD_GAP + RowOf( i, foeCount ) * ( CARD_H + CARD_GAP ) ) * by );
             }
             boardRows = rows;
             foesDrawn = FoesKey();
@@ -365,7 +372,7 @@ static lowerStep_t Step( const lowerSheet_t *to )
     return STEP_DONE;
 }
 
-const lowerPage_t lowerBattlePage = { Key, Begin, Step, 30000 };
+const lowerPage_t lowerBattlePage = { Key, NULL, Begin, Step, 30000 };
 
 void LowerBattle_Forget( void )
 {
@@ -374,4 +381,9 @@ void LowerBattle_Forget( void )
     board = NULL;
     copy = NULL;
     menuW = boardRows = 0;
+}
+
+int LowerBattle_HasMenu( void )
+{
+    return menuW != 0;
 }
