@@ -7,6 +7,11 @@
 // as they were before it had this name (2026-12-25): nobody loses anything.
 #define GAME_TITLE      "Holmcross"
 
+// The version, for a player: Setup tells an older game from a newer one by it (port/setup/installed.h). This is its one place; the second line is the first as
+// Windows wants it.
+#define GAME_VERSION    "0.1.0"
+#define GAME_VERSION_4  0,1,0,0
+
 #define PACKAGE_SDL     "lib/libSDL2-2.0.so.0"
 #define SYSTEM_SDL      "libSDL2-2.0.so.0"
 #define MAC_SDL         "../Frameworks/SDL2.framework/Versions/A/SDL2"      // in "Holmcross.app" the program is in Contents/MacOS

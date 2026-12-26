@@ -7,6 +7,8 @@
 # They come to build/port/setup/: SYSTEM/ is the folder as the player has it unpacked, Holmcross-setup-SYSTEM.zip or .tar.gz the archive to give out. Nothing of the
 # game is in them, nor of Sony: port/tests/setup.py contents looks through them for that. port/setup/pictures.txt has to be there (port/tests/setup.py pictures).
 #
+# When all four are there it also writes the text of a page for them: PAGE.md, with their sizes and checksums.
+#
 # What a download has beside Setup's program, in the folder files/, or on a Mac within the app:
 #   parts.txt       what Setup has to know of the download: build.c
 #   source.tar.xz   src/, include/ and port/, and the list of steps that our makefiles have written for this system. It changes with every version of the game
@@ -26,6 +28,7 @@ pack() {
     rm "$2.tar"; cp "$kept" "$2"
 }
 mkdir -p "$to/kept"
+version="$(sh port/package/version.sh)"
 letters=/opt/setup/letters
 python3 port/setup/letters.py "$letters/unifont.hex.gz" "$tmp/letters.xz"
 say() { printf '\n== %s\n' "$*"; }
@@ -112,7 +115,7 @@ for system; do
 
     say "$system: Setup"
     compile() {
-        zig cc -target $target -std=gnu11 -O2 -s -Wall -Wextra -Wno-unused-parameter -o "$@" port/setup/{main,build,unpack,steps,trial,find,draw,ui,pages,window,rehearse}.c \
+        zig cc -target $target -std=gnu11 -O2 -s -Wall -Wextra -Wno-unused-parameter -o "$@" port/setup/{main,build,installed,unpack,steps,trial,find,draw,ui,pages,window,rehearse}.c \
             port/setup/{system,desktop}_"$([ $system = windows ] && echo windows || echo unix)".c port/sys/unxz.c port/rcheevos/src/rhash/md5.c \
             -Iport/setup -Iport/sys -Iport/rcheevos/include -I"$letters" -I/opt/sdl/include
     }
@@ -129,7 +132,7 @@ for system; do
     mac*)
         compile "$app/MacOS/holmcross-setup"
         cp -a /opt/package/mac/SDL2.framework "$app/Frameworks/"
-        cp port/setup/mac/Info.plist "$app/"
+        sed "s/@VERSION@/$version/" port/setup/mac/Info.plist > "$app/Info.plist"
         printf 'APPL????' > "$app/PkgInfo" ;;
     esac
     cp "$letters/font.ttf" "$tmp/letters.xz" "$files/"
@@ -139,7 +142,7 @@ for system; do
 
     longest=$( { sed -n 's/^longest\t//p' "$tree/steps.txt"; ( cd "$tree" && find . -printf '%P\n'; cd "$tools" && find . -printf '%P\n' ) | awk '{ print length }'; } | sort -n | tail -1)
     {
-        printf 'system\t%s\nlongest\t%d\ndisk\t%s\n' "$system" "$longest" "$(cat port/setup/room.txt | sed -n "s/^$system	//p")"
+        printf 'system\t%s\nversion\t%s\nlongest\t%d\ndisk\t%s\n' "$system" "$version" "$longest" "$(cat port/setup/room.txt | sed -n "s/^$system	//p")"
         for file in tools source; do printf 'archive\t%s\t%s\t%s\n' $file.tar.xz "$(stat -c %s "$files/$file.tar.xz")" "$(md5sum < "$files/$file.tar.xz" | cut -d' ' -f1)"; done
         case "$system" in
         mac*)   printf 'program\tbuild/port/wasm/mac/wildarms\tHolmcross.app/Contents/MacOS/Holmcross\n'
@@ -164,3 +167,17 @@ for system; do
     cat "$files/parts.txt"; ls -l "$out" "$files" "$to"; du -sm "$tools" "$tree" | sed "s|$tmp||"
     chmod -R u+w "$tmp/$system"; rm -rf "${tmp:?}/$system"
 done
+
+# the page for the downloads (PAGE.md), when all of them are there
+cd "$to"
+if [ "$(ls Holmcross-setup-{linux,mac,mac-intel}.tar.gz Holmcross-setup-windows.zip 2> /dev/null | wc -l)" = 4 ]; then
+    say "the page"
+    sha256sum Holmcross-setup-linux.tar.gz Holmcross-setup-windows.zip Holmcross-setup-mac.tar.gz Holmcross-setup-mac-intel.tar.gz > SHA256SUMS.txt
+    sed -e '1,/-->/d' -e "s/@VERSION@/$version/g" -e '/^@SUMS@$/{r SHA256SUMS.txt
+        d}' "$root/port/setup/PAGE.md" > PAGE.md
+    for system in linux windows mac mac-intel; do
+        sed -i "s/@SIZE $system@/$(stat -c %s Holmcross-setup-$system.??* | awk '{ printf "%.0f MB", $1 / 1000000 }')/" PAGE.md
+    done
+    ! grep -n '@[A-Z]' PAGE.md
+    sed -n '/^| for/,/^$/p; /^## Checksums/,$p' PAGE.md
+fi

@@ -7,6 +7,7 @@
 #include <string.h>
 #include "build.h"
 #include "desktop.h"
+#include "installed.h"
 #include "system.h"
 #include "window.h"
 
@@ -28,11 +29,15 @@ static int Usage( void )
         "  --disc=FILE      the disc image; --disc=none: the game is built, but not tried out\n"
         "  --to=FOLDER      where the game goes. An older one there is replaced, and only when the new one is ready\n"
         "  --copy-disc      the disc image is copied to that folder; without it the game reads it from where it lies now\n"
+        "  --over-newer     a newer game there is replaced as well\n"
         "  --work=FOLDER    where it is built, 1 GB for some minutes (default: a folder in that of the game)\n"
         "  --jobs=N         N programs at a time (default: what the machine has processors and memory for)\n"
         "  --keep           the folder where it was built stays\n"
         "  --from=FOLDER    where the download is (default: where this program is)\n"
-        "  --window         the window all the same, with these options chosen already\n" );
+        "  --window         the window all the same, with these options chosen already\n\n"
+        "or:    holmcross-setup --remove=FOLDER [--with-disc-copy]\n"
+        "  Removes the game in that folder: what is in the list that Setup has written there, and nothing else. Saves, save states, settings, mods and your\n"
+        "  disc image stay. --with-disc-copy: a copy of the image that Setup has made there goes too.\n" );
     return 2;
 }
 
@@ -126,12 +131,36 @@ static int InTerminal( const order_t *order )
     return 1;
 }
 
+static int RemoveInTerminal( const char *folder, int withDisc )
+{
+    static char game[PATH_MOST], data[PATH_MOST], why[PATH_MOST + 1000];
+    static plan_t plan;
+    int         isFolderLeft;
+
+    System_Whole( folder, game );
+    if ( !Installed_Plan( game, &plan, why, sizeof( why ) ) || !Installed_Remove( game, withDisc, &isFolderLeft, why, sizeof( why ) ) ) {
+        printf( "%s\n", why );
+        return 1;
+    }
+    Desktop_DataFolder( data );
+    printf( "Holmcross %s has been removed: %d files%s%s.\n", plan.version, plan.files, *plan.entry ? ", and " : "", plan.entry );
+    if ( plan.others ) {
+        printf( "%d other files or folders are as they were: %s%s\n", plan.others, plan.otherNames, plan.others > 4 ? ", ..." : "" );
+    }
+    if ( plan.hasDiscCopy ) {
+        printf( withDisc ? "The copy of the disc image has been removed too.\n" : "The copy of the disc image is still there: " DISC_NAME "\n" );
+    }
+    printf( isFolderLeft ? "The folder is still there: %s\n" : "The folder is gone: %s\n", game );
+    printf( "Saves, save states, settings and mods are still in: %s\n", data );
+    return 0;
+}
+
 int main( int argc, char **argv )
 {
     static char     download[PATH_MOST], library[PATH_MOST], beside[PATH_MOST];
     order_t         order = { .download = download };
-    const char      *value, *script = NULL, *why;
-    int             i, wantsWindow = 0, options = 0, result;
+    const char      *value, *script = NULL, *remove = NULL, *why;
+    int             i, wantsWindow = 0, withDiscCopy = 0, options = 0, result;
 
     argv = System_Words( &argc, argv );
     FindDownload( download, library, beside );
@@ -148,6 +177,12 @@ int main( int argc, char **argv )
             order.jobs = atoi( value );
         } else if ( ( value = Value( argv[i], "--script=" ) ) ) {       // rehearse.c
             script = value;
+        } else if ( ( value = Value( argv[i], "--remove=" ) ) && *value ) {
+            remove = value;
+        } else if ( !strcmp( argv[i], "--with-disc-copy" ) ) {
+            withDiscCopy = 1;
+        } else if ( !strcmp( argv[i], "--over-newer" ) ) {
+            order.overNewer = 1;
         } else if ( !strcmp( argv[i], "--copy-disc" ) ) {
             order.copyDisc = 1;
         } else if ( !strcmp( argv[i], "--keep" ) ) {
@@ -160,8 +195,11 @@ int main( int argc, char **argv )
             return Usage();
         }
     }
+    if ( remove ) {
+        return options > 1 + withDiscCopy ? Usage() : RemoveInTerminal( remove, withDiscCopy );
+    }
     if ( script || wantsWindow || !options ) {
-        wishes_t wishes = { .download = order.download, .beside = beside, .disc = order.disc, .game = order.game, .copyDisc = order.copyDisc, .jobs = order.jobs, .keep = order.keep };
+        wishes_t wishes = { .download = order.download, .beside = beside, .disc = order.disc, .game = order.game, .copyDisc = order.copyDisc, .overNewer = order.overNewer, .jobs = order.jobs, .keep = order.keep };
 
         if ( script ) {
             return Rehearse_Run( &wishes, order.download, script );
