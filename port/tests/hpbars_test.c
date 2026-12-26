@@ -15,7 +15,7 @@
 #define NOTHING 0x123456
 
 int                 wideBy, middleLate;
-static enemy_t      enemy;
+static fighter_t      enemy;
 static cover_t      cover;
 static fade_t       fade;
 static int          coverCount, isFighting = 1, analyzedNow = -1, hasTold;
@@ -37,9 +37,9 @@ void Log_Print( logKind_t kind, const char *format, ... )
 {
 }
 
-int Enemies_Read( enemy_t to[ENEMIES_MOST] )
+int Enemies_Read( fighter_t to[FIGHTERS_MOST] )
 {
-    memset( to, 0, ENEMIES_MOST * sizeof( *to ) );
+    memset( to, 0, FIGHTERS_MOST * sizeof( *to ) );
     to[3] = enemy;
     return isFighting;
 }

@@ -190,6 +190,7 @@ static void Usage( void )
         "  --quick-battle, --no-quick-battle   a short fade and everybody stands ready, or the original's way into a battle\n"
         "  --enemy-hp=KIND                 bars of the enemies' HP: off (the default), analyzed (only of those the spell\n"
         "                                  Analyze has told of once), or always\n"
+        "  --party-hp, --no-party-hp       the same bars at the party, or none\n"
         "  --enemy-weakness=KIND           marks of the element that hits an enemy double: off (the default), analyzed, always\n"
         "  --idle-in-menus, --no-idle-in-menus   whether the fighters who wait keep moving while a menu of a battle is open\n"
         "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
