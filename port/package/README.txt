@@ -111,6 +111,8 @@ the disc, into ~/.local/share/wildarms/mods and switch it on in Settings, "Mods"
 when the game begins anew; the page can do that at once. Your disc image is not changed. A mod with new program code cannot
 work here, nor one for another disc: the page then says so. Of two that change the same, the one further down wins. Saves on
 the memory card know nothing of mods; a save state from before a change says that it was made with others.
+A mod may also bring other music: a folder in "mods" with a folder "music" in it, and in that sound files (.ogg, .wav) with
+the names of the game's pieces. "./Holmcross --list-music" in a terminal lists those; how to make one is in the README of the source.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Boot", or "./Holmcross --skip-intro" in a terminal.

@@ -173,6 +173,8 @@ static void Usage( void )
         "  --mod=NAME       this one of that folder is on in this run; more than one: in this order. mods.txt is left alone\n"
         "  --no-mods        none is on in this run\n"
         "  --check-mods     only says of every mod in the folder what it is and whether it can be used\n"
+        "  --list-music     only names the pieces of the game's music, for a mod with other music: how long they are, where they\n"
+        "                   repeat, and where they are heard; --list-music=FOLDER also writes each to a WAV file there\n"
         "These win over the file of the settings:\n"
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
@@ -301,6 +303,10 @@ int main( int argc, char **argv )
             Mods_ChooseNone();
         } else if ( !strcmp( a, "--check-mods" ) ) {
             checkMods = 1;
+        } else if ( !strcmp( a, "--list-music" ) && MusicList_Choose( "" ) ) {
+            wantWindow = 0;
+        } else if ( !strncmp( a, "--list-music=", 13 ) && a[13] && MusicList_Choose( a + 13 ) ) {
+            wantWindow = 0;
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {

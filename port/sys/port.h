@@ -199,6 +199,10 @@ int  FilmTwins_Choose( const char *path );          // --film-twins=FILE, the un
 int  FilmTwins_On( void );
 void FilmTwins_Run( void ) __attribute__(( noreturn ));
 
+int  MusicList_Choose( const char *path );          // --list-music, and with a folder also their sound (musiclist.c); path: "" for none
+int  MusicList_On( void );
+void MusicList_Run( void );                         // ends the program
+
 /* ===== The game's functions (modules.c) ===== */
 
 // Writes jumps to the native functions over the MIPS functions in a sector just read.
@@ -452,8 +456,10 @@ void Spu_Init( void );
 void Spu_Set( int reg, int value );
 int  Spu_Get( int reg );
 void Spu_Write( int addr, const void *data, int size );     // to its memory; data NULL: zeros
-// The next count samples, left and right in turn. stream: as much of the disc's sound. out NULL: nobody listens.
-void Spu_Render( short *out, const short *stream, int count );
+void Spu_Leave( unsigned voices );                  // these play on, and nobody hears them (music.c)
+// The next count samples, left and right in turn. stream: as much of the disc's sound. instead: of a file that plays for music of the game, or NULL.
+// out NULL: nobody listens.
+void Spu_Render( short *out, const short *stream, const int *instead, int count );
 
 /* ===== The sound's clock and output (sound.c) ===== */
 
@@ -465,6 +471,7 @@ extern int  soundOff;                               // --no-sound
 extern int  soundVolume;                            // 0 to VOLUME_FULL, which leaves the sound as it is
 
 void Sound_Init( void );
+void Sound_CloseWav( void );                        // that is all of it; another can be opened
 int  Sound_OpenWav( const char *path );             // --wav; 0 when it cannot be written
 unsigned Sound_WavBytes( void );                    // of samples in it so far
 void Sound_OpenDevice( void );                      // with a window
@@ -480,11 +487,29 @@ void Sound_Finish( void );                          // completes the file
 
 void Stream_Init( void );
 void Stream_SetFilter( int on, int file, int channel );     // which sectors sound; off: all
+int  Stream_NameOf( int sector, int channel, char *to, int size );  // "disc-M00-1"; 0: there is no file there
 void Stream_Start( int sector, int sectorsPerSecond );      // the disc plays from there, by itself
 void Stream_Stop( void );
 void Stream_Hold( int on );                         // it waits where it is, silent
+void Stream_TakenUp( void );                        // another game is taken up, with the lock held
 int  Stream_Sector( void );                         // where the disc is, -1 when it does not play
 void Stream_Render( short *out, int count );        // called locked: the next count samples, left and right in turn; silence if none
+
+/* ===== Sound files in place of the game's music (music.c), all of it called with the sound locked ===== */
+
+enum { MUSIC_TUNE, MUSIC_DISC, MUSIC_PLAYERS };             // the two that can play at once: a tune of the sequencer, and a piece from the disc
+
+int  Music_HasAny( void );                          // whether a mod has any
+int  Music_Start( int player, const char *name, long long played );     // 0: there is no file for this piece. played: samples since its beginning
+int  Music_GoOn( int player, const char *name, long long guess );       // the same in a game that is taken up, from where the state says
+void Music_Stop( int player );
+void Music_Hold( int player, int on );              // it waits where it is, silent
+void Music_SetGain( int player, float left, float right, int isMono );  // 1: as it is in the file
+int  Music_IsHeard( int player );
+int  Music_HasFailed( int player );                 // its file cannot be read any more: the game's own is to be heard
+void Music_Render( int player, int *to, int count );    // adds the next samples, left and right in turn; none when it is silent
+int  Music_Keep( void *to );                        // for a save state: how far they are; 0 bytes when none plays. to NULL: how many bytes
+void Music_GiveKept( const void *from, unsigned size );     // before Music_TakenUp (libsnd.c). NULL: the state has none
 
 /* ===== The finer picture (fine.c), and drawing in it (port/psyq/finer.c) ===== */
 

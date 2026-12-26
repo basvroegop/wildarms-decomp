@@ -46,6 +46,7 @@ static short            *ram;
 static unsigned short   regs[SPU_REGS];
 static voice_t          voices[SPU_VOICES];
 static slide_t          volumes[SPU_VOICES][2];     // as they are now; they stay when a voice begins again
+static unsigned         left;                       // a bit for each voice that plays on without being heard (Spu_Leave)
 
 static int Clamp( int value )
 {
@@ -431,6 +432,11 @@ void Spu_Write( int addr, const void *data, int size )
 
 /* ===== The sound ===== */
 
+void Spu_Leave( unsigned voices )
+{
+    left = voices;
+}
+
 // One sample of a voice, before its volumes; listened: else only its state goes on.
 static int RenderVoice( voice_t *v, int number, int listened )
 {
@@ -452,7 +458,7 @@ static int RenderVoice( voice_t *v, int number, int listened )
     return out;
 }
 
-void Spu_Render( short *out, const short *stream, int count )
+void Spu_Render( short *out, const short *stream, const int *instead, int count )
 {
     unsigned    echoes = Reg( SPU_ECHO_VOICES ) | Reg( SPU_ECHO_VOICES + 2 ) << 16;
     int         control = Reg( SPU_CONTROL );
@@ -471,7 +477,7 @@ void Spu_Render( short *out, const short *stream, int count )
 
         for ( number = 0; number < SPU_VOICES; number++ ) {
             if ( voices[number].phase != PHASE_OFF ) {
-                int sample = RenderVoice( &voices[number], number, out != NULL );
+                int sample = RenderVoice( &voices[number], number, out != NULL && !( left >> number & 1 ) );
 
                 for ( side = 0; side < 2; side++ ) {
                     int part = sample * volumes[number][side].level >> 15;
@@ -491,7 +497,7 @@ void Spu_Render( short *out, const short *stream, int count )
         for ( side = 0; side < 2; side++ ) {
             int part = Times( stream[side], Signed( SPU_STREAM_LEFT + side * 2 ) );
 
-            dry[side] += control & SPU_STREAM_ON ? part : 0;
+            dry[side] += ( control & SPU_STREAM_ON ? part : 0 ) + ( instead ? *instead++ : 0 );
             wet[side] += control & SPU_STREAM_ECHO ? part : 0;
         }
         RenderEcho( wet );
@@ -506,3 +512,4 @@ void Spu_Render( short *out, const short *stream, int count )
 STATE_MEMORY( 1, ram, SPU_RAM_BYTES );
 STATE_PART( 1, regs, voices, volumes, wetIn, wetOut, ringAt, echoTurn, echoAt );
 STATE_OUT( "tables, made at the start", weights, taps );
+STATE_OUT( "which tunes have a file of a mod: libsnd.c says it again", left );

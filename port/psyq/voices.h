@@ -20,6 +20,8 @@ typedef struct {
 void Sequence_Reset( void );                // closes them all
 void Sequence_StepAll( void );              // a tick
 const mix_t *Sequence_Mix( int sequence );
+int  Sequence_IsLeft( int sequence );       // a file of a mod plays instead of it, so nobody is to hear its voices
+void Sequence_TakenUp( void );              // from a save state
 
 // libsnd.c
 void Voice_KeyOnNote( int sequence, int bank, int program, int note, int velocity, int pan );
@@ -30,5 +32,6 @@ void Voice_SetSequenceVolume( int sequence );       // after a change in its mix
 void Voice_Bend( int sequence, int bank, int program, int bend );
 void Voice_SetHold( int on );
 void Voice_SetEchoDepth( int left, int right );
+int  Voice_IsMono( void );
 
 #endif

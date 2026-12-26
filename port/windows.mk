@@ -37,7 +37,7 @@ WINDOWS_LDFLAGS := -T port/layout.ld -static -mwindows -Wl,--image-base,0x400000
 
 .DEFAULT_GOAL := all
 .SECONDEXPANSION:
-$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $$(RC_O) $(OUT)/modules.o $(OUT)/resource.o port/layout.ld port/Makefile port/windows.mk
+$(PROGRAM): $$(GAME_O) $$(PORTGAME_O) $$(PSYQ_O) $$(SYS_O) $$(RC_O) $$(STB_O) $(OUT)/modules.o $(OUT)/resource.o port/layout.ld port/Makefile port/windows.mk
 	@$(TARGET)-objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$3 !~ /^0*$$/ ) || ( /\(sec  0\)/ && !/ 0x0+ / ) { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'

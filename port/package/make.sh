@@ -8,6 +8,7 @@ exec docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" wildarms-package sh 
     cp build/port/wildarms port/package/add-to-steam.sh $out/
     sed -e "s/\"Holmcross\"/\"wildarms\"/g" -e "s,\./Holmcross,./wildarms," port/package/README.txt > $out/README.txt
     cp port/rcheevos/LICENSE $out/rcheevos-LICENSE.txt
+    cp port/stb/LICENSE $out/stb_vorbis-LICENSE.txt
     cp LICENSE $out/LICENSE.txt
     strip -g $out/wildarms; chmod +x $out/wildarms $out/add-to-steam.sh   # the names stay, for the log of a fault
     cp /opt/sdl/* $out/lib/

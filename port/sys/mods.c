@@ -251,8 +251,14 @@ void Mods_Look( int number )
     PathOf( number, path );
     of->stamp = Stamp( path, 0, SUBFOLDERS );
     of->content = Content_Load( path, leaf ? leaf + 1 : of->name );
-    Log_Always( "mods: %s: %s, %u bytes in %u pieces, %u ms%s%s", of->name, *of->content->kind ? of->content->kind : "not a mod", of->content->changed,
-                of->content->layer.pieces.count, ( Clock_Microseconds() - began ) / 1000, *of->content->wrong ? ": " : "", of->content->wrong );
+    Log_Always( "mods: %s: %s, %u bytes in %u pieces, %d pieces of music, %u ms%s%s", of->name, *of->content->kind ? of->content->kind : "not a mod",
+                of->content->changed, of->content->layer.pieces.count, of->content->musicCount, ( Clock_Microseconds() - began ) / 1000, *of->content->wrong ? ": " : "", of->content->wrong );
+}
+
+// Music does not come in the way of a mod that brings a whole disc.
+static int NeedsDisc( const mod_t *of )
+{
+    return !of->content || !of->content->musicCount || Content_ChangesDisc( of->content );
 }
 
 static int WholeOne( int except )
@@ -275,7 +281,7 @@ const char *Mods_SetOn( int number, int on )
     if ( on ) {
         Mods_Look( number );
         for ( i = 0; i < count; i++ ) {
-            others += i != number && mods[i].isOn;
+            others += i != number && mods[i].isOn && NeedsDisc( &mods[i] );
         }
         if ( *of->content->wrong ) {
             return of->content->wrong;
@@ -283,7 +289,7 @@ const char *Mods_SetOn( int number, int on )
         if ( of->content->isWhole && others ) {
             return "It brings a whole disc of its own, so it only works alone. Switch the others off first.";
         }
-        if ( WholeOne( number ) >= 0 ) {
+        if ( WholeOne( number ) >= 0 && NeedsDisc( of ) ) {
             return "Another one that is on brings a whole disc of its own, and only works alone. Switch that off first.";
         }
     }
@@ -395,12 +401,15 @@ void Mods_NamesInForce( char *to, unsigned size )
 unsigned Mods_Sum( void )
 {
     unsigned    sum = 0;
-    int         i;
+    int         i, any = 0;
 
     for ( i = 0; i < inForceCount; i++ ) {
-        sum = Port_Sum( sum, &inForce[i]->sum, sizeof( inForce[i]->sum ) );
+        if ( Content_ChangesDisc( inForce[i] ) ) {
+            sum = Port_Sum( sum, &inForce[i]->sum, sizeof( inForce[i]->sum ) );
+            any = 1;
+        }
     }
-    return inForceCount && !sum ? 1 : sum;
+    return any && !sum ? 1 : sum;
 }
 
 int Mods_AreOthers( void )
@@ -412,7 +421,7 @@ int Mods_AreOthers( void )
             continue;                           // it stays out whatever the player does
         }
         if ( mods[i].isOn && ( n == inForceCount || strcmp( mods[i].name, names[n] )
-                               || ( mods[i].content && mods[i].content->sum != inForce[n]->sum ) ) ) {
+                               || ( mods[i].content && ( mods[i].content->sum != inForce[n]->sum || mods[i].content->musicSum != inForce[n]->musicSum ) ) ) ) {
             return 1;
         }
         n += mods[i].isOn;
@@ -425,7 +434,7 @@ static void PutInForce( char *left, unsigned size )
 {
     static content_t    *old[MOST_MODS];
     joined_t            before = joined;
-    int                 i, oldCount = inForceCount;
+    int                 i, oldCount = inForceCount, changing = 0, hasWhole = 0;
     unsigned            at = 0;
 
     *left = 0;
@@ -438,7 +447,7 @@ static void PutInForce( char *left, unsigned size )
         }
         Mods_Look( i );
         wrong = *mods[i].content->wrong ? mods[i].content->wrong : NULL;
-        if ( !wrong && inForceCount && ( mods[i].content->isWhole || inForce[0]->isWhole ) ) {
+        if ( !wrong && Content_ChangesDisc( mods[i].content ) && ( ( mods[i].content->isWhole && changing ) || hasWhole ) ) {
             wrong = "It cannot be used together with the ones before it.";
         }
         if ( wrong ) {
@@ -446,6 +455,8 @@ static void PutInForce( char *left, unsigned size )
             at += at < size ? snprintf( left + at, size - at, "%s\n%s\n\n", mods[i].name, wrong ) : 0;
             continue;
         }
+        changing += Content_ChangesDisc( mods[i].content );
+        hasWhole |= mods[i].content->isWhole;
         strcpy( names[inForceCount], mods[i].name );
         inForce[inForceCount++] = mods[i].content;
         mods[i].content->users++;
@@ -457,16 +468,19 @@ static void PutInForce( char *left, unsigned size )
         while ( inForceCount ) {
             Content_Drop( inForce[--inForceCount] );
         }
+        changing = 0;
     }
     Sound_Lock();                               // the sound's thread reads the disc as well
-    Disc_SetLayer( inForceCount ? &joined.layer : NULL, joined.sectors );
+    Disc_SetLayer( changing ? &joined.layer : NULL, joined.sectors );
+    Music_SetForce( inForce, inForceCount );
     Sound_Unlock();
     for ( i = 0; i < oldCount; i++ ) {
         Content_Drop( old[i] );
     }
     Joined_Free( &before );
     for ( i = 0; i < inForceCount; i++ ) {
-        Log_Always( "mods: %d: %s is on (%s, %u bytes, sum %08X)", i + 1, names[i], inForce[i]->kind, inForce[i]->changed, inForce[i]->sum );
+        Log_Always( "mods: %d: %s is on (%s, %u bytes, sum %08X)%s", i + 1, names[i], inForce[i]->kind, inForce[i]->changed, inForce[i]->sum,
+                    inForce[i]->musicCount ? ", with music" : "" );
     }
 }
 
@@ -493,7 +507,7 @@ void Mods_Start( void )
 
 int Mods_Print( void )
 {
-    int i, wrong = 0;
+    int i, k, wrong = 0;
 
     Mods_Scan();
     for ( i = 0; i < count; i++ ) {
@@ -504,6 +518,18 @@ int Mods_Print( void )
         wrong += *of->wrong != 0;
         printf( "%s\n  %s, %u bytes, sum %08X%s\n", mods[i].name, *of->kind ? of->kind : "not a mod", of->changed, of->sum,
                 of->isWhole ? ", works only alone" : "" );
+        for ( k = 0; k < of->musicCount; k++ ) {
+            const musicPiece_t *piece = &of->music[k];
+
+            printf( "  %s: %s, %.1f s", piece->name, strrchr( piece->path, '/' ) + 1, (double)piece->frames / piece->rate );
+            if ( piece->repeats ) {
+                printf( ", repeats from %.3f to %.3f", (double)piece->from / piece->rate, (double)piece->to / piece->rate );
+            }
+            printf( ", loudness %d\n", piece->loudness );
+        }
+        if ( !*of->wrong && *of->musicNote ) {
+            printf( "  %s\n", of->musicNote );
+        }
         if ( *of->about ) {
             printf( "  \"%s\"\n", of->about );
         }
