@@ -21,6 +21,9 @@ static const struct {
 } parts[] = {
     { 0,            CONSOLE_SIZE,                       0 },                    // the console's memory,
     { 0x80000000,   CONSOLE_SIZE,                       0 },
+    { 0x80200000,   CONSOLE_SIZE,                       0 },
+    { 0x80400000,   CONSOLE_SIZE,                       0 },
+    { 0x80600000,   CONSOLE_SIZE,                       0 },
     { CONSOLE_SIZE, SCRATCHPAD + PAGE - CONSOLE_SIZE,   CONSOLE_SIZE },         // ours, and the scratchpad behind it,
     { 0xBFC00000,   PAGE,                               SCRATCHPAD + PAGE }     // and where the console starts (BIOS_RESET)
 };
