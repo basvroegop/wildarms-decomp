@@ -15,7 +15,8 @@ enum { WHITE = 1, GREY = 6, HEADING_COLOUR = 3 };       // the game's numbers fo
 void SetMenu_Dot( int x, int y, unsigned colour, blend_t blend );
 void SetMenu_DrawText( int x, int y, int colour, const char *text );
 int  SetMenu_DrawLines( int x, int y, int lines, int letters, const char *text );        // so many at most, broken between words; how many it took
-void SetMenu_DrawSymbol( int x, int y, int symbol );       // of a button, as the player has them (SYMBOL_ in port.h)
+int  SetMenu_DrawSymbol( int x, int y, int symbol );       // of the button that is this one on the port's pages (Actions_Number): its width, or 0
+int  SetMenu_SymbolWidth( int symbol );
 void SetMenu_DrawWindow( int x, int y, int w, int h );
 void SetMenu_DrawCursor( int x, int y, int w, int frame );
 void SetMenu_DrawArrow( int x, int y, int up );             // there is more above (up) or below

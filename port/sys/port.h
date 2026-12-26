@@ -150,8 +150,7 @@ void SetMenu_AskNow( void );                        // the same, but not even fo
 void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text );
 void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int letters, const char *text );  // in another colour:
 enum { LETTERS_WHITE = 1, LETTERS_DONE = 4 };       // the game's numbers for them
-int  SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol );    // of a button (SYMBOL_ below); its width
-int  SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number );    // of any (Input_ButtonOf)
+int  SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number );    // of a button (Input_ButtonOf); its width
 
 /* ===== Holding the game for them (pause.c) ===== */
 
@@ -394,6 +393,14 @@ void Input_IgnoreHeld( void );                      // what is held now does not
 void Input_HeedHeld( void );                        // and this takes it back
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
 // The buttons by numbers from 1 on: up to 12 those of the game's "Controller Config." (L3 and R3 are 10 and 11), then the ones above.
+#define NUMBER_L2           1
+#define NUMBER_R2           2
+#define NUMBER_L1           3
+#define NUMBER_R1           4
+#define NUMBER_TRIANGLE     5
+#define NUMBER_CIRCLE       6
+#define NUMBER_CROSS        7
+#define NUMBER_SQUARE       8
 #define NUMBER_SELECT       9
 #define NUMBER_L3           10
 #define NUMBER_R3           11

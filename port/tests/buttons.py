@@ -86,6 +86,7 @@ def run(title, play, *options, intro=False, limit=100):
 # where symbols may be, in the console's dots: x0, y0, x1, y1
 CONTROLLER = [(148 + 64 * column, 42 + 13 * row, 196 + 64 * column, 54 + 13 * row)
               for column in range(2) for row in range(10)]
+CONTROLLER.append((36, 205, 284, 217))                      # the line that says what the buttons do
 TITLE = [(144, 392, 370, 410), (32, 450, 100, 478), (206, 450, 244, 478)]    # the line and its shadow; triangle for the port's settings, square for the save states
 
 

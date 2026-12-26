@@ -8,17 +8,23 @@ let held : padHeld:4
 loop 5                                              # from "Exit" to "Speed"
     press up
 end
+press cross
 press misc
 press right
+press cross
 press back2
 press left
 press up
+press cross
 press back3                                         # not for "Dash"
 wait 10
 shot $name-1.png
+press up                                            # it no longer waits for one
 press down                                          # "Speed"
+press cross
 press l3                                            # a stick, when it is let go
 press right
+press cross
 hold r3                                             # both: the settings menu, and no row changes
 wait 3
 hold l3+r3
@@ -32,23 +38,26 @@ press circle
 wait 20
 press rctrl
 press left
-press triangle                                      # the only one of "Menu"
+press cross
+press triangle                                      # the only one of "Menu", which would have none
 wait 10
 shot $name-2.png
-loop 5
-    press down
-end
-press cross                                         # "Exit" does not leave as long as "Menu" has none
-wait 10
-if screens == 0
+if menu != 0x10
     fail an action without a button is let through
 end
-loop 11                                            # up to "Menu"
+press left                                          # it no longer waits
+loop 6                                              # up to "Menu"
     press up
 end
+press cross
 press l3                                            # not for it either
 press r1
-loop 11
+loop 6
+    press down
+end
+press cross
+press triangle
+loop 5
     press down
 end
 press cross

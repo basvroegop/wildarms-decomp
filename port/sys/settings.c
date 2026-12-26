@@ -22,6 +22,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
+#include "../include/controller.h"
 #include "../include/option.h"
 
 /* ===== The options ===== */
@@ -101,6 +102,9 @@ static const choice_t buttonNames[] = {
     { "none" }, { "l2" }, { "r2" }, { "l1" }, { "r1" }, { "triangle" }, { "circle" }, { "cross" }, { "square" }, { "select" }, { "l3" },
     { "r3" }, { "start" }, { "rstick" }, { "back1" }, { "back2" }, { "back3" }, { "back4" }, { "misc" }, { "touchpad" }, { "tab" },
     { "f" }, { "rctrl" }, { "f5" }, { "f9" }, {}
+};
+static const choice_t owns[] = {
+    { "off", "Off", "--no-own-buttons" }, { "on", "On", "--own-buttons" }, {}
 };
 static const choice_t smallMaps[] = {
     { "off", "Off", "--small-map=off" }, { "upperright", "Upper right", "--small-map=upperright" },
@@ -242,6 +246,17 @@ static const setting_t settings[] = {
     { .name = "quicksavebutton2", .value = &quickSaveButtons[1], .choices = buttonNames, .option = "--quick-save-button2=" },
     { .name = "quickloadbutton", .value = &quickLoadButtons[0], .choices = buttonNames, .option = "--quick-load-button=" },
     { .name = "quickloadbutton2", .value = &quickLoadButtons[1], .choices = buttonNames, .option = "--quick-load-button2=" },
+    // the game's own six rows: only with the first one on do they count (actions.c)
+    { .name = "ownbuttons", .value = &ownActions, .choices = owns },
+#define ACTION( which, word ) \
+    { .name = word "button", .value = &actionButtons[which][0], .choices = buttonNames, .option = "--" word "-button=" }, \
+    { .name = word "button2", .value = &actionButtons[which][1], .choices = buttonNames, .option = "--" word "-button2=" }
+    ACTION( ACTION_MENU, "menu" ),
+    ACTION( ACTION_TOOLS, "tools" ),
+    ACTION( ACTION_ACCEPT, "accept" ),
+    ACTION( ACTION_CANCEL, "cancel" ),
+    ACTION( ACTION_ROLE, "role" ),
+    ACTION( ACTION_DASH, "dash" ),
 };
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )
@@ -674,7 +689,8 @@ const char *Settings_Save( void )
     return wrong;
 }
 
-// Everything as it is without a file, and the file without a line of these options.
+// Everything as it is without a file, and the file without a line of these options. The player's buttons are the game's again too, but they stay the
+// player's: otherwise the next save would bring back those that are in it.
 const char *Settings_Reset( void )
 {
     const char  *wrong = NULL;
@@ -682,8 +698,8 @@ const char *Settings_Reset( void )
 
     pthread_mutex_lock( &lock );
     for ( i = 0; i < COUNT; i++ ) {
-        Settings_Set( i, defaults[i] );
         filed[i] = defaults[i];
+        Settings_Set( i, settings[i].value == &ownActions ? ownActions : defaults[i] );
     }
     if ( *path && !access( path, F_OK ) ) {
         wrong = Write( NULL, 1 );
