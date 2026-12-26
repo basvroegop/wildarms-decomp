@@ -27,7 +27,7 @@ typedef struct content_s {
     int             isWhole;                    // it puts the files of the disc in other places: it works only alone
     int             users;
     char            kind[24];                   // "PPF 3"
-    char            about[200];                 // what it says of itself, in the letters of the game's font
+    char            about[320];                 // what it says of itself, in the letters of the game's font
     char            wrong[160];                 // why it cannot be used, or ""
     char            note[160];                  // what the player should know of it all the same, or ""
     char            musicNote[260];             // the same of its music
@@ -67,6 +67,7 @@ typedef struct {
     short           chosen[MOST_OPTIONS];       // a value of each of its options
     char            *kept;                      // what the player has chosen of them, as mods.txt says it, or NULL
     char            title[60];                  // what mod.txt calls it, or ""
+    int             toTake;                     // something else was chosen, and nobody has called Mods_TakeChoices yet
     int             isNew;                      // nobody has switched it on or off so far
     int             isTold;                     // a new one that could not be used, and the player knows
 } mod_t;
@@ -82,11 +83,13 @@ const char *Mods_Folder( void );                // "" when there is none for thi
 int  Mods_AreGiven( void );                     // by the command line
 void Mods_MakeFolder( void );
 int  Mods_Scan( void );                         // looks what is in the folder now; how many
+int  Mods_Count( void );                        // as at the last scan
 mod_t *Mods_Get( int number );
 void Mods_Look( int number );                   // fills in its content; may take a second
 const char *Mods_SetOn( int number, int on );   // why not, or NULL
 void Mods_Move( int number, int by );
-void Mods_Choose( int number, int option, int value );      // of its mod.txt. Music is another one at once; may take a second when it changes the disc
+void Mods_Choose( int number, int option, int value );      // of its mod.txt; it counts with the next line:
+void Mods_TakeChoices( int number );            // music is another one at once; what changes the disc may take a second here
 void Mods_NameFor( const mod_t *of, char *to, int size );  // what the player reads: mod.txt's name, or that of the file
 const char *Mods_Save( void );                  // why not, or NULL
 int  Mods_AreOthers( void );                    // whether the ones that are on do something else to the disc than those in force
