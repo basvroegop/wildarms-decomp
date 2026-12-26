@@ -1,0 +1,37 @@
+# scene.play -- a place in the game, and then nothing without an end:  scene=N slot=N
+let battle = 1
+let menu = 2
+let name = 3
+let saves = 4
+if scene == name                                    # a new game goes to its first name
+    include port/tests/names.play
+    until cardState == 1 and screens == 1 max 2000
+    press right
+    wait 8
+    press cross
+    until cardState == 5
+    wait 20
+    press cross
+    until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+    mash cross 30 until screens > 0 max 9000
+    wait 60
+end
+if scene == saves
+    include port/tests/names.play
+    until cardState == 1 and screens == 1 max 2000
+end
+if scene < name
+    include port/tests/load.play
+    wait 60
+end
+if scene == battle
+    battle 1 1
+    menu max 2500
+end
+if scene == menu
+    press triangle
+    until running & 4
+    wait 24
+end
+say it stands
+wait 1000000

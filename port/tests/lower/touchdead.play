@@ -1,0 +1,60 @@
+# touchdead.play -- fingers on the second screen that are to do nothing, in the menu of a battle
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+battle kind group
+menu
+wait 8
+let ring : battleMenuRing:s2
+let window = 44                                 # in battleMenuWindows: menuWindow_t
+let skill : battleMenuWindows+168:s2            # MENU_SKILL's cursor: 3 * 44 + 36
+finger-lower at 4 480                           # the rim, and nothing there
+finger-lower at 620 480 620 480 40              # the middle of the ring, longer than a tap
+finger-lower at 620 480 1000 480 6              # slides away from it
+finger-lower at 620 480 620 300 6               # to another icon
+finger-lower at 100 1000                        # a card, while nobody is to be chosen
+finger-lower at 200 80
+wait 4
+if ring != 1
+    fail a finger that should do nothing has chosen something
+end
+hold down                                       # beside it the buttons go on working
+finger-lower at 200 80 200 80 10
+hold down+cross
+wait 4
+hold none
+wait 12
+if ring != 2
+    fail the buttons do not work beside a finger
+end
+mash circle 12 until ring == 1 max 200
+wait 8
+finger-lower icon 0
+until ring == 3 max 20
+wait 8
+press circle
+wait 8
+if ring != 1
+    fail the button for back does not work after a finger
+end
+press cross
+wait 8
+finger-lower at 620 480                         # Rudy: Attack
+wait 8
+finger-lower at 620 80 620 80 40                # a card, too long
+finger-lower at 40 40 1200 40 8                 # across all of them
+wait 4
+if battleMenuState+2:s2 != 0
+    fail a target was taken by a finger that slid
+end
+finger-lower back
+wait 8
+settings 3                                      # the port's menu opens and closes all the time: a finger goes on after it, or does nothing
+loop 40
+    finger-lower at 620 480 620 480 3
+    mash circle 12 until ring == 1 max 300
+    wait 8
+end
+settings 0
+stop

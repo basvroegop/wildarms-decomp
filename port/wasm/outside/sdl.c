@@ -237,6 +237,7 @@ u32 SDL( CreateWindow )( UNUSED, u32 title, u32 x, u32 y, u32 w, u32 h, u32 flag
 
 void SDL( GetWindowSize )( UNUSED, u32 window, u32 w, u32 h )           { sdl.GetWindowSize( Thing( window ), At( w ), At( h ) ); }
 void SDL( SetWindowSize )( UNUSED, u32 window, u32 w, u32 h )           { sdl.SetWindowSize( Thing( window ), w, h ); }
+u32  SDL( GetWindowID )( UNUSED, u32 window )                           { return sdl.GetWindowID( Thing( window ) ); }
 u32  SDL( GetWindowFlags )( UNUSED, u32 window )                        { return sdl.GetWindowFlags( Thing( window ) ); }
 u32  SDL( SetWindowFullscreen )( UNUSED, u32 window, u32 how )          { return sdl.SetWindowFullscreen( Thing( window ), how ); }
 u32  SDL( GetWindowDisplayIndex )( UNUSED, u32 window )                 { return sdl.GetWindowDisplayIndex( Thing( window ) ); }
@@ -290,6 +291,7 @@ u32 SDL( SetRenderDrawColor )( UNUSED, u32 renderer, u32 r, u32 g, u32 b, u32 a 
 
 void SDL( DestroyTexture )( UNUSED, u32 texture )                       { sdl.DestroyTexture( TakeBack( texture ) ); }
 u32  SDL( SetTextureScaleMode )( UNUSED, u32 texture, u32 how )         { return sdl.SetTextureScaleMode( Thing( texture ), how ); }
+u32  SDL( SetTextureBlendMode )( UNUSED, u32 texture, u32 how )         { return sdl.SetTextureBlendMode( Thing( texture ), how ); }
 u32  SDL( SetRenderTarget )( UNUSED, u32 renderer, u32 texture )        { return sdl.SetRenderTarget( Thing( renderer ), Thing( texture ) ); }
 u32  SDL( RenderClear )( UNUSED, u32 renderer )                         { return sdl.RenderClear( Thing( renderer ) ); }
 void SDL( RenderPresent )( UNUSED, u32 renderer )                       { sdl.RenderPresent( Thing( renderer ) ); }
@@ -299,6 +301,7 @@ void SDL( RenderPresent )( UNUSED, u32 renderer )                       { sdl.Re
 u32  SDL( GameControllerOpen )( UNUSED, u32 device )                    { return Give( sdl.GameControllerOpen( device ) ); }
 void SDL( GameControllerClose )( UNUSED, u32 pad )                      { sdl.GameControllerClose( TakeBack( pad ) ); }
 u32  SDL( GameControllerName )( UNUSED, u32 pad )                       { return GiveText( sdl.GameControllerName( Thing( pad ) ) ); }
+u32  SDL( GameControllerHasButton )( UNUSED, u32 pad, u32 button )      { return sdl.GameControllerHasButton( Thing( pad ), button ); }
 u32  SDL( GameControllerGetType )( UNUSED, u32 pad )                    { return sdl.GameControllerGetType( Thing( pad ) ); }
 u32  SDL( GameControllerGetVendor )( UNUSED, u32 pad )                  { return sdl.GameControllerGetVendor( Thing( pad ) ); }
 u32  SDL( GameControllerGetProduct )( UNUSED, u32 pad )                 { return sdl.GameControllerGetProduct( Thing( pad ) ); }

@@ -20,7 +20,7 @@
 #include <string.h>
 #include "port.h"
 #include "largemap.h"
-#include "lowerpage.h"
+#include "lowertouch.h"
 #include "maplabels.h"
 
 #define TILE            16                      // dots of the game
@@ -256,7 +256,7 @@ static unsigned Key( const lowerSheet_t *to )
     static unsigned sum;                        // of the map as it was when it could last be read
     unsigned        now = Clock_Microseconds();
     viewPlace_t     place;
-    int             all[4] = { 0 };
+    int             all[5] = { 0 };
 
     seenLast = isFresh;
     isMenu = Lower_Scene() == LOWER_MENU;
@@ -287,6 +287,7 @@ static unsigned Key( const lowerSheet_t *to )
     all[1] = isMenu;
     all[2] = hasMap;
     all[3] = placeMap;
+    all[4] = LowerTouch_Key();
     return Lower_Sum( Lower_Sum( Lower_Sum( LOWER_SUM, all, sizeof( all ) ), counters, sizeof( counters ) ), party, partyCount * sizeof( *party ) );
 }
 
@@ -400,11 +401,43 @@ static void DrawSigns( const lowerSheet_t *to )
     MapDraw_Signs( how, &have->view, &have->view.bounds );
 }
 
+// The buttons for a finger, at the right end of the line. "Quick" goes when there is no room for it.
+#define BUTTONS         3
+#define BUTTON_GAP      2                       // of the console's dots
+#define BELOW           9                       // and so much below the line they still take a finger: it is only 4 mm high
+
+static int PutButtons( const lowerSheet_t *to, lowerButton_t buttons[BUTTONS] )
+{
+    static const lowerOn_t  what[BUTTONS] = { ON_QUICK, ON_STATES, ON_SPEED };
+    int                     by = to->by, right = to->w - 3 * by, needed = placeMap < 0 ? 0 : (int)strlen( MapView_PlaceName( placeMap ) ) * MENU_LETTER_STEP + 8, i, first, count = 0;
+
+    for ( i = 0; i < counterCount; i++ ) {
+        needed += (int)strlen( counters[i].text ) * MENU_LETTER_STEP + 21;
+    }
+    for ( i = 0; i < BUTTONS; i++ ) {
+        needed += LowerTouch_WidthOf( what[i] ) + BUTTON_GAP;
+    }
+    first = needed * by > to->w;
+    for ( i = first; i < BUTTONS; i++ ) {
+        int             w = LowerTouch_WidthOf( what[i] ) * by;
+        lowerButton_t   button = { what[i], right - w, by, w, ( HEAD - 2 ) * by };
+
+        buttons[count++] = button;
+        right -= w + BUTTON_GAP * by;
+    }
+    return count;
+}
+
 static void DrawHead( const lowerSheet_t *to )
 {
-    int by = to->by, right = to->w - 4 * by, i;
+    lowerButton_t   buttons[BUTTONS];
+    int             by = to->by, right, i, count = PutButtons( to, buttons );
 
     Lower_Fill( to, 0, 0, to->w, to->h, STRIP_COLOUR );
+    for ( i = 0; i < count; i++ ) {
+        LowerTouch_DrawButton( to, &buttons[i], 1 );
+    }
+    right = buttons[count - 1].x - 6 * by;
     if ( placeMap >= 0 ) {
         Lower_Write( to, 5 * by, 3 * by, LETTERS_WHITE, MapView_PlaceName( placeMap ) );
     }
@@ -667,7 +700,21 @@ static void Put( const lowerSheet_t *to, lowerHas_t *has )
     }
 }
 
-const lowerPage_t lowerFieldPage = { Key, Stir, Begin, Step, 100000, Place, Put };
+static lowerSpot_t At( const lowerSheet_t *to, int x, int y )
+{
+    lowerButton_t   buttons[BUTTONS];
+    lowerSpot_t     on = { ON_NOTHING, 0 };
+    int             count = PutButtons( to, buttons ), i;
+
+    for ( i = 0; i < count; i++ ) {
+        if ( x >= buttons[i].x && x < buttons[i].x + buttons[i].w && y < ( HEAD + BELOW ) * to->by ) {
+            on.what = buttons[i].what;
+        }
+    }
+    return on;
+}
+
+const lowerPage_t lowerFieldPage = { Key, Stir, Begin, Step, 100000, Place, Put, At };
 
 void LowerMap_Forget( void )
 {

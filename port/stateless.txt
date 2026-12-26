@@ -42,6 +42,7 @@ port/sys/largemap.c      while the large map is open, no state is made
 port/sys/lower.c         the second screen, which is made again
 port/sys/lowerbattle.c   the same
 port/sys/lowermap.c      the same
+port/sys/lowertouch.c    a finger that lies on it now
 port/sys/leave.c         the state of a player who has gone away, and its file
 port/sys/log.c           for messages
 port/sys/lowmem.c        of this process
@@ -72,6 +73,7 @@ port/sys/package.c       the player's folders
 port/sys/pause.c         the port's own screens hold the game; a state is made as if they did not, and none is taken up meanwhile
 port/sys/quicksave.c     which buttons are held, what is said to the player, and the file that is being written
 port/sys/play.c          the scripted player
+port/sys/touch.c         what the player's fingers hold now, and where the buttons for them are
 port/sys/explore.c       the scripted player's
 port/sys/program.c       which program runs: always WILDARMS.EXE
 port/sys/roomplan.c      while the large map is open

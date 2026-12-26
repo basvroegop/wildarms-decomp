@@ -28,6 +28,10 @@ void HOST( Host_Say )( const char *text, int goesOn );                  // in a 
 void HOST( Host_ShowFiles )( void );                                    // the app's page for them, on Android
 void HOST( Host_SecondSize )( int wanted, int *w, int *h );             // of the display below the game, on Android; 0: there is none. wanted: show there what comes with:
 void HOST( Host_ShowSecond )( const unsigned *dots, int w, int h, const int part[4] );      // a picture of 0xRRGGBB for it, and x, y, w, h of what is new on it
+int  HOST( Host_SecondTouch )( int *what, int *id, int *x, int *y );   // the next finger on it: lowerFinger_t of port.h, in the dots of its picture; 0: no more
+// On Android: the screen's dots per inch, and how many of them the camera takes at the left, above, at the right and below. Between top and bottom a thumb
+// lies at the sides, and the system's gestures are to stay away there; 0, 0: nowhere.
+void HOST( Host_TouchScreen )( int top, int bottom, int *dpi, int edges[4] );
 
 // One question to a server (port/sys/net.h). body is from malloc.
 void HOST( Host_Ask )( const char *agent, const char *url, const char *post, const char *type, int *status, char **body, unsigned *size );

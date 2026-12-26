@@ -30,7 +30,7 @@ static int      signTime;
 
 static press_t  press;
 
-static void NextSpeed( void )
+void BattleSpeed_Next( void )
 {
     battleSpeed = ( battleSpeed + 1 ) % SPEEDS;
     signTime = SIGN_STAYS;
@@ -44,7 +44,7 @@ unsigned BattleSpeed_Look( unsigned held )
     unsigned    own = isOthers ? 0 : Speed_Buttons();
 
     if ( Press_Counts( &press, held, own ) ) {
-        NextSpeed();
+        BattleSpeed_Next();
     }
     return held & ~own;
 }

@@ -145,12 +145,18 @@ static unsigned pressed;                                // the button that is he
 static int      isBoth;                                 // it saves and loads
 static int      pressedAt;
 
-static void Ask( int what )
+static void Want( int what )
 {
     if ( !asked && !State_IsAsked() ) {
         asked = what;
         askedAt = Clock_HostVBlanks();
     }
+}
+
+// The button on the second screen (lowertouch.c), which has its bar with it.
+void QuickSave_Ask( int isLoad )
+{
+    Want( isLoad ? LOAD : SAVE );
 }
 
 static unsigned ButtonsOf( const int numbers[2] )
@@ -185,7 +191,7 @@ unsigned QuickSave_Look( unsigned held )
         pressedAt = now;
         isBoth = ( pressed & saves & loads ) != 0;
         if ( !isBoth && !( pressed & BOTH_STICKS ) ) {
-            Ask( pressed & saves ? SAVE : LOAD );
+            Want( pressed & saves ? SAVE : LOAD );
             pressed = 0;
         }
     }
@@ -193,12 +199,12 @@ unsigned QuickSave_Look( unsigned held )
         pressed = 0;
     } else if ( isBoth && held & pressed ) {
         if ( now - pressedAt >= HELD ) {
-            Ask( LOAD );
+            Want( LOAD );
             pressed = 0;
         }
     } else if ( !( held & pressed ) ) {
         if ( !isBoth || now - pressedAt < SHORT ) {
-            Ask( pressed & saves ? SAVE : LOAD );
+            Want( pressed & saves ? SAVE : LOAD );
         }
         pressed = 0;
     }

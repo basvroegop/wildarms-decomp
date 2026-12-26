@@ -1,0 +1,92 @@
+# touch.play -- the orders of one turn, given with a finger on the second screen or with the buttons: at the end a line with the commands, which are to be the same
+#     slot=N name=PATH kind=N group=N fingers=0|1      (kind, group: of "battle")
+include port/tests/load.play
+wait 40
+random 3
+battle kind group
+menu
+heal lasting
+health 1 500
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+let rudy = 7808 + 272                           # in btlCtx: btlUnit_t.cmds
+let jack = rudy + 472
+let cecilia = jack + 472
+if fingers == 1
+    shot-lower $name-ring-lower.png
+    finger-lower icon 0                         # Fight
+    until ring == 3 max 20
+    shot-lower $name-member-lower.png
+    finger-lower back                           # and back again
+    until ring == 1 max 20
+    finger-lower icon 0
+    until ring == 3 max 20
+    wait 8
+    finger-lower icon 0                         # Rudy: Attack
+    wait 8
+    shot-lower $name-aim-lower.png
+    finger-lower card 1
+    until who == 1 max 20
+    wait 8
+    finger-lower icon 2                         # Jack: Skill
+    wait 12
+    shot-lower $name-skill-lower.png
+    finger-lower line 1
+    shot-lower $name-skill1-lower.png
+    finger-lower yes
+    wait 8
+    finger-lower back                           # another one after all
+    wait 12
+    finger-lower line 0
+    finger-lower line 1
+    finger-lower line 1
+    wait 8
+    shot-lower $name-all-lower.png
+    finger-lower card 0                         # the whole group
+    until who == 2 max 20
+    wait 8
+    finger-lower icon 3                         # Cecilia: Item
+    wait 12
+    shot-lower $name-item-lower.png
+    finger-lower line 2
+    finger-lower line 2
+    wait 12
+    shot-lower $name-friend-lower.png
+    finger-lower card 1
+else
+    press cross
+    until ring == 3 max 20
+    wait 8
+    press cross
+    wait 8
+    press left
+    press cross
+    until who == 1 max 20
+    wait 8
+    hold up 6
+    press up+cross
+    wait 12
+    press right
+    press cross
+    wait 8
+    press cross
+    until who == 2 max 20
+    wait 8
+    hold left 6
+    press left+cross
+    wait 12
+    press down
+    press cross
+    press cross
+    wait 12
+    press left
+    press cross
+end
+wait 6
+say commands
+show btlCtx@+rudy:4 btlCtx@+rudy+4:4 btlCtx@+jack:4 btlCtx@+jack+4:4 btlCtx@+cecilia:4 btlCtx@+cecilia+4:4
+until ring != 3 and ring != 4 max 60
+wait 60
+shot-lower $name-turn-lower.png
+stop
