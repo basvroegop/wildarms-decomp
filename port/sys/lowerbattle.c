@@ -4,9 +4,9 @@
 // The cards are the port's own. Of a monster they have what the player may see by the settings: its name always, for the game shows that too; the
 // bar, the number and the mark of its weakness by "Enemy HP bars" and "Enemy weakness" (hpbars.c). Whoever the cursor points at has a bright edge.
 //
-// The ring of commands is the game's. It is drawn a second time, out of the list the game
-// has just drawn, into a copy of the console's video memory (List_DrawInto, port/psyq/libgpu.c), and then enlarged. So it is always what the game has there,
-// dot for dot. For the windows that open from it the port has pages of its own (lowerlist.c). Its messages, the name of a skill or what a victory brings, are not here but above, where the player looks then (user, 2026-12-26).
+// The ring of commands is the game's. It is drawn a second time, out of the list the game has just drawn, into a copy of the console's video memory
+// (List_DrawInto, port/psyq/libgpu.c), and then enlarged. So it is always what the game has there, dot for dot. For the windows that open from it the port has
+// pages of its own (lowerlist.c). Its messages, the name of a skill or what a victory brings, are not here but above, where the player looks then (user, 2026-12-26).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
