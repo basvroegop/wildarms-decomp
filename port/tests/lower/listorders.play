@@ -159,6 +159,8 @@ if fingers == 1
         wait 12
         finger-lower line 0
         wait 12
+        finger-lower at 500 800 500 400 10
+        wait 60
         finger-lower line 5
     end
     wait 12

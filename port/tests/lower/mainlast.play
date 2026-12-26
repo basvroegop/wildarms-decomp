@@ -28,10 +28,14 @@ if mp != before
     fail one tap has used a spell
 end
 shot-lower $name-spell-lower.png
+finger-lower at 500 400 500 900 10              # the beginning of the list again
+wait 60
 finger-lower line 5                             # "Heal" asks for whom: that is enough
 wait 12
 finger-lower back
 wait 12
+finger-lower at 500 800 500 500 10
+wait 60
 finger-lower line 8
 wait 20
 if mp != before

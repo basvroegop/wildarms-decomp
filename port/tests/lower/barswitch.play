@@ -1,0 +1,17 @@
+# barswitch.play -- a line of the settings that changes the bar of the second screen, off and on again, on a map; $name-STEP-lower.png     slot=N name=PATH option=Extra
+include port/tests/load.play
+wait 60
+shot-lower $name-on-lower.png
+press l3+r3
+wait 5
+row $option
+shot-lower $name-open-lower.png
+press right
+wait 5
+press circle
+wait 60
+shot-lower $name-off-lower.png
+include port/tests/lower/switch.play
+wait 60
+shot-lower $name-again-lower.png
+stop

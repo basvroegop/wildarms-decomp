@@ -415,7 +415,7 @@ def dark_in(rows, light, w, by, title):
         now, usual = (b''.join(bytes(row[x0 * 3:x1 * 3]) for row in some[:BAR * by]) for some in (rows, light))
         if now != usual:
             frame = [(row[x0 * 3:x1 * 3], like[x0 * 3:x1 * 3]) for row, like in zip(rows[by:(BAR - 1) * by], light[by:(BAR - 1) * by])]
-            assert all(a == b >> 2 or (a, b) == (b >> 1 & 0x7F, b) for one, other in frame for a, b in zip(one, other)), '%s: button %d is neither as it is nor dark' % (title, i)
+            assert all(a == b >> 2 for one, other in frame for a, b in zip(one, other)), '%s: button %d is neither as it is nor dark' % (title, i)
             found.append('speed states save load'.split()[i])
     return ' '.join(found)
 
@@ -462,7 +462,7 @@ def taps():
         else:
             now = stages.setdefault(said, [])
     done = {stage: what for stage, what in stages.items() if what}
-    assert len(stages) == 15 and done == {'two taps': ['Quick saved'], 'two in the main menu': ['Quick saved'], 'two to load': ['Quick loaded']}, stages
+    assert len(stages) == 14 and done == {'two taps': ['Quick saved'], 'two in the main menu': ['Quick saved'], 'two to load': ['Quick loaded']}, stages
     look = {name[:-6]: rows[:BAR * 4] for name, rows in found.items()}
     assert look['armed'] != look['late'] and look['load'] != look['saved'], 'a first tap does not show'
     assert dark_in(look['late'], look['saved'], 1240, 4, 'late') == 'load' and dark_in(look['page'], look['saved'], 1240, 4, 'page') == '', 'a first tap still shows'
@@ -486,7 +486,18 @@ def battery():
     assert len(colours(place['off'])) == 1, 'there is something although it is not known'
     light = {name: sum(map(sum, found[name])) for name in ('b50', 'half', 'half2', 'black')}
     assert 0.4 < light['half'] / light['b50'] < 0.51 and 0.4 < light['half2'] / light['b50'] < 0.51 and found['half'] != found['half2'] and not light['black'], 'the light: %s' % light
-    return 'its picture, red with 15 per cent and less, the sign; it changes in the half dark, and wakes nothing'
+
+    def switched(where):                        # "Extra buttons" is switched off and on again in the settings, with the pad below or with a page that has to stay
+        rows = run('switch-' + where, 'barswitch', *ON, '--main-menu=' + where, '--battery=76', option='Extra')
+        high = [bytes(rows[name + '-lower'][20 * 4][:3 * 1000]) for name in ('on', 'off', 'again')]
+        assert rows['on-lower'][:BAR * 4] == rows['again-lower'][:BAR * 4] and high[0] != high[1], where + ': the bar is not as it was'
+        light_ = rows['open-lower'][:BAR * 4]
+        assert dark_in(light_, rows['on-lower'], 1240, 4, where) in ('speed states save load', 'speed states'), where + ': not dark while the settings are open'
+        return rows['off-lower'][:15 * 4]
+
+    ways = POOL.map(switched, ('second', 'ingame'))
+    assert next(ways) == next(ways), 'not the same thin bar'
+    return 'its picture, red with 15 per cent and less, the sign; it changes in the half dark, and wakes nothing; the bar goes and comes with "Extra buttons"'
 
 
 def gone():
