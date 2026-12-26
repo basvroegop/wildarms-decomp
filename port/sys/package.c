@@ -59,7 +59,7 @@ int Package_IsPackaged( void )
 {
     char path[PATH_MAX];
 
-    return Package_Path( OWN_SDL, path );
+    return Port_OnAndroid() || Package_Path( OWN_SDL, path );           // there the program is a library in an app, and nothing lies beside it
 }
 
 #ifndef _WIN32                                  // that one is in windows/start.c
@@ -184,6 +184,15 @@ const char *Package_FindDisc( void )
 
     if ( chosen && *chosen ) {
         return chosen;
+    }
+    if ( Port_OnAndroid() ) {
+        // The app's own folder, which its Java has told (port/android/app/): the only one that it may look into without asking.
+        snprintf( folder, sizeof( folder ), "%s/disc", getenv( "XDG_DATA_HOME" ) ? getenv( "XDG_DATA_HOME" ) : "" );
+        mkdir( folder, 0755 );
+        if ( FindDiscIn( folder, path, other ) ) {
+            return path;
+        }
+        Port_Stop( "No disc image found. The .bin file of your own disc (Wild Arms, American release, %d bytes) has to be in:\n%s%s", DISC_BYTES, folder, other );
     }
     if ( Package_IsPackaged() ) {
         if ( Port_OnMac() ) {

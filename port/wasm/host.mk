@@ -15,7 +15,7 @@ HOST_CC_arm64  := aarch64-linux-gnu-gcc
 HOST_CC_mac    := clang -arch arm64 -arch x86_64 -Xarch_x86_64 -msse4.1 -mmacosx-version-min=11.0
 HOST_CC_plain  := clang -m64 -DPLAIN_POSIX
 HOST_CC_windows := zig cc -target x86_64-windows-gnu -msse4.1 -g0 -DWASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 -include port/wasm/outside/windows/before.h
-# Android from 11 (API 30) on, in the image wildarms-android: a first try, without a window (port/STUDY-ANDROID.md)
+# Android from 11 (API 30) on, in the image wildarms-android: a program without a window, for tests, and the library that an app loads (port/android/make-apk.sh)
 HOST_CC_android := ZIG_LIBC=/opt/android/libc.txt zig cc -target aarch64-linux-android.30 -g0 -fPIC
 HOST_LD_x86-64 := -ldl -rdynamic
 HOST_LD_arm64  := -ldl -static
@@ -79,6 +79,12 @@ endif
 
 $(PROGRAM): $(PART_O) $(OUTSIDE_O) $(RESOURCE)
 	$(HOST_CC) -o $@ $(PART_O) $(OUTSIDE_O) $(RESOURCE) -lm -pthread $(HOST_LD_$(HOST))
+
+ifeq ($(HOST),android)
+all: $(HOST_OUT)/libgame.so
+$(HOST_OUT)/libgame.so: $(PROGRAM)
+	$(HOST_CC) -shared -Wl,-soname,libgame.so -o $@ $(PART_O) $(OUTSIDE_O) -lm -pthread $(HOST_LD_android) -Wl,--no-undefined
+endif
 
 clean:
 	rm -rf $(HOST_OUT)

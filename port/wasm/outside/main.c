@@ -65,6 +65,8 @@ u32 w2c_env_Host_System( struct w2c_env *unused )       // system_t of port/sys/
     return 2;
 #elif defined( AS_ON_MAC )
     return 1;
+#elif defined( __ANDROID__ )
+    return 3;
 #else
     return 0;
 #endif

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """kit.py -- what zig needs to compile for Android: the headers and the names of the functions of its C library
 
-    kit.py BIONIC API OUT
+    kit.py BIONIC API OUT [MORE]
 
 BIONIC is a checkout of Android's C library (android.googlesource.com/platform/bionic, open source: BSD and the like). OUT gets include/, lib/ and libc.txt, and
 then "zig cc -target aarch64-linux-android.API" works with ZIG_LIBC=OUT/libc.txt. Google's NDK has the same, made of the same files, but wants its terms accepted.
 
 A library is linked against the names in it only. So lib/libc.so, libm.so and libdl.so are made of the lists that bionic has of them (*.map.txt), with nothing in
 the functions; the real ones are on the device.
+
+MORE has the same of other parts of Android, for SDL2: include/ and maps/lib*.map.txt (port/android/fetch.sh).
 """
 import re
 import shutil
@@ -81,6 +83,11 @@ for folder in ('libc/kernel/uapi', 'libc/kernel/android/uapi', 'libc/kernel/uapi
     ('msvc_lib_dir', ''), ('kernel32_lib_dir', ''), ('darwin_sdk_dir', ''))))
 for name in ('libc', 'libm', 'libdl'):
     library(name, (bionic / name / (name + '.map.txt')).read_text())
+if len(sys.argv) > 4:
+    more = Path(sys.argv[4])
+    shutil.copytree(more / 'include', include, dirs_exist_ok=True)
+    for path in sorted((more / 'maps').glob('*.map.txt')):
+        library(path.name.split('.')[0], path.read_text())
 here = Path(__file__).parent
 for name, define in (('crtbegin_dynamic', '-DPROGRAM'), ('crtbegin_so', '-DLIBRARY')):
     run('-c', '-O2', '-fPIC', '-fno-sanitize=all', define, '-o', out / 'lib' / (name + '.o'), here / 'crt.c')
