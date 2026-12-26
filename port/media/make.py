@@ -33,7 +33,7 @@ import wave
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path[:0] = ['port/media']
 import scenes                                       # noqa: E402
@@ -312,9 +312,37 @@ class Job:
                         "fontcolor=white:x=(w-tw)/2:y=H*0.8[h%d];" % (i, FONT, text.replace(':', '\\:'), i) for i, text in enumerate(words))
         self.cut(bases, graph + '[h0][h1]hstack,trim=end_frame=%d[v]' % length, name, what, **said)
 
+    def touched(self, base):
+        """the film of the second screen, with a light spot where a finger is, as phones show it; the same one when nobody touches it"""
+        film, spot, marked = Path('%s-lower' % base), WORK / 'spot.png', Path('%s-lower-touched' % base)
+        events = [(down == 'down', int(x), int(y), int(n)) for down, x, y, n in
+                  re.findall(r'record: finger (\w+) at (-?\d+) (-?\d+) in picture (\d+)', Path('%s.log' % base).read_text())]
+        if LOOK or not events:
+            return film
+        size, stays, at = 130, 10, {}                   # it stays a moment after the finger, or a tap would be too short to see
+        for (down, x, y, n), after in zip(events, [*events[1:], (0, 0, 0, events[-1][3] + stays)]):
+            at.update((i, (x, y)) for i in range(n, after[3] if down else min(n + stays, after[3])))
+        runs = []                                       # from which picture to which it is at one place
+        for n, place in sorted(at.items()):
+            if runs and runs[-1][1:] == [n - 1, place]:
+                runs[-1][1] = n
+            else:
+                runs.append([n, n, place])
+        large = Image.new('RGBA', (size * 4, size * 4))
+        draw = ImageDraw.Draw(large)
+        draw.ellipse((8, 8, size * 4 - 9, size * 4 - 9), fill=(0, 0, 0, 90))
+        draw.ellipse((20, 20, size * 4 - 21, size * 4 - 21), fill=(255, 255, 255, 235))
+        draw.ellipse((48, 48, size * 4 - 49, size * 4 - 49), fill=(255, 255, 255, 110))
+        large.resize((size, size), Image.LANCZOS).save(spot)
+        x, y = ('+'.join('between(n,%d,%d)*%d' % (a, b, place[i] - size // 2) for a, b, place in runs) for i in (0, 1))
+        on = '+'.join('between(n,%d,%d)' % (a, b) for a, b, _ in runs)
+        ffmpeg('-i', '%s.mkv' % film, '-i', spot, '-filter_complex', "[0:v][1:v]overlay=x='%s':y='%s':enable='%s':format=gbrp,format=gbrp" % (x, y, on),
+               '-c:v', 'libx264rgb', '-preset', 'ultrafast', '-qp', 0, '-g', 60, '%s.mkv' % marked)
+        return marked
+
     def both(self, base, name=None, what=None, part=None, **said):
         """both screens of a run, one below the other, a dot of either as so many whole dots of the film's"""
-        self.cut([base, Path('%s-lower' % base)], '[0:v]null[a];[1:v]null[b];[a][b]vstack[v]', name, what, part, shapes=(both_above, both_below), **said)
+        self.cut([base, self.touched(base)], '[0:v]null[a];[1:v]null[b];[a][b]vstack[v]', name or self.name, what, part, shapes=(both_above, both_below), **said)
 
     def turns(self, bases, words, seconds, name, what=None, takes=0.5, **said):
         """runs that go in step, one after the other: each for so many seconds, with its words"""
