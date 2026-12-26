@@ -63,9 +63,11 @@ int OtherMusic_Make( otherDisc_t *disc, const otherPiece_t *piece, double level,
 
 /* ===== An image ===== */
 
-// A raw one, the .bin of a BIN/CUE. NULL: it is none, and why.
+// The .bin of a BIN/CUE, or an .iso, which has no raw sectors. The path may lead into a .zip (modfiles.h). NULL: it is none, and why.
 otherDisc_t *OtherImage_Open( const char *path, char *why, int size );
 void        OtherImage_Close( otherDisc_t *disc );
+int         OtherImage_IsPacked( const otherDisc_t *disc );     // then a step back in it takes long
+unsigned    OtherImage_Progress( const otherDisc_t *disc );     // how far a packed one has been read: percent
 
 // The file that the console starts from the disc: "SCUS_944.84". 0: it says none.
 int         OtherDisc_Boot( otherDisc_t *disc, char *to, int size );

@@ -14,13 +14,18 @@ typedef struct {
     int         from, to;                       // the frames that it repeats, "to" is the first one behind them
     int         loudness;                       // percent
     unsigned    sum;                            // another number for another file, or for something else that is said of it
+    struct made_s *made;                        // it has to be made or measured first (modmade.c), and only that knows the rest; or NULL
 } musicPiece_t;
 
 struct content_s;
+struct modText_s;
+struct modLine_s;
 
 int  Music_IsFolder( const char *name );                // whether a folder with this name is for sound files
 int  Music_FolderHasAny( const char *path );
-void Music_LoadFolder( struct content_s *of, const char *path );    // adds to "music" of a mod's content
+// These add to "music" of a mod's content. root: where the mod begins; what its mod.txt names is left out by the first, but for what lies in "within".
+void Music_LoadFolder( struct content_s *of, const char *path, const struct modText_s *text, const char *root, const char *within );
+void Music_LoadLine( struct content_s *of, struct modText_s *text, const struct modLine_s *line, const char *root, int counts );       // counts 0: only looks for mistakes
 
 /* ===== From a file to samples of the game's rate, ahead on a thread of their own (musicfeed.c) ===== */
 

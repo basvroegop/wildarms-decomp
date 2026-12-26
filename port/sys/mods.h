@@ -3,6 +3,7 @@
 #define SYS_MODS_H
 
 #include "layer.h"
+#include "modtext.h"
 #include "music.h"
 
 /* ===== What is in a mod (modcontent.c, modcheck.c) ===== */
@@ -38,7 +39,10 @@ typedef struct {
     unsigned char   *entries;                   // new ones for the directory
 } joined_t;
 
-content_t *Content_Load( const char *path, const char *name );          // with everything looked at; never NULL
+// path, name: the file or folder. text: its mod.txt, or NULL; chosen: the value of each of its options. With everything looked at; never NULL
+content_t *Content_Load( const char *path, const char *name, modText_t *text, const short *chosen );
+void Content_LoadMusic( content_t *of, const char *path, modText_t *text, const short *chosen );        // that part anew, for another choice
+int  Content_MusicOnly( const modText_t *text, int option );            // whether nothing but music hangs on it
 void Content_Drop( content_t *of );                                     // its last user frees it
 
 enum { NO_MOD, MOD_FOR_DISC, MOD_FOR_FILE, MOD_FILE, MOD_FOLDER, MOD_UNREADABLE };

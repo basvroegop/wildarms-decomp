@@ -239,6 +239,39 @@ void ModPath_Root( const char *path, char *to )
     }
 }
 
+// Somebody who makes a mod on Windows need not know that "Music" is not "music" elsewhere. It never leads out of the mod.
+int ModPath_In( const char *root, const char *way, char *to )
+{
+    int is = PATH_FOLDER;
+
+    snprintf( to, PATH_MAX, "%s", root );
+    while ( *way ) {
+        int     length = strcspn( way, "/" ), count, i, pass, found = 0;
+        found_t *list;
+
+        if ( !length ) {
+            way++;
+            continue;
+        }
+        count = Folder_List( to, &list );
+        for ( pass = 0; pass < 2 && !found; pass++ ) {
+            for ( i = 0; i < count && !found; i++ ) {
+                found = strlen( list[i].name ) == (size_t)length && !( pass ? strncasecmp( list[i].name, way, length ) : strncmp( list[i].name, way, length ) );
+                if ( found ) {
+                    snprintf( to, PATH_MAX, "%s", list[i].path );
+                    is = list[i].isFolder ? PATH_FOLDER : PATH_FILE;
+                }
+            }
+        }
+        free( list );
+        way += length;
+        if ( !found || ( is == PATH_FILE && *way ) ) {
+            return PATH_NOTHING;
+        }
+    }
+    return is;
+}
+
 /* ===== Files ===== */
 
 static int Fail( modFile_t *of, const char *why )
@@ -322,6 +355,35 @@ void ModFile_Close( modFile_t *of )
     free( of->bytes );
     of->file = NULL;
     of->bytes = NULL;
+}
+
+zip_t *ModFile_OpenZip( const char *path, const zipEntry_t **entry )
+{
+    char        zipPath[PATH_MAX], why[8];
+    const char  *in = Split( path, zipPath );
+    zip_t       *zip = in ? Zip_Open( zipPath, why, sizeof( why ) ) : NULL;
+
+    *entry = zip ? Zip_Find( zip, in ) : NULL;
+    if ( zip && !*entry ) {
+        Zip_Close( zip );
+        zip = NULL;
+    }
+    return zip;
+}
+
+unsigned ModFile_Size( const char *path )
+{
+    const zipEntry_t    *entry;
+    zip_t               *zip = ModFile_OpenZip( path, &entry );
+    struct stat         st;
+    unsigned            size;
+
+    if ( !zip ) {
+        return stat( path, &st ) || !S_ISREG( st.st_mode ) || st.st_size > 0x7FFFFFFF ? 0 : st.st_size;
+    }
+    size = entry->size;
+    Zip_Close( zip );
+    return size;
 }
 
 int ModFile_Head( const char *path, unsigned char *to, int size )

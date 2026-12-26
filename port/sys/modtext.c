@@ -27,7 +27,12 @@
 
 void ModText_Free( modText_t *of )
 {
+    int i;
+
     if ( of ) {
+        for ( i = 0; i < of->discCount; i++ ) {
+            free( of->discs[i].image );
+        }
         free( of->bytes );
         free( of->discs );
         free( of->pieces );
@@ -694,8 +699,10 @@ static void ReadLine( reading_t *r, char *line )
         ReadAbout( r, text );
     } else if ( !strcasecmp( line, "needs" ) ) {
         newer = IsNewer( text );
-        if ( newer ) {
-            FAULT( newer > 0, newer > 0 ? "it needs %.20s %.20s or newer, and this is " GAME_VERSION : "\"%.0s%.20s\" is no version, such as " GAME_VERSION, GAME_TITLE, text );
+        if ( newer > 0 ) {
+            FAULT( 1, "it needs " GAME_TITLE " %.20s or newer, and this is " GAME_VERSION, text );
+        } else if ( newer < 0 ) {
+            FAULT( 0, "\"%.20s\" is no version, such as " GAME_VERSION, text );
         }
     } else if ( !strcasecmp( line, "use" ) ) {
         ReadUse( r, text );
@@ -784,17 +791,17 @@ static int IsWithin( const char *way, const char *named )
     return length && !strncasecmp( way, named, length ) && ( !way[length] || way[length] == '/' );
 }
 
-int ModText_NamesFile( const modText_t *of, const char *way )
+int ModText_NamesFile( const modText_t *of, const char *way, const char *within )
 {
     int i;
 
     for ( i = 0; i < of->lineCount; i++ ) {
-        if ( IsWithin( way, of->lines[i].what ) ) {
+        if ( IsWithin( way, of->lines[i].what ) && !IsWithin( within, of->lines[i].what ) ) {
             return 1;
         }
     }
     for ( i = 0; i < of->pieceCount; i++ ) {
-        if ( of->pieces[i].disc < 0 && of->pieces[i].file && IsWithin( way, of->pieces[i].file ) ) {
+        if ( of->pieces[i].disc < 0 && of->pieces[i].file && IsWithin( way, of->pieces[i].file ) && !IsWithin( within, of->pieces[i].file ) ) {
             return 1;
         }
     }

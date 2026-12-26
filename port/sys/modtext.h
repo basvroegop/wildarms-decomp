@@ -24,6 +24,7 @@ typedef struct {
     const char      *name, *boot, *title;       // boot: the file that it starts, "SCUS_944.84"
     int             echoKind, echoDepth;
     int             line;
+    char            *image;                     // where the player has it, or NULL (Content_LoadMusic)
 } modDisc_t;
 
 typedef struct {
@@ -49,7 +50,7 @@ typedef struct {
 
 typedef enum { MOD_USE, MOD_MUSIC } modLineKind_t;
 
-typedef struct {                                // something that is in the mod
+typedef struct modLine_s {                      // something that is in the mod
     modLineKind_t   kind;
     int             option, value;              // it counts when that one is chosen; option -1: always
     const char      *tunes;                     // MOD_MUSIC: for which; NULL: those of its option
@@ -64,7 +65,7 @@ typedef struct {
     char            text[140];
 } modFault_t;
 
-typedef struct {
+typedef struct modText_s {
     char            *bytes;
     const char      *name, *author, *version;   // "" when it does not say
     char            about[ABOUT_LETTERS + 1];
@@ -83,7 +84,8 @@ const modFault_t *ModText_FirstFault( const modText_t *of, int isFatal );       
 
 int  ModText_Piece( const modText_t *of, const char *name );                    // its number, or -1
 int  ModText_FindValue( const modOption_t *of, const char *name );
-int  ModText_NamesFile( const modText_t *of, const char *way );                 // whether a line names this file, or a folder that it is in. way: from mod.txt's folder
+// Whether a line names this file, or a folder that it is in. Both from mod.txt's folder; within: the folder that is being looked at ("" for all), itself not counted
+int  ModText_NamesFile( const modText_t *of, const char *way, const char *within );
 int  ModText_ReadWish( char *text, soundWish_t *to );                           // one of those behind a ";"; 0: it is none
 
 // Taking lines apart, also those of music.txt
