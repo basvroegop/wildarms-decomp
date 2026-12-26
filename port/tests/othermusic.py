@@ -607,7 +607,7 @@ def disc():
     script = 'wait 60\nrandom 3\nbattle 1 1\nwait 1500\n'
     music.OUT.mkdir(parents=True, exist_ok=True)
     (log, with_it), (_, plain) = music.POOL.map(lambda job: music.run(job[0], script, *job[1], save=music.LATE, limit=300),
-                                                (('disc-on', ['--mods=%s' % folder]), ('disc-off', [])))
+                                                (('disc-on', ['--mods=%s' % folder, '--mod=wild-arms-2-music']), ('disc-off', [])))
     began = [one for one in music.begins(log) if one[1] == 'tune-DCE85F3C']
     assert began, 'the piece does not begin in a battle'
     levels = []
