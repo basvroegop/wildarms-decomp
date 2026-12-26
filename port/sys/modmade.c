@@ -17,9 +17,11 @@
 #include <strings.h>
 #include <sys/stat.h>
 #include <time.h>
+#include <utime.h>
 #include <unistd.h>
 #include "port.h"
 #include "loudness.h"
+#include "modfiles.h"
 #include "modimage.h"
 #include "modmade.h"
 #include "mods.h"
@@ -34,6 +36,7 @@
 #define LOUDEST         400                     // percent
 #define AT_ONCE         4096                    // frames
 #define WAV_HEAD        44
+#define WAV_LOOP        68                      // behind the samples: what repeats, as many programs know it
 
 typedef struct image_s {
     struct image_s  *next;
@@ -54,9 +57,7 @@ struct made_s {
     int             state;                      // MADE_
     unsigned        wanted;                     // 0: nobody waits for it; else the higher, the sooner
     // what came out, never changed once it is READY or FAILED:
-    char            *file;                      // the WAV
-    int             frames, from, to;
-    double          level;
+    madeSound_t     sound;
     char            why[160];
 };
 
@@ -155,7 +156,8 @@ made_t *Made_Piece( const modText_t *text, const modPiece_t *piece )
     const char      *path = text->discs[piece->disc].image;
     image_t         *image;
     otherPiece_t    of = piece->of;
-    unsigned        sum = MADE_EDITION;
+    char            says[200];
+    unsigned        sum;
     made_t          *made;
     int             i;
 
@@ -163,9 +165,9 @@ made_t *Made_Piece( const modText_t *text, const modPiece_t *piece )
         return NULL;
     }
     image = Image( path );
-    of.file = NULL;                             // what it says counts, not where that lies
-    sum = Port_Sum( Port_Sum( sum, &image->sum, sizeof( image->sum ) ), &of, sizeof( of ) );
-    sum = Port_Sum( sum, piece->of.file, strlen( piece->of.file ) );
+    snprintf( says, sizeof( says ), "%d %08X %d %u %u %u %d %d %d %d %d %d %d %.4f %.4f %d ", MADE_EDITION, image->sum, of.kind, of.bank, of.samples, of.tunes, of.tune,
+              of.echoKind, of.echoDepth, of.firstSector, of.lastSector, of.xaFile, of.xaChannel, of.from, of.to, of.isOnce );
+    sum = Port_Sum( Port_Sum( 0, says, strlen( says ) ), of.file, strlen( of.file ) );
     made = FindSum( sum );
     if ( !made ) {
         pthread_mutex_lock( &lock );            // the thread reads what an image needs
@@ -218,18 +220,18 @@ static int ReadKept( made_t *of )
     if ( !file ) {
         return 0;
     }
-    got = fscanf( file, "edition %d level %lf frames %d from %d to %d", &edition, &of->level, &of->frames, &of->from, &of->to );
+    got = fscanf( file, "edition %d level %lf frames %d from %d to %d", &edition, &of->sound.level, &of->sound.frames, &of->sound.from, &of->sound.to );
     fclose( file );
-    if ( got != 5 || edition != MADE_EDITION || of->from < 0 || of->to > of->frames || ( of->to && of->from >= of->to )
-         || ( of->image && ModFile_Size( wav ) != WAV_HEAD + of->frames * 4u ) ) {
+    if ( got != 5 || edition != MADE_EDITION || of->sound.from < 0 || of->sound.to > of->sound.frames || ( of->sound.to && of->sound.from >= of->sound.to )
+         || ( of->image && ModFile_Size( wav ) != WAV_HEAD + of->sound.frames * 4u + ( of->sound.to ? WAV_LOOP : 0 ) ) ) {
         return 0;
     }
-    utimes( path, NULL );                       // it is in use
-    of->file = of->image ? strdup( wav ) : NULL;
+    utime( path, NULL );                        // it is in use
+    of->sound.file = of->image ? strdup( wav ) : NULL;
     return 1;
 }
 
-static int WriteFile( const char *path, const void *head, unsigned headBytes, const void *data, unsigned bytes )
+static int WriteFile( const char *path, const void *head, unsigned headBytes, const void *data, unsigned bytes, const void *tail, unsigned tailBytes )
 {
     char    part[PATH_MAX + 8];
     FILE    *file;
@@ -237,7 +239,7 @@ static int WriteFile( const char *path, const void *head, unsigned headBytes, co
 
     snprintf( part, sizeof( part ), "%s.part", path );
     file = fopen( part, "wb" );
-    done = file && fwrite( head, 1, headBytes, file ) == headBytes && fwrite( data, 1, bytes, file ) == bytes;
+    done = file && fwrite( head, 1, headBytes, file ) == headBytes && fwrite( data, 1, bytes, file ) == bytes && fwrite( tail, 1, tailBytes, file ) == tailBytes;
     done = file && !fclose( file ) && done;
     if ( !done || rename( part, path ) ) {
         unlink( part );
@@ -246,30 +248,31 @@ static int WriteFile( const char *path, const void *head, unsigned headBytes, co
     return 1;
 }
 
-int Made_WriteWav( const char *path, const short *samples, int frames )
+int Made_WriteWav( const char *path, const short *samples, int frames, int rate, int from, int to )
 {
     unsigned    bytes = frames * 4;
     unsigned    head[WAV_HEAD / 4] = {
-        0x46464952, 36 + bytes, 0x45564157,                     // "RIFF", "WAVE"
-        0x20746D66, 16, 1 | 2 << 16, SOUND_RATE, SOUND_RATE * 4, 4 | 16 << 16,          // "fmt ": whole numbers, two sides
+        0x46464952, 36 + bytes + ( to ? WAV_LOOP : 0 ), 0x45564157,                 // "RIFF", "WAVE"
+        0x20746D66, 16, 1 | 2 << 16, rate, rate * 4, 4 | 16 << 16,                  // "fmt ": whole numbers, two sides
         0x61746164, bytes                                       // "data"
     };
+    unsigned    loop[WAV_LOOP / 4] = { 0x6C706D73, WAV_LOOP - 8, 0, 0, 1000000000 / rate, 60, 0, 0, 0, 1, 0, 0, 0, from, to - 1, 0, 0 };      // "smpl"
 
-    return WriteFile( path, head, sizeof( head ), samples, bytes );
+    return WriteFile( path, head, sizeof( head ), samples, bytes, loop, to ? WAV_LOOP : 0 );
 }
 
 static int Keep( const made_t *of, const short *samples )
 {
     char    path[PATH_MAX], line[200];
-    int     length = snprintf( line, sizeof( line ), "edition %d level %.4f frames %d from %d to %d\n", MADE_EDITION, of->level, of->frames, of->from, of->to );
+    int     length = snprintf( line, sizeof( line ), "edition %d level %.4f frames %d from %d to %d\n", MADE_EDITION, of->sound.level, of->sound.frames, of->sound.from, of->sound.to );
 
     NameIn( of, ".wav", path );
     Package_MakeFolders( path );
-    if ( samples && !Made_WriteWav( path, samples, of->frames ) ) {
+    if ( samples && !Made_WriteWav( path, samples, of->sound.frames, SOUND_RATE, of->sound.from, of->sound.to ) ) {
         return 0;
     }
     NameIn( of, ".txt", path );
-    return WriteFile( path, "", 0, line, length );
+    return WriteFile( path, "", 0, line, length, "", 0 );
 }
 
 // Throws the oldest away until so many bytes more have room. What is chosen now stays.
@@ -351,8 +354,8 @@ static int MeasureFile( made_t *of )
         at += got;
     }
     SoundFile_Close( file );
-    of->frames = at;
-    of->level = at && sum > 0 ? -0.691 + 10 * log10( sum / at ) : LOUDNESS_NONE;
+    of->sound.frames = at;
+    of->sound.level = at && sum > 0 ? -0.691 + 10 * log10( sum / at ) : LOUDNESS_NONE;
     if ( !stopping ) {
         Keep( of, NULL );                       // when that does not work it is measured anew next time
     }
@@ -389,10 +392,10 @@ static int MakePiece( made_t *of )
     if ( !OtherMusic_Make( disc, &of->piece, USUAL_LEVEL, &stopping, &sound, of->why, sizeof( of->why ) ) ) {
         return 0;
     }
-    of->frames = sound.frames;
-    of->from = sound.to ? sound.from : 0;
-    of->to = sound.to;
-    of->level = sound.level;
+    of->sound.frames = sound.frames;
+    of->sound.from = sound.to ? sound.from : 0;
+    of->sound.to = sound.to;
+    of->sound.level = sound.level;
     MakeRoom( sound.frames * 4LL );
     done = Keep( of, sound.samples );
     if ( !done ) {
@@ -427,7 +430,7 @@ static void DoOne( made_t *of )
     if ( !done ) {
         Log_Always( "mods: %s cannot be made: %s", of->name, of->why );
     } else if ( !isKept ) {
-        Log_Always( "mods: %s: %.1f s, %.1f LUFS, %s in %u ms", of->name, (double)of->frames / SOUND_RATE, of->level, of->image ? "made" : "measured",
+        Log_Always( "mods: %s: %.1f s, %.1f LUFS, %s in %u ms", of->name, (double)of->sound.frames / SOUND_RATE, of->sound.level, of->image ? "made" : "measured",
                     ( Clock_Microseconds() - began ) / 1000 );
     }
     pthread_mutex_lock( &lock );
@@ -540,6 +543,11 @@ static int StateOf( const made_t *of )
     return state;
 }
 
+const madeSound_t *Made_Sound( const made_t *of )
+{
+    return of->image && StateOf( of ) == MADE_READY ? &of->sound : NULL;
+}
+
 int Made_Why( const made_t *of, char *to, int size )
 {
     if ( StateOf( of ) != MADE_FAILED ) {
@@ -558,19 +566,19 @@ int Made_Finish( musicPiece_t *to )
     if ( !of || state != MADE_READY ) {
         return state;
     }
-    if ( of->level > LOUDNESS_NONE ) {
-        loud = to->loudness * pow( 10, ( ( level > LOUDNESS_NONE ? level : USUAL_LEVEL ) - of->level ) / 20 );
+    if ( of->sound.level > LOUDNESS_NONE ) {
+        loud = to->loudness * pow( 10, ( ( level > LOUDNESS_NONE ? level : USUAL_LEVEL ) - of->sound.level ) / 20 );
         to->loudness = loud > LOUDEST ? LOUDEST : loud < 1 ? to->loudness > 0 : lrint( loud );
     }
     if ( of->image ) {
         free( to->path );
-        to->path = strdup( of->file );
+        to->path = strdup( of->sound.file );
         to->rate = SOUND_RATE;
-        to->frames = of->frames;
+        to->frames = of->sound.frames;
         // a tune says itself whether it repeats; recorded sound goes round as a sound file does
-        to->repeats = to->repeats && ( of->to || ( of->piece.kind == OTHER_XA && !strncmp( to->name, "tune-", 5 ) ) );
-        to->from = to->repeats ? of->from : 0;
-        to->to = to->repeats && of->to ? of->to : of->frames;
+        to->repeats = to->repeats && ( of->sound.to || ( of->piece.kind == OTHER_XA && !strncmp( to->name, "tune-", 5 ) ) );
+        to->from = to->repeats ? of->sound.from : 0;
+        to->to = to->repeats && of->sound.to ? of->sound.to : of->sound.frames;
     }
     to->made = NULL;
     return MADE_READY;

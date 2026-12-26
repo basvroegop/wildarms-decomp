@@ -48,6 +48,7 @@ void Content_Drop( content_t *of );                                     // its l
 enum { NO_MOD, MOD_FOR_DISC, MOD_FOR_FILE, MOD_FILE, MOD_FOLDER, MOD_UNREADABLE };
 int  Content_KindOf( const char *path, const char *name );              // what a file or a folder is, as far as a short look tells
 int  Content_ChangesDisc( const content_t *of );                        // 0: it only has music
+int  Content_ChangesProgram( const content_t *of );                     // the file that the console starts, which RetroAchievements knows the game by
 int  Content_Overlaps( const content_t *one, const content_t *other );  // whether they want different bytes at one place, or one piece of music
 int  Content_Join( content_t *const *all, int count, joined_t *to );    // in this order, the last one wins; 0: no memory. The contents have to stay
 void Joined_Free( joined_t *of );
@@ -62,6 +63,12 @@ typedef struct {
     int             isOn;                       // as the player wants it
     unsigned        stamp;                      // of its files, when its content was looked at
     content_t       *content;                   // NULL: nobody has looked yet
+    modText_t       *text;                      // its mod.txt, or NULL
+    short           chosen[MOST_OPTIONS];       // a value of each of its options
+    char            *kept;                      // what the player has chosen of them, as mods.txt says it, or NULL
+    char            title[60];                  // what mod.txt calls it, or ""
+    int             isNew;                      // nobody has switched it on or off so far
+    int             isTold;                     // a new one that could not be used, and the player knows
 } mod_t;
 
 int  Mods_ChooseFolder( const char *path );     // --mods
@@ -69,7 +76,7 @@ int  Mods_ChooseOne( const char *name );        // --mod: these are on in this r
 void Mods_ChooseNone( void );                   // --no-mods
 void Mods_Init( int playerFile );               // playerFile: the run may use the player's own folder
 void Mods_Start( void );                        // the ones that are on, before anything has been read from the disc
-int  Mods_Print( void );                        // --check-mods: what each one is; how many cannot be used
+int  Mods_Print( void );                        // --check-mods: what each one is; how many cannot be used (modmaker.c)
 
 const char *Mods_Folder( void );                // "" when there is none for this run
 int  Mods_AreGiven( void );                     // by the command line
@@ -79,8 +86,10 @@ mod_t *Mods_Get( int number );
 void Mods_Look( int number );                   // fills in its content; may take a second
 const char *Mods_SetOn( int number, int on );   // why not, or NULL
 void Mods_Move( int number, int by );
+void Mods_Choose( int number, int option, int value );      // of its mod.txt. Music is another one at once; may take a second when it changes the disc
+void Mods_NameFor( const mod_t *of, char *to, int size );  // what the player reads: mod.txt's name, or that of the file
 const char *Mods_Save( void );                  // why not, or NULL
-int  Mods_AreOthers( void );                    // whether the ones that are on are not those in force
+int  Mods_AreOthers( void );                    // whether the ones that are on do something else to the disc than those in force
 int  Mods_OverlapsWith( int number );           // another one that is on, or -1
 
 /* ===== The ones in force ===== */

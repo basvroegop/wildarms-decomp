@@ -7,10 +7,16 @@
 //
 // A piece goes by its name, not by a number of the game's: "tune-" and a sum of its notes (port/psyq/tune.c), so that the versions of one
 // tune in many maps are one piece, or "disc-", the file on the disc and the channel in it (stream.c).
+//
+// The player can choose other files while a piece plays, and some have to be made first (modmade.c). So a player here has a copy of its own of what it plays. When
+// something is another one, the sequencer and the stream are asked to look anew: what is still the same goes on, and the rest begins.
+//
+// A third player is for the page of the mods: it lets a file be heard while the player chooses, and what the game plays is silent as long.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "modmade.h"
 #include "mods.h"
 #include "music.h"
 #include "../include/state.h"
@@ -19,10 +25,12 @@
 #define GAIN_FADE       735                     // from one loudness to the next: one tick of the game's fades
 #define AT_ONCE         256
 #define FAR             ( 1LL << 40 )           // samples. No piece plays that long
+#define PREVIEW         MUSIC_PLAYERS           // the third one
+#define PREVIEW_FADE    6000                    // samples from the game's sound to that of the page and back
 
 typedef struct {
     int         isOn;
-    int         which;                          // in force
+    musicPiece_t piece;                         // with a path of its own
     long long   played;                         // samples since its beginning
     float       gain[2], wanted[2];             // of the two sides
     int         isMono;
@@ -34,9 +42,11 @@ typedef struct {
 
 static musicPiece_t     *inForce;
 static int              count;
-static player_t         players[MUSIC_PLAYERS] = { { .tailAt = FADE }, { .tailAt = FADE } };
+static player_t         players[MUSIC_PLAYERS + 1] = { { .tailAt = FADE }, { .tailAt = FADE }, { .tailAt = FADE, .gain = { 1, 1 }, .wanted = { 1, 1 } } };
+static musicPiece_t     preview;                // that the page wants, with a path of its own
+static int              previewIsWanted, previewShare;          // of PREVIEW_FADE
 
-STATE_OUT( "files of a mod; a state has a part of its own for how far they are (Music_Keep)", inForce, count, players );
+STATE_OUT( "files of a mod; a state has a part of its own for how far they are (Music_Keep)", inForce, count, players, preview, previewIsWanted, previewShare );
 
 /* ===== Names ===== */
 
@@ -81,16 +91,38 @@ int Music_HasAny( void )
 
 /* ===== What is in force ===== */
 
+// Copies what it says, with a path of its own.
+static void Take( musicPiece_t *to, const musicPiece_t *from )
+{
+    char *path = from->path ? strdup( from->path ) : NULL;
+
+    free( to->path );
+    *to = *from;
+    to->path = path;
+}
+
+// Whether it can play now. Else it is ordered, unless it has failed; a run with --fast waits for it.
+static int IsReady( musicPiece_t *of )
+{
+    if ( of->made && Made_Finish( of ) == MADE_NOT_YET ) {
+        if ( clockFast ) {
+            Made_Await( of->made );
+            Made_Finish( of );
+        } else {
+            Made_Want( of->made, 1 );
+        }
+    }
+    return !of->made;
+}
+
 void Music_SetForce( content_t *const *mods, int modCount )
 {
     int i, k;
 
-    for ( i = 0; i < MUSIC_PLAYERS; i++ ) {
-        Music_Stop( i );
-    }
     while ( count ) {
         free( inForce[--count].path );
     }
+    Made_WantNone();
     for ( i = 0; i < modCount; i++ ) {
         for ( k = 0; k < mods[i]->musicCount; k++ ) {
             const musicPiece_t  *from = &mods[i]->music[k];
@@ -103,11 +135,14 @@ void Music_SetForce( content_t *const *mods, int modCount )
             inForce = more;
             if ( at < 0 ) {
                 at = count++;
-            } else {
-                free( inForce[at].path );
+                memset( &inForce[at], 0, sizeof( inForce[at] ) );
             }
-            inForce[at] = *from;
-            inForce[at].path = from->path ? strdup( from->path ) : NULL;
+            Take( &inForce[at], from );
+        }
+    }
+    for ( i = 0; i < count; i++ ) {
+        if ( inForce[i].made && Made_Finish( &inForce[i] ) == MADE_NOT_YET ) {
+            Made_Want( inForce[i].made, 0 );    // ahead of time: so it is there when the game begins it
         }
     }
     if ( count ) {
@@ -115,31 +150,50 @@ void Music_SetForce( content_t *const *mods, int modCount )
     }
 }
 
+void Music_LookAnew( void )
+{
+    Sequence_FilesChanged();
+    Stream_FilesChanged();
+}
+
+int Music_Plays( int player, const char *name )
+{
+    int which = Find( name );
+
+    return which >= 0 && players[player].isOn && !strcmp( players[player].piece.name, name ) && players[player].piece.sum == inForce[which].sum;
+}
+
 /* ===== Playing ===== */
 
-int Music_Start( int player, const char *name, long long played )
+static void Begin( int player, const musicPiece_t *of, long long played )
 {
-    player_t    *p = &players[player];
-    int         which = Find( name );
+    player_t *p = &players[player];
 
-    Music_Stop( player );
-    if ( which < 0 ) {
-        return 0;
-    }
+    Take( &p->piece, of );
     p->isOn = 1;
-    p->which = which;
     p->played = played < 0 ? 0 : played > FAR ? FAR : played;
     p->swell = p->played ? 0 : FADE;            // a beginning is not to lose its first blow
     p->gain[0] = p->wanted[0];
     p->gain[1] = p->wanted[1];
-    Feed_Begin( player, &inForce[which], p->played );
-    Log_Print( LOG_SND, "music: %s plays from %s, from %.2f s on", name, inForce[which].path, (double)p->played / SOUND_RATE );
+    Feed_Begin( player, &p->piece, p->played );
+    Log_Print( LOG_SND, "music: %s plays from %s, from %.2f s on", of->name, of->path, (double)p->played / SOUND_RATE );
+}
+
+int Music_Start( int player, const char *name, long long played )
+{
+    int which = Find( name );
+
+    Music_Stop( player );
+    if ( which < 0 || !IsReady( &inForce[which] ) ) {
+        return 0;
+    }
+    Begin( player, &inForce[which], played );
     return 1;
 }
 
 static void Add( player_t *p, int *to, const short *from, int n )
 {
-    float   loudness = inForce[p->which].loudness / 100.0f;
+    float   loudness = p->piece.loudness / 100.0f;
     int     side;
 
     for ( ; n > 0; n--, to += 2, from += 2 ) {
@@ -240,6 +294,68 @@ int Music_HasFailed( int player )
     return players[player].isOn && Feed_HasFailed( player );
 }
 
+/* ===== The page of the mods ===== */
+
+void Music_Preview( const musicPiece_t *of )
+{
+    Music_Stop( PREVIEW );
+    previewIsWanted = of != NULL;
+    if ( of ) {
+        Take( &preview, of );
+        if ( IsReady( &preview ) ) {
+            Begin( PREVIEW, &preview, 0 );
+        }
+    }
+}
+
+int Music_PreviewState( void )
+{
+    if ( !previewIsWanted ) {
+        return PREVIEW_OFF;
+    }
+    if ( players[PREVIEW].isOn ) {
+        return Feed_HasFailed( PREVIEW ) ? PREVIEW_FAILED : Feed_IsOver( PREVIEW ) ? PREVIEW_OVER : PREVIEW_PLAYS;
+    }
+    return preview.made && Made_Finish( &preview ) != MADE_FAILED ? PREVIEW_WAITS : PREVIEW_FAILED;
+}
+
+int Music_PreviewIsHeard( void )
+{
+    return previewShare > 0 || players[PREVIEW].isOn || players[PREVIEW].tailAt < FADE;
+}
+
+void Music_RenderPreview( short *samples, int n )
+{
+    int sum[2 * AT_ONCE], isOn = Music_PreviewState() == PREVIEW_PLAYS, all, i;
+
+    for ( ; n > 0; n -= all ) {
+        all = n < AT_ONCE ? n : AT_ONCE;
+        memset( sum, 0, all * 2 * sizeof( sum[0] ) );
+        Music_Render( PREVIEW, sum, all );
+        for ( i = 0; i < all * 2; i++ ) {
+            int sample = samples[i] * ( PREVIEW_FADE - previewShare ) / PREVIEW_FADE + sum[i];
+
+            samples[i] = sample > 32767 ? 32767 : sample < -32768 ? -32768 : sample;
+            if ( i % 2 ) {
+                previewShare += isOn ? previewShare < PREVIEW_FADE : -( previewShare > 0 );
+            }
+        }
+        samples += all * 2;
+    }
+}
+
+// Called with every vertical blank: something may have been made.
+void Music_Frame( void )
+{
+    if ( !Made_HasNews() ) {
+        return;
+    }
+    if ( previewIsWanted && !players[PREVIEW].isOn && IsReady( &preview ) ) {
+        Begin( PREVIEW, &preview, 0 );
+    }
+    Music_LookAnew();
+}
+
 /* ===== Save states ===== */
 
 typedef struct {
@@ -257,7 +373,7 @@ int Music_Keep( void *to )
 
     for ( i = 0; i < MUSIC_PLAYERS; i++ ) {
         if ( players[i].isOn && !Feed_HasFailed( i ) ) {
-            strcpy( now[i].name, inForce[players[i].which].name );
+            strcpy( now[i].name, players[i].piece.name );
             now[i].played = players[i].played;
             any = 1;
         }

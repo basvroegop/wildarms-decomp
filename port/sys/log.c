@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <unistd.h>
 #include "port.h"
+#include "modmade.h"
 #include "../psyq/between.h"
 #include "../psyq/middle.h"
 
@@ -128,6 +129,7 @@ void Port_Exit( int code )
     Middle_LogTimes();
     Window_LogPictures();
     QuickSave_Finish();
+    Made_Stop();
     Settings_Save();
     Achievements_End();
     Sound_Finish();

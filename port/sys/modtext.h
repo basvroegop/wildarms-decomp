@@ -82,6 +82,7 @@ void ModText_Free( modText_t *of );
 void ModText_Fault( modText_t *of, int line, int isFatal, const char *format, ... ) __attribute__(( format( printf, 4, 5 ) ));      // once for each line
 const modFault_t *ModText_FirstFault( const modText_t *of, int isFatal );       // or NULL
 
+const char *ModText_MissingDisc( const modText_t *of );   // the title of a disc that the player does not have there, or NULL. of: may be NULL
 int  ModText_Piece( const modText_t *of, const char *name );                    // its number, or -1
 int  ModText_FindValue( const modOption_t *of, const char *name );
 // Whether a line names this file, or a folder that it is in. Both from mod.txt's folder; within: the folder that is being looked at ("" for all), itself not counted

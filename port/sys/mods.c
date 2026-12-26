@@ -1,12 +1,17 @@
 // mods.c -- the player's mods: which there are, which are on and in which order, and putting them into force
 //
 // They lie in the folder "mods" beside the memory cards, or where --mods says. Everything in it that is a patch, a file with a name of the disc's, or
-// a folder with such files is a mod (modcontent.c). A mod is off until the player switches it on. What the player has chosen is in mods.txt beside
-// the settings: a line for each, "on" or "off" and its name, in their order. The later one wins where two want the same bytes.
+// a folder or a .zip with such files is a mod (modcontent.c). A new one is on at the next start: to put it there is all that a player has to do. Once it has been
+// switched off it stays off. What the player has chosen is in mods.txt beside the settings: a line for each, "on" or "off" and its name, in their order, and under it
+// what was chosen of its options. The later one wins where two want the same bytes.
+//
+// A new one stays off when it cannot be used, when it wants the same as one that is on already, when it brings a whole disc, or when it would end the
+// achievements of a player who is logged in there. Either way a notice says so.
 //
 // The disc image itself is never written to. The ones that are on are joined to one layer, and all that is read from the disc goes through that
 // (disc.c). The game has read much of the disc before the player gets to the menu, and keeps parts of it in memory. So other mods come into
-// force only when the game's program begins anew: at the next start, or at once when the player asks for that on the page.
+// force only when the game's program begins anew: at the next start, or at once when the player asks for that on the page. Music is no part of the disc, and
+// is another one at once (music.c).
 //
 // Without any mod that is on there is no layer, and nothing here does anything while the game runs.
 #include <errno.h>
@@ -18,7 +23,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
+#include "achieve.h"
 #include "disc.h"
+#include "modfiles.h"
 #include "mods.h"
 #include "setmenu.h"
 
@@ -26,6 +33,7 @@
 #define CHOICES_FILE    "mods.txt"
 #define MOST_CHOICES    65536                   // bytes; more is no file of ours
 #define SUBFOLDERS      3                       // a patch in a folder in a folder in the folder
+#define MOST_KEPT       8000                    // letters of choices, of one mod
 
 static char         folder[PATH_MAX - 256];
 static int          folderChosen, noneAtAll;    // --mods, --no-mods
@@ -35,11 +43,14 @@ static int          chosenCount;
 static mod_t        mods[MOST_MODS];
 static int          count;
 
-static content_t    *inForce[MOST_MODS];
+static content_t    *inForce[MOST_MODS];        // that change the disc
 static char         names[MOST_MODS][sizeof( mods[0].name )];
 static int          inForceCount;
 static joined_t     joined;
 static int          wantsAnew;
+
+static void PathOf( int number, char *path );
+static void MusicInForce( void );
 
 /* ===== The command line ===== */
 
@@ -129,9 +140,19 @@ static mod_t *AddMod( const char *name, int isOn )
     return to;
 }
 
+// What was found in its files.
+static void Forget( mod_t *of )
+{
+    Content_Drop( of->content );
+    ModText_Free( of->text );
+    of->content = NULL;
+    of->text = NULL;
+}
+
 static void RemoveMod( int number )
 {
-    Content_Drop( mods[number].content );
+    Forget( &mods[number] );
+    free( mods[number].kept );
     memmove( &mods[number], &mods[number + 1], ( --count - number ) * sizeof( mods[0] ) );
 }
 
@@ -179,34 +200,125 @@ static void LookIn( const char *path, const char *before, int depth, there_t *to
     free( list );
 }
 
-// Of the files that a mod consists of: another number when one of them is another.
-static unsigned Stamp( const char *path, unsigned sum, int depth )
-{
-    struct stat st;
-    found_t     *list;
-    int         found, i;
-
-    if ( stat( path, &st ) ) {
-        return sum;
-    }
-    if ( !S_ISDIR( st.st_mode ) ) {
-        long long about[3] = { st.st_size, st.st_mtim.tv_sec, st.st_mtim.tv_nsec };
-
-        return Port_Sum( sum, about, sizeof( about ) );
-    }
-    found = depth ? Folder_List( path, &list ) : 0;
-    for ( i = 0; i < found; i++ ) {
-        sum = Port_Sum( Stamp( list[i].path, sum, depth - 1 ), list[i].name, strlen( list[i].name ) );
-    }
-    if ( found > 0 ) {
-        free( list );
-    }
-    return sum;
-}
-
 static void PathOf( int number, char *path )
 {
     snprintf( path, PATH_MAX, "%s/%s", folder, mods[number].name );
+}
+
+/* ===== What is chosen of its options ===== */
+
+// In "kept" there is a line for each option that the player has touched: "Difficulty = Hard". It stays when the mod does not know it: another version may again.
+static char *KeptLine( const mod_t *of, const char *option )
+{
+    size_t  length = strlen( option );
+    char    *at;
+
+    for ( at = of->kept; at && *at; at = strchr( at, '\n' ) + 1 ) {
+        if ( !strncmp( at, option, length ) && !strncmp( at + length, " = ", 3 ) ) {
+            return at;
+        }
+    }
+    return NULL;
+}
+
+static void Keep( mod_t *of, const char *option, const char *value )
+{
+    char    *was = KeptLine( of, option ), *end = was ? strchr( was, '\n' ) + 1 : NULL, *to;
+    size_t  size = ( of->kept ? strlen( of->kept ) : 0 ) + strlen( option ) + strlen( value ) + 5;
+
+    if ( size > MOST_KEPT || !( to = malloc( size ) ) ) {
+        return;
+    }
+    // in the place where it was
+    snprintf( to, size, "%.*s%s = %s\n%s", was ? (int)( was - of->kept ) : of->kept ? (int)strlen( of->kept ) : 0, of->kept ? of->kept : "", option, value, was ? end : "" );
+    free( of->kept );
+    of->kept = to;
+}
+
+static void FitChoices( mod_t *of )
+{
+    int i;
+
+    for ( i = 0; of->text && i < of->text->optionCount; i++ ) {
+        const modOption_t   *option = &of->text->options[i];
+        const char          *line = KeptLine( of, option->name );
+        char                value[200];
+        int                 which = -1;
+
+        if ( line ) {
+            line += strlen( option->name ) + 3;
+            snprintf( value, sizeof( value ), "%.*s", (int)strcspn( line, "\n" ), line );
+            which = ModText_FindValue( option, value );
+        }
+        of->chosen[i] = which >= 0 ? which : option->standard;
+    }
+}
+
+static const char *LeafOf( const mod_t *of )
+{
+    return strrchr( of->name, '/' ) ? strrchr( of->name, '/' ) + 1 : of->name;
+}
+
+void Mods_Choose( int number, int option, int value )
+{
+    mod_t               *of = &mods[number];
+    const modOption_t   *what = &of->text->options[option];
+    char                path[PATH_MAX];
+
+    of->chosen[option] = value;
+    Keep( of, what->name, what->values[value] );
+    PathOf( number, path );
+    if ( of->content && !*of->content->wrong && Content_MusicOnly( of->text, option ) ) {
+        Content_LoadMusic( of->content, path, of->text, of->chosen );
+    } else {
+        Content_Drop( of->content );
+        of->content = Content_Load( path, LeafOf( of ), of->text, of->chosen );
+    }
+    Log_Always( "mods: %s: %s is %s", of->name, what->name, what->values[value] );
+    MusicInForce();
+}
+
+/* ===== What is in the folder ===== */
+
+// What its mod.txt calls it. to: "" when it has none.
+static void ReadTitle( const char *path, char *to, int size )
+{
+    char        root[PATH_MAX], file[PATH_MAX];
+    modText_t   *text;
+    int         is = ModPath_Is( path );
+
+    *to = 0;
+    if ( is != PATH_FOLDER && is != PATH_ZIP ) {
+        return;
+    }
+    ModPath_Root( path, root );
+    text = ModPath_In( root, MOD_TEXT, file ) == PATH_FILE ? ModText_Read( file ) : NULL;
+    if ( text ) {
+        snprintf( to, size, "%s", text->name );
+        ModText_Free( text );
+    }
+}
+
+// A new version of a mod often comes under another file name. If the old one is gone and both call themselves the same, then it is that one: with its
+// place, its choices, and whether it is on.
+static int TakesOver( const char *name, const there_t *there )
+{
+    char    path[PATH_MAX], title[sizeof( mods[0].title )];
+    int     i, k;
+
+    snprintf( path, sizeof( path ), "%s/%s", folder, name );
+    ReadTitle( path, title, sizeof( title ) );
+    for ( i = 0; i < count && *title; i++ ) {
+        for ( k = 0; k < there->count && strcmp( there->names[k], mods[i].name ); k++ ) {
+        }
+        if ( k == there->count && !strcmp( mods[i].title, title ) ) {
+            Log_Always( "mods: %s takes the place of %s, which is gone", name, mods[i].name );
+            Forget( &mods[i] );
+            strcpy( mods[i].name, name );
+            return 1;
+        }
+    }
+    return 0;
 }
 
 int Mods_Scan( void )
@@ -218,21 +330,26 @@ int Mods_Scan( void )
     if ( there && *folder ) {
         LookIn( folder, "", 1, there );
     }
+    for ( k = 0; there && k < there->count; k++ ) {
+        if ( FindName( there->names[k] ) < 0 && !TakesOver( there->names[k], there ) ) {
+            mod_t *new = AddMod( there->names[k], 0 );
+
+            if ( new ) {
+                new->isNew = 1;
+            }
+        }
+    }
     // one that is gone stays as long as it is on: its drive may be away, and the player should see why the game is different
     for ( i = count - 1; there && i >= 0; i-- ) {
         for ( k = 0; k < there->count && strcmp( there->names[k], mods[i].name ); k++ ) {
         }
         PathOf( i, path );
-        if ( mods[i].content && Stamp( path, 0, SUBFOLDERS ) != mods[i].stamp ) {
-            Content_Drop( mods[i].content );    // it is another one by now
-            mods[i].content = NULL;
+        if ( mods[i].content && ModFile_Stamp( path, 0, SUBFOLDERS ) != mods[i].stamp ) {
+            Forget( &mods[i] );                 // it is another one by now
         }
         if ( k == there->count && !mods[i].isOn ) {
             RemoveMod( i );
         }
-    }
-    for ( k = 0; there && k < there->count; k++ ) {
-        AddMod( there->names[k], 0 );
     }
     free( there );
     return count;
@@ -241,16 +358,25 @@ int Mods_Scan( void )
 void Mods_Look( int number )
 {
     mod_t       *of = &mods[number];
-    char        path[PATH_MAX];
+    char        path[PATH_MAX], root[PATH_MAX], file[PATH_MAX];
     unsigned    began = Clock_Microseconds();
-    const char  *leaf = strrchr( of->name, '/' );
+    int         is;
 
     if ( of->content ) {
         return;
     }
     PathOf( number, path );
-    of->stamp = Stamp( path, 0, SUBFOLDERS );
-    of->content = Content_Load( path, leaf ? leaf + 1 : of->name );
+    of->stamp = ModFile_Stamp( path, 0, SUBFOLDERS );
+    is = ModPath_Is( path );
+    if ( ( is == PATH_FOLDER || is == PATH_ZIP ) && !of->text ) {
+        ModPath_Root( path, root );
+        of->text = ModPath_In( root, MOD_TEXT, file ) == PATH_FILE ? ModText_Read( file ) : NULL;
+        if ( of->text ) {
+            snprintf( of->title, sizeof( of->title ), "%s", of->text->name );
+            FitChoices( of );
+        }
+    }
+    of->content = Content_Load( path, LeafOf( of ), of->text, of->chosen );
     Log_Always( "mods: %s: %s, %u bytes in %u pieces, %d pieces of music, %u ms%s%s", of->name, *of->content->kind ? of->content->kind : "not a mod",
                 of->content->changed, of->content->layer.pieces.count, of->content->musicCount, ( Clock_Microseconds() - began ) / 1000, *of->content->wrong ? ": " : "", of->content->wrong );
 }
@@ -294,6 +420,8 @@ const char *Mods_SetOn( int number, int on )
         }
     }
     of->isOn = on;
+    of->isNew = 0;
+    MusicInForce();
     return NULL;
 }
 
@@ -304,6 +432,7 @@ void Mods_Move( int number, int by )
     if ( number + by >= 0 && number + by < count ) {
         mods[number] = mods[number + by];
         mods[number + by] = was;
+        MusicInForce();
     }
 }
 
@@ -323,19 +452,38 @@ int Mods_OverlapsWith( int number )
 
 static void ReadChoices( void )
 {
-    char    path[PATH_MAX], line[sizeof( mods[0].name ) + 16];
+    char    path[PATH_MAX], line[sizeof( mods[0].name ) + 200];
     FILE    *file;
+    mod_t   *of = NULL;
 
     if ( !Settings_Beside( CHOICES_FILE, path ) || !( file = fopen( path, "r" ) ) ) {
         return;
     }
     while ( ftell( file ) < MOST_CHOICES && fgets( line, sizeof( line ), file ) ) {
+        char *what = line + strspn( line, " " ), *rest;
+
         line[strcspn( line, "\r\n" )] = 0;
-        // a name leads from the folder to somewhere in it
-        if ( !strncmp( line, "on ", 3 ) && line[3] && !strstr( line, ".." ) && line[3] != '/' ) {
-            AddMod( line + 3, 1 );
-        } else if ( !strncmp( line, "off ", 4 ) && line[4] && !strstr( line, ".." ) && line[4] != '/' ) {
-            AddMod( line + 4, 0 );
+        rest = strchr( what, ' ' );
+        if ( !rest || !rest[1] ) {
+            continue;
+        }
+        *rest++ = 0;
+        if ( what > line ) {                    // it belongs to the mod above
+            char *value = strstr( rest, " = " );
+
+            if ( of && !strcmp( what, "name" ) ) {
+                snprintf( of->title, sizeof( of->title ), "%s", rest );
+            } else if ( of && !strcmp( what, "choice" ) && value ) {
+                *value = 0;
+                Keep( of, rest, value + 3 );
+            }
+        } else if ( !strstr( rest, ".." ) && *rest != '/' ) {       // a name leads from the folder to somewhere in it
+            int isOn = !strcmp( what, "on" ), isNew = !strcmp( what, "wrong" );
+
+            of = isOn || isNew || !strcmp( what, "off" ) ? AddMod( rest, isOn ) : NULL;
+            if ( of && isNew ) {
+                of->isNew = of->isTold = 1;     // it could not be used. When it can it is as good as new
+            }
         }
     }
     fclose( file );
@@ -355,7 +503,15 @@ const char *Mods_Save( void )
     to = open_memstream( &text, &size );
     fprintf( to, "# Holmcross: the mods in the folder \"mods\", in their order; where two want the same, the later one wins.\n" );
     for ( i = 0; i < count; i++ ) {
-        fprintf( to, "%s %s\n", mods[i].isOn ? "on" : "off", mods[i].name );
+        const char *line = mods[i].kept;
+
+        fprintf( to, "%s %s\n", mods[i].isOn ? "on" : mods[i].isNew && mods[i].isTold ? "wrong" : "off", mods[i].name );
+        if ( *mods[i].title ) {
+            fprintf( to, "  name %s\n", mods[i].title );
+        }
+        for ( ; line && *line; line = strchr( line, '\n' ) + 1 ) {
+            fprintf( to, "  choice %.*s\n", (int)strcspn( line, "\n" ), line );
+        }
     }
     fclose( to );
     Package_MakeFolders( path );
@@ -380,12 +536,23 @@ void Mods_Reset( void )
     int i;
 
     for ( i = 0; i < count; i++ ) {
-        mods[i].isOn = 0;
+        mods[i].isOn = mods[i].isNew = 0;
+        free( mods[i].kept );
+        mods[i].kept = NULL;
+        if ( mods[i].text ) {
+            Forget( &mods[i] );                 // it is looked at anew, with what its maker has chosen
+        }
     }
+    MusicInForce();
     Mods_Save();
 }
 
 /* ===== In force ===== */
+
+static int HasOnlyMusic( const mod_t *of )
+{
+    return of->isOn && of->content && !*of->content->wrong && of->content->musicCount && !Content_ChangesDisc( of->content );
+}
 
 void Mods_NamesInForce( char *to, unsigned size )
 {
@@ -394,39 +561,62 @@ void Mods_NamesInForce( char *to, unsigned size )
 
     *to = 0;
     for ( i = 0; i < inForceCount && at < size; i++ ) {
-        at += snprintf( to + at, size - at, "%s%s", i ? ", " : "", names[i] );
+        at += snprintf( to + at, size - at, "%s%s", at ? ", " : "", names[i] );
+    }
+    for ( i = 0; i < count && at < size; i++ ) {
+        at += HasOnlyMusic( &mods[i] ) ? snprintf( to + at, size - at, "%s%s", at ? ", " : "", mods[i].name ) : 0;
     }
 }
 
 unsigned Mods_Sum( void )
 {
     unsigned    sum = 0;
-    int         i, any = 0;
+    int         i;
 
     for ( i = 0; i < inForceCount; i++ ) {
-        if ( Content_ChangesDisc( inForce[i] ) ) {
-            sum = Port_Sum( sum, &inForce[i]->sum, sizeof( inForce[i]->sum ) );
-            any = 1;
-        }
+        sum = Port_Sum( sum, &inForce[i]->sum, sizeof( inForce[i]->sum ) );
     }
-    return any && !sum ? 1 : sum;
+    return inForceCount && !sum ? 1 : sum;
 }
 
+// Of what changes the disc. Music follows the list at once.
 int Mods_AreOthers( void )
 {
     int i, n = 0;
 
     for ( i = 0; i < count; i++ ) {
-        if ( mods[i].isOn && mods[i].content && *mods[i].content->wrong ) {
-            continue;                           // it stays out whatever the player does
+        if ( !mods[i].isOn ) {
+            continue;
         }
-        if ( mods[i].isOn && ( n == inForceCount || strcmp( mods[i].name, names[n] )
-                               || ( mods[i].content && ( mods[i].content->sum != inForce[n]->sum || mods[i].content->musicSum != inForce[n]->musicSum ) ) ) ) {
+        if ( !mods[i].content ) {
+            return 0;                           // nobody has looked yet
+        }
+        if ( *mods[i].content->wrong || !Content_ChangesDisc( mods[i].content ) ) {
+            continue;                           // a wrong one stays out whatever the player does
+        }
+        if ( n == inForceCount || mods[i].content->sum != inForce[n]->sum ) {
             return 1;
         }
-        n += mods[i].isOn;
+        n++;
     }
     return n != inForceCount;
+}
+
+// Takes the music of the ones that are on. It is heard at once when a game goes on.
+static void MusicInForce( void )
+{
+    content_t   *all[MOST_MODS];
+    int         n = 0, i;
+
+    for ( i = 0; i < count; i++ ) {
+        if ( mods[i].isOn && mods[i].content && !*mods[i].content->wrong ) {
+            all[n++] = mods[i].content;
+        }
+    }
+    Sound_Lock();
+    Music_SetForce( all, n );
+    Music_LookAnew();
+    Sound_Unlock();
 }
 
 // Takes the ones that are on. What cannot be used is left out, and told in "left".
@@ -447,7 +637,7 @@ static void PutInForce( char *left, unsigned size )
         }
         Mods_Look( i );
         wrong = *mods[i].content->wrong ? mods[i].content->wrong : NULL;
-        if ( !wrong && Content_ChangesDisc( mods[i].content ) && ( ( mods[i].content->isWhole && changing ) || hasWhole ) ) {
+        if ( !wrong && Content_ChangesDisc( mods[i].content ) && ( ( mods[i].content->isWhole && inForceCount ) || hasWhole ) ) {
             wrong = "It cannot be used together with the ones before it.";
         }
         if ( wrong ) {
@@ -455,7 +645,11 @@ static void PutInForce( char *left, unsigned size )
             at += at < size ? snprintf( left + at, size - at, "%s\n%s\n\n", mods[i].name, wrong ) : 0;
             continue;
         }
-        changing += Content_ChangesDisc( mods[i].content );
+        if ( !Content_ChangesDisc( mods[i].content ) ) {
+            Log_Always( "mods: %s is on, with music for %d pieces", mods[i].name, mods[i].content->musicCount );
+            continue;
+        }
+        changing = 1;
         hasWhole |= mods[i].content->isWhole;
         strcpy( names[inForceCount], mods[i].name );
         inForce[inForceCount++] = mods[i].content;
@@ -472,8 +666,10 @@ static void PutInForce( char *left, unsigned size )
     }
     Sound_Lock();                               // the sound's thread reads the disc as well
     Disc_SetLayer( changing ? &joined.layer : NULL, joined.sectors );
-    Music_SetForce( inForce, inForceCount );
+    Music_Stop( MUSIC_TUNE );                   // the game that they belong to ends
+    Music_Stop( MUSIC_DISC );
     Sound_Unlock();
+    MusicInForce();
     for ( i = 0; i < oldCount; i++ ) {
         Content_Drop( old[i] );
     }
@@ -481,6 +677,108 @@ static void PutInForce( char *left, unsigned size )
     for ( i = 0; i < inForceCount; i++ ) {
         Log_Always( "mods: %d: %s is on (%s, %u bytes, sum %08X)%s", i + 1, names[i], inForce[i]->kind, inForce[i]->changed, inForce[i]->sum,
                     inForce[i]->musicCount ? ", with music" : "" );
+    }
+}
+
+/* ===== New ones ===== */
+
+void Mods_NameFor( const mod_t *of, char *to, int size )
+{
+    char *end;
+
+    if ( *of->title ) {
+        snprintf( to, size, "%s", of->title );
+        return;
+    }
+    snprintf( to, size, "%s", of->name );
+    end = strrchr( to, '.' );
+    if ( end && end > to && !strchr( end, '/' ) && !( of->content && !strcmp( of->content->kind, "Folder" ) ) ) {
+        *end = 0;                               // what says only of which kind the file is
+    }
+}
+
+// Why a new one is not switched on by itself, or NULL.
+static const char *StaysOff( int number )
+{
+    static char why[100];
+    char        name[60];
+    int         other;
+
+    if ( mods[number].content->isWhole ) {
+        return "It brings a whole disc, and is off until you want it";
+    }
+    if ( achievements && Content_ChangesProgram( mods[number].content ) ) {
+        return "With it there are no achievements, so it is off";
+    }
+    other = Mods_OverlapsWith( number );
+    if ( other >= 0 ) {
+        Mods_NameFor( &mods[other], name, sizeof( name ) );
+        snprintf( why, sizeof( why ), "It changes the same as %.30s, so it is off", name );
+        return why;
+    }
+    return Mods_SetOn( number, 1 );
+}
+
+static void Say( const char *heading, const mod_t *of, const char *more )
+{
+    char name[60], text[200], letters[200];
+
+    Mods_NameFor( of, name, sizeof( name ) );
+    snprintf( text, sizeof( text ), "%.27s%s%s", name, *more ? ": " : ". ", *more ? more : "Settings, page Mods." );
+    Achieve_Letters( letters, sizeof( letters ), text );
+    AchieveMessage_Say( heading, letters );
+    Log_Always( "mods: %s: %s", heading, text );
+}
+
+// To put a mod into the folder is enough: it is on now. The player reads which one that is, and where to change it.
+static void TakeNewOnes( void )
+{
+    char    path[PATH_MAX];
+    int     on = 0, last = 0, any = 0, i;
+
+    if ( !*folder || !Settings_Beside( CHOICES_FILE, path ) ) {
+        return;                                 // a run that keeps nothing would do so every time
+    }
+    Mods_Scan();
+    for ( i = 0; i < count; i++ ) {
+        if ( mods[i].isOn ) {
+            Mods_Look( i );                     // so that one sees what a new one would get in the way of
+        }
+    }
+    for ( i = 0; i < count; i++ ) {
+        const char *why;
+
+        if ( !mods[i].isNew ) {
+            continue;
+        }
+        any = 1;
+        Mods_Look( i );
+        if ( *mods[i].content->wrong ) {
+            if ( !mods[i].isTold ) {
+                Say( "A mod cannot be used", &mods[i], "page Mods of the settings says why." );
+            }
+            mods[i].isTold = 1;
+            continue;
+        }
+        why = StaysOff( i );
+        mods[i].isNew = 0;
+        if ( why ) {
+            Say( "A new mod is off", &mods[i], why );
+        } else {
+            last = i;
+            on++;
+        }
+    }
+    if ( on == 1 && ModText_MissingDisc( mods[last].text ) ) {
+        Say( "A new mod is on", &mods[last], "it needs a disc of yours, see page Mods." );
+    } else if ( on == 1 ) {
+        Say( "A new mod is on", &mods[last], "" );
+    } else if ( on ) {
+        snprintf( path, sizeof( path ), "%d new mods are on", on );
+        Say( path, &mods[last], "the last of them. See Settings, page Mods." );
+    }
+    if ( any ) {
+        Mods_Save();
     }
 }
 
@@ -498,47 +796,12 @@ void Mods_Start( void )
         }
     } else if ( *folder ) {
         ReadChoices();
+        TakeNewOnes();
     }
     PutInForce( left, sizeof( left ) );
     if ( *left ) {
         Package_Warn( "The game goes on without these mods:\n\n%sThe page \"Mods\" of the settings menu (F1) says more, and switches them off.", left );
     }
-}
-
-int Mods_Print( void )
-{
-    int i, k, wrong = 0;
-
-    Mods_Scan();
-    for ( i = 0; i < count; i++ ) {
-        const content_t *of;
-
-        Mods_Look( i );
-        of = mods[i].content;
-        wrong += *of->wrong != 0;
-        printf( "%s\n  %s, %u bytes, sum %08X%s\n", mods[i].name, *of->kind ? of->kind : "not a mod", of->changed, of->sum,
-                of->isWhole ? ", works only alone" : "" );
-        for ( k = 0; k < of->musicCount; k++ ) {
-            const musicPiece_t *piece = &of->music[k];
-
-            printf( "  %s: %s, %.1f s", piece->name, strrchr( piece->path, '/' ) + 1, (double)piece->frames / piece->rate );
-            if ( piece->repeats ) {
-                printf( ", repeats from %.3f to %.3f", (double)piece->from / piece->rate, (double)piece->to / piece->rate );
-            }
-            printf( ", loudness %d\n", piece->loudness );
-        }
-        if ( !*of->wrong && *of->musicNote ) {
-            printf( "  %s\n", of->musicNote );
-        }
-        if ( *of->about ) {
-            printf( "  \"%s\"\n", of->about );
-        }
-        if ( *of->wrong || *of->note ) {
-            printf( "  %s%s\n", *of->wrong ? "cannot be used: " : "", *of->wrong ? of->wrong : of->note );
-        }
-    }
-    printf( "%d mods in %s, %d of them cannot be used\n", count, *folder ? folder : "no folder", wrong );
-    return wrong;
 }
 
 void Mods_AskAnew( void )
@@ -567,8 +830,8 @@ void Mods_SayStop( char *text, unsigned size )
     static char list[1000];
     unsigned    at = strlen( text );
 
-    if ( inForceCount ) {
-        Mods_NamesInForce( list, sizeof( list ) );
+    Mods_NamesInForce( list, sizeof( list ) );
+    if ( *list ) {
         snprintf( text + at, size - at, "\n\nThese mods were on: %s\nOne of them may be the reason. To start without them take them out of this folder: %s",
                   list, folder );
     }

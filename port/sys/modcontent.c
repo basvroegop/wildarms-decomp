@@ -791,6 +791,21 @@ int Content_ChangesDisc( const content_t *of )
     return of->changed || of->movedCount;
 }
 
+int Content_ChangesProgram( const content_t *of )
+{
+    int                 file = DiscFile( "SCUS_946.08" ), i;
+    const discFile_t    *disc = file < 0 ? NULL : &Disc_Original()->files[file];
+    unsigned            at = disc ? disc->sector * RAW_BYTES : 0, n;
+
+    for ( i = 0; i < of->movedCount; i++ ) {
+        if ( of->moved[i].file == file ) {
+            return 1;
+        }
+    }
+    n = Pieces_Find( &of->layer.pieces, at );
+    return disc && n < of->layer.pieces.count && of->layer.pieces.list[n].at < at + Sectors( disc->size ) * RAW_BYTES;
+}
+
 content_t *Content_Load( const char *path, const char *name, modText_t *text, const short *chosen )
 {
     content_t   *of = calloc( 1, sizeof( *of ) );

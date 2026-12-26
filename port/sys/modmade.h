@@ -22,8 +22,12 @@ int  Made_Say( char *to, int size );                    // what it is doing, for
 int  Made_Why( const made_t *of, char *to, int size );  // of one that failed: why
 void Made_Stop( void );                                 // before the program ends
 
-int  ModMusic_Choose( const char *text );               // --mod-music=MOD:FOLDER
-int  ModMusic_On( void );
-int  ModMusic_Run( void );                              // for the program's exit
+typedef struct {
+    const char  *file;                          // a WAV of 44100 frames a second
+    int         frames, from, to;               // to 0: nothing repeats
+    double      level;                          // LUFS
+} madeSound_t;
+const madeSound_t *Made_Sound( const made_t *of );      // of a piece that is ready, or NULL
+int  Made_WriteWav( const char *path, const short *samples, int frames, int rate, int from, int to );       // left and right in turn. to: what repeats, or 0
 
 #endif

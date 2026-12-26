@@ -620,6 +620,18 @@ static void ReadPiece( reading_t *r, char *text )
     to->isWrong = 0;
 }
 
+const char *ModText_MissingDisc( const modText_t *of )
+{
+    int i;
+
+    for ( i = 0; of && i < of->discCount; i++ ) {
+        if ( !of->discs[i].image ) {
+            return of->discs[i].title;
+        }
+    }
+    return NULL;
+}
+
 int ModText_Piece( const modText_t *of, const char *name )
 {
     int i;

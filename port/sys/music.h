@@ -6,7 +6,7 @@
 
 #define MUSIC_NAME      24
 
-typedef struct {
+typedef struct musicPiece_s {
     char        name[MUSIC_NAME];               // of the piece: "tune-4958D3BD", "disc-M00-1"
     char        *path;                          // of the file that plays for it
     int         rate, frames;                   // the file's
@@ -40,6 +40,10 @@ int  Feed_HasFailed( int feed );                        // nothing could be read
 
 int  Music_ReadName( const char *text, char *to );      // whether this is the name of a piece; to: with the letters as they are to be
 void Music_SetForce( struct content_s *const *mods, int count );    // with the sound locked: the music of these mods, the last one wins
+void Music_LookAnew( void );                            // and then: what plays is another file perhaps
+void Music_Preview( const musicPiece_t *of );           // plays it, and the game's sound is silent as long; NULL: the game's again
+enum { PREVIEW_OFF, PREVIEW_WAITS, PREVIEW_PLAYS, PREVIEW_OVER, PREVIEW_FAILED };
+int  Music_PreviewState( void );                        // PREVIEW_WAITS: it is being made
 // What the game's side of it wants stands in port.h.
 
 #endif

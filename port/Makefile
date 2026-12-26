@@ -172,7 +172,7 @@ $(OUT)/stb/%.o: port/stb/%.c port/Makefile
 
 $(OUT)/sys/soundfile.o: SYS_CFLAGS += $(STB_FLAGS)
 $(OUT)/sys/soundfile.o: port/stb/stb_vorbis.c
-$(OUT)/sys/music.o $(OUT)/sys/musicfeed.o $(OUT)/sys/soundfile.o: SYS_CFLAGS += -msse2 -mfpmath=sse -mstackrealign
+$(OUT)/sys/music.o $(OUT)/sys/musicfeed.o $(OUT)/sys/soundfile.o $(OUT)/sys/modmade.o $(OUT)/sys/othermusic.o $(OUT)/sys/otherxa.o $(OUT)/sys/seqplay.o: SYS_CFLAGS += -msse2 -mfpmath=sse -mstackrealign
 
 $(OUT)/sys/%.o: port/sys/%.S port/Makefile
 	@mkdir -p $(@D)
