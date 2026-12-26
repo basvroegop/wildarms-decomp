@@ -302,7 +302,7 @@ static int OnDisc( content_t *of, int file, layer_t *part, unsigned size )
 
 static void Tidy( char *to, int size, const char *text )
 {
-    char    letters[200], *from = letters, *end = to;
+    char    letters[400], *from = letters, *end = to;
 
     Achieve_Letters( letters, sizeof( letters ), text );
     for ( ; *from && end - to < size - 1; from++ ) {
@@ -821,6 +821,9 @@ content_t *Content_Load( const char *path, const char *name, modText_t *text, co
     } else if ( isFolder ) {
         strcpy( of->kind, is == PATH_ZIP ? "Zip" : "Folder" );
         ModPath_Root( path, root );
+        if ( text && *text->about ) {
+            Tidy( of->about, sizeof( of->about ), text->about );
+        }
         done = LoadFolder( of, root, text, chosen );
     } else if ( ( file = DiscFile( name ) ) >= 0 ) {
         strcpy( of->kind, "File" );

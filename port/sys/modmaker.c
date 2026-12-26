@@ -17,7 +17,7 @@
 #include "mods.h"
 #include "../include/state.h"
 
-#define NEW_TUNE        "tune-DCE85F3C"
+#define NEW_TUNE        "disc-M00-0"            // the title's: one hears it at once
 
 /* ===== --check-mods ===== */
 
@@ -134,7 +134,7 @@ int ModMaker_ChooseNew( const char *name )
 }
 
 static const char newText[] =
-    "# This is a mod for " GAME_TITLE ", and it works as it is: start the game, and at the choice of a save you hear a few notes in place of the game's own music.\n"
+    "# This is a mod for " GAME_TITLE ", and it works as it is: start the game, and at the title you hear a few notes in place of the game's own music.\n"
     "# Everything that can stand here is in MODDING.md. Lines that begin with # are for you alone. wildarms --check-mods says what is wrong in here.\n"
     "\n"
     "name    %s\n"
@@ -143,11 +143,11 @@ static const char newText[] =
     "about   What this mod does, in a line or two.\n"
     "\n"
     "# Something to choose on the page of the mod: music for one piece of the game. wildarms --list-music tells the names of all pieces.\n"
-    "option  The title\n"
+    "option  Title music\n"
     "help    A few notes, made by a small program.\n"
     "for     " NEW_TUNE "\n"
     "value   This game's\n"
-    "value   A few notes = music/notes.wav ; loudness auto\n"
+    "value   A few notes = music/notes.wav ; from 0 ; loudness auto\n"
     "default A few notes\n"
     "\n"
     "# More that a mod can have. Take the # away, and put the files where the line says.\n"

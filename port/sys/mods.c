@@ -33,6 +33,8 @@
 #define CHOICES_FILE    "mods.txt"
 #define MOST_CHOICES    65536                   // bytes; more is no file of ours
 #define SUBFOLDERS      3                       // a patch in a folder in a folder in the folder
+#define TAKE_MUSIC      1                       // of a choice: what has to be looked at anew
+#define TAKE_ALL        3
 #define MOST_KEPT       8000                    // letters of choices, of one mod
 
 static char         folder[PATH_MAX - 256];
@@ -112,6 +114,11 @@ void Mods_MakeFolder( void )
 
 /* ===== The list ===== */
 
+int Mods_Count( void )
+{
+    return count;
+}
+
 mod_t *Mods_Get( int number )
 {
     return &mods[number];
@@ -147,6 +154,7 @@ static void Forget( mod_t *of )
     ModText_Free( of->text );
     of->content = NULL;
     of->text = NULL;
+    of->toTake = 0;
 }
 
 static void RemoveMod( int number )
@@ -263,18 +271,29 @@ void Mods_Choose( int number, int option, int value )
 {
     mod_t               *of = &mods[number];
     const modOption_t   *what = &of->text->options[option];
-    char                path[PATH_MAX];
 
     of->chosen[option] = value;
+    of->toTake |= Content_MusicOnly( of->text, option ) ? TAKE_MUSIC : TAKE_ALL;
     Keep( of, what->name, what->values[value] );
+    Log_Always( "mods: %s: %s is %s", of->name, what->name, what->values[value] );
+}
+
+void Mods_TakeChoices( int number )
+{
+    mod_t   *of = &mods[number];
+    char    path[PATH_MAX];
+
+    if ( !of->toTake ) {
+        return;
+    }
     PathOf( number, path );
-    if ( of->content && !*of->content->wrong && Content_MusicOnly( of->text, option ) ) {
+    if ( of->toTake == TAKE_MUSIC && of->content && !*of->content->wrong ) {
         Content_LoadMusic( of->content, path, of->text, of->chosen );
     } else {
         Content_Drop( of->content );
         of->content = Content_Load( path, LeafOf( of ), of->text, of->chosen );
     }
-    Log_Always( "mods: %s: %s is %s", of->name, what->name, what->values[value] );
+    of->toTake = 0;
     MusicInForce();
 }
 
@@ -775,7 +794,7 @@ static void TakeNewOnes( void )
         Say( "A new mod is on", &mods[last], "" );
     } else if ( on ) {
         snprintf( path, sizeof( path ), "%d new mods are on", on );
-        Say( path, &mods[last], "the last of them. See Settings, page Mods." );
+        AchieveMessage_Say( path, "What you can choose is in the settings, page Mods." );
     }
     if ( any ) {
         Mods_Save();

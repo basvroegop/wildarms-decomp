@@ -55,6 +55,7 @@ port/sys/modcheck.c      used within one look at a mod
 port/sys/modcontent.c    used within one look at a mod
 port/sys/modips.c        used within one look at a mod
 port/sys/modmenu.c       while the menu is open
+port/sys/modpage.c       while the menu is open
 port/sys/modppf.c        used within one look at a mod
 port/sys/mods.c          the player's mods; a state has their sum in its head (statefile.c), and the player is told when they are others
 port/sys/modvcdiff.c     used within one look at a mod

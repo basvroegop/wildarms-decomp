@@ -803,7 +803,7 @@ static int PressOwn( unsigned pressed )
     return does == STATES_STAY;
 }
 
-static void DrawHeading( const char *title, int y )
+void SetMenu_DrawHeading( const char *title, int y )
 {
     int x = LIST_X + 10 + strlen( title ) * MENU_LETTER_STEP + 6;
 
@@ -823,7 +823,7 @@ static void DrawRow( int i, int y )
     char                        number[] = "10";
 
     if ( IsHeading( i ) ) {
-        DrawHeading( rows[i].kind == ROW_HEADING ? pages[rows[i].of].title : Settings_Get( rows[i].of )->heading, y );
+        SetMenu_DrawHeading( rows[i].kind == ROW_HEADING ? pages[rows[i].of].title : Settings_Get( rows[i].of )->heading, y );
         return;
     }
     if ( !s ) {
@@ -877,7 +877,7 @@ static void Draw( int frame )
 
     memcpy( canvas, behind, CANVAS_W * HEIGHT * scaleY * sizeof( *canvas ) );
     SetMenu_DrawWindow( LIST_X, 4, LIST_W, 28 );
-    SetMenu_DrawText( LIST_X + 14, 12, WHITE, pages[page].title );
+    SetMenu_DrawText( LIST_X + 14, 12, WHITE, page == PAGE_MODS ? ModMenu_Title() : pages[page].title );
     if ( page == PAGE_STATES ) {
         StateMenu_Draw( frame );
         return;
@@ -963,6 +963,7 @@ static void Run( void )
         wanted = 0;
     }
     AchieveMenu_Close();
+    ModMenu_Close();
 }
 
 /* ===== The way in and out ===== */

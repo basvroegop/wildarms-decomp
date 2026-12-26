@@ -525,9 +525,9 @@ int Made_Say( char *to, int size )
         left += of->state == MADE_NOT_YET && of->wanted;
     }
     if ( left && unpacked >= 0 ) {
-        snprintf( to, size, "The disc image is being unpacked: %d%%", unpacked );
+        snprintf( to, size, "Unpacking the image: %d%%", unpacked );
     } else if ( left ) {
-        snprintf( to, size, "Music is being made: %d to go", left );
+        snprintf( to, size, "Making music: %d to go", left );
     }
     pthread_mutex_unlock( &lock );
     return left;
