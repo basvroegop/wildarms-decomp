@@ -294,8 +294,9 @@ def signs():
 
 # ===== By the real clock =====
 
-def smooth():
-    text = []
+def smooth_pair():
+    """(pictures, which of them came late, what each copy cost) without a quick save and with five"""
+    found = []
     for title, press in ('smooth-without', 0), ('smooth-with', 1):
         card, folder = OUT / (title + '.mcd'), folder_of(title)
         shutil.copy(BEST, card)
@@ -312,9 +313,17 @@ def smooth():
         late = [b - a for a, b in zip(shown, shown[1:]) if b - a > 1]
         cost = [int(us) for us in re.findall(r'quick: kept, (\d+) us', log)]
         assert len(cost) == 5 * press, 'kept %d times' % len(cost)
-        text.append((len(shown), late, cost))
-    (_, usual, _), (count, late, cost) = text
-    assert len(late) <= len(usual) + 1, '%d steps of more than a vertical blank, %d without a quick save' % (len(late), len(usual))
+        found.append((len(shown), late, cost))
+    return found
+
+
+def smooth():
+    for _ in range(3):                              # (other work on the machine makes pictures late now and then, in either run)
+        (_, usual, _), (count, late, cost) = smooth_pair()
+        if len(late) <= len(usual):
+            break
+    else:
+        assert False, '%d steps of more than a vertical blank, %d without a quick save' % (len(late), len(usual))
     return '%d pictures, %d of them late, %d without; the copy takes %.1f ms, the first %.1f' % (
         count, len(late), len(usual), statistics.median(cost) / 1000, cost[0] / 1000)
 

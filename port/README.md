@@ -1534,7 +1534,7 @@ loaded, overwritten and deleted there as any other.
   a second and a half at most, as the page does. Everything else is "Not now", with the reason in the log.
 - *What needs a question is the page's.* A quick save that was made with other mods than are on now, that is damaged, or from a newer port is not loaded: "Look at the page Save states". There it says what is the matter, and with other mods asks. One
   of an older port is loaded as any other state.
-- *No pause.* The game stands still for the copy, 1 to 2 ms (3 the first time). It is packed and written on a thread of its own. Fast forward and every speed of battles go on as they are; the speed is no part of a state.
+- *No pause.* The game stands still for the copy, 1 to 2 ms. It is packed and written on a thread of its own. Fast forward and every speed of battles go on as they are; the speed is no part of a state.
 - *The button that loaded* is not the game's until it is let go and pressed again; what else is held at that moment is as it was for the game, no new press.
 
 **What a player has to know**

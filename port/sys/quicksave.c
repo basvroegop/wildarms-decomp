@@ -19,6 +19,7 @@
 // signs of the speed are above too. When the small map has this corner they go to the left. No state and no picture in one has them.
 #include <pthread.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "port.h"
 #include "setmenu.h"
@@ -209,6 +210,7 @@ unsigned QuickSave_Look( unsigned held )
 #define PATIENCE        90                              // vertical blanks that a save waits for a good moment
 #define PICTURE_W       196                             // as the page makes them
 #define PICTURE_H       146
+#define ROOM            0x480000                        // for a state of 3.8 MB; it can grow
 
 static stateBody_t      body;                           // the writer's while there is an order; then that of a state to be taken up
 
@@ -294,8 +296,21 @@ static void DoWhatIsAsked( void )
     asked = NOTHING;
 }
 
+// Memory that is new costs more than the copy. So it is taken when the game begins, and not in the middle of a battle.
+static void TakeMemory( void )
+{
+    body.data = malloc( ROOM );
+    if ( body.data ) {
+        body.room = ROOM;
+        memset( body.data, 1, ROOM );                   // (not 0: that would be a promise of memory only)
+    }
+}
+
 void QuickSave_Frame( int isFilm )
 {
+    if ( !body.room && *StateFiles_Folder() ) {
+        TakeMemory();
+    }
     isInFilm = isFilm;
     Port_Apart( DoWhatIsAsked );
 }
