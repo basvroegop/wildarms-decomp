@@ -1,0 +1,26 @@
+# music.play -- what the mod "Music of Wild Arms 2" lets the player choose:  slot name
+include port/tests/load.play
+wait 90
+record $name.film
+wait 30
+press l3+r3
+wait 20
+press up                                            # round to the end
+wait 6
+row Mods
+wait 20
+press cross
+wait 50
+row Music
+wait 20
+press cross
+wait 90
+loop 8
+    press down
+    wait 30
+end
+wait 60
+press circle
+wait 60
+record
+stop

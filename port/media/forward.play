@@ -1,0 +1,7 @@
+# forward.play -- a walk through a town, part of it with fast forward (r3 within the route):  place.play's; route name
+include port/media/place.play
+record $name.film
+along $route
+wait 60
+record
+stop

@@ -1,0 +1,12 @@
+# controller.play -- the game's own screen "Controller Config." with the port's rows:  slot name
+include port/tests/buttons/open.play
+wait 30
+record $name.film
+wait 60
+loop 10                                              # over the port's rows and the game's
+    press up
+    wait 14
+end
+wait 60
+record
+stop

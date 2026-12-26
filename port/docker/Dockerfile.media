@@ -1,0 +1,4 @@
+# The build image with ffmpeg, to make films and pictures of the game (port/media/make.py). And Pillow, for the pictures and their labels.
+#     docker build -t wildarms-media -f port/docker/Dockerfile.media port/docker
+FROM wildarms-test
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg python3-pil fonts-dejavu-core && rm -rf /var/lib/apt/lists/*

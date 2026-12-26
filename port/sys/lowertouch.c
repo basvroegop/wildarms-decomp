@@ -2,9 +2,10 @@
 //
 // In a battle a finger does what the game's own menu can do, through the game's own cursor (port/game/lowermenu.c):
 //   an icon of the ring     a tap is the direction and the button that says yes. Whoever stays on it reads what it is for, and then letting go does nothing
-//   a line of a window      it is only 3 mm high on the AYN Thor. So the first tap puts the cursor on it, and a tap on the line that has the cursor, or on "OK", says yes.
-//                           Up and down goes through a longer list
-//   a card                  while the game asks for a target: a tap takes it
+//   a line of a list        they are buttons of their own, 8 to 10 mm high on the AYN Thor (lowerlist.c). A tap takes one. When the game would ask nothing more after that,
+//                           not whom it is for either, the first tap only puts the cursor there, and a second one on it, or on "OK", says yes. Whoever stays on
+//                           it puts the cursor there and reads what it is for. Up and down goes through a longer list, which runs on a little when it is let go
+//   a card                  while the game asks for a target: a tap takes it. "All enemies" and "The whole party" when it is for all of them
 //   "Back"                  the button that says no
 // The buttons that are there everywhere:
 //   "Speed"                 what the Speed button does: fast forward on and off, in a battle the next speed. When fast forward is "Off" it becomes twice as fast
@@ -30,7 +31,7 @@
 #define TAP_AT_MOST     30                      // vertical blanks
 #define RIM             20                      // of the screen's 1240 dots: 1 mm and a half
 #define SLIP            7                       // of the console's dots, that a finger may move in a tap
-#define LINE            12                      // and for a row of a list
+#define RESTED          6                       // vertical blanks without a move: then a list does not run on
 #define QUICK_BAR       20                      // vertical blanks: the bar comes, as with the button (quicksave.c),
 #define QUICK_FULL      60                      // and is full
 #define QUICK_OVER      180                     // it only rests there
@@ -55,6 +56,7 @@ void Lower_Finger( lowerFinger_t what, int id, int x, int y )
 {
     const event_t e = { what, id, x, y, Clock_Microseconds() };
 
+    Record_Finger( what == LOWER_DOWN || what == LOWER_MOVE, x, y );
     pthread_mutex_lock( &lock );
     if ( given - taken < EVENTS ) {
         events[given++ % EVENTS] = e;
@@ -82,12 +84,16 @@ static int Next( event_t *to )
 static struct {
     int             isDown, id;
     int             isDead;                     // it does nothing any more
-    int             isScrolling, rows;          // so many so far
+    int             isScrolling;
+    int             hasStopped;                 // a list that was still running: it does only that
+    int             hasExplained;
+    float           speed;                      // of the list under it, in dots of the screen in a vertical blank
+    int             movedAt;
     int             x, y, beganX, beganY;
     int             beganAt;                    // vertical blank
     lowerSpot_t     on;                         // what it went down on
     int             which;                      // of the menu's question then
-    int             wasChosen;                  // the cursor was there already
+    unsigned        line;                       // what stood in the line then
 } finger;
 
 static lowerSpot_t At( const lowerSheet_t *to, const lowerPage_t *page, int x, int y )
@@ -119,27 +125,30 @@ static void Down( const lowerSheet_t *to, const lowerPage_t *page, const event_t
     finger.on = At( to, page, e->x, e->y );
     LowerMenu_Read( &asked );
     finger.which = asked.which;
-    finger.wasChosen = asked.isAll || asked.chosen == finger.on.number;
+    finger.line = finger.on.what == ON_LINE ? LowerList_Sum( finger.on.number ) : 0;
+    finger.hasStopped = LowerList_Stop() && finger.on.what == ON_LINE;
     finger.isDead = isBlack || finger.on.what == ON_NOTHING || Clock_Microseconds() - e->at > OLD || e->x < rim || e->y < rim || e->x >= to->w - rim || e->y >= to->h - rim;
 }
 
-static void Scroll( const lowerSheet_t *to )
+// The list follows the finger. Its speed is a mean of the last few moves, for a finger that rests before it is lifted leaves the list where it is.
+static void Scroll( int by )
 {
-    int rows = ( finger.beganY - finger.y ) / ( LINE * to->by );
+    int now = Clock_HostVBlanks(), took = now - finger.movedAt;
 
-    if ( rows != finger.rows ) {
-        LowerMenu_Do( DEED_SCROLL, rows - finger.rows, finger.which );
-        finger.rows = rows;
+    if ( by ) {
+        LowerList_Drag( by );
+        finger.speed = ( finger.speed + (float)by / ( took > 0 ? took : 1 ) ) / 2;
+        finger.movedAt = now;
     }
 }
 
-static void Move( const lowerSheet_t *to, const lowerPage_t *page )
+static void Move( const lowerSheet_t *to, const lowerPage_t *page, int fromY )
 {
     int         dx = finger.x - finger.beganX, dy = finger.y - finger.beganY, slip = SLIP * to->by;
     lowerSpot_t now;
 
     if ( finger.isScrolling ) {
-        Scroll( to );
+        Scroll( finger.y - fromY );
         return;
     }
     if ( dx * dx + dy * dy <= slip * slip ) {
@@ -147,6 +156,7 @@ static void Move( const lowerSheet_t *to, const lowerPage_t *page )
     }
     if ( finger.on.what == ON_LINE && dy * dy > dx * dx ) {
         finger.isScrolling = 1;
+        finger.movedAt = Clock_HostVBlanks();
         return;
     }
     now = At( to, page, finger.x, finger.y );
@@ -172,7 +182,10 @@ static void LetGo( int held )
         }
         return;
     }
-    if ( held >= TAP_AT_MOST || finger.isScrolling ) {
+    if ( finger.isScrolling ) {
+        LowerList_LetGo( Clock_HostVBlanks() - finger.movedAt < RESTED ? finger.speed : 0 );
+    }
+    if ( held >= TAP_AT_MOST || finger.isScrolling || finger.hasStopped ) {
         return;
     }
     switch ( finger.on.what ) {
@@ -180,7 +193,9 @@ static void LetGo( int held )
         LowerMenu_Do( DEED_CONFIRM, n, which );
         break;
     case ON_LINE:
-        LowerMenu_Do( finger.wasChosen ? DEED_CONFIRM : DEED_CHOOSE, n, which );
+        if ( LowerList_Sum( n ) == finger.line ) {          // else the list has changed under it
+            LowerMenu_Do( DEED_TAKE, n, which );
+        }
         break;
     case ON_CARD:
         LowerMenu_Do( DEED_TAKE, n, which );
@@ -213,6 +228,9 @@ static void Hold( int held )
 {
     if ( finger.on.what == ON_ICON ) {
         LowerMenu_Do( held < TAP_AT_MOST ? DEED_POINT : DEED_EXPLAIN, finger.on.number, finger.which );
+    } else if ( finger.on.what == ON_LINE && held >= TAP_AT_MOST && !finger.isScrolling && !finger.hasExplained ) {
+        finger.hasExplained = 1;
+        LowerMenu_Do( DEED_CHOOSE, finger.on.number, finger.which );
     } else if ( finger.on.what == ON_QUICK ) {
         finger.isDead = held >= QUICK_OVER;
     }
@@ -235,12 +253,14 @@ int LowerTouch_Frame( const lowerSheet_t *to, const lowerPage_t *page, int isBla
         if ( e.what == LOWER_DOWN ) {
             Down( to, page, &e, isBlack );
         } else if ( finger.isDown && e.id == finger.id ) {
+            int fromY = finger.y;
+
             finger.x = e.x;
             finger.y = e.y;
             LowerMenu_Read( &asked );
             finger.isDead |= !Program_IsPlayed() || setMenuOpen || controllerOpen || ( IsMenus( finger.on.what ) && asked.which != finger.which );
             if ( !finger.isDead ) {
-                Move( to, page );
+                Move( to, page, fromY );
             }
             if ( e.what != LOWER_MOVE ) {
                 finger.isDown = 0;
@@ -263,6 +283,11 @@ int LowerTouch_Frame( const lowerSheet_t *to, const lowerPage_t *page, int isBla
 int LowerTouch_IsPressed( lowerOn_t what )
 {
     return finger.isDown && !finger.isDead && finger.on.what == what && ( what == ON_QUICK || Clock_HostVBlanks() - finger.beganAt < TAP_AT_MOST );
+}
+
+int LowerTouch_PressedLine( void )
+{
+    return finger.isDown && !finger.isDead && !finger.isScrolling && finger.on.what == ON_LINE && Clock_HostVBlanks() - finger.beganAt < TAP_AT_MOST ? finger.on.number : -1;
 }
 
 static int SpeedNow( void )
@@ -313,7 +338,7 @@ int LowerTouch_WidthOf( lowerOn_t what )
 
 void LowerTouch_DrawButton( const lowerSheet_t *to, const lowerButton_t *button, int isSmall )
 {
-    const char  *name = NameOf( button->what, isSmall );
+    const char  *name = button->name ? button->name : NameOf( button->what, isSmall );
     int         by = to->by, isPressed = LowerTouch_IsPressed( button->what ), bar = button->what == ON_QUICK ? Bar() : -1;
     int         inside = button->w - 12 * by, y = button->y + ( button->h - MENU_LETTER_H * by ) / 2;
 

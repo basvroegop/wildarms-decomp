@@ -212,6 +212,7 @@ void Clock_WaitVBlank( void )
     if ( standsStill && Clock_HostVBlanks() - stillFrom >= 0 ) {
         WaitWhileUnseen();
     }
+    Record_VBlank();
     if ( clockFast ) {
         fastVBlanks += !holding;
     } else if ( speed > 1 ) {

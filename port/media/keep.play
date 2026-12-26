@@ -1,0 +1,19 @@
+# keep.play -- keeps a save state in the folder of --states:  place.play's; encounter backdrop (encounter -1: no battle)
+include port/media/place.play
+if encounter >= 0
+    battle encounter backdrop
+    menu
+    wait 30
+end
+press l3+r3
+wait 10
+press down                                          # "Save states"
+press cross
+wait 6
+press cross
+wait 10
+press circle
+wait 4
+press circle
+wait 20
+stop

@@ -1,0 +1,6 @@
+# town.play -- a walk:  place.play's; route (of the command along) name
+include port/media/place.play
+record $name.film
+along $route
+record
+stop

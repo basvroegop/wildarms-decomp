@@ -1,0 +1,20 @@
+# states.play -- the save states from the main menu, and one of them taken up:  place.play's; which (how far down the list) name
+include port/media/place.play
+record $name.film
+wait 30
+press triangle
+until running & 4
+wait 70
+press square
+wait 60
+loop which
+    press down
+    wait 45
+end
+wait 30
+press cross
+wait 40
+press cross
+wait 240
+record
+stop

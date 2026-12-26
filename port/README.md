@@ -1080,7 +1080,10 @@ shown: in a room with black sides the windows stay within the room. `--windows-i
 
   A Deck takes two to three times as long at 4:3; there it has not been measured with a wider picture.
 - The empty space around some rooms is not quite black but has a colour (nearly always 8 of 255); the sides are black.
-- At a higher resolution the fractions of corners are not kept for the strips, so in flight they can tremble by less than a dot of the console's.
+- **What is drawn from a copy keeps the fractions of its corners** (`Corner_Keep`, `corners.c`): the strips at the sides, and a primitive that is made longer for the rows above and below.
+  Without them the horizon had another tint beside the old edge from 2 x on, and with the strips above and below a thin line stood in the sky of a flight at 3 x and 4 x, where one band of light had
+  lost its fraction and the next one had not (`widescreen.py flight`).
+- In the plane the clouds go round at 352 dots from the middle and not at 256, for it sees farther (`endInPlane` in `backdrops.c`).
 
 ## The black strips above and below
 
@@ -1194,7 +1197,7 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
 | the game shows | below |
 |---|---|
 | a town, a dungeon, the world | the map, as large as it fits, its name above it and the party's HP below. A room that is larger goes along when the party is too far from the middle |
-| a battle | the monsters, the ring of commands with the windows that open from it, enlarged, and the party: HP, MP, states, Force. Who chooses has a light frame. The cards stand as the figures do above while the player chooses, so left and right move the mark to the same side on both. |
+| a battle | the monsters, the ring of commands, enlarged, or a large list of what a window of it has to choose from, and the party: HP, MP, states, Force. Who chooses has a light frame. The cards stand as the figures do above while the player chooses, so left and right move the mark to the same side on both. |
 | a menu, a shop | the last map, darker; in a talk as it is |
 | the logos, a film, the title | the name |
 
@@ -1207,25 +1210,31 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
 - **Whoever walks glides** (user, 2026-12-26). The leader's arrow and the people are not part of that map: they are put on it in every frame of the game, at the place they have then, with smooth edges and between two dots if need be, for the game counts parts of a step (`Place` and `Put` in `lowermap.c`). Only the spots where they
   were and are get drawn and go to the screen, 0.1 ms. A map that does not fit goes along under the arrow, dot by dot, as soon as that is more than an eighth of the screen from its middle; then all of the picture is copied. There is more of such a map ready than is shown, and another part is made in time. In a scene the leader goes on
   gliding and the people wait. So do they in a talk and a menu.
-- **The menu of a battle** is the game's own: its primitives are drawn once more, without the field behind them, into memory of their own (`List_DrawInto`), and that is enlarged a whole number of times. The ring has the free middle of the screen, up to three times as large as the windows: an icon is 9 to 12 mm on
-  the Thor. A long list that has no room beside the monsters' cards takes their place while it is open.
+- **The ring of a battle** is the game's own: its primitives are drawn once more, without the field behind them, into memory of their own (`List_DrawInto`), and that is enlarged a whole number of times, into the free middle of the screen: an icon is 9 to 12 mm on the Thor.
+- **A window that opens from it is a page of the port's own**, made for a finger (user, 2026-12-26): items, ARMs, Fast Draws, spells, Forces, Equip and the list for a slot, Auto Battle, Unit. At the top whose turn it is, with HP, MP and states (for the Forces their bar); then every option as a button with its picture, its name and what the game
+  shows beside it; at the bottom "Back" and the game's help for the option with the cursor. Beside the equipment for a slot are the values as they are and as they would be, beside "Unit" the new order so far. The monsters and the rest of the party are away meanwhile, and are there when a target is asked for.
+  - **It says what the game says** (`port/game/lowerlist.c`): which window has the focus, its list, its cursor, the names and help texts, also a mod's; and what is grey is asked of the functions that the game's window asks. "Nothing" (the empty line that takes equipment off), "Who comes first?", "All enemies" and "The whole party" are the port's words.
+  - **Its size** (`port/sys/lowerlist.c`): a button is 32 to 46 of the console's dots high, 8 to 11 mm on the Thor, by whether all of them fit; the same dots on every other screen, from 320 x 320 on. As many columns as in the game, with the empty places, so that the directions on the controller do what one sees.
+  - **A long list** goes along with the game's cursor, also page by page. A finger moves it dot by dot, it runs on a little when it is let go, and a touch stops it; the cursor stays where it is, and while it is out of sight its name stands before the help. How far the list has been moved is nothing that the game or a save state knows.
+  - A button is drawn once and kept, so a list that moves costs 0.3 ms for each picture on the Ryzen at 1240 x 1080.
 - **It takes a finger** (user, 2026-12-26), beside the controller, which goes on working. A touch goes through the game's own cursor and buttons (`port/game/lowermenu.c` around `Btl_RunMenu` and `Menu_MoveCursor`), so nothing can be chosen that the controller could not, and it does not matter which buttons the player has given the actions:
 
   | touch | does |
   |---|---|
   | an icon of the ring | chooses it and confirms. Held for half a second it shows the game's help for it, and lifting does nothing |
-  | a line of a list | the first tap goes there, a tap on the line that is chosen already, or on "OK", confirms: the lines are too thin for one tap |
-  | a drag over a list | scrolls it |
-  | the card of a monster or a member, when the game asks for a target | that one; if the game asks for a group or for all, any of them |
-  | "Back", left of the menu | what the game's button for back does |
+  | an option of a list | chooses it. Held, the cursor goes there and its help is shown, and lifting does nothing |
+  | the same, when the game would ask nothing more after it | the first tap puts the cursor there and "OK" appears; a second tap on it or on "OK" chooses it. That is an item or a spell without a target, "Summon Guardian", "Protector" and "High Guardian", the ARM that gets the bullets, and "Auto Equip" |
+  | a drag over a list | moves it |
+  | the card of a monster or a member, when the game asks for a target | that one; if the game asks for a group or for all, any of them. For all there is also a button in the middle, "All enemies" or "The whole party" |
+  | "Back" | what the game's button for back does |
 
-  A finger that was down before the menu came, one that begins within a millimetre of the edge and a second finger do nothing. Changing the places of two items is for the controller only.
+  A finger that was down before the menu came, one that begins within a millimetre of the edge, a second finger, and one under which the list has become another one do nothing. Two items change places as in the game when the first is taken with the controller; the second may be a tap. With a finger alone they cannot, for a tap uses the item.
 - **Buttons for the port's own things**, right in the strip above a map and beside the ring: the speed (what the button for it does, `Forward_Toggle` and `BattleSpeed_Next`; where fast forward is "Off" a tap begins with 2x), "States" (the page of the save states, above, where the controller works it) and "Quick": a tap saves, and
-  held until it is full and let go it loads, so that no stray tap loses anything. A finger that only rests there does neither.
+  held until it is full and let go it loads, so that no stray tap loses anything. A finger that only rests there does neither. While a large list is open they are away.
 - **It rests.** After a minute without a button and without anything new it has half the light, after ten it is black, until there is one: the Thor's is an AMOLED. Tiles that move and people that walk about do not count. Not black while a battle's menu waits there, for that is nowhere else.
 - **On Android** (`Second.java`) it is a `Presentation` on the first display marked for one, without the focus: else a touch below would take the controller away from the game. Fingers come from there by `Game.touchedSecond` into a queue (`port/sys/lowertouch.c`), which the game's thread reads once a frame; on a desktop the mouse in that window is one. It goes when the setting is switched off, the game is not seen or the display goes, and then everything is above as before.
 
-`port/tests/lower.py` tries it, without a device.
+`port/tests/lower.py` tries it, and `port/tests/touchlists.py` the lists, without a device.
 
 ## Buttons on the screen
 
@@ -2359,6 +2368,31 @@ that never rest. There are 66 for each.
 version 3 are refused, and the 16-bit mode was never tried: this disc has only version 2 and 24 bits. The logos and the title are interlaced on the
 console; here all 480 lines are shown at once.
 
+## Pictures and films to show the port
+
+`--record=FILE`, after `--fast`, writes what the screen shows to `FILE`, picture by picture, and the sound to `FILE.wav` (`port/sys/record.c`). In a script of the scripted player
+`record FILE` begins a film and `record` ends it. With `--fast` time goes on by whole vertical blanks, so no picture is ever left out or shown twice, however slow the machine is, and two runs of a
+script that differ only in what is on the screen can be laid side by side.
+
+- A picture is a PPM of 4 x 4 dots for one of the console's (3 x 3 at 3 x), with all that the player sees: pages, signs, bars, the pictures between of "60 fps". The first one says how large all of them are.
+- That is 300 MB a second at 16:9, so `FILE` should be a pipe: `mkfifo f; ffmpeg -framerate 60000/1001 -f image2pipe -c:v ppm -i f ... & build/port/wildarms --headless --fast --record=f ...`
+- Fast forward and the speed of battles are in the film as the player sees them: the pictures in between are left out and the music keeps its pace.
+- With a second screen (`--second=1240x1080 --second-screen`) its pictures go to `FILE.lower`, as many of them and each complete. The log says where a finger touches it and in which picture; `make.py` puts a light spot there.
+- `along right 100 up 60` in a script walks as somebody with a pad does: each direction held without a gap, the next one pressed just before the last is let go. `walk` and `go` steer by single dots and look like it.
+- `port/tests/record.py` looks whether all of that is so.
+
+`port/media/make.py` makes the pictures and films of the page on GitHub: every scene is a script in `port/media/` with its options, listed in `scenes.py` under the headings of the text (`headings.py`). It needs
+the image `wildarms-media` (`port/docker/Dockerfile.media`: the one of the tests with Debian's `ffmpeg`) and the memory cards in `build/port/cards`.
+
+    docker build -t wildarms-media -f port/docker/Dockerfile.media port/docker
+    LOOK=30 python3 port/media/make.py 07       # sheets of the films of heading 7, to choose from: build/port/media/work/
+    JOBS=2 python3 port/media/make.py 07        # all of it: build/port/media/out/, a small film for a free account on GitHub beside each, and masters for a trailer
+    python3 port/media/index.py build/port/media/out        # the page that shows them, index.html
+
+The mod with the music of Wild Arms 2 is only in when `build/port/media-mods/wa2.zip` is there (with that game's disc); the film with that music goes to `for-you-only/`. The achievements are made up and come from the pretend server of the tests.
+
+All of it is the game's: nothing of what comes out goes into git. After a change of the port the scenes of its heading are made again with one line.
+
 ## Tests
 
 `--play=FILE` lets a scripted player press the buttons. Its commands are listed at the top of `port/sys/play.c`: it waits for
@@ -2379,7 +2413,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `start.py` | the start of the game: logos, films, title, demonstration, every way back, in under a minute; its scripts are in `start/` |
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game: also shapes, loads, clears and textures that are pictures, by the thousand, drawn in bands and late against one after another |
-| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), nor in a flight, whose sky has no line in it at any resolution (`flight`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `zoom.py` | the field and the world map from nearer and farther: the same game in scenes, at an entrance of every map (`--all`: at every one), with the menu open, with the maps' effects; the original's dots lie in the other picture where they belong, and even; the steps, changing them from the menu, what it costs; a sheet to look at; with `BEFORE=FILE`, an older program, that nothing is another with it off; its script is in `zoom/`; a quarter of an hour |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title. And "Controller Config.": what a press does there, "Dash" along with the others, what is refused, older saves and states; 5700 random presses against the same rules told in Python; the port's pages and the game with the actions on other buttons. Sheets to look at; five minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
@@ -2387,7 +2421,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
 | `idle.py` | fighters that breathe in the menu: 27 battles, all windows and any buttons, off and on, the same to the byte at 420 moments, in the menus too; off, the same as an older program (`BEFORE=FILE`); in every eighth group of monsters (`ALL=1`: in all) they move; for every state of a unit who moves in the menu and whom the game moves outside of it; no jump when the menu closes; bars and marks stand still; save states; "60 fps"; other shapes; what it costs; `sheet.png` to look at; some ten minutes with `JOBS=6`; its scripts are in `idle/` |
 | `touch.py` | buttons on the screen: where they are on 13 screens in three sizes and what any fingers do to them (`touch_test.c`, without the game); told fingers in the program's window: every button, two thumbs, the speed and the quick save; a controller that comes and goes, a remote control; the settings menu with a finger only; the same memory and the same window with them off or with a controller; pictures of three shapes to look at; its scripts are in `touch/` |
-| `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; that the arrow goes on in every frame of a walk by even steps, also where the map goes along; told fingers in a battle's ring, its windows, at targets and on the buttons, and those that have to do nothing; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
+| `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; that the arrow goes on in every frame of a walk by even steps, also where the map goes along; told fingers in a battle's ring, at targets and on the buttons, and those that have to do nothing; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
+| `touchlists.py` | the large lists of the second screen: something chosen in every window by a finger and by the buttons gives the same commands, equipment, plan and order; the options that need a second tap; finger and buttons by turns, unusable options, a list that changes and a window that closes under a finger, a save state, a screen that goes and comes back; a picture of every window at six sizes, in `build/port/touchlists/`. A minute with `JOBS=4` |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
@@ -2407,6 +2442,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `music.py` | a mod's own music, with sound files made by the test: sample for sample over the seams, fades, tracks, a battle, the game's course the same with it and without, states either way, lists with faults, damaged files by the thousand, the page, the device; `windows` and `wasm` for the other two programs. Needs the image `wildarms-test` |
 | `othermusic.py` | music from another game's disc, with tiny discs made by the test: pitch, length, seams, packed tunes, recorded sound, images in a `.zip`, damaged discs by the thousand; with the real disc (`WA2=FILE`) every piece of the mod. `windows` and `wasm` for the other two programs |
 | `quicksave.py` | quick save and quick load: pressed, held and let go in between, buttons of their own and shared, held over the load; where they say "Not now"; replaced, not to be written, damaged, with other mods; in the middle of a turn at every speed; the page, the rows in "Controller Config.", the bar and the words in every shape; and by the clock that no picture comes later; a minute with JOBS=6; its scripts are in `quicksave/` |
+| `record.py` | films of the game (`--record`): the same game with it and without, every picture there and the sound as long, that of a second screen, at 4 x and with "60 fps", in half a minute |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
@@ -2494,6 +2530,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/sys/windows/`: what Windows does differently; see "For Windows". Its icon is drawn by `port/tools/makeicon.py`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
+- `port/media/`: the pictures and films that show the port to people ("Pictures and films to show the port").
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files; `musiclevels.py`, which measures with it how loud each piece of the music is, for `port/sys/musiclevels.c`.
 - `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.

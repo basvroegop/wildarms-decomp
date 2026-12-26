@@ -1,0 +1,30 @@
+# film.play -- a film of a walk, one of a battle's menu and turn, and the memory at the end:  slot film (0: none) name
+include port/tests/load.play
+wait 60
+if film == 1
+    record $name.walk
+end
+along left 20 right 40 left 20
+wait 10
+press l3+r3
+wait 10
+press circle
+if film == 1
+    record
+end
+wait 10
+random 7
+battle 40 3
+menu max 2500
+if film == 1
+    record $name.battle
+end
+wait 20
+order 0 1 0
+turn alone max 1200
+if film == 1
+    record
+end
+wait 20
+dump $name.ram
+stop

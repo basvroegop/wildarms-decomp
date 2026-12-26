@@ -10,6 +10,9 @@
 //     program NAME [max N]         waits until a program of the disc runs: boot, opening or main
 //     mash BUTTONS N until COND [max N]     a press every N frames until it is true
 //     walk X Z [max N]             steers the leader to a place in a straight line, 8 dots near
+//     along ROUTE                  walks as somebody with a pad does: ROUTE is BUTTONS N BUTTONS N ... (or $NAME), each held for its N frames
+//                                  without a gap, the next pressed just before the last is let go; none N stands. The log says where
+//                                  each of them ended
 //     monkey N [SEED]              N frames of any direction and button, the same for the same SEED
 //     explore N [SEED]             N frames of walking everywhere, speaking to all in the way (explore.c)
 //     go X Z [max N]               finds its way to a place on this map, or off the map; ends after a talk there as well
@@ -38,7 +41,9 @@
 //     shot-lower-now FILE          the same as it goes to the screen in this frame, which may have the marks of a moment before
 //     finger-lower WHAT [N] [FRAMES]   a tap below on "icon", "line", "card", "back", "yes", "speed", "states" or "quick", number N of them, or so long a press
 //     finger-lower at X Y [X2 Y2 [FRAMES]]   the same on a place, or from one to another. It fails when WHAT is not there
+//     finger-lower rest WHAT [N]   puts it down there and leaves it, while the script goes on; finger-lower lift
 //     display W H                  the second screen is another one now, of that size; 0 0: it is gone
+//     record FILE                  from now on a film of what the screen shows, FILE.wav its sound; record alone: its end (record.c)
 //     random SEED                  sets the game's rand
 //     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
@@ -73,6 +78,7 @@
 #define MAX_DEPTH       16
 #define DEFAULT_MAX     3600
 #define RELEASE_FRAMES  4
+#define OVERLAP_FRAMES  3                       // two directions at once when a route turns
 #define ROW_FRAMES      8                       // for one row of the settings menu
 
 // where the game keeps the leader's place (include/main/game_state.h): gameState.leader->body.x and .z
@@ -92,7 +98,7 @@ static line_t       lines[MAX_LINES];
 static int          lineCount, at;
 
 static struct {
-    char        name[32], place[96];        // a place, or
+    char        name[32], place[200];       // a place, or
     long        value;
     int         isText;                     // place is a text for $NAME: --play=FILE,NAME=TEXT
 } names[MAX_NAMES];
@@ -392,6 +398,7 @@ static int PressLower( const char *p )
 {
     static int  from[2], to[2], downAt;         // downAt: a frame, 0: not yet
     static long frames;
+    static int  isLeft;                         // it stays there when the command is over
     int         at, i;
     char        what[16];
     long        value = 0;
@@ -407,6 +414,14 @@ static int PressLower( const char *p )
         }
         p = Word( p, what, sizeof( what ) );
         frames = TAP_FRAMES;
+        isLeft = !strcmp( what, "rest" );
+        p = isLeft ? Word( p, what, sizeof( what ) ) : p;
+        if ( !strcmp( what, "lift" ) ) {
+            frames = 0;
+            downAt = frameCount;
+            Lower_Finger( LOWER_UP, 1, from[0], from[1] );
+            return 0;
+        }
         if ( !strcmp( what, "at" ) ) {
             for ( i = 0; i < 2; i++ ) {
                 p = TakeValue( p, &value );
@@ -428,10 +443,10 @@ static int PressLower( const char *p )
         }
         Lower_Finger( LOWER_DOWN, 1, from[0], from[1] );
         downAt = frameCount;
-        return 0;
+        return isLeft;
     }
     at = frameCount - downAt;
-    if ( at <= frames ) {
+    if ( at <= frames && frames ) {
         Lower_Finger( at < frames ? LOWER_MOVE : LOWER_UP, 1, from[0] + ( to[0] - from[0] ) * at / frames, from[1] + ( to[1] - from[1] ) * at / frames );
     }
     return at >= frames + TAP_FRAMES;
@@ -669,19 +684,53 @@ static void Monkey( void )
     playButtons = way | ( buttonLeft > 0 ? button : 0 );
 }
 
-// Holds the direction to a place on the map; 1 when the leader is there. The leader is where gameState.leader points.
+// Where the leader is, one of LEADER_*. The leader is where gameState.leader points.
+static long LeaderAt( int offset )
+{
+    static unsigned state;
+
+    if ( !state ) {
+        state = Play_Symbol( "gameState" );
+    }
+    return ReadAt( ReadAt( state + LEADER_POINTER, 4, 0 ) + offset, 4, 1 );
+}
+
+// Holds the direction to a place on the map; 1 when the leader is there.
 static int WalkTo( long x, long z )
 {
-    static unsigned leader;
-    int             dx, dz;
+    int dx = x - LeaderAt( LEADER_X ), dz = z - LeaderAt( LEADER_Z );
 
-    if ( !leader ) {
-        leader = Play_Symbol( "gameState" );
-    }
-    dx = x - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_X, 4, 1 );
-    dz = z - ReadAt( ReadAt( leader + LEADER_POINTER, 4, 0 ) + LEADER_Z, 4, 1 );
     playButtons = ( dx > 8 ? BUTTON_RIGHT : dx < -8 ? BUTTON_LEFT : 0 ) | ( dz > 8 ? BUTTON_DOWN : dz < -8 ? BUTTON_UP : 0 );
     return !playButtons;
+}
+
+// Holds the buttons of a route, frame by frame; 1 at its end.
+static int Along( const char *route, int frame )
+{
+    const char  *p = route;
+    unsigned    buttons, next;
+    long        length;
+    int         begin = 0;
+
+    while ( *p ) {
+        const char *from = p;
+
+        p = SkipSpace( TakeValue( TakeButtons( p, &buttons ), &length ) );
+        if ( frame < begin + length ) {
+            if ( *p && buttons && frame >= begin + length - OVERLAP_FRAMES ) {
+                TakeButtons( p, &next );
+                buttons |= next;
+            }
+            playButtons = buttons;
+            if ( frame == begin + length - 1 ) {
+                Log_Always( "play: along %.*s: at %ld %ld", (int)( p - from ), from, LeaderAt( LEADER_X ), LeaderAt( LEADER_Z ) );
+            }
+            return 0;
+        }
+        begin += length;
+    }
+    playButtons = 0;
+    return 1;
 }
 
 // Pictures of an action whose length is not known before: one every so many frames, thinned out when there are too many.
@@ -808,6 +857,10 @@ static int Step( const char *text )
             return 1;
         }
         return 0;
+    }
+    if ( !strcmp( word, "along" ) ) {
+        Expand( p, other, sizeof( other ) );
+        return Along( other, frames );
     }
     if ( !strcmp( word, "monkey" ) ) {
         long seed = 1;
@@ -1071,6 +1124,15 @@ static int Step( const char *text )
     if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
         Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );
         Screen_WriteShot( other, word[0] == 'd' ? SHOT_RAM : p[0] == '-' ? SHOT_VRAM : SHOT_SCREEN );
+        return 1;
+    }
+    if ( !strcmp( word, "record" ) ) {
+        Expand( p, other, sizeof( other ) );
+        if ( !*other ) {
+            Record_Stop();
+        } else if ( !Record_Start( other ) ) {
+            Fail( "cannot record to %s, or not without --fast", other );
+        }
         return 1;
     }
     if ( !strcmp( word, "map" ) ) {
