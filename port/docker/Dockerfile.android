@@ -1,0 +1,17 @@
+# The image for the first tries on Android (port/STUDY-ANDROID.md): zig, with the headers and names of Android's C library, and that library itself for qemu.
+#     docker build -t wildarms-android -f port/docker/Dockerfile.android port            (after wildarms-zig)
+# All of it is open source, and nothing of it wants terms accepted: neither Google's SDK nor its NDK is in it.
+FROM --platform=linux/arm64 redroid/redroid:13.0.0_64only-latest AS system
+
+FROM wildarms-zig
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates file && rm -rf /var/lib/apt/lists/*
+RUN git clone -q --depth 1 --filter=blob:none --sparse -b android-17.0.0_r2 https://android.googlesource.com/platform/bionic /tmp/bionic \
+    && cd /tmp/bionic && git sparse-checkout set libc/include libc/kernel/uapi libc/kernel/android libm libdl
+COPY android/kit.py android/crt.c /opt/android/
+RUN python3 /opt/android/kit.py /tmp/bionic 30 /opt/android && rm -r /tmp/bionic
+# the parts of Android 13 that a program without a window needs, from the redroid project's build of Google's open source: the linker, the C library, the time zones
+COPY --from=system /system/apex/com.android.runtime /apex/com.android.runtime
+COPY --from=system /system/lib64/ld-android.so /system/lib64/libc++.so /system/lib64/liblog.so /system/lib64/
+COPY --from=system /system/usr/share/zoneinfo /system/usr/share/zoneinfo
+RUN mkdir -p /system/bin && ln -s /apex/com.android.runtime/bin/linker64 /system/bin/linker64 \
+    && ln -s /apex/com.android.runtime/lib64/bionic/libc.so /apex/com.android.runtime/lib64/bionic/libm.so /apex/com.android.runtime/lib64/bionic/libdl.so /system/lib64/
