@@ -57,7 +57,6 @@ typedef struct {
     lowerAsks_t what;
     int         which;                          // another number for each ring, window and member whose turn it is: a finger that has begun with one means no other
     int         canGoBack;
-    int         chosen;                         // the line the cursor is on, or the place of the target
     int         isAll;                          // the targets are chosen together
 } lowerAsked_t;
 
@@ -66,14 +65,70 @@ typedef enum {
     DEED_EXPLAIN,                               // the same, and the button for its help
     DEED_CHOOSE,                                // the cursor goes to that line
     DEED_CONFIRM,                               // ring: that icon. Else what the cursor is on
-    DEED_TAKE,                                  // choose, and confirm in the next frame
-    DEED_SCROLL,                                // so many rows down
+    DEED_TAKE,                                  // choose, and confirm in the next frame; only choose, when that would be a command at once (isLast) and the cursor
+                                                // has not been put there before
     DEED_BACK
 } lowerDeed_t;
 
 void LowerMenu_Read( lowerAsked_t *to );
-int  LowerMenu_At( int x, int y );                                      // the icon or the line there, in the console's dots from the corner of its picture; -1: none
+int  LowerMenu_At( int x, int y );                                      // the icon there, in the console's dots from the corner of its picture; -1: none
 void LowerMenu_Do( lowerDeed_t deed, int number, int which );           // in the game's next frame, if it still asks which
+
+/* ===== What a window of it has to choose from (port/game/lowerlist.c) ===== */
+
+typedef enum { LIST_NONE, LIST_ITEMS, LIST_SKILLS, LIST_FORCES, LIST_EQUIP, LIST_GEAR, LIST_PLANS, LIST_ORDER } lowerListKind_t;
+
+// One of the game's small pictures: a piece of a sheet of 16 colours. page: where that begins in video memory, across. w 0: none
+typedef struct {
+    short       page, u, v, w, h;
+    short       coloursX, coloursY;
+} lowerSprite_t;
+
+#define LOWER_PARTS     3
+#define LOWER_HELP      48
+
+typedef struct {
+    int             isThere;                    // else the place is empty, and the cursor goes over it all the same
+    int             isGrey;                     // the game would refuse it
+    int             isLast;                     // with it the command is given, and nothing is asked any more
+    lowerSprite_t   label, icon;
+    int             look;                       // a face; -1: none
+    char            name[LOWER_NAME];
+    struct {
+        lowerSprite_t   label;
+        char            text[12];
+    } parts[LOWER_PARTS];                       // beside the name: how many, what it costs
+} lowerOption_t;
+
+typedef struct {
+    lowerListKind_t kind;
+    int             which;                      // another number for each window and each member it is about
+    int             count, cols;                // the places, and how many beside each other
+    int             used;                       // until the last one that is not empty
+    int             chosen, held;               // where the cursor is, and what has been chosen before in the same window; -1: nothing
+    int             top;                        // the first that the game's own window shows
+    int             isLast;                     // of the one with the cursor
+    lowerMember_t   who;                        // whose turn it is, or whom it is about
+    char            help[LOWER_HELP];           // of the one with the cursor
+} lowerList_t;
+
+#define LOWER_NOTES     10
+
+// Beside the list: what the slot has now and the values with it and with the one under the cursor; or the new order so far.
+typedef struct {
+    int             count;
+    struct {
+        lowerSprite_t   label;
+        char            text[LOWER_NAME], next[8];      // next: with the one under the cursor, when that is another value
+        int             isBetter, look;
+    } notes[LOWER_NOTES];
+} lowerNotes_t;
+
+lowerListKind_t LowerList_Kind( void );
+void LowerList_Read( lowerList_t *to );
+void LowerList_ReadOption( int number, lowerOption_t *to );
+void LowerList_ReadNotes( lowerNotes_t *to );
+int  LowerList_IsLast( int number );
 
 // port/sys/lower.c, for port/psyq/
 extern int  lowerTakes;                         // 1: a battle's menu is on the second screen alone, for now

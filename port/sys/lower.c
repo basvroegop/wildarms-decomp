@@ -1,7 +1,7 @@
 // lower.c -- a second screen below the first, as the AYN Thor has it: what is on it, and how it gets there. An option, off at first
 //
 // The game knows nothing of it. While the party walks about it has the map, large (lowermap.c); in a battle the monsters, the menu of the battle and the
-// party (lowerbattle.c). On the title and while a film runs there is only the name. In a menu or a shop the last map stays, darker, and in a talk as
+// party (lowerbattle.c), or what one of its windows has to choose from (lowerlist.c). On the title and while a film runs there is only the name. In a menu or a shop the last map stays, darker, and in a talk as
 // it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
 //
 // The picture above must not lose its pace by it. So a new one is made only when there is something new on it, and then in small steps, one while the game
@@ -125,30 +125,55 @@ void Lower_Bar( const lowerSheet_t *to, int x, int y, int w, int h, float part )
     Lower_Fill( to, x + line, y + line, has, ( h - 2 * line ) / 2, HpBars_Colour( part, 1 ) );
 }
 
+static unsigned Colour24( unsigned c )
+{
+    return ( c & 31 ) << 19 | ( c >> 5 & 31 ) << 11 | ( c >> 10 & 31 ) << 3;
+}
+
+#define SHEETS_Y        256                     // in video memory: the menus' small pictures
+
+void Lower_Sprite( const lowerSheet_t *to, int x, int y, int by, const lowerSprite_t *sprite )
+{
+    const unsigned short    *colours = &vram[sprite->coloursY][sprite->coloursX];
+    int                     i, j;
+
+    for ( j = 0; j < sprite->h; j++ ) {
+        for ( i = 0; i < sprite->w; i++ ) {
+            int         u = sprite->u + i;
+            unsigned    colour = colours[vram[SHEETS_Y + sprite->v + j][sprite->page + u / 4] >> u % 4 * 4 & 15];
+
+            if ( colour ) {
+                Lower_Fill( to, x + i * by, y + j * by, by, by, Colour24( colour ) );
+            }
+        }
+    }
+}
+
+void Lower_Dim( const lowerSheet_t *to, int x, int y, int w, int h )
+{
+    int i, j;
+
+    for ( j = y; j < y + h && j < to->h; j++ ) {
+        for ( i = x; i < x + w && i < to->w; i++ ) {
+            to->dots[j * to->w + i] = to->dots[j * to->w + i] >> 1 & 0x7F7F7F;
+        }
+    }
+}
+
 #define STATES          9
-#define STATES_X        896                     // in video memory: a row of symbols, 8 x 8 dots of 16 colours each
-#define STATES_Y        ( 256 + 56 )
-#define STATES_COLOURS  &vram[257][976]
 
 void Lower_States( const lowerSheet_t *to, int x, int y, int states, int most )
 {
-    const unsigned short    *colours = STATES_COLOURS;
-    int                     by = to->by, i, k;
+    lowerSprite_t   symbol = { 896, 0, 56, 8, 8, 976, 257 };
+    int             i;
 
     for ( i = 0; i < STATES && most; i++ ) {
-        if ( !( states & 1 << ( STATES - 1 ) >> i ) ) {
-            continue;
+        if ( states & 1 << ( STATES - 1 ) >> i ) {
+            symbol.u = i * 8;
+            Lower_Sprite( to, x, y, to->by, &symbol );
+            x += 9 * to->by;
+            most--;
         }
-        for ( k = 0; k < 64; k++ ) {
-            unsigned colour = colours[vram[STATES_Y + k / 8][STATES_X + i * 2 + k % 8 / 4] >> k % 4 * 4 & 15];
-
-            if ( colour ) {
-                Lower_Fill( to, x + k % 8 * by, y + k / 8 * by, by, by,
-                            ( colour & 31 ) << 19 | ( colour >> 5 & 31 ) << 11 | ( colour >> 10 & 31 ) << 3 );
-            }
-        }
-        x += 9 * by;
-        most--;
     }
 }
 
@@ -321,7 +346,7 @@ static const lowerPage_t *WantedPage( void )
     if ( !Program_IsPlayed() || Screen_ShowsFilm() ) {
         return &lowerTitlePage;
     }
-    return Lower_Scene() == LOWER_BATTLE ? &lowerBattlePage : &lowerFieldPage;
+    return Lower_Scene() != LOWER_BATTLE ? &lowerFieldPage : LowerList_IsShown() ? &lowerListPage : &lowerBattlePage;
 }
 
 static void DarkenShare( const void *on, int who, int row, int end )
@@ -425,7 +450,7 @@ static void Make( const lowerSheet_t *to, unsigned now, int blank )
             stirredAt = blank;
             darker = 0;
         }
-        darker = blank - stirredAt > HALF_FOR && !LowerBattle_HasMenu() ? 2 : blank - stirredAt > LIGHT_FOR && !darker ? 1 : darker;
+        darker = blank - stirredAt > HALF_FOR && !LowerBattle_HasMenu() && !LowerList_IsShown() ? 2 : blank - stirredAt > LIGHT_FOR && !darker ? 1 : darker;
         key += page->Put ? 0 : darker;
         doneAt = now;
         if ( !isAll && isShown && key == madeKey ) {
@@ -458,6 +483,7 @@ static void Frame( void )
             wasOn = isMaking = isShown = 0;
             LowerMap_Forget();
             LowerBattle_Forget();
+            LowerList_Forget();
         }
         return;
     }
@@ -469,6 +495,7 @@ static void Frame( void )
         lastH = to.h;
         LowerMap_Forget();
         LowerBattle_Forget();
+        LowerList_Forget();
         isShown = 0;
     }
     if ( to.w < SIDE_LEAST || to.h < SIDE_LEAST || ( making->w != to.w || making->h != to.h || !making->room ) ) {
@@ -541,6 +568,7 @@ void Lower_TakenUp( void )
     page = NULL;
     LowerMap_Forget();
     LowerBattle_Forget();
+    LowerList_Forget();
 }
 
 /* ===== The menu of a battle ===== */

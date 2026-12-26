@@ -57,7 +57,7 @@ typedef struct {
     lowerSpot_t (*At)( const lowerSheet_t *to, int x, int y );          // of what is shown now; NULL: a finger does nothing there
 } lowerPage_t;
 
-extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage;
+extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage, lowerListPage;
 
 // lower.c
 unsigned Lower_Sum( unsigned sum, const void *of, int size );       // goes on with a key
@@ -67,6 +67,8 @@ void Lower_Edge( const lowerSheet_t *to, int x, int y, int w, int h, int line, u
 void Lower_Write( const lowerSheet_t *to, int x, int y, int letters, const char *text );
 void Lower_WriteHp( const lowerSheet_t *to, int right, int y, int hp, int most );       // "123/456", its end at right
 void Lower_Bar( const lowerSheet_t *to, int x, int y, int w, int h, float part );      // of somebody's HP, in the colours of those above
+void Lower_Sprite( const lowerSheet_t *to, int x, int y, int by, const lowerSprite_t *sprite );      // by: dots of the screen for one of it
+void Lower_Dim( const lowerSheet_t *to, int x, int y, int w, int h );
 void Lower_States( const lowerSheet_t *to, int x, int y, int states, int most );         // the game's symbols for poison and the like
 
 // lowermap.c
@@ -76,5 +78,13 @@ void LowerMap_Forget( void );
 void LowerBattle_Forget( void );
 int  LowerBattle_HasMenu( void );                // the menu of a battle is there
 void LowerBattle_Take( void );                  // of the list that has just been drawn
+void LowerBattle_DrawForce( const lowerSheet_t *to, const lowerMember_t *who, int x, int y );
+// lowerlist.c
+int  LowerList_IsShown( void );                 // a window of the battle's menu asks that has a page of its own
+void LowerList_Forget( void );
+void LowerList_Drag( int by );                  // a finger draws the list so many dots down
+void LowerList_LetGo( float speed );            // and has let go: so many dots in a vertical blank
+int  LowerList_Stop( void );                    // 1: it was still going on by itself
+unsigned LowerList_Sum( int number );           // another one when something else stands in that place
 
 #endif
