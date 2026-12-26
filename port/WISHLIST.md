@@ -25,6 +25,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Mods as a platform: a mod is one file, has settings of its own, and anybody can make one | user, 2026-12-26 | **done** (2026-12-26): a `.zip` in the folder is a mod and is on at once; `mod.txt` says what can be chosen: `README.md`, "Mods". For makers: `MODDING.md`, `--new-mod`, `--check-mods`, `--disc-files` |
 | "Translation fixed": Homunculus for Holmcross, Gepetto for Zepett | user, 2026-12-26 | **done** (2026-12-26): `mods/translation-fixed/`, with the line `text`, which any mod can use |
 | The music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): an ordinary mod with 25 lines to choose from; the music comes from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
+| Encounter rate, and how much Exp and Gella a battle gives: lower or higher, in the settings | user, 2026-12-26 | open, last in the list. The original's at first; two or three lines on the page of the game. To look at: the steps are counted in `src/main/fld_encounter.c` (with Invisible and Curse), the rewards in the window after a battle, which has to show what one gets |
 
 ## Settings menu in the game
 
