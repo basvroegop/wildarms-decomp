@@ -30,7 +30,8 @@ On the title and where you choose a save, Triangle (Y) opens them too.
 "Quit game" at the end of them ends the program: press it twice. What you have not saved is lost.
 They are kept in settings.txt beside the saves; delete that file to have everything as it came. The menu does not open
 over a film or while a save is read or written.
-Save states: the second line of that menu (on the title too), and an icon in the game's own menu. "Save new state"
+Save states: the second line of that menu, and an icon in the game's own menu. On the title and where you choose a save
+Square (X; keyboard: A) opens them at once. "Save new state"
 saves the game as it is at that moment, in a battle too. To load one, press A (cross) on it in the list and choose "Load";
 "Overwrite" and "Delete" are there as well. Your saves on the memory card are not touched by them, and your settings stay
 as they are. They lie in the folder "states" beside the saves, 2 MB each, and stay good when you unpack a newer version.

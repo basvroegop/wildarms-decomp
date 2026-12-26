@@ -590,7 +590,7 @@ the screen after Setup has ended; it has to be answered there.
 ## The settings menu
 
 All settings are in one menu, in five parts; before them are the list of achievements and the save states, a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
+of a save. On the last two a line at the bottom, "Settings" and "Save states" with a button's picture each, says that triangle does so too, and that square opens the page of the states. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
@@ -649,9 +649,10 @@ Without a line here: the buttons of the speed, of the maps and of quick save and
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
 
-**"Settings" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle is free on both. The choice of a save
+**"Settings" and "Save states" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle opens the menu, there without its line "Save states"; square opens that page at once
+(user, 2026-12-26), and leaving it leads back to the screen. Both buttons are free on both screens. The choice of a save
 knows yes, no and the directions only. The title knows Start, and the way to the console's start with all six; every other button but Start is in its
-secret sequence of 24, but triangle is not the first of them: once a sequence has been begun the button is the game's, and it works as ever. The line is put over the picture on its way
+secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. The line is put over the picture on its way
 to the screen, as fast forward's sign is. It is gone while cards are read or a save loads, and is not on the game's own screens for saving, for loading from Options, and for the memory card.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
@@ -1580,8 +1581,8 @@ A save state from the middle of a turn can be kept at one speed and taken up at 
 
 ## Save states
 
-The game saved at any moment, also in a battle, and loaded again there. The page "Save states" has an icon in the game's main menu, and the second line of the menu behind F1, so it is
-there on the title too. "Save new state" saves one. Of those that are there, the newest first, it shows a picture, the party as the game's own save screen does (each with a picture, the name the player gave,
+The game saved at any moment, also in a battle, and loaded again there. The page "Save states" has an icon in the game's main menu, and is the second line of the menu behind F1. On the title and
+where a save is chosen square opens it (see "The settings menu"). "Save new state" saves one. Of those that are there, the newest first, it shows a picture, the party as the game's own save screen does (each with a picture, the name the player gave,
 and the level), the time played, the gella (or "In a battle") and the date. Cross on one offers "Load", "Overwrite" and "Delete"; the last two ask once more. Where no state can be saved, as on the title, the
 cursor begins on the newest. There is room for 40.
 
