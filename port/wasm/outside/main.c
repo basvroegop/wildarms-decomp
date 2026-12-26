@@ -2,12 +2,30 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef __ANDROID__
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #include "calls.h"
 #include "outside.h"
 
 struct w2c_env  env;
 int             argCount;
 char            **args;
+
+#ifdef __ANDROID__
+// What an app says on stderr goes nowhere. Its Java (port/android/app/) names a file for what comes before the program has its log.
+static void SayInFile( void )
+{
+    const char  *path = getenv( "HOLMCROSS_SAYS" );
+    int         file = path ? open( path, O_WRONLY | O_CREAT | O_TRUNC, 0644 ) : -1;
+
+    if ( file >= 0 ) {
+        dup2( file, STDERR_FILENO );
+        close( file );
+    }
+}
+#endif
 
 int main( int argc, char **argv )
 {
@@ -19,6 +37,9 @@ int main( int argc, char **argv )
     }
 #ifdef ON_WINDOWS
     Windows_Start( argc, argv );
+#endif
+#ifdef __ANDROID__
+    SayInFile();
 #endif
     argCount = argc;
     args = argv;
