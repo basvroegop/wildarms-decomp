@@ -10,6 +10,7 @@
 // has it. Models, most sprites that turn and the lines of a battle are stored right into their primitives.
 #include "port.h"
 #include "corners.h"
+#include "../game/idle.h"
 
 #define NOTES           ( RAM_SIZE / 4 )     // one for every word of the console's memory: no two corners may share one,
 #define OTHER_NOTES     0x8000              // or a model tears open where one of them is lost. The same for all of strips.c's
@@ -54,6 +55,9 @@ static note_t *NoteFor( const void *word )
     }
     if ( (unsigned)( (const char *)word - passing ) < passingSize ) {
         return &notes[NOTES + OTHER_NOTES + (unsigned)word / 4 % PASSING_NOTES];
+    }
+    if ( at >= RAM_SIZE ) {
+        at = (unsigned)Idle_Home( word ) - RAM_BASE;    // a fighter that moves on in a menu
     }
     return &notes[at < RAM_SIZE ? at / 4 : NOTES + (unsigned)word / 4 % OTHER_NOTES];
 }

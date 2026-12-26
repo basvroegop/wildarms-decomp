@@ -1,0 +1,22 @@
+# look.play -- a battle whose first menu stays open: a picture and the console's memory at some moments of it, as $name-N.png and .ram
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+wait 8
+shot $name-1.png
+dump $name-1.ram
+wait 7
+shot $name-2.png
+wait 7
+shot $name-3.png
+wait 7
+shot $name-4.png
+wait 16
+shot $name-5.png
+dump $name-5.ram
+wait 40
+shot $name-6.png
+dump $name-6.ram
+stop

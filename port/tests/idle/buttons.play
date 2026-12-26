@@ -1,0 +1,9 @@
+# buttons.play -- any buttons in a battle, so windows open and close again at once:  slot encounter backdrop seed frames
+include port/tests/load.play
+wait 40
+random seed
+battle encounter backdrop
+menu
+heal lasting
+monkey frames seed
+stop

@@ -191,6 +191,7 @@ static void Usage( void )
         "  --enemy-hp=KIND                 bars of the enemies' HP: off (the default), analyzed (only of those the spell\n"
         "                                  Analyze has told of once), or always\n"
         "  --enemy-weakness=KIND           marks of the element that hits an enemy double: off (the default), analyzed, always\n"
+        "  --idle-in-menus, --no-idle-in-menus   whether the fighters who wait keep moving while a menu of a battle is open\n"
         "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
         "  --fast-forward=N                off (the default), 2, 3 or 4: so many times as fast, the music as it was\n"
         "  --speed-button=B, --speed-button2=B   the buttons that switch it on and off, and in a battle go to its next\n"

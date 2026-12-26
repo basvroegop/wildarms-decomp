@@ -14,6 +14,7 @@ port/psyq/raster.c       used within the drawing of one primitive
 port/game/enemies.c      how tall a battle's monsters are, measured again when a state is taken up (Enemies_Forget)
 port/game/fighter.c      the scripted player's
 port/game/ground.c       used within the drawing of one face
+port/game/idle.c         how fighters stand while a battle's menu is open, for the picture only: after a state from where the game has them (Idle_Forget)
 port/game/mapplaces.c    what the disc has of other maps, read when it is asked for
 port/game/mapscript.c    used within one look into a script
 port/game/musiclist.c   for a list, no game runs then

@@ -130,6 +130,7 @@ void Settings_VBlank( void );
 // settings whose work is done in port/game/, where a new program makes every variable new
 extern int  quickWipe;                              // a short fade into a battle (quickwipe.c)
 extern int  sixty;                                  // battles at 60 pictures a second (port/psyq/middle.c)
+extern int  idleInMenus;                            // fighters go on waiting while a battle's menu is open (idle.c)
 extern int  itemFix;                                // the "255 item trick" does not work (itemfix.c)
 
 extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
