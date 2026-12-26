@@ -92,6 +92,7 @@ void Port_Stop( const char *format, ... )
     va_end( args );
     fprintf( stderr, "[%5d] STOP %s\n", frameCount, text );
     Crash_PrintCalls();
+    Record_Stop();
     Sound_Finish();
     Cover_Write();
     Package_SayStop( text );

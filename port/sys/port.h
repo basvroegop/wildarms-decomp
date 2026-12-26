@@ -690,6 +690,7 @@ int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
 // more: as in displayArea_t.
 int  Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by );     // the game's; 0 when there is none
+int  Screen_ReadShown( unsigned *dots, int *w, int *h, int *more, int *by );    // the same with all that is over it, or the port's page
 #define ROUGH_W             PICTURE_MAX_W
 #define ROUGH_H             480
 void Screen_ReadRough( unsigned to[ROUGH_H][ROUGH_W], int *w, int *h );     // the same without the finer dots and the sides
@@ -701,6 +702,12 @@ int  Screen_ParseShots( const char *list, shot_t what );    // --shot=FRAME:FILE
 void Screen_TakeShots( void );                      // writes the pictures asked for at this frame
 void Screen_WriteShot( const char *path, shot_t what );     // writes one now
 unsigned Screen_WritePicture( const char *path, const unsigned *dots, int w, int h );   // any other, 0xRRGGBB, packed; its bytes
+
+int  Record_Start( const char *path );              // record.c: a film of what the screen shows, with --fast; 0 when it cannot
+void Record_Stop( void );
+int  Record_IsOn( void );
+int  Record_HasLower( void );                       // and one of the second screen
+void Record_VBlank( void );                         // before the next one
 
 extern int  windowOpen, windowFull, windowWhole, windowKeyboard;
 
@@ -783,6 +790,7 @@ void Lower_SetSize( int w, int h );                 // window.c: of the screen t
 void Lower_GetSize( int *w, int *h );
 // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
 const unsigned *Lower_Take( int *w, int *h, int part[4] );
+const unsigned *Lower_Last( int *w, int *h );       // for record.c: the last one that was made, when nobody else takes them
 int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long
 
 /* ===== "Settings" and "Save states" on the title and where a save is chosen (startline.c) ===== */

@@ -230,6 +230,8 @@ static void Usage( void )
         "For tests and for finding faults:\n"
         "  --no-sound       do not open the sound device\n"
         "  --wav=FILE       write the sound to a file, also without a window\n"
+        "  --record=FILE    after --fast: write every picture as the screen shows it to FILE, a pipe for ffmpeg, and the sound to\n"
+        "                   FILE.wav (record.c)\n"
         "  --log=KINDS      show library calls: sys,cd,gpu,snd,pad,card,win,mid,prim,dots or all (all but the last four)\n"
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
@@ -340,6 +342,7 @@ int main( int argc, char **argv )
         } else if ( !( !strncmp( a, "--log=", 6 ) && Log_SetKinds( a + 6 ) )
                     && !( !strncmp( a, "--settings=", 11 ) && Settings_ChooseFile( a + 11 ) )
                     && !( !strncmp( a, "--wav=", 6 ) && Sound_OpenWav( a + 6 ) )
+                    && !( !strncmp( a, "--record=", 9 ) && Record_Start( a + 9 ) )
                     && !( !strncmp( a, "--watch=", 8 ) && ParseWatches( a + 8 ) )
                     && !( !strncmp( a, "--poke=", 7 ) && ParsePokes( a + 7 ) )
                     && !( !strncmp( a, "--shot=", 7 ) && Screen_ParseShots( a + 7, SHOT_SCREEN ) )

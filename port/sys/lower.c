@@ -281,6 +281,13 @@ const unsigned *Lower_Take( int *w, int *h, int part[4] )
     return has ? taken->dots : NULL;
 }
 
+const unsigned *Lower_Last( int *w, int *h )
+{
+    *w = ready->w;
+    *h = ready->h;
+    return hasReady ? ready->dots : NULL;
+}
+
 int Lower_Wait( unsigned milliseconds )
 {
     struct timespec until;
@@ -392,7 +399,7 @@ static void Move( const lowerSheet_t *to, unsigned now )
 {
     unsigned sum, began = Clock_Microseconds();
 
-    if ( !page->Put || !isShown || ( now - placedAt < MOVE_LEAST && !shotPath ) ) {
+    if ( !page->Put || !isShown || ( now - placedAt < MOVE_LEAST && !shotPath && !Record_HasLower() ) ) {
         return;
     }
     sum = Lower_Sum( page->Place( to ), &darker, sizeof( darker ) );
@@ -412,7 +419,7 @@ static void Make( const lowerSheet_t *to, unsigned now, int blank )
     unsigned    key, stirs;
 
     if ( !isMaking ) {
-        if ( !isAll && isShown && now - doneAt < page->pause ) {
+        if ( !isAll && !Record_HasLower() && isShown && now - doneAt < page->pause ) {
             return;
         }
         key = Lower_Sum( page->Key( to ), &to->w, 2 * sizeof( int ) );
@@ -434,7 +441,7 @@ static void Make( const lowerSheet_t *to, unsigned now, int blank )
     }
     do {
         Step( to );
-    } while ( isAll && isMaking );
+    } while ( ( isAll || Record_HasLower() ) && isMaking );   // a film has no clock of a player's
 }
 
 static void Frame( void )
