@@ -1759,8 +1759,8 @@ somebody with an account.
 
 ## Mods
 
-Changes of the game that somebody has made: other words, other music, a romhack, a translation. They are put over the player's disc while it is read; the disc image itself is never written to. The packages come without any.
-Without one that is on, nothing is between the game and its disc.
+Changes of the game that somebody has made: other words, other music, a romhack, a translation. They are put over the player's disc while it is read; the disc image itself is never written to. The packages bring four to try, in their folder `modding`, and
+none is in its place there. Without one that is on, nothing is between the game and its disc.
 
 **Making one: [`MODDING.md`](MODDING.md)**, from the first mod in five minutes to all that a `mod.txt` can say. Here is what a player does, and how it works.
 
@@ -1839,7 +1839,7 @@ the disc is one mod, and so is one with a `mod.txt`, whatever is in it. A `.zip`
 `--no-mods` count for one run and leave the file alone, and `--check-mods` prints of every mod what it is and why it cannot be used.
 
 **What mods there are** (looked for on the web on 2026-12-25): no finished one for the US disc was found. The Spanish patch (number 2040 at romhacking.net) corrects the Spanish PAL disc. There is a tool that takes the texts out of the game's files and puts them back, with the
-original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no real mod has been tried yet: the tests make their own.
+original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no mod of others has been tried yet: the tests make their own.
 
 ### A mod in one file
 

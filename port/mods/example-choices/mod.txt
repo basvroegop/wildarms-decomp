@@ -15,6 +15,7 @@ value   100 Gella
 default 1 Gella
 
 switch  Stronger Heal Berry
-help    It gives back 400 HP and not 200. Its text in the game still says 200.
+help    It gives back 400 HP and not 200.
   use   stronger
+  text  "Recover 200HP" = "Recover 400HP"
 default Off
