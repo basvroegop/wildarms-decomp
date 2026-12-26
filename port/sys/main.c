@@ -174,6 +174,10 @@ static void Usage( void )
         "  --mod=NAME       this one of that folder is on in this run; more than one: in this order. mods.txt is left alone\n"
         "  --no-mods        none is on in this run\n"
         "  --check-mods     only says of every mod in the folder what it is and whether it can be used\n"
+        "  --list-music     only names the pieces of the game's music, for a mod with other music: how long they are, where they\n"
+        "                   repeat, and where they are heard; --list-music=FOLDER also writes each to a WAV file there\n"
+        "  --make-music=IMAGE   only makes a mod with music of another game, from your own disc of that: Wild Arms 2, disc 1, for the\n"
+        "                   battles; --make-music-all=IMAGE also writes its other music for battles, to choose from\n"
         "These win over the file of the settings:\n"
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
@@ -304,6 +308,12 @@ int main( int argc, char **argv )
             checkMods = 1;
         } else if ( !strcmp( a, "--no-resume" ) ) {
             leaveNoResume = 1;
+        } else if ( !strcmp( a, "--list-music" ) && MusicList_Choose( "" ) ) {
+            wantWindow = 0;
+        } else if ( !strncmp( a, "--list-music=", 13 ) && a[13] && MusicList_Choose( a + 13 ) ) {
+            wantWindow = 0;
+        } else if ( !strncmp( a, "--make-music=", 13 ) && MakeMusic_Choose( a + 13, 0 ) ) {
+        } else if ( !strncmp( a, "--make-music-all=", 17 ) && MakeMusic_Choose( a + 17, 1 ) ) {
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
@@ -345,6 +355,10 @@ int main( int argc, char **argv )
     }
 
     Crash_Init();
+    if ( MakeMusic_On() ) {
+        Mods_Init( 1 );
+        return MakeMusic_Run();
+    }
     if ( checkMods ) {
         Mods_Init( 1 );
         Disc_Open( disc ? disc : Package_FindDisc() );

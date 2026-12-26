@@ -1,0 +1,12 @@
+stb_vorbis 1.25, Sean Barrett's reader of Ogg Vorbis files (https://github.com/nothings/stb), under the MIT licence in LICENSE,
+which stands at the end of stb_vorbis.c as well.
+
+The file is as it is there, in the branch "dev", commit 142a31d651b375e93e1c43db82b1c9b49d59c126 of 2026-12-08: 1.25 itself of
+2026-11-19, which has the mends of the faults that were known (CVE-2019-13217 to 13223, CVE-2023-45675 to 45682), and five changes
+after it for broken files, one of them a crash (issue 2073). When there is a 1.26, take that.
+
+What the port has no use for is left out by the compiler's flags (port/Makefile, STB_CFLAGS). Its memory is a block of a fixed size,
+and the tags of a file are read by port/sys/soundfile.c, which is what uses it. port/tests/soundfile_test.c gives it broken files.
+
+One fault is still in it: in a damaged file, whose places in the stream are nonsense, stb_vorbis_get_samples_float may say that it gave
+more samples than were asked for. It writes no more than was asked; whoever goes by its answer would. "Decode" in soundfile.c looks.

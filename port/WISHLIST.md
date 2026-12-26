@@ -18,6 +18,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
 | Dual screen | user, 2026-12-23 | with the Android port, its third lane: `STUDY-ANDROID.md` |
+| The battle music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): `--make-music` makes it from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
 
 ## Settings menu in the game
 
@@ -270,7 +271,8 @@ What could still be done: a button that keeps or takes up at once, without the m
 - *Accents.* The US disc's letters are the 96 of ASCII and nothing else; the discs of the other languages have more. The letters are a picture on the disc, so a mod can put others in the place of signs that a language does
   not need. More letters than there are places need the port's help: its own printing of texts, with a wider table.
 - *Texts in the port itself*, such as "OK?" and "MISS!" (`README.md`): a translation cannot reach them. They could be looked up on the disc instead; there are about 160, and the disc has each.
-- *Replacements by name* (a picture, a piece of music), and pictures in a higher resolution: not begun. Pictures and music lie packed or in blocks inside the disc's files, so this needs a list of what lies where first.
+- *Replacements by name.* Music: **done** (2026-12-26), `README.md`, "Music of your own"; the voices of the disc go the same way, so a dub is possible. Pictures, also in a higher resolution: not begun. They lie packed or in blocks
+  inside the disc's files, so this needs a list of what lies where first.
 - *New code.* A romhack with new behaviour cannot work. Whoever wants one has the source here.
 - *Within `CDSTG.BIN`* a change in one map refuses the whole mod when another part of it is code. One could offer the rest without that part; it was left out, for half a mod is not what its maker made.
 
@@ -322,10 +324,15 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
 - A quick save with other mods, or one that cannot be read, is not loaded by the button: it says "Look at the page Save states". The page asks, as it does for every state.
 
 **The music of Alter Code: F** (user, 2026-12-25; the last of the list). The music of the remake for the PlayStation 2 in place of the original's. Built in, or a mod? Proposed: both halves where they belong.
-- *The port* learns one general thing: a mod may bring a sound file for a piece of music, by its number or name (`music/NAME.ogg`, with the places where it repeats). That is the "replacements by name" of "Mods" above, for music alone. It serves
-  every other arrangement as well, and nothing of it is about this game or that one.
+- *The port* has learned one general thing: **done** (2026-12-26). A mod may bring a sound file for a piece of music, by its name (`README.md`, "Music of your own"). It serves every other arrangement as well, and nothing of it is about this game or
+  that one. FLAC was left out.
 - *The music itself* is a mod, on and off by "Mods" as any other. It cannot come with the port or stand on its page: it is others' music, as the disc is. So the player makes it from an own disc of the remake, at best with a small tool that reads
   that disc and writes the mod's folder. What we would make and may give away is that tool and the list of which piece belongs to which.
-- To find out: which pieces of the original have a counterpart (the remake has more of them, and some that are new), what then plays for those without one (the original's), how that disc keeps its music, and where each repeats.
-- To do in the port: the game asks for music by numbers (`Snd_*`, the sequences and the tracks of the disc), with fades, a volume, and pieces that go on where they were after a battle. A file has to follow all of that, save states
-  too, and the sound's clock.
+- *The frame of the tool* is there since the battle music of Wild Arms 2 (2026-12-26): `--make-music` looks which disc it was given and writes the folder. A second disc is a file of its own like `port/sys/wa2disc.c`, which knows the disc, its
+  pieces and the pairs; how loud each becomes and the writing are done already. What reads the image knows only a disc of the first PlayStation so far.
+- *What is left for that disc* (not begun): read the disc, find its pieces, and write `music/` with a file each, and `music.txt` with the names, where each repeats, and one `loudness`. What is known for that:
+  - The original has 69 tunes and 17 tracks. `--list-music=FOLDER` writes them all as WAV files with their level, so one can hear or measure which belongs to which. The list of pairs is ours and may be given away.
+  - Those without a counterpart stay the original's by themselves, and a tune can stand for several pieces in one line.
+  - Music of the PlayStation 2 is mostly in Sony's packing of 4 bits a sample, that of this console's samples too, with the places where it repeats in it (a guess: nobody has looked at that disc). The tool could write WAV files, three to four times as
+    large and with no encoder in it; or the port learns to read that packing, some 100 lines, and the tool only copies. The second is better if the guess is right. If its music is played from notes instead, as this game's tunes are, it is far more work.
+  - A track of the disc ends when the original's does, for scenes wait for it. A longer arrangement of one is cut off there.

@@ -84,6 +84,24 @@ int Sound_OpenWav( const char *path )
     return wav != NULL;
 }
 
+static void CloseWav( void )
+{
+    if ( wav ) {
+        rewind( wav );
+        WriteHeader();
+        fclose( wav );
+        wav = NULL;
+        wavBytes = 0;
+    }
+}
+
+void Sound_CloseWav( void )
+{
+    Sound_Lock();
+    CloseWav();
+    Sound_Unlock();
+}
+
 // At the end of the program, also when another thread stopped in the middle of making sound: it does not wait for long.
 void Sound_Finish( void )
 {
@@ -93,10 +111,7 @@ void Sound_Finish( void )
         clock_gettime( CLOCK_REALTIME, &until );
         until.tv_sec++;
         pthread_mutex_timedlock( &lock, &until );               // and keeps it: nothing is to follow
-        rewind( wav );
-        WriteHeader();
-        fclose( wav );
-        wav = NULL;
+        CloseWav();
     }
 }
 
@@ -160,11 +175,12 @@ static void ApplyVolume( short *samples, int count )
 static void Make( short *out, int count )
 {
     static short    stream[2 * CHUNK], mixed[2 * CHUNK];
-    STATE_OUT( "used at once", stream, mixed );
+    static int      tune[2 * CHUNK];            // of a file that plays instead of one of the sequencer's (music.c)
+    STATE_OUT( "used at once", stream, mixed, tune );
 
     while ( count > 0 ) {
         short   *to = out ? out : wav ? mixed : NULL;
-        int     n = count < CHUNK ? count : CHUNK;
+        int     n = count < CHUNK ? count : CHUNK, hasTune;
 
         if ( made == SampleOf( ticks ) ) {
             ticks++;
@@ -176,7 +192,12 @@ static void Make( short *out, int count )
             n = SampleOf( ticks ) - made;
         }
         Stream_Render( stream, n );
-        Spu_Render( to, stream, n );
+        hasTune = Music_IsHeard( MUSIC_TUNE );
+        if ( hasTune ) {
+            memset( tune, 0, n * 2 * sizeof( tune[0] ) );
+            Music_Render( MUSIC_TUNE, tune, n );
+        }
+        Spu_Render( to, stream, hasTune ? tune : NULL, n );
         ApplyVolume( to, n );
         if ( wav ) {
             wavBytes += fwrite( to, 1, n * 4, wav );

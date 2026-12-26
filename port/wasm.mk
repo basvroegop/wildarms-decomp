@@ -37,6 +37,7 @@ PSYQ_CFLAGS := -std=gnu11 -O2 $(PORT_WARN) -fno-builtin \
 SYS_CFLAGS  := -std=gnu11 -O2 $(PORT_WARN) -Wno-macro-redefined -Wno-parentheses -D_GNU_SOURCE -D_WASI_EMULATED_SIGNAL -Iport/wasm/inside/include -I$(SDL_H)
 RC_CFLAGS   := -std=gnu11 -O2 -w -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include -Iport/rcheevos/src
 
+
 HEADERS   := $(wildcard include/*.h include/*/*.h port/include/*.h $(SDK)/*.h $(SDK)/*/*.h)
 PORT_H    := $(wildcard port/include/*.h $(SDK)/*.h $(SDK)/*/*.h port/sys/*.h port/psyq/*.h port/wasm/inside/*.h port/wasm/inside/include/*.h port/wasm/inside/include/*/*.h)
 MAKEFILES := port/Makefile port/wasm.mk
@@ -49,7 +50,7 @@ INSIDE_C  := $(filter-out %/before.c %/first.c %/last.c,$(wildcard port/wasm/ins
 RC_C      := $(wildcard port/rcheevos/src/*.c port/rcheevos/src/*/*.c)
 PSYQ_O    := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/psyq/*.c))
 PORTGAME_O := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/game/*.c)) $(OUT)/wasm/inside/before.o
-SYS_O     := $(patsubst port/%.c,$(OUT)/%.o,$(SYS_C) $(INSIDE_C) $(RC_C))
+SYS_O     := $(patsubst port/%.c,$(OUT)/%.o,$(SYS_C) $(INSIDE_C) $(RC_C) port/stb/stb_vorbis.c)
 
 .PRECIOUS: %.raw.s %.s
 .SECONDARY:
@@ -114,6 +115,15 @@ $(OUT)/rcheevos/%.o: port/rcheevos/%.c $(WASMTOOL) $(MAKEFILES)
 	@mkdir -p $(@D)
 	@echo "CC $<"
 	@$(WCC) $(RC_CFLAGS) -S -o $(@:.o=.raw.s) $<
+	@$(call FINISH,own - -)
+
+$(OUT)/sys/soundfile.o: SYS_CFLAGS += $(STB_FLAGS)
+$(OUT)/sys/soundfile.o: port/stb/stb_vorbis.c
+
+$(OUT)/stb/%.o: port/stb/%.c $(WASMTOOL) $(MAKEFILES)
+	@mkdir -p $(@D)
+	@echo "CC $<"
+	@$(WCC) -std=gnu11 -O2 -w $(STB_FLAGS) -S -o $(@:.o=.raw.s) $<
 	@$(call FINISH,own - -)
 
 ALL_O := $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O)

@@ -10,6 +10,7 @@
 #include <libsnd.h>
 #include "port.h"
 #include "voices.h"
+#include "tune.h"
 #include "state.h"
 
 #define MAX_SEQUENCES       32
@@ -274,6 +275,93 @@ static void OnEvent( sequence_t *s )
     }
 }
 
+/* ===== A file of a mod instead (port/sys/music.c) ===== */
+
+// The tune plays on as ever, and its voices are not heard. The file begins and ends with it, and is as loud as it is.
+static int  isLeft[MAX_SEQUENCES];
+static int  heard = -1;                         // the one whose file plays: the last that began
+
+STATE_OUT( "which tunes have a file: Sequence_TakenUp finds it again", isLeft, heard );
+
+int Sequence_IsLeft( int sequence )
+{
+    return sequence >= 0 && sequence < MAX_SEQUENCES && isLeft[sequence];
+}
+
+// The square, as for the voices: the ear hears it so.
+static void SetGain( const sequence_t *s )
+{
+    float left = (float)s->mix.left / VOLUME_MOST, right = (float)s->mix.right / VOLUME_MOST;
+
+    Music_SetGain( MUSIC_TUNE, left * left, right * right, Voice_IsMono() );
+}
+
+static const u_char *Header( const sequence_t *s )
+{
+    int i;
+
+    for ( i = 16; i < 20; i++ ) {                   // the first wait has one to four bytes
+        const u_char *at = s->start - i;
+
+        if ( Mem_IsRam( at, i ) && ( ( at[0] == 'p' && at[1] == 'Q' ) || ( at[0] == 'S' && at[1] == 'E' ) ) && at[7] == 1 ) {
+            return at;
+        }
+    }
+    return 0;
+}
+
+static void BeginFile( sequence_t *s, int isTakenUp )
+{
+    const u_char    *header;
+    tune_t          tune;
+    long            played;
+
+    isLeft[NumberOf( s )] = 0;
+    header = Music_HasAny() ? Header( s ) : 0;
+    if ( !header ) {
+        return;
+    }
+    played = Tune_Read( header, isTakenUp ? s->at : 0, &tune );
+    SetGain( s );
+    if ( tune.notes && ( isTakenUp ? Music_GoOn( MUSIC_TUNE, tune.name, played ) : Music_Start( MUSIC_TUNE, tune.name, 0 ) ) ) {
+        isLeft[NumberOf( s )] = 1;
+        heard = NumberOf( s );
+    }
+}
+
+static void EndFile( void )
+{
+    Music_Stop( MUSIC_TUNE );
+    heard = -1;
+}
+
+static void FollowTune( void )
+{
+    const sequence_t *s = &sequences[heard];
+
+    if ( !s->open || !s->playing ) {
+        EndFile();
+    } else if ( Music_HasFailed( MUSIC_TUNE ) ) {
+        isLeft[heard] = 0;                          // from its next notes on it is heard again
+        EndFile();
+    } else {
+        SetGain( s );
+    }
+}
+
+void Sequence_TakenUp( void )
+{
+    int i;
+
+    heard = -1;
+    for ( i = 0; i < MAX_SEQUENCES; i++ ) {
+        isLeft[i] = 0;
+        if ( i < count && sequences[i].open && sequences[i].playing ) {
+            BeginFile( &sequences[i], 1 );
+        }
+    }
+}
+
 /* ===== Ticks ===== */
 
 static void Step( sequence_t *s )
@@ -332,6 +420,9 @@ void Sequence_StepAll( void )
             s->stopping = 0;
         }
     }
+    if ( heard >= 0 ) {
+        FollowTune();
+    }
 }
 
 /* ===== The library's functions ===== */
@@ -349,6 +440,9 @@ void Sequence_Reset( void )
     for ( i = 0; i < MAX_SEQUENCES; i++ ) {
         sequences[i].open = sequences[i].playing = sequences[i].paused = sequences[i].stopping = 0;
         sequences[i].mix.left = sequences[i].mix.right = VOLUME_MOST;
+    }
+    if ( heard >= 0 ) {
+        EndFile();
     }
 }
 
@@ -420,6 +514,7 @@ void SsSeqPlay( short seq, char mode, short times )
         s->playing = 1;
         s->played = 0;
         SetVolume( s, s->mix.left, s->mix.right );
+        BeginFile( s, 0 );
     } else {
         s->paused = 1;
     }

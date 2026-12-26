@@ -308,6 +308,10 @@ void Program_RunAll( void )
     } else {
         programEntry = LoadProgram( BOOT_PROGRAM );
     }
+    if ( MusicList_On() ) {
+        programName = "main";
+        Port_CallOnStack( MusicList_Run, gameStackEnd );
+    }
     setjmp( nextProgram );                  // Program_StartLoaded comes back here, off the last program's stack
 
     programName = Module_ProgramAt( programEntry, &from, &to );

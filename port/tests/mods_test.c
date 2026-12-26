@@ -2,6 +2,8 @@
 //
 //     mods_test DISC SEED COUNT TEMP PATCH...
 //
+// A "patch" with the name music.txt is the list of a mod with music. It is damaged in the folder that it is in, TEMP/music, with the sound files there.
+//
 // Takes one of the patches, changes some of its bytes, cuts it off, puts parts of it elsewhere or makes its numbers huge, and has it read as the page of
 // the menu would. What still can be used is joined with the one before and read through. It has to come to its end: a guard stops the program at
 // the first byte that is read or written where nothing is, and the test at a run that takes too long.
@@ -14,6 +16,7 @@
 #include "../sys/disc.h"
 #include "../sys/mods.h"
 #include "../sys/modules.h"
+#include "../sys/music.h"
 
 /* ===== What the readers want of the port ===== */
 
@@ -60,6 +63,8 @@ unsigned Clock_Microseconds( void )
 {
     return 0;
 }
+
+int clockFast = 1;
 
 void Module_PatchSector( int sector, unsigned char *data )
 {
@@ -139,6 +144,36 @@ static void Damage( void )
     }
 }
 
+// Where the damaged one goes, and what the mod is then called.
+static const char *Place( const char *temp, const char *name, char *path, char *mod )
+{
+    if ( strcmp( name, "music.txt" ) ) {
+        snprintf( path, 4096, "%s/%s", temp, name );
+        strcpy( mod, path );
+        return name;
+    }
+    snprintf( path, 4096, "%s/music/%s", temp, name );
+    snprintf( mod, 4096, "%s/music", temp );
+    return "music";
+}
+
+// What a mod with music is good for: a second of a piece of it.
+static void Listen( content_t *of )
+{
+    static int  sum[2 * 441];
+    int         i;
+
+    if ( of->musicCount ) {
+        Music_SetForce( &of, 1 );
+        Music_Start( MUSIC_TUNE, of->music[Random( of->musicCount )].name, Random( 3 ) ? 0 : Random( 10000000 ) );
+        Music_SetGain( MUSIC_TUNE, 1, 1, 0 );
+        for ( i = 0; i < 100; i++ ) {
+            Music_Render( MUSIC_TUNE, sum, 441 );
+        }
+        Music_SetForce( NULL, 0 );
+    }
+}
+
 int main( int argc, char **argv )
 {
     int         count, i, good = 0, left = 0;
@@ -154,7 +189,7 @@ int main( int argc, char **argv )
     bytes = malloc( room );
     for ( i = 0; i < count; i++ ) {
         const char  *from = argv[5 + Random( argc - 5 )], *name = strrchr( from, '/' ) + 1;
-        char        path[4096];
+        char        path[4096], mod[4096];
         FILE        *file = fopen( from, "rb" );
         content_t   *of, *both[2];
 
@@ -162,18 +197,19 @@ int main( int argc, char **argv )
         size = fread( bytes, 1, room, file );
         fclose( file );
         Damage();
-        snprintf( path, sizeof( path ), "%s/%s", argv[4], name );
+        name = Place( argv[4], name, path, mod );
         file = fopen( path, "wb" );
         fwrite( bytes, 1, size, file );
         fclose( file );
-        Content_KindOf( path, name );
-        of = Content_Load( path, name );
+        Content_KindOf( mod, name );
+        of = Content_Load( mod, name );
         if ( *of->wrong ) {
             left++;
             Content_Drop( of );
             continue;
         }
         good++;
+        Listen( of );
         both[0] = before ? before : of;
         both[1] = of;
         {
