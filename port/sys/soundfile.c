@@ -254,6 +254,14 @@ static short Whole( float sample )
     return sample >= 32767 ? 32767 : sample <= -32768 ? -32768 : sample == sample ? lrintf( sample ) : 0;
 }
 
+// The next frames. In a broken file stb_vorbis can lose its place, and then says that it has given more than it was asked for.
+static int Decode( soundFile_t *of, float **sides, int count )
+{
+    int got = stb_vorbis_get_samples_float( of->vorbis, of->info.sides, sides, count );
+
+    return got > count ? 0 : got;
+}
+
 #define LONGEST_BLOCK   8192
 
 // Not by stb_vorbis_seek: in a broken file that may come out beside what has been read. This goes to the block with the frame, and reads on to it.
@@ -273,7 +281,7 @@ static int Find( soundFile_t *of, int at, float **sides )
     }
     for ( ; from < at; from += n ) {
         n = at - from < FRAMES_AT_ONCE ? at - from : FRAMES_AT_ONCE;
-        n = stb_vorbis_get_samples_float( of->vorbis, of->info.sides, sides, n );
+        n = Decode( of, sides, n );
         if ( n <= 0 ) {
             return 0;
         }
@@ -289,7 +297,7 @@ static int ReadVorbis( soundFile_t *of, int at, short *to, int count )
     if ( at != of->next && !Find( of, at, sides ) ) {
         return 0;
     }
-    got = stb_vorbis_get_samples_float( of->vorbis, of->info.sides, sides, count );
+    got = Decode( of, sides, count );
     for ( i = 0; i < got; i++ ) {
         *to++ = Whole( side[0][i] );
         *to++ = Whole( side[of->info.sides - 1][i] );
