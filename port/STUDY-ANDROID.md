@@ -156,7 +156,7 @@ the party and the monsters, and the menu; the ring larger and for a finger; the 
 
 Not tried: a real finger, another app on that screen, that screen alone off and on, the warmth after half an hour, and how light it is beside the upper one.
 
-- **Touch**, as a second step: first the menu of a battle, the speed and the save states (user, 2026-12-26); later perhaps a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
+- **Touch**: the menu of a battle, the speed and the save states (user, 2026-12-26), **built**, not tried with a real finger yet: `README.md`, "A second screen". Later perhaps a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
 - It redraws only on a change, the map at most 10 times a second and whoever walks on it in every frame, is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
 - **One screen**: nothing changes, the maps are where they are now. If the second goes away while playing, they come back.
 
