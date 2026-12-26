@@ -1,8 +1,8 @@
 // lower.c -- a second screen below the first, as the AYN Thor has it: what is on it, and how it gets there. An option, off at first
 //
 // The game knows nothing of it. While the party walks about it has the map, large (lowermap.c); in a battle the monsters, the menu of the battle and the
-// party (lowerbattle.c), or what one of its windows has to choose from (lowerlist.c). On the title and while a film runs there is only the name. In a menu or a shop the last map stays, darker, and in a talk as
-// it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
+// party (lowerbattle.c), or what one of its windows has to choose from (lowerlist.c). On the title and while a film runs there is only the name. In a
+// menu or a shop the last map stays, darker, and in a talk as it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
 //
 // The picture above must not lose its pace by it. So a new one is made only when there is something new on it, and then in small steps, one while the game
 // waits for the screen (VSync, port/psyq/libetc.c): the field has up to ten a second and a battle thirty. Only whoever walks about on the map is there anew in
