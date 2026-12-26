@@ -7,7 +7,8 @@
 #
 #     pair ADDRESS:PORT CODE    once. Tap "Pair device with pairing code": a small window opens with a code of six figures and an address with a port. These two are meant, and only
 #                               while that window is open. The page "Wireless debugging" behind it shows the same address with ANOTHER port, which does not work here
-#     connect ADDRESS:PORT      now that other one: the address and port on the page "Wireless debugging" itself. Another port after each time that it is switched on; remembered
+#     connect [ADDRESS:PORT]    now that other one: the address and port on the page "Wireless debugging" itself. Another port after each time that it is switched on; remembered.
+#                               Without them: looks itself for the port at the last address (up to some minutes; it stops at the first that answers). No new "pair" is needed for it
 #     busy                      whether somebody is using the device, or has a game open that would be lost
 #     look                      what the device is: Android, processors, memory, displays, controllers, warmth
 #     install                   build/android/holmcross.apk, over an older one with the same key; the saves stay
@@ -34,11 +35,32 @@ cd "$(dirname "$0")/../.." || exit 1
 APP=app.holmcross; ZIGTEST=app.holmcross.zigtest; THERE=/sdcard/Android/data/$APP/files; TESTS=/data/local/tmp/holmcross
 own=build/android/device; mkdir -p $own/adb
 export HOME=$PWD/$own/adb ANDROID_USER_HOME=$PWD/$own/adb
+# adb tells the device its key with the name of the computer behind it, and that is another one for each container: every "pair" was one more computer in the device's list
+export LOGNAME=holmcross HOSTNAME=builder
 say() { echo "$*" >&2; }
 fail() { say "$*"; exit 1; }
 device=$(cat $own/address 2>/dev/null)
 a() { timeout "${LIMIT:-60}" adb -s "$device" "$@" < /dev/null; }
 sh_() { a shell "$@"; }
+
+# the ports that somebody listens at, of those that Android gives out by itself: one on each line
+open_ports() {
+    timeout 240 python3 - "$1" << 'END'
+import asyncio, sys
+async def look(port, few):
+    async with few:
+        try:
+            _, writer = await asyncio.wait_for(asyncio.open_connection(sys.argv[1], port), 2)
+            writer.close()
+            print(port, flush=True)
+        except (OSError, asyncio.TimeoutError):
+            pass
+async def main():
+    few = asyncio.Semaphore(250)
+    await asyncio.gather(*(look(port, few) for port in range(32768, 61000)))
+asyncio.run(main())
+END
+}
 
 reach() {
     [ "$device" ] || fail "first: thor.sh connect ADDRESS:PORT"
@@ -101,9 +123,20 @@ pair)
     timeout 60 adb pair "$1" "$2" < /dev/null
     ;;
 connect)
-    [ $# = 1 ] || fail "thor.sh connect ADDRESS:PORT"
+    if [ $# = 0 ]; then
+        [ "$device" ] || fail "first: thor.sh connect ADDRESS:PORT"
+        host=${device%:*}; found=
+        # the window of "Pair device" has a port too, and other apps have theirs: only the right one answers adb
+        while read -r port; do
+            timeout 10 adb connect "$host:$port" < /dev/null > /dev/null 2>&1
+            [ "$(timeout 5 adb -s "$host:$port" get-state < /dev/null 2>/dev/null)" = device ] && { found=$host:$port; break; }
+            timeout 5 adb disconnect "$host:$port" < /dev/null > /dev/null 2>&1
+        done < <(open_ports "$host")
+        [ "$found" ] || fail "nothing at $host answers adb. Is Wireless debugging on, and the device awake?"
+        set -- "$found"
+    fi
     echo "$1" > $own/address; device=$1
-    reach; echo "connected"
+    reach; echo "connected: $device"
     ;;
 look)
     reach

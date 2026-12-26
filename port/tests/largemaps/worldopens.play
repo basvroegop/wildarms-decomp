@@ -1,0 +1,17 @@
+# worldopens.play -- the map of the world opens, and every picture of the first while
+#     slot=N name=PATH before=N (vertical blanks in the world until then) slow=0|1 and toworld.play's
+slowmaps slow                                        # 1: the page reads one map in a frame, and none is read before it opens
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+wait before
+shot $name-field.png
+press select
+let i = 100
+loop 170
+    wait 1
+    shot $name-$i.png
+    let i = i + 1
+end
+press circle
+wait 20
+stop

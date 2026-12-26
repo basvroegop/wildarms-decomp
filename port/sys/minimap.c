@@ -46,6 +46,7 @@ int                 mapDark;                    // 1: they are there also where 
 int                 worldMapEarly;              // 1: the world's also without the Magic Map. The party still has none
 int                 mapWorldSeen;               // 1: of the world only what the party has been near
 int                 mapAll;                     // from a test only (play.c): all of the room, seen or not
+int                 mapSlow;                    // the same: the page of the world reads one map of the disc in a frame, and none ahead
 
 int                 mapAsked;                   // the game was about to show its own Magic Map, and this one comes instead (before.S)
 
@@ -378,6 +379,7 @@ static void Frame( void )
     }
     if ( view.world ) {
         MapWorld_Explore( &view, seen );
+        MapWorld_ReadAhead();
         opens = largeMap && ( worldMapEarly || MapView_HasMagicMap() );
     } else {
         opens = largeMap;
@@ -424,6 +426,7 @@ void MiniMap_TakenUp( void )
 
 STATE_PART( 1, isHidden );
 STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapShops, mapCount, mapContents, mapPlaces, mapTrail, mapDark, worldMapEarly, mapWorldSeen, mapAll );
+STATE_OUT( "a switch of the tests", mapSlow );
 STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
 STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, isSafe );
 STATE_OUT( "asked of the running program", mapAsked, asked, isOpening, opens, hides );
