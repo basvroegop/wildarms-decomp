@@ -56,6 +56,9 @@ Battle transition: "Fast" lets the field fade over into the battle, where everyb
   breaks up, and without the scene at the start of a battle. Battles that belong to the story fade to black and keep that scene.
 Enemy HP bars: a small bar over each enemy in a battle shows how much HP it has left, always or, with "After Analyze", only
 for the kinds of enemy on which you have cast that spell. It tells nothing about bosses, so they have a bar with "Always" only.
+Enemy weakness: a small mark at each enemy shows the element that hits it double: mountain earth, drop water, flame fire,
+curling lines wind, zigzag thunder, star holy, crescent evil. An enemy without a mark has no weakness. The choices are those
+of the bars; with "After Analyze" no mark can also mean that you have not cast the spell on that kind yet, or a boss.
 Battle Speed: battles go 2, 3 or 4 times as fast; their menus and messages keep their pace, and so does the music. In a battle
 the right stick pressed (R3; keyboard: Tab) changes it, for the next battles too. The upper right corner shows it. Another
 button: Options, Controller, "Controller Config.", "Speed".

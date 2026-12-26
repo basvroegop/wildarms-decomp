@@ -1,0 +1,5 @@
+# kinds.play -- whether the marks say what the game reckons, for every kind of monster:  slot
+include port/tests/load.play
+wait 40
+weaknesses
+stop
