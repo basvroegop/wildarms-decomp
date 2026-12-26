@@ -1,6 +1,6 @@
 // statemenu.c -- the page "Save states" of the settings menu: saving the game as it is, and loading that
 //
-// The first line saves a new one. Below it are those that are there, the newest first, each with a picture and what a player wants to know of it.
+// The first line saves a new one. Below it are those that are there, first the quick save (quicksave.c), then the newest first, each with a picture and what a player wants to know of it.
 // One that is picked can be loaded, overwritten or deleted; the last two ask once more. A state is made here while the menu is
 // open: the game stands still at the very moment that it was opened. Loading one closes the menu, and the game's loop takes it up
 // (state.c), from the title as well.
@@ -27,8 +27,8 @@
 #define MEMBER_H        18                      // of the party: as much of their picture as that
 #define LINE_H          13
 
-static stateFile_t  files[STATE_FILES];         // the newest first
-static int          count;
+static stateFile_t  files[STATE_QUICK];         // the quick save if there is one, then the newest first
+static int          count, hasQuick;
 
 static int          row, top;                   // 0 is "Save new state", and then come the files
 static int          isPicked;                   // the file under the cursor is, and "choice" is in the list for it
@@ -51,6 +51,9 @@ static int IsNewer( const void *a, const void *b )
 {
     const stateFile_t *one = a, *other = b;
 
+    if ( ( one->number == STATE_QUICK ) != ( other->number == STATE_QUICK ) ) {
+        return one->number == STATE_QUICK ? -1 : 1;
+    }
     if ( one->number && other->number && one->keptAt != other->keptAt ) {
         return one->keptAt < other->keptAt ? 1 : -1;
     }
@@ -61,11 +64,12 @@ static void LookAtFiles( void )
 {
     int i;
 
-    for ( i = count = 0; i < STATE_FILES; i++ ) {
+    for ( i = count = 0; i < STATE_QUICK; i++ ) {
         StateFile_Look( i + 1, &files[i] );
         count += files[i].number != 0;
     }
-    qsort( files, STATE_FILES, sizeof( *files ), IsNewer );
+    qsort( files, STATE_QUICK, sizeof( *files ), IsNewer );
+    hasQuick = files[0].number == STATE_QUICK;
     party.of = -1;
 }
 
@@ -95,10 +99,12 @@ static void GoTo( int to )
 
 void StateMenu_Open( void )
 {
+    QuickSave_Finish();
     LookAtFiles();
     cannot = !*StateFiles_Folder() ? "There is no folder for them." : State_CannotKeep();
     top = isPicked = sure = 0;
     row = cannot && count > 0;                  // on the title a player wants to load the last one
+    row += row && hasQuick && count > 1 && files[1].keptAt > files[0].keptAt;
     *said = 0;
     memset( &ofNow, 0, sizeof( ofNow ) );
     if ( !cannot ) {
@@ -242,6 +248,9 @@ static const char *NameOf( const stateFile_t *file )
 {
     static char name[32];
 
+    if ( file->number == STATE_QUICK ) {
+        return "Quick save";
+    }
     if ( file->moment.place[0] ) {
         return file->moment.place;
     }
@@ -323,7 +332,7 @@ static void DrawHelp( void )
         SetMenu_DrawText( LIST_X + 28, HELP_Y + 8 + LINE_H, WHITE, "overwrite it" );
         SetMenu_DrawText( LIST_X + 28, HELP_Y + 8 + 2 * LINE_H, WHITE, "or delete it." );
         return;
-    } else if ( count == STATE_FILES ) {
+    } else if ( count - hasQuick == STATE_FILES ) {
         snprintf( text, sizeof( text ), "There is no room for another. Overwrite one, or delete one." );
     } else {
         snprintf( text, sizeof( text ), "Saves the game as it is now. You can load it at any time." );
@@ -338,7 +347,7 @@ void StateMenu_Draw( int frame )
     char                        text[32];
     int                         i;
 
-    snprintf( text, sizeof( text ), "%d of %d", count, STATE_FILES );
+    snprintf( text, sizeof( text ), "%d of %d", count - hasQuick, STATE_FILES );
     SetMenu_DrawText( LIST_X + LIST_W - 14 - strlen( text ) * MENU_LETTER_STEP, 12, WHITE, text );
     SetMenu_DrawWindow( LIST_X, LIST_Y, NAMES_W, VISIBLE * ROW_H + 16 );
     SetMenu_DrawWindow( LOOK_X, LIST_Y, LOOK_W, LOOK_H );
@@ -352,7 +361,7 @@ void StateMenu_Draw( int frame )
     } else {
         SetMenu_DrawCursor( LIST_X + 8, LIST_Y + 10 + ( row - top ) * ROW_H, NAMES_W - 16, frame );
         for ( i = top; i <= count && i < top + VISIBLE; i++ ) {
-            int isGood = i ? !files[i - 1].wrong : !cannot && count < STATE_FILES;
+            int isGood = i ? !files[i - 1].wrong : !cannot && count - hasQuick < STATE_FILES;
 
             SetMenu_DrawText( LIST_X + 14, LIST_Y + 11 + ( i - top ) * ROW_H, isGood ? WHITE : GREY, i ? NameOf( &files[i - 1] ) : "Save new state" );
         }

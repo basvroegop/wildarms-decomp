@@ -310,6 +310,16 @@ void BattleSpeed_Frame( void );                     // the game waits for the sc
 void BattleSpeed_NextPicture( void );               // the screen gets the picture of the frame before
 void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
 
+/* ===== Quick save and quick load (quicksave.c) ===== */
+
+extern int  quickSaveButtons[2], quickLoadButtons[2];       // settings (Input_ButtonOf). One that is in both saves, or held for a moment loads
+
+unsigned QuickSave_Look( unsigned held );           // the buttons now, on the game's thread; those that it keeps from the game, held or not
+void QuickSave_Frame( int isFilm );                 // the game waits for the screen: does what was asked for
+void QuickSave_Finish( void );                      // waits until none is being written any more
+int  QuickSave_HasChanged( void );                  // since the last picture: what it has to show
+void QuickSave_Draw( unsigned *dots, int row, int w, int h, int more, int by );    // as Forward_DrawSign
+
 /* ===== Input (input.c) ===== */
 
 // the controller's buttons, a set bit is held: the first byte the controller sends, then the second
@@ -329,7 +339,7 @@ void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int 
 #define BUTTON_CIRCLE       0x2000
 #define BUTTON_CROSS        0x4000
 #define BUTTON_SQUARE       0x8000
-// more that the game never sees, for fast forward and the maps
+// more that the game never sees, for the port's rows of "Controller Config."
 #define BUTTON_RSTICK       0x10000                 // the right stick pushed to any side
 #define BUTTON_BACK1        0x20000                 // on the back of a controller, held in the hands: right above,
 #define BUTTON_BACK2        0x40000                 // left above,
@@ -340,6 +350,8 @@ void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int 
 #define BUTTON_TAB          0x800000                // keys
 #define BUTTON_F            0x1000000
 #define BUTTON_RCTRL        0x2000000
+#define BUTTON_F5           0x4000000
+#define BUTTON_F9           0x8000000
 #define BOTH_STICKS         ( BUTTON_L3 | BUTTON_R3 )   // together they open the settings menu
 #define GAME_BUTTONS        ( 0xFFFF & ~BOTH_STICKS )
 #define TO_TITLE            ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )    // the game's way there
@@ -356,7 +368,10 @@ unsigned Input_ButtonByName( const char *name, int length );    // 0 when there 
 #define NUMBER_R3           11
 #define NUMBER_START        12
 #define NUMBER_RSTICK       13
-#define NUMBERS             22
+#define NUMBER_TAB          20
+#define NUMBER_F5           23
+#define NUMBER_F9           24
+#define NUMBERS             24
 unsigned Input_ButtonOf( int number );              // 0 for 0
 
 int  Play_Load( const char *argument );             // --play=FILE[,NAME=VALUE...] (play.c); 0 when it is wrong
@@ -604,6 +619,9 @@ int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
 // more: as in displayArea_t.
 int  Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by );     // the game's; 0 when there is none
+#define SMALL_W             PICTURE_MAX_W
+#define SMALL_H             PICTURE_MAX_H
+void Screen_ReadSmall( unsigned to[SMALL_H][SMALL_W], int *w, int *h );     // the same without the finer dots and the sides
 void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by );    // the port's own; NULL: the game's again
 
 typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;

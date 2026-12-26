@@ -348,6 +348,7 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_RETURN, BUTTON_CROSS }, { SDL_SCANCODE_ESCAPE, BUTTON_CIRCLE },
     { SDL_SCANCODE_SPACE, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
     { SDL_SCANCODE_TAB, BUTTON_TAB }, { SDL_SCANCODE_F, BUTTON_F }, { SDL_SCANCODE_RCTRL, BUTTON_RCTRL },
+    { SDL_SCANCODE_F5, BUTTON_F5 }, { SDL_SCANCODE_F9, BUTTON_F9 },
 };
 
 // By place, as on the console: the lowest of the four buttons is the cross. SDL's names are the letters of an Xbox

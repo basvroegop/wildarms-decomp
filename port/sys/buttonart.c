@@ -269,7 +269,7 @@ void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture )
 
 /* ===== The buttons the console's controller had not ===== */
 
-// Fast forward can have these. By their numbers (Input_ButtonOf), the first one is L3. Sticks are round. Most have one name on every
+// The port's rows of "Controller Config." can have these. By their numbers (Input_ButtonOf), the first one is L3. Sticks are round. Most have one name on every
 // controller; otherwise the names of a set are below.
 #define FIRST_EXTRA     NUMBER_L3
 #define EXTRAS          ( NUMBERS - FIRST_EXTRA + 1 )
@@ -282,7 +282,8 @@ static const struct {
     { { PILL, "<R>", PAD_WORD }, 32 },
     { { PLATE, "R4", PAD_WORD }, 32 }, { { PLATE, "L4", PAD_WORD }, 32 }, { { PLATE, "R5", PAD_WORD }, 32 }, { { PLATE, "L5", PAD_WORD }, 32 },
     { { PILL, "MISC", PAD_WORD }, 40 }, { { PLATE, "PAD", PAD_WORD }, 40 },
-    { { KEY, "TAB", "k" }, 32 }, { { KEY, "F", "k" }, 16 }, { { KEY, "CTRL", "k" }, 40 }
+    { { KEY, "TAB", "k" }, 32 }, { { KEY, "F", "k" }, 16 }, { { KEY, "CTRL", "k" }, 40 },
+    { { KEY, "F5", "k" }, 24 }, { { KEY, "F9", "k" }, 24 }
 };
 
 static const char *const extraNames[][EXTRAS] = {

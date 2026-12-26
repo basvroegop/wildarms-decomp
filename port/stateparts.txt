@@ -4,6 +4,7 @@
 game/controller.c:buttons 1 72
 game/controller.c:buttons 2 80
 game/controller.c:buttons 3 64
+game/controller.c:buttons 4 80
 game/controller.c:controllerOpen 1 4
 game/mainmenu.c:bright 1 8
 game/mainmenu.c:cursorOn 1 4

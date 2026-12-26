@@ -12,7 +12,7 @@
 static const char *const buttonNames[] = {
     "select", "l3", "r3", "start", "up", "right", "down", "left",
     "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square",
-    "rstick", "back1", "back2", "back3", "back4", "misc", "touchpad", "tab", "f", "rctrl"
+    "rstick", "back1", "back2", "back3", "back4", "misc", "touchpad", "tab", "f", "rctrl", "f5", "f9"
 };
 #define NAMES           ( sizeof( buttonNames ) / sizeof( buttonNames[0] ) )
 
@@ -98,7 +98,7 @@ void Input_HeedHeld( void )
 unsigned Input_Buttons( int port )
 {
     static int  asking;
-    unsigned    held, given;
+    unsigned    held, given, quick;
     int         i;
 
     if ( port != 0 ) {
@@ -130,12 +130,14 @@ unsigned Input_Buttons( int port )
     if ( ignored & DIRECTIONS ) {
         ignored |= DIRECTIONS;              // a stick that is held passes from one direction to the next
     }
+    quick = QuickSave_Look( held & ~ignored );      // the others have to see its buttons: both sticks together are none's
     given = BattleSpeed_Look( Forward_Look( StartLine_Look( held & ~ignored ) ) );
     pressedInDark = rushing ? ~0u : pressedInDark & held;
     if ( pressedInDark & DIRECTIONS ) {
         pressedInDark |= DIRECTIONS;
     }
     given = MiniMap_Look( given & ~pressedInDark );
+    given &= ~quick;
     given = Pause_IsWaiting() ? 0 : setMenuOpen ? given : given & GAME_BUTTONS;       // the port's own screens have a use for the others
     StateTest_Note( given );
     return given;
