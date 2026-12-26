@@ -43,8 +43,12 @@ sh_() { a shell "$@"; }
 reach() {
     [ "$device" ] || fail "first: thor.sh connect ADDRESS:PORT"
     [ "$(a get-state 2>/dev/null)" = device ] && return
-    timeout 20 adb connect "$device" < /dev/null >&2
-    [ "$(a get-state 2>/dev/null)" = device ] || fail "$device does not answer. Is Wireless debugging still on? Its port changes each time: thor.sh connect ADDRESS:PORT"
+    for _ in 1 2 3 4; do                # (now and then the first call is not heard)
+        timeout 20 adb connect "$device" < /dev/null >&2
+        [ "$(a get-state 2>/dev/null)" = device ] && return
+        sleep 2
+    done
+    fail "$device does not answer. Is Wireless debugging still on? Its port changes each time: thor.sh connect ADDRESS:PORT"
 }
 
 is_there() { sh_ pm path "$1" 2>/dev/null | grep -q ^package:; }

@@ -43,7 +43,7 @@ So the riskiest part, the game itself, is not one. **Nothing here has shown a pi
 | Picture, sound, controller | the film, both screens fetched (the lower one shows the launcher); sound by AAudio; "Odin Controller", for which Xbox's symbols are the right ones |
 | zig **inside an app** (`thor.sh zigtest`) | works: it starts in 14 ms, the first `zig cc` takes 3.1 s, the next 0.08; the library loads and is called. So lane 5 has no wall in its way that is known |
 | Drawing, ms a picture, usual / most, of 16.7 | in the table of chapter 5 |
-| Away for 8 s and back | the same process goes on; but Android's bars stayed in the picture. Changed since then, see chapter 3 |
+| Away for 8 s and back | the same process goes on; but Android's bars stayed in the picture: mended since then, see chapter 3 |
 
 ## 1. How the player gets it
 
@@ -89,16 +89,16 @@ What is outside the block is small, and Android goes the ways of Linux in it. La
 
 | | how it is now | tried |
 |---|---|---|
-| `main` of a program | a function in a library that SDL starts in a thread of its own, in a process of its own (`:game`). Below it lies the app's page, in another process, which comes up when the first one has ended | starting: on the Thor |
-| the player goes away | the game and its sound stand still, the settings are written, and a save state is made of that moment, in a file of its own | on Linux (`deck.py window_leave`) |
-| and comes back after Android has ended the game | **they are where they were, by itself, without a question**; "Back where you were" is on the screen for a moment | on Linux |
-| the whole display | taken again after every return, after a dialog and after the screen was dark, the edge with a camera too | not yet |
-| messages, the end by a fault | the app's page says it, with "Start again", "Choose the disc image", "Files and saves", "Share the log" | not yet |
-| the disc image | Android's picker, then a copy in the app's folder with a bar, its size and sum looked at on the way | the copy: with Java on a computer (`android_app.py`) |
-| saves out and in | the picker: one ZIP of all, or a card. What would be replaced is asked about first, and kept in a ZIP as well | the same |
-| achievements | Java's `HttpsURLConnection`, https only | the same, with the test server |
-| the log | in the app's folder, and "Share the log" gives it as a text to any other app | not yet |
-| Back | opens the settings menu, and goes back on the app's page | the first: on the Thor |
+| `main` of a program | a function in a library that SDL starts in a thread of its own, in a process of its own (`:game`). Below it lies the app's page, in another process, which comes up when the first one has ended | on the Thor |
+| the player goes away | the game and its sound stand still, the settings are written, and a save state is made of that moment, in a file of its own | on the Thor, and on Linux (`deck.py window_leave`) |
+| and comes back after Android has ended the game | **they are where they were, by itself, without a question**; "Back where you were" is on the screen for a moment | on the Thor: in the field, twice in a row, and in a battle; on Linux |
+| the whole display | taken again after every return, after a dialog and after the screen was dark, the edge with a camera too | on the Thor, which has no such edge |
+| messages, the end by a fault | the app's page says it, with "Start again", "Choose the disc image", "Files and saves", "Share the log" | on the Thor: a message, and a process that was ended with force |
+| the disc image | Android's picker, then a copy in the app's folder with a bar, its size and sum looked at on the way | on the Thor: a wrong file, then the right one; the copy takes some seconds. With Java on a computer (`android_app.py`) also files that are cut off, too long, changed, or go away in the middle |
+| saves out and in | the picker: one ZIP of all, or a card. What would be replaced is asked about first, and kept in a ZIP as well | on the Thor, cards and states of another device too, the same in every byte afterwards; damaged ones on a computer |
+| achievements | Java's `HttpsURLConnection`, https only | on the Thor, with the test server: logged in and earned; one with a certificate of nobody's gets nothing |
+| the log | in the app's folder, and "Share the log" gives it as a text to any other app | in the folder: yes. Sharing: not pressed yet |
+| Back | opens the settings menu, and goes back on the app's page | on the Thor |
 
 **Why without a question.** On a handheld one presses the start button and expects to find the game as it was; Android ends an app that nobody sees when it wants the memory, and the player cannot know whether it did. A question would come only then, and could not be explained in a line. Nothing is lost by it: the state is
 no save of the player's, no card, state or quick save is touched, and whoever wants the title ends the game with "Quit the game" and starts it again. It is thrown away when the player comes back to a game that is still there. None is made in a film, on the title and on the memory-card screens: there it
@@ -179,7 +179,7 @@ Then installing, starting, pictures of both screens (`screencap -d`), logs and b
 A lane of the port took an agent like me one to three hours so far, and these should be no longer, but for the time in which the user has to have the Thor at hand.
 
 1. **A picture on the Thor.** *(Done.)* The package without Google's SDK, SDL2 with its Java, the game's library inside, *for the user's own device only and never passed on*. Window, sound, controller, disc sent by adb; `speed.sh` there. *Can go wrong:* the package's tools; sound that comes late; the letters of the buttons.
-2. **An app and not a program.** *(Made; `port/tests/android_device.py` has to say on the Thor whether it is right.)* Background and return, a state when it is ended, Back, message boxes, log, achievements, the picker for the disc image, saves out and in. *Can go wrong:* the picture after a return; the picker on a card.
+2. **An app and not a program.** *(Done; `port/tests/android_device.py` tries it on the Thor.)* Background and return, a state when it is ended, Back, message boxes, log, achievements, the picker for the disc image, saves out and in. *Can go wrong:* the picture after a return; the picker on a card.
 3. **The second screen.** First a picture that stands still, on the real one; then the maps parted from their pages; then the party; the setting. *Can go wrong:* the focus; sleep and waking up; the firmware's own ideas about the lower screen.
 4. **Touch on it**, and what playing has shown.
 5. **The app builds the game.** zig and the rest in the app, Setup's list with a target more, the bar, the test in a second process, the update of the app with a new building. *Can go wrong:* most of all this one: zig in an app's sandbox, memory. So **one hour of it comes with lane 1**: starting `libzig.so` in the app and compiling one file (`port/android/zigtest/`, `thor.sh zigtest`).
@@ -200,7 +200,8 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 ## Not known
 
 - Delay of the sound and the buttons, heat, battery, both screens at once; whether zig in the app also gets through the whole game, with the memory that it wants.
-- All in the table of chapter 3 that says "not yet".
+- The app on Android 11, 12, 14 and later, on a display with a camera in it, and with the disc image on a memory card or in a cloud: only the copy that goes away in the middle was tried, on a computer.
+- The page by the buttons of the real controller: the test sends their key codes, not from a controller. Android's own picker opens its keyboard over everything when a name is asked for; the controller's B takes it away.
 - Whether the Thor's lower screen really refuses nothing: what is said of it here is from others' code and notes, some made with the device in hand, some not.
 - The lists of what an app may call were compared for Android 13 only.
 

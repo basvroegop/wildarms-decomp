@@ -68,6 +68,7 @@ public class AppFiles {
         other[5000] ^= 1;
         put( new File( data, "card1.mcd" ), card );
         put( new File( data, "card1.mcd.old" ), other );
+        put( new File( data, "card1.mcd.maps" ), "WAMAPS1\n and so on".getBytes() );
         put( new File( data, "settings.txt" ), settings );
         put( new File( data, "achievements.txt" ), "TheKey".getBytes() );
         put( new File( data, "log.txt" ), "log".getBytes() );
@@ -79,10 +80,10 @@ public class AppFiles {
                 names.add( entry.getName() );
             }
         }
-        check( names.equals( new TreeSet<>( Arrays.asList( "wildarms/card1.mcd", "wildarms/card1.mcd.old", "wildarms/settings.txt", "wildarms/states/state-07.wastate" ) ) ), "out: " + names );
+        check( names.equals( new TreeSet<>( Arrays.asList( "wildarms/card1.mcd", "wildarms/card1.mcd.maps", "wildarms/card1.mcd.old", "wildarms/settings.txt", "wildarms/states/state-07.wastate" ) ) ), "out: " + names );
 
         List<String> taken = Saves.stage( new ByteArrayInputStream( out.toByteArray() ), stage );
-        check( taken.size() == 4 && Saves.replaced( data, stage, taken, 0 ).isEmpty(), "in again: the same files, so nothing to ask" );
+        check( taken.size() == 5 && Saves.replaced( data, stage, taken, 0 ).isEmpty(), "in again: the same files, so nothing to ask" );
         check( Saves.apply( data, stage, taken, 0, "D" ) == null && !stage.exists(), "    and nothing to put aside" );
 
         put( new File( data, "card1.mcd" ), other );
@@ -112,6 +113,7 @@ public class AppFiles {
         check( refused( zip( "a.txt", settings ), stage ).contains( "no saves in this ZIP" ), "a ZIP without any" );
         check( refused( zip( "a/card1.mcd", card, "b/card1.mcd", other ), stage ).contains( "more than once" ), "    with one twice" );
         check( refused( zip( "card1.mcd", settings ), stage ).contains( "\"card1.mcd\" in this ZIP" ), "    with a wrong card" );
+        check( refused( zip( "card1.mcd.maps", card ), stage ).contains( "of the maps" ), "    with wrong maps" );
         check( refused( zip( "state-01.wastate", card ), stage ).contains( "no save state" ), "    with a wrong state" );
         check( refused( zip( "settings.txt", card ), stage ).contains( "settings" ), "    with wrong settings" );
         check( refused( Arrays.copyOf( out.toByteArray(), out.size() / 2 ), stage ).contains( "damaged" ), "    cut off" );

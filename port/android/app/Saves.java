@@ -24,7 +24,7 @@ import java.util.zip.ZipOutputStream;
 final class Saves {
     static final int            CARD = 131072;                  // bytes
     private static final int    MOST_SETTINGS = 65536, MOST_STATE = 0x4000000;
-    private static final String CARDS = "card[12]\\.mcd", OLD_CARDS = "card[12]\\.mcd\\.old[0-9]*", STATES = "(state-(0[1-9]|[123][0-9]|40)|quick)\\.wastate", SETTINGS = "settings\\.txt";
+    private static final String CARDS = "card[12]\\.mcd", OLD_CARDS = "card[12]\\.mcd\\.old[0-9]*", MAPS = "card[12]\\.mcd\\.maps", STATES = "(state-(0[1-9]|[123][0-9]|40)|quick)\\.wastate", SETTINGS = "settings\\.txt";
 
     static final class Wrong extends Exception {                // what is wrong, for the player
         Wrong( String text ) {
@@ -39,7 +39,7 @@ final class Saves {
         ArrayList<String>   names = new ArrayList<>();
 
         for ( String name : list( data ) ) {
-            if ( name.matches( CARDS + "|" + OLD_CARDS + "|" + SETTINGS ) ) {
+            if ( name.matches( CARDS + "|" + OLD_CARDS + "|" + MAPS + "|" + SETTINGS ) ) {
                 names.add( name );
             }
         }
@@ -126,7 +126,7 @@ final class Saves {
                 String name = entry.getName();
 
                 name = name.substring( Math.max( name.lastIndexOf( '/' ), name.lastIndexOf( '\\' ) ) + 1 );
-                if ( name.matches( CARDS + "|" + OLD_CARDS + "|" + SETTINGS ) ) {
+                if ( name.matches( CARDS + "|" + OLD_CARDS + "|" + MAPS + "|" + SETTINGS ) ) {
                     take( name, zip, stage, found );
                 } else if ( name.matches( STATES ) ) {
                     take( "states/" + name, zip, stage, found );
@@ -143,8 +143,8 @@ final class Saves {
     }
 
     private static void take( String name, InputStream from, File stage, TreeMap<String, File> found ) throws IOException, Wrong {
-        boolean isCard = !name.contains( "/" ) && !name.matches( SETTINGS );
-        long    most = isCard ? CARD : name.contains( "/" ) ? MOST_STATE : MOST_SETTINGS, size;
+        boolean isMaps = name.matches( MAPS ), isCard = !name.contains( "/" ) && !isMaps && !name.matches( SETTINGS );
+        long    most = isCard ? CARD : isMaps || name.contains( "/" ) ? MOST_STATE : MOST_SETTINGS, size;
         File    to = new File( stage, name.replace( '/', '-' ) );
         byte[]  head = new byte[8];
 
@@ -163,6 +163,9 @@ final class Saves {
         if ( isCard && ( size != CARD || ( head[0] != 'M' || head[1] != 'C' ) && !name.matches( OLD_CARDS ) ) ) {
             throw new Wrong( ( name.equals( CARD_ONLY ) ? "This file" : "\"" + name + "\" in this ZIP file" )
                              + " is no image of a memory card. Wanted is a raw one, as most emulators have it (.mcd, .mcr, .mc): 131,072 bytes, which begin with \"MC\"." );
+        }
+        if ( isMaps && ( size > most || !new String( head, "ISO-8859-1" ).startsWith( "WAMAPS" ) ) ) {
+            throw new Wrong( "\"" + name + "\" in this ZIP file is not what the game keeps of the maps." );
         }
         if ( name.contains( "/" ) && ( size > most || !new String( head, "ISO-8859-1" ).equals( "WASTATE\n" ) ) ) {
             throw new Wrong( "\"" + name + "\" in this ZIP file is no save state." );

@@ -24,7 +24,9 @@ import shutil
 import ssl
 import subprocess
 import sys
+import threading
 import time
+import zipfile
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
@@ -37,6 +39,7 @@ OWN = Path('build/android/device')
 OUT = OWN / 'test'
 THERE = '/sdcard/Android/data/%s/files' % APP
 TEST = THERE + '/test'
+INSIDE = '/storage/emulated/0/Android/data/%s/files/test' % APP      # the same, as the app sees it: some of what it writes only it may delete
 DATA = TEST + '/wildarms'
 DOWNLOAD = '/sdcard/Download'
 CARD = 'build/port/cards/wild-arms.14496.mcd'
@@ -61,6 +64,20 @@ def ours():
 
 def game():
     return shell('pidof %s:game' % APP)
+
+
+awake = threading.Event()
+
+
+def keep_awake():
+    """the device's own time until it goes dark is left as it is: a press of the button that only wakes it, now and then"""
+    while True:
+        if awake.is_set():
+            try:
+                shell('input keyevent KEYCODE_WAKEUP')
+            except subprocess.SubprocessError:
+                pass
+        time.sleep(12)
 
 
 def key(*names):
@@ -111,10 +128,20 @@ def push(data, there):
     shell('chmod 666 ' + there)
 
 
-def begin(script=None, *options, card=True, settings='volume = 0\n', resume=False):
+def close_picker():
+    """after a check that has gone wrong it is still there, and in our app's place"""
+    for _ in range(4):
+        if 'documentsui' in front():
+            key('KEYCODE_BACK')
+            time.sleep(1)
+
+
+def begin(script=None, *options, card=True, settings='volume = 0\n', resume=False, slot=2):
     """the app anew, in the folder of the tests; no script: only that folder"""
-    shell('am force-stop %s; touch %s/test-now; rm -rf %s' % (APP, THERE, '' if resume else TEST))
+    close_picker()
+    shell('am force-stop %s; touch %s/test-now' % (APP, THERE))
     if not resume:
+        shell('run-as %s rm -rf %s; rm -rf %s' % (APP, INSIDE, TEST))
         push('--no-resume\n--headless\n--frames=1\n', THERE + '/arguments.txt')
         launch()                                    # makes its folders, so that they are its own
         wait('its folder', lambda: 'wildarms' in shell('ls ' + TEST))
@@ -123,9 +150,10 @@ def begin(script=None, *options, card=True, settings='volume = 0\n', resume=Fals
         if card:
             push(Path(CARD).read_bytes(), DATA + '/card1.mcd')
         push(settings, DATA + '/settings.txt')
+        push(Path('port/names.txt').read_bytes(), TEST + '/names.txt')
     if script is not None:
         push(play(script), TEST + '/script.play')
-        options += ('--play=%s/script.play,slot=2' % TEST, '--skip-intro')
+        options += ('--play=%s/script.play,slot=%d' % (TEST, slot), '--skip-intro')
     push('\n'.join(options) + '\n', THERE + '/arguments.txt')
     launch()
     if script is not None:
@@ -141,7 +169,9 @@ def says(text, limit=30, times=1):
 
 
 def picture(name):
-    """what the upper display shows; and without Android's bars"""
+    """what the upper display shows, when it is ours: the start screen and the picker are the owner's own affair"""
+    if APP not in front():
+        return
     display = re.findall(r'^Display (\d+) ', shell('dumpsys SurfaceFlinger --display-id'), re.M)[0]
     (OUT / (name + '.png')).write_bytes(adb('exec-out', 'screencap', '-d', display, '-p', binary=True))
 
@@ -160,12 +190,13 @@ def whole(name):
 # ===== The page, as Android describes it =====
 
 def nodes():
-    text = adb('exec-out', 'uiautomator', 'dump', '/dev/tty', limit=30)
-    text = text[text.find('<?xml'):text.rfind('>') + 1]
+    """of our page or the picker; the rest of the screen is none of our business"""
+    text = shell('uiautomator dump --windows /data/local/tmp/holmcross.xml > /dev/null; cat /data/local/tmp/holmcross.xml; rm -f /data/local/tmp/holmcross.xml', limit=30)
     try:
-        return list(ElementTree.fromstring(text).iter('node'))
+        found = ElementTree.fromstring(text[text.find('<?xml'):].encode()).iter('node')
     except ElementTree.ParseError:
         return []
+    return [node for node in found if node.get('package') == APP or 'documentsui' in (node.get('package') or '')]
 
 
 def texts():
@@ -188,11 +219,20 @@ def choose(text):
     raise AssertionError('"%s" is not reached; the page: %s' % (text, texts()))
 
 
-def tap(text, exact=False):
+def tap(text, exact=False):         # exact: but for capitals
     """in Android's own picker, which is not ours to test"""
-    def there():
-        return [node for node in nodes() if (node.get('text') == text if exact else text.lower() in (node.get('text') or '').lower())]
-    node = wait('"%s" in the picker' % text, there)[0]
+    def there():                                    # the lowest strip is Android's own
+        return [node for node in nodes() if ((node.get('text') or '').lower() == text.lower() if exact else text.lower() in (node.get('text') or '').lower())
+                and int(re.findall(r'\d+', node.get('bounds'))[3]) < 1000]
+    for i in range(8):
+        found = there()
+        if found:
+            break
+        if i > 2:                                   # further down in the list
+            shell('input swipe 960 900 960 500 300')
+        time.sleep(1)
+    assert found, '"%s" is not in the picker' % text
+    node = found[0]
     x0, y0, x1, y1 = map(int, re.findall(r'\d+', node.get('bounds')))
     shell('input tap %d %d' % ((x0 + x1) // 2, (y0 + y1) // 2))
     time.sleep(1)
@@ -225,9 +265,11 @@ def dark():
     begin(FIELD)
     time.sleep(12)
     before = game()
+    awake.clear()
     key('KEYCODE_SLEEP')
     time.sleep(6)
     key('KEYCODE_WAKEUP')
+    awake.set()
     time.sleep(1)
     if 'mInputRestricted=true' in shell('dumpsys window') or 'isKeyguardShowing=true' in shell('dumpsys activity activities'):
         shell('wm dismiss-keyguard')
@@ -245,12 +287,13 @@ def dialog():
     shell('cmd statusbar expand-notifications')
     time.sleep(2)
     shell('cmd statusbar collapse')
+    time.sleep(1)
     whole('dialog')
 
 
 def gone():
     for name, script in ('field', STAND), ('battle', Path('port/tests/deck/battle.play').read_text()):
-        begin(script)
+        begin(script, slot=2 if name == 'field' else 9)
         says('the player stands', 60) if name == 'field' else time.sleep(30)
         picture('gone-%s-before' % name)
         for i in range(2 if name == 'field' else 1):
@@ -269,9 +312,9 @@ def gone():
 
 
 def stopped():
-    begin('wait 200\nfail the test wants it so\n')
+    begin(None, '--disc=/nowhere/none.bin')
     on_page('The game has stopped', 40)
-    assert any('the test wants it so' in t for t in texts()), texts()
+    assert any('cannot be read' in t for t in texts()), texts()
     picture('stopped')
     choose('Start again')
     wait('the game', game)
@@ -302,14 +345,14 @@ def page():
     key(*['KEYCODE_DPAD_UP'] * 4)
     time.sleep(0.5)
     picture('page-row')
-    key('KEYCODE_BUTTON_A')
-    on_page('Files and saves')
+    key('KEYCODE_Z')                                # (a button that adb presses comes from no controller: for SDL2 it is none)
     on_page('Back to the game')
     picture('page')
     key('KEYCODE_BUTTON_B')
     wait('the game in front', lambda: '.Game' in front())
     assert game() == before, 'another process'
     whole('page-after')
+    says('is seen again')
 
 
 def saves():
@@ -321,7 +364,7 @@ def saves():
     on_page('are copied')
     kept = adb('exec-out', 'cat %s/holmcross-test.zip' % DOWNLOAD, binary=True)
     (OUT / 'out.zip').write_bytes(kept)
-    names = subprocess.run(['unzip', '-Z1', OUT / 'out.zip'], stdout=subprocess.PIPE).stdout.decode().split()
+    names = zipfile.ZipFile(OUT / 'out.zip').namelist()
     assert 'wildarms/card1.mcd' in names and 'wildarms/settings.txt' in names, names
 
     choose('Copy memory card 1')
@@ -359,7 +402,7 @@ def saves():
 def page_alone():
     """without a game under it: the way of a start with something wrong"""
     shell('am force-stop %s' % APP)
-    push('--no-resume\n--no-such-option\n', THERE + '/arguments.txt')
+    push('--no-resume\n--disc=/nowhere/none.bin\n', THERE + '/arguments.txt')
     launch()
     on_page('The game has stopped')
     choose('Files and saves')
@@ -367,37 +410,37 @@ def page_alone():
 
 
 def picker_save(name):
-    time.sleep(1.5)
-    for node in nodes():
-        if node.get('class') == 'android.widget.EditText':
-            break
-    else:
-        picture('picker')
-        raise AssertionError('no field for the name: %s' % texts())
-    x0, y0, x1, y1 = map(int, re.findall(r'\d+', node.get('bounds')))
-    shell('input tap %d %d' % ((x0 + x1) // 2, (y0 + y1) // 2))
-    key('KEYCODE_MOVE_END', *['KEYCODE_DEL'] * len(node.get('text')))
-    shell('input text ' + name)
-    picture('picker')
-    tap('save', exact=False)
+    """with the name that the app has given; name: what it is called after that, so that the tests know their own files"""
+    wait('the picker', lambda: 'documentsui' in front())
+    time.sleep(2)
+    if 'mInputShown=true' in shell('dumpsys input_method'):
+        key('KEYCODE_BACK')                         # Android's keyboard, which it brings along and which covers everything
+    given = wait('the picker\'s field for a name', lambda: [n for n in nodes() if n.get('class') == 'android.widget.EditText'])[0].get('text')
+    assert not shell('ls "%s/%s" 2>/dev/null' % (DOWNLOAD, given)), given + ' is there already, and not ours'
+    tap('save', exact=True)
+    on_page('Files and saves')
+    said = shell('mv "%s/%s" "%s/%s"' % (DOWNLOAD, given, DOWNLOAD, name))
+    assert not said, 'it is not in Download: ' + said
 
 
 def picker_open(name):
     time.sleep(1.5)
-    picture('picker-open')
     tap(name)
 
 
 def disc():
     ours_ = THERE + '/disc/Wild Arms (USA).bin'
-    aside = DOWNLOAD + '/holmcross-test.bin'
+    aside = THERE + '/disc-aside.bin'
+    source = str(next(Path('disc').glob('*.bin')))
     begin()
-    shell('am force-stop %s; rm -f %s/holmcross-test*' % (APP, DOWNLOAD))
-    push('--no-resume\n--headless\n--frames=1\n', THERE + '/arguments.txt')
-    said = shell('mv "%s" %s && ls -l %s' % (ours_, aside, aside), limit=300)
+    shell('am force-stop %s; rm -f %s/holmcross-test* %s/arguments.txt' % (APP, DOWNLOAD, THERE))
+    said = shell('mv "%s" %s && ls -l %s' % (ours_, aside, aside))
     assert '637163856' in said, said
     try:
         push(b'x' * 1000, DOWNLOAD + '/holmcross-test-wrong.bin')
+        said = adb('push', source, DOWNLOAD + '/holmcross-test.bin', limit=300)
+        assert 'pushed' in said, said
+        shell('touch %s/holmcross-test.bin' % DOWNLOAD)     # the picker shows the newest first
         launch()
         on_page('The game needs the disc image')
         picture('disc-start')
@@ -406,15 +449,13 @@ def disc():
         on_page('another release')
         choose('Choose the disc image')
         picker_open('holmcross-test.bin')
-        on_page('copied and checked')
-        picture('disc-bar')
+        picture('disc-bar')                         # (it takes some seconds only)
         on_page('the right one', 120)
         choose('Start the game')
         wait('the game', game)
     finally:
-        if '637163856' not in shell('ls -l "%s"' % ours_):
-            print('    moved back: ' + shell('mv %s "%s"; ls -l "%s"' % (aside, ours_, ours_), limit=300))
-        shell('rm -f %s/holmcross-test*' % DOWNLOAD)
+        said = shell('am force-stop %s; mv %s "%s" && chmod 644 "%s"; ls -l "%s"; rm -f %s/holmcross-test*' % (APP, aside, ours_, ours_, ours_, DOWNLOAD))
+        assert '637163856' in said, 'OUR DISC IS NOT BACK: ' + said
 
 
 def network():
@@ -446,7 +487,7 @@ def network():
     port = server.url.rsplit(':', 1)[1]
     adb('reverse', 'tcp:' + port, 'tcp:' + port)
     try:
-        begin('wait 100000\n', '--achievements', '--achievements-server=' + server.url, '--log=net,sys,port', resume=True)
+        begin('wait 100000\n', '--achievements', '--achievements-server=' + server.url, resume=True)
         time.sleep(12)
         assert not server.asked, 'the key was sent to a server with a certificate of nobody\'s'
         assert 'no secure connection' in log(), log()[-800:]
@@ -464,8 +505,17 @@ def main():
         if busy.returncode == 0:
             sys.exit('left alone: ' + busy.stdout.decode().strip())
     OUT.mkdir(parents=True, exist_ok=True)
-    adb('connect', DEVICE)
+    for _ in range(6):                              # (Wi-Fi: now and then the first call is not heard)
+        adb('connect', DEVICE)
+        if adb('get-state') == 'device':
+            break
+        time.sleep(3)
+    else:
+        sys.exit('the device does not answer: thor.sh connect')
     bad = 0
+    awake.set()
+    threading.Thread(target=keep_awake, daemon=True).start()
+    time.sleep(2)
     try:
         for check in checks + [disc]:
             if check.__name__ in wanted or not wanted and check != disc:
@@ -478,7 +528,10 @@ def main():
                     (OUT / ('wrong-%s.txt' % check.__name__)).write_text(log())
                     print('WRONG %s: %s' % (check.__name__, str(wrong).replace(DEVICE, 'DEVICE')), flush=True)
     finally:
-        shell('am force-stop %s; rm -rf %s %s/test-now %s/arguments.txt' % (APP, TEST, THERE, THERE))
+        awake.clear()
+        close_picker()
+        key('KEYCODE_HOME')
+        shell('am force-stop %s; sleep 1; run-as %s rm -rf %s; rm -rf %s %s/test-now %s/arguments.txt' % (APP, APP, INSIDE, TEST, THERE, THERE))
         ours()
     print('%d wrong' % bad if bad else 'all right')
     sys.exit(bad != 0)

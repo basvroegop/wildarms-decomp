@@ -544,7 +544,7 @@ public class Holmcross extends Activity {
     }
 
     private static String inWords( String name ) {
-        return name.matches( "card[12]\\.mcd" ) ? "memory card " + name.charAt( 4 ) : name.startsWith( "card" ) ? "an older memory card (" + name + ")" : name.equals( "settings.txt" ) ? "the settings"
+        return name.matches( "card[12]\\.mcd" ) ? "memory card " + name.charAt( 4 ) : name.endsWith( ".maps" ) ? "what you have seen of the maps (card " + name.charAt( 4 ) + ")" : name.startsWith( "card" ) ? "an older memory card (" + name + ")" : name.equals( "settings.txt" ) ? "the settings"
              : name.contains( "quick" ) ? "the quick save" : "save state " + Integer.parseInt( name.replaceAll( "\\D", "" ) );
     }
 

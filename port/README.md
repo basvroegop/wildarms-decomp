@@ -284,6 +284,8 @@ For a device of one's own: the game is compiled in it, so **it is never passed o
 - **The player goes away** (`port/sys/leave.c`): the game and its sound stand still, and `states/resume.wastate` is written. If Android has ended the game meanwhile, the next start takes that up by itself and says "Back where you were". It is on no page and none of the player's. `--no-resume` leaves it
   alone. On Linux SDL's messages are played to the program (`deck.py window_away`, `window_leave`).
 - **"Files and saves"** in the settings menu opens the page over the game. After a new disc image or other settings the game's process is ended there and comes back with the state.
+- **The ZIP** holds the cards, the maps walked on (`card*.mcd.maps`) and the save states, never the login for the achievements.
+- **Tests on a device** (`android_device.py`) play in a folder of their own, `files/test/`, for half an hour after they have touched `files/test-now`; the player's saves are not opened. `thor.sh busy` says whether somebody is using the device, and nothing is started or installed then; `MINE=1` for whoever holds it.
 - The picture is made anew if Android has thrown it away (`window.c`). The Back button opens the settings, as F1. "Screen" is not among them: there is no window.
 
 ### The program for Windows

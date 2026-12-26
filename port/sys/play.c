@@ -144,7 +144,7 @@ unsigned Play_SymbolIn( const char *module, const char *name )
     char        head[64];
     size_t      length = strlen( name );
 
-    if ( !list && !( list = LoadFile( "port/names.txt" ) ) ) {
+    if ( !list && !( list = LoadFile( getenv( "HOLMCROSS_NAMES" ) ? getenv( "HOLMCROSS_NAMES" ) : "port/names.txt" ) ) ) {
         return 0;
     }
     snprintf( head, sizeof( head ), "\nmodule %s\n", module );
