@@ -39,7 +39,7 @@ static int      words;                                  // goes up with each wor
 static int      isSaying;
 static int      saidUntil;                              // a vertical blank; 0: no picture has had it yet
 
-static void Say( const char *line, const char *second )
+void QuickSave_Say( const char *line, const char *second )
 {
     snprintf( said[0], sizeof( said[0] ), "%s", line );
     snprintf( said[1], sizeof( said[1] ), "%s", second );
@@ -129,7 +129,7 @@ static void TellHowItWent( void )
     isWritten = 0;
     pthread_mutex_unlock( &lock );
     if ( isNew ) {
-        Say( *wrongWith ? "Not saved:" : "Quick saved", wrongWith );
+        QuickSave_Say( *wrongWith ? "Not saved:" : "Quick saved", wrongWith );
     }
 }
 
@@ -231,7 +231,7 @@ static void Save( void )
 static void NotNow( const char *why )
 {
     Log_Always( "quick: not now: %s", why );
-    Say( "Not now", "" );
+    QuickSave_Say( "Not now", "" );
 }
 
 static void Taken( const char *wrong )
@@ -239,7 +239,7 @@ static void Taken( const char *wrong )
     if ( wrong ) {
         NotNow( wrong );
     } else {
-        Say( "Quick loaded", "" );
+        QuickSave_Say( "Quick loaded", "" );
     }
 }
 
@@ -250,13 +250,13 @@ static void Load( void )
 
     StateFile_Look( STATE_QUICK, &file );
     if ( !file.number ) {
-        Say( "No quick save", "" );
+        QuickSave_Say( "No quick save", "" );
         return;
     }
     wrong = file.wrong ? file.wrong : file.otherMods ? "other mods" : StateFile_Read( STATE_QUICK, &body );
     if ( wrong ) {
         Log_Always( "quick: not loaded: %s", wrong );
-        Say( "Look at the page", "Save states" );
+        QuickSave_Say( "Look at the page", "Save states" );
         return;
     }
     State_AskTake( &body, Taken );

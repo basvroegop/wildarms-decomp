@@ -1,0 +1,159 @@
+// android.c -- what the 64-bit program asks of the app that it is a library in (port/android/app/Game.java)
+//
+// - A question to a server. Android has no curl for apps, but Java's own way, which goes by the system's certificates.
+// - The app's page for the disc image, the saves and the log, over the game.
+// - How the game ended. The game has a process of its own, and when that is gone Android shows the app's page again, which looks into a file for the
+//   reason: a text, or nothing when the player has ended it. So the message also comes when the program has faulted, for writing a file is all that is wanted then.
+//
+// Java's functions are called on the game's activity, with the help of SDL2, which knows it and makes any thread one of Java's. By a class's name they could not be found: a
+// thread that did not come from Java sees only the system's classes.
+#ifdef __ANDROID__
+#include <dlfcn.h>
+#include <fcntl.h>
+#include <jni.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include "net.h"
+#include "outside.h"
+#include "places.h"
+
+int Android_IsApp( void )
+{
+    const char *file = getenv( "HOLMCROSS_ENDED" );
+
+    return file && *file;
+}
+
+void Android_Ended( const char *text )
+{
+    int file = open( getenv( "HOLMCROSS_ENDED" ), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600 );
+
+    if ( file >= 0 ) {
+        if ( write( file, text, strlen( text ) ) < 0 ) {
+            // the page then says only that it has ended
+        }
+        close( file );
+    }
+}
+
+/* ===== The activity ===== */
+
+typedef struct {
+    JNIEnv  *java;
+    jobject activity;
+} app_t;
+
+// 0: there is no app. Else App_Leave has to follow.
+static int App_Enter( app_t *app )
+{
+    void    *library = Android_IsApp() ? dlopen( ANDROID_SDL, RTLD_NOW | RTLD_LOCAL ) : NULL;
+    void    *(*getJava)( void ), *(*getActivity)( void );
+
+    if ( !library ) {
+        return 0;
+    }
+    *(void **)&getJava = dlsym( library, "SDL_AndroidGetJNIEnv" );
+    *(void **)&getActivity = dlsym( library, "SDL_AndroidGetActivity" );
+    if ( !getJava || !getActivity || !( app->java = getJava() ) || ( *app->java )->PushLocalFrame( app->java, 16 ) ) {
+        return 0;
+    }
+    app->activity = getActivity();
+    if ( !app->activity ) {
+        ( *app->java )->PopLocalFrame( app->java, NULL );
+        return 0;
+    }
+    return 1;
+}
+
+static void App_Leave( app_t *app )
+{
+    if ( ( *app->java )->ExceptionCheck( app->java ) ) {
+        ( *app->java )->ExceptionDescribe( app->java );         // to Android's log
+        ( *app->java )->ExceptionClear( app->java );
+    }
+    ( *app->java )->PopLocalFrame( app->java, NULL );
+}
+
+static jmethodID Method( app_t *app, const char *name, const char *form )
+{
+    return ( *app->java )->GetMethodID( app->java, ( *app->java )->GetObjectClass( app->java, app->activity ), name, form );
+}
+
+void w2c_env_Host_ShowFiles( struct w2c_env *unused )
+{
+    app_t       app;
+    jmethodID   show;
+
+    if ( App_Enter( &app ) ) {
+        show = Method( &app, "showFiles", "()V" );
+        if ( show ) {
+            ( *app.java )->CallVoidMethod( app.java, app.activity, show );
+        }
+        App_Leave( &app );
+    }
+}
+
+/* ===== A question to a server ===== */
+
+// The bytes, and 0 behind them. It may have the token, so Java's copy is made empty.
+static void TakeBody( JNIEnv *java, jbyteArray bytes, httpAnswer_t *answer )
+{
+    jbyte *from = ( *java )->GetByteArrayElements( java, bytes, NULL );
+
+    answer->size = ( *java )->GetArrayLength( java, bytes );
+    answer->body = calloc( 1, answer->size + 1 );
+    if ( from && answer->body ) {
+        memcpy( answer->body, from, answer->size );
+        Net_Wipe( from, answer->size );
+    }
+    if ( from ) {
+        ( *java )->ReleaseByteArrayElements( java, bytes, from, 0 );
+    }
+}
+
+static int Ask( app_t *app, const char *agent, const char *url, const char *post, const char *type, httpAnswer_t *answer )
+{
+    JNIEnv      *java = app->java;
+    jmethodID   ask = Method( app, "ask", "(Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;[I)[B" );
+    jbyteArray  body = NULL, given;
+    jintArray   status = ( *java )->NewIntArray( java, 1 );
+    jint        number = HTTP_NO_ANSWER;
+
+    if ( !ask || !status ) {
+        return 0;
+    }
+    if ( post ) {
+        body = ( *java )->NewByteArray( java, strlen( post ) );
+        if ( !body ) {
+            return 0;
+        }
+        ( *java )->SetByteArrayRegion( java, body, 0, strlen( post ), (const jbyte *)post );
+    }
+    given = ( *java )->CallObjectMethod( java, app->activity, ask, ( *java )->NewStringUTF( java, agent ), ( *java )->NewStringUTF( java, url ), body,
+                                         type ? ( *java )->NewStringUTF( java, type ) : NULL, status );
+    if ( ( *java )->ExceptionCheck( java ) || !given ) {
+        return 0;
+    }
+    ( *java )->GetIntArrayRegion( java, status, 0, 1, &number );
+    TakeBody( java, given, answer );
+    answer->status = number;
+    return answer->body != NULL;
+}
+
+void Http_Ask( const char *agent, const char *url, const char *post, const char *type, httpAnswer_t *answer )
+{
+    app_t   app;
+    int     done = 0;
+
+    memset( answer, 0, sizeof( *answer ) );
+    if ( App_Enter( &app ) ) {
+        done = Ask( &app, agent, url, post, type, answer );
+        App_Leave( &app );
+    }
+    if ( !done ) {
+        free( answer->body );
+        Http_Say( answer, "This app cannot ask a server." );
+    }
+}
+#endif

@@ -80,6 +80,12 @@ u32 Inside_Text( const char *text )
     return copy;
 }
 
+#ifndef __ANDROID__                                     // android.c
+void w2c_env_Host_ShowFiles( struct w2c_env *unused )
+{
+}
+#endif
+
 u32 w2c_env_Host_System( struct w2c_env *unused )       // system_t of port/sys/port.h
 {
 #if defined( ON_WINDOWS )

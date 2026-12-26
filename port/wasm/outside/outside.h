@@ -60,6 +60,11 @@ int  Sdl_ShowBox( const char *text );                   // a message; whether it
 int  Say_Box( const char *text );                       // the whole work of "wildarms --message TEXT"
 void Say_InBox( const char *text, int goesOn );         // a new run of the program that does that
 
+/* ===== android.c: only there ===== */
+
+int  Android_IsApp( void );                             // and not the program without a window, for tests
+void Android_Ended( const char *text );                 // for the app's page after the game. May be called when the program has faulted
+
 /* ===== crash.c, stop.c ===== */
 
 #define INSIDE_PREFIX   "w2c_game_"                     // of wasm2c's names for the functions of the inside

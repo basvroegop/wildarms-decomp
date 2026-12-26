@@ -75,6 +75,8 @@ void Package_MakeFolders( const char *path );           // the folders a file is
 int  Package_IsPackaged( void );
 const char *Package_FindDisc( void );                   // the disc image when --disc= does not name one
 void Package_Start( void );                             // the log to a file, and a box when the program stops
+void Package_End( void );                               // the player has ended the game: an app has to know that
+void Package_ShowFiles( void );                         // the app's own page for the disc image, the saves and the log
 void Package_SayStop( const char *text );               // that box; returns when there is none
 // Something is wrong but the game can be played: a box, after which it goes on. Before the window opens.
 void Package_Warn( const char *format, ... ) __attribute__(( format( printf, 1, 2 ) ));
@@ -268,7 +270,7 @@ int  Clock_Until( int vblank );                     // the microseconds until th
 unsigned Clock_BlankTime( int hostVBlank );         // in microseconds
 void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
-void Clock_StandStill( int on );                    // nobody sees the game: it stops where it next waits for a vertical blank, and misses nothing
+void Clock_StandStill( int on, int blanks );        // nobody sees the game: after so many vertical blanks more it stops where it next waits for one, and misses nothing
 void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with
 unsigned Clock_Worked( void );                      // microseconds of this thread's own work
@@ -319,9 +321,17 @@ extern int  quickSaveButtons[2], quickLoadButtons[2];       // settings (Input_B
 
 unsigned QuickSave_Look( unsigned held );           // the buttons now, on the game's thread; those that it keeps from the game, held or not
 void QuickSave_Frame( int isFilm );                 // the game waits for the screen: does what was asked for
+void QuickSave_Say( const char *line, const char *second );     // in its corner for a moment; 30 letters each
 void QuickSave_Finish( void );                      // waits until none is being written any more
 int  QuickSave_HasChanged( void );                  // since the last picture: what it has to show
 void QuickSave_Draw( unsigned *dots, int row, int w, int h, int more, int by );    // as Forward_DrawSign
+
+// leave.c: another app in front, and Android may end this one meanwhile
+extern int leaveNoResume;                           // the state of then is not taken up at the start (--no-resume)
+void Leave_Seen( int is );                          // on the window's thread
+void Leave_Frame( void );                           // the game waits for the screen, or the port's menu does
+int  Leave_IsAway( void );
+void Leave_Finish( void );                          // waits until that state is written
 
 /* ===== Input (input.c) ===== */
 

@@ -34,6 +34,10 @@ OUTSIDE_H := port/wasm/host.mk $(wildcard port/wasm/outside/*.h) port/sys/net.h 
 # of port/sys/ only these two are outside as well
 OUTSIDE_O := $(patsubst port/wasm/outside/%.c,$(HOST_OUT)/%.o,$(wildcard port/wasm/outside/*.c)) $(HOST_OUT)/sys/http.o $(HOST_OUT)/sys/nettext.o
 OUTSIDE_CFLAGS :=
+# Android has no curl: android.c asks Java
+ifeq ($(HOST),android)
+OUTSIDE_O := $(filter-out %/sys/http.o,$(OUTSIDE_O))
+endif
 
 # For Windows some files have another version in outside/windows/, and below them is what the 32-bit program has there for Linux' functions (port/sys/windows/).
 ifeq ($(HOST),windows)

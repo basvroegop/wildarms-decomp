@@ -30,7 +30,7 @@ with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_STORED) as to:        # the p
         to.write(path, path.relative_to(sys.argv[1]).as_posix())
 PYEND
 else
-    mkdir -p "$work/assets/licences"
+    mkdir -p "$work/assets/licences"; cp -r $app/res "$work/"
     cp /opt/apk/sdl2/LICENSE.txt "$work/assets/licences/SDL2.txt"
     python3 port/tools/makeicon.py "$work/icon.ico" "$work/res/mipmap-xxxhdpi/picture.png"
     # a launcher cuts the icon to its own shape, so the drawing goes to the borders
@@ -48,7 +48,7 @@ java -cp /opt/apk/r8.jar com.android.tools.r8.D8 --release --min-api 30 --lib /u
 echo "package"
 /opt/apk/aapt2 compile --dir "$work/res" -o "$work/res.zip"
 /opt/apk/aapt2 link -o "$work/unsigned.apk" -I /opt/apk/android-35.jar --manifest $app/AndroidManifest.xml -A "$work/assets" --min-sdk-version 30 --target-sdk-version 35 \
-    --version-code 1 --version-name "$(sed -n 's/^#define GAME_VERSION  *"\(.*\)"/\1/p' port/sys/places.h)" "$work/res.zip"
+    --version-code 2 --version-name "$(sed -n 's/^#define GAME_VERSION  *"\(.*\)"/\1/p' port/sys/places.h)" "$work/res.zip"
 python3 -I - "$work/unsigned.apk" "$work/dex/classes.dex" $libraries <<'PYEND'
 import sys, zipfile
 from pathlib import Path
