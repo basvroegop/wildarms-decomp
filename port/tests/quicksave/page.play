@@ -33,8 +33,15 @@ wait 4
 press down
 press cross
 wait 4
-press up                                            # "Back", and "Delete"
-press up
+press down                                          # "Overwrite"
+press cross
+wait 2
+press cross
+wait 10
+press cross                                         # the same one again: "Delete"
+wait 4
+press down
+press down
 press cross
 wait 2
 press cross

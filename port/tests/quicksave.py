@@ -15,7 +15,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=6 
                 when the program ends is whole too
     damaged     files as in states.py, and one with other mods: the word sends the player to the page, and the game goes on
     battle      in the middle of a turn, at 1 x and 4 x, and beside fast forward: whenever it is loaded, the same turn comes after it
-    page        on the page "Save states" it stands before a newer state, is loaded and deleted there, and is not one of the 40
+    page        on the page "Save states" it stands before a newer state, is loaded, overwritten and deleted there, and is not one of the 40
     rows        the rows in "Controller Config.": the two share a button, no other row does; the file has them, and they work
     signs       the bar and the words at 4:3, 16:10 and 21:9, on the field and in a battle: nothing else differs from the picture without, and they lie
                 on no map; and no picture in a file has them
@@ -119,7 +119,8 @@ def own():
         ('usual', (free,), 0, (('l3', SAVED), ('l3 long', LOADED))),
         ('save', (free, '--quick-load-button=none'), 0, (('l3', SAVED), ('l3 long', SAVED))),
         ('load', (free, '--quick-load-button=r3'), 0, (('l3', SAVED), ('l3 long', SAVED), ('r3', LOADED))),
-        ('r2', (free, '--quick-save-button=r2', '--quick-load-button=r3'), 1, (('r2', SAVED), ('r3', LOADED), ('all six', SAVED))),   # (it comes before the last four)
+        ('r2', (free, '--quick-save-button=r2', '--quick-load-button=r3'), 1,
+         (('r2', SAVED), ('r3', LOADED), ('all six', SAVED))),      # (R2 comes before the last four there)
         ('square', (free, '--quick-save-button2=square'), 0, (('l3', SAVED), ('l3 long', LOADED))),
         ('map', (file('own-map', 'mapbutton = l3'),), 0, ()),
         ('speed', (file('own-speed', 'speedbutton = l3'),), 0, ()),
@@ -148,7 +149,7 @@ def replaced():
     folder = folder_of('replaced-not')
     copy = OUT / 'replaced-not.mcd'
     shutil.copy(CARD, copy)
-    game = subprocess.Popen([PROGRAM, '--headless', '--skip-intro', '--fast-forward=4', '--log=sys', '--card2=none', '--card1=%s' % copy, '--states=%s' % folder,
+    game = subprocess.Popen([PROGRAM, '--headless', '--skip-intro', '--log=sys', '--card2=none', '--card1=%s' % copy, '--states=%s' % folder,
                              '--play=%sreplaced.play,slot=%d,want=1' % (PLAYS, FIELD)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log, first = '', None
     for line in game.stdout:
@@ -227,9 +228,10 @@ def page():
     log, folder = run('page', 'page.play')
     expect('page', log, (None, SAVED), ('gone', NONE))
     assert 'states: state 41 is taken up' in log, 'another one is loaded'
+    assert log.count('quick.wastate written') == 2, 'not overwritten'
     assert [path.name for path in folder.iterdir()] == ['state-01.wastate'], 'the files: %s' % list(folder.iterdir())
     compare.sheet(OUT / 'sheet-page.png', 4, *(OUT / ('page-%s.png' % name) for name in ('new', 'quick', 'choice', 'deleted')))
-    return 'first, though it is older; loaded and deleted there'
+    return 'first, though it is older; loaded, overwritten and deleted there'
 
 
 def rows():
