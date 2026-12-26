@@ -29,7 +29,7 @@ finger-lower at 620 830 620 330 18
 wait 16
 finger-lower at 620 830 620 380 18
 wait 22
-finger-lower at 900 480 900 480 6
+finger-lower at 900 636 900 636 6
 wait 16
 finger-lower card 0 6
 wait 50

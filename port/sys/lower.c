@@ -2,7 +2,8 @@
 //
 // The game knows nothing of it. While the party walks about it has the map, large (lowermap.c); in a battle the monsters, the menu of the battle and the
 // party (lowerbattle.c), or what one of its windows has to choose from (lowerlist.c); the main menu and the tools have pages too (lowermain.c), and what has to stay above
-// gets a pad below (lowerpad.c). On the title and while a film runs there is only the name. In a shop the last map stays, darker, and in a talk as it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
+// gets a pad below (lowerpad.c). On the title and while a film runs there is only the name. Above each of them, at the same place, is the bar with the buttons for the speed and the
+// save states and with the battery (lowerbar.c); a page has the rest of the screen, and its own sheet begins below the bar. In a shop the last map stays, darker, and in a talk as it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
 //
 // The picture above must not lose its pace by it. So a new one is made only when there is something new on it, and then in small steps, one while the game
 // waits for the screen (VSync, port/psyq/libetc.c): the field has up to ten a second and a battle thirty. Only whoever walks about on the map is there anew in
@@ -23,6 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "lowerbar.h"
 #include "lowertouch.h"
 
 int                     secondScreen;           // the settings
@@ -254,6 +256,8 @@ typedef struct {
     unsigned    *dots;
     int         w, h, room;
     lowerHas_t  has;
+    int         dark;                           // 0, 1 half, 2 black
+    unsigned    bar;                            // the number of the bar that it has; 0: none
     lowerPart_t changed;                        // since the one that was taken before
 } made_t;
 
@@ -262,7 +266,7 @@ static pthread_cond_t   isReady = PTHREAD_COND_INITIALIZER;
 static made_t           pictures[3];
 static made_t           *making = &pictures[0], *ready = &pictures[1], *taken = &pictures[2];
 static int              hasReady;
-static lowerHas_t       handed;                 // what the last one had
+static made_t           *last;                  // that has been handed over: nobody draws on it until the next one is. NULL: there is none
 
 static int MakeRoom( made_t *p, int w, int h )
 {
@@ -274,6 +278,7 @@ static int MakeRoom( made_t *p, int w, int h )
     p->w = w;
     p->h = h;
     p->has.number = 0;
+    p->bar = 0;
     return p->room != 0;
 }
 
@@ -286,34 +291,34 @@ static lowerPart_t Both( lowerPart_t a, lowerPart_t b )
     return a;
 }
 
-// What is other in the picture that has just been made than in the one before it.
-static lowerPart_t Changed( void )
+// What is other in the picture that has just been made than in the one before it; barH: the height of the bar.
+static lowerPart_t Changed( int barH )
 {
-    const lowerHas_t    *now = &making->has, *lists[] = { now, &handed };
-    lowerPart_t         all = { 0, 0, making->w, making->h }, some = { making->w, making->h, 0, 0 };
+    const lowerHas_t    *now = &making->has, *was = last ? &last->has : NULL, *lists[] = { now, was };
+    lowerPart_t         all = { 0, 0, making->w, making->h }, some = { making->w, making->h, 0, 0 }, bar = { 0, 0, making->w, barH };
     int                 i, k;
 
-    if ( !now->number || now->number != handed.number || now->left != handed.left || now->top != handed.top ) {
+    if ( !was || !now->number || now->number != was->number || now->left != was->left || now->top != was->top ) {
         return all;
     }
     for ( k = 0; k < 2; k++ ) {
         for ( i = 0; i < lists[k]->count; i++ ) {
             lowerPart_t spot = lists[k]->spots[i];
 
-            spot.y0 += now->down;
-            spot.y1 += now->down;
+            spot.y0 += now->down + barH;
+            spot.y1 += now->down + barH;
             some = spot.x0 < spot.x1 && spot.y0 < spot.y1 ? Both( some, spot ) : some;
         }
     }
-    return some;
+    return barH && making->bar != last->bar ? Both( some, bar ) : some;
 }
 
-static void HandOver( void )
+static void HandOver( lowerPart_t changed )
 {
     made_t *t;
 
-    making->changed = Changed();
-    handed = making->has;
+    making->changed = changed;
+    last = making;
     pthread_mutex_lock( &lock );
     if ( hasReady && ready->w == making->w && ready->h == making->h ) {     // that one is never shown
         making->changed = Both( making->changed, ready->changed );
@@ -388,7 +393,11 @@ static int                  stirredAt;          // the vertical blank since when
 static int                  darker;             // 0, 1 half, 2 black
 static const char           *shotPath;
 static int                  shotIsNow;          // of what goes to the screen in this frame, without completing the page for it
-static lowerSheet_t         sheet;              // of the last frame, its dots not to be drawn on
+static lowerSheet_t         sheet;              // of the whole screen in the last frame, its dots not to be drawn on
+static int                  barH;               // of its rows are the bar's
+static unsigned             *barDots;           // these rows, as they are when it is not dark
+static int                  barSpace;           // of those, that is
+static unsigned             barKey;             // what is on them
 static unsigned             longest, steps, all;        // of the steps, in microseconds: for the log
 
 static const lowerPage_t *WantedPage( void )
@@ -422,9 +431,51 @@ static void DarkenShare( const void *on, int who, int row, int end )
 
     (void)on;
     (void)who;
-    for ( at = row * making->w; at < end * making->w; at++ ) {
+    for ( at = ( barH + row ) * making->w; at < ( barH + end ) * making->w; at++ ) {
         making->dots[at] = darker == 2 ? 0 : making->dots[at] >> 1 & 0x7F7F7F;
     }
+}
+
+// The number of the bar as it is to be on a picture that is so dark.
+static unsigned BarNumber( int dark )
+{
+    return !barH ? 0 : dark == 2 ? 2 : LowerBar_Key( &sheet ) ^ ( dark ? 2 : 0 );
+}
+
+// It is drawn when something on it is new, and copied to each picture that has another one.
+static void PutBar( int dark )
+{
+    lowerSheet_t    on = { barDots, sheet.w, barH, sheet.by };
+    unsigned        key = LowerBar_Key( &sheet );
+    int             i;
+
+    making->dark = dark;
+    if ( making->bar == BarNumber( dark ) ) {
+        return;
+    }
+    making->bar = BarNumber( dark );
+    if ( barSpace < sheet.w * barH ) {
+        free( barDots );
+        barDots = malloc( sheet.w * barH * sizeof( *barDots ) );
+        barSpace = barDots ? sheet.w * barH : 0;
+        barKey = 0;
+    }
+    if ( barKey != key && barDots ) {
+        on.dots = barDots;
+        LowerBar_Draw( &on );
+        barKey = key;
+    }
+    for ( i = 0; i < sheet.w * barH; i++ ) {
+        making->dots[i] = dark == 2 || !barDots ? 0 : dark ? barDots[i] >> 1 & 0x7F7F7F : barDots[i];
+    }
+}
+
+static void WriteShot( void )
+{
+    if ( shotPath && *shotPath ) {
+        Screen_WritePicture( shotPath, making->dots, making->w, making->h );
+    }
+    shotPath = NULL;
 }
 
 static void Show( void )
@@ -432,16 +483,12 @@ static void Show( void )
     static unsigned count;
 
     if ( darker ) {
-        Rows_Do( DarkenShare, NULL, making->h, 64 );
+        Rows_Do( DarkenShare, NULL, making->h - barH, 64 );
         making->has.number = 0;
     }
-    if ( shotPath ) {
-        if ( *shotPath ) {
-            Screen_WritePicture( shotPath, making->dots, making->w, making->h );
-        }
-        shotPath = NULL;
-    }
-    HandOver();
+    PutBar( darker );
+    WriteShot();
+    HandOver( Changed( barH ) );
     if ( ++count % 256 == 0 ) {
         Log_Print( LOG_SYS, "second screen, picture %u: of the last 256 a step took %u us, the longest %u", count, all / steps, longest );
         longest = steps = all = 0;
@@ -457,6 +504,28 @@ static void Finish( void )
     isMaking = 0;
     isShown = 1;
     doneAt = Clock_Microseconds();
+}
+
+static void CopyShare( const void *on, int who, int row, int end )
+{
+    (void)on;
+    (void)who;
+    memcpy( &making->dots[( barH + row ) * making->w], &last->dots[( barH + row ) * making->w], ( end - row ) * making->w * sizeof( *making->dots ) );
+}
+
+// Only the bar is another one: the last picture once more, with that. Also while the page has to stay as it is, below an open menu of the port.
+static void ShowBar( int isForced )
+{
+    const lowerPart_t bar = { 0, 0, making->w, barH };
+
+    if ( !last || last->w != making->w || last->h != making->h || ( last->bar == BarNumber( last->dark ) && !isForced ) ) {
+        return;
+    }
+    Rows_Do( CopyShare, NULL, making->h - barH, 64 );
+    making->has = last->has;
+    PutBar( last->dark );
+    WriteShot();
+    HandOver( bar );
 }
 
 static void Count( unsigned began )
@@ -539,11 +608,29 @@ static void Make( const lowerSheet_t *to, unsigned now, int blank )
     } while ( ( isAll || Record_HasLower() ) && isMaking );   // a film has no clock of a player's
 }
 
+static void ForgetPages( void )
+{
+    LowerMap_Forget();
+    LowerBattle_Forget();
+    LowerList_Forget();
+    LowerMain_Forget();
+    isMaking = isShown = 0;
+}
+
+static void ForgetBar( void )
+{
+    LowerBar_Disarm();
+    free( barDots );
+    barDots = NULL;
+    barSpace = barKey = 0;
+}
+
 static void Frame( void )
 {
     static int          wasOn, lastW, lastH;
     const lowerPage_t   *wanted;
     lowerSheet_t        to;
+    int                 stays, h;
     unsigned            now = Clock_Microseconds();
     int                 blank = Clock_HostVBlanks();
 
@@ -554,11 +641,10 @@ static void Frame( void )
     }
     if ( !Lower_IsOn() ) {
         if ( wasOn ) {
-            wasOn = isMaking = isShown = 0;
-            LowerMap_Forget();
-            LowerBattle_Forget();
-            LowerList_Forget();
-            LowerMain_Forget();
+            wasOn = 0;
+            last = NULL;
+            ForgetPages();
+            ForgetBar();
             LowerTouch_Forget();
         }
         return;
@@ -569,11 +655,7 @@ static void Frame( void )
     if ( to.w != lastW || to.h != lastH ) {     // another screen
         lastW = to.w;
         lastH = to.h;
-        LowerMap_Forget();
-        LowerBattle_Forget();
-        LowerList_Forget();
-        LowerMain_Forget();
-        isShown = 0;
+        ForgetPages();
     }
     if ( to.w < SIDE_LEAST || to.h < SIDE_LEAST || ( making->w != to.w || making->h != to.h || !making->room ) ) {
         isMaking = 0;
@@ -588,20 +670,35 @@ static void Frame( void )
     if ( wanted != page ) {
         page = wanted;
         isMaking = isShown = 0;
+        LowerBar_Disarm();
         if ( page == &lowerListPage ) {
             LowerList_Return();
         }
     }
-    if ( setMenuOpen && page != &lowerPadPage ) {
-        return;                                 // what is there stays until it closes
-    }
     sheet = to;
+    stays = setMenuOpen && page != &lowerPadPage;       // what is there, until it closes
+    h = stays ? barH : LowerBar_Choose( &to );
+    if ( h != barH ) {                          // the setting is another one, or the battery is known now
+        barH = h;
+        making->bar = 0;
+        last = NULL;
+        ForgetPages();
+    }
+    LowerBar_Frame();
+    if ( stays ) {
+        ShowBar( shotPath != NULL );
+        return;
+    }
     if ( LowerTouch_Frame( &to, page, darker == 2 ) ) {
         stirredAt = blank;
         darker = 0;
     }
+    to.dots += barH * to.w;
+    to.h -= barH;
     Make( &to, now, blank );
+    to.dots = making->dots + barH * to.w;       // that may have been handed over
     Move( &to, now );
+    ShowBar( 0 );
 }
 
 void Lower_Frame( void )
@@ -610,18 +707,30 @@ void Lower_Frame( void )
     LowerMap_EndFrame();
 }
 
+lowerSpot_t Lower_At( const lowerPage_t *of, int x, int y )
+{
+    static const lowerSpot_t    nothing;
+    lowerSheet_t                to = sheet;
+
+    if ( y < barH ) {
+        return LowerBar_At( &sheet, x, y );
+    }
+    to.h -= barH;
+    return of->At ? of->At( &to, x, y - barH ) : nothing;
+}
+
 // By looking everywhere, as a finger would: so a test presses what is shown and where it is shown.
 int Lower_FindSpot( const char *what, int number, int *x, int *y )
 {
-    static const char *const    names[] = { "", "icon", "line", "card", "back", "yes", "speed", "states", "quick", "previous", "next", "trade", "tool", "menu", "tools", "key" };
+    static const char *const    names[] = { "", "icon", "line", "card", "back", "yes", "speed", "states", "save", "load", "previous", "next", "trade", "tool", "menu", "tools", "key" };
     int                         kind = 0, count = 0, sumX = 0, sumY = 0, i, atX, atY;
 
     for ( i = 1; i < sizeof( names ) / sizeof( *names ); i++ ) {
         kind = strcmp( what, names[i] ) ? kind : i;
     }
-    for ( atY = 0; Lower_IsOn() && page && page->At && isShown && atY < sheet.h; atY += 3 ) {
+    for ( atY = 0; Lower_IsOn() && page && isShown && atY < sheet.h; atY += 3 ) {
         for ( atX = 0; atX < sheet.w; atX += 3 ) {
-            lowerSpot_t spot = page->At( &sheet, atX, atY );
+            lowerSpot_t spot = Lower_At( page, atX, atY );
 
             if ( spot.what == kind && kind && spot.number == number ) {
                 sumX += atX;
@@ -654,6 +763,7 @@ void Lower_TakenUp( void )
     LowerList_Forget();
     LowerMain_Forget();
     LowerTouch_Forget();
+    LowerBar_Disarm();
 }
 
 /* ===== The menu of a battle ===== */

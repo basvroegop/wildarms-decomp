@@ -1,0 +1,24 @@
+# battery.play -- the battery on the second screen, full, low, being charged and unknown, and while the screen goes dark; $name-STEP-lower.png     slot=N name=PATH
+include port/tests/load.play
+wait 60
+shot-lower $name-off-lower.png
+battery 100
+shot-lower $name-b100-lower.png
+battery 16
+shot-lower $name-b16-lower.png
+battery 15
+shot-lower $name-b15-lower.png
+battery 3
+shot-lower $name-b3-lower.png
+battery 50,charging
+shot-lower $name-charging-lower.png
+battery 50
+shot-lower $name-b50-lower.png
+wait 3800
+shot-lower $name-half-lower.png
+battery 49
+shot-lower $name-half2-lower.png
+wait 36500
+battery 48
+shot-lower $name-black-lower.png
+stop

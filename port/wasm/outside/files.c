@@ -439,11 +439,18 @@ WASI( path_readlink )( UNUSED, u32 folder, u32 path, u32 length, u32 to, u32 siz
     return Moved( readlinkat( Folder( folder ), Path( path, length, name ), At( to ), size ), used );
 }
 
+// On Android the group is the device's file managers and a computer at the cable: without the right to write they cannot put a mod into the folder that the game has made for it
+#ifdef __ANDROID__
+#define FOLDER_MODE     0775
+#else
+#define FOLDER_MODE     0755
+#endif
+
 WASI( path_create_directory )( UNUSED, u32 folder, u32 path, u32 length )
 {
     char name[PATH_ROOM];
 
-    return RESULT( mkdirat( Folder( folder ), Path( path, length, name ), 0755 ) );
+    return RESULT( mkdirat( Folder( folder ), Path( path, length, name ), FOLDER_MODE ) );
 }
 
 WASI( path_unlink_file )( UNUSED, u32 folder, u32 path, u32 length )

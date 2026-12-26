@@ -97,6 +97,11 @@ static const char *PathOf( int number )
     return path;
 }
 
+int StateFile_IsThere( int number )
+{
+    return *folder && !access( PathOf( number ), F_OK );
+}
+
 static unsigned DiscSum( void )
 {
     static unsigned sum;

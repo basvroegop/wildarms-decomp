@@ -239,6 +239,7 @@ static void Usage( void )
         "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
         "  --weakness-asks  with --enemy-weakness=analyzed: a \"?\" at an enemy whose weakness Analyze has not told yet\n"
         "  --second=WxH     there is a second screen of so many dots; with a window it is one more\n"
+        "  --battery=N[,charging]  its battery has N per cent: for tests, on Android the system says it\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --cores=N        N threads draw together, whatever the machine has: 1 to 6\n"
         "  --frames=N       stop after N frames\n"
@@ -336,6 +337,7 @@ int main( int argc, char **argv )
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
         } else if ( !strncmp( a, "--second=", 9 ) && Lower_ParseSize( a + 9 ) ) {
+        } else if ( !strncmp( a, "--battery=", 10 ) && Lower_ParseBattery( a + 10 ) ) {
         } else if ( !strncmp( a, "--touch-screen=", 15 ) && Touch_ChooseScreen( a + 15 ) ) {
         } else if ( !strncmp( a, "--cores=", 8 ) && atoi( a + 8 ) > 0 ) {
             rowsThreads = atoi( a + 8 );

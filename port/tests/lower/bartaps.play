@@ -1,0 +1,81 @@
+# bartaps.play -- what a tap on "Quick save" and "Quick load" does, and what two do; $name-STEP-lower.png     slot=N name=PATH, --states=FOLDER that is empty
+# In the field a frame is a vertical blank: 180 of them are the three seconds.
+include port/tests/load.play
+wait 60
+say one tap
+finger-lower save
+wait 60
+shot-lower $name-armed-lower.png
+wait 130
+shot-lower $name-late-lower.png
+say the second one too late
+finger-lower save
+wait 20
+say a tap elsewhere
+finger-lower at 620 600
+finger-lower save
+wait 20
+say the speed between
+finger-lower speed
+finger-lower speed
+finger-lower save
+wait 20
+say too long, and slid away
+finger-lower save 0 40
+finger-lower at 620 600
+finger-lower save
+finger-lower at 620 70 860 70 6
+wait 190
+say two taps
+finger-lower save
+wait 100                                        # and not at once
+finger-lower save
+wait 60
+shot-lower $name-saved-lower.png
+say one to save and one to load
+finger-lower save
+finger-lower load
+finger-lower save
+finger-lower load
+wait 190
+say one to load
+finger-lower load
+shot-lower $name-load-lower.png
+wait 190
+say another page
+finger-lower save
+press triangle
+until running & 4 max 60
+wait 30
+shot-lower $name-page-lower.png
+finger-lower save
+wait 200
+say two in the main menu
+finger-lower save
+finger-lower save
+wait 60
+press circle
+until running !& 4 max 60
+wait 30
+say two to load
+finger-lower load
+finger-lower load
+wait 100
+say the port's page
+finger-lower save
+finger-lower states
+wait 20
+shot-lower $name-dark-lower.png
+finger-lower at 620 70                          # both are dark there
+finger-lower at 620 70
+finger-lower at 860 70
+finger-lower at 860 70
+wait 20
+press circle
+wait 60
+say its page is closed
+finger-lower save
+wait 20
+shot-lower $name-end-lower.png
+say end
+stop

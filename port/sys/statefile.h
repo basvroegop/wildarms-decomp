@@ -28,6 +28,7 @@ void StateFiles_Init( int playerFile );         // playerFile: the run may use t
 const char *StateFiles_Folder( void );          // "" when there is none for this run
 int  StateFiles_Free( void );                   // the first number that has no file, or 0
 
+int  StateFile_IsThere( int number );          // whatever is in it
 void StateFile_Look( int number, stateFile_t *to );         // without the state itself; what was in "to" is freed
 int  StateFile_ReadParty( int number, momentMember_t to[3] );       // this does unpack it: for one at a time. 0 when it cannot be read
 

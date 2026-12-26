@@ -117,6 +117,19 @@ void QuickSave_Finish( void )
     }
 }
 
+static int isKnown;                                     // whether there is a quick save
+
+int QuickSave_IsThere( void )
+{
+    static int is;
+
+    if ( !isKnown ) {
+        is = StateFile_IsThere( STATE_QUICK );
+    }
+    isKnown = !setMenuOpen;                             // on its pages it can be deleted
+    return is;
+}
+
 static void TellHowItWent( void )
 {
     int isNew;
@@ -129,6 +142,7 @@ static void TellHowItWent( void )
     isWritten = 0;
     pthread_mutex_unlock( &lock );
     if ( isNew ) {
+        isKnown = 0;
         QuickSave_Say( *wrongWith ? "Not saved:" : "Quick saved", wrongWith );
     }
 }
@@ -153,7 +167,7 @@ static void Want( int what )
     }
 }
 
-// The button on the second screen (lowertouch.c), which has its bar with it.
+// The buttons on the second screen (lowerbar.c), which ask for a second tap themselves.
 void QuickSave_Ask( int isLoad )
 {
     Want( isLoad ? LOAD : SAVE );

@@ -184,6 +184,8 @@ end
 # the pages above, with the pad: Options, "Screen", and the port's own three
 finger-lower icon 7
 wait 16
+finger-lower at 500 800 500 500 10
+wait 60
 finger-lower line 5
 wait 40
 shot $name-screen.png

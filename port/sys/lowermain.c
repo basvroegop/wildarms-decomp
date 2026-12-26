@@ -15,12 +15,12 @@
 
 // All sizes are the console's dots
 #define GAP             2
-#define HEAD_H          18
+#define HEAD_H          17
 #define STATUS_HEAD_H   36
 #define FOOT_H          32
 #define BACK_W          50
 #define SWITCH_W        44
-#define CARD_H          72
+#define CARD_H          68
 #define ALL_W           122                     // "The whole party"
 #define ALL_H           40
 #define TILE_MOST       90
@@ -110,33 +110,33 @@ static void DrawMember( const lowerSheet_t *to, const part_t *part, int x, int y
         Lower_Dim( to, x + 6 * by, y + 5 * by, FACE_W * by, FACE_H * by );
     }
     if ( part->number == 0 && menu.tool.w ) {
-        Lower_Sprite( to, x + 10 * by, y + 39 * by, by, &menu.tool );
+        Lower_Sprite( to, x + 10 * by, y + 37 * by, by, &menu.tool );
     }
-    Lower_Write( to, left, y + 5 * by, LETTERS_WHITE, of->name );
-    Lower_WriteHp( to, right, y + 16 * by, of->hp, of->maxHp );
-    Lower_Bar( to, left, y + 28 * by, ( part->w - 38 ) * by, 5 * by, of->maxHp > 0 ? (float)of->hp / of->maxHp : 0 );
-    Lower_Write( to, left - 3 * by, y + 33 * by, LETTERS_WHITE, "MP" );      // three figures and three of them fit behind it
-    Lower_WriteHp( to, right, y + 33 * by, of->mp, of->maxMp );
+    Lower_Write( to, left, y + 4 * by, LETTERS_WHITE, of->name );
+    Lower_WriteHp( to, right, y + 15 * by, of->hp, of->maxHp );
+    Lower_Bar( to, left, y + 27 * by, ( part->w - 38 ) * by, 5 * by, of->maxHp > 0 ? (float)of->hp / of->maxHp : 0 );
+    Lower_Write( to, left - 3 * by, y + 31 * by, LETTERS_WHITE, "MP" );      // three figures and three of them fit behind it
+    Lower_WriteHp( to, right, y + 31 * by, of->mp, of->maxMp );
     snprintf( text, sizeof( text ), "Lv %d", of->level );
-    Lower_Write( to, left, y + 45 * by, LETTERS_WHITE, text );
-    Lower_Write( to, x + 7 * by, y + 57 * by, LETTERS_WHITE, of->plan );
-    Lower_States( to, x + 7 * by, y + 59 * by, of->states, 8 );
+    Lower_Write( to, left, y + 42 * by, LETTERS_WHITE, text );
+    Lower_Write( to, x + 7 * by, y + 52 * by, LETTERS_WHITE, of->plan );
+    Lower_States( to, x + 7 * by, y + 54 * by, of->states, 8 );
 }
 
 static void DrawIcon( const lowerSheet_t *to, const part_t *part, int x, int y )
 {
     const lowerIcon_t   *icon = &menu.icons[part->number];
-    int                 by = to->by, large = ( part->h - MENU_LETTER_H - 8 ) * by / 16, i;
+    int                 by = to->by, large = ( part->h - MENU_LETTER_H - 2 ) * by / 16, i;
     int                 left, top;
 
     large = large > 3 * by ? 3 * by : large < by ? by : large;
     left = x + ( part->w * by - icon->side * large ) / 2;
-    top = y + ( part->h * by - ( MENU_LETTER_H + 1 ) * by - 16 * large ) / 2 + ( 16 - icon->side ) * large / 2;
+    top = y + ( ( part->h - MENU_LETTER_H - 1 ) * by - 16 * large ) / 2 + by + ( 16 - icon->side ) * large / 2;
     Window( to, part, x, y );
     for ( i = 0; i < LOWER_PIECES && icon->pieces[i].sprite.w; i++ ) {
         Lower_Sprite( to, left + icon->pieces[i].x * large, top + icon->pieces[i].y * large, large, &icon->pieces[i].sprite );
     }
-    Lower_Write( to, x + ( part->w - (int)strlen( icon->name ) * MENU_LETTER_STEP ) * by / 2, y + ( part->h - MENU_LETTER_H - 3 ) * by, LETTERS_WHITE, icon->name );
+    Lower_Write( to, x + ( part->w - (int)strlen( icon->name ) * MENU_LETTER_STEP ) * by / 2, y + ( part->h - MENU_LETTER_H - 2 ) * by, LETTERS_WHITE, icon->name );
 }
 
 static void DrawHelp( const lowerSheet_t *to, const part_t *part, int x, int y )
@@ -476,7 +476,7 @@ static void Join( const lowerSheet_t *to )
         }
     }
     for ( i = 0; i < layout.buttonCount; i++ ) {
-        LowerTouch_DrawButton( to, &layout.buttons[i], 0 );
+        LowerTouch_DrawButton( to, &layout.buttons[i] );
     }
 }
 
