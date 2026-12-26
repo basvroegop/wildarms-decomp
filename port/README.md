@@ -128,6 +128,9 @@ the opening film, the title. Options, most of them for tests:
 | `--disc-files=FOLDER` | writes the files of the disc there, but for films and speech, with `places.txt`: where the numbers of items, monsters and chests are, for who makes a patch; and ends |
 | `--mod-music=MOD:FOLDER` | writes all music that a mod takes from the disc of another game as WAV files to the folder, with `list.txt`, and ends: see "Music of Wild Arms 2" |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
+| `--touch=alone`, `--touch=always`, `--touch=never` | on Android: buttons on the screen while there is no controller (the default), always, or never, see "Buttons on the screen" |
+| `--touch-size=SIZE`, `--touch-transparency=MUCH` | `small`, `normal` or `large`; `low`, `normal` or `high` |
+| `--touch-screen=DPI[,LEFT,TOP,RIGHT,BOTTOM]` | the same on a computer, for tests: a window that takes fingers, with so many dots per inch and so many taken at its edges |
 | `--second-screen` | there is a picture on a second screen too (`--no-second-screen`, the default), see "A second screen" |
 | `--second=1240x1080` | there is a second screen, of that size: on a desktop in a window of its own, in a test for `shot-lower` |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
@@ -635,6 +638,9 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | Controller | *Controller Config.* | | the original's screen, with the buttons of the speed and of the maps |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
+| | Touch buttons, on Android only | `touch = alone` (no controller), `always` or `never` | alone |
+| | Touch button size, on Android only | `touchsize = small`, `normal` or `large` | normal |
+| | Touch transparency, on Android only | `touchtransparency = low`, `normal` or `high` | normal |
 | Map, under "Location Map" | Minimap | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
 | | Map style | `maplook = tiles` or `flat` | tiles: the game's own picture |
 | | Minimap locations | `maprooms = seen` or `whole` | seen: only what has been seen |
@@ -1217,6 +1223,27 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
 - **On Android** (`Second.java`) it is a `Presentation` on the first display marked for one, without the focus: else a touch below would take the controller away from the game. Fingers come from there by `Game.touchedSecond` into a queue (`port/sys/lowertouch.c`), which the game's thread reads once a frame; on a desktop the mouse in that window is one. It goes when the setting is switched off, the game is not seen or the display goes, and then everything is above as before.
 
 `port/tests/lower.py` tries it, without a device.
+
+## Buttons on the screen
+
+On Android, for who has no controller (user, 2026-12-26). `port/sys/touch.c`: where they are, what the fingers do and their picture; `window.c` tells it of the screen and the fingers and lays the picture over the game's. The game, the port's menus and the maps get buttons as from a controller and know nothing of it.
+
+- **What there is**: the four directions, the four faces, L1, L2, R1, R2, SELECT and START; and three small ones at the top for the port's own things: the settings (L3 and R3 together on a controller), the speed (fast forward on and off, in a battle the next speed; where fast forward is "Off" it begins with 2x) and the quick
+  save (a tap saves, held it loads, as with its button; the player can take that button away, and then this one is gone too).
+- **When**: "Touch buttons" on the page "Controller": "No controller" (the default), "Always", "Never". By itself they are there as long as no controller is connected, go as soon as one is, and come back with the last one. Controls that are part of a handheld count as a controller, so on a Thor they are never seen by themselves.
+  A remote control with a cross and one button does not count, for nobody can play with it, nor do volume keys; a keyboard counts from the first key that means something in the game until the next finger. Two more lines: how large, and how much of the game shows through.
+- **Where**: counted in half millimetres by the screen's own dots per inch, so they are as large on every screen: a face 11 mm, the directions 28, a shoulder 14 x 8; "Small" and "Large" are 0.85 and 1.2 times that, and on a screen too low for them they shrink. In the black sides of a 4:3 picture where these are wide enough (a phone
+  of 20:9), clear of the camera and of round corners as far as Android tells of them; on a tablet a little higher, where the thumbs are. At the height of the directions the sides are asked for from Android, so that a thumb there does not mean "back".
+- **What fingers do**: the thumb slides from direction to direction, eight of them, the straight ones a little wider than the slanting ones, and one that trembles on a border does not press again and again; over the faces and from L1 to L2 in the same way. A finger belongs to the group it came down on: a thumb that slips off keeps what
+  it holds, and one that came down on the picture presses nothing, wherever it goes. Ten at once. The shortest tap is held for 50 ms, or a battle would miss it.
+- **The port's own menus** take taps too while no controller plays: the first on a row goes there and shows its help, the second presses it; on a value's left or right side it changes that; on an arrow at the end of a list it turns the page. The keys for typing a name or a password take the first tap.
+- **Off, or with a controller, nothing is different**: the same dots in the window and the same memory of the console (`touch.py same`).
+- On a computer `--touch-screen=DPI[,LEFT,TOP,RIGHT,BOTTOM]` makes the window such a screen, for tests: so many dots per inch, and so many taken at its edges.
+
+`port/tests/touch.py` tries it, without a device; its pictures of 20:9, 16:9 and 4:3 are in `build/port/touch/`. Not tried with real fingers.
+
+**To put the buttons elsewhere by hand** (not made): the places are one table of corners in half millimetres that `PlaceAll` fills, so a player's own would be a second one, a line in the settings file for each shape of screen, and a page on which a finger drags a group (directions, faces, shoulders and the rest each as one) and pinches
+it larger. The table and the file are little; the page with its limits (nothing outside, nothing over another) is most of it.
 
 ## Button symbols
 
@@ -2334,6 +2361,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; the party's bars in the same ways, for three, two and one of them, in a leap, on a knee, after "Formation", fallen and revived, and with a state from before the blow; `sheet-party.png` for those; two minutes with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
 | `idle.py` | fighters that breathe in the menu: 27 battles, all windows and any buttons, off and on, the same to the byte at 420 moments, in the menus too; off, the same as an older program (`BEFORE=FILE`); in every eighth group of monsters (`ALL=1`: in all) they move; for every state of a unit who moves in the menu and whom the game moves outside of it; no jump when the menu closes; bars and marks stand still; save states; "60 fps"; other shapes; what it costs; `sheet.png` to look at; some ten minutes with `JOBS=6`; its scripts are in `idle/` |
+| `touch.py` | buttons on the screen: where they are on 13 screens in three sizes and what any fingers do to them (`touch_test.c`, without the game); told fingers in the program's window: every button, two thumbs, the speed and the quick save; a controller that comes and goes, a remote control; the settings menu with a finger only; the same memory and the same window with them off or with a controller; pictures of three shapes to look at; its scripts are in `touch/` |
 | `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; that the arrow goes on in every frame of a walk by even steps, also where the map goes along; told fingers in a battle's ring, its windows, at targets and on the buttons, and those that have to do nothing; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |

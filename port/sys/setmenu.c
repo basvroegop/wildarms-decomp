@@ -1105,6 +1105,7 @@ static void Run( void )
     problem = NULL;
     isWithin = 0;
     OpenPage();
+    Touch_TakeTap( &tapX, &tapY );                      // one on the large map was not for here
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
         Screen_ShowInstead( canvas, CANVAS_W / detail, HEIGHT * scaleY / detail, 2 * beside, detail );

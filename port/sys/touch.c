@@ -93,8 +93,8 @@ static const struct {
     [SELECT] = { ALONE, MIDDLE_W, SMALL_H, BUTTON_SELECT, SYMBOL_SELECT },
     [START] = { ALONE, MIDDLE_W, SMALL_H, BUTTON_START, SYMBOL_START },
     [SETTINGS] = { ALONE, SMALL_W, SMALL_H, BOTH_STICKS, -1 },
-    [SPEED] = { ALONE, SMALL_W, SMALL_H, 0, -1 },               // the player has chosen the buttons of these two, see ButtonOf
-    [SAVE] = { ALONE, SMALL_W, SMALL_H, 0, -1 },
+    [SPEED] = { ALONE, SMALL_W, SMALL_H, BUTTON_SPEED, -1 },
+    [SAVE] = { ALONE, SMALL_W, SMALL_H, 0, -1 },                // the player has chosen its button, see ButtonOf
 };
 
 static struct { int x, y; }     places[PLACES]; // the upper left corners, in cells
@@ -109,7 +109,7 @@ static unsigned FirstOf( const int numbers[2] )
 // 0: the player has given it no button, and then it is not there.
 static unsigned ButtonOf( int place )
 {
-    return place == SPEED ? FirstOf( speedButtons ) : place == SAVE ? FirstOf( quickSaveButtons ) : kinds[place].button;
+    return place == SAVE ? FirstOf( quickSaveButtons ) : kinds[place].button;
 }
 
 static int IsThere( int place )
@@ -407,7 +407,7 @@ void Touch_SetScreen( int w, int h, double dpi, const int edges[4] )
 {
     static int      lastSize = -1, lastButtons;
     const int       *e = byOption ? optionEdges : edges;
-    int             buttons = !FirstOf( speedButtons ) + 2 * !FirstOf( quickSaveButtons );
+    int             buttons = !FirstOf( quickSaveButtons );
 
     if ( w == screen.w && h == screen.h && dpi == screen.dpi && e[0] == screen.left && e[1] == screen.top && e[2] == screen.right && e[3] == screen.bottom
          && touchSize == lastSize && buttons == lastButtons ) {
@@ -652,7 +652,7 @@ static void DrawButton( int place, unsigned held )
 
     isLit = ( held & button ) == button;
     if ( place != SETTINGS && ( held & BOTH_STICKS ) == BOTH_STICKS && button & BOTH_STICKS ) {
-        isLit = 0;                              // the sticks are its two buttons, and these two may have one of them each
+        isLit = 0;                              // the sticks are its two buttons, and the quick save may have one of them
     }
     set = set == SYMBOLS_KEYBOARD ? SYMBOLS_PLAYSTATION : set;
     if ( symbol < 0 ) {

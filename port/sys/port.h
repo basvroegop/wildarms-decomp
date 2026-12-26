@@ -309,12 +309,12 @@ typedef struct {
     unsigned    sticks;                             // pressed since both were free
 } press_t;
 
-unsigned Speed_Buttons( void );                     // those of speedButtons that are neither the map's nor needed by the game
+unsigned Speed_Buttons( void );                     // those of speedButtons that are neither the map's nor needed by the game, and BUTTON_SPEED
 int  Press_Counts( press_t *press, unsigned held, unsigned own );
 int  Forward_FoundButton( void );                   // while "Controller Config." is open: a button the game does not know, or 0
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 int  Forward_IsOn( void );
-void Forward_Toggle( void );                        // on or off, whatever the buttons are; when the setting is "Off" it becomes twice as fast
+void Forward_Toggle( void );                        // on or off by a finger, whatever the buttons are; when the setting is "Off" it becomes twice as fast
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
 
@@ -389,6 +389,7 @@ void Leave_Finish( void );                          // waits until that state is
 #define BUTTON_RCTRL        0x2000000
 #define BUTTON_F5           0x4000000
 #define BUTTON_F9           0x8000000
+#define BUTTON_SPEED        0x10000000              // on a phone's screen (touch.c): as speedButtons, whatever they are
 #define BOTH_STICKS         ( BUTTON_L3 | BUTTON_R3 )   // together they open the settings menu
 #define GAME_BUTTONS        ( 0xFFFF & ~BOTH_STICKS )
 #define TO_TITLE            ( BUTTON_SELECT | BUTTON_START | BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2 )    // the game's way there

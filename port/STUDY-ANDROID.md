@@ -193,11 +193,11 @@ A lane of the port took an agent like me one to three hours so far, and these sh
 1. **A picture on the Thor.** *(Done.)* The package without Google's SDK, SDL2 with its Java, the game's library inside, *for the user's own device only and never passed on*. Window, sound, controller, disc sent by adb; `speed.sh` there. *Can go wrong:* the package's tools; sound that comes late; the letters of the buttons.
 2. **An app and not a program.** *(Done; `port/tests/android_device.py` tries it on the Thor.)* Background and return, a state when it is ended, Back, message boxes, log, achievements, the picker for the disc image, saves out and in. *Can go wrong:* the picture after a return; the picker on a card.
 3. **The second screen.** First a picture that stands still, on the real one; then the maps parted from their pages; then the party; the setting. *Can go wrong:* the focus; sleep and waking up; the firmware's own ideas about the lower screen.
-4. **Touch on it**, and what playing has shown.
+4. **Touch on it**, and what playing has shown. *(Built; the real finger is still to come.)*
 5. **The app builds the game.** zig and the rest in the app, Setup's list with a target more, the bar, the test in a second process, the update of the app with a new building. *Can go wrong:* most of all this one: zig in an app's sandbox, memory. So **one hour of it comes with lane 1**: starting `libzig.so` in the app and compiling one file (`port/android/zigtest/`, `thor.sh zigtest`).
 6. **For others.** The key and where it is kept, the registration, the page, other devices: one screen, a phone with a controller.
 
-Not in it: buttons drawn on the screen for playing without a controller; Android TV; x86.
+Since then, asked for by the user (2026-12-26) and **built**: buttons on the screen for playing without a controller, `README.md`, "Buttons on the screen". Not tried on a phone. Not in it: Android TV; x86.
 
 ## For the user to decide
 
@@ -212,6 +212,7 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 ## Not known
 
 - Delay of the sound and the buttons, heat, battery, both screens at once; whether zig in the app also gets through the whole game, with the memory that it wants.
+- The buttons on the screen under real thumbs: whether they are large enough and well placed, on a phone with a camera in its corner and on a tablet; whether Android's gestures at the sides stay away from them as asked; how a quick double tap feels.
 - The app on Android 11, 12, 14 and later, on a display with a camera in it, and with the disc image on a memory card or in a cloud: only the copy that goes away in the middle was tried, on a computer.
 - The page by the buttons of the real controller: the test sends their key codes, not from a controller. Android's own picker opens its keyboard over everything when a name is asked for; the controller's B takes it away.
 - Whether the Thor's lower screen really refuses nothing: what is said of it here is from others' code and notes, some made with the device in hand, some not.

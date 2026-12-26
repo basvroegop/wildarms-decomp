@@ -18,6 +18,7 @@
 // Only WILDARMS.EXE goes faster, the game itself. The films, the title that waits for the end of its music, the logos and the
 // demonstration keep their own time (Program_IsPlayed).
 #include "port.h"
+#include "touch.h"
 #include "../include/controller.h"
 #include "../include/state.h"
 
@@ -27,7 +28,7 @@ int                     speedButtons[2] = { NUMBER_R3, NUMBER_TAB };
 static int              switched;
 static int              ended;                          // Forward_End
 static unsigned         taken;
-static press_t          press;
+static press_t          press, touched;
 
 void Forward_End( void )
 {
@@ -104,7 +105,7 @@ unsigned Speed_Buttons( void )
             own |= Input_ButtonOf( speedButtons[i] );
         }
     }
-    return own & ~Controller_Needs( own & GAME_BUTTONS );
+    return ( own & ~Controller_Needs( own & GAME_BUTTONS ) ) | BUTTON_SPEED;
 }
 
 unsigned Forward_Look( unsigned held )
@@ -116,21 +117,26 @@ unsigned Forward_Look( unsigned held )
         Try( held );
     } else if ( forwardSpeed && Program_IsPlayed() && !BattleSpeed_InBattle() ) {
         taken = Speed_Buttons();
-        if ( !taken && !Lower_IsOn() ) {
-            switched = 0;                               // nothing could end it; the second screen has a button of its own
+        if ( taken == BUTTON_SPEED && !Lower_IsOn() && !Touch_IsShown() ) {
+            switched = 0;                               // nothing could end it
         }
+        taken &= ~BUTTON_SPEED;
     }
     if ( Press_Counts( &press, held, isOthers ? 0 : taken ) ) {
         switched = !switched;
     }
+    if ( Press_Counts( &touched, held, isOthers || controllerOpen || !Program_IsPlayed() || BattleSpeed_InBattle() ? 0 : BUTTON_SPEED ) ) {
+        Forward_Toggle();
+    }
     return isOthers ? held : held & ~taken;
 }
 
-// The button on the second screen. It has to do something when fast forward is "Off" too.
+// The button for a finger, on the second screen or over the picture (touch.c). It has to do something when fast forward is "Off" too.
 void Forward_Toggle( void )
 {
     switched = !switched || !forwardSpeed;
     forwardSpeed = forwardSpeed ? forwardSpeed : 1;
+    Log_Print( LOG_SYS, "fast forward: %s", switched ? "on" : "off" );
 }
 
 unsigned Forward_Taken( void )
@@ -206,4 +212,4 @@ void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by )
 
 STATE_PART( 1, switched );
 STATE_OUT( "settings", forwardSpeed, speedButtons );
-STATE_OUT( "of the buttons that are held now", ended, taken, press, tried, found );
+STATE_OUT( "of the buttons that are held now", ended, taken, press, touched, tried, found );
