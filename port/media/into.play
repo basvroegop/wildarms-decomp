@@ -1,0 +1,15 @@
+# into.play -- the way into a battle, until its menu is open:  place.play's; encounter backdrop wipe (1: the whirl of special battles) hold seed name
+include port/media/place.play
+random seed
+hold right
+wait 30
+record $name.film
+wait 50
+hold none
+poke fldEncounter+16:1 = wipe
+battle encounter backdrop
+until running & 0x04000000 max 100
+menu
+wait hold
+record
+stop

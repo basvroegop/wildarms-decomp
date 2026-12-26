@@ -1,0 +1,10 @@
+# turn.play -- part of fight.play: a turn, and the menu after it:  alone hold
+if alone == 1
+    turn alone max 3000
+else
+    turn max 3000
+end
+if running & 0x40000000
+    menu
+    wait hold
+end

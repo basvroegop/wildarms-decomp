@@ -2318,6 +2318,31 @@ that never rest. There are 66 for each.
 version 3 are refused, and the 16-bit mode was never tried: this disc has only version 2 and 24 bits. The logos and the title are interlaced on the
 console; here all 480 lines are shown at once.
 
+## Pictures and films to show the port
+
+`--record=FILE`, after `--fast`, writes what the screen shows to `FILE`, picture by picture, and the sound to `FILE.wav` (`port/sys/record.c`). In a script of the scripted player
+`record FILE` begins a film and `record` ends it. With `--fast` time goes on by whole vertical blanks, so no picture is ever left out or shown twice, however slow the machine is, and two runs of a
+script that differ only in what is on the screen can be laid side by side.
+
+- A picture is a PPM of 4 x 4 dots for one of the console's (3 x 3 at 3 x), with all that the player sees: pages, signs, bars, the pictures between of "60 fps". The first one says how large all of them are.
+- That is 300 MB a second at 16:9, so `FILE` should be a pipe: `mkfifo f; ffmpeg -framerate 60000/1001 -f image2pipe -c:v ppm -i f ... & build/port/wildarms --headless --fast --record=f ...`
+- Fast forward and the speed of battles are in the film as the player sees them: the pictures in between are left out and the music keeps its pace.
+- With a second screen (`--second=1240x1080 --second-screen`) its pictures go to `FILE.lower`, as many of them and each complete.
+- `along right 100 up 60` in a script walks as somebody with a pad does: each direction held without a gap, the next one pressed just before the last is let go. `walk` and `go` steer by single dots and look like it.
+- `port/tests/record.py` looks whether all of that is so.
+
+`port/media/make.py` makes the pictures and films of the page on GitHub: every scene is a script in `port/media/` with its options, listed in `scenes.py` under the headings of the text (`headings.py`). It needs
+the image `wildarms-media` (`port/docker/Dockerfile.media`: the one of the tests with Debian's `ffmpeg`) and the memory cards in `build/port/cards`.
+
+    docker build -t wildarms-media -f port/docker/Dockerfile.media port/docker
+    LOOK=30 python3 port/media/make.py 07       # sheets of the films of heading 7, to choose from: build/port/media/work/
+    JOBS=2 python3 port/media/make.py 07        # all of it: build/port/media/out/, a small film for a free account on GitHub beside each, and masters for a trailer
+    python3 port/media/index.py build/port/media/out        # the page that shows them, index.html
+
+The mod with the music of Wild Arms 2 is only in when `build/port/media-mods/wa2.zip` is there (with that game's disc); the film with that music goes to `for-you-only/`. The achievements are made up and come from the pretend server of the tests.
+
+All of it is the game's: nothing of what comes out goes into git. After a change of the port the scenes of its heading are made again with one line.
+
 ## Tests
 
 `--play=FILE` lets a scripted player press the buttons. Its commands are listed at the top of `port/sys/play.c`: it waits for
@@ -2365,6 +2390,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `music.py` | a mod's own music, with sound files made by the test: sample for sample over the seams, fades, tracks, a battle, the game's course the same with it and without, states either way, lists with faults, damaged files by the thousand, the page, the device; `windows` and `wasm` for the other two programs. Needs the image `wildarms-test` |
 | `othermusic.py` | music from another game's disc, with tiny discs made by the test: pitch, length, seams, packed tunes, recorded sound, images in a `.zip`, damaged discs by the thousand; with the real disc (`WA2=FILE`) every piece of the mod. `windows` and `wasm` for the other two programs |
 | `quicksave.py` | quick save and quick load: pressed, held and let go in between, buttons of their own and shared, held over the load; where they say "Not now"; replaced, not to be written, damaged, with other mods; in the middle of a turn at every speed; the page, the rows in "Controller Config.", the bar and the words in every shape; and by the clock that no picture comes later; a minute with JOBS=6; its scripts are in `quicksave/` |
+| `record.py` | films of the game (`--record`): the same game with it and without, every picture there and the sound as long, that of a second screen, at 4 x and with "60 fps", in half a minute |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
@@ -2452,6 +2478,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/sys/windows/`: what Windows does differently; see "For Windows". Its icon is drawn by `port/tools/makeicon.py`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
+- `port/media/`: the pictures and films that show the port to people ("Pictures and films to show the port").
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files; `musiclevels.py`, which measures with it how loud each piece of the music is, for `port/sys/musiclevels.c`.
 - `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.

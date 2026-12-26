@@ -1,0 +1,46 @@
+# fly.play -- boards one of the three vehicles and rides or flies:  slot kind (0..2) take (1: takes off) name
+include port/tests/load.play
+let riding : gameState+0x410@+18:s2
+let record = kind * 12
+let vehicleX : gameState+0x444+record:s4
+let vehicleZ : gameState+0x448+record:s4
+let side = 0
+loop 4
+    if riding == 0
+        let toMap = 0
+        let toX = vehicleX
+        let toZ = vehicleZ
+        let toDir = 0
+        if side == 0
+            let toZ = toZ + 24
+        end
+        if side == 1
+            let toX = toX - 24
+        end
+        if side == 2
+            let toZ = toZ - 24
+        end
+        if side == 3
+            let toX = toX + 24
+        end
+        include port/tests/goto.play
+        wait 60
+        loop 3
+            if riding == 0 and running !& 3
+                try walk vehicleX vehicleZ max 40
+                press cross
+                wait 30
+            end
+        end
+        let side = side + 1
+    end
+end
+until running !& 3 max 600
+wait 60
+record $name.film
+wait 40
+hold square 30
+wait 90
+along up 200 up+right 130 up 150 up+left 150 up 200
+record
+stop

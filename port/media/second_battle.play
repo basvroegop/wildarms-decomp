@@ -1,0 +1,41 @@
+# second_battle.play -- a battle fought with the buttons, for the second screen: the ring, a target, a skill, and what comes of it:  slot encounter backdrop seed name
+include port/tests/load.play
+wait 40
+random seed
+battle encounter backdrop
+menu
+heal lasting
+wait 30
+record $name.film
+wait 25                                              # 30 of these are a second here
+press cross                                          # Fight
+wait 20
+press cross                                          # the first one attacks
+wait 14
+press left
+wait 12
+press cross
+wait 14
+press cross                                          # and the second
+wait 12
+press left
+wait 8
+press left
+wait 12
+press cross
+wait 14
+hold up 6
+press up+cross                                       # a spell of the third
+wait 24
+press down
+wait 10
+press down
+wait 10
+press right
+wait 16
+press cross
+wait 20
+press cross
+wait 218
+record
+stop

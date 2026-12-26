@@ -1,0 +1,22 @@
+# rebind.play -- "Controller Config.": a button is given to one of the port's rows:  slot name
+include port/tests/buttons/open.play
+wait 30
+record $name.film
+wait 50
+loop 4                                               # from "Exit" to the row "Map"
+    press up
+    wait 16
+end
+wait 20
+press cross                                          # "Press.."
+wait 70
+press l2
+wait 70
+press up                                             # "Speed"
+wait 30
+press cross
+wait 60
+press r2
+wait 100
+record
+stop

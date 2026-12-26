@@ -1,0 +1,22 @@
+# maps.play -- a walk with the small map, then the large one, all rooms, one of them close up, and back:  place.play's; route name
+include port/media/place.play
+record $name.film
+wait 40
+along $route
+wait 30
+press select
+wait 110
+press triangle
+wait 120
+press right
+wait 40
+press right
+wait 40
+press triangle
+wait 90
+press circle
+wait 20
+press circle
+wait 40
+record
+stop
