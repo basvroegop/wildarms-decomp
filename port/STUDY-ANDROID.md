@@ -136,11 +136,13 @@ has to be parted from the page. They cost 1 to 5 ms for a picture on the test PC
 
 The game's memory may be read only between two frames, by the game's own thread. So that one takes a small copy (place, party, what is seen), and the second thread draws from it.
 
-| the game shows | the lower screen, as a first proposal |
+**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below; in the field and on the world the map, as large as it goes.
+
+| the game shows | the lower screen |
 |---|---|
-| a town, a dungeon | the room's map, large, with what the player has switched on (chests, shops, people, trail); at the side the party: HP, MP, states |
-| the world | the world's map with the explored part, and the party |
-| a battle | the party large: HP, MP, Force, states; no map |
+| a town, a dungeon | the room's map, as large as it goes, with what the player has switched on (chests, shops, people, trail); the party only in a small line, if there is room beside the map |
+| the world | the world's map with the explored part, as large as it goes |
+| a battle | the ring of commands, as the game's menu has it; the party: HP, MP, Force, states; the monsters: name and HP. Of the monsters only what the settings let the player know (always, or after Analyze) |
 | the game's menus, shops | the last map, darker |
 | title, films, loading | dark, the name only |
 
@@ -193,7 +195,7 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 2. **The first settings on Android** (end of chapter 3): the original's, as everywhere, the proposal there, or a page that asks once. *Advice: the page that asks.*
 3. **Back where one was without a question** (chapter 3): it is made so. *Advice: leave it.*
 4. **Google's SDK terms**: not needed for the package. The emulator is not worth them, nor a change of the PC's kernel.
-5. **The lower screen**: is the table above what is wanted: map and party in the field, the party in a battle?
+5. **The lower screen**: decided, see the table above. Open: whether the ring and the windows then leave the upper screen.
 6. **A name for the package**, which can never change afterwards: *advice: one that names neither the game nor a person, such as `app.holmcross`.*
 7. **Registering with Google**: only when others are to get it. *Advice: wait until lane 6; the free account ends at 50 devices, the full one wants money and an identity document.*
 
