@@ -709,12 +709,13 @@ int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/
 void MapSheet_Write( const char *name, int size );
 void MapSheet_WriteServices( const char *name );
 
-/* ===== The bars of the enemies' HP (hpbars.c) ===== */
+/* ===== The bars of the fighters' HP (hpbars.c) ===== */
 
 extern int  enemyBars;                              // 0: none, 1: of those the spell Analyze has told of, 2: of all
-extern int  enemyWeakness;                          // the same for the marks of what they are weak against
+extern int  partyBars;                              // 1: each of the party has one
+extern int  enemyWeakness;                          // as enemyBars for the marks of what they are weak against
 extern int  weaknessAsks;                           // no setting: a "?" for what the spell could still tell
-void HpBars_Frame( void );                          // the game waits for the screen: looks where the enemies are
+void HpBars_Frame( void );                          // the game waits for the screen: looks where the fighters are
 void HpBars_NextPicture( void );                    // the screen gets the picture of the frame before
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
 void HpBars_TakenUp( void );                        // another game is taken up

@@ -24,7 +24,7 @@ too (make -C port zeroes); the first five with the ordinary one.
 
 PROGRAM=... tries another one, such as that for arm64: "qemu-aarch64 build/port/wasm/arm64/wildarms".
 
-NAME picks runs by the start of their names: start, title, field, fine, wide; bars_ (battles with the bars for the enemies' HP and with the marks of weaknesses); speed_ (one that
+NAME picks runs by the start of their names: start, title, field, fine, wide; bars_ (battles with the bars for the HP of the enemies and the party and with the marks of weaknesses); speed_ (one that
 goes faster, with the sign); idle_ (one whose fighters breathe while the menus are open); zoom_ (from far, in the air, and from near); map_ (every entrance of every map, some minutes), save_ (a walk from every save), battle_ (all 1108, at most 3000
 frames of each; a quarter of an hour). Without one, the first five. What it writes goes to build/port/wasm-test/, and is taken away when it is
 the same.
@@ -140,6 +140,8 @@ def scenarios():
                                'backdrop=8,who=0,kind=1,action=0,group=-2,target=-2,force=0,hp=2500,name=%s' % (OUT / 'NAME.bars_always')], 1200),
         ('bars_marks', BEST, ['--skip-intro', '--enemy-hp=always', '--enemy-weakness=always', '--resolution=3', '--play=port/tests/hpbars/act.play,slot=0,'
                               'encounter=33,backdrop=5,who=2,kind=3,action=20,group=-2,target=-2,force=0,hp=-1,name=%s' % (OUT / 'NAME.bars_marks')], 1200),
+        ('bars_party', BEST, ['--skip-intro', '--enemy-hp=always', '--party-hp', '--resolution=2', '--aspect=16:9', '--play=port/tests/hpbars/act.play,slot=0,'
+                              'encounter=216,backdrop=15,who=3,kind=3,action=33,group=-2,target=-2,force=0,hp=-1,name=%s' % (OUT / 'NAME.bars_party')], 1200),
         ('idle_menu', BEST, ['--skip-intro', '--idle-in-menus', '--play=port/tests/battle/menu.play,slot=0,picture=%s' % (OUT / 'NAME.idle_menu')], 1500),
         ('speed_2', BEST, ['--skip-intro', '--battle-speed=2', '--resolution=2', '--play=port/tests/battle/action.play,slot=0,encounter=1,'
                            'backdrop=1,who=0,kind=3,action=5,group=-2,target=-2,force=0,picture=%s.png' % (OUT / 'NAME.speed_2')], 1500),
