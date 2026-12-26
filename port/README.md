@@ -242,7 +242,7 @@ on Linux.
 | Linux | Windows |
 |---|---|
 | `mmap` at 0x80000000, 0x1F800000 and 0xBFC00000 | `VirtualAlloc` there, in a program marked "large address aware": a test program got all three in 2000 starts out of 2000 on Windows 11 |
-| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `port/layout.ld` and its check are the same too (decision 3) |
+| linked at 0x400000, `-no-pie` | linked at 0x200000, for its code and tables are larger and the variables have to end below 8 MB; without address randomization or a table to move it; `port/layout.ld` and its check are the same too (decision 3) |
 | the game's own stack (`context.S`) | the same, and the thread block (`fs:`) is told where it is, or Windows ends the program at the first fault |
 | `SIGSEGV`, `SIGTRAP`: accesses through NULL, breakpoints of tests, the report of a crash | a vectored exception handler, which gives the same functions the same registers |
 | pthreads, `clock_nanosleep`, a clock that stops in sleep | Windows' own locks, a high resolution timer, the unbiased interrupt time |
