@@ -1,4 +1,5 @@
-# place.play -- a place of a map: what is marked there, as text and in pictures of the small map, the large one and all rooms
+# place.play -- a place of a map: what is marked there, as text and in pictures of the small map, the large one and all rooms,
+#     and of those with the legend open
 #     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D pages=0..3 (0: only the text)
 include port/tests/load.play
 wait 10
@@ -11,9 +12,15 @@ if pages > 1
     press select
     wait 30
     shot $name-large.png
+    press cross
+    wait 6
+    shot $name-legend.png
 end
 if pages > 2
     press triangle
+    wait 30
+    shot $name-rooms-legend.png
+    press cross
     wait 30
     shot $name-rooms.png
 end

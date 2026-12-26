@@ -1,4 +1,4 @@
-# startline.play -- "Settings" on the title and at the choice of a save, on triangle; none where one saves or loads in the game:
+# startline.play -- "Settings" and "Save states" on the title and at the choice of a save, on triangle and square; none where one saves or loads in the game:
 #     slot=N name=PATH
 include port/tests/start/title.play
 press start                                         # all of PUSH START BUTTON
@@ -9,6 +9,17 @@ wait 20
 shot $name-title-menu.png
 press circle
 wait 20
+press square
+wait 20
+shot $name-title-states.png
+press circle                                        # back to the title at once, and not to the menu
+wait 20
+press l3+r3                                         # opened so it has the line "Save states"
+wait 20
+shot $name-title-whole.png
+press circle
+wait 20
+shot $name-title-after.png
 if step != 0
     fail the title is over
 end
@@ -22,6 +33,11 @@ wait 20
 shot $name-saves-menu.png
 press circle
 wait 20
+press square
+wait 20
+shot $name-saves-states.png
+press circle
+wait 20
 if cardCursor:s2 != 1
     fail the choice is another one
 end
@@ -31,6 +47,13 @@ end
 press cross                                         # who begins
 wait 10
 shot $name-character.png
+press square
+wait 20
+press circle
+wait 20
+if cardState != 5
+    fail it is not the choice of who begins any more
+end
 press circle
 wait 10
 press left
@@ -61,6 +84,7 @@ until cardState == 3
 press cross
 wait 6
 press triangle                                      # it loads: nothing opens
+press square
 until start == 0 and changing == 0 and running !& 0x20000000 max 3000
 wait 60
 press triangle                                      # in the field it is the game's, and in its own screen for loading too
@@ -81,6 +105,8 @@ until cardState == 1 and screens == 1 max 2000
 wait 30
 shot $name-options.png
 press triangle
+wait 20
+press square
 wait 20
 shot $name-options2.png
 stop

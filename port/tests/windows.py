@@ -24,7 +24,7 @@ is not to be passed on, and belongs below build/port/.
     controller       "Controller Config.", with our rows and buttons
     speed            a battle that goes faster, and its sign
     idle             fighters who breathe while the menu of a battle is open
-    world            the large map: the map of the world, with the treasures of all places read off the disc
+    world            the large map: the map of the world, with the treasures of all places read off the disc, and its legend
     sixty            a battle with 60 pictures a second, and the pictures between
     fight_...        battles with one action each: an ARM, spells, a Guardian, monsters' skills, whole Auto Battles
 Compared are, to the last bit: the console's video memory at some moments and at the end, its main memory at the end, the sound, the
@@ -78,8 +78,8 @@ for wipe, name in enumerate(('quick', 'special')):
                   (310, 340, 500), ('--skip-intro', '--quick-battle', *(('--aspect=16:10', '--resolution=2') if name == 'quick' else ())))
 RUNS['controller'] = (BEST, 'port/tests/buttons/controller.play,slot=0,name=out/controller', (360, 440, 480),
                       ('--skip-intro', '--buttons=xbox', '--fast-forward=3', '--large-map=on'))
-RUNS['world'] = (FIRST, 'port/tests/largemaps/switch.play,slot=%d,closes=0,toMap=0,toX=%d,toZ=%d,known=%d,name=out/world' % (FIELD, *WORLD),
-                 (400, 600), ('--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=whole'))
+RUNS['world'] = (FIRST, 'port/tests/largemaps/worldlegend.play,slot=%d,toMap=0,toX=%d,toZ=%d,known=%d,name=out/world' % (FIELD, *WORLD),
+                 (400, 600, 735), ('--skip-intro', '--large-map=on', '--map-chests=hidden', '--map-rooms=whole'))
 # Not the spells 17, 18, 19, 22 and 26: something in their effects goes by a variable the game never sets, and the two compilers
 # leave other things there (port/README.md, "A higher resolution"). With all such variables set to nothing 17 to 19 and 26 are the same.
 for scene, encounter, who, kind, action, force in (('arm', 1, 0, 3, 5, 0), ('spell', 1, 2, 3, 27, 0), ('guardian', 60, 0, 5, 2, 2),
@@ -165,7 +165,7 @@ def clean(log):
         line = re.sub(r'(, in|read in) \d+ us', r'\1 so many us', line)                                 # the maps
         line = re.sub(r'us, over \d+ frames', 'us, over some frames', line)
         line = re.sub(r'(mods: .* pieces,) \d+ ms', r'\1 so many ms', line)
-        if '] sys  map: ' in line:
+        if '] sys  map: ' in line or '] sys  legend: ' in line:
             maps.add(line.split('] sys  ')[1])
             continue
         lines.append(re.sub(r'\b(0x)?0*([4-9a-fA-F][0-9a-fA-F]{5}|1[0-3][0-9a-fA-F]{5})\b', 'NATIVE', re.sub(r'\b0x(?=[89a-f]\w{7}\b)', '', line)))

@@ -11,7 +11,7 @@
 #include <string.h>
 #include "port.h"
 #include "largemap.h"
-#include "mapshops.h"
+#include "maplegend.h"
 #include "roomplan.h"
 
 #define TILE            16
@@ -26,10 +26,6 @@
 
 #define EMPTY           0x101018
 #define FRAME           0x686878
-#define FRAME_CHOSEN    0xF8F8F8
-#define FRAME_PARTY     0xF83020
-#define WAY             0x9090A0
-#define WAY_CHOSEN      0xFFE070
 
 typedef struct {
     int         room;
@@ -48,6 +44,7 @@ static int              sizes[SIZES], sizeCount, at;    // dots of the screen fo
 static int              left, top;              // the picture's first dot in the plan
 static const mapView_t  *view;
 static const mapDrawing_t *how;
+static unsigned         signs;                  // for the legend
 
 /* ===== Which rooms ===== */
 
@@ -137,6 +134,24 @@ static void FindRooms( void )
     }
 }
 
+static const shown_t *Shown( int room )
+{
+    int i;
+
+    for ( i = 0; i < roomCount; i++ ) {
+        if ( rooms[i].room == room ) {
+            return &rooms[i];
+        }
+    }
+    return NULL;
+}
+
+// A door that has not been in the picture yet is not told.
+static int IsWayShown( const roomLink_t *link )
+{
+    return Shown( link->from ) && Shown( link->to ) && IsSeen( link->fromX, link->fromZ ) && IsSeen( link->toX, link->toZ );
+}
+
 /* ===== The size, and the rooms drawn at it ===== */
 
 static int DotsAt( int size )
@@ -149,7 +164,7 @@ static int DotsAt( int size )
     return count;
 }
 
-// The height that is left for the plan: the counters are above it, the lines below.
+// The height that is left for the plan: the counters are above it, the lines and the legend below.
 static int Top( const mapPage_t *page )
 {
     return ( MARGIN + 2 ) * page->by;
@@ -157,7 +172,7 @@ static int Top( const mapPage_t *page )
 
 static int Bottom( const mapPage_t *page )
 {
-    return page->h - ( mapContents ? 2 : 1 ) * PAGE_LINE * page->by - 4 * page->by;
+    return page->h - ( mapContents ? 2 : 1 ) * PAGE_LINE * page->by - page->below - 4 * page->by;
 }
 
 // The smallest shows all of them, then follow one of the console's dots for a tile, two, four, .. It begins with all of them, unless
@@ -176,6 +191,42 @@ static void FindSizes( const mapPage_t *page )
         }
     }
     at = sizeCount > 1 && sizes[0] * 3 < page->by * 2;
+}
+
+// What the legend has to say about all of the rooms. And with the sizes, which depend on the room it takes, whether the plan has to move.
+static void ReadSigns( void )
+{
+    int i;
+
+    signs = 1u << SIGN_CHOSEN | MapLegend_OfCounters();
+    for ( i = 0; i < roomCount; i++ ) {
+        signs |= MapLegend_Of( how, view, &rooms[i].part ) | (unsigned)MapDraw_HasUnseen( how, &rooms[i].part ) << SIGN_BLUISH;
+    }
+    if ( roomCount > 1 ) {
+        signs |= 1u << SIGN_PARTYS_ROOM;
+    }
+    for ( i = 0; i < plan.linkCount; i++ ) {
+        if ( IsWayShown( &plan.links[i] ) ) {
+            signs |= 1u << SIGN_WAYS;
+        }
+    }
+}
+
+static int Moves( const mapPage_t *page, int size )
+{
+    return wide * size > page->w - 2 * MARGIN * page->by || high * size > Bottom( page ) - Top( page );
+}
+
+static void Fit( mapPage_t *page )
+{
+    signs |= 1u << SIGN_MORE;
+    page->below = MapLegend_Height( page, signs );
+    FindSizes( page );
+    if ( !Moves( page, sizes[sizeCount - 1] ) ) {
+        signs &= ~( 1u << SIGN_MORE );
+        page->below = MapLegend_Height( page, signs );
+        FindSizes( page );
+    }
 }
 
 static void SetSize( void )
@@ -257,13 +308,6 @@ static void Aim( const mapPage_t *page )
     top = ( high * size <= h ? ( high * size - h ) / 2 : LargeMap_First( z, h, high * size ) ) - Top( page );
 }
 
-// What has not been seen, with whole rooms: a little darker and bluer. On the map of one room it is see-through, but so small and with
-// nothing behind it hardly anything would be left of it.
-static unsigned Unseen( unsigned dot )
-{
-    return ( dot >> 1 & 0x7F7F7F ) + ( dot >> 2 & 0x3F3F3F ) + 0x080820;
-}
-
 static void PutRoom( mapPage_t *page, const shown_t *room, int isChosen )
 {
     int size = sizes[at], w = ( room->part.x1 - room->part.x0 ) * size, h = ( room->part.z1 - room->part.z0 ) * size, by = page->by;
@@ -286,7 +330,7 @@ static void PutRoom( mapPage_t *page, const shown_t *room, int isChosen )
                 continue;
             }
             dot = room->isDrawn ? room->dots[y * w + x] : 0;
-            *to = dot >> 24 >= MAP_COVERS ? dot & 0xFFFFFF : dot >> 24 ? Unseen( dot ) : EMPTY;
+            *to = dot >> 24 >= MAP_COVERS ? dot & 0xFFFFFF : dot >> 24 ? MapPage_Unseen( dot ) : EMPTY;
         }
     }
 }
@@ -310,18 +354,6 @@ static void DrawWay( mapPage_t *page, int x0, int y0, int x1, int y1, unsigned c
     }
 }
 
-static const shown_t *Shown( int room )
-{
-    int i;
-
-    for ( i = 0; i < roomCount; i++ ) {
-        if ( rooms[i].room == room ) {
-            return &rooms[i];
-        }
-    }
-    return NULL;
-}
-
 static int DotX( const shown_t *room, int x )
 {
     return ( x - room->part.x0 * TILE + room->x * TILE ) * sizes[at] / TILE - left;
@@ -332,7 +364,7 @@ static int DotZ( const shown_t *room, int z )
     return ( z - room->part.z0 * TILE + room->z * TILE ) * sizes[at] / TILE - top;
 }
 
-// The ways, those of the chosen room last. A door that has not been in the picture yet is not told.
+// The ways, those of the chosen room last.
 static void DrawWays( mapPage_t *page )
 {
     int round, i;
@@ -343,7 +375,7 @@ static void DrawWays( mapPage_t *page )
             const shown_t       *from = Shown( link->from ), *to = Shown( link->to );
             int                 isOwn = link->from == rooms[chosen].room || link->to == rooms[chosen].room;
 
-            if ( from && to && isOwn == round && IsSeen( link->fromX, link->fromZ ) && IsSeen( link->toX, link->toZ ) ) {
+            if ( isOwn == round && IsWayShown( link ) ) {
                 DrawWay( page, DotX( from, link->fromX ), DotZ( from, link->fromZ ), DotX( to, link->toX ), DotZ( to, link->toZ ),
                          isOwn ? WAY_CHOSEN : WAY );
             }
@@ -359,6 +391,7 @@ static void DrawSymbols( mapPage_t *page )
 
     to.size = sizes[at];
     to.symbol = page->by;
+    MapShops_Forget();
     for ( i = 0; i < roomCount && how->shops != MAPSHOPS_OFF; i++ ) {
         const viewRoom_t *part = &rooms[i].part;
 
@@ -421,13 +454,14 @@ static void WriteLines( mapPage_t *page )
     int     by = page->by, y = MapPage_LineTop( page ), x = 8 * by, letters = ( page->w / by - 16 ) / MENU_LETTER_STEP;
 
     MapPage_Line( page );
-    x = MapPage_Button( page, x, y, SYMBOL_CROSS );
-    x = MapPage_Write( page, x, y, "This room" ) + 10 * by;
+    x = MapPage_Button( page, x, y, SYMBOL_TRIANGLE );
+    x = MapPage_Write( page, x, y, "Room" ) + 6 * by;                       // the chosen one
     if ( sizeCount > 1 ) {
         x = MapPage_Button( page, x, y, SYMBOL_L1 );
         x = MapPage_Button( page, x, y, SYMBOL_R1 );
-        x = MapPage_Write( page, x, y, "Zoom" ) + 10 * by;
+        x = MapPage_Write( page, x, y, "Zoom" ) + 6 * by;
     }
+    x = MapLegend_Button( page, x, y ) + 6 * by;
     MapPage_CloseButton( page, x, y );
     if ( mapContents ) {
         ListContents( text, letters < CONTENTS_MOST ? letters : CONTENTS_MOST - 1 );
@@ -457,10 +491,11 @@ static void Draw( mapPage_t *page )
             page->dots[i] = page->dots[i] >> 2 & 0x3F3F3F;      // behind the counters
         }
     }
+    MapLegend_Draw( page, signs, Bottom( page ) + 4 * page->by + page->below );
     WriteLines( page );
     MapPage_Counters( page, MARGIN * page->by );
     MapPage_Arrows( page, Bottom( page ), left > 0, left + page->w < wide * sizes[at],
-                    top > 0, top + Bottom( page ) < high * sizes[at], NULL );
+                    top > 0, top + Bottom( page ) < high * sizes[at], MapShops_Covers );
 }
 
 /* ===== The player ===== */
@@ -512,7 +547,7 @@ static void LogRooms( void )
 pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *of, const mapDrawing_t *as )
 {
     unsigned    began = Clock_Microseconds();
-    int         isNew = 1, oldAt, oldChosen, count;
+    int         isNew = 1, isLegendNew = 0, oldAt, oldChosen, oldSize, count;
     pageEnd_t   end;
 
     view = of;
@@ -526,7 +561,8 @@ pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *of, const mapDrawing_
         return end;
     }
     FindRooms();
-    FindSizes( page );
+    ReadSigns();
+    Fit( page );
     if ( !roomCount || DotsAt( sizes[0] ) > POOL_DOTS ) {
         return PAGE_BACK;
     }
@@ -535,6 +571,16 @@ pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *of, const mapDrawing_
                high, sizes[at], (int)( Clock_Microseconds() - began ) );
     LogRooms();
     for ( ;; ) {
+        if ( isLegendNew ) {
+            oldSize = sizes[at];
+            oldAt = at;
+            Fit( page );
+            for ( at = 0; oldAt && at < sizeCount - 1 && sizes[at] < oldSize; at++ ) {       // all of them stay all of them, a larger size stays that
+            }
+            if ( sizes[at] != oldSize ) {
+                SetSize();
+            }
+        }
         page->uses = BUTTON_CIRCLE | BUTTON_TRIANGLE | BUTTON_CROSS | ( sizeCount > 1 ? BUTTON_L1 | BUTTON_R1 : 0 );
         began = Clock_Microseconds();
         count = DrawSome( page->by );
@@ -548,18 +594,20 @@ pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *of, const mapDrawing_
         if ( end != PAGE_STAYS ) {
             return end;
         }
-        if ( page->pressed & ( BUTTON_CIRCLE | BUTTON_TRIANGLE ) ) {
+        if ( page->pressed & BUTTON_CIRCLE ) {
             return PAGE_BACK;
         }
         oldAt = at;
         oldChosen = chosen;
-        if ( page->pressed & BUTTON_CROSS ) {
+        isLegendNew = MapLegend_Look( page );
+        if ( page->pressed & BUTTON_TRIANGLE ) {
             MapDraw_Forget();
             end = LargeMap_ShowRoom( page, ViewOf( rooms[chosen].room ), how, rooms[chosen].room == view->room );
             MapDraw_Forget();
             if ( end != PAGE_BACK && end != PAGE_ON ) {
                 return end;
             }
+            isLegendNew = 1;                    // the room's page had a legend of another height
             isNew = 1;
             continue;
         }
@@ -568,6 +616,6 @@ pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *of, const mapDrawing_
             SetSize();
         }
         Choose( page );
-        isNew = at != oldAt || chosen != oldChosen;
+        isNew = at != oldAt || chosen != oldChosen || isLegendNew;
     }
 }

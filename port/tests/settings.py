@@ -19,7 +19,7 @@ NAME picks checks by the start of their names; without one, all of them.
     pages           the pages behind its other entries, and the way on from them to the game's own page and back
     frame           the menu has the windows that the player has drawn in the game's own editor
     busy            no menu over a film; over the logos, the title and the choice of a save there is one
-    startline       the title and the choice of a save say what opens it there, and that button does; what is chosen stays; not in the
+    startline       the title and the choice of a save say what opens it there, and the page of the save states, and those buttons do; what is chosen stays; not in the
                     game's own Options, "Load"; the title's secret sequence of buttons works as ever
     dithering, volume, start    what these options do
     clock           by the real clock, with a window: the game loses no time, and its pictures come evenly again
@@ -433,11 +433,19 @@ def busy():
 
 def startline():
     log = run('startline', play='startline.play,slot=%d,name=%s/startline' % (SLOT, OUT), card=True, intro=True)
-    assert log.count('the menu opens') == 3, 'opened %d times' % log.count('the menu opens')
+    opened = re.findall(r'the menu opens(?:, page (.*))?', log)
+    assert opened == ['', 'Save states', '', '', 'Save states', 'Save states', ''], 'opened: %s' % opened
+    part, whole = (compare.read_png(str(OUT / ('startline-title-%s.png' % name))) for name in ('menu', 'whole'))
+    by = len(part[0]) // 320                        # the title has more dots than the game
+    bright = lambda rows, y: [min(dot) > 0xC0 for dot in rows[y * by][30 * by:150 * by]]      # the letters; there is no value so far left
+    row, first = 16, 34 + 11                        # setmenu.c's ROW_H and LIST_Y
+    assert all(bright(part, y) == bright(whole, y) for y in range(first, first + row)), 'the first line is another one'
+    assert any(any(bright(whole, y)) for y in range(first + row, first + 2 * row)), 'nothing on the second line'
+    assert all(bright(part, y) == bright(whole, y + row) for y in range(first + row, first + 6 * row)), 'more is gone than "Save states"'
 
     code = run('startline-code', play='startcode.play', intro=True)
     assert 'the menu opens' not in code
-    return 'on the title and at the saves, there and back; not in its own Options; the secret sequence works'
+    return 'settings and save states on the title and at the saves, there and back; not in its own Options; the menu there has all but "Save states"; the secret sequence works'
 
 
 # ===== What the options do =====

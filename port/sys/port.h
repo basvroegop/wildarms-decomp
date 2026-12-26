@@ -138,6 +138,7 @@ extern int  itemFix;                                // the "255 item trick" does
 extern volatile int setMenuOpen;                    // the menu or the large map is on the screen and the game stands still
 
 void SetMenu_Ask( void );                           // opens it at the next moment the game waits for the screen
+void SetMenu_AskWithoutStates( void );              // the same, without the line "Save states"
 void SetMenu_ForgetArt( void );                      // the disc has other files now
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can, or the game its own page for it
@@ -698,9 +699,9 @@ void HpBars_NextPicture( void );                    // the screen gets the pictu
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
 void HpBars_TakenUp( void );                        // another game is taken up
 
-/* ===== "Settings" on the title and where a save is chosen (startline.c) ===== */
+/* ===== "Settings" and "Save states" on the title and where a save is chosen (startline.c) ===== */
 
-unsigned StartLine_Look( unsigned held );           // the buttons now; without the one that opens the settings there
+unsigned StartLine_Look( unsigned held );           // the buttons now; without the two that open the settings and the save states there
 void StartLine_Draw( unsigned *dots, int row, int w, int h, int more, int by );
 
 /* ===== The button symbols (buttons.c), and the port's own drawings of them (buttonart.c) ===== */
@@ -717,6 +718,7 @@ enum { SYMBOLS_PLAYSTATION, SYMBOLS_PS5, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NIN
 #define SYMBOL_TRIANGLE     4
 #define SYMBOL_CIRCLE       5
 #define SYMBOL_CROSS        6
+#define SYMBOL_SQUARE       7
 #define SYMBOL_SELECT       8
 #define SYMBOL_START        9
 #define BUTTON_W            40                      // the widest

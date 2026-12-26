@@ -11,6 +11,8 @@ typedef enum { LOOK_TILES, LOOK_FLAT, LOOKS } mapLook_t;
 #define MAP_COVERS      0x80
 #define MAP_UNSEEN      0x60
 
+#define MAP_FLOOR       0x5070A8                // the ground of LOOK_FLAT
+
 #define MAP_SIZE_MOST   64                      // dots for a tile
 
 // a place where the party has stood and which no door leads to on foot: behind a jump, off a platform
@@ -44,11 +46,17 @@ int  MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const m
 
 // One mark by itself, size x size dots and an edge of line dots around it, its upper left corner at x, z of a picture of w x h dots.
 void MapDraw_Mark( unsigned *dots, int w, int h, markKind_t kind, int x, int z, int size, int line );
-// The leader's arrow and a dot of the trail (steps ago), their middle at x, z of the drawing.
+// The leader's arrow, a dot of the trail (steps ago) and a door of w x h dots, their middle at x, z of the drawing.
 void MapDraw_Leader( const mapDrawing_t *to, int x, int z, int direction );
 void MapDraw_Step( const mapDrawing_t *to, int x, int z, int size, int ago );
+void MapDraw_Door( const mapDrawing_t *to, int x, int z, int w, int h );
 // Where in the drawing the middle of one of the map's marks is; 0 when it is not drawn.
 int  MapDraw_MarkPlace( const mapDrawing_t *to, const viewRoom_t *part, const viewMark_t *mark, int *x, int *z );
+
+// What the map of this part has on it, for the legend: a door that is marked, a step of the trail, ground that has not been seen.
+int  MapDraw_HasDoor( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
+int  MapDraw_HasStep( const mapDrawing_t *to, const viewRoom_t *part );
+int  MapDraw_HasUnseen( const mapDrawing_t *to, const viewRoom_t *part );
 
 void MapDraw_Forget( void );                    // the tiles kept from earlier drawings: the game may have changed their colours
 
