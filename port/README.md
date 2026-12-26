@@ -95,6 +95,7 @@ the opening film, the title. Options, most of them for tests:
 | `--buttons=SET` | `playstation` (the default), `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--enemy-hp=KIND` | `off` (the default), `analyzed` or `always`: a bar over each enemy in a battle with the HP it has left, see "Bars for the enemies' HP" |
+| `--party-hp` | the same bar over each of the party (`--no-party-hp`, the default), see "Bars for the party's HP" |
 | `--enemy-weakness=KIND` | the same three: a mark at each enemy of the element that hits it double, see "The enemies' weaknesses" |
 | `--idle-in-menus` | in a battle those who wait go on breathing while a menu is open (`--no-idle-in-menus`), see "Idle in menus" |
 | `--battle-speed=N` | 1 (the default), 2, 3 or 4: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
@@ -629,6 +630,7 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | Settings | Battle transition | `battle = original` or `quick` | original |
 | | Battle Speed | `battlespeed = 1`, `2`, `3` or `4`; its button in a battle changes it too | 1 |
 | | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
+| | Party HP bars | `partyhp = off` or `on` | off |
 | | Enemy weakness | `enemyweakness = off`, `analyzed` or `always` | off |
 | | Idle in menus | `idleinmenus = off` or `on` | off: they stand frozen, as in the original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
@@ -1379,6 +1381,26 @@ the port does (`seen.c`), beside what has been seen of the maps: for each save, 
 **Bosses that hide something.** What the data and the code have: a second shape is always a battle of its own, with HP of its own, and so with a full bar. No battle ends while the bar of the one that decides it has something left; but two
 that stand beside the main one (Boomerang and Luceid) leave together with it, with what they have. Some can hardly be hurt: Raguragula takes nearly everything as healing, Doomsday and Angol Moa have a defence of 999. The bar
 shows what the game counts for the unit that stands there, for these too, and makes nothing up: it just hardly moves.
+
+## Bars for the party's HP
+
+`--party-hp`, or "Party HP bars" in the settings menu, below the enemies'; off at first. It goes by itself: with the enemies' bars, without them, or neither. It is the same bar, drawn by the same code from one list of
+fighters (`fighter_t`), so all that is said above holds here too: what lies over it, fades, 60 fps, wide pictures, that it waits for the number, that it starts and ends with the fight. All are 26 dots long, about as wide as a head.
+A mark of a weakness the party never has. What is different with the party:
+
+- *They leap, and the game hardly says so.* In a plain attack the game moves only the shadow along the ground; the leap over it is in the animation. A bar at the figure's place hung at the knees then. So for
+  the party `HeadStep` looks where the head is, against where it was when the model was measured, and the bar goes along: in a leap, on a knee, in a lunge. A few units do not count (`BREATH`), or it would
+  sway with every breath. The enemies' bars stay at their standing height, as before.
+- *They kneel with few HP,* and can do so from the first picture on. So the measuring is done again once they stand upright. All three are about the same height, and get the same measure in every battle.
+- *Who has fallen has no bar.* It empties while the last number is there, and goes when the body falls. A bar over somebody who lies there would hang in the air at the height of a head, and an empty one at each blow after
+  that says nothing the body does not say; the window with the HP says 0 besides. It is also what the enemies' bars do. Revived, the bar is back with the green number, empty, and fills. Who has 0 HP and is
+  saved by an accessory never lies there and keeps the bar.
+- *The camera* stands behind them, and goes close. A bar keeps its length however large the figure is, stays inside the picture above and at the sides, and goes with who is out of the picture, as an enemy's does.
+- *When two meet* the party's bar lies over an enemy's, and marks lie over both. Seen from the side by a boss the three stand close, and there their own bars cover each other in part, for a second or two.
+- *A Guardian* takes the party off the stage, and the bars with them. They are back when it has gone.
+- *"Formation"* puts them elsewhere at once, and the bars stand there in the next picture. At 60 fps the one picture between can have a bar halfway, as for an enemy who is put elsewhere.
+- *At the end* they go when nobody is left to fight, before the poses of the winners, and when the party runs away.
+- *One or two of them:* a bar for each who is there. The battles know only Rudy, Jack and Cecilia, in the scenes of the beginning too; no guest ever fights.
 
 ## The enemies' weaknesses
 
@@ -2186,7 +2208,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `zoom.py` | the field and the world map from nearer and farther: the same game in scenes, at an entrance of every map (`--all`: at every one), with the menu open, with the maps' effects; the original's dots lie in the other picture where they belong, and even; the steps, changing them from the menu, what it costs; a sheet to look at; with `BEFORE=FILE`, an older program, that nothing is another with it off; its script is in `zoom/`; a quarter of an hour |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
-| `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; a minute with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
+| `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; the party's bars in the same ways, for three, two and one of them, in a leap, on a knee, after "Formation", fallen and revived, and with a state from before the blow; `sheet-party.png` for those; two minutes with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
 | `idle.py` | fighters that breathe in the menu: 27 battles, all windows and any buttons, off and on, the same to the byte at 420 moments, in the menus too; off, the same as an older program (`BEFORE=FILE`); in every eighth group of monsters (`ALL=1`: in all) they move; for every state of a unit who moves in the menu and whom the game moves outside of it; no jump when the menu closes; bars and marks stand still; save states; "60 fps"; other shapes; what it costs; `sheet.png` to look at; some ten minutes with `JOBS=6`; its scripts are in `idle/` |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |

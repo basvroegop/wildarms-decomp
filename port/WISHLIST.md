@@ -170,6 +170,7 @@ In the order of building; each is an option and off by default, as all of the ab
 | 8 | What is earned at the top of the list, the last first; left and right a page; "Achievement (5)" for its points | **done** (2026-12-25) |
 | 9 | Mods: the player adds changes to the game, such as a fan translation or a romhack | **done** (2026-12-25): `README.md`, "Mods"; no real mod of others has been tried yet; what is left for translators: below |
 | | Bars for the HP of the enemies in battles, off by default | **done** (2026-12-25): "Enemy HP bars" in the settings menu; see below |
+| | The same bars over the party (user, 2026-12-26), off by default | **done** (2026-12-26): "Party HP bars" in the settings menu, by itself or with the enemies'; `README.md`, "Bars for the party's HP" |
 | | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
 | | Battle speed: battles at 2, 3 or 4 times their speed, their menus and messages not | **done** (2026-12-25): "Battle Speed" in the settings menu, R3 in a battle; `README.md`, "The speed of battles". Without 1.5 x: at 60 Hz its pictures come unevenly |
 | | How near the view is, on the field and on the world map | **done** (2026-12-25): "Location zoom" and "World map zoom" on the page "Screen"; `README.md`, "How near the view is". A room too small for a farther view keeps the original's |
