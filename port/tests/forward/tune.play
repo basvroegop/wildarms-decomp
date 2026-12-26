@@ -13,9 +13,9 @@ music id
 say the tune
 wait 30
 loop times
-    hold r3
+    press r3
     wait on
-    hold none
+    press r3
     wait off
 end
 wait rest

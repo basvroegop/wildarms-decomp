@@ -18,7 +18,7 @@ SHELL       := /bin/bash
 .SUFFIXES:
 
 # On a Mac only the last step of the 64-bit program is made, from C that came from elsewhere.
-ifeq ($(HOST),mac)
+ifeq ($(HOST)$(STEPS),mac)
 include port/wasm/host.mk
 else
 

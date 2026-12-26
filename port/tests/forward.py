@@ -11,30 +11,30 @@ NAME picks checks by the start of their names; without one, all of them.
     off         with the option off its buttons do nothing at all: memory, video memory, log and sound are the same
     music       a tune with fast forward on and off all the time: sample for sample the same as without (--fast), and by the real clock
                 the same notes at the same distances, without a gap
-    title       film, title with its music, demonstration, film, with the button held from the start: nothing goes faster
+    title       film, title with its music, demonstration, film, with the button pressed again and again: nothing goes faster
     ending      the same for the story's end
     trigger     R2 is the game's while fast forward is off or has another button, and with the other five on the way to the title
-    rows        its rows in "Controller Config.": buttons the game does not know, one of the game's taken from another action, both
+    rows        its row in "Controller Config.": buttons the game does not know, one of the game's taken from another action, both
                 sticks, what goes into the settings file; and with that file it works. Left with circle nothing changes. A button that
                 is the only one of an action in the save stays the game's
     before      only with BEFORE=FILE, the program as it was before this option: with it off all is the same (as quickbattle.py's)
-    pictures    the sign in the field, in a menu, in a battle, at every shape and resolution; none in video memory, over the settings
-                or afterwards
+    pictures    the sign in the field and in a menu, at every shape and resolution; none in a battle, in video memory, over the
+                settings or afterwards
 
 By the real clock, one after the other:
 
-    rates       vertical blanks in a second at 2, 3 and 4 x, in the field and in a battle; the pictures the window gets
-    letgo       the first frames after the button is let go, and after 40 seconds of it: no jump, no freeze, no burst
-    buttons     a controller: held, switched, the buttons of its rows; both sticks open the menu and nothing else
+    rates       vertical blanks in a second at 2, 3 and 4 x in the field, and as ever in a battle; the pictures the window gets
+    letgo       the first frames after it is switched off, and after 40 seconds of it: no jump, no freeze, no burst
+    buttons     a controller: the buttons of its row; both sticks open the menu and nothing else
     menu        the settings menu in the middle of it: the game stands still, and goes on as it was
     sleep       stopped for some seconds in the middle of it
     slow        a machine that cannot draw that fast: as fast as it goes, and the music whole
-    film        a film and the title by the real clock with the button held
+    film        a film and the title by the real clock with the button pressed again and again
 
 These need a desktop, which the image wildarms-test has (port/tests/deck.py):
 
     desk_keys   the keyboard: each of the three keys, alone and beside a controller; Alt+Tab
-    desk_focus  another window takes the keyboard: held or switched on, it ends
+    desk_focus  another window takes the keyboard: it ends
 
 What it writes goes to build/port/forward/ (never into git); signs.png and signs4x.png have the pictures.
 """
@@ -61,15 +61,20 @@ from resolution import FIELD, SCENES, read          # noqa: E402
 OUT = Path('build/port/forward')
 PLAYS = 'port/tests/forward/'
 POOL = ThreadPoolExecutor(8)
-HELD = '--press=1:tab*10000000'
+ON = '--press=100:tab*2'                              # with a save loaded at once: on from there
+OFTEN = '--press=' + ','.join('%d:tab*2' % frame for frame in range(20, 29000, 118))
 BLANKS = 60000 / 1001
 RATE = 44100
-SLOW = int(os.environ.get('SLOW', 4))                # so many times as long as it takes here
+SLOW = int(os.environ.get('SLOW', 6))                # so many times as long as it takes here
 # The sound driver's lists: which effect sounds on which of the chip's voices, and for how many blanks yet. They hang on the
 # voices that the music leaves free, and that goes by the sound's own clock.
 # And sndTracks, what of the disc's sound plays: a track lasts as long as it does, so more frames.
 VOICES = {'voiceSlots', 'voiceSfx', 'voiceFrames', 'sndTracks'}
 TRACKS = 0x12CBA8
+# the entries of the battle's effects (btlEffects: 32 records of 0x40C bytes with 16 entries each): an effect copies one from the stack with
+# only the members set that it uses, and the others get what the last function left there. That may be another one at another speed: the voice
+# from the disc sounds as long as ever, so the game has to end it, or not. What an effect does use shows in the log and the video memory
+UNSET = {0x8016B578 + record * 0x40C + 8 + at for record in range(32) for at in range(0, 0x400, 4)}
 
 
 def run(title, *options, program=PROGRAM, card=CARD, limit=100, log='sys', env=None, clock=('--fast',)):
@@ -122,9 +127,9 @@ def look(title, scene, *options, clock=('--fast',)):
     return found[0], found[1], lines, log
 
 
-def compare_scene(title, usual, fast, unset=()):
+def compare_scene(title, usual, fast):
     """usual, fast: some looks each. Words that differ between two of the same kind are places of this program's, which the system
-    puts somewhere else at each start (resolution.py). unset: addresses of words that nobody sets before they are kept"""
+    puts somewhere else at each start (resolution.py)."""
     places = quickbattle.symbols()
     for other in fast:
         assert other[2] == usual[0][2], '%s: another log: %s' % (title, [pair for pair in zip(usual[0][2], other[2])
@@ -136,7 +141,7 @@ def compare_scene(title, usual, fast, unset=()):
         for at, word in enumerate(views[0]):
             if any(view[at] != word for view in views):
                 kinds = [{view[at] for view in part} for part in (views[:len(usual)], views[len(usual):])]
-                if len(kinds[0]) > 1 or len(kinds[1]) > 1 or 0x80000000 + at * 4 in unset:
+                if len(kinds[0]) > 1 or len(kinds[1]) > 1 or 0x80000000 + at * 4 in UNSET:
                     continue
                 name = quickbattle.owner(places, at * 4)[0]
                 name = 'sndTracks' if 0 <= at * 4 - TRACKS < 0x28 else name
@@ -152,7 +157,7 @@ def same(scenes):
     """four runs of a kind each: words that hold the same address of this program's by chance would look like a difference"""
     def one(job):
         scene, fast, number = job
-        found = look('same_%s-%d-%d' % job, scene, *(['--fast-forward=4', HELD] if fast else []))
+        found = look('same_%s-%d-%d' % job, scene, *(['--fast-forward=4', ON] if fast else []))
         assert ('speed: 4 x' in found[3]) == bool(fast), scene + ': not faster'
         return found
 
@@ -178,7 +183,7 @@ def same_clock():
     """by the real clock, 4 x, beside --fast at 1 x"""
     def one(job):
         scene, fast, number = job
-        found = look('same_clock-%s-%d-%d' % job, scene, *(['--fast-forward=4', HELD] if fast else []),
+        found = look('same_clock-%s-%d-%d' % job, scene, *(['--fast-forward=4', ON] if fast else []),
                      clock=() if fast else ('--fast',))
         return found
 
@@ -193,7 +198,7 @@ def off():
     def one(number):
         wav = OUT / ('off-%d.wav' % number)
         buttons = ('--press=1:rstick*10000000,2:tab*10000000,300:f*10,400:rctrl*20',) if number % 2 else ()
-        found = look('off-%d' % number, 'field', '--wav=%s' % wav, '--forward-switch', *buttons)
+        found = look('off-%d' % number, 'field', '--wav=%s' % wav, *buttons)
         sound = wav.read_bytes()
         wav.unlink()
         assert 'speed' not in found[3], 'faster all the same'
@@ -269,7 +274,7 @@ def follow(one, other):
 def title():
     def one(number):
         wav = OUT / ('title-%d.wav' % number)
-        log = run('title-%d' % number, '--wav=%s' % wav, '--play=port/tests/start/cycle.play', *(['--fast-forward=4', HELD] if number else []),
+        log = run('title-%d' % number, '--wav=%s' % wav, '--play=port/tests/start/cycle.play', *(['--fast-forward=4', OFTEN] if number else []),
                   log='sys,cd,snd')
         sound = wav.read_bytes()
         wav.unlink()
@@ -283,10 +288,10 @@ def title():
 
 
 def ending():
-    log = run('ending', '--play=port/tests/start/ending.play,slot=%d' % FIELD, '--fast-forward=4', HELD, log='sys,cd')
+    log = run('ending', '--play=port/tests/start/ending.play,slot=%d' % FIELD, '--fast-forward=4', OFTEN, log='sys,cd')
     speeds = re.findall(r'port program \d+: (\w+)|(speed: \d) x', log)
-    text = ' '.join(a or b for a, b in speeds)
-    assert text == 'boot opening main speed: 4 speed: 1 opening main speed: 4', text
+    text = re.sub('( speed: 4 speed: 1)+', ' fast', ' '.join(a or b for a, b in speeds))
+    assert re.fullmatch('boot opening main fast opening main( fast)?( speed: 4)?', text), text
     return 'only the game itself goes faster: ' + text
 
 
@@ -318,7 +323,7 @@ def pictures():
             rows, plain = (read(OUT / ('signs%d-%s-%s.png' % (number, shape, name))) for number in (0, 1))
             places = [(x // 3, y) for y, (a, b) in enumerate(zip(rows, plain)) if a != b
                       for x, (c, d) in enumerate(zip(a, b)) if c != d]
-            if name in ('field-after', 'settings', 'vram-on'):
+            if name in ('field-after', 'settings', 'vram-on', 'battle'):
                 assert not places, '%s, %s: something is left of the sign' % (shape, name)
                 continue
             assert places, '%s, %s: no sign' % (shape, name)
@@ -368,6 +373,13 @@ def push(game, on):
     return game.tell('button 8 %d' % on)
 
 
+def switch(game):
+    """it counts when it is let go"""
+    push(game, 1)
+    time.sleep(0.05)
+    return push(game, 0)
+
+
 def rates():
     text = []
     for fight in 0, 1:
@@ -377,10 +389,10 @@ def rates():
             game = beat(name, '--fast-forward=%d' % by, fight=fight, pictures=shown)
             try:
                 usual = rate(game, 1.5)
-                begin = push(game, 1)
+                begin = switch(game)
                 time.sleep(0.2)
                 fast = rate(game, 3)
-                end = push(game, 0)
+                end = switch(game)
                 time.sleep(0.2)
                 after = rate(game, 1.5)
                 game.end()
@@ -392,16 +404,16 @@ def rates():
             seen = [when for when in seen if begin + 0.3 < when < end]
             pictures = len(seen) / (end - begin - 0.3)
             assert abs(usual / BLANKS - 1) < 0.02 and abs(after / BLANKS - 1) < 0.02, '%.1f before, %.1f after' % (usual, after)
-            assert abs(fast / BLANKS / by - 1) < 0.02, '%d x: %.1f' % (by, fast)
-            assert 54 < pictures < 62, '%d x: %.1f pictures a second' % (by, pictures)
+            assert abs(fast / BLANKS / (1 if fight else by) - 1) < 0.02, '%d x: %.1f' % (by, fast)
+            assert fight or 54 < pictures < 62, '%d x: %.1f pictures a second' % (by, pictures)
             assert played in (0, 1), 'the time played goes by something else: %s' % played
             text.append('%.1f' % fast)
         text.append('and %.1f again (%s);' % (after, 'battle' if fight else 'field'))
-    return 'blanks a second: %s 60 pictures of them; the time played counts every blank' % ' '.join(text)
+    return 'blanks a second: %s 60 pictures of them in the field; the time played counts every blank' % ' '.join(text)
 
 
 def settle(game, end, what):
-    """the frames after the button was let go"""
+    """the frames after it was switched off"""
     stop = game.wait('speed: 1 x', end, 2)
     assert stop - end < 0.06, '%s: it takes %.0f ms to end' % (what, 1000 * (stop - end))
     time.sleep(2.2)
@@ -422,15 +434,15 @@ def letgo():
     game = beat('letgo', '--fast-forward=4', each=1)
     try:
         worst = [0, 0]
-        for held in 0.03, 0.05, 0.3, 1.1, 0.5, 2:
-            push(game, 1)
-            time.sleep(held)
-            worst = list(map(max, zip(worst, settle(game, push(game, 0), '%.2f s' % held))))
-        push(game, 1)
+        for on in 0.02, 0.05, 0.3, 1.1, 0.5, 2:
+            switch(game)
+            time.sleep(on)
+            worst = list(map(max, zip(worst, settle(game, switch(game), '%.2f s' % on))))
+        switch(game)
         time.sleep(40)
         far = beats(game)
         ahead = far[-1][1] - far[0][1] - (far[-1][0] - far[0][0]) * BLANKS
-        worst = list(map(max, zip(worst, settle(game, push(game, 0), 'long'))))
+        worst = list(map(max, zip(worst, settle(game, switch(game), 'long'))))
         _, log = game.end()
     finally:
         game.stop()
@@ -452,23 +464,22 @@ def expect(game, want, what, wait=0.12):
 
 
 def buttons():
-    game = beat('buttons-hold', '--fast-forward=3', '--forward-button=r2')
+    game = beat('buttons-trigger', '--fast-forward=3', '--speed-button=r2')
     try:
-        for line, want in ((pull(7000), 1), (pull(30000), 3), (pull(7000), 3), (pull(5000), 1), (pull(30000, 4), 1), (pull(0, 4), 1),
-                           ('axis 2 30000', 1), ('axis 2 0', 1), (pull(32767), 3)):
+        for line, want in ((pull(7000), 1), (pull(30000), 3), (pull(7000), 3), (pull(30000), 3), (pull(5000), 3), (pull(30000, 4), 3),
+                           (pull(0, 4), 3), ('axis 2 30000', 3), ('axis 2 0', 3), (pull(32767), 1), (pull(0), 1), (pull(32767), 3)):
             game.tell(line)
             expect(game, want, line)
-        game.tell('unplug')                             # with the trigger pulled
+        game.tell('unplug')                             # switched on, with the trigger pulled
         expect(game, 1, 'pulled out')
         game.end()
     finally:
         game.stop()
-    game = beat('buttons-stick', '--fast-forward=3', '--forward-button=rstick')
+    game = beat('buttons-stick', '--fast-forward=3', '--speed-button=rstick')
     try:
         for line, want in ((pull(30000), 1), (pull(0), 1), ('axis 2 9000', 1), ('axis 2 30000', 3), ('axis 2 14000', 3),
-                           ('axis 2 5000', 1), ('axis 3 -30000', 3),
-                           ('axis 3 0', 1), ('button 8 1', 1), ('button 8 0', 1), ('button 7 1', 1), ('button 7 0', 1),
-                           ('axis 2 -32768', 3)):
+                           ('axis 2 5000', 3), ('axis 3 -30000', 1), ('axis 3 0', 1), ('button 8 1', 1), ('button 8 0', 1),
+                           ('button 7 1', 1), ('button 7 0', 1), ('axis 2 -32768', 3)):
             game.tell(line)
             expect(game, want, line)
         game.tell('unplug')                             # with the stick pushed
@@ -476,59 +487,52 @@ def buttons():
         game.end()
     finally:
         game.stop()
-    game = beat('buttons-more', '--fast-forward=3', '--forward-hold=back1', '--forward-hold2=back3', '--forward-switch=misc', '--forward-switch2=l2')
+    game = beat('buttons-more', '--fast-forward=3', '--speed-button=misc', '--speed-button2=back3')
     try:
+        now = 1
         for button in range(20):                        # SDL's order: the sixteenth is MISC1, then the four on the back
             if button in (5, 6, 7, 8):                  # the start of the game's menu, and the sticks
                 continue
             game.tell('button %d 1' % button)
-            expect(game, 3 if button in (15, 16, 18) else 1, 'button %d' % button)
+            now = 4 - now if button in (15, 18) else now
+            expect(game, now, 'button %d' % button)
             game.tell('button %d 0' % button)
-            expect(game, 3 if button == 15 else 1, 'button %d let go' % button)
-            if button == 15:                            # switched on: the trigger ends it
-                game.tell(pull(30000, 4))
-                expect(game, 1, 'L2')
-                game.tell(pull(0, 4))
+            expect(game, now, 'button %d let go' % button)
         game.end()
     finally:
         game.stop()
-    for way in 'hold', 'switch':
-        for name, button, first in ('r3', 8, 7), ('l3', 7, 8):
-            game = beat('buttons-%s-%s' % (way, name), '--fast-forward=2', '--forward-' + way, '--forward-button=' + name)
-            both = [button, 15 - button]
-            try:
+    for name, button in ('r3', 8), ('l3', 7):
+        game = beat('buttons-%s' % name, '--fast-forward=2', '--speed-button=' + name)
+        both = [button, 15 - button]
+        try:
+            for want in 2, 1, 2:
+                before = speed(game)
                 game.tell('button %d 1' % button)
-                expect(game, 2, name)
+                expect(game, before, name)
                 game.tell('button %d 0' % button)
-                expect(game, 2 if way == 'switch' else 1, name + ' let go')
-                if way == 'switch':
-                    game.tell('button %d 1' % button)
-                    time.sleep(0.05)
-                    game.tell('button %d 0' % button)
-                    expect(game, 1, name + ' again')
-                for order in both, both[::-1]:          # the menu: its own button first, or the other one
-                    begin = game.tell('button %d 1' % order[0])
-                    time.sleep(0.05)
-                    game.tell('button %d 1' % order[1])
-                    game.wait('the menu opens', begin, 2)
-                    for one in order:
-                        game.tell('button %d 0' % one)
-                    time.sleep(0.2)
-                    game.tell('button 1 1')
-                    game.wait('the game goes on', begin, 2)
-                    game.tell('button 1 0')
-                    expect(game, 1, '%s: after the menu' % name, 0.3)
-                game.end()
-            finally:
-                game.stop()
-    return 'the trigger, also not quite let go; the buttons on the back and one more; the stick pushed to any side with some play; pressed, held and switched; the settings menu opens by both sticks and leaves no trace'
+                expect(game, want, name + ' let go')
+            for order in both, both[::-1]:              # the menu: its own button first, or the other one
+                begin = game.tell('button %d 1' % order[0])
+                time.sleep(0.05)
+                game.tell('button %d 1' % order[1])
+                game.wait('the menu opens', begin, 2)
+                for one in order:
+                    game.tell('button %d 0' % one)
+                time.sleep(0.2)
+                game.tell('button 1 1')
+                game.wait('the game goes on', begin, 2)
+                game.tell('button 1 0')
+                expect(game, 2, '%s: after the menu' % name, 0.3)
+            game.end()
+        finally:
+            game.stop()
+    return 'the trigger, also not quite let go; one on the back and one more; the stick pushed to any side with some play, and pressed; the settings menu opens by both sticks and changes nothing'
 
 
 def trigger():
     """who gets a controller's R2: (options, what the play is told)"""
-    kinds = {'off': ((), 1, 0), 'usual': (('--fast-forward=2',), 1, 0),
-             'on': (('--fast-forward=2', '--forward-button=r2'), 0, 1), 'switched': (('--fast-forward=2', '--forward-button=r2', '--forward-switch'), 0, 1),
-             'stick': (('--fast-forward=2', '--forward-button=rstick'), 1, 0), 'l3': (('--fast-forward=4', '--forward-button=l3'), 1, 0)}
+    kinds = {'off': ((), 1, 0), 'usual': (('--fast-forward=2',), 1, 0), 'on': (('--fast-forward=2', '--speed-button=r2'), 0, 1),
+             'stick': (('--fast-forward=2', '--speed-button=rstick'), 1, 0), 'l3': (('--fast-forward=4', '--speed-button=l3'), 1, 0)}
 
     def one(kind):
         options, game, fast = kinds[kind]
@@ -548,76 +552,48 @@ def lines(path):
 
 def rows():
     file = OUT / 'rows.txt'
-    file.write_text('forward = 2\nforwardbutton = r2\nforwardway = switch\n')     # as a player's from before has it
+    file.write_text('forward = 2\nforwardhold = r2\nforwardswitch = none\n')      # as a player's from before has it
     log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
-    want = ['forward = 2', 'forwardbutton = r2', 'forwardway = switch', 'battlespeedbutton = touchpad', 'forwardhold = l3',
-            'forwardhold2 = rctrl', 'forwardswitch = triangle', 'forwardswitch2 = rstick']
+    assert 'settings: line' not in log, 'a complaint about the old lines'
+    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl']
     assert lines(file) == want, 'the file: %s' % lines(file)
     speeds = re.findall(r'speed: (\d) x', log)
     assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)
-    old = OUT / 'rows-old.txt'
-    for words, options, held in (                       # old lines and options, with new ones over them
-            ('', '', 'r3 tab none none'), ('forwardbutton = r2', '', 'r2 tab none none'), ('forwardway = switch', '', 'none none r3 tab'),
-            ('forwardkey = f\nforwardhold = back1', '', 'back1 f none none'), ('forwardhold = back1', '--forward-button=l3', 'l3 tab none none'),
-            ('forwardbutton = r2', '--forward-hold=none --forward-switch2=touchpad', 'none tab none touchpad')):
-        old.write_text('forward = 2\n' + words + '\n')
-        usual = dict(forwardhold='r3', forwardhold2='tab', forwardswitch='none', forwardswitch2='none')
-        log = run('rows-old', '--frames=5', '--settings=%s' % old, *options.split())
-        numbers = dict(re.findall(r'settings: (forward\w+) is (\d+)', log))
-        found = [NAMES[int(numbers[name])] if name in numbers else word for name, word in usual.items()]
-        assert found == held.split(), '%s %s: %s' % (words, options, found)
-    log = run('rows-spare', '--skip-intro', '--play=%sspare.play,slot=0' % PLAYS, '--fast-forward=2', '--forward-hold=cross')
+    log = run('rows-spare', '--skip-intro', '--play=%sspare.play,slot=0' % PLAYS, '--fast-forward=2', '--speed-button=cross')
     before, after = log.split('play: now with a second button')
     assert 'speed: ' not in before and after.count('speed: 2 x') == 1, 'a button for two things: %d' % log.count('speed: 2 x')
-    return 'taken, swapped, kept in the file, and they work; the old lines and options still count; the only button of an action stays its own'
-
-
-# by their numbers, as in port/sys/settings.c
-NAMES = ('none l2 r2 l1 r1 triangle circle cross square select l3 r3 start rstick back1 back2 back3 back4 misc touchpad tab f rctrl').split()
+    return 'taken, swapped, kept in the file, and they work; what was there to hold is gone; the only button of an action stays its own'
 
 
 def menu():
-    text = []
-    for way in 'hold', 'switch':
-        game = beat('menu-' + way, '--fast-forward=4', '--forward-' + way, each=1)
-        try:
-            push(game, 1)
-            if way == 'switch':
-                time.sleep(0.05)
-                push(game, 0)
-            expect(game, 4, way, 0.5)
-            begin = game.tell('button 7 1')
-            game.tell('button 8 1')
-            opened = game.wait('the menu opens', begin, 2)
-            game.tell('button 7 0')
-            game.tell('button 8 0')
-            time.sleep(1.5)
-            assert speed(game) == 1, 'fast in the menu'
-            if way == 'switch':                         # a press in there does not count
-                push(game, 1)
-                time.sleep(0.05)
-                push(game, 0)
-                time.sleep(0.1)
-            still = {blanks for _, blanks, _ in beats(game, opened + 0.02)}         # the script sees the menu's frames
-            assert len(still) == 1, 'the game does not stand still'
-            game.tell('button 1 1')
-            closed = game.wait('the game goes on', begin, 2)
-            game.tell('button 1 0')
-            time.sleep(0.5)
-            now = speed(game)
-            assert now == (4 if way == 'switch' else 1), '%s: %d x after the menu' % (way, now)
-            before, after = beats(game, 0, opened + 0.02)[-1], beats(game, closed)[0]
-            assert after[1] - before[1] <= 2, 'the menu costs %d blanks' % (after[1] - before[1])
-            push(game, 0)                               # what was held all the time counts again after it is let go
-            time.sleep(0.1)
-            push(game, 1)
-            expect(game, 1 if way == 'switch' else 4, 'pushed again')
-            _, log = game.end()
-            assert 'behind' not in log, 'vertical blanks lost'
-            text.append('%s: %d x' % ('switched on' if way == 'switch' else 'held', now))
-        finally:
-            game.stop()
-    return 'the game stands still, and afterwards: ' + ', '.join(text) + ' (held: once more pressed 4 x)'
+    game = beat('menu', '--fast-forward=4', each=1)
+    try:
+        switch(game)
+        expect(game, 4, 'on', 0.5)
+        begin = game.tell('button 7 1')
+        game.tell('button 8 1')
+        opened = game.wait('the menu opens', begin, 2)
+        game.tell('button 7 0')
+        game.tell('button 8 0')
+        time.sleep(1.5)
+        assert speed(game) == 1, 'fast in the menu'
+        switch(game)                                    # a press in there does not count
+        time.sleep(0.1)
+        still = {blanks for _, blanks, _ in beats(game, opened + 0.02)}             # the script sees the menu's frames
+        assert len(still) == 1, 'the game does not stand still'
+        game.tell('button 1 1')
+        closed = game.wait('the game goes on', begin, 2)
+        game.tell('button 1 0')
+        expect(game, 4, 'after the menu', 0.5)
+        before, after = beats(game, 0, opened + 0.02)[-1], beats(game, closed)[0]
+        assert after[1] - before[1] <= 2, 'the menu costs %d blanks' % (after[1] - before[1])
+        switch(game)
+        expect(game, 1, 'pushed again')
+        _, log = game.end()
+        assert 'behind' not in log, 'vertical blanks lost'
+    finally:
+        game.stop()
+    return 'the game stands still, and goes on at 4 x afterwards'
 
 
 def sleep():
@@ -626,7 +602,7 @@ def sleep():
         wav = OUT / 'sleep.wav'
         game = beat('sleep-%.1f' % pause, '--fast-forward=4', '--wav=%s' % wav, each=1)
         try:
-            push(game, 1)
+            switch(game)
             time.sleep(1)
             game.program.send_signal(signal.SIGSTOP)
             time.sleep(pause)
@@ -637,21 +613,21 @@ def sleep():
             now = (found[-1][1] - found[0][1]) / (found[-1][0] - found[0][0])
             first = len(beats(game, woke, woke + 0.1))
             assert abs(now / BLANKS / 4 - 1) < 0.05 and first <= 30, '%.1f a second after it, %d in the first tenth' % (now, first)
-            settle(game, push(game, 0), 'after the sleep')
+            settle(game, switch(game), 'after the sleep')
             _, log = game.end()
             assert 'behind' not in log, 'vertical blanks lost'
             text.append('%d blanks in the first tenth of a second after %.1f s' % (first, pause))
         finally:
             game.stop()
             wav.unlink(missing_ok=True)
-    return ', '.join(text) + ', then as before; let go, it ends as usual'
+    return ', '.join(text) + ', then as before; switched off, it ends as usual'
 
 
 def slow():
-    """a battle whose drawing fits in the two blanks it has, and not in the half of one that 4 x leaves"""
-    reference, _ = tune('slow-music', times=0, rest=900, fight=1)
+    """the field, whose drawing fits in the blank it has, and not in the quarter of one that 4 x leaves"""
+    reference, _ = tune('slow-music', times=0, rest=900)
     env = dict(DISPLAY=':9', SDL_VIDEODRIVER='dummy', SDL_RENDER_DRIVER='software', SDL_AUDIODRIVER='dummy')
-    sound, log = tune('slow', '--window', '--fast-forward=4', '--resolution=4', '--slow=%d' % SLOW, times=1, on=1200, off=60, fight=1,
+    sound, log = tune('slow', '--window', '--fast-forward=4', '--resolution=4', '--slow=%d' % SLOW, times=1, on=1200, off=60,
                       clock=(), env=env)
     lags, fits = follow(reference[::2], sound[::2])
     assert max(lags) - min(lags) <= 3 and min(fits) > 0.97, 'the music: %s, fits %.3f' % (lags, min(fits))
@@ -659,14 +635,14 @@ def slow():
     assert 'resolution: ' not in log[held:log.index('speed: 1 x', held)], 'the resolution goes down'
     by = re.findall(r'resolution: (\d) x', log[:held])[-1]
     each = 1200 / (len(lags) + 1)
-    assert each < 110, '%.0f frames a second: this proves nothing' % each
-    return '%.0f frames a second at most instead of 120, at %s x the resolution all the time; %d s of music without a gap ' \
+    assert each < 220, '%.0f frames a second: this proves nothing' % each
+    return '%.0f frames a second at most instead of 240, at %s x the resolution all the time; %d s of music without a gap ' \
         '(no note moves by more than %d samples, fits %.4f)' % (each, by, len(lags), max(lags) - min(lags), min(fits))
 
 
 def film():
     def one(number):
-        log = run('film-%d' % number, '--window', '--play=port/tests/start/clock.play,pictures=600', *(['--fast-forward=4', HELD] if number else []),
+        log = run('film-%d' % number, '--window', '--play=port/tests/start/clock.play,pictures=600', *(['--fast-forward=4', OFTEN] if number else []),
                   log='sys,cd,win', clock=(),
                   env=dict(DISPLAY=':9', SDL_VIDEODRIVER='dummy', SDL_RENDER_DRIVER='software', SDL_AUDIODRIVER='dummy'))
         assert 'speed: ' not in log, 'faster'
@@ -676,7 +652,7 @@ def film():
 
     usual, held = POOL.map(one, (0, 1))                 # (SDL's dummy sound device is a little too fast, and the film follows it)
     assert abs(held / usual - 1) < 0.01, '%.3f blanks for a picture, not %.3f' % (held, usual)
-    return 'a picture of the film stays %.2f blanks, and %.2f without the button' % (held, usual)
+    return 'a picture of the film stays %.2f blanks, and %.2f without the presses' % (held, usual)
 
 
 # ===== On a desktop =====
@@ -688,69 +664,58 @@ def desk_game(title, desk, *options):
 def desk_keys():
     desk = deck.Desktop(51)
     try:
-        for name, key, options in (('tab', 'Tab', ()), ('f', 'f', ('--forward-key=f',)), ('rctrl', 'Control_R', ('--forward-key=rctrl',))):
-            game = desk_game('desk_keys-' + name, desk, *options)
+        for name, key in ('tab', 'Tab'), ('f', 'f'), ('rctrl', 'Control_R'):
+            game = desk_game('desk_keys-' + name, desk, '--speed-button2=' + name)
             try:
-                for other in 'Tab', 'f', 'Control_R':
+                now = 1
+                for other in 'Tab', 'f', 'Control_R', key:
+                    now = 3 - now if other == key else now
                     desk.do('xdotool', 'keydown', other)
-                    expect(game, 2 if other == key else 1, '%s held' % other, 0.3)
+                    expect(game, now, '%s pressed' % other, 0.3)
                     desk.do('xdotool', 'keyup', other)
-                    expect(game, 1, '%s let go' % other, 0.3)
+                    expect(game, now, '%s let go' % other, 0.3)
                 if name == 'tab':
                     desk.do('xdotool', 'keydown', 'Alt_L', 'keydown', 'Tab')
                     expect(game, 1, 'Alt+Tab', 0.3)
                     desk.do('xdotool', 'keyup', 'Tab', 'keyup', 'Alt_L')
                     game.wait('controller: ', game.tell('plug'))
-                    desk.do('xdotool', 'keydown', 'Tab')
+                    desk.do('xdotool', 'key', '--delay', '60', 'Tab')
                     expect(game, 1, 'Tab beside a controller', 0.3)
-                    desk.do('xdotool', 'keyup', 'Tab')
                 game.end()
             finally:
                 game.stop()
-        game = desk_game('desk_keys-switch', desk, '--forward-switch')
-        try:
-            for want in 2, 1, 2:
-                desk.do('xdotool', 'key', '--delay', '60', 'Tab')
-                expect(game, want, 'switched', 0.3)
-            game.end()
-        finally:
-            game.stop()
     finally:
         desk.close()
-    return 'each key alone, held and switched; not with Alt, and not beside a controller'
+    return 'each key alone switches it on and off; not with Alt, and not beside a controller'
 
 
 def desk_focus():
     desk = deck.Desktop(52)
     try:
-        for way in 'hold', 'switch':
-            for pad in 0, 1:
-                game = desk_game('desk_focus-%s-%d' % (way, pad), desk, '--forward-' + way)
-                try:
-                    if pad:
-                        game.wait('controller: ', game.tell('plug'))
-                        push(game, 1)
-                    else:
-                        desk.do('xdotool', 'keydown', 'Tab')
-                    expect(game, 2, way, 0.3)
-                    if way == 'switch':
-                        push(game, 0) if pad else desk.do('xdotool', 'keyup', 'Tab')
-                        expect(game, 2, way, 0.3)
-                    window = subprocess.Popen(['xev', '-event', 'keyboard'], env=dict(os.environ, **desk.env), stdout=subprocess.DEVNULL)
-                    expect(game, 1, '%s: without the keyboard' % way, 1)
-                    push(game, 0) if pad else desk.do('xdotool', 'keyup', 'Tab')
-                    window.terminate()
-                    time.sleep(1)
-                    expect(game, 1, '%s: with it again' % way)
-                    push(game, 1) if pad else desk.do('xdotool', 'keydown', 'Tab')
-                    expect(game, 2, '%s: pressed again' % way, 0.3)
-                    push(game, 0) if pad else desk.do('xdotool', 'keyup', 'Tab')
-                    game.end()
-                finally:
-                    game.stop()
+        for pad in 0, 1:
+            game = desk_game('desk_focus-%d' % pad, desk)
+
+            def press():
+                switch(game) if pad else desk.do('xdotool', 'key', '--delay', '60', 'Tab')
+
+            try:
+                if pad:
+                    game.wait('controller: ', game.tell('plug'))
+                press()
+                expect(game, 2, 'on', 0.3)
+                window = subprocess.Popen(['xev', '-event', 'keyboard'], env=dict(os.environ, **desk.env), stdout=subprocess.DEVNULL)
+                expect(game, 1, 'without the keyboard', 1)
+                window.terminate()
+                time.sleep(1)
+                expect(game, 1, 'with it again')
+                press()
+                expect(game, 2, 'pressed again', 0.3)
+                game.end()
+            finally:
+                game.stop()
     finally:
         desk.close()
-    return 'held or switched on, by a key or a stick: it ends with the keyboard, and works again afterwards'
+    return 'by a key or a stick: it ends with the keyboard, and works again afterwards'
 
 
 CHECKS = clock, same_field, same_battle, same_way, same_clock, off, trigger, rows, music, title, ending, before, pictures

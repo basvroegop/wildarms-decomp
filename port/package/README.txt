@@ -1,9 +1,10 @@
-Wild Arms, native Linux port: test version, the whole game from the logos on
+Holmcross, a native port of Wild Arms (USA, SCUS-94608) for Linux: test version, the whole game from the logos on
 
 1. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into this folder.
-2. Start "wildarms": it is the program itself and starts full screen.
+   Holmcross Setup has seen to that already: the game knows from it where the image is.
+2. Start "Holmcross": it is the program itself and starts full screen.
 3. To have it in Steam: run add-to-steam.sh once (in the file manager: double-click, Execute). Or right-click the
-   file "wildarms" and choose "Add to Steam".
+   file "Holmcross" and choose "Add to Steam".
 
 A newer version: unpack it over this folder. The disc image can stay, and your saves are somewhere else:
 ~/.local/share/wildarms/card1.mcd and card2.mcd, the 128 KB format that most emulators use. A file that is no such
@@ -50,17 +51,16 @@ Battle transition: "Fast" lets the field fade over into the battle, where everyb
   breaks up, and without the scene at the start of a battle. Battles that belong to the story fade to black and keep that scene.
 Enemy HP bars: a small bar over each enemy in a battle shows how much HP it has left, always or, with "After Analyze", only
 for the kinds of enemy on which you have cast that spell. It tells nothing about bosses, so they have a bar with "Always" only.
-Battle Speed: battles go 2 or 3 times as fast; their menus and messages keep their pace, and so does the music. In a battle
-the left stick pressed (L3; keyboard: F) changes it, for the next battles too. The upper right corner shows it. Another
-button: Options, Controller, "Controller Config.".
+Battle Speed: battles go 2, 3 or 4 times as fast; their menus and messages keep their pace, and so does the music. In a battle
+the right stick pressed (R3; keyboard: Tab) changes it, for the next battles too. The upper right corner shows it. Another
+button: Options, Controller, "Controller Config.", "Speed".
 255 item fix: swapping items while a battle's commands are given can turn one item into 255, as in the original. "On"
 takes that out.
-Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the game runs that much faster as long as you hold
-the right stick pressed (R3; keyboard: Tab), and the music plays on as it was. Other
-buttons for it, also one to switch it on and off with, are in Options, Controller, "Controller Config.": every button of
-your controller will do, but one meaning each. R2, for one, then no longer turns a page down in lists. Two small
-triangles in a corner show it. Films and the title keep their speed. The time played in your saves counts along: ten
-minutes at 3 x are half an hour.
+Fast forward: off until you choose 2, 3 or 4 x in Settings. Then the right stick pressed (R3; keyboard: Tab) switches
+it on and off, and the game runs that much faster while the music plays on as it was. In a battle it rests, and the same
+button changes the speed of battles. Other buttons for both: Options, Controller, "Controller Config.", "Speed". Every
+button of your controller will do. R2, for one, then no longer turns a page down in lists. Two small triangles in a corner show
+it. Films and the title keep their speed. The time played in your saves counts along: ten minutes at 3 x are half an hour.
 Maps: off until you switch them on in Settings, "Map". That page has two parts, for the place you are in and for the world.
 Location Map. "Minimap" puts a map into a corner while you walk about. "Map style": the game's own picture made small, or a
 silhouette of the ground you can walk on; that one can lack ground that you have not stood on yet. The maps show what you
@@ -97,7 +97,7 @@ work here, nor one for another disc: the page then says so. Of two that change t
 the memory card know nothing of mods; a save state from before a change says that it was made with others.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
-the title. To go straight to your saves: Settings, "Boot", or "./wildarms --skip-intro" in a terminal.
+the title. To go straight to your saves: Settings, "Boot", or "./Holmcross --skip-intro" in a terminal.
 
 On a Steam Deck: start it from Steam; on the desktop itself, Steam's own layout turns the buttons into keys. The game
 makes 60 pictures a second: set the screen to 60 Hz (button "...", Performance, Refresh Rate or Frame Limit). At 90 Hz
@@ -106,6 +106,6 @@ screen; 4 x is playable too, but shows little more there and asks more of the pr
 fills the Deck's own screen; "Screen Size" fills that one and any other you connect, up to 21:9.
 
 When something goes wrong: ~/.local/share/wildarms/log.txt, and log-previous.txt of the time before. When it does not
-start at all: "./wildarms --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.
+start at all: "./Holmcross --check" in a terminal says what is missing. It needs the 32-bit libraries that Steam needs.
 
 Built from your own disc's data and for your own use: do not pass this folder on.

@@ -3,7 +3,7 @@
 #
 # KIND: arm64 or x86_64 (through Rosetta); without it, what this Mac is. It writes in the folder check/, which can go afterwards.
 cd "$(dirname "$0")" || exit 1
-program="$PWD/Wild Arms.app/Contents/MacOS/wildarms"
+program="$PWD/Holmcross.app/Contents/MacOS/Holmcross"
 sums="$PWD/port/package/mac/sums.txt"
 disc="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 kind="${2:-$(uname -m)}"

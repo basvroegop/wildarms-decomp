@@ -32,7 +32,7 @@ failed=0
 ./make-app.sh --check "$work/disc/Wild Arms (USA).bin" || failed=1
 mkdir -p other/lib && cp SDL2.framework/Versions/A/SDL2 other/lib/libSDL2-2.0.0.dylib       # as Homebrew has it
 ( cd other && ../make-app.sh --sdl . ) | grep -E 'SDL2 from|: yes|^Ready' || failed=1
-[ -f "Wild Arms.app/Contents/Frameworks/SDL2.framework/SDL2" ] || { echo "--sdl: no SDL2 in the app"; failed=1; }
+[ -f "Holmcross.app/Contents/Frameworks/SDL2.framework/SDL2" ] || { echo "--sdl: no SDL2 in the app"; failed=1; }
 rm -r "$place"
 [ $failed = 0 ] && echo "mac_app: ok" || echo "mac_app: WRONG"
 exit $failed

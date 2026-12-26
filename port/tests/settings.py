@@ -69,16 +69,16 @@ def line_of(name):
 
 # numbers of buttons; these have no line there
 DEFAULTS.update(achievements=0, mapbutton=9, mapbutton2=0,
-                battlespeedbutton=10, battlespeedbutton2=21, forwardhold=11, forwardhold2=20, forwardswitch=0, forwardswitch2=0)
+                speedbutton=11, speedbutton2=20)
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), fieldzoom=('4/3', 3), worldzoom=('2', 5),
-             resolution=('2', 1), smooth=('off', 1), dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
+             resolution=('2', 1), smooth=('off', 1),
+             dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
              smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), worldonmap=('explored', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
              mappeople=('on', 1), maptrail=('on', 1), mapdark=('on', 1),
              battle=('quick', 1), battlespeed=('3', 2), enemyhp=('always', 2), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
              achievements=('on', 1), mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
-             battlespeedbutton=('back3', 16), battlespeedbutton2=('none', 0),
-             forwardhold=('back2', 15), forwardhold2=('f', 21), forwardswitch=('r2', 2), forwardswitch2=('misc', 18))
+             speedbutton=('back2', 15), speedbutton2=('f', 21))
 # each: a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
@@ -229,7 +229,7 @@ def file_place():
     path = data / 'a/b/settings.txt'
     change('file_place-new', line_of('size'), 1, path)
     text = path.read_text()
-    assert text.startswith('# Wild Arms') and text.count('\n') == 2 and 'size = whole' in text, text
+    assert text.startswith('# Holmcross') and text.count('\n') == 2 and 'size = whole' in text, text
     assert [p.name for p in path.parent.iterdir()] == ['settings.txt'], 'something is left beside it'
     # nothing changed: no file
     path = data / 'c/settings.txt'
@@ -264,11 +264,8 @@ def file_order():
                    fieldzoom='--field-zoom=original', worldzoom='--world-zoom=original', resolution='--resolution=1',
                    smooth='--smooth', dithering='--dither', sixty='--no-sixty', buttons='--buttons=playstation', volume='--volume=9',
                    battle='--no-quick-battle', battlespeed='--battle-speed=1',
-                   battlespeedbutton='--battle-speed-button=l3',
-                   battlespeedbutton2='--battle-speed-button2=f',
                    enemyhp='--enemy-hp=off', itemfix='--no-item-fix', forward='--fast-forward=off',
-                   forwardhold='--forward-hold=r3', forwardhold2='--forward-hold2=tab', forwardswitch='--forward-switch=none',
-                   forwardswitch2='--forward-switch2=none', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
+                   speedbutton='--speed-button=r3', speedbutton2='--speed-button2=tab', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
                    smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', worldonmap='--world-on-map=whole', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count', mapplaces='--map-places',
                    mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', mapdark='--no-map-dark', keyboard='--no-keyboard',
@@ -603,7 +600,7 @@ def desk_keys():
         key('F1', 'the menu opens')
         for name in ['Down'] * line_of('keyboard') + ['Right']:
             key(name)
-        desk.do('wmctrl', '-c', 'Wild Arms')
+        desk.do('wmctrl', '-c', deck.TITLE)
         game.end(0)
         assert 'keyboard = beside' in path.read_text(), 'what was changed when the window closed is lost'
         # and all of it is there the next time

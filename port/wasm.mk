@@ -7,10 +7,18 @@
 # The last arrow is port/wasm/host.mk, which a Mac does with its own compiler. Another processor: make WASM=1 HOST=arm64 (for qemu-aarch64), another way to speak
 # to the system: HOST=plain.
 #
+# Every recipe is plain commands and nothing of a shell's: no pipe, no "<", no program that only Linux has. Setup runs the same commands on machines that have no
+# make and no shell, and gets them from these recipes (STEPS, at the end; port/setup/).
+#
 #     .c  --clang-->  .raw.s  --wasmtool-->  .s  --clang-->  .o  --wasm-ld-->  game.wasm  --wasm2c-->  game_*.c  --cc-->  wildarms
 OUT       := build/port/wasm
 WASI      := /opt/wasi-sdk
+WASI_ROOT := $(WASI)/share/wasi-sysroot
+WASI_RT   := $(wildcard $(WASI)/lib/clang/*/lib/wasm32-unknown-wasip1-threads/libclang_rt.builtins.a)
+WASM_LD   := $(WASI)/bin/wasm-ld
 WABT      := /opt/wabt
+SDL_H     := /opt/sdl/include
+TOOL_CC   := gcc -O2 -Wall
 WCC       := $(WASI)/bin/clang --target=wasm32-wasip1-threads -pthread -msimd128 -matomics -mbulk-memory -fwrapv -fno-strict-aliasing -fsigned-char -Qunused-arguments
 WASMTOOL  := $(OUT)/tools/wasmtool
 
@@ -26,7 +34,7 @@ PORT_WARN   := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missin
 $(OUT)/ut0/src/ut0/card_files.o: GAME_CFLAGS += -include port/wasm/inside/card_files.h
 PSYQ_CFLAGS := -std=gnu11 -O2 $(PORT_WARN) -fno-builtin \
     -DPORT -D_LANGUAGE_C -nostdinc -Iport/include -isystem $(SDK) -Iport/sys
-SYS_CFLAGS  := -std=gnu11 -O2 $(PORT_WARN) -Wno-macro-redefined -Wno-parentheses -D_GNU_SOURCE -D_WASI_EMULATED_SIGNAL -Iport/wasm/inside/include -I/opt/sdl/include
+SYS_CFLAGS  := -std=gnu11 -O2 $(PORT_WARN) -Wno-macro-redefined -Wno-parentheses -D_GNU_SOURCE -D_WASI_EMULATED_SIGNAL -Iport/wasm/inside/include -I$(SDL_H)
 RC_CFLAGS   := -std=gnu11 -O2 -w -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include -Iport/rcheevos/src
 
 HEADERS   := $(wildcard include/*.h include/*/*.h port/include/*.h $(SDK)/*.h $(SDK)/*/*.h)
@@ -48,7 +56,7 @@ SYS_O     := $(patsubst port/%.c,$(OUT)/%.o,$(SYS_C) $(INSIDE_C) $(RC_C))
 
 $(WASMTOOL): port/tools/wasmtool.c port/tools/symbols.c port/tools/symbols.h
 	@mkdir -p $(@D)
-	gcc -O2 -Wall -o $@ $(filter %.c,$^)
+	$(TOOL_CC) -o $@ $(filter %.c,$^)
 
 # $(1): what wasmtool is to do with it
 FINISH = $(WASMTOOL) asm $(1) $(@:.o=.raw.s) $(@:.o=.s) $(@:.o=.calls) && $(WCC) -c -o $@ $(@:.o=.s)
@@ -59,7 +67,9 @@ $(1)_O := $$(patsubst %.c,$(OUT)/$(1)/%.o,$$(call SOURCES,$(1)))
 $(OUT)/$(1)/%.o: %.c $(LIST) port/stateparts.txt $(WASMTOOL) $$(HEADERS) $(MAKEFILES)
 	@mkdir -p $$(@D)
 	@echo "CC $(1) $$<"
-	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o - $$< | $(WASMTOOL) ir $(1) | $(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir -
+	@$(WCC) $$(GAME_CFLAGS) -Xclang -disable-llvm-passes -S -emit-llvm -o $$(@:.o=.raw.ll) $$<
+	@$(WASMTOOL) ir $(1) $$(@:.o=.raw.ll) $$(@:.o=.ll)
+	@$(WCC) -w -O2 -S -o $$(@:.o=.raw.s) -x ir $$(@:.o=.ll)
 	@$$(call FINISH,game "$(WRAPPED)" $(1))
 endef
 $(foreach m,$(MODULES),$(eval $(call WASM_MODULE_RULES,$(m))))
@@ -110,29 +120,28 @@ ALL_O := $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O)
 
 # bridges between a call and a function that differ, functions that are missing, and the table of the modules
 $(OUT)/link.s: $(ALL_O) $(WASMTOOL) $(LIST)
-	@printf '%s\n' $(ALL_O:.o=.calls) | $(WASMTOOL) link $(MODULES) > $@ 2> $(OUT)/bridges.txt || { cat $(OUT)/bridges.txt; false; }
-	@echo "$$(grep -c 'called as' $(OUT)/bridges.txt) bridges ($(OUT)/bridges.txt)"; grep missing $(OUT)/bridges.txt; true
+	@printf '%s\n' $(ALL_O:.o=.calls) > $(OUT)/calls.txt
+	@$(WASMTOOL) link $(OUT)/calls.txt $@ $(OUT)/bridges.txt $(MODULES)
 $(OUT)/link.o: $(OUT)/link.s
 	@$(WCC) -c -o $@ $<
 
 # The block begins with the console's memory, as on the console (port/wasm/outside/block.c). Behind it, from 2 MB on, come our variables: first.o to last.o have
 # between them those of the game's C, of the libraries and of port/game/, and the stacks they run on, which have to lie below 16 MB
 # (port/README.md, 3). The table of functions grows no more: port/wasm/outside/calls.c reads it once.
-WASM_LDFLAGS := -Wl,--global-base=2097152,--no-stack-first,-z,stack-size=1048576,--import-memory,--import-table,--max-memory=536870912 \
-    -Wl,--fatal-warnings,--error-limit=0,--gc-sections,--strip-debug,-Map=$(OUT)/game.map \
-    -Wl,--export=__stack_pointer,--export=lastResult,--export=frameCount,--export=malloc,--export=free -lwasi-emulated-signal
+WASM_LDFLAGS := --global-base=2097152 --no-stack-first -z stack-size=1048576 --shared-memory --import-memory --import-table --max-memory=536870912 \
+    --fatal-warnings --error-limit=0 --gc-sections --strip-debug -Map=$(OUT)/game.map \
+    --export=__stack_pointer --export=lastResult --export=frameCount --export=malloc --export=free
+WASI_LIB     := $(WASI_ROOT)/lib/wasm32-wasip1-threads
 
 $(OUT)/linked.wasm: $(ALL_O) $(OUT)/link.o $(OUT)/wasm/inside/first.o $(OUT)/wasm/inside/last.o
 	@printf '%s\n' $(OUT)/wasm/inside/first.o $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(OUT)/wasm/inside/last.o $(SYS_O) $(OUT)/link.o > $(OUT)/objects.txt
-	$(WCC) -o $@ @$(OUT)/objects.txt $(WASM_LDFLAGS)
-	@$(WASMTOOL) layout < $(OUT)/game.map
+	$(WASM_LD) -m wasm32 -o $@ $(WASI_LIB)/crt1-command.o @$(OUT)/objects.txt $(WASM_LDFLAGS) -L$(WASI_LIB) -lwasi-emulated-signal -lpthread -lc $(WASI_RT)
+	@$(WASMTOOL) layout $(OUT)/game.map
 
-# Two things of the threads wasm2c cannot do yet: waiting for a word to change becomes a call of ours (port/wasm/outside/threads.c), and the memory is said not to
-# be shared, or each and every access would become one that no compiler may move or join. Those that are atomic in our C are made so again (outside/after.h).
+# Two things of the threads wasm2c cannot do yet: wasmtool changes them in the text of the whole (RewriteWat).
 $(OUT)/game.wasm: $(OUT)/linked.wasm $(MAKEFILES)
-	$(WABT)/bin/wasm2wat --enable-threads $< | sed -e 's/memory\.atomic\.wait32\( offset=0\)\?$$/call $$Host_Wait/' -e 's/memory\.atomic\.notify\( offset=0\)\?$$/call $$Host_Wake/' \
-	    -e '/(import "env" "memory"/s/ shared//' > $(OUT)/game.wat
-	! grep -n 'memory.atomic.\(wait\|notify\)\|atomic.*offset=.*wait' $(OUT)/game.wat
+	$(WABT)/bin/wasm2wat --enable-threads -o $(OUT)/linked.wat $<
+	$(WASMTOOL) wat $(OUT)/linked.wat $(OUT)/game.wat
 	$(WABT)/bin/wat2wasm --enable-threads --debug-names -o $@ $(OUT)/game.wat
 
 # From here on it is work for any machine's own compiler.
@@ -141,15 +150,13 @@ include port/wasm/host.mk
 $(PART_C) &: $(OUT)/game.wasm $(MAKEFILES)
 	@rm -rf $(GENERATED); mkdir -p $(GENERATED)
 	$(WABT)/bin/wasm2c --enable-threads --disable-tail-call --num-outputs=$(PARTS) -n game -o $(GENERATED)/game.c $<
-	@sed -i 's/^#include "game-impl.h"$$/&\n#include "after.h"/' $(PART_C)
-	@others="$$(cat $(PART_C) | grep -o 'i[36][24]_atomic_[a-z0-9_]*' | sort -u | while read -r f; do grep -q "define $$f(" port/wasm/outside/after.h || echo $$f; done)"; \
-	    [ -z "$$others" ] || { echo "port/wasm/outside/after.h has none of its own for: $$others"; false; }
+	@$(WASMTOOL) parts port/wasm/outside/after.h $(GENERATED) $(PARTS)
 
 # what the generated C and the outside include of others: the types of wasm2c, the 128-bit numbers for every processor, and SDL2
 $(PART_O) $(OUTSIDE_O): $(LIB_H)/there
 $(LIB_H)/there: $(MAKEFILES)
 	@rm -rf $(LIB_H); mkdir -p $(LIB_H)
-	cp -r $(WABT)/include/wasm-rt*.h /usr/include/simde /opt/sdl/include/SDL2 $(LIB_H)/
+	cp -r $(WABT)/include/wasm-rt*.h /usr/include/simde $(SDL_H)/SDL2 $(LIB_H)/
 	@touch $@
 
 ifeq ($(HOST),x86-64)
@@ -159,3 +166,11 @@ parts: $(PROGRAM)
 endif
 
 .PHONY: parts
+
+# make ... STEPS=FILE builds nothing: what would be run goes into that file, with what it reads and writes (port/setup/note.sh). Setup's list is made of it.
+ifdef STEPS
+SHELL := port/setup/note.sh
+export STEPS
+export STEP_WRITES = $(if $(filter $@,$(PART_C)),$(PART_C) $(GENERATED)/game-impl.h,$@)
+export STEP_READS  = $^
+endif

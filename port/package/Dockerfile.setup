@@ -1,0 +1,28 @@
+# For Setup's downloads (port/setup/make-setup.sh): zig for every system that they are for, WABT's three programs, compiled by zig from their source for each, and what
+# Setup's window is drawn with.
+#     docker build -t wildarms-setup -f port/package/Dockerfile.setup port/package          (after wildarms-zig and wildarms-package64)
+FROM wildarms-package64
+RUN apt-get update && apt-get install -y --no-install-recommends xz-utils zip unzip && rm -rf /var/lib/apt/lists/*
+COPY --from=wildarms-zig /opt/zig /opt/zig
+RUN ln -s /opt/zig/zig /usr/local/bin/zig
+
+# as they are given out, to be cut to what is needed when a download is made
+ADD --checksum=sha256:3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz /opt/setup/zig-linux.tar.xz
+ADD --checksum=sha256:b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip /opt/setup/zig-windows.zip
+ADD --checksum=sha256:75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz /opt/setup/zig-mac.tar.xz
+ADD --checksum=sha256:9af07b20319fbd0c92ee46ad23e81d6a782b1aaea2cfb8dcbff35f1d2c7ddbb7 https://ziglang.org/download/0.17.1/zig-x86_64-macos-0.17.1.tar.xz /opt/setup/zig-mac-intel.tar.xz
+
+# WABT's makers have none for Intel's Macs, and theirs for Linux and Windows want libraries of the system
+ADD --checksum=sha256:a76cda3c174a43097863a07fc0b0c202f770f53e21806ea2636f167d1ffb1e30 https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42.tar.xz /opt/setup/wabt.tar.xz
+COPY make-wabt.sh /opt/setup/
+RUN sh /opt/setup/make-wabt.sh && chmod -R a+rX /opt/setup
+
+# the letters of the window: a font, what draws it, and the dots of GNU Unifont for the names of files in scripts that the font has not
+ADD --checksum=sha256:ecd30b05e0dd4fea3a13c26810dd9e1992dc379049482c393d5a19e6b5090aab https://raw.githubusercontent.com/nothings/stb/f58f558c120e9b32c217290b80bad1a0729fbb2c/stb_truetype.h /opt/setup/letters/stb_truetype.h
+ADD --checksum=sha256:478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823 https://raw.githubusercontent.com/notofonts/notofonts.github.io/1409e184a48efb0d93ce4513f9ae5b4e07716afd/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf /opt/setup/letters/font.ttf
+ADD --checksum=sha256:f2095b08bed08b23a6fe26112fcd679a2bee3f002eef077eb05d215ed1051bd8 https://raw.githubusercontent.com/notofonts/notofonts.github.io/1409e184a48efb0d93ce4513f9ae5b4e07716afd/fonts/LICENSE /opt/setup/letters/noto.txt
+ADD --checksum=sha256:cc1e389bb3a473f7b0edca4356e5b04db5d96a997140898e35d88a49c5a4f476 https://ftp.gnu.org/gnu/unifont/unifont-18.0.02/unifont_all-18.0.02.hex.gz /opt/setup/letters/unifont.hex.gz
+
+# signs the Mac's app here, with no one's name: without any signature a Mac says that the app is damaged
+ADD --checksum=sha256:dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002 https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz /tmp/sign.tar.gz
+RUN tar xzf /tmp/sign.tar.gz -C /tmp && mv /tmp/apple-codesign-*/rcodesign /usr/local/bin/ && rm -rf /tmp/*sign* && chmod -R a+rX /opt/setup

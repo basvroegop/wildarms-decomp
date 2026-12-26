@@ -1,16 +1,15 @@
-// battlespeed.c -- the option "Battle Speed": a battle at two or three times its speed, its menus and messages as fast as ever
+// battlespeed.c -- the option "Battle Speed": a battle at two, three or four times its speed, its menus and messages as fast as ever
 //
 // A battle goes faster in the way of fast forward (forward.c): its vertical blanks come sooner (clock.c), and the game notices nothing. So each
 // battle goes as it would have gone, frame by frame. The music and the sound effects have a clock of their own and sound as always.
-// What the player has to choose or to read keeps its pace; port/game/battlepace.c says when that is. When fast forward is on
-// too, the faster of the two counts, in the menus as well.
+// What the player has to choose or to read keeps its pace; port/game/battlepace.c says when that is. Fast forward rests
+// meanwhile.
 //
 // At twice the speed a battle has 60 pictures a second by itself, so the pictures between of the option "60 fps" are left out (middle.c) and
 // come back whenever the pace is the usual one.
 //
-// A button goes to the next speed, in a battle only: L3, or F on the keyboard, and "Controller Config." has a row for others. It changes
-// the setting, so the next battle has that speed too. L3 with R3 opens the port's menu, so a stick counts when it is let go without the
-// other. What fast forward or the map has as well, is theirs: in an older settings.txt it can be L3.
+// The button that switches fast forward elsewhere goes to the next speed in a battle (forward.c). It changes the setting, so the next
+// battle has that speed too.
 //
 // The sign with the speed stands where fast forward's does, in a battle, and not over a window.
 #include "port.h"
@@ -19,34 +18,17 @@
 #include "../include/enemies.h"
 #include "../include/state.h"
 
-#define SPEEDS          3
+#define SPEEDS          4
 #define SIGN_STAYS      75                              // vertical blanks, after a change to the usual speed
 
-int             battleSpeed;                            // 0: as the game was made, 1: twice, 2: three times as fast
-int             battleSpeedButtons[2] = { NUMBER_L3, NUMBERS - 1 };     // F
+int             battleSpeed;                            // 0: as the game was made, 1: twice as fast, up to 3: four times
 
 static int      pace;                                   // BattlePace_Now, at the last vertical blank
 static int      signTime;
 
 /* ===== The button ===== */
 
-static unsigned before;                                 // held at the last look
-static unsigned sticks;                                 // pressed since both were free
-
-static unsigned Own( void )
-{
-    unsigned    own = 0;
-    int         i, number;
-
-    for ( i = 0; i < 2; i++ ) {
-        number = battleSpeedButtons[i];
-        if ( number != forwardButtons[0][0] && number != forwardButtons[0][1] && number != forwardButtons[1][0]
-             && number != forwardButtons[1][1] && number != mapButtons[0] && number != mapButtons[1] ) {
-            own |= Input_ButtonOf( number );
-        }
-    }
-    return own & ~Controller_Needs( ( own | Forward_Taken() ) & GAME_BUTTONS );
-}
+static press_t  press;
 
 static void NextSpeed( void )
 {
@@ -58,24 +40,11 @@ static void NextSpeed( void )
 // The buttons now, on the game's thread; without those it keeps from the game.
 unsigned BattleSpeed_Look( unsigned held )
 {
-    unsigned own, pressed = held & ~before;
+    int         isOthers = pace == PACE_NONE || rushing || setMenuOpen || controllerOpen || ( held & TO_TITLE ) == TO_TITLE;
+    unsigned    own = isOthers ? 0 : Speed_Buttons();
 
-    before = held;
-    if ( pace == PACE_NONE || rushing || setMenuOpen || controllerOpen || ( held & TO_TITLE ) == TO_TITLE ) {
-        sticks = 0;
-        return held;
-    }
-    own = Own();
-    if ( pressed & own & ~BOTH_STICKS ) {
+    if ( Press_Counts( &press, held, own ) ) {
         NextSpeed();
-    }
-    if ( pressed & BOTH_STICKS ) {
-        sticks |= held & BOTH_STICKS;
-    } else if ( !( held & BOTH_STICKS ) ) {
-        if ( sticks != BOTH_STICKS && sticks & own ) {
-            NextSpeed();
-        }
-        sticks = 0;
     }
     return held & ~own;
 }
@@ -90,6 +59,11 @@ int BattleSpeed_Now( void )
     return pace == PACE_FASTER ? battleSpeed + 1 : 1;
 }
 
+int BattleSpeed_InBattle( void )
+{
+    return pace != PACE_NONE;
+}
+
 /* ===== The sign ===== */
 
 #define DIGIT_W         5                               // of the console's dots
@@ -99,6 +73,7 @@ static const unsigned char digits[SPEEDS][GLYPH_H] = {
     { 0x04, 0x0C, 0x14, 0x04, 0x04, 0x04, 0x04, 0x04, 0x1F },
     { 0x0E, 0x11, 0x01, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F },
     { 0x0E, 0x11, 0x01, 0x01, 0x06, 0x01, 0x01, 0x11, 0x0E },
+    { 0x02, 0x06, 0x0A, 0x12, 0x12, 0x1F, 0x02, 0x02, 0x02 },
 };
 static const unsigned char times[GLYPH_H] = { 0, 0, 0, 0, 0x11, 0x0A, 0x04, 0x0A, 0x11 };
 
@@ -152,6 +127,6 @@ void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int 
     }
 }
 
-STATE_OUT( "settings", battleSpeed, battleSpeedButtons );
+STATE_OUT( "settings", battleSpeed );
 STATE_OUT( "of this moment, looked at again at each vertical blank", pace, signTime, coverNext, coverReady, coverShown );
-STATE_OUT( "of the buttons that are held now", before, sticks );
+STATE_OUT( "of the buttons that are held now", press );

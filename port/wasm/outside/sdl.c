@@ -4,7 +4,7 @@
 // made good. A window, a texture or a controller goes in as a number.
 //
 // The library is loaded when a window is opened, on a Mac too, and is not linked: a run without a window needs none, a message can say that it is missing, and
-// the same few lines find the one in the package, in "Wild Arms.app" or on the system.
+// the same few lines find the one in the package, in "Holmcross.app" or on the system.
 #include <dlfcn.h>
 #include <limits.h>
 #include <pthread.h>

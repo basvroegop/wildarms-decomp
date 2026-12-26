@@ -20,11 +20,11 @@ exception; musl, mingw-w64, and glibc's headers and start files: MIT, ZPL and th
 | our source (`src`, `include`, `port`) | 1.5 MB | all that changes in an update |
 | SDL2 | 1 to 2 MB | ready-made |
 
-So about **65 MB per system** for a finished program of 4 to 6 MB.
+So about 65 MB per system was the guess; it came to **45 to 54 MB** (lane 2), for a finished program of 4 to 6 MB.
 
 ## Tried
 
-`port/tests/zigchain.sh` does it in a container, from a copy with nothing but `src`, `include` and `port`. `zig clang` and `zig wasm-ld` (clang and its linker as they are) do the
+A script did it in a container, from a copy with nothing but `src`, `include` and `port` (`zigchain.sh`, gone since Setup does the same: lane 2). `zig clang` and `zig wasm-ld` (clang and its linker as they are) do the
 steps to wasm, `zig cc` the last one. From one Linux container came programs for **Linux x86-64 and arm64, Windows x86-64, and Apple's Macs**.
 
 **The same game**, compared with the 32-bit Linux program to the last bit (`wasm.py`: video memory, screen, main memory, sound):
@@ -93,7 +93,7 @@ programs made by zig, for Linux and (in Wine) for Windows: field, menus, battles
 
 ## What the player sees
 
-**One thing to start, "Wild Arms Setup"**, a small program in C with its own window, drawn as the port's settings menu is, for mouse, touch and controller:
+**One thing to start, "Holmcross Setup"**, a small program in C with an ordinary, plain window of its own, for controller, touch, mouse and keyboard, because of the Steam Deck:
 
 1. It looks for the disc image beside itself, in Downloads and on cards, or asks for it, checks size and checksum, and says in words what is wrong: another region, a CUE without its BIN, a compressed image.
 2. It builds, with a bar that is true (the number of files is known: some 570), in a folder of its own. A failure leaves the old game as it was and a log to send.
@@ -106,10 +106,13 @@ Make, a shell, `sed`, `awk` and Python are not on a player's machine: Setup runs
 ## Lanes
 
 1. **Done (2026-12-25). Windows, 64 bits, finished:** the window, sound, boxes, WinHTTP, file names in any language, the clock in sleep, reports of faults; `windows.py` on the real Windows. Most of it lies in `port/sys/windows/`.
-2. **The build without make:** the list of steps, the program that runs them (several at a time, progress, stop, a log), the `sed` step on the wasm done by `wasmtool`, one archive per system with its licences. On a clean Linux, Windows and Mac without anything.
-3. **Setup's window:** finding and checking the disc, progress, messages, putting in place, entries, the test after the build.
-4. **Update, repair, remove**, and the download page with its texts. The Deck in both modes, measured there.
-5. **The Mac**, if it is to be in the first version: Setup as an app, signing.
+2. **Done (2026-12-25), but for a run on a real Mac and a Deck. The build without make:** the list of steps, written by our makefiles, the program that runs them, the test after the build, a download per system. It is a program for a terminal: "Setup" in `README.md` has how it works, its interface for the window, and the figures: 42 to 49 s on a bare Linux, 66 to 84 s on Windows, 6 processors, about 1 to 1.7 GB of memory, 640 to 710 MB of disk while it builds.
+3. **Done (2026-12-26), but for a Deck and the Mac's window. Setup's window**, on `port/setup/build.h`: "Setup" in `README.md`, "The window". The disc is read where it lies, or copied; the disc image is found by itself; Steam and the start menu; a folder of the system is refused; on a Mac Setup is an app, signed in no one's name.
+4. **Update, repair, remove**, and the download page with its texts. The Deck in both modes, measured there. To know beforehand:
+   - The first page knows when there is a game in the folder ("Build it again", `Build_HasGame`), and has room beside "Build" and "Quit" for more buttons. To build it again *is* the update and the repair now; saves and settings are not touched.
+   - Setup does not remember where a game was put: it looks at the usual folder. A game elsewhere could say so in a small file in the player's settings, or by the entry for Steam or the start menu.
+   - To remove it: what is ours in the folder is what the archives had in `game/`, the program, `disc.txt` and `setup-log.txt`. The entries are `holmcross.desktop` and `Holmcross.lnk`. The entry in Steam's library is Steam's, and only the player can take it away. The copy of the disc image is the player's: ask.
+   - An update of 1.5 MB (`source.tar.xz` alone) wants the tools of the older download. They are gone after the building now.
 
 Lanes 1 and 2 can go side by side.
 
@@ -120,6 +123,6 @@ Lanes 1 and 2 can go side by side.
 3. The Mac is in the first version.
 4. No signature for Windows; the page says what SmartScreen will show and what to do.
 5. The licence of our own code is MIT, for `port/` and the tools: `LICENSE` in the root. It says that `src/` and `include/` are not ours to license: they are the game's source put together again.
-6. The name is **Wild Arms: Holmcross Edition** (as a file or folder "Wild Arms - Holmcross Edition", for a colon is not allowed there). The folders of saves and settings keep their names, so that nobody loses anything.
+6. The name is **Holmcross**, and nothing else (it was "Wild Arms: Holmcross Edition" for a day): the window, the program, its folder, the app, the entries, "Holmcross Setup". The texts say once what it is, a native port of Wild Arms (USA, SCUS-94608). The folders of saves and settings keep their names, so that nobody loses anything.
 7. No Apple developer account: the page explains how to allow Setup on a Mac.
 8. The disc image: Setup lets the player choose whether it is read where it lies now or is put into the game's folder.

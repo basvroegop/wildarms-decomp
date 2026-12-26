@@ -95,13 +95,10 @@ the opening film, the title. Options, most of them for tests:
 | `--buttons=SET` | `playstation` (the default), `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto`: the button symbols the game shows, see "Button symbols" |
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--enemy-hp=KIND` | `off` (the default), `analyzed` or `always`: a bar over each enemy in a battle with the HP it has left, see "Bars for the enemies' HP" |
-| `--battle-speed=N` | 1 (the default), 2 or 3: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
-| `--battle-speed-button=B`, `--battle-speed-button2=B` | the two buttons that go to the next speed, with the words of `--forward-hold`: `l3` and `f` at first, `none` |
+| `--battle-speed=N` | 1 (the default), 2, 3 or 4: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
-| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast while one of its buttons says so, see "Fast forward" |
-| `--forward-hold=B`, `--forward-hold2=B` | the two buttons to hold for it: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
-| `--forward-switch=B`, `--forward-switch2=B` | the two that switch it on and off; `none` |
-| `--forward-button=B`, `--forward-key=KEY`, `--forward-hold`, `--forward-switch` | as it was before: a button and a key, both to hold or both to switch with |
+| `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast outside battles while it is switched on, see "Fast forward" |
+| `--speed-button=B`, `--speed-button2=B` | the two buttons that switch it on and off, and in a battle go to the next speed of battles: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
@@ -141,8 +138,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
-| fast forward, when it is on in the settings | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config." |
-| the next speed of battles, in a battle | F | the left stick pressed (L3); others: "Controller Config." |
+| fast forward on and off, when it has a speed in the settings; in a battle: the next speed of battles | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config.", "Speed" |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
 | the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
 
@@ -177,7 +173,7 @@ gives `build/port/wildarms-linux.tar.gz`: the program and its own 32-bit SDL2 (i
 controller libraries when it runs). Steam takes a program but no script, so the program does it all itself when `lib/` with that
 SDL2 is beside it (`port/sys/package.c`): it finds the disc image by its size, starts on the full screen, writes
 `~/.local/share/wildarms/log.txt` (with every change of the buttons and where it came from) and says in a box why it stopped.
-`add-to-steam.sh` makes the menu entry that Steam lists. It needs glibc 2.34 or later and the system's
+`add-to-steam.sh` makes the menu entry that Steam lists, "Holmcross"; an entry "Wild Arms" of before is taken over when it starts the same program, and left alone when it starts another copy. It needs glibc 2.34 or later and the system's
 32-bit X11 and OpenGL libraries, which Steam needs as well; without them, or with the wrong disc image, a box says so (with the
 system's own `kdialog` or `zenity` when SDL cannot show one). For your own use only.
 
@@ -211,7 +207,7 @@ The same program for 32-bit Windows (10 or later, on any 64-bit one), built on L
     WILDARMS_IMAGE=wildarms-windows port/pk make -C port WINDOWS=1 -j8            # build/port/windows/wildarms.exe
     WILDARMS_IMAGE=wildarms-windows port/pk port/package/make-windows.sh          # build/port/wildarms-windows.zip
 
-The zip holds the program, SDL2 and a text for the player: unpack it, put the disc image beside `wildarms.exe`, start that. The
+The zip holds the program, SDL2 and a text for the player: unpack it, put the disc image beside `Holmcross.exe`, start that. The
 options are the same. For your own use only, like the other package.
 
 **Saves, `settings.txt` and the log** are in `Saved Games\Wild Arms` in the player's own folder (`%USERPROFILE%`). That is the place
@@ -257,15 +253,15 @@ all memory is one block that begins at 0; `wasm2c` makes C of it again, in which
 controllers, settings, save states, mods, maps, achievements. A package for Linux, as that of the 32-bit program:
 
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
-    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/wildarms-linux64.tar.gz
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/Holmcross-linux64.tar.gz
 
-**With zig alone** `port/tests/zigchain.sh` builds it, for Linux, Windows and a Mac, as an installer would on a player's machine: `STUDY-INSTALLER.md` has what came out.
+**With zig alone**, on a player's machine: "Setup" below.
 
 ### The program for Windows
 
     docker build -t wildarms-zig -f port/docker/Dockerfile.zig port/docker                 # after wildarms-wasm
     WILDARMS_IMAGE=wildarms-zig port/pk make -C port WASM=1 HOST=windows -j8               # build/port/wasm/windows/wildarms.exe
-    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-windows64.sh               # build/port/wildarms-windows64.zip
+    WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-windows64.sh               # build/port/Holmcross-windows64.zip
 
 It does all that the 32-bit one does, with the same cards, settings and states in the same folder, and much of it is the same code: `port/sys/windows/` has the threads and clocks, folders, boxes, options,
 WinHTTP and the names of faults for both. In `port/wasm/outside/windows/` is only what is otherwise here:
@@ -277,7 +273,8 @@ WinHTTP and the names of faults for both. In `port/wasm/outside/windows/` is onl
 | `crash.c` | a fault: the calls with the inside's names, from a list that the build takes out of the generated C, for Windows has no `dladdr` |
 | `start.c` | where the messages go: a terminal, a file, or the log |
 
-The name of the game's window, of the boxes and in the file's properties is `GAME_TITLE` in `port/sys/places.h`, for every system. The same source gives the same `wildarms.exe`, byte for byte (no time is written into it);
+The port is called **Holmcross** (the user, 2026-12-25): its windows, boxes and the file's properties (`GAME_TITLE` in `port/sys/places.h`, for every system), and the program and folder of the packages for players. The folders of saves
+and settings are called "Wild Arms" and `wildarms` as ever, and so are our own builds and tests (`build/port/.../wildarms`) and the 32-bit package for tests. The same source gives the same `wildarms.exe`, byte for byte (no time is written into it);
 on Windows itself another one, which plays the same.
 
 **Tested** on Windows 11 (2026-12-25): `windows.py 64`, 19 of 19 the same as on Linux, in every byte of memory; save states of twelve scenes from Linux there and back; achievements against a server of our own, and none asked
@@ -403,11 +400,129 @@ No memory is ever made executable, all pieces of the block are multiples of 64 K
     WILDARMS_IMAGE=wildarms-mac port/pk port/package/make-mac.sh compile           # (port/docker/Dockerfile.mac) compiles it here as well, with zig
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-mac.sh             # build/port/wildarms-mac.tar.gz
 
-and on the Mac, in the folder that comes out of the archive, `./make-app.sh`, or `./make-app.sh --check DISC`: it compiles, makes and signs `Wild Arms.app` (without a name: `codesign --sign -`), starts the program for each processor
+and on the Mac, in the folder that comes out of the archive, `./make-app.sh`, or `./make-app.sh --check DISC`: it compiles, makes and signs `Holmcross.app` (without a name: `codesign --sign -`), starts the program for each processor
 the Mac has, and plays two minutes without a window that have to give the same pictures and sound as here. Without Apple's command line tools it takes the program that zig has made on the PC. `port/package/README-mac.txt` is for whoever uses it.
 
 **The app is not notarised**: on another Mac than where it was made, the player has to allow it by hand. macOS may then start it from a copy elsewhere, from where nothing beside it can be seen; so it also looks for the
 disc image in `disc` in its own folder, and makes that.
+
+## Setup
+
+A player has a disc image and no compiler. A **download** for their system has one, our source and nothing of the game; **Setup** builds the 64-bit program out of it on their own machine, tries it out, and puts it
+in a folder. No make, no shell, no Python, no network, nothing installed. Why it is done this way is in `STUDY-INSTALLER.md`. Setup has a window, for a controller, touch, a mouse and the keyboard, and does the same in a terminal.
+
+    docker build -t wildarms-setup -f port/package/Dockerfile.setup port/package          # after wildarms-zig and wildarms-package64
+    WILDARMS_IMAGE=wildarms-setup port/pk port/setup/make-setup.sh [SYSTEM...]            # linux, windows, mac, mac-intel -> build/port/setup/Holmcross-setup-SYSTEM.*
+
+    ./holmcross-setup                                                                     # the window; on Windows "Holmcross Setup.exe", on a Mac "Holmcross Setup.app"
+    ./holmcross-setup --disc="Wild Arms (USA).bin" --to=~/Games/Holmcross [--copy-disc]   # in a terminal; on Windows files\holmcross-setup.exe
+
+**What is in a download** (`make-setup.sh`): Setup itself, and beside it in `files/`, or within the app on a Mac: SDL2, a font and `letters.xz` for the window; `source.tar.xz` (1.4 MB: `src/`, `include/`, `port/`, the list of steps, the checksums of pictures, texts and licences), which is all that a new version of the
+port changes; `tools.tar.xz`: zig cut to one system, WASI's C library, SIMDe and SDL2's headers, SDL2, WABT's three programs, `wasmtool`; and `parts.txt` with their sizes and checksums. `wasmtool` and
+WABT's come ready made, compiled by the same zig: Setup itself has to be, so compiling them on the player's machine would save nobody any trust and be one more thing that can fail. Their source is in
+`port/tools/` and at WABT's makers. `resource.res` (icon and manifest of the Windows program) too: zig would need 27 seconds to be able to make it. SDL2 is in a download twice, for the window has to be there before anything is unpacked: that
+costs 1 to 1.5 MB, and the letters 1 MB. The Mac's app is signed when the download is made, by `rcodesign` and in no one's name: it has to be whole for macOS to say "not checked" and not "damaged".
+
+**The list of steps** is written by the makefiles, never by hand. With `STEPS=FILE` `make` runs `note.sh` in place of a shell, which only notes what each recipe would run, reads and writes; `steps.py` makes the list of
+that, and refuses what a machine without a shell could not do. So recipes of `port/wasm.mk` and `port/wasm/host.mk` have plain commands only, and what `sed` and `grep` did there is done by `wasmtool`. Every step (some 580)
+has what it reads and writes, and waits for the steps that make what it reads, and for nothing else.
+
+### The parts
+
+| in `port/setup/` | |
+|---|---|
+| `build.h`, `build.c` | **the interface**, and the stages: check, disc, unpack, build, try out, put in place |
+| `steps.c` | runs the list, several at a time |
+| `unpack.c` | tar and xz, with `port/sys/unxz.c`, which the game has for mods |
+| `trial.c`, `trial.play`, `pictures.txt` | the new game plays without a window; 300 checksums of pictures |
+| `system.h`, `system_unix.c`, `system_windows.c` | files, programs, memory, threads: all that differs between systems |
+| `main.c` | the options, and the terminal: nothing else prints |
+| `window.c` | SDL2: the window, keys, mouse, touch, controllers |
+| `pages.h`, `pages.c` | the pages: what is on them, and what follows from it |
+| `ui.h`, `ui.c` | buttons, a list, and which of them has the focus |
+| `draw.h`, `draw.c`, `letters.py` | letters and boxes into plain memory: Noto Sans by stb_truetype, and GNU Unifont for file names in other scripts |
+| `find.h`, `find.c` | looks for the disc image |
+| `desktop.h`, `desktop_unix.c`, `desktop_windows.c` | the player's folders and drives, starting the game, Steam, the start menu |
+| `rehearse.c` | the pages without a window, by a script, for the tests |
+| `windows/`, `mac/` | the program's manifest and icon, the app's `Info.plist` |
+| `make-setup.sh`, `note.sh`, `steps.py`, `room.txt`, `licences.sh`, `README.txt` | for us: they make the downloads |
+
+**The interface** is `build.h`, for whoever shows it, a terminal or a window. Setup asks nothing and prints nothing by itself:
+
+    order_t order = { .download = ..., .game = ..., .disc = ..., .copyDisc = 1 };      // the rest may be 0
+    build_t *build = Build_Start( &order );         // goes on in a thread of its own
+    progress_t now;
+    Build_Look( build, &now );                      // whenever a picture is drawn: result, stage, done of total, what it is doing, seconds
+    Build_Stop( build );                            // the button "Cancel"; the result is BUILD_STOPPED a moment later
+    Build_Close( build );                           // when the result is no longer BUILD_RUNS
+
+- `done` and `total` belong to the stage: steps of the build, pictures of the test, MB otherwise. They only go up. Of the time, building takes about four fifths.
+- `message`, when it has failed, is for the player as it is: what is wrong and what to do, in several lines. `log` is the file to send: it has every step with its time and all that the programs said, and `{game}`, `{work}`, `{disc}`
+  and `{download}` where the player's own folders stood.
+- `Build_DiscLooksRight` says at once whether a file that was chosen can be the disc (name and size), in the same kind of words. The checksum comes with the building.
+- Everything is UTF-8, with strokes as on Linux, also on Windows; `System_Words` gives the command line so.
+
+### The window
+
+It is an ordinary, light window with nothing of the game's, for there is nothing of the game before the disc is there. All of it is on one page: the disc image, the folder for the game, where the game reads the disc image from
+afterwards, and "Build the game". Setup has filled in what it can, so with the image in a usual place that button is all there is to press. Then come the stages with a bar, and at the end "Play", "Add to Steam" (Linux) or "Add to
+the start menu" (Windows), and "Show the folder".
+
+- **The disc image** is looked for by itself (`find.c`): where an older game reads it, beside Setup, in the player's folders, on cards and drives; seven folders deep, 8 seconds, 20,000 folders at most. Only names and sizes are looked
+  at. On a Mac only Downloads and drives, since macOS asks the player for every other folder. What it does not find is chosen in the window's own list, or dropped on the window. A `.cue` leads to its `.bin`.
+- **The folder for the game** is `Games/Holmcross` in the player's own folder, on a Mac `Applications/Holmcross` there. In the list the game gets a folder `Holmcross` of its own in the one that is chosen. A folder of the system is
+  refused, in a terminal too, whoever runs Setup: Windows' own, `/usr`, `/etc`, a Mac's `/System` and so on, also by way of a link (`System_IsSystems`).
+- **The disc image read where it lies**: Setup writes its place into `disc.txt` beside the program, on a Mac into the app. The game looks beside itself and in `disc/` first, then there (`Package_FindDisc`). When it is gone, the game says where
+  it was and what to do: connect the drive, run Setup once more, or copy it to the game's folder. With `--copy-disc`, or when it lies in the game's folder already, there is no such file.
+- **Controls:** the d-pad or left stick, A, B, X for "Put it here", L1 and R1; the arrows, Tab, Enter, Esc, F2, Page Up and Page Down; a finger or a mouse. The lower edge shows the buttons of what was used last. B on the first and the
+  last page only goes to "Quit" or "Close", for one press too many is not to end it.
+  A Steam Deck's desktop sends keys along with its buttons: what comes from both within a fifth of a second is one press.
+- **Everything is as large as the window lets it be**: a page is 960 x 600 units at least, 1.33 dots each on a Deck's screen.
+- **Closing it while it builds** asks first. A building that is stopped or fails leaves an older game as it was, and the page says what to do and shows the file with the log.
+- **Add to Steam** runs the `add-to-steam.sh` of the game's folder. On SteamOS that tells Steam, running or not; elsewhere it makes an entry in the application menu, which Steam lists under "Add a Non-Steam Game".
+- **No window possible** (a terminal over ssh, no screen): it says how it is used. When SDL2 cannot be loaded, a box of the system's says so.
+
+### What it does
+
+- **How many at a time:** three quarters of the processors, at most 16, and not more than there is free memory for (1 GB stays free, 350 MB for each); while less than 600 MB are free no new one begins. All of them have a low
+  priority, so the machine can be used meanwhile.
+- **Folders:** in the game's folder come to be `setup-work` (built there; `--work` puts it elsewhere), `setup-new` and `setup-old`. All are gone at the end, except the log. A folder that has other things in it is refused before anything
+  is written there. The paths of all programs are relative to `setup-work`, so only that one can have spaces and letters of any language in it.
+- **An older game** is touched in the last moment only: each of its files that the new one has too goes to `setup-old`, the new one comes, and when something of that fails everything goes back. What else is in the folder stays, a
+  disc image for one. Saves and settings are elsewhere and never looked at.
+- **A step that fails** is tried once more, alone, when the others have ended. Then it is over, and the message says whether the disk or the memory is full, or which step it was.
+- **Stop:** Ctrl+C, or `Build_Stop`. Every program is in a group (Linux, a Mac) or a job (Windows) with all that it starts, and that is ended. When Setup itself is killed, Linux and Windows end them too; on a Mac they
+  finish the file they are at. What is left then is taken away by the next Setup.
+- **The test** wants the player's disc: the logos, the film and the title, then a new game and a battle, 12,800 pictures, of which 300 are compared with `pictures.txt`. That has checksums of pictures, not of the program, which is another one
+  on every system. After a change of what the game shows: `port/pk port/tests/setup.py pictures`.
+- **The disc** is needed for that test alone; the build reads nothing of it. Its size and MD5 are checked first. `--disc=none` leaves the test out.
+
+### What it takes
+
+| 2026-12-25 | the download | in all | of that the build | memory of all programs at most | disk at most |
+|---|---|---|---|---|---|
+| Linux, bare container, 6 processors of a Ryzen 7 7800X3D | 51 MB | 42 to 49 s | 33 s | 1.06 GB | 640 MB |
+| Windows 11 on the same PC, 6 at a time, its virus scanner on | 55 MB | 66 to 84 s | 46 to 65 s | 1.65 GB | 710 MB |
+| Mac, Apple's processor (M2) / Intel | 47 / 52 MB | 54 s / not run | | | |
+
+The game itself takes 5 to 6 MB with SDL2 beside it, and the disc image if it is copied. `room.txt` asks for 900 MB while it builds. A Steam Deck has not been measured.
+
+**The same game?** Setup's program for Linux against the 32-bit one, `wasm.py`: 5 of 5 the same. The one that Setup built on the real Windows, played there with `windows.py 64`: 19 of 19 the same as Setup's one for Linux. Against
+the 64-bit one that `make` builds 16 of 19, and in the other three one or two words of memory: addresses in the program itself (`attackFrames`, which points at a local variable, and the tags of two primitives),
+for zig's clang lays out the wasm in another way than wasi-sdk's.
+
+### Tests
+
+    port/tests/setup.sh "disc/Wild Arms (USA).bin"                                        # Linux: a bare container, no network, no program of the system's
+    WILDARMS_IMAGE=wildarms-setup port/pk port/tests/setup.py contents                    # what is in the downloads
+
+    WILDARMS_IMAGE=wildarms-test64 port/pk port/tests/setup_window.py "disc/Wild Arms (USA).bin"      # the real window, on a virtual screen
+
+`setup.sh` builds the game where there is nothing but Setup, in a folder with a space and Chinese letters, and then everything that can go wrong: no such disc, a CUE, another size, another checksum, a folder that is closed, too long, on a disk with too little
+room or that lets no program start, a damaged download, Ctrl+C, a second Setup, Setup killed, an older game, a disk that becomes full while it builds, a picture that differs, a file that does not compile; the disc image that is not where it was; and the pages by a script (`--script`, `rehearse.c`), drawn into memory. `SHOTS=FOLDER` keeps pictures of them. `setup_window.py` has a player with only a
+controller, from the first page to the game that runs, one with only the keyboard and one with only a mouse. `setup.ps1` does the same on
+a real Windows, without what would need a disk of its own (too little room and a disk that becomes full were tried by hand with the Windows Setup in Wine).
+`contents` opens every archive and looks at all 32,000 files: none has a piece of the disc (one of 32 bytes out of every sector) or lines of Sony's headers in it, and none is called like a disc image, a card, or the matching build's `asm/`.
 
 ## The settings menu
 
@@ -430,7 +545,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | *Position* | | the original's page |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
-| Controller | *Controller Config.* | | the original's screen, with the buttons of fast forward, of the speed of battles and of the maps |
+| Controller | *Controller Config.* | | the original's screen, with the buttons of the speed and of the maps |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | Map, under "Location Map" | Minimap | `smallmap = off`, `upperright`, `upperleft`, `lowerright` or `lowerleft` | off |
@@ -447,10 +562,10 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Locations on map | `worldonmap = whole` or `explored` | whole |
 | | Items on world map | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
 | Settings | Battle transition | `battle = original` or `quick` | original |
-| | Battle Speed | `battlespeed = 1`, `2` or `3`; its button in a battle changes it too | 1 |
+| | Battle Speed | `battlespeed = 1`, `2`, `3` or `4`; its button in a battle changes it too | 1 |
 | | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
-| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its buttons do nothing |
+| | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button works in battles only |
 | | Boot | `start = intro` or `saves` | intro |
 | | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
 | | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
@@ -462,8 +577,8 @@ shown, and in the lists of achievements, save states and mods a page up or down;
 
 The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
-Without a line here: the buttons of fast forward, of the speed of battles and of the maps, which are in the game's own "Controller Config.": `forwardhold`, `forwardhold2`,
-`forwardswitch`, `forwardswitch2`, `battlespeedbutton`, `battlespeedbutton2`, `mapbutton` and `mapbutton2`, with the words of the options above.
+Without a line here: the buttons of the speed and of the maps, which are in the game's own "Controller Config.": `speedbutton`,
+`speedbutton2`, `mapbutton` and `mapbutton2`, with the words of the options above.
 
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
@@ -1221,19 +1336,22 @@ With the fix off the game's own function is called as before.
 
 The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by default. `port/sys/forward.c` says when it is on, `clock.c` does it.
 
-**The buttons** are two of the four rows that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the others: "The speed of battles", "Maps for the player"): "Fast forward" as long as it is held, "Fast on/off" from one
-press to the next. Each has two places, as the other rows. At first R3, the right stick pressed (decided by the user after an evening with R2, 2026-12-24),
-and Tab are there to be held. The rows are dark as long as the speed is "Off" in the settings; they can be filled all the same.
+**The button** switches it on and off: R3, the right stick pressed, or Tab on the keyboard. There is only this one way (user, 2026-12-25); until then a button could also be held for it.
+
+**Not in battles** (user, 2026-12-25): "The speed of battles" is for that, and the same button changes it. What was switched on is on again after the battle.
+
+So one row is enough for both: "Speed", one of the two that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the other: "Map", see "Maps for the player"). It has two places, as the other
+rows, and is never dark: in a battle the button always works.
 
 - **Which.** All twelve the game knows, both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
   DualSense), the touchpad pressed, and the keys Tab, F and the right Ctrl. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
   Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
 - **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
-  "Dash" shares with the game's other five, not with the port's four. "Exit" does not leave while an action of the game has no button.
-- **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts for a row when it is let go, and never when it was the press of both.
+  "Dash" shares with the game's other five, not with the port's two. "Exit" does not leave while an action of the game has no button.
+- **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts when it is let go, for a row and for what it does in the game, and never when it was the press of both.
 - **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Those of the port's rows in `settings.txt`. "Reset" puts both back.
   So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
-- **A file from before** has `forwardbutton`, `forwardkey` and `forwardway`. They still count, for each place that no new line is about (`TakeOldNames` in `settings.c`).
+- **A file from before** may have lines about buttons to hold (`forwardhold`, `forwardbutton`, ..) and about one for battles alone. They stay in it and mean nothing any more.
 
 The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F and Ctrl do not count
 while a controller plays (why: "Build and run").
@@ -1244,13 +1362,13 @@ A button of the game that fast forward has does nothing else any more, except in
 | | R2 in the original | while it is fast forward's |
 |---|---|---|
 | lists: items, spells, equipment, shops | a page down (L2: a page up, L1 and R1: the member before and the next) | lost. Down goes line by line, faster when held |
-| the field, battles | nothing beyond the lists there | nothing lost |
+| the field | nothing beyond the lists there | nothing lost |
 | the editors for icon and window | one of the four shoulder buttons that all do the same | the other three do it |
 | the way back to the title: Start, Select and all four | one of the six | works: with the other five held the game gets it |
 
 **How.** Only the vertical blanks come faster. While it is on, the game's clock stands still as with `--fast`, and waiting for a blank takes a half, a third or
 a quarter of the real time. So every frame has just the blanks it waits for. A machine that is too slow for the speed goes as
-fast as it can: what it is behind is dropped, not made up for. When the button is let go the real clock takes over with
+fast as it can: what it is behind is dropped, not made up for. When it is switched off the real clock takes over with
 the next blank, at the same number.
 
 | | at 2 to 4 x |
@@ -1260,8 +1378,8 @@ the next blank, at the same number.
 | pictures | the first of each real blank is shown, 60 a second; the others are not drawn |
 | resolution | does not go down by itself meanwhile |
 | the time played, in the save | the game counts blanks, so an hour at 4 x counts as four; so does the time until its screen saver. Left as it is: it is the time as the game lived it |
-| the settings menu | the game stands still as always. What was switched on goes on afterwards; a button that was held has to be let go first |
-| another window, Steam's overlay, a controller that goes | ends it, also when it was switched on |
+| the settings menu | the game stands still as always. What was switched on goes on afterwards |
+| another window, Steam's overlay, a controller that goes | ends it; in a battle, where it rests, it is on again afterwards |
 | the machine sleeps | goes on where it was, without a burst |
 
 **The sign,** two small triangles in the upper right corner, is only in the picture for the screen (and in `--shot`), never in video memory.
@@ -1307,11 +1425,11 @@ In the field it was 4.0 everywhere already. A picture that nobody sees costs 0.4
 
 ## The speed of battles
 
-"Battle Speed" (user, 2026-12-25) lets battles go at 2 or 3 times their speed, while their menus and messages keep their pace. At 1 x, the default, nothing is other than
+"Battle Speed" (user, 2026-12-25) lets battles go at 2, 3 or 4 times their speed, while their menus and messages keep their pace. At 1 x, the default, nothing is other than
 in the original. `port/sys/battlespeed.c` has the button and the sign, `port/game/battlepace.c` knows when the player has something to choose or to read.
 
 **How.** It is fast forward's clock (above): only the vertical blanks come sooner, so a battle goes frame by frame as it would have gone, and the music keeps its own pace.
-For each blank the faster of the two counts; they are not multiplied. A battle has 30 pictures a second, so at 2 x it has 60 by itself: "60 fps" makes nothing up meanwhile, and goes on wherever the pace is the usual one.
+Fast forward rests meanwhile. A battle has 30 pictures a second, so at 2 x it has 60 by itself: "60 fps" makes nothing up meanwhile, and goes on wherever the pace is the usual one.
 
 **At the usual pace,** whatever the speed:
 
@@ -1324,23 +1442,23 @@ For each blank the faster of the two counts; they are not multiplied. A battle h
 | the way into a battle and out of it, and everything outside battles | `RUNF_BATTLE`, `RUNF_WIPE` |
 
 Everything else goes faster, and some messages with it: the names of skills, Force commands and Guardians, "A Critical Hit!!!" and "Counterattack!". The names are there in nearly every turn, over the skill itself:
-at the usual pace a battle would be slow, fast and slow again. A name stays for 1.3 seconds in the original, 0.7 at 2 x and 0.4 at 3 x. The other two stand over a blow, which would be in slow motion.
+at the usual pace a battle would be slow, fast and slow again. A name stays for 1.3 seconds in the original, 0.7 at 2 x, 0.4 at 3 x and 0.3 at 4 x. The other two stand over a blow, which would be in slow motion.
 
 Nothing in a battle of this game goes by the player's timing: there is no wheel for the ARMs, whether one hits is a matter of random numbers.
 
-**The button** goes to the next speed, 1, 2, 3 and 1 again: L3, the left stick pressed, or F on the keyboard. "Controller Config." has a row for it, "Battle Speed", with two places and any button, by the rules of fast forward's.
+**The button** goes to the next speed, 1, 2, 3, 4 and 1 again: R3, the right stick pressed, or Tab on the keyboard. It is fast forward's, which does nothing in a battle (user, 2026-12-25), so "Controller Config." has one row for both, "Speed".
 - It changes the setting itself, and `settings.txt` with it. So the next battle has that speed too, and there are not two speeds to keep apart.
 - It works in a battle only, its menus included. Elsewhere the button does what it always did; in a battle it does nothing else, unless it is the only one of an action of the game.
-- With R3 it opens the port's menu, so a stick counts when it is let go and the other one was not pressed meanwhile.
-- A `settings.txt` from before may have L3 or F for fast forward or for the maps already. It is theirs then, and "Battle Speed" has only its other one, until the player chooses.
+- With L3 it opens the port's menu, so a stick counts when it is let go and the other one was not pressed meanwhile.
+- A `settings.txt` from before may have R3 for the maps. It is theirs then, and the speed has only its other one, until the player chooses.
 
-**The sign,** "2x" or "3x", stands in the upper right corner for as long as a battle goes, also while its menu is open: it says what is set. After a change to 1 x that is there for a second and a quarter.
-It makes way for a window in that corner, and for fast forward's two triangles. Like those it is only in the picture for the screen.
+**The sign,** "2x", "3x" or "4x", stands in the upper right corner for as long as a battle goes, also while its menu is open: it says what is set. After a change to 1 x that is there for a second and a quarter.
+It makes way for a window in that corner. Like fast forward's two triangles it is only in the picture for the screen.
 
 **1.5 x** was tried and left out. On a screen of 60 Hz two of three pictures stay for one blank and the third for two, fifteen times a second: walking and the camera stutter, which 30 pictures a second at an even pace
-do not. (At 3 x every second picture is left out, as with fast forward. At 90 Hz, on a Steam Deck with that screen, both are even.)
+do not. (At 3 x every third picture is left out and at 4 x every second one, as with fast forward. At 90 Hz, on a Steam Deck with that screen, 1.5 x and 3 x are even.)
 
-**The same battle.** Memory, video memory, log and length at the end, and at two moments before it, are the same at 1, 2 and 3 x for the same input in the game's frames (`battlespeed.py course`). What differs:
+**The same battle.** Memory, video memory, log and length at the end, and at two moments before it, are the same at 1, 2, 3 and 4 x for the same input in the game's frames (`battlespeed.py course`). What differs:
 - the sound driver's lists, as with fast forward;
 - how often the game has to end a voice from the disc before it reads a file: the voice lasts as long as ever;
 - after that, members of an effect that it never sets nor uses. It copies them from the stack, with what the last function left there.
@@ -1407,7 +1525,7 @@ question, no file. A player has logged in at the real server (2026-12-25, on Win
 
 **Rules** (https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24 and again on 2026-12-25). Ports are welcome in casual mode without asking. Hardcore is switched off right after
 `rc_client_create`, and nothing in the port turns it on; so there are no leaderboards either. The set is the original game's, found by the sum of the player's own disc. Only the name and their key ("token") are
-kept, never the password. Every question carries a name of our own, `WildArmsPort/1.0.0 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
+kept, never the password. Every question carries a name of our own, `Holmcross/1.0.0 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
 the owner of the project tells them (a message to RAdmin on their site), a player gets a warning "Unknown Emulator", shown as a message and not as an achievement. Faults of achievements in this port are
 reported to this project, not to them.
 
@@ -1870,8 +1988,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; a minute with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
-| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, letting go, films and title, both ways and the buttons, whose R2 is when, its rows in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
-| `battlespeed.py` | the speed of battles: 26 battles of every kind, the same at 1, 2 and 3 x to the byte (`ALL=1`: every tenth of the 1108), the button, whose L3 is when, its row in "Controller Config.", the sign in every shape, beside fast forward and "60 fps", save states, one from before this option, and by the real clock which parts go at which pace; `sheet.png` to look at; five minutes with `JOBS=6` (needs the image with a desktop for the last two); its scripts are in `battlespeed/` |
+| `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
+| `battlespeed.py` | the speed of battles: 26 battles of every kind, the same at 1, 2, 3 and 4 x to the byte (`ALL=1`: every tenth of the 1108), the button, in a battle and outside, its row in "Controller Config.", the sign in every shape, beside fast forward and "60 fps", save states, one from before this option, and by the real clock which parts go at which pace; `sheet.png` to look at; five minutes with `JOBS=6` (needs the image with a desktop for the last two); its scripts are in `battlespeed/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, with a large map and without, their row in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
 | `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
@@ -1885,6 +2003,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout. `windows.py 64` does it with the 64-bit programs |
+| `setup.sh`, `setup.py`, `setup_window.py`, `setup.ps1` | Setup: its window, a build in a bare container and on a real Windows, all that can go wrong, the checksums of its pictures, and what is in the downloads ("Setup") |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 
@@ -1967,4 +2086,5 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
   memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
 - `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
+- `port/setup/`: Setup, which builds the game on a player's machine, and what makes its downloads ("Setup"); its image is `port/package/Dockerfile.setup`.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

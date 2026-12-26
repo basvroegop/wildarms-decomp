@@ -166,7 +166,7 @@ def login():
     expect('passwords that arrived', [fields.get('p') for fields in asked], ['wrong', PASSWORD])
     expect('times it was refused', log.count('not logged in'), 1)
     expect('earned', awards(server), [101, 107])
-    expect('the program says who it is', {fields['agent'] for fields in server.asked}, {'WildArmsPort/1.0.0 (Linux) rcheevos/12.5'})
+    expect('the program says who it is', {fields['agent'] for fields in server.asked}, {'Holmcross/1.0.0 (Linux) rcheevos/12.5'})
     expect('for the player only', stat.S_IMODE(key.stat().st_mode), 0o600)
     text = key.read_text()
     assert NAME in text and TOKEN in text and PASSWORD not in text, 'the file has something else'
@@ -494,7 +494,7 @@ def windows():
     run('windows', PAGE + log_in() + CLOSE + gella(1000), server=server, settings=settings, env=env, program=program)
     expect('the password', [fields.get('p') for fields in server.of('login2')], [PASSWORD])
     expect('earned', awards(server), [101, 107])
-    expect('the program says who it is', {fields['agent'] for fields in server.asked}, {'WildArmsPort/1.0.0 (Windows) rcheevos/12.5'})
+    expect('the program says who it is', {fields['agent'] for fields in server.asked}, {'Holmcross/1.0.0 (Windows) rcheevos/12.5'})
     assert TOKEN in (settings.parent / 'achievements.txt').read_text(), 'the key is not kept'
     server = Server()
     server.plan = ['well'] * 3 + ['away'] * 5 + ['hotel']

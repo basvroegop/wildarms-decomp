@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>                     <string>Holmcross Setup</string>
+    <key>CFBundleDisplayName</key>              <string>Holmcross Setup</string>
+    <key>CFBundleIdentifier</key>               <string>local.holmcross.setup</string>
+    <key>CFBundleExecutable</key>               <string>holmcross-setup</string>
+    <key>CFBundlePackageType</key>              <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>    <string>6.0</string>
+    <key>CFBundleShortVersionString</key>       <string>1.0</string>
+    <key>CFBundleVersion</key>                  <string>1</string>
+    <key>LSMinimumSystemVersion</key>           <string>11.0</string>
+    <key>NSHighResolutionCapable</key>          <true/>
+    <key>NSPrincipalClass</key>                 <string>NSApplication</string>
+    <!-- what macOS shows when it asks whether Setup may look there -->
+    <key>NSDownloadsFolderUsageDescription</key>        <string>Setup looks for the image of your disc here.</string>
+    <key>NSDocumentsFolderUsageDescription</key>        <string>You can choose the image of your disc here.</string>
+    <key>NSDesktopFolderUsageDescription</key>          <string>You can choose the image of your disc here.</string>
+    <key>NSRemovableVolumesUsageDescription</key>       <string>Setup looks for the image of your disc here.</string>
+    <key>NSNetworkVolumesUsageDescription</key>         <string>Setup looks for the image of your disc here.</string>
+</dict>
+</plist>

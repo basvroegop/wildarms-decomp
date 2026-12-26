@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""battlespeed.py -- the option "Battle Speed": battles at two or three times their speed, menus and messages as ever; five minutes with JOBS=6
+"""battlespeed.py -- the option "Battle Speed": battles at two, three or four times their speed, menus and messages as ever; five minutes with JOBS=6
 
     port/pk port/tests/battlespeed.py [NAME...]
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=6 runs so many games at a time (else four).
 
-    course      battles of battles.py, each at 1, 2 and 3 x: the console's memory at two moments and at the end, its video memory, every step of
+    course      battles of battles.py, each at 1, 2, 3 and 4 x: the console's memory at two moments and at the end, its video memory, every step of
                 every unit and the length are the same, but for the sound driver's lists of what sounds. ALL=1: every tenth of them
     before      only with BEFORE=FILE, the program as it was before this option: at 1 x memory, video memory and log are the same as there
     button      a stick when it is let go alone, a key at the press; both sticks open the port's menu and change nothing; not on the field, not
@@ -13,7 +13,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=6 
     given       a button of the game's is the game's on the field and not in a battle; the only one of an action stays that. L3 of fast
                 forward or of the map in an older settings.txt is theirs, and in "Controller Config." then too
     rows        its row in "Controller Config.": a button is taken from another row and given back, and the file has it; and it works
-    signs       the sign at 4:3, 16:10 and 21:9, at 1 and 4 x: there in a battle at 2 and 3 x, in the menus too, under a window not, for a moment
+    signs       the sign at 4:3, 16:10 and 21:9, at 1 and 4 x: there in a battle at 2, 3 and 4 x, in the menus too, under a window not, for a moment
                 after the change to 1 x, and never on the field; fast forward's in its place; nothing else differs from the picture at 1 x
     forward     beside fast forward the faster one counts
     sixty       with "60 fps": pictures between only where the pace is the usual one
@@ -50,16 +50,11 @@ from resolution import BEST, read                   # noqa: E402
 OUT = Path('build/port/battlespeed')
 PLAYS = 'port/tests/battlespeed/'
 POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 4)))
-SPEEDS = 1, 2, 3
+SPEEDS = 1, 2, 3, 4
 # one of each kind, and the ones that wait for something: windows, messages, a death, a level, an Auto Battle, an event of the map's script
 COURSES = ('attack_0', 'arm_3', 'draw_05', 'spell_26', 'item_004', 'mystic_175', 'force_protector', 'force_accelerator', 'guardian_02',
            'high_05', 'skill_017', 'skill_120', 'state_08', 'auto_1_060_1', 'auto_3_240_2', 'encounter_000', 'encounter_150', 'encounter_216',
            'encounter_390', 'event_055', 'scene_menu', 'scene_flee', 'scene_answers', 'scene_level', 'scene_lost', 'scene_revive')
-
-# the entries of the battle's effects (btlEffects: 32 records of 0x40C bytes with 16 entries each): an effect copies one from the stack with
-# only the members set that it uses, and the others get what the last function left there. That may be another one at another speed: the voice
-# from the disc sounds as long as ever, so the game has to end it, or not. What an effect does use shows in the log and the video memory
-UNSET = {0x8016B578 + record * 0x40C + 8 + at for record in range(32) for at in range(0, 0x400, 4)}
 
 
 def run(title, play, *options, card=BEST, slot=0, limit=100, program=PROGRAM, log='sys', **names):
@@ -116,7 +111,7 @@ def course_of(battle, usual, others):
     found = more()
     for _ in range(3):
         try:
-            forward.compare_scene(battle[0], *found, UNSET)
+            forward.compare_scene(battle[0], *found)
             break
         except AssertionError as error:
             if 'other words differ' not in str(error):
@@ -124,7 +119,7 @@ def course_of(battle, usual, others):
             # places of this program's (forward.compare_scene) that were the same in all runs of a kind by chance
             found = [one + two for one, two in zip(found, more())]
     else:
-        forward.compare_scene(battle[0], *found, UNSET)
+        forward.compare_scene(battle[0], *found)
     return [frames_of(one[3]) for one in found[1]]
 
 
@@ -149,12 +144,12 @@ def courses():
 
 def course():
     usual = [()] * 3
-    others = [('--battle-speed=%d' % speed,) for speed in (2, 2, 3, 3)]
+    others = [('--battle-speed=%d' % speed,) for speed in (2, 3, 4, 4)]
     found = list(POOL.map(lambda battle: course_of(battle, usual, others), courses()))
-    faster = [sum(speeds.get(by, 0) for one in found for speeds in one[i:i + 1]) for i, by in ((0, 2), (2, 3))]
+    faster = [sum(speeds.get(by, 0) for one in found for speeds in one[i:i + 1]) for i, by in ((0, 2), (1, 3), (2, 4))]
     frames = sum(sum(one[0].values()) for one in found)
-    assert faster[0] == faster[1] and faster[0] > frames / 3, 'faster: %s of %d frames' % (faster, frames)
-    return '%d battles the same at 1, 2 and 3 x, %d of %d frames faster' % (len(found), faster[0], frames)
+    assert len(set(faster)) == 1 and faster[0] > frames / 3, 'faster: %s of %d frames' % (faster, frames)
+    return '%d battles the same at 1, 2, 3 and 4 x, %d of %d frames faster' % (len(found), faster[0], frames)
 
 
 def before():
@@ -198,16 +193,16 @@ def button():
     file = OUT / 'button.txt'
     file.unlink(missing_ok=True)
     log = run('button', PLAYS + 'button.play', '--settings=%s' % file, '--quick-battle', '--fast-forward=off')
-    assert changes(log) == [('let go', 2), ('key', 3), ('around', 1), ('around', 2)], 'the changes: %s' % changes(log)
+    assert changes(log) == [('let go', 2), ('key', 3), ('around', 4), ('around', 1), ('around', 2)], 'the changes: %s' % changes(log)
     assert log.count('settings: the menu opens') in (0, 2) and log.count('the game goes on') == 2, 'the menu: %d' % log.count('the game goes on')
     assert lines(file) == ['battlespeed = 2'], 'the file: %s' % lines(file)
     faster = frames_of(log)
     assert faster.get(2, 0) > 100 and 3 not in faster, 'the frames: %s' % faster
     log = run('button-again', PLAYS + 'pace.play', '--settings=%s' % file, encounter=40, item=3)
     assert frames_of(log).get(2, 0) > 100 and 'battle speed: ' not in log, 'the next start does not have it'
-    # what holds the port's menu open meanwhile is fast forward's, on R3
+    # fast forward has the same button
     log = run('button-forward', PLAYS + 'button.play', '--battle-speed=2', '--fast-forward=2')
-    assert changes(log) == [('let go', 3), ('key', 1), ('around', 2), ('around', 3)], 'beside fast forward: %s' % changes(log)
+    assert changes(log) == [('let go', 3), ('key', 4), ('around', 1), ('around', 2), ('around', 3)], 'beside fast forward: %s' % changes(log)
     return 'the stick when it is let go, the key at once, both sticks open the menu; and it stays for the next start'
 
 
@@ -217,27 +212,25 @@ def given():
         run('given-' + name, PLAYS + 'given.play', *options, bit=bit, taken=taken)
 
     r2, square = 0x2, 0x80                              # square is the only one of "Tools"
-    list(POOL.map(one, (('r2', ('--battle-speed-button=r2',), r2, 1), ('square', ('--battle-speed-button=square',), square, 0), ('none', (), r2, 0))))
+    list(POOL.map(one, (('r2', ('--speed-button=r2',), r2, 1), ('square', ('--speed-button=square',), square, 0), ('none', (), r2, 0))))
     file = OUT / 'given.txt'
     for number, (words, want) in enumerate((
-            ('forward = 2\nforwardhold = l3\nforwardhold2 = none', [('key', 2), ('around', 3), ('around', 1)]),
-            ('forward = 2\nforwardswitch = f', [('let go', 2), ('around', 3), ('around', 1)]),
-            ('mapbutton = l3', [('key', 2)]))):
+            ('forward = 2\nforwardhold = r2', [('let go', 2), ('key', 3), ('around', 4), ('around', 1), ('around', 2)]),
+            ('mapbutton = r3', [('key', 2)]))):
         file.write_text(words + '\n')
         log = run('given-%d' % number, PLAYS + 'button.play', '--settings=%s' % file)
-        want = [change for change in want if change[0] != 'around'] if 'l3' in words else want
         assert changes(log) == want, '%s: %s' % (words.replace('\n', ', '), changes(log))
-    return 'the game gets its own on the field, not in a battle; L3 or F of fast forward or of the map stays theirs'
+    return 'the game gets its own on the field, not in a battle; what is the map\'s stays that'
 
 
 def rows():
     file = OUT / 'rows.txt'
-    file.write_text('forward = 2\nforwardhold = l3\n')              # from before there was this row
+    file.write_text('forward = 2\n')
     log = run('rows', PLAYS + 'rows.play', '--settings=%s' % file)
-    want = ['forward = 2', 'forwardhold = none', 'forwardhold2 = f', 'battlespeedbutton = back2', 'battlespeedbutton2 = tab', 'battlespeed = 3']
+    want = ['forward = 2', 'speedbutton = back2', 'speedbutton2 = f', 'battlespeed = 3']
     assert sorted(lines(file)) == sorted(want), 'the file: %s' % lines(file)
-    assert changes(log) == [('back2', 2), ('tab', 3)], 'the changes: %s' % changes(log)
-    return 'taken, given back and kept in the file'
+    assert changes(log) == [('back2', 2), ('f', 3)], 'the changes: %s' % changes(log)
+    return 'one row for both, and kept in the file; they work on the field and in a battle'
 
 
 # ===== The sign =====
@@ -257,14 +250,14 @@ def signs():
     def one(job):
         shape, speed = job
         run('signs%d-%s' % (speed, shape), PLAYS + 'signs.play', '--battle-speed=%d' % speed, '--fast-forward=2', *SHAPES[shape],
-            usual=int(speed == 1), one=int(speed == 3))
+            usual=int(speed == 1), down=(5 - speed) % 4, up=speed - 1)
 
     jobs = [(shape, speed) for shape in SHAPES for speed in SPEEDS]
     list(POOL.map(one, jobs))
     for shape, speed in jobs:
         if speed == 1:
             continue
-        for name in 'field', 'menu', 'forward', 'covered', 'changed', 'later', 'turn', 'after':
+        for name in 'field', 'menu', 'covered', 'changed', 'later', 'turn', 'after':
             other = OUT / ('signs1-%s-%s.png' % (shape, 'menu' if name in ('changed', 'later') else name))
             rows, plain = read(OUT / ('signs%d-%s-%s.png' % (speed, shape, name))), read(other)
             if name in ('changed', 'later'):                        # (the ring's cursor moves meanwhile: only the corner counts)
@@ -279,8 +272,8 @@ def signs():
             by, width = int(shape[-2]) if shape.endswith('x') else 1, len(rows[0]) // 3
             assert width - 20 * by <= box[0] and box[1] < width - 5 * by and 5 * by <= box[2] and box[3] < 18 * by, (
                 '%s: more than the sign differs: %s of %d' % (where, box, width))
-    compare.sheet(OUT / 'sheet.png', 4, *[OUT / ('signs%d-%s-%s.png' % (speed, shape, name)) for shape, speed, name in (
-        *(('4x3', speed, name) for name in ('menu', 'turn') for speed in SPEEDS), ('4x3', 2, 'forward'), ('4x3', 2, 'changed'),
+    compare.sheet(OUT / 'sheet.png', 5, *[OUT / ('signs%d-%s-%s.png' % (speed, shape, name)) for shape, speed, name in (
+        *(('4x3', speed, name) for name in ('menu', 'turn') for speed in SPEEDS), ('4x3', 2, 'covered'), ('4x3', 2, 'changed'),
         *(('16x10', speed, name) for name in ('menu', 'turn') for speed in SPEEDS), ('16x10', 2, 'covered'), ('16x10', 2, 'after'))])
     return 'at %s: in a battle and its menus, not under a window, nothing else differs' % ', '.join(SHAPES)
 
@@ -292,17 +285,18 @@ def fight(title, *options):
 
 
 def beside_forward():
-    held = '--press=1:tab*10000000'
+    def one(by):
+        log = run('forward-%d' % by, PLAYS + 'forward.play', '--fast-forward=%d' % by, '--battle-speed=2')
+        speed, part, found = 1, None, {}
+        for said, change in re.findall(r'port play: (.*)|sys +speed: (\d) x', log):
+            part = said or part
+            speed = int(change or speed)
+            found.setdefault(part, []).append(speed)
+        assert found['on'][0] == by and found['fight'][0] == 1 and set(found['fight'][:-1]) == {1, 3}, '%s: %s' % (by, found)
+        assert found['again'][0] == by and found['off'] == [1], '%s: %s' % (by, found)
 
-    def one(pair):
-        own, other = pair
-        return set(frames_of(fight('forward-%d-%d' % pair, '--battle-speed=%d' % own, '--fast-forward=%d' % other, held)))
-
-    pairs = (2, 4), (3, 2), (2, 2)
-    found = list(POOL.map(one, pairs))
-    # (before the first look at the buttons, and in the fade into the battle, it is 1)
-    assert [speeds - {1} for speeds in found] == [{4}, {2, 3}, {2}], 'the speeds: %s' % found
-    return 'the faster one counts, in the menus fast forward alone'
+    list(POOL.map(one, (2, 4)))
+    return 'it rests in a battle and is on again afterwards; there the same button goes to the next speed'
 
 
 beside_forward.__name__ = 'forward'
@@ -328,9 +322,9 @@ def states():
         (OUT / (title + '.dump')).unlink()
         return [data], [], [], 'end after 0'
 
-    found = list(POOL.map(one, [(1, 0, 0), (1, 0, 1), (1, 0, 2), (2, 1, 0), (2, 1, 1), (1, 1, 0), (3, 0, 0)]))
+    found = list(POOL.map(one, [(1, 0, 0), (1, 0, 1), (1, 0, 2), (2, 1, 0), (2, 1, 1), (1, 1, 0), (3, 0, 0), (4, 1, 0)]))
     forward.compare_scene('the turn', found[:3], found[3:])
-    return 'kept at 1, 2 and 3 x and taken up at another one: the same turn'
+    return 'kept at 1, 2, 3 and 4 x and taken up at another one: the same turn'
 
 
 def older():
@@ -397,7 +391,8 @@ def pace():
 def pad():
     game = forward.beat('pad', '--battle-speed=1', fight=1)
     try:
-        for line, want in (('button 7 1', 0), ('button 7 0', 2), ('button 7 1', 0), ('button 7 0', 3), ('button 7 1', 0), ('button 7 0', 1)):
+        for line, want in (('button 7 1', 0), ('button 7 0', 2), ('button 7 1', 0), ('button 7 0', 3), ('button 7 1', 0), ('button 7 0', 4),
+                           ('button 7 1', 0), ('button 7 0', 1)):
             begin = game.tell(line)
             time.sleep(0.15)
             found = [int(re.search(r'battle speed: (\d)', text)[1]) for when, text in list(game.lines) if when >= begin and 'battle speed: ' in text]
@@ -405,7 +400,7 @@ def pad():
         game.end()
     finally:
         game.stop()
-    return 'the left stick of a controller goes 2, 3, 1'
+    return 'the left stick of a controller goes 2, 3, 4, 1'
 
 
 CHECKS = course, before, button, given, rows, signs, beside_forward, sixty, states, older, pace, pad
