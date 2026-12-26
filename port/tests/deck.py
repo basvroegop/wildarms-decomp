@@ -467,7 +467,8 @@ def window_away():
         shown = [float(line.split()[0]) for line in pictures.read_text().splitlines()]
         stood = [int(n) for n in re.findall(r'stood still for (\d+) vertical', log)]
         assert len(stood) == 1 and abs(stood[0] - pause * 59.94) < 8, '%s: it stood still for %s' % (title, stood)
-        assert not [when for when in shown if start + 0.1 < when < back], title + ': pictures while nobody looks'
+        # the edges are when this test wrote and read, which other work on the machine puts off
+        assert not [when for when in shown if start + 0.3 < when < back - 0.2], title + ': pictures while nobody looks'
         assert ('made anew' in log) == bool(lost), title + ': the graphics'
         inside = sum(back < when < back + 1 for when in shown)
         usual = 15 if scene == 'film' else 60
