@@ -1,0 +1,9 @@
+# stand.play -- the party stands on the world map, for the music:  slot toX toZ known hold name
+let toMap = 0
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+wait 60
+record $name.film
+wait hold
+record
+stop

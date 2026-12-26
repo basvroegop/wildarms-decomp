@@ -1,0 +1,26 @@
+# earn.play -- two achievements of the pretend server are earned on a walk, and the list of them:  slot name
+include port/tests/load.play
+poke gameState+0x404:4 = 5
+wait 6000
+record $name.film
+wait 320                                            # the box of the start goes away: left out of the film
+poke gameState+0x404:4 = 1000                       # what the first one waits for
+along right 84 up 104 up+right 54 up 24
+wait 50
+press triangle
+until running & 4
+wait 40
+loop 5                                              # to the icon "Achievements"
+    press down
+    wait 9
+end
+wait 20
+press cross
+wait 90
+loop 4
+    press down
+    wait 25
+end
+wait 60
+record
+stop

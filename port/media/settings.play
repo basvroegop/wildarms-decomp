@@ -1,0 +1,20 @@
+# settings.play -- all of the port's settings over the game, part by part:  place.play's; name
+include port/media/place.play
+record $name.film
+wait 40
+press l3+r3
+wait 60
+loop 4
+    press r1
+    wait 30
+    loop 3
+        press down
+        wait 14
+    end
+    wait 20
+end
+wait 20
+press circle
+wait 40
+record
+stop

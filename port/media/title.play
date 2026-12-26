@@ -1,0 +1,8 @@
+# title.play -- the title:  name  (with --intro)
+include port/tests/start/title.play
+until bright >= 128 max 400
+wait 60
+record $name.film
+wait 480
+record
+stop

@@ -1,0 +1,14 @@
+# place.play -- to be included: a save, or its party in another place:  slot toMap (0: where the save is) toX toZ toDir closed (1: every chest of the
+#               game is closed again)
+include port/tests/load.play
+if toMap >= 0
+    include port/tests/goto.play
+end
+if closed == 1
+    let at = 0
+    loop 40
+        poke gameFlags+at:4 = 0
+        let at = at + 4
+    end
+end
+wait 90

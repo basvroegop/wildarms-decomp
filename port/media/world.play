@@ -1,0 +1,33 @@
+# world.play -- on the world map, on foot, and its large map:  slot toX toZ known (bits of the 15 places of the spell Teleport) large (1: and its large map) route name
+let toMap = 0
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+wait 60
+poke encountersOn:1 = 0
+record $name.film
+along $route
+if large == 1
+    press select
+    wait 90
+    press cross                                     # the legend
+    wait 130
+    press cross
+    wait 20
+    loop 2
+        press r1
+        wait 45
+    end
+    hold right 90
+    hold up 60
+    hold none
+    wait 40
+    loop 4
+        press l1
+        wait 30
+    end
+    wait 60
+    press circle
+end
+wait 40
+record
+stop

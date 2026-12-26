@@ -1,0 +1,26 @@
+# zoom_menu.play -- the zoom of towns chosen in the menu, farther and nearer:  place.play's; name
+include port/media/place.play
+record $name.film
+wait 40
+press l3+r3
+wait 40
+row Location zoom
+wait 20
+press left
+wait 25
+press left
+wait 40
+press circle
+wait 110
+press l3+r3
+wait 40
+row Location zoom
+loop 5
+    press right
+    wait 20
+end
+wait 30
+press circle
+wait 120
+record
+stop

@@ -1,0 +1,49 @@
+# trick.play -- the trick that makes 255 of one item, with the buttons:  slot name
+# Rudy and Jack are told to use the only two Heal Berries, Cecilia changes their place with a Mega Berry's. The turn after shows the list.
+include port/tests/load.play
+wait 40
+random 3
+battle 77 1
+menu
+let berries = 2
+include port/tests/quick/list.play
+heal lasting
+wait 40
+record $name.film
+wait 40
+press cross                                         # Fight
+wait 16
+loop 2
+    hold left 12
+    press left+cross                                # Item
+    wait 26
+    press cross
+    wait 16
+    press cross                                     # the same one again: use it
+    wait 20
+    press cross                                     # on Rudy
+    wait 16
+end
+hold left 12
+press left+cross                                    # Cecilia: Item
+wait 40
+press cross
+wait 16
+press right
+wait 16
+press cross
+wait 50
+press circle
+wait 16
+hold right 12
+press right+cross                                   # Defend
+wait 4
+menu
+wait 30
+press cross
+wait 16
+hold left 12
+press left+cross
+wait 150
+record
+stop

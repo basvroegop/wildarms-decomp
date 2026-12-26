@@ -1,0 +1,11 @@
+# idle.play -- the menu of a battle stays open:  slot encounter backdrop seed hold name
+include port/tests/load.play
+wait 40
+random seed
+battle encounter backdrop
+menu
+wait 30
+record $name.film
+wait hold
+record
+stop

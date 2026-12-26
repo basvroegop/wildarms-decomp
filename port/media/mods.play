@@ -1,0 +1,33 @@
+# mods.play -- the page "Mods", and what two of them let the player choose:  slot name
+include port/tests/load.play
+wait 90
+record $name.film
+wait 30
+press l3+r3
+wait 20
+press up                                            # round to the end
+wait 6
+row Mods
+wait 20
+press cross
+wait 70
+row Example
+wait 20
+press cross
+wait 50
+row Price
+wait 20
+press right
+wait 40
+press right
+wait 50
+press circle
+wait 40
+row Translation
+wait 20
+press cross
+wait 100
+press circle
+wait 40
+record
+stop

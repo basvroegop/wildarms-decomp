@@ -1,0 +1,59 @@
+# fight.play -- a turn of a battle, or two:
+#     slot encounter backdrop seed; who1 kind1 act1 group1 force1 .. three of them, and four to six for the second turn (who -1: nobody; see "order" in
+#     port/sys/play.c); alone=1: only those act; lasting=1: no blow kills a monster; hp0 .. hp5: what the party and the first monsters have left (0: all);
+#     hold: vertical blanks in the menu before and after; name
+include port/tests/load.play
+wait 40
+random seed
+battle encounter backdrop
+menu
+if lasting == 1
+    heal lasting
+else
+    heal
+end
+if hp0 > 0
+    health 0 hp0
+end
+if hp1 > 0
+    health 1 hp1
+end
+if hp2 > 0
+    health 2 hp2
+end
+if hp3 > 0
+    health 3 hp3
+end
+if hp4 > 0
+    health 4 hp4
+end
+if hp5 > 0
+    health 5 hp5
+end
+wait 50
+record $name.film
+wait hold
+if who1 >= 0
+    order who1 kind1 act1 group1 group1 force1
+end
+if who2 >= 0
+    order who2 kind2 act2 group2 group2 force2
+end
+if who3 >= 0
+    order who3 kind3 act3 group3 group3 force3
+end
+include port/media/turn.play
+if who4 >= 0
+    if running & 0x40000000
+        order who4 kind4 act4 group4 group4 force4
+        if who5 >= 0
+            order who5 kind5 act5 group5 group5 force5
+        end
+        if who6 >= 0
+            order who6 kind6 act6 group6 group6 force6
+        end
+        include port/media/turn.play
+    end
+end
+record
+stop

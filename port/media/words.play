@@ -1,0 +1,10 @@
+# words.play -- somebody says a text of the map:  place.play's; text (where its script is, from 0x80100000 on) name
+include port/media/place.play
+script 0x80100000 + text                            # what is said
+wait 30
+record $name.film
+wait 240
+press cross
+wait 330
+record
+stop

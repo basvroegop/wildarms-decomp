@@ -1,0 +1,18 @@
+# earn_battle.play -- one of them in a battle:  slot encounter backdrop seed who kind act group force name
+include port/tests/load.play
+poke gameState+0x404:4 = 5
+wait 6000
+random seed
+battle encounter backdrop
+menu
+heal lasting
+wait 60
+record $name.film
+wait 40
+order who kind act group group force
+mash cross 16 until running !& 4 max 300
+wait 60
+poke gameState+0x404:4 = 2000
+wait 420
+record
+stop

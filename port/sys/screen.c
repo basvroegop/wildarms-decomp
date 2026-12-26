@@ -15,6 +15,7 @@ static int              shownSinceVBlank;       // whether the window has this v
 static int              owed;                   // it was to have the game's picture, but that was taken back
 static const unsigned   *instead;               // Screen_ShowInstead: a picture of the port's own
 static displayArea_t    insteadArea;            // its size
+static int              insteadBy, insteadMore;
 static unsigned         *kept;                  // Screen_Keep
 static int              keptWidth, keptHeight;  // in dots of the window's picture
 static const displayArea_t  allMemory = { 0, 0, VRAM_W, VRAM_H, 0, 0, 0, 1 };
@@ -357,7 +358,7 @@ void Screen_VBlank( int nextComes )
 // that comes now, and it stays until the game's. Or the shown one is that next one, and it comes before it (ShowBetweenLate).
 void Screen_ShowBetween( int x, int down )
 {
-    if ( windowOpen ) {
+    if ( windowOpen || Record_IsOn() ) {
         area.x += area.staged ? 0 : x;
         area.y += down;
         area.staged = 1;
@@ -379,6 +380,30 @@ int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
     *h = area.h;
     *more = area.more;
     return area.w > 0 && area.h > 0;
+}
+
+// What the window would have now, with all that the port lays over the game's picture. For record.c, without a window.
+int Screen_ReadShown( unsigned *dots, int *w, int *h, int *more, int *by )
+{
+    int row;
+
+    if ( instead ) {
+        *by = insteadBy;
+        *w = insteadArea.w / insteadBy;
+        *h = insteadArea.h / insteadBy;
+        *more = insteadMore;
+        memcpy( dots, instead, insteadArea.w * insteadArea.h * sizeof( *dots ) );
+        return 1;
+    }
+    AchieveMessage_HasChanged();                // the window asks these, and time goes by for them when they are asked
+    QuickSave_HasChanged();
+    if ( !Screen_Read( dots, w, h, more, by ) ) {
+        return 0;
+    }
+    for ( row = 0; row < *h * *by; row++ ) {
+        PutOver( &area, *by, row, &dots[row * *w * *by] );
+    }
+    return 1;
 }
 
 // The same in the console's dots, whatever the resolution, and so in a fraction of the time: into ROUGH_W x ROUGH_H, without what a wider
@@ -410,6 +435,8 @@ void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by )
     instead = dots;
     insteadArea.w = w * by;
     insteadArea.h = h * by;
+    insteadBy = by;
+    insteadMore = more;
     if ( windowOpen && dots ) {
         memcpy( Window_Buffer(), dots, w * by * h * by * sizeof( *dots ) );
         Window_Show( w, h, more, by );

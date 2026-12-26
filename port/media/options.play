@@ -1,0 +1,59 @@
+# options.play -- the settings inside the game's own menu: Options, and the pages behind its entries:  place.play's; name
+include port/media/place.play
+record $name.film
+wait 30
+press triangle
+until running & 4
+wait 50
+loop 7                                              # to the ring's last entry
+    press down
+    wait 9
+end
+wait 20
+press cross
+wait 50
+loop 2
+    press down
+    wait 12
+end
+press cross                                         # "Sound"
+wait 60
+press circle
+wait 25
+loop 3
+    press down
+    wait 12
+end
+press cross                                         # "Screen"
+wait 40
+loop 7
+    press down
+    wait 16
+end
+wait 30
+press circle
+wait 25
+press down
+wait 12
+press cross                                         # "Map"
+wait 40
+loop 6
+    press down
+    wait 16
+end
+wait 30
+press circle
+wait 25
+loop 4
+    press down
+    wait 12
+end
+press cross                                         # "Settings"
+wait 40
+loop 7
+    press down
+    wait 16
+end
+wait 40
+record
+stop

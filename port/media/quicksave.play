@@ -1,0 +1,12 @@
+# quicksave.play -- quick save, a walk, and quick load:  place.play's; route name
+include port/media/place.play
+record $name.film
+wait 30
+press l3
+wait 60
+along $route
+wait 20
+hold l3 100
+wait 100
+record
+stop
