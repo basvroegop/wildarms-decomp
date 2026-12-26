@@ -154,6 +154,7 @@ lowerListKind_t LowerList_Kind( void );
 void LowerList_Read( lowerList_t *to );
 void LowerList_ReadOption( int number, lowerOption_t *to );
 void LowerList_ReadNotes( lowerNotes_t *to );
+void LowerList_CopyHelp( char to[LOWER_HELP], const char *text );       // a line of the game's help as plain letters
 void LowerList_PutEquipped( int who, int slot, lowerOption_t *to );
 void LowerList_PutStats( lowerNotes_t *to, int from );          // from that note on: the nine values that the game's window has just counted
 int  LowerList_IsLast( int number );
@@ -197,6 +198,8 @@ typedef struct {
     int             chosen;                     // the icon
     char            title[LOWER_HELP];          // what is to be chosen for whom
     char            help[LOWER_HELP];
+    lowerSprite_t   gift;                       // of the item or the spell, and what it does
+    char            about[LOWER_HELP];
     char            place[LOWER_NAME], time[8], gella[12];
     lowerSprite_t   tool;                       // the leader's
     lowerNotes_t    notes;                      // of a target: what the item can raise
@@ -219,6 +222,7 @@ typedef struct {
         lowerMember_t   who;
         int             isThere;                // in the party, else elsewhere: then where
         int             isRefused;              // to lead
+        int             isLeader;
         int             tools, chosen;
         lowerSprite_t   sprites[LOWER_TOOLS - 1];
         char            text[LOWER_NAME];       // the tool's name, or the place

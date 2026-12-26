@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/controller.h"
 #include "state.h"
 
 #define MAX_PRESSES     256
@@ -103,7 +104,7 @@ void Input_HeedHeld( void )
 unsigned Input_Buttons( int port )
 {
     static int  asking;
-    unsigned    held, given, quick;
+    unsigned    held, given, quick, keys;
     int         i;
 
     if ( port != 0 ) {
@@ -115,6 +116,8 @@ unsigned Input_Buttons( int port )
     // a tap between two looks counts once
     held = __atomic_exchange_n( &heldSince, 0, __ATOMIC_SEQ_CST ) | __atomic_load_n( &heldNow, __ATOMIC_SEQ_CST )
          | Play_Buttons();
+    keys = Lower_Keys();
+    held |= keys ? Actions_Buttons( keys ) : 0;         // of the pad on the second screen
     for ( i = 0; i < pressCount; i++ ) {
         if ( frameCount >= presses[i].from && frameCount < presses[i].to ) {
             held |= presses[i].buttons;

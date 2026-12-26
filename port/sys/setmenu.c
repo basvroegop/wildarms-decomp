@@ -1143,6 +1143,7 @@ static void Run( void )
         Sound_VBlank();
         Achievements_Idle();
         Leave_Frame();
+        Lower_Frame();                                  // a second screen has buttons for a finger meanwhile
 
         held = Actions_Roles( Input_Buttons( 0 ) );     // from here on cross is the player's "Accept"
         pressed = held & ~last;

@@ -1,0 +1,120 @@
+# mains.play -- every page of the main menu on the second screen, with a finger, all lists full: $name-PAGE-lower.png
+#     slot=N name=PATH
+include port/tests/load.play
+wait 60
+random 3
+include port/tests/lower/full.play
+wait 60
+shot-lower $name-map-lower.png
+finger-lower menu
+until running & 4 max 60
+wait 30
+shot $name-icons.png
+shot-lower $name-icons-lower.png
+finger-lower icon 0                             # Item: use, or arrange
+wait 16
+shot $name-items.png
+shot-lower $name-items-lower.png
+finger-lower trade
+wait 8
+finger-lower line 2
+wait 8
+shot-lower $name-trade-lower.png
+finger-lower back
+wait 8
+finger-lower line 0
+wait 16
+shot-lower $name-target-lower.png
+finger-lower back
+wait 16
+finger-lower back                               # use or trade, or arrange
+wait 16
+shot-lower $name-ways-lower.png
+finger-lower back
+wait 16
+finger-lower icon 1                             # Skill
+wait 16
+shot-lower $name-whose-lower.png
+finger-lower card 1
+wait 16
+shot-lower $name-draws-lower.png
+finger-lower next
+wait 16
+shot-lower $name-spells-lower.png
+finger-lower next
+wait 16
+shot-lower $name-arms-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower icon 2                             # Equip
+wait 16
+finger-lower card 0
+wait 16
+shot-lower $name-equip-lower.png
+finger-lower line 1
+wait 16
+shot-lower $name-gear-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower icon 4                             # Status
+wait 16
+finger-lower card 2
+wait 16
+shot-lower $name-status-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower icon 3                             # Auto Battle
+wait 16
+finger-lower card 0
+wait 16
+shot-lower $name-auto-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower icon 7                             # Options
+wait 16
+shot-lower $name-options-lower.png
+finger-lower line 0                             # Controller stays above
+wait 40
+shot $name-controller.png
+shot-lower $name-pad-lower.png
+finger-lower key 0x2000                         # its "Back"
+until screens == 0 max 60
+wait 40
+finger-lower line 4                             # Cursor
+wait 16
+shot-lower $name-option-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower back
+until running !& 4 max 60
+wait 30
+finger-lower tools
+until running & 4 max 60
+wait 30
+shot $name-tools.png
+shot-lower $name-tools-lower.png
+finger-lower back
+until running !& 4 max 60
+wait 30
+finger-lower menu
+wait 30
+finger-lower icon 8                             # Settings: the port's
+wait 60
+shot $name-settings.png
+shot-lower $name-settings-lower.png
+finger-lower key 0x2000
+wait 40
+shot-lower $name-end-lower.png
+stop

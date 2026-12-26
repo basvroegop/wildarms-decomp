@@ -1,6 +1,6 @@
-// lowerlist.c -- the second screen while a window of a battle's menu is open: a page for a finger
+// lowerlist.c -- the second screen while a window of a battle's menu or of the main menu is open: a page for a finger
 //
-// The items, ARMs, Fast Draws, spells, Forces, the equipment, the plans of Auto Battle and the order of the party. The game's own windows are made for a cursor, with
+// The items, ARMs, Fast Draws, spells, Forces, the equipment, the plans of Auto Battle and the order of the party; outside a battle the game's Options too. The game's own windows are made for a cursor, with
 // rows of 3 mm on the AYN Thor. Here each thing to choose is a button of its own, 8 to 10 mm high there, as the user wished (2026-12-26). At the top is whose turn it
 // is, with HP and MP; at the bottom "Back", what the game has to say about the one with the cursor, and "OK" when it needs a second tap (lowertouch.c). The
 // monsters and the rest of the party are away meanwhile, and come back when somebody is to be chosen (lowerbattle.c).
@@ -20,9 +20,12 @@
 // All sizes are the console's dots
 #define GAP             2
 #define HEAD_H          18
+#define HEAD_SWITCH_H   32                      // with a button at each end, for the member before and the next one
+#define SWITCH_W        42
 #define FOOT_H          32
 #define BACK_W          50
 #define YES_W           40
+#define TRADE_W         50
 #define NOTES_W         112                     // what stands beside a list
 #define VALUE_MOST      24                      // from one value there to the next, and from one member
 #define ORDER_MOST      72
@@ -41,6 +44,7 @@
 
 static lowerList_t      list;                   // now
 static lowerNotes_t     notes;
+static lowerAsked_t     asked;
 static int              offset;                 // how far it has been moved up, in the screen's dots
 static float            speed, rest;            // of one that runs on, and what is left of a dot
 static int              ranAt;
@@ -55,21 +59,45 @@ typedef struct {
     int             x, y, w, h;                 // of the part with the buttons; all of this in the screen's dots
     int             rowH, cellW;                // from one to the next
     int             rows;                       // of the whole list
-    lowerButton_t   buttons[2];
+    int             isTrading;
+    lowerButton_t   buttons[5];
     int             buttonCount;
 } layout_t;
 
 static layout_t         making, layout;         // of the picture that is made: a finger may go on meanwhile; and of the one that is shown
+
+static int HeadH( void )
+{
+    return asked.canSwitch ? HEAD_SWITCH_H : HEAD_H;
+}
+
+static int HasYes( void )
+{
+    return list.isLast && !asked.isTrading;
+}
+
+// How wide the help is, between the buttons.
+static int HelpW( const lowerSheet_t *to )
+{
+    return to->w / to->by - BACK_W - 3 * GAP - ( HasYes() ? YES_W + GAP : 0 ) - ( asked.canTrade ? TRADE_W + GAP : 0 );
+}
+
+static void PutButton( layout_t *how, const lowerSheet_t *to, lowerOn_t what, int x, int y, int w, int h )
+{
+    const lowerButton_t button = { what, x * to->by, y, w * to->by, h * to->by, NULL, 0 };
+
+    how->buttons[how->buttonCount++] = button;
+}
 
 static layout_t LayOut( const lowerSheet_t *to )
 {
     layout_t        how = { .list = list };
     int             by = to->by, used = ( list.used + list.cols - 1 ) / list.cols, row = list.chosen / list.cols + 1, most;
     int             foot = to->h - ( FOOT_H + 1 ) * by, hasNotes = list.kind == LIST_GEAR || list.kind == LIST_ORDER;
-    lowerButton_t   back = { ON_BACK, GAP * by, foot, BACK_W * by, FOOT_H * by, NULL }, yes = { ON_YES, to->w - ( YES_W + GAP ) * by, foot, YES_W * by, FOOT_H * by, NULL };
 
-    how.y = ( HEAD_H + 1 + GAP ) * by;
+    how.y = ( HeadH() + 1 + GAP ) * by;
     how.h = foot - GAP * by - how.y;
+    how.isTrading = asked.isTrading;
     how.rows = used > row ? used : row;         // the cursor may go on into the empty places
     how.x = ( hasNotes ? NOTES_W + 2 * GAP : GAP ) * by;
     how.w = to->w - how.x - GAP * by;
@@ -82,9 +110,16 @@ static layout_t LayOut( const lowerSheet_t *to )
     most = how.rows * how.rowH - GAP * by - how.h;
     how.offset = offset > most ? most : offset;
     how.offset = how.offset < 0 ? 0 : how.offset;
-    how.buttons[how.buttonCount++] = back;
-    if ( list.isLast ) {
-        how.buttons[how.buttonCount++] = yes;
+    PutButton( &how, to, ON_BACK, GAP, foot, BACK_W, FOOT_H );
+    if ( asked.canTrade ) {
+        PutButton( &how, to, ON_TRADE, BACK_W + 3 * GAP + HelpW( to ), foot, TRADE_W, FOOT_H );
+    }
+    if ( HasYes() ) {
+        PutButton( &how, to, ON_YES, to->w / by - YES_W - GAP, foot, YES_W, FOOT_H );
+    }
+    if ( asked.canSwitch ) {
+        PutButton( &how, to, ON_PREVIOUS, GAP, by, SWITCH_W, HEAD_SWITCH_H );
+        PutButton( &how, to, ON_NEXT, to->w / by - SWITCH_W - GAP, by, SWITCH_W, HEAD_SWITCH_H );
     }
     return how;
 }
@@ -308,7 +343,7 @@ static void LookAway( const layout_t *how, const lowerSheet_t *to )
 
 static unsigned BoardKey( void )
 {
-    unsigned sums[] = { list.kind, list.isLast, Lower_Sum( LOWER_SUM, awayName, sizeof( awayName ) ), Lower_Sum( LOWER_SUM, list.title, sizeof( list.title ) ), Lower_Sum( LOWER_SUM, &list.who, sizeof( list.who ) ), Lower_Sum( LOWER_SUM, list.help, sizeof( list.help ) ),
+    unsigned sums[] = { list.kind, HasYes(), asked.canSwitch << 1 | asked.canTrade, asked.isTrading ? list.held + 2 : 0, Lower_Sum( LOWER_SUM, awayName, sizeof( awayName ) ), Lower_Sum( LOWER_SUM, list.title, sizeof( list.title ) ), Lower_Sum( LOWER_SUM, &list.who, sizeof( list.who ) ), Lower_Sum( LOWER_SUM, list.help, sizeof( list.help ) ),
                         Lower_Sum( LOWER_SUM, &notes, sizeof( notes ) ) };
 
     return Lower_Sum( LOWER_SUM, sums, sizeof( sums ) ) | 1;
@@ -317,10 +352,22 @@ static unsigned BoardKey( void )
 static void DrawHead( const lowerSheet_t *to )
 {
     const lowerMember_t *who = &list.who;
-    int                 by = to->by, y = 4 * by;
+    int                 by = to->by, y = 4 * by, left = asked.canSwitch ? SWITCH_W + 2 * GAP : GAP;
     char                text[32];
 
-    SetMenu_WriteWindow( to->dots, to->w, to->h, GAP * by, by, by, to->w / by - 2 * GAP, HEAD_H );
+    SetMenu_WriteWindow( to->dots, to->w, to->h, left * by, by, by, to->w / by - 2 * left, HeadH() );
+    if ( asked.canSwitch && !list.title[0] ) {          // in two lines
+        left = ( left + 7 ) * by;
+        Lower_Write( to, left, y + by, LETTERS_WHITE, who->name );
+        snprintf( text, sizeof( text ), "Lv %d", who->level );
+        Lower_Write( to, left + 76 * by, y + by, LETTERS_WHITE, text );
+        Lower_States( to, left + 122 * by, y + 3 * by, who->states, 8 );
+        snprintf( text, sizeof( text ), "HP %d/%d", who->hp, who->maxHp );
+        Lower_Write( to, left, y + ( MENU_LETTER_H + 1 ) * by, LETTERS_WHITE, text );
+        snprintf( text, sizeof( text ), "MP %d/%d", who->mp, who->maxMp );
+        Lower_Write( to, left + 98 * by, y + ( MENU_LETTER_H + 1 ) * by, LETTERS_WHITE, text );
+        return;
+    }
     if ( list.title[0] ) {
         Lower_Write( to, 9 * by, y, LETTERS_WHITE, list.title );
         return;
@@ -340,28 +387,21 @@ static void DrawHead( const lowerSheet_t *to )
 // What the game says of the one with the cursor, and its name before it when a finger has moved the list away from it.
 static void DrawHelp( const lowerSheet_t *to )
 {
-    int     by = to->by, x = ( BACK_W + 2 * GAP ) * by, y = to->h - ( FOOT_H + 1 ) * by, w = to->w / by - BACK_W - 3 * GAP - ( list.isLast ? YES_W + GAP : 0 );
-    int     room = ( w - 14 ) / MENU_LETTER_STEP, cut;
-    char    text[LOWER_NAME + 2 + LOWER_HELP], line[LOWER_NAME + 2 + LOWER_HELP];
+    int     by = to->by, x = ( BACK_W + 2 * GAP ) * by, y = to->h - ( FOOT_H + 1 ) * by, w = HelpW( to );
+    char    text[LOWER_NAME + 2 + LOWER_HELP];
 
-    SetMenu_WriteWindow( to->dots, to->w, to->h, x, y, by, w, FOOT_H );
-    snprintf( text, sizeof( text ), "%s%s%s", awayName, awayName[0] ? ": " : "", list.help );
-    cut = strlen( text );
-    if ( cut > room ) {                         // in two lines
-        for ( cut = room; cut > 0 && text[cut] != ' '; cut-- ) {
-        }
-        cut = cut ? cut : room;
+    if ( asked.isTrading ) {
+        snprintf( text, sizeof( text ), "%s", list.held < 0 ? "Tap the first one to move." : "Which one does it change places with?" );
+    } else {
+        snprintf( text, sizeof( text ), "%s%s%s", awayName, awayName[0] ? ": " : "", list.help );
     }
-    snprintf( line, sizeof( line ), "%.*s", cut, text );
-    y += ( FOOT_H - ( text[cut] ? 2 : 1 ) * MENU_LETTER_H ) * by / 2;
-    Lower_Write( to, x + 8 * by, y, LETTERS_WHITE, line );
-    snprintf( line, sizeof( line ), "%.*s", room, &text[text[cut] == ' ' ? cut + 1 : cut] );
-    Lower_Write( to, x + 8 * by, y + MENU_LETTER_H * by, LETTERS_WHITE, line );
+    SetMenu_WriteWindow( to->dots, to->w, to->h, x, y, by, w, FOOT_H );
+    Lower_WriteLines( to, x + 8 * by, y, w - 14, FOOT_H, text );
 }
 
 static void DrawNotes( const lowerSheet_t *to )
 {
-    int by = to->by, x = GAP * by, top = ( HEAD_H + 1 + GAP ) * by, h = to->h / by - HEAD_H - FOOT_H - 2 - 2 * GAP, step, i;
+    int by = to->by, x = GAP * by, top = ( HeadH() + 1 + GAP ) * by, h = to->h / by - HeadH() - FOOT_H - 2 - 2 * GAP, step, i;
 
     if ( !notes.count ) {
         return;
@@ -441,6 +481,7 @@ static unsigned Key( const lowerSheet_t *to )
         return 0;
     }
     LowerList_ReadNotes( &notes );
+    LowerMenu_Read( &asked );
     RunOn();
     Follow( to );
     how = making = LayOut( to );
@@ -524,7 +565,12 @@ static void Join( const lowerSheet_t *to )
     Mark( to, LowerTouch_PressedLine(), by, PRESSED );
     DrawBar( to );
     for ( i = 0; i < layout.buttonCount; i++ ) {
-        LowerTouch_DrawButton( to, &layout.buttons[i], 0 );
+        const lowerButton_t *b = &layout.buttons[i];
+
+        LowerTouch_DrawButton( to, b, 0 );
+        if ( b->what == ON_TRADE && layout.isTrading ) {
+            Lower_Edge( to, b->x, b->y, b->w, b->h, 3 * by, HELD );
+        }
     }
 }
 

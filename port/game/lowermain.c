@@ -96,6 +96,13 @@ static lowerSprite_t Word( s32 u, s32 v, s32 w )
     return word;
 }
 
+static lowerSprite_t Small( s32 number, s32 palette )
+{
+    lowerSprite_t icon = { ICONS_PAGE, number % 20 * 12, number / 20 * 12, 12, 12, palette * 16, 499 };
+
+    return icon;
+}
+
 static lowerSprite_t Tool( s32 id )
 {
     lowerSprite_t none = { 0 }, tool = { WORDS_PAGE, id * 16, 104, 16, 16, 1008, 256 + id };
@@ -173,11 +180,19 @@ static void PutTitle( lowerMain_t *to, const menuWindow_t *win )
         Copy( what, gameState.itemCounts[slot] ? Words_Shown( itemNames[id]->name ) : "", LOWER_NAME );
         snprintf( to->title, LOWER_HELP, "%s: %s", what, to->isAll ? "for everybody" : "for whom?" );
         snprintf( to->help, LOWER_HELP, "%d left", (int)gameState.itemCounts[slot] );
+        if ( gameState.itemCounts[slot] ) {
+            to->gift = Small( id, itemNames[id]->palette );
+            LowerList_CopyHelp( to->about, itemHelp[id] );
+        }
     } else {
         id = mainMenuState.skillId[CHAR_CECILIA];
         Copy( what, id >= 0 && id < 0xFF ? Words_Shown( skillNameTables[CHAR_CECILIA][id] + 1 ) : "", LOWER_NAME );
         snprintf( to->title, LOWER_HELP, "%s: %s", what, to->isAll ? "for everybody" : "for whom?" );
         snprintf( to->help, LOWER_HELP, "It costs %d MP", id >= 0 && id < 0xFF ? (int)Game_GetSpellDef( id )->cost : 0 );
+        if ( id >= 0 && id < 0xFF ) {
+            to->gift = id >> 4 & 1 ? Small( 0x107, 11 ) : Small( 0x106, 1 );
+            LowerList_CopyHelp( to->about, skillHelpTables[CHAR_CECILIA][id] );
+        }
     }
 }
 
@@ -277,6 +292,7 @@ void LowerMain_ReadTools( lowerTools_t *to )
         }
         Lower_PutMember( &to->rows[i].who, id );
         to->rows[i].isThere = Game_FindInParty( id ) != 0;
+        to->rows[i].isLeader = gameState.party.ids[0] == id;
         to->rows[i].isRefused = Game_TestFlag( NOT_LEADER + id ) != 0;
         if ( !to->rows[i].isThere ) {
             Copy( to->rows[i].text, Words_Shown( to->rows[i].isRefused ? noneTexts[1] : placeNames[gameState.charMaps[id]] ), LOWER_NAME );

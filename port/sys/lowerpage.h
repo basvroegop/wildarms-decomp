@@ -30,8 +30,12 @@ typedef struct {
     lowerPart_t spots[LOWER_MOVERS];            // of the map's place: where somebody stands on it
 } lowerHas_t;
 
-// What a finger can be on (lowertouch.c); number: of the icon, the line or the place of a target.
-typedef enum { ON_NOTHING, ON_ICON, ON_LINE, ON_CARD, ON_BACK, ON_YES, ON_SPEED, ON_STATES, ON_QUICK } lowerOn_t;
+// What a finger can be on (lowertouch.c); number: of the icon, the line, the place of a target, the tool as LowerMenu_Do has it, or the button of the pad.
+typedef enum {
+    ON_NOTHING, ON_ICON, ON_LINE, ON_CARD, ON_BACK, ON_YES, ON_SPEED, ON_STATES, ON_QUICK, ON_PREVIOUS, ON_NEXT, ON_TRADE, ON_TOOL,
+    ON_MENU, ON_PARTY,                          // on the map: they open the main menu, and the tools
+    ON_KEY                                      // of the pad (lowerpad.c)
+} lowerOn_t;
 
 typedef struct {
     lowerOn_t   what;
@@ -57,7 +61,7 @@ typedef struct {
     lowerSpot_t (*At)( const lowerSheet_t *to, int x, int y );          // of what is shown now; NULL: a finger does nothing there
 } lowerPage_t;
 
-extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage, lowerListPage;
+extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage, lowerListPage, lowerMainPage, lowerPadPage;
 
 // lower.c
 unsigned Lower_Sum( unsigned sum, const void *of, int size );       // goes on with a key
@@ -71,6 +75,12 @@ void Lower_Sprite( const lowerSheet_t *to, int x, int y, int by, const lowerSpri
 void Lower_Dim( const lowerSheet_t *to, int x, int y, int w, int h );
 void Lower_States( const lowerSheet_t *to, int x, int y, int states, int most );         // the game's symbols for poison and the like
 
+void Lower_WriteLines( const lowerSheet_t *to, int x, int y, int w, int h, const char *text );       // in one or two lines, in the middle of a height; w and h the console's dots
+typedef enum { ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT } lowerArrow_t;
+void Lower_Arrow( const lowerSheet_t *to, int x, int y, int size, lowerArrow_t way );       // around that place
+
+// lowermain.c
+void LowerMain_Forget( void );
 // lowermap.c
 void LowerMap_EndFrame( void );                 // of the game: what it had for the map is not to be read any more
 void LowerMap_Forget( void );

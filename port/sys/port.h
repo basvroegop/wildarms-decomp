@@ -795,8 +795,9 @@ void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
 void Lower_GetSize( int *w, int *h );
 typedef enum { LOWER_DOWN, LOWER_MOVE, LOWER_UP, LOWER_AWAY } lowerFinger_t;       // away: it has become something else, as a gesture of the system
+unsigned Lower_Keys( void );                        // BUTTON_*, what they are on the port's pages: held on the pad there, or pressed since this was last asked (lowertouch.c)
 void Lower_Finger( lowerFinger_t what, int id, int x, int y );         // from any thread, in the dots of the last picture (lowertouch.c)
-int  Lower_FindSpot( const char *what, int number, int *x, int *y );   // for tests: the middle of "icon", "line", "card", "back", "yes", "speed", "states" or "quick"; 0: there is none
+int  Lower_FindSpot( const char *what, int number, int *x, int *y );   // for tests: the middle of "icon", "line", "card", "back", ... (its list of names); 0: there is none
 // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
 const unsigned *Lower_Take( int *w, int *h, int part[4] );
 const unsigned *Lower_Last( int *w, int *h );       // for record.c: the last one that was made, when nobody else takes them

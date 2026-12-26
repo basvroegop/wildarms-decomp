@@ -443,7 +443,7 @@ void LowerList_ReadOption( int number, lowerOption_t *to )
 // The help of the game is one line. In that of a plan code 1 puts in what the member's skills are called; code 0x11 is another colour.
 // '~' and '^' are brackets round a name. The game draws its help with the letters of the program (fontGlyphs), where '~' is the one that opens; the page has those
 // of the font page, where it is the one that closes. So the two change places here.
-static void Copy( char to[LOWER_HELP], const char *text )
+void LowerList_CopyHelp( char to[LOWER_HELP], const char *text )
 {
     s32 at = 0;
 
@@ -580,8 +580,8 @@ void LowerList_Read( lowerList_t *to )
         to->chosen = 0;
     }
     to->isLast = IsLast( to->kind, win, to->chosen );
-    Copy( to->help, HelpOf( to->kind, win, to->chosen ) );
-    Copy( to->title, TitleOf( to->kind, win ) );
+    LowerList_CopyHelp( to->help, HelpOf( to->kind, win, to->chosen ) );
+    LowerList_CopyHelp( to->title, TitleOf( to->kind, win ) );
     ReadWho( &to->who, slot );
 }
 
