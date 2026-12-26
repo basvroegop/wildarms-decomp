@@ -769,6 +769,7 @@ ALONE = rates, letgo, buttons, menu, sleep, slow, film, desk_keys, desk_focus   
 def main():
     names = sys.argv[1:]
     OUT.mkdir(parents=True, exist_ok=True)
+    quickbattle.OUT = OUT / 'before'                    # quickbattle.py may run beside this
     quickbattle.OUT.mkdir(parents=True, exist_ok=True)
     resolution.OUT = deck.OUT = OUT
     deck.SHIM = OUT / 'deck_shim.so'
