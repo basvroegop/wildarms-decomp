@@ -1,5 +1,7 @@
 // say.c -- messages in a box for the 64-bit program
 //
+// On Android there is no other program: SDL2 asks the app's Java for the box, and that thread waits until it has been read.
+//
 // As with the 32-bit one the box comes from a new run of the program, "wildarms --message TEXT": whatever state this one is in, that one starts clean.
 #include <errno.h>
 #include <limits.h>
@@ -31,6 +33,13 @@ int Say_Box( const char *text )
 }
 
 // goesOn: waits until the player has read it. If not, the caller ends right after.
+#ifdef __ANDROID__
+void Say_InBox( const char *text, int goesOn )
+{
+    fflush( stderr );
+    Sdl_ShowBox( text );
+}
+#else
 void Say_InBox( const char *text, int goesOn )
 {
     char                path[PATH_MAX];
@@ -61,6 +70,7 @@ void Say_InBox( const char *text, int goesOn )
     }
     posix_spawnattr_destroy( &how );
 }
+#endif
 
 void w2c_env_Host_Say( struct w2c_env *unused, u32 text, u32 goesOn )
 {

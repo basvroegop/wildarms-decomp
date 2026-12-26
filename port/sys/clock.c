@@ -8,6 +8,7 @@
 // also on a machine that is too slow for the speed: that one runs as fast as it can, and what it is behind is forgotten.
 // Its blanks lie on a grid with the real ones, and the real clock takes over at the next one, with the same number.
 #define _GNU_SOURCE
+#include <pthread.h>
 #include <time.h>
 #include "port.h"
 
@@ -172,8 +173,43 @@ static void SleepUntil( long long at )
     }
 }
 
+/* ===== Nobody sees the game ===== */
+
+// A phone shows something else: the window's thread says so. The game's own time does not go on, whatever its clock is: what has passed is left out like what a
+// menu takes; fast forward and a menu that is open have no count of real blanks, so there is nothing to leave out.
+static pthread_mutex_t  standing = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t   goesOn = PTHREAD_COND_INITIALIZER;
+static volatile int     standsStill;
+
+void Clock_StandStill( int on )
+{
+    pthread_mutex_lock( &standing );
+    standsStill = on;
+    pthread_cond_broadcast( &goesOn );
+    pthread_mutex_unlock( &standing );
+}
+
+static void WaitWhileUnseen( void )
+{
+    int before = Clock_HostVBlanks(), missed;
+
+    pthread_mutex_lock( &standing );
+    while ( standsStill ) {
+        pthread_cond_wait( &goesOn, &standing );
+    }
+    pthread_mutex_unlock( &standing );
+    missed = Clock_HostVBlanks() - before;
+    if ( !holding ) {
+        skippedVBlanks += missed;
+    }
+    Log_Print( LOG_SYS, "clock: the game stood still for %d vertical blanks", missed );
+}
+
 void Clock_WaitVBlank( void )
 {
+    if ( standsStill ) {
+        WaitWhileUnseen();
+    }
     if ( clockFast ) {
         fastVBlanks += !holding;
     } else if ( speed > 1 ) {

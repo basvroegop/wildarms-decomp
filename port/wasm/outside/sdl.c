@@ -33,6 +33,8 @@ static const char *const systemPlaces[] = {
     "/opt/homebrew/lib/libSDL2-2.0.0.dylib", "/usr/local/lib/libSDL2-2.0.0.dylib", "/Library/Frameworks/SDL2.framework/SDL2"
 #elif defined( ON_WINDOWS )
     WINDOWS_SDL
+#elif defined( __ANDROID__ )
+    ANDROID_SDL
 #else
     SYSTEM_SDL
 #endif
@@ -44,6 +46,8 @@ static void *Load( void )
     static const char   own[] = WINDOWS_SDL;
 #elif defined( AS_ON_MAC )
     static const char   own[] = MAC_SDL;
+#elif defined( __ANDROID__ )
+    static const char   own[] = ANDROID_SDL;            // the system knows where the app's libraries are, and has loaded this one
 #else
     static const char   own[] = PACKAGE_SDL;
 #endif
@@ -245,6 +249,8 @@ u32 SDL( CreateRenderer )( UNUSED, u32 window, u32 index, u32 flags )
 {
     return Give( sdl.CreateRenderer( Thing( window ), index, flags ) );
 }
+
+void SDL( DestroyRenderer )( UNUSED, u32 renderer )                     { sdl.DestroyRenderer( TakeBack( renderer ) ); }
 
 // Only the first two of its members are for the inside: the name, and what it can do.
 u32 SDL( GetRendererInfo )( UNUSED, u32 renderer, u32 to )

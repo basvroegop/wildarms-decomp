@@ -686,6 +686,16 @@ static void LetGo( void )
     Forward_End();
 }
 
+// A phone or a handheld shows something else now, or the game again. SDL2 stops the sound by itself, and its next look for events lasts until the game is back.
+static void Seen( int is )
+{
+    Log_Always( is ? "the game is seen again" : "the game is not seen any more" );
+    if ( !is ) {
+        LetGo();
+    }
+    Clock_StandStill( !is );
+}
+
 // The setting may have been changed by the menu, on the game's thread; only this one may touch the window.
 static void FollowFull( void )
 {
@@ -793,7 +803,7 @@ static void OnKey( const SDL_KeyboardEvent *event )
     if ( Port_OnMac() && !down && ( key == SDL_SCANCODE_LGUI || key == SDL_SCANCODE_RGUI ) ) {
         keysHeld = menuKeyHeld = 0;                             // with the Command key held a Mac does not always say that another one is let go
     }
-    if ( key == SDL_SCANCODE_F1 || ( Port_OnMac() && key == SDL_SCANCODE_COMMA && ( !down || event->keysym.mod & KMOD_GUI ) ) ) {
+    if ( key == SDL_SCANCODE_F1 || ( Port_OnAndroid() && key == SDL_SCANCODE_AC_BACK ) || ( Port_OnMac() && key == SDL_SCANCODE_COMMA && ( !down || event->keysym.mod & KMOD_GUI ) ) ) {
         menuKeyHeld = down ? BUTTON_L3 | BUTTON_R3 : 0;
         return;
     }
@@ -939,15 +949,10 @@ void Window_Init( void )
     }
 }
 
-void Window_Open( void )
+static void MakeRenderer( void )
 {
     SDL_RendererInfo info;
 
-    Window_Init();
-    window = sdl.CreateWindow( GAME_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                               WidthFor( aspect, 720 ), 720,
-                               SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
-                               | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );
     if ( window ) {
         renderer = sdl.CreateRenderer( window, -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE );
     }
@@ -960,6 +965,33 @@ void Window_Open( void )
     sdl.GetRendererInfo( renderer, &info );
     Log_Print( LOG_SYS, "window: %s, %s", info.name,
                info.flags & SDL_RENDERER_PRESENTVSYNC ? "waits for the screen" : "does not wait for the screen" );
+}
+
+// The graphics system has lost all that it had, as a phone's may while something else is shown. The next picture makes the textures again.
+static void MakeRendererAgain( void )
+{
+    Log_Always( "the window's drawing is made anew" );
+    if ( source ) {
+        sdl.DestroyTexture( source );
+    }
+    if ( enlarged ) {
+        sdl.DestroyTexture( enlarged );
+    }
+    source = enlarged = NULL;
+    sourceW = sourceH = 0;
+    sdl.DestroyRenderer( renderer );
+    renderer = NULL;
+    MakeRenderer();
+}
+
+void Window_Open( void )
+{
+    Window_Init();
+    window = sdl.CreateWindow( GAME_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                               WidthFor( aspect, 720 ), 720,
+                               SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
+                               | ( windowFull ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0 ) );
+    MakeRenderer();
     sdl.ShowCursor( windowFull ? SDL_DISABLE : SDL_ENABLE );
     TellKeys();
     OpenQueue();
@@ -976,6 +1008,15 @@ static void OnEvent( const SDL_Event *event )
         if ( event->window.event == SDL_WINDOWEVENT_FOCUS_LOST ) {
             LetGo();
         }
+        break;
+    case SDL_APP_DIDENTERBACKGROUND:
+        Seen( 0 );
+        break;
+    case SDL_APP_DIDENTERFOREGROUND:
+        Seen( 1 );
+        break;
+    case SDL_RENDER_DEVICE_RESET:
+        MakeRendererAgain();
         break;
     case SDL_KEYMAPCHANGED:
         TellKeys();
