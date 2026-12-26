@@ -439,6 +439,7 @@ static void Make( const lowerSheet_t *to, unsigned now, int blank )
     int         isAll = shotPath && !( shotIsNow && page->Put );
     unsigned    key, stirs;
 
+    isMaking = isMaking && !isAll;              // the picture for a test begins anew: the one that is half made is of a moment before
     if ( !isMaking ) {
         if ( !isAll && isShown && now - doneAt < page->pause ) {
             return;

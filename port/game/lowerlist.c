@@ -21,6 +21,7 @@
 #define ORDER_IS_MADE   3
 #define FOR_BULLETS     0x8000                  // flags of the window of the skills: a Bullet Clip asks for an ARM,
 #define SECOND_SPELL    0x1000                  // and Dual Cast for its second spell
+#define UNIT_CAPTION    2                       // of btlCmdCaptions
 #define NOBODY          0xFF                    // an empty place of the skills
 #define SKILLS_MOST     64
 #define FORCES          4
@@ -148,10 +149,10 @@ static void PutSkill( const menuWindow_t *win, s32 number, lowerOption_t *to )
         const armDef_t  *def = &armDefs[arm->id];
 
         to->parts[0].label = Word( 144, 0, 24 );
-        sprintf( to->parts[0].text, "%d", def->attack + armAttackUps[arm->id][arm->levels[0]] );        // as Game_GetArmAttack and the two after it have them
+        sprintf( to->parts[0].text, "%3d", def->attack + armAttackUps[arm->id][arm->levels[0]] );        // as Game_GetArmAttack and the two after it have them
         to->parts[1].label = Word( 112, 48, 24 );
-        sprintf( to->parts[1].text, "%d%%", def->hit + arm->levels[1] * 2 );
-        sprintf( to->parts[2].text, "%d/%d", arm->bullets, def->bullets + arm->levels[2] );
+        sprintf( to->parts[1].text, "%3d%%", def->hit + arm->levels[1] * 2 );
+        sprintf( to->parts[2].text, "%2d/%2d", arm->bullets, def->bullets + arm->levels[2] );
     } else {
         to->parts[0].label = Word( 40, 8, 16 );
         sprintf( to->parts[0].text, "%d", menuListCounts[number] );
@@ -302,21 +303,21 @@ void LowerList_ReadOption( int number, lowerOption_t *to )
 
 /* ===== The list ===== */
 
-// The help of the game is one line. In that of a plan code 1 puts in what the member's skills are called.
-static void Help( lowerList_t *to, const char *text )
+// The help of the game is one line. In that of a plan code 1 puts in what the member's skills are called; code 0x11 is another colour.
+static void Copy( char to[LOWER_HELP], const char *text )
 {
     s32 at = 0;
 
     for ( text = text ? Words_Shown( text ) : ""; *text && at < LOWER_HELP - 1; text++ ) {
-        if ( *text == 1 && text[1] ) {
-            const char *in = (const char *)skillNames[Member()];
+        if ( ( *text == 1 || *text == 0x11 ) && text[1] ) {
+            const char *in = *text == 1 ? (const char *)skillNames[Member()] : "";
 
             while ( *in && at < LOWER_HELP - 1 ) {
-                to->help[at++] = *in++;
+                to[at++] = *in++;
             }
             text++;
         } else {
-            to->help[at++] = *text;
+            to[at++] = *text;
         }
     }
 }
@@ -389,7 +390,8 @@ void LowerList_Read( lowerList_t *to )
         to->chosen = 0;
     }
     to->isLast = IsLast( to->kind, win, to->chosen );
-    Help( to, HelpOf( to->kind, win, to->chosen ) );
+    Copy( to->help, HelpOf( to->kind, win, to->chosen ) );
+    Copy( to->title, to->kind == LIST_ORDER ? btlCmdCaptions[UNIT_CAPTION] : NULL );
     count = Lower_ReadParty( party );           // from left to right, the first at the right
     if ( slot < count ) {
         to->who = party[count - 1 - slot];

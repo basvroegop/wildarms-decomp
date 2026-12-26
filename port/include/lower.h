@@ -109,6 +109,7 @@ typedef struct {
     int             top;                        // the first that the game's own window shows
     int             isLast;                     // of the one with the cursor
     lowerMember_t   who;                        // whose turn it is, or whom it is about
+    char            title[LOWER_HELP];          // instead of that, when it is about all of them
     char            help[LOWER_HELP];           // of the one with the cursor
 } lowerList_t;
 

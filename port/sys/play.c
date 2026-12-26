@@ -38,6 +38,7 @@
 //     shot-lower-now FILE          the same as it goes to the screen in this frame, which may have the marks of a moment before
 //     finger-lower WHAT [N] [FRAMES]   a tap below on "icon", "line", "card", "back", "yes", "speed", "states" or "quick", number N of them, or so long a press
 //     finger-lower at X Y [X2 Y2 [FRAMES]]   the same on a place, or from one to another. It fails when WHAT is not there
+//     finger-lower rest WHAT [N]   puts it down there and leaves it, while the script goes on; finger-lower lift
 //     display W H                  the second screen is another one now, of that size; 0 0: it is gone
 //     random SEED                  sets the game's rand
 //     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
@@ -392,6 +393,7 @@ static int PressLower( const char *p )
 {
     static int  from[2], to[2], downAt;         // downAt: a frame, 0: not yet
     static long frames;
+    static int  isLeft;                         // it stays there when the command is over
     int         at, i;
     char        what[16];
     long        value = 0;
@@ -407,6 +409,14 @@ static int PressLower( const char *p )
         }
         p = Word( p, what, sizeof( what ) );
         frames = TAP_FRAMES;
+        isLeft = !strcmp( what, "rest" );
+        p = isLeft ? Word( p, what, sizeof( what ) ) : p;
+        if ( !strcmp( what, "lift" ) ) {
+            frames = 0;
+            downAt = frameCount;
+            Lower_Finger( LOWER_UP, 1, from[0], from[1] );
+            return 0;
+        }
         if ( !strcmp( what, "at" ) ) {
             for ( i = 0; i < 2; i++ ) {
                 p = TakeValue( p, &value );
@@ -428,10 +438,10 @@ static int PressLower( const char *p )
         }
         Lower_Finger( LOWER_DOWN, 1, from[0], from[1] );
         downAt = frameCount;
-        return 0;
+        return isLeft;
     }
     at = frameCount - downAt;
-    if ( at <= frames ) {
+    if ( at <= frames && frames ) {
         Lower_Finger( at < frames ? LOWER_MOVE : LOWER_UP, 1, from[0] + ( to[0] - from[0] ) * at / frames, from[1] + ( to[1] - from[1] ) * at / frames );
     }
     return at >= frames + TAP_FRAMES;

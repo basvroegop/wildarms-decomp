@@ -24,10 +24,11 @@
 #define BACK_W          50
 #define YES_W           40
 #define NOTES_W         112                     // what stands beside a list
+#define VALUE_MOST      24                      // from one value there to the next, and from one member
+#define ORDER_MOST      72
 #define BAR_W           5
-#define ROW_FULL        6                       // so many rows are all there at once
-#define ROW_LEAST       34
-#define ROW_USUAL       40
+#define ROW_LEAST       34                      // when that is enough for all rows to be there at once,
+#define ROW_USUAL       40                      // and of a longer list
 #define ROW_MOST        48
 #define CHOSEN          0xFFE070
 #define HELD            0x60B8F8
@@ -70,7 +71,7 @@ static layout_t LayOut( const lowerSheet_t *to )
     how.rows = used > row ? used : row;         // the cursor may go on into the empty places
     how.x = ( hasNotes ? NOTES_W + 2 * GAP : GAP ) * by;
     how.w = to->w - how.x - GAP * by;
-    how.rowH = used <= ROW_FULL ? how.h / ( used ? used : 1 ) : ROW_USUAL * by;
+    how.rowH = how.h / ( used ? used : 1 );
     how.rowH = how.rowH < ROW_LEAST * by ? ROW_USUAL * by : how.rowH > ROW_MOST * by ? ROW_MOST * by : how.rowH;
     if ( how.rows * how.rowH > how.h ) {
         how.w -= ( BAR_W + 1 ) * by;
@@ -289,10 +290,23 @@ unsigned LowerList_Sum( int number )
 static unsigned     *board;                     // w x h of the screen; the place of the buttons is empty
 static int          boardW, boardH;
 static unsigned     boardKey;
+static char         awayName[LOWER_NAME];       // of the one with the cursor, while it cannot be seen
+
+static void LookAway( const layout_t *how, const lowerSheet_t *to )
+{
+    int             y = list.chosen / list.cols * how->rowH - how->offset;
+    lowerOption_t   option;
+
+    awayName[0] = 0;
+    if ( y + CellH( how, to ) <= 0 || y >= how->h ) {
+        LowerList_ReadOption( list.chosen, &option );
+        memcpy( awayName, option.name, sizeof( awayName ) );
+    }
+}
 
 static unsigned BoardKey( void )
 {
-    unsigned sums[] = { list.kind, list.isLast, Lower_Sum( LOWER_SUM, &list.who, sizeof( list.who ) ), Lower_Sum( LOWER_SUM, list.help, sizeof( list.help ) ),
+    unsigned sums[] = { list.kind, list.isLast, Lower_Sum( LOWER_SUM, awayName, sizeof( awayName ) ), Lower_Sum( LOWER_SUM, list.title, sizeof( list.title ) ), Lower_Sum( LOWER_SUM, &list.who, sizeof( list.who ) ), Lower_Sum( LOWER_SUM, list.help, sizeof( list.help ) ),
                         Lower_Sum( LOWER_SUM, &notes, sizeof( notes ) ) };
 
     return Lower_Sum( LOWER_SUM, sums, sizeof( sums ) ) | 1;
@@ -305,6 +319,10 @@ static void DrawHead( const lowerSheet_t *to )
     char                text[32];
 
     SetMenu_WriteWindow( to->dots, to->w, to->h, GAP * by, by, by, to->w / by - 2 * GAP, HEAD_H );
+    if ( list.title[0] ) {
+        Lower_Write( to, 9 * by, y, LETTERS_WHITE, list.title );
+        return;
+    }
     Lower_Write( to, 9 * by, y, LETTERS_WHITE, who->name );
     snprintf( text, sizeof( text ), "HP %d/%d", who->hp, who->maxHp );
     Lower_Write( to, 72 * by, y, LETTERS_WHITE, text );
@@ -317,24 +335,26 @@ static void DrawHead( const lowerSheet_t *to )
     }
 }
 
+// What the game says of the one with the cursor, and its name before it when a finger has moved the list away from it.
 static void DrawHelp( const lowerSheet_t *to )
 {
     int     by = to->by, x = ( BACK_W + 2 * GAP ) * by, y = to->h - ( FOOT_H + 1 ) * by, w = to->w / by - BACK_W - 3 * GAP - ( list.isLast ? YES_W + GAP : 0 );
-    int     room = ( w - 14 ) / MENU_LETTER_STEP, length = strlen( list.help ), cut = length;
-    char    first[LOWER_HELP];
+    int     room = ( w - 14 ) / MENU_LETTER_STEP, cut;
+    char    text[LOWER_NAME + 2 + LOWER_HELP], line[LOWER_NAME + 2 + LOWER_HELP];
 
     SetMenu_WriteWindow( to->dots, to->w, to->h, x, y, by, w, FOOT_H );
-    if ( length > room ) {                      // in two lines
-        for ( cut = room; cut > 0 && list.help[cut] != ' '; cut-- ) {
+    snprintf( text, sizeof( text ), "%s%s%s", awayName, awayName[0] ? ": " : "", list.help );
+    cut = strlen( text );
+    if ( cut > room ) {                         // in two lines
+        for ( cut = room; cut > 0 && text[cut] != ' '; cut-- ) {
         }
         cut = cut ? cut : room;
     }
-    snprintf( first, sizeof( first ), "%.*s", cut, list.help );
-    y += ( FOOT_H - ( cut < length ? 2 : 1 ) * MENU_LETTER_H ) * by / 2;
-    Lower_Write( to, x + 8 * by, y, LETTERS_WHITE, first );
-    if ( cut < length ) {
-        Lower_Write( to, x + 8 * by, y + MENU_LETTER_H * by, LETTERS_WHITE, &list.help[list.help[cut] == ' ' ? cut + 1 : cut] );
-    }
+    snprintf( line, sizeof( line ), "%.*s", cut, text );
+    y += ( FOOT_H - ( text[cut] ? 2 : 1 ) * MENU_LETTER_H ) * by / 2;
+    Lower_Write( to, x + 8 * by, y, LETTERS_WHITE, line );
+    snprintf( line, sizeof( line ), "%.*s", room, &text[text[cut] == ' ' ? cut + 1 : cut] );
+    Lower_Write( to, x + 8 * by, y + MENU_LETTER_H * by, LETTERS_WHITE, line );
 }
 
 static void DrawNotes( const lowerSheet_t *to )
@@ -346,7 +366,7 @@ static void DrawNotes( const lowerSheet_t *to )
     }
     SetMenu_WriteWindow( to->dots, to->w, to->h, x, top, by, NOTES_W, h );
     if ( list.kind == LIST_ORDER ) {
-        for ( step = ( h - 12 ) / notes.count, i = 0; i < notes.count; i++ ) {
+        for ( step = ( h - 12 ) / notes.count, step = step > ORDER_MOST ? ORDER_MOST : step, i = 0; i < notes.count; i++ ) {
             int y = top + ( 6 + i * step + step / 2 ) * by;
 
             Lower_Write( to, x + 8 * by, y - MENU_LETTER_H * by / 2, LETTERS_WHITE, notes.notes[i].next );
@@ -359,7 +379,7 @@ static void DrawNotes( const lowerSheet_t *to )
     }
     Lower_Sprite( to, x + 8 * by, top + 9 * by, by, &notes.notes[0].label );       // what the slot has now
     Lower_Write( to, x + 8 * by, top + 19 * by, LETTERS_WHITE, notes.notes[0].text );
-    for ( step = ( h - 42 ) / ( notes.count - 1 ), i = 1; i < notes.count; i++ ) {
+    for ( step = ( h - 42 ) / ( notes.count - 1 ), step = step > VALUE_MOST ? VALUE_MOST : step, i = 1; i < notes.count; i++ ) {
         int y = top + ( 36 + ( i - 1 ) * step ) * by;
 
         Lower_Sprite( to, x + 8 * by, y + 2 * by, by, &notes.notes[i].label );
@@ -416,6 +436,7 @@ static unsigned Key( const lowerSheet_t *to )
     Follow( to );
     how = making = LayOut( to );
     ReadOptions( &how, to );
+    LookAway( &how, to );
     sums[0] = BoardKey();
     sums[1] = how.offset;
     sums[2] = list.chosen << 16 | ( list.held & 0xFFFF );
