@@ -50,6 +50,12 @@ void Lower_SetSize( int w, int h )
     wantedH = h > SIDE_MOST ? SIDE_MOST : h;
 }
 
+void Lower_GetSize( int *w, int *h )
+{
+    *w = wantedW;
+    *h = wantedH;
+}
+
 int Lower_ParseSize( const char *text )
 {
     int w, h;
@@ -292,14 +298,23 @@ static void Finish( void )
     isShown = 1;
     doneAt = Clock_Microseconds();
     if ( ++count % 64 == 0 ) {
-        Log_Print( LOG_SYS, "second screen: %u pictures; of the last 64 a step took %u us, the longest %u", count, all / steps, longest );
+        Log_Print( LOG_SYS, "second screen, picture %u: of the last 64 a step took %u us, the longest %u", count, all / steps, longest );
         longest = steps = all = 0;
     }
 }
 
+static void Count( unsigned began )
+{
+    unsigned took = Clock_Microseconds() - began;
+
+    longest = took > longest ? took : longest;
+    all += took;
+    steps++;
+}
+
 static void Step( const lowerSheet_t *to )
 {
-    unsigned    began = Clock_Microseconds(), took;
+    unsigned    began = Clock_Microseconds();
     lowerStep_t result = page->Step( to );
 
     if ( result == STEP_DONE ) {
@@ -308,10 +323,7 @@ static void Step( const lowerSheet_t *to )
         isMaking = 0;
         madeKey = 0;
     }
-    took = Clock_Microseconds() - began;
-    longest = took > longest ? took : longest;
-    all += took;
-    steps++;
+    Count( began );
 }
 
 static void Frame( void )
@@ -415,6 +427,9 @@ int Lower_WantsList( void )
 void Lower_TakeList( void )
 {
     if ( windowsNoted && Lower_WantsList() ) {
+        unsigned began = Clock_Microseconds();
+
         Port_Apart( LowerBattle_Take );
+        Count( began );
     }
 }

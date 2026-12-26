@@ -49,12 +49,13 @@ static int          step;
 
 #define MENU_W          320
 #define MENU_H          240
-#define TAKE_EVERY      30000                   // microseconds
+#define TAKE_EVERY      2                       // vertical blanks
 
 static unsigned short   ( *copy )[VRAM_W];      // of the console's video memory
 static unsigned short   menuDots[MENU_H][MENU_W];       // what has been taken: menuW x menuH
 static int              menuW, menuH;           // 0: there is none
-static unsigned         menuSum, takenAt;
+static unsigned         menuSum;
+static int              takenAt;
 
 static int Between( int value, int least, int most )
 {
@@ -64,14 +65,13 @@ static int Between( int value, int least, int most )
 void LowerBattle_Take( void )
 {
     cover_t     around;
-    unsigned    now = Clock_Microseconds();
-    int         x, y, row;
+    int         x, y, row, now = Clock_HostVBlanks();
 
     if ( !Lower_ReadMenu( &around ) ) {
         menuW = 0;
         return;
     }
-    if ( menuW && now - takenAt < TAKE_EVERY ) {
+    if ( menuW && (unsigned)( now - takenAt ) < TAKE_EVERY ) {
         return;
     }
     if ( !copy && !( copy = malloc( VRAM_H * sizeof( *copy ) ) ) ) {

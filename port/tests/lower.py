@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""lower.py -- the second screen; about three minutes
+
+    port/pk port/tests/lower.py [NAME...]
+
+NAME picks checks by the start of their names; without one, all of them. JOBS=8 runs so many games at a time (else one).
+
+    same_...    with it, with the menu of a battle there alone, and in a shape of its own the game is the same: memory, video memory, log and length
+    above       the pictures above do not change by it. With --second-takes they do in a battle, and there only
+    enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
+                With a save state from before the spell it is as before it
+    map         the map below follows the settings too: what has not been explored, chests, what is in them, people
+    dark        a dark room: only its name, and the party
+    row         its line is in the settings menu only when there is a second screen; the setting gets into the file
+    sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
+    title       the logos, the film and the title have the name only
+    desk        on a desktop (the image wildarms-test, port/tests/deck.py): a window of its own with the picture in it. The game's own window has the keyboard, and
+                the cross of either ends the game
+
+What it writes goes to build/port/lower/ (never into git).
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path[:0] = ['port/tests', 'port/tools']
+import deck                                         # noqa: E402
+import resolution                                   # noqa: E402
+import settings                                     # noqa: E402
+from deck import PROGRAM                            # noqa: E402
+from resolution import BEST, read                   # noqa: E402
+
+OUT = Path('build/port/lower')
+POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 1)))
+THOR = '--second=1240x1080'
+ON = THOR, '--second-screen'
+TAKES = *ON, '--second-takes'
+ONE, FOUR = dict(kind=43, group=5), dict(kind=390, group=5)         # one monster that says little, and four of a kind
+CAVE = dict(toMap=37, toX=2424, toZ=1320, toDir=0, dark=0)
+TOWN = dict(toMap=14, toX=1016, toZ=900, toDir=0, dark=0)
+SHOP = dict(toMap=14, toX=1200, toZ=672, toDir=0)
+
+
+def run(title, play, *options, intro=False, **names):
+    """a play of port/tests/lower/; its pictures by their names, as rows of bytes"""
+    copy = OUT / (title + '.mcd')
+    shutil.copy(BEST, copy)
+    text = ''.join(',%s=%s' % pair for pair in names.items())
+    done = subprocess.run(['timeout', '200', PROGRAM, '--headless', '--fast', *([] if intro else ['--skip-intro']), '--log=sys', '--card1=%s' % copy, '--card2=none',
+                           '--play=port/tests/lower/%s.play,slot=0,name=%s%s' % (play, OUT / title, text), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    copy.unlink()
+    copy.with_name(copy.name + '.maps').unlink(missing_ok=True)
+    log = done.stdout.decode('latin1')
+    (OUT / (title + '.log')).write_text(log)
+    assert done.returncode == 0, '%s: exit %d, %s' % (title, done.returncode, re.findall(r'STOP.*|play: .*', log)[-1:])
+    found = {}
+    for path in OUT.glob(title + '-*.png'):
+        found[path.stem[len(title) + 1:]] = read(path)
+        path.unlink()
+    return found
+
+
+def colours(rows):
+    return {bytes(row[x:x + 3]) for row in rows for x in range(0, len(row), 3)}
+
+
+def part(rows, y0, y1):
+    return rows[len(rows) * y0 // 100:len(rows) * y1 // 100]
+
+
+# ===== The game above =====
+
+KINDS = {'on': ON, 'the menu below': TAKES, 'on, upright': ('--second=480x854', '--second-screen')}
+
+
+def same_field():
+    return resolution.same('field', KINDS)
+
+
+def same_menus():
+    return resolution.same('menus', KINDS)
+
+
+def same_battle():
+    return resolution.same('battle', KINDS)
+
+
+def same_guardian():
+    return resolution.same('guardian', KINDS)
+
+
+def same_title():
+    return resolution.same('title', KINDS)
+
+
+def above():
+    jobs = [(scene, name, options) for scene in ('field', 'menus', 'battle', 'guardian', 'title') for name, options in (('off', ()), ('on', ON), ('takes', TAKES))]
+
+    def one(job):
+        scene, name, options = job
+        title = 'above-%s-%s' % (scene, name)
+        option, files = resolution.pictures(title, scene)
+        resolution.run(title, scene, option, *options)
+        found = [path.read_bytes() for path in files]
+        for path in files:
+            path.unlink()
+        resolution.tidy(title)
+        return found
+
+    found = dict(zip([job[:2] for job in jobs], POOL.map(one, jobs)))
+    count = 0
+    for scene in 'field', 'menus', 'battle', 'guardian', 'title':
+        assert found[scene, 'off'] == found[scene, 'on'], scene + ': another picture above'
+        count += len(found[scene, 'off'])
+        if scene in ('field', 'title'):
+            assert found[scene, 'off'] == found[scene, 'takes'], scene + ': something is taken'
+    battle = run('above-ring', 'battle', *TAKES, **FOUR), run('above-ring-on', 'battle', *ON, **FOUR)
+    assert battle[0]['ring'] != battle[1]['ring'], 'the ring is still there'
+    lower = [name for name in battle[0] if name.endswith('lower') and battle[0][name] != battle[1][name]]
+    assert not lower, 'other pictures below: %s' % lower
+    return '%d pictures are the same with it; --second-takes takes the menu of a battle away and nothing else' % count
+
+
+# ===== What the player may know =====
+
+def enemies():
+    def one(job):
+        name, options = job
+        return run('enemies-' + name, 'told', *ON, *options, **FOUR)
+
+    kinds = dict(off=(), hp=('--enemy-hp=always',), hp_told=('--enemy-hp=analyzed',), weak=('--enemy-weakness=always',), weak_told=('--enemy-weakness=analyzed',),
+                 both=('--enemy-hp=always', '--enemy-weakness=always'), party=('--party-hp',))
+    found = dict(zip(kinds, POOL.map(one, kinds.items())))
+    before = {name: part(pictures['before-lower'], 0, 30) for name, pictures in found.items()}
+    told = {name: part(pictures['told-lower'], 0, 30) for name, pictures in found.items()}
+
+    def bars(rows):
+        return sum(row[x + 1] > max(row[x], row[x + 2]) + 60 for row in rows for x in range(0, len(row), 3))
+
+    assert not bars(before['off']) and bars(before['hp']), 'bars: %d without the option, %d with it' % (bars(before['off']), bars(before['hp']))
+    for name in 'hp_told', 'weak_told', 'party':
+        assert before[name] == before['off'], name + ': tells something before the spell'
+    assert len({b''.join(before[name]) for name in ('off', 'hp', 'weak', 'both')}) == 4, 'the options do not all show'
+    assert told['off'] == before['off'], 'the spell tells something without the options'
+    assert told['hp_told'] == told['hp'] and told['weak_told'] == told['weak'], 'after the spell'
+    for name in kinds:
+        back, was = found[name]['back-lower'], found[name]['before-lower']
+        assert part(back, 0, 15) + part(back, 80, 100) == part(was, 0, 15) + part(was, 80, 100), name + ': with the save state it is not as before'
+    return 'nothing without the options; bars, marks or both with them; "After Analyze" only after the spell, and no more with the save state from before it'
+
+
+def map_():
+    kinds = dict(plain=(), whole=('--map-rooms=whole',), chests=('--map-rooms=whole', '--map-chests'), hidden=('--map-rooms=whole', '--map-chests=hidden'),
+                 contents=('--map-rooms=whole', '--map-chests=hidden', '--map-contents'), seen_chests=('--map-chests=hidden',))
+    found = dict(zip(kinds, POOL.map(lambda job: run('map-' + job[0], 'place', *ON, *job[1], **CAVE)['there-lower'], kinds.items())))
+    several = {b''.join(rows) for name, rows in found.items() if name != 'seen_chests'}
+    assert len(several) >= 4, 'only %d different maps' % len(several)
+    town = dict(zip((0, 1), POOL.map(lambda options: run('map-town-%d' % len(options), 'place', *ON, '--map-rooms=whole', *options, **TOWN)['there-lower'], ((), ('--map-people',)))))
+    assert town[0] != town[1], 'people'
+    return 'explored only, whole rooms, chests, hidden ones, people: each by its own setting'
+
+
+def dark():
+    found = run('dark', 'place', *ON, '--map-rooms=whole', '--map-chests=hidden', **dict(CAVE, dark=1))['there-lower']
+    middle = colours(part(found, 15, 80))
+    assert len(middle) == 1, 'there is something on the map: %d colours' % len(middle)
+    return 'no map, but the name and the party'
+
+
+# ===== The setting =====
+
+def row():
+    at, said = settings.line_of('volume'), []
+    settings.OUT.mkdir(parents=True, exist_ok=True)
+    for name, options in ('without', ()), ('with', (THOR,)):
+        path = OUT / ('row-%s.txt' % name)
+        path.write_text('volume = 3\n')
+        settings.run('row-' + name, *options, play='change.play,row=%d,steps=1,picture=%s' % (at, OUT / ('row-' + name)), settings=path)
+        said.append(re.sub(' +#.*', '', path.read_text()))
+    assert said[0] == 'volume = 4\n', said[0]
+    assert 'volume = 3\n' in said[1] and 'secondscreen = on\n' in said[1], said[1]
+    return 'no line for it without one; with one it is behind "60 fps" and gets into the file'
+
+
+def sizes():
+    def one(size):
+        rows = run('sizes-' + size, 'place', '--second=' + size, '--second-screen', **TOWN)['walked-lower']
+        w, h = map(int, size.split('x'))
+        assert (len(rows[0]) // 3, len(rows)) == (w, h), '%s: %d x %d' % (size, len(rows[0]) // 3, len(rows))
+        assert len(colours(rows)) > 8, size + ': nothing on it'
+        fight = run('sizes-fight-' + size, 'battle', '--second=' + size, '--second-screen', '--enemy-hp=always', **FOUR)['skill-lower']
+        assert len(fight) == h and len(colours(fight)) > 8, size + ': nothing on it in a battle'
+
+    every = '320x320', '640x480', '480x854', '1240x1080', '1920x1080', '2160x1920'
+    list(POOL.map(one, every))
+    for wrong in '--second=1240', '--second=200x1080', '--second=9999x100':
+        assert subprocess.run([PROGRAM, '--headless', wrong], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 1, wrong + ' is taken'
+    return 'a map and a battle at ' + ', '.join(every)
+
+
+def title():
+    found = run('title', 'start', *ON, intro=True)
+    lower = {b''.join(rows) for name, rows in found.items() if name.endswith('lower')}
+    assert len(lower) == 1, 'the logos, the film and the title have %d different ones' % len(lower)
+    return 'the name, and nothing of the game'
+
+
+# ===== A window of its own =====
+
+def desk():
+    if not shutil.which('Xvfb') or not shutil.which('openbox'):
+        return 'left out: no desktop in this image'
+    desktop = deck.Desktop(33, '2000x1200')
+    env = dict(os.environ, **desktop.env, SDL_VIDEODRIVER='x11')
+
+    def start():
+        return subprocess.Popen([PROGRAM, '--window', '--skip-intro', '--no-sound', '--card1=none', '--card2=none', '--log=pad,win', *ON], env=env, stdout=(OUT / 'desk.log').open('w'),
+                                stderr=subprocess.STDOUT)
+
+    def windows():
+        return {line.split(None, 3)[3]: line.split()[0] for line in desktop.do('wmctrl', '-l').splitlines()}
+
+    ended = []
+    try:
+        for which in ' - the second screen', '':
+            game = start()
+            time.sleep(6)
+            names = windows()
+            assert set(names) == {deck.TITLE, deck.TITLE + ' - the second screen'}, 'windows: %s' % names
+            assert int(desktop.do('xdotool', 'getactivewindow') or 0) == int(names[deck.TITLE], 16), 'the second one has the keyboard'
+            size = desktop.do('xdotool', 'getwindowgeometry', str(int(names[deck.TITLE + ' - the second screen'], 16)))
+            desktop.do('wmctrl', '-c', deck.TITLE + which) if which else desktop.do('wmctrl', '-i', '-c', names[deck.TITLE])
+            ended.append(game.wait(10))
+        assert ended == [0, 0], 'ended with %s' % ended
+    finally:
+        game.kill()
+        desktop.close()
+    return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
+
+
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, dark, row, sizes, title, desk]
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    resolution.OUT = OUT
+    resolution.POOL = POOL
+    failed = 0
+    for check in CHECKS:
+        name = check.__name__.strip('_')
+        if sys.argv[1:] and not any(name.startswith(wanted) for wanted in sys.argv[1:]):
+            continue
+        try:
+            print('%-14s ok    %s' % (name, check()), flush=True)
+        except (AssertionError, StopIteration) as error:
+            failed += 1
+            print('%-14s FAILS %s' % (name, error), flush=True)
+    sys.exit(failed > 0)
+
+
+if __name__ == '__main__':
+    main()

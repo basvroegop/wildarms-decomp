@@ -756,6 +756,7 @@ void Lower_WriteShot( const char *path );           // for tests: the picture of
 int  Lower_HasShot( void );                         // and whether that has been written
 void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
+void Lower_GetSize( int *w, int *h );
 const unsigned *Lower_Take( int *w, int *h );       // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call
 int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long
 

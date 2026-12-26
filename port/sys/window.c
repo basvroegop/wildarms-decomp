@@ -8,6 +8,8 @@
 //
 // One picture may be handed over ahead of its time (port/psyq/middle.c): it joins the others when that has come.
 //
+// Below a second screen (lower.c) is shown as well: on a desktop, with --second, in another window; on Android on the other display, by Java and a thread for it.
+//
 // SDL2 is loaded when the window opens, so tests without one need neither SDL2 nor a display.
 #include <stdlib.h>
 #include <string.h>
@@ -19,6 +21,7 @@
 #include "port.h"
 #include "sdl.h"
 #ifdef __wasm__
+#include "../wasm/inside/host.h"
 #include "../wasm/inside/sdl.h"
 #endif
 
@@ -328,6 +331,68 @@ static void DrawPicture( const picture_t *p )
     sdl.RenderCopy( renderer, by > 1 ? enlarged : source, NULL, &to );
     sdl.RenderPresent( renderer );              // waits for the screen, against tearing
 }
+
+/* ===== The second screen ===== */
+
+static SDL_Window       *lowerWindow;           // only on a desktop
+static SDL_Renderer     *lowerRenderer;
+static SDL_Texture      *lowerTexture;
+static int              lowerW, lowerH;
+
+// Before the game's own window, so that that one is in front and has the keyboard. It shows a picture at once and never waits for the screen: only the one above has a pace to keep.
+static void OpenLower( int w, int h )
+{
+    lowerWindow = sdl.CreateWindow( GAME_TITLE " - the second screen", 0, 0, w * 3 / 4, h * 3 / 4, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI );
+    lowerRenderer = lowerWindow ? sdl.CreateRenderer( lowerWindow, -1, 0 ) : NULL;
+    if ( !lowerRenderer ) {
+        Log_Always( "no window for the second screen: %s", sdl.GetError() );
+    }
+}
+
+static void DrawLower( void )
+{
+    const unsigned  *dots;
+    int             w, h;
+
+    if ( !lowerRenderer || !( dots = Lower_Take( &w, &h ) ) ) {
+        return;
+    }
+    if ( w != lowerW || h != lowerH ) {
+        if ( lowerTexture ) {
+            sdl.DestroyTexture( lowerTexture );
+        }
+        lowerTexture = sdl.CreateTexture( lowerRenderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h );
+        lowerW = w;
+        lowerH = h;
+    }
+    if ( lowerTexture ) {
+        sdl.UpdateTexture( lowerTexture, NULL, dots, w * sizeof( *dots ) );
+        sdl.RenderCopy( lowerRenderer, lowerTexture, NULL, NULL );
+        sdl.RenderPresent( lowerRenderer );
+    }
+}
+
+#ifdef __wasm__
+#define LOOK_FOR_LOWER  500             // milliseconds: the display may come or go, or the setting change
+
+// On Android: Java has the display (port/android/app/Second.java), and this thread brings it the pictures. How long that takes, the game does not notice.
+static void *RunLower( void *unused )
+{
+    const unsigned  *dots;
+    int             w, h;
+
+    (void)unused;
+    for ( ;; ) {
+        Host_SecondSize( secondScreen, &w, &h );
+        Lower_SetSize( w, h );
+        dots = Lower_Wait( LOOK_FOR_LOWER ) ? Lower_Take( &w, &h ) : NULL;
+        if ( dots ) {
+            Host_ShowSecond( dots, w, h );
+        }
+    }
+    return NULL;
+}
+#endif
 
 /* ===== The keyboard and the controllers ===== */
 
@@ -986,7 +1051,13 @@ static void MakeRendererAgain( void )
 
 void Window_Open( void )
 {
+    int w, h;
+
     Window_Init();
+    if ( !Port_OnAndroid() && Lower_IsPossible() ) {
+        Lower_GetSize( &w, &h );
+        OpenLower( w, h );
+    }
     window = sdl.CreateWindow( GAME_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                WidthFor( aspect, 720 ), 720,
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
@@ -995,6 +1066,13 @@ void Window_Open( void )
     sdl.ShowCursor( windowFull ? SDL_DISABLE : SDL_ENABLE );
     TellKeys();
     OpenQueue();
+#ifdef __wasm__
+    if ( Port_OnAndroid() ) {
+        pthread_t lower;
+
+        pthread_create( &lower, NULL, RunLower, NULL );         // without it there is just no second screen
+    }
+#endif
     windowOpen = 1;
 }
 
@@ -1007,6 +1085,9 @@ static void OnEvent( const SDL_Event *event )
     case SDL_WINDOWEVENT:
         if ( event->window.event == SDL_WINDOWEVENT_FOCUS_LOST ) {
             LetGo();
+        } else if ( event->window.event == SDL_WINDOWEVENT_CLOSE ) {        // either of two: SDL_QUIT comes only with the last one
+            Log_Always( "the window is closed" );
+            Port_Exit( 0 );
         }
         break;
     case SDL_APP_DIDENTERBACKGROUND:
@@ -1068,5 +1149,6 @@ void Window_Run( void )
             DrawPicture( &picture );
             CountPicture( &picture );
         }
+        DrawLower();
     }
 }

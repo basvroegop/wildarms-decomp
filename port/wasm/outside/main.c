@@ -84,6 +84,15 @@ u32 Inside_Text( const char *text )
 void w2c_env_Host_ShowFiles( struct w2c_env *unused )
 {
 }
+
+void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
+{
+    Word( w ) = Word( h ) = 0;
+}
+
+void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h )
+{
+}
 #endif
 
 u32 w2c_env_Host_System( struct w2c_env *unused )       // system_t of port/sys/port.h

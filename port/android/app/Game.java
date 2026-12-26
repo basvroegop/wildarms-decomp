@@ -21,11 +21,14 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import org.libsdl.app.SDLActivity;
 
 public class Game extends SDLActivity {
     private static final String NAME = "Holmcross";
+
+    private Second  second;                 // the display below, if there is one
 
     @Override
     protected void onCreate( Bundle saved ) {
@@ -44,11 +47,31 @@ public class Game extends SDLActivity {
         } catch ( ErrnoException e ) {
             Log.e( NAME, "the folder is not told", e );
         }
+        second = new Second( this );
         super.onCreate( saved );
         takeWholeScreen();
         if ( Folders.ended( this ).exists() ) {
             finish();                       // Android has made this one again, but the game had ended, and the page below has to say how
         }
+    }
+
+    // Not at onPause and onResume: a box over the game is no reason to make the display below dark.
+    @Override
+    protected void onStart() {
+        super.onStart();
+        second.isSeen( true );
+    }
+
+    @Override
+    protected void onStop() {
+        second.isSeen( false );
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        second.end();
+        super.onDestroy();
     }
 
     /* ===== The whole screen ===== */
@@ -145,6 +168,14 @@ public class Game extends SDLActivity {
 
     public void showFiles() {
         startActivity( new Intent( this, Holmcross.class ).setAction( Holmcross.FILES ) );
+    }
+
+    public int secondSize( boolean wanted ) {
+        return second.size( wanted );
+    }
+
+    public void showSecond( ByteBuffer dots, int w, int h ) {
+        second.show( dots, w, h );
     }
 
     public byte[] ask( String agent, String url, byte[] post, String type, int[] status ) {

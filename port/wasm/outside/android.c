@@ -2,6 +2,7 @@
 //
 // - A question to a server. Android has no curl for apps, but Java's own way, which goes by the system's certificates.
 // - The app's page for the disc image, the saves and the log, over the game.
+// - A second display below the game, as the AYN Thor has it: whether there is one, and a picture for it.
 // - How the game ended. The game has a process of its own, and when that is gone Android shows the app's page again, which looks into a file for the
 //   reason: a text, or nothing when the player has ended it. So the message also comes when the program has faulted, for writing a file is all that is wanted then.
 //
@@ -92,6 +93,57 @@ void w2c_env_Host_ShowFiles( struct w2c_env *unused )
         }
         App_Leave( &app );
     }
+}
+
+/* ===== The second display (Second.java) ===== */
+
+// Both are called by one thread of the program and no other (port/sys/window.c).
+
+void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
+{
+    app_t       app;
+    jmethodID   ask;
+    jint        size = 0;
+
+    if ( App_Enter( &app ) ) {
+        ask = Method( &app, "secondSize", "(Z)I" );
+        if ( ask ) {
+            size = ( *app.java )->CallIntMethod( app.java, app.activity, ask, (jboolean)( wanted != 0 ) );
+        }
+        App_Leave( &app );
+    }
+    Word( w ) = size >> 16;
+    Word( h ) = size & 0xFFFF;
+}
+
+// Java's pictures have red first and are not to be seen through.
+void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h )
+{
+    static u32  *turned;
+    static u32  room;
+    const u32   *from = At( dots );
+    app_t       app;
+    jmethodID   show;
+    jobject     bytes;
+    u32         i;
+
+    if ( room < w * h ) {
+        free( turned );
+        turned = malloc( w * h * sizeof( *turned ) );
+        room = turned ? w * h : 0;
+    }
+    if ( !room || !App_Enter( &app ) ) {
+        return;
+    }
+    for ( i = 0; i < w * h; i++ ) {
+        turned[i] = 0xFF000000 | ( from[i] & 0xFF ) << 16 | ( from[i] & 0xFF00 ) | ( from[i] >> 16 & 0xFF );
+    }
+    show = Method( &app, "showSecond", "(Ljava/nio/ByteBuffer;II)V" );
+    bytes = ( *app.java )->NewDirectByteBuffer( app.java, turned, (jlong)w * h * sizeof( *turned ) );
+    if ( show && bytes ) {
+        ( *app.java )->CallVoidMethod( app.java, app.activity, show, bytes, (jint)w, (jint)h );
+    }
+    App_Leave( &app );
 }
 
 /* ===== A question to a server ===== */

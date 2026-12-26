@@ -33,6 +33,11 @@ int Program_IsPlayed( void )
     return 1;
 }
 
+int Lower_IsOn( void )
+{
+    return 0;
+}
+
 void Log_Print( logKind_t kind, const char *format, ... )
 {
 }
