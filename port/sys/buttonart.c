@@ -269,8 +269,8 @@ void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture )
 
 /* ===== The buttons the console's controller had not ===== */
 
-// The port's rows of "Controller Config." can have these. By their numbers (Input_ButtonOf), the first one is L3. Sticks are round. Most have one name on every
-// controller; otherwise the names of a set are below.
+// The port's rows of "Controller Config." can have these. By their numbers (Input_ButtonOf), the first one is L3. Sticks are round.
+// Most have one name on every controller; otherwise the names of a set are below.
 #define FIRST_EXTRA     NUMBER_L3
 #define EXTRAS          ( NUMBERS - FIRST_EXTRA + 1 )
 

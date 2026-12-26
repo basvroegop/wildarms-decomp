@@ -1,4 +1,5 @@
-# kept.play -- two quick saves in the menu of a battle; the picture of the last is looked at:  slot=N,late=0|1 (0: the word of the first is on the screen)
+# kept.play -- two quick saves in the menu of a battle;
+#              the picture of the last is looked at:  slot=N,late=0|1 (0: the word of the first is on the screen)
 include port/tests/load.play
 wait 40
 random 7

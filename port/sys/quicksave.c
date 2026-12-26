@@ -8,8 +8,8 @@
 // wanted to load and thinks better of it must not lose the quick save that is there. A button in one row alone does its work at the press, a
 // stick when it is let go, as everywhere (Press_Counts in forward.c): both sticks together open the settings menu.
 //
-// Both do what the page does, under the same conditions (state.c), but ask nothing. So a state that was made with other mods, or that this port cannot
-// take up, is not loaded from here: the page tells what there is to know, and the word on the screen sends the player there. When the
+// Both do what the page does, under the same conditions (state.c), but ask nothing. So a state that was made with other mods, or that this port
+// cannot take up, is not loaded from here: the page tells what there is to know, and the word on the screen sends the player there. When the
 // moment is not good, the wish waits a little (PATIENCE), for it may be a change of map or the hidden way into a battle.
 //
 // The game stands still for the copy, 1 to 2 ms. Packing and writing it takes ten times as long, or much longer on a slow disk: that is another
@@ -157,11 +157,12 @@ static unsigned ButtonsOf( const int numbers[2] )
     return Input_ButtonOf( numbers[0] ) | Input_ButtonOf( numbers[1] );
 }
 
-// Without those that the maps or the speed have too, by an older settings.txt, and those that the game cannot do without. Outside of the game itself, as
-// on the title, all that the game knows are the game's.
+// Without those that the maps or the speed have too, by an older settings.txt, and those that the game cannot do without. Outside of the game itself,
+// as on the title, all that the game knows are the game's.
 static unsigned Mine( void )
 {
-    unsigned others = MiniMap_Buttons() | ButtonsOf( speedButtons ), mine = ( ButtonsOf( quickSaveButtons ) | ButtonsOf( quickLoadButtons ) ) & ~others;
+    unsigned others = MiniMap_Buttons() | ButtonsOf( speedButtons );
+    unsigned mine = ( ButtonsOf( quickSaveButtons ) | ButtonsOf( quickLoadButtons ) ) & ~others;
 
     return mine & ~( Program_IsPlayed() ? Controller_Needs( ( mine | others ) & GAME_BUTTONS ) : GAME_BUTTONS );
 }

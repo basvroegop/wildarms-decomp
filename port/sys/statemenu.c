@@ -1,6 +1,7 @@
 // statemenu.c -- the page "Save states" of the settings menu: saving the game as it is, and loading that
 //
-// The first line saves a new one. Below it are those that are there, first the quick save (quicksave.c), then the newest first, each with a picture and what a player wants to know of it.
+// The first line saves a new one. Below it are those that are there: the quick save (quicksave.c), and then the others, the newest first. Each has
+// a picture and what a player wants to know of it.
 // One that is picked can be loaded, overwritten or deleted; the last two ask once more. A state is made here while the menu is
 // open: the game stands still at the very moment that it was opened. Loading one closes the menu, and the game's loop takes it up
 // (state.c), from the title as well.

@@ -5,11 +5,12 @@
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=6 runs so many games at a time (else four).
 
-    both        L3 pressed saves, held loads, let go in between it does neither; both sticks open the port's menu and do neither, whichever comes first; F5
-                and F9; what is held at the load does not reach the game before it is let go. The leader stands where the state was made, the card is
+    both        L3 pressed saves, held loads, let go in between it does neither; both sticks open the port's menu and do neither, whichever comes
+                first; F5 and F9; what is held at the load does not reach the game before it is let go. The leader stands where the state was made, the card is
                 as it was, and there is one file
     own         a button that only saves does so however long it is held, one that only loads does it at the press; the game does not get them, but
-                it gets the only button of an action, and all six on the way to the title. What the maps or the speed have in an older settings.txt is theirs
+                it gets the only button of an action, and all six on the way to the title. What the maps or the speed have in an
+                older settings.txt is theirs
     refused     on the title, in a film and on the screens of the memory card: it says so. From the title a quick save is loaded
     replaced    a second one takes the first one's place; when it cannot be written, the first is whole and is loaded. One that is still being written
                 when the program ends is whole too
@@ -17,8 +18,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=6 
     battle      in the middle of a turn, at 1 x and 4 x, and beside fast forward: whenever it is loaded, the same turn comes after it
     page        on the page "Save states" it stands before a newer state, is loaded, overwritten and deleted there, and is not one of the 40
     rows        the rows in "Controller Config.": the two share a button, no other row does; the file has them, and they work
-    signs       the bar and the words at 4:3, 16:10 and 21:9, on the field and in a battle: nothing else differs from the picture without, and they lie
-                on no map; and no picture in a file has them
+    signs       the bar and the words at 4:3, 16:10 and 21:9, on the field and in a battle: nothing else differs from the picture without, and
+                they lie on no map; and no picture in a file has them
 
 By the real clock, one after the other:
 
@@ -298,8 +299,8 @@ def smooth():
     for title, press in ('smooth-without', 0), ('smooth-with', 1):
         card, folder = OUT / (title + '.mcd'), folder_of(title)
         shutil.copy(BEST, card)
-        game = deck.Game(title, '--log=win,sys', '--sixty', '--states=%s' % folder, '--resolution=3', play=PLAYS + 'smooth.play,slot=0,press=%d' % press,
-                         card=card, hz=60, draw='none')
+        game = deck.Game(title, '--log=win,sys', '--sixty', '--states=%s' % folder, '--resolution=3',
+                         play=PLAYS + 'smooth.play,slot=0,press=%d' % press, card=card, hz=60, draw='none')
         try:
             game.program.wait(120)
             time.sleep(0.2)
