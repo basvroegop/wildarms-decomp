@@ -160,6 +160,9 @@ static void PutOver( const displayArea_t *from, int by, int row, unsigned *to )
     if ( from == &area && !Rush_IsLight() ) {
         Rush_Fade( to, from->w * by, kept ? &kept[row * keptHeight / ( from->h * by ) * keptWidth] : NULL, keptWidth );
     }
+    if ( from == &area ) {
+        QuickSave_Draw( to, row, from->w, from->h, from->more, by );    // over the picture that fades: it tells what that is
+    }
 }
 
 // Keeps the picture that is on the screen now, for Rush_Fade.
@@ -211,7 +214,7 @@ static void ShowInWindow( kind_t kind )
     }
     Ready( &area );
     Clock_Drag( worked );
-    changed = HasChanged() | AchieveMessage_HasChanged();
+    changed = HasChanged() | AchieveMessage_HasChanged() | QuickSave_HasChanged();
     if ( kind == AGAIN && !changed && !owed && Rush_IsLight() && wasLight && Clock_HostVBlanks() - lastBlank < REPEAT && Clock_Speed() == lastSpeed
          && !memcmp( &area, &last, sizeof( area ) ) ) {
         return;
@@ -376,6 +379,30 @@ int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
     *h = area.h;
     *more = area.more;
     return area.w > 0 && area.h > 0;
+}
+
+// The same in the console's dots, whatever the resolution, and so in a fraction of the time: into ROUGH_W x ROUGH_H, without what a wider
+// one has at its sides, but with the black above and below it: a television's 240 rows, or 480.
+void Screen_ReadRough( unsigned to[ROUGH_H][ROUGH_W], int *w, int *h )
+{
+    static unsigned line[STAGE_W * FINE_MOST];
+    int             by, row, i, from;
+
+    Ready( &area );
+    by = Detail( &area );
+    *w = area.w - area.more;
+    *h = area.h > 256 ? ROUGH_H : ROUGH_H / 2;
+    for ( row = 0; row < *h; row++ ) {
+        from = row - ( *h - area.h ) / 2;
+        if ( from < 0 || from >= area.h ) {
+            memset( to[row], 0, *w * sizeof( **to ) );
+            continue;
+        }
+        ReadRow( &area, by, from * by, line );
+        for ( i = 0; i < *w; i++ ) {
+            to[row][i] = line[( area.more / 2 + i ) * by];
+        }
+    }
 }
 
 void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by )

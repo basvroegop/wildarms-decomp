@@ -98,7 +98,8 @@ the opening film, the title. Options, most of them for tests:
 | `--battle-speed=N` | 1 (the default), 2, 3 or 4: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast outside battles while it is switched on, see "Fast forward" |
-| `--speed-button=B`, `--speed-button2=B` | the two buttons that switch it on and off, and in a battle go to the next speed of battles: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f` or `rctrl` |
+| `--speed-button=B`, `--speed-button2=B` | the two buttons that switch it on and off, and in a battle go to the next speed of battles: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f`, `rctrl`, `f5` or `f9` |
+| `--quick-save-button=B`, `--quick-save-button2=B`, `--quick-load-button=B`, `--quick-load-button2=B` | the buttons of quick save (`l3` and `f5`) and quick load (`l3` and `f9`), by the same names; one that is in both saves when it is pressed and loads when it is held, see "Save states" |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
@@ -140,6 +141,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
 | fast forward on and off, when it has a speed in the settings; in a battle: the next speed of battles | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config.", "Speed" |
+| quick save and quick load ("Save states") | F5, F9 | the left stick (L3): pressed it saves, held for a second it loads; others: "Controller Config." |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
 | the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
 
@@ -625,8 +627,8 @@ shown, and in the lists of achievements, save states and mods a page up or down;
 
 The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
-Without a line here: the buttons of the speed and of the maps, which are in the game's own "Controller Config.": `speedbutton`,
-`speedbutton2`, `mapbutton` and `mapbutton2`, with the words of the options above.
+Without a line here: the buttons of the speed, of the maps and of quick save and load, which are in the game's own "Controller Config.": `speedbutton`,
+`mapbutton`, `quicksavebutton` and `quickloadbutton`, and each once more with a `2` behind it, with the words of the options above.
 
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
@@ -1161,7 +1163,7 @@ controllers go by the letters:
 | Nintendo, on its own | A (right) | B (below) | X (above) | Y (left) | L, R | ZL, ZR | -, + |
 | Keyboard | Z | X | A | S | Q, W | 1, 2 | BKSP, SPACE |
 
-The buttons that only fast forward can have (`extras` in `buttonart.c`) are not on the disc, so with the PlayStation's symbols too they are the port's. They are drawn
+The buttons that only the port's rows can have (`extras` in `buttonart.c`) are not on the disc, so with the PlayStation's symbols too they are the port's. They are drawn
 into that screen in dots, not with a picture from video memory (`DrawExtra` in `port/game/controller.c`):
 
 | | L3, R3 | on the back | in the middle |
@@ -1171,7 +1173,7 @@ into that screen in dots, not with a picture from video memory (`DrawExtra` in `
 | PlayStation 5 | L3, R3 | R4, L4, R5, L5 | MIC |
 | the others | L3, R3 | R4, L4, R5, L5 | MISC |
 
-In every set: the right stick pushed is R between two arrows, the touchpad PAD, and the keys TAB, F and CTRL look like keys.
+In every set: the right stick pushed is R between two arrows, the touchpad PAD, and the keys TAB, F, CTRL, F5 and F9 look like keys.
 
 The drawings are the port's own: rows of characters in `port/sys/buttonart.c`. The keyboard's letters are those printed on the
 player's keys (on a French keyboard cross is W); the keys stay where they are.
@@ -1388,20 +1390,20 @@ The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by 
 
 **Not in battles** (user, 2026-12-25): "The speed of battles" is for that, and the same button changes it. What was switched on is on again after the battle.
 
-So one row is enough for both: "Speed", one of the two that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the other: "Map", see "Maps for the player"). It has two places, as the other
+So one row is enough for both: "Speed", one of the four that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the others: "Map", see "Maps for the player", and "Quick save" and "Quick load", see "Save states"). It has two places, as the other
 rows, and is never dark: in a battle the button always works.
 
 - **Which.** All twelve the game knows, both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
-  DualSense), the touchpad pressed, and the keys Tab, F and the right Ctrl. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
+  DualSense), the touchpad pressed, and the keys Tab, F, the right Ctrl, F5 and F9. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
   Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
 - **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
-  "Dash" shares with the game's other five, not with the port's two. "Exit" does not leave while an action of the game has no button.
+  "Dash" shares with the game's other five, not with the port's four; "Quick save" shares with "Quick load", and with nobody else. "Exit" does not leave while an action of the game has no button.
 - **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts when it is let go, for a row and for what it does in the game, and never when it was the press of both.
 - **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Those of the port's rows in `settings.txt`. "Reset" puts both back.
   So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
 - **A file from before** may have lines about buttons to hold (`forwardhold`, `forwardbutton`, ..) and about one for battles alone. They stay in it and mean nothing any more.
 
-The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F and Ctrl do not count
+The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F, Ctrl, F5 and F9 do not count
 while a controller plays (why: "Build and run").
 
 A button of the game that fast forward has does nothing else any more, except in the logos, films and the title, in the port's own menu and maps, and while the speed is
@@ -1520,6 +1522,23 @@ there on the title too. "Save new state" saves one. Of those that are there, the
 and the level), the time played, the gella (or "In a battle") and the date. Cross on one offers "Load", "Overwrite" and "Delete"; the last two ask once more. Where no state can be saved, as on the title, the
 cursor begins on the newest. There is room for 40.
 
+**Quick save and quick load** (`port/sys/quicksave.c`). One state more, apart from the 40, that a button writes and a button takes up again, without a menu. On the page it is always the first, as "Quick save", and can be
+loaded, overwritten and deleted there as any other.
+
+- *The buttons* are two rows of "Controller Config.", with F5 and F9 on the keyboard and L3, the left stick pressed, for both. Only these two rows may have the same button. Such a one **saves** when it is let go within a third of a
+  second, and **loads** when it is held for a second, while a bar in the corner fills. Let go in between it does nothing: whoever thinks better of loading must not lose the quick save that is there.
+  A button in one of the rows only does its work at the press, however long it is held, a stick when it is let go. L3 and R3 together open the settings and do neither. What the maps or the speed have by an older
+  `settings.txt` stays theirs, and the only button of an action of the game stays the game's.
+- *A new one takes the place of the old one* without a question. The old file is there until the new one is whole; if it cannot be written the word is "Not saved:" with the reason, and the old one stays.
+- *The words* are "Quick saved" (the file is there now), "Quick loaded", "No quick save", "Not now", for a second and a half. They and the bar stand in the lower right corner, above the names of the party in a battle; in the lower
+  left one when the small map is there. They are only in the picture for the screen, never in a state.
+- *Where it works* is where the page does: not in the logos, the films, on the title (loading works there), on the screens of the memory card and while a card is written. In a change of map or on the hidden way into a battle it waits for
+  a second and a half at most, as the page does. Everything else is "Not now", with the reason in the log.
+- *What needs a question is the page's.* A quick save that was made with other mods than are on now, that is damaged, or from a newer port is not loaded: "Look at the page Save states". There it says what is the matter, and with other mods asks. One
+  of an older port is loaded as any other state.
+- *No pause.* The game stands still for the copy, 1 to 2 ms. It is packed and written on a thread of its own. Fast forward and every speed of battles go on as they are; the speed is no part of a state.
+- *The button that loaded* is not the game's until it is let go and pressed again; what else is held at that moment is as it was for the game, no new press.
+
 **What a player has to know**
 
 - **They are beside the saves of the memory card, not in place of them.** Keeping, taking up and throwing away never write to a card, and a card that has newer saves keeps them. What is saved
@@ -1534,7 +1553,7 @@ cursor begins on the newest. There is room for 40.
   the page says why, or waits some pictures. One is taken up from everywhere, also from the title.
 - One that was kept from the icon in the main menu begins with that menu open. With F1 it is not.
 
-**The files** are `state-01.wastate` to `state-40.wastate` in the folder `states` beside the memory cards (`--states=FOLDER`: another one; without a window there is none unless this names it), 1.9 to 2.0 MB each. They are
+**The files** are `state-01.wastate` to `state-40.wastate`, and `quick.wastate`, in the folder `states` beside the memory cards (`--states=FOLDER`: another one; without a window there is none unless this names it), 1.9 to 2.0 MB each. They are
 written as the cards are: beside their place, to the disk, then the name (`port/sys/statefile.c`). Who is in the party is not in the file's head: it is read from the game's memory in the state when the
 cursor comes to it (some 10 ms), so states of older versions show it too. A file that is cut off, changed, of another disc or no state is said to be so, and left alone. So is one from a port
 that is newer than the running one.
@@ -2066,6 +2085,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", the icons in the main menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
+| `quicksave.py` | quick save and quick load: pressed, held and let go in between, buttons of their own and shared, held over the load; where they say "Not now"; replaced, not to be written, damaged, with other mods; in the middle of a turn at every speed; the page, the rows in "Controller Config.", the bar and the words in every shape; and by the clock that no picture comes later; a minute with JOBS=6; its scripts are in `quicksave/` |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
@@ -2137,13 +2157,13 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward, of the speed of battles and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of the speed, of the maps and of quick save and load; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `zoom.c`, the field from nearer or farther, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `services.c`, who has an inn, a shop and the like, `mapscript.c`, which reads scripts for all of them.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `zoomed.c` the field there from nearer or farther, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
-  files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the
+  files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`, quick save and quick load `quicksave.c`), the
   settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP (`hpbars.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".

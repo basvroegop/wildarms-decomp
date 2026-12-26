@@ -171,13 +171,13 @@ In the order of building; each is an option and off by default, as all of the ab
 | | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
 | | Battle speed: battles at 2, 3 or 4 times their speed, their menus and messages not | **done** (2026-12-25): "Battle Speed" in the settings menu, R3 in a battle; `README.md`, "The speed of battles". Without 1.5 x: at 60 Hz its pictures come unevenly |
 | | How near the view is, on the field and on the world map | **done** (2026-12-25): "Location zoom" and "World map zoom" on the page "Screen"; `README.md`, "How near the view is". A room too small for a farther view keeps the original's |
+| | Quick save and quick load on buttons of their own | **done** (2026-12-26): L3 pressed or held, F5 and F9; `README.md`, "Save states" |
 | | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
 
 What is still to come, in this order (user, 2026-12-25). Two lanes run side by side: one for the port, one for the installer, so that it can go to others as soon as the features are what they should be.
 
 | | wish | state |
 |---|---|---|
-| port 3b | Quick save and quick load on buttons of their own | user, 2026-12-25; short, right after the zoom; see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | **done** (2026-12-26): "Shops and inns", off at first; see below |
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
 | port 6 | Android, with two screens | needs the 64-bit program, which is there |
@@ -318,13 +318,9 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
   "Maps for the player".
 - What could still be done: the game's own item icons in place of the drawn symbols, for the large map only, where there is room; the prices or goods of a shop on the map.
 
-**Quick save and quick load** (user, 2026-12-25). One save state more, apart from the 40, that a button writes and a button takes up at once, without a menu. The buttons are set as the others are.
-- It stands first on the page "Save states", as "Quick save", whatever its age, and can be loaded or deleted there like any other. A new one takes the place of the old one without a question.
-- Two rows more in "Controller Config.": "Quick save" and "Quick load", with F5 and F9 on the keyboard. There is room for two rows in that window.
-- On a controller the left stick pressed (L3) is free: fast forward and the speed of battles share one button, R3, the maps have Select. Proposed: that one button is enough. A short press saves, held for a moment it loads, with a sign that
-  fills up meanwhile. So nobody loads by mistake and loses what is not saved. A button of its own for "Quick load" works at once.
-- A short word in the corner says that it is done, or why not ("not now": the logos, the films, a card being written). Neither may be missed in the middle of a battle, and the game must not stop for the writing (15 to 18 ms).
-- What the page says of a state holds here too: the memory card is not touched, and one with other mods than now asks for the page.
+**Quick save and quick load** (user, 2026-12-25): **done** (2026-12-26). `README.md`, "Save states", says what it does. What was decided while making it:
+- One button is enough, L3 (F5 and F9 on the keyboard): a short press saves, held for a second it loads while a bar fills. Let go while the bar fills it does nothing, or whoever thinks better of loading would lose the quick save.
+- A quick save with other mods, or one that cannot be read, is not loaded by the button: it says "Look at the page Save states". The page asks, as it does for every state.
 
 **The music of Alter Code: F** (user, 2026-12-25; the last of the list). The music of the remake for the PlayStation 2 in place of the original's. Built in, or a mod? Proposed: both halves where they belong.
 - *The port* learns one general thing: a mod may bring a sound file for a piece of music, by its number or name (`music/NAME.ogg`, with the places where it repeats). That is the "replacements by name" of "Mods" above, for music alone. It serves

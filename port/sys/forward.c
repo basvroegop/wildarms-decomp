@@ -22,7 +22,7 @@
 #include "../include/state.h"
 
 int                     forwardSpeed;                   // 0: off, 1: twice, 2: three times, 3: four times as fast
-int                     speedButtons[2] = { NUMBER_R3, NUMBERS - 2 };             // Tab
+int                     speedButtons[2] = { NUMBER_R3, NUMBER_TAB };
 
 static int              switched;
 static int              ended;                          // Forward_End

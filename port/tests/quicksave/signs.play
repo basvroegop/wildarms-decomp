@@ -1,0 +1,34 @@
+# signs.play -- pictures with the bar and the words, and without:  slot=N,name=PATH.  $name-none.png, ... (for those without
+#               a sign to compare with, the test takes the buttons away)
+include port/tests/load.play
+wait 60
+hold f9 4
+wait 10
+shot $name-none.png
+wait 100
+press f5
+wait 40
+shot $name-saved.png
+wait 100
+shot $name-field.png
+hold l3
+wait 40
+shot $name-bar.png
+hold none
+wait 60
+battle 40 3
+menu max 2500
+wait 20
+hold l3
+wait 25
+shot $name-menu.png
+hold none
+heal lasting
+order 0 1 0
+wait 4
+mash cross 16 until running !& 4 max 300
+wait 40
+press f5
+wait 60
+shot $name-turn.png
+stop

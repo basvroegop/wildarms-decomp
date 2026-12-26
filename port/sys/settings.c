@@ -90,7 +90,7 @@ static const choice_t speeds[] = {
 static const choice_t buttonNames[] = {
     { "none" }, { "l2" }, { "r2" }, { "l1" }, { "r1" }, { "triangle" }, { "circle" }, { "cross" }, { "square" }, { "select" }, { "l3" },
     { "r3" }, { "start" }, { "rstick" }, { "back1" }, { "back2" }, { "back3" }, { "back4" }, { "misc" }, { "touchpad" }, { "tab" },
-    { "f" }, { "rctrl" }, {}
+    { "f" }, { "rctrl" }, { "f5" }, { "f9" }, {}
 };
 static const choice_t smallMaps[] = {
     { "off", "Off", "--small-map=off" }, { "upperright", "Upper right", "--small-map=upperright" },
@@ -213,7 +213,7 @@ static const setting_t settings[] = {
       .help = { "R3 switches it on and off, but not in", "a battle. The music keeps its pace." } },
     { .name = "start", .page = PAGE_SETTINGS, .label = "Boot", .value = &skipIntro, .choices = starts,
       .help = { "Logos, film and title, or straight to", "your saves. From the next start." } },
-    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the next four are rows of the game's
+    // From here on none has a line in the menu. The first one is on a page of its own (achievemenu.c), the others are rows of the game's
     // "Controller Config." (port/game/controller.c).
     { .name = "achievements", .value = &achievements, .choices = achieves },
     { .name = "mapbutton", .value = &mapButtons[0], .choices = buttonNames, .option = "--map-button=",
@@ -222,6 +222,10 @@ static const setting_t settings[] = {
       .oldName = "largemapbutton2", .oldOption = "--large-map-button2=" },
     { .name = "speedbutton", .value = &speedButtons[0], .choices = buttonNames, .option = "--speed-button=" },
     { .name = "speedbutton2", .value = &speedButtons[1], .choices = buttonNames, .option = "--speed-button2=" },
+    { .name = "quicksavebutton", .value = &quickSaveButtons[0], .choices = buttonNames, .option = "--quick-save-button=" },
+    { .name = "quicksavebutton2", .value = &quickSaveButtons[1], .choices = buttonNames, .option = "--quick-save-button2=" },
+    { .name = "quickloadbutton", .value = &quickLoadButtons[0], .choices = buttonNames, .option = "--quick-load-button=" },
+    { .name = "quickloadbutton2", .value = &quickLoadButtons[1], .choices = buttonNames, .option = "--quick-load-button2=" },
 };
 
 #define COUNT           ( (int)( sizeof( settings ) / sizeof( settings[0] ) ) )

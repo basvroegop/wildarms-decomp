@@ -7,6 +7,7 @@
 #include "../include/moment.h"
 
 #define STATE_FILES     40                      // numbers 1 to this
+#define STATE_QUICK     ( STATE_FILES + 1 )     // the quick save (quicksave.c), apart from those
 #define PICTURE_MOST_W  1024
 #define PICTURE_MOST_H  1024
 
@@ -32,5 +33,11 @@ int  StateFile_ReadParty( int number, momentMember_t to[3] );       // this does
 const char *StateFile_Read( int number, stateBody_t *to );
 const char *StateFile_Write( int number, const stateBody_t *body, const unsigned char *picture, int w, int h );
 const char *StateFile_Remove( int number );
+
+// Writing in two steps: the first on the game's thread, the second, which takes long, on any. The body has to stay as it is until that is done.
+typedef struct stateOrder_s stateOrder_t;
+
+stateOrder_t *StateFile_Order( int number, const stateBody_t *body, const unsigned char *picture, int w, int h );
+const char *StateFile_Carry( stateOrder_t *order );                 // frees it
 
 #endif

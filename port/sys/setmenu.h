@@ -20,6 +20,7 @@ void SetMenu_DrawWindow( int x, int y, int w, int h );
 void SetMenu_DrawCursor( int x, int y, int w, int frame );
 void SetMenu_DrawArrow( int x, int y, int up );             // there is more above (up) or below
 void SetMenu_ReadPicture( unsigned char *to, int w, int h );
+void SetMenu_Shrink( unsigned char *to, int w, int h, const unsigned *from, int stride, int fullW, int fullH );
 void SetMenu_DrawPicture( int x, int y, int wide, int high, const unsigned char *from, int w, int h );
 
 #define FACE_W          24                      // the pictures of the game's save screen: Rudy, Jack, Cecilia and Cecilia in her other clothes

@@ -1,0 +1,22 @@
+# bad.play -- a file that cannot be loaded: the game goes on as it was, and a new one takes its place:  slot=N
+include port/tests/load.play
+wait 60
+hold left 30
+wait 10
+let old = leaderX
+press f9
+wait 60
+if leaderX != old
+    fail it is somewhere else
+end
+say again
+press f5
+wait 40
+hold left 30
+wait 10
+press f9
+wait 60
+if leaderX != old
+    fail the new one is not loaded
+end
+stop

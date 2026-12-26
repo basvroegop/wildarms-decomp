@@ -122,13 +122,21 @@ static void TurnTestPart( const void *from, void *to )
 }
 #endif
 
-// "Controller Config." while it is open (port/game/controller.c): the game's six rows, then the port's, of which that of the maps is the last.
-// Those between are one row now, and it gets what is in force.
+// "Controller Config." while it is open (port/game/controller.c): the game's six rows, then the port's, of which that of the maps was the last.
+// Those between are one row now, and it gets what is in force, as the two of quick save and quick load do, which are new.
 static void TurnRows( const void *from, void *to, int last )
 {
     memcpy( to, from, 6 * 2 * sizeof( int ) );
     memcpy( (int *)to + 6 * 2, speedButtons, sizeof( speedButtons ) );
     memcpy( (int *)to + 7 * 2, (const int *)from + last * 2, 2 * sizeof( int ) );
+    memcpy( (int *)to + 8 * 2, quickSaveButtons, sizeof( quickSaveButtons ) );
+    memcpy( (int *)to + 9 * 2, quickLoadButtons, sizeof( quickLoadButtons ) );
+}
+
+static void TurnEightRows( const void *from, void *to )
+{
+    TurnRows( from, to, 7 );
+    memcpy( (int *)to + 6 * 2, (const int *)from + 6 * 2, 2 * sizeof( int ) );
 }
 
 static void TurnNineRows( const void *from, void *to )
@@ -144,6 +152,7 @@ static void TurnTenRows( const void *from, void *to )
 static const olderPart_t    olderParts[] = {
     { "game/controller.c:buttons", 1, 9 * 2 * sizeof( int ), TurnNineRows },
     { "game/controller.c:buttons", 2, 10 * 2 * sizeof( int ), TurnTenRows },
+    { "game/controller.c:buttons", 3, 8 * 2 * sizeof( int ), TurnEightRows },
 #ifdef OTHER_BUILD
     { "sys/statetest.c:testPart", 1, 2 * sizeof( int ), TurnTestPart },
 #endif

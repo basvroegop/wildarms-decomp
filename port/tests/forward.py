@@ -7,7 +7,9 @@ NAME picks checks by the start of their names; without one, all of them.
 
     clock       port/tests/forward/clock_test.c, without the game: 200 days of blanks at 1 to 4 x, late frames and menus
     same_...    a scene at 4 x from beginning to end, and at 1 x: the console's memory at the same frames, its video memory, the calls of
-                the libraries and the length are the same, but for the sound driver's lists of what sounds. Also by the real clock
+                the libraries and the length are the same, but for the sound driver's lists of what sounds. Also by the real clock: there a
+                busy machine is late for a blank now and then. Those are counted and named, one of a hundred at most, and what counts
+                blanks may be that much further
     off         with the option off its buttons do nothing at all: memory, video memory, log and sound are the same
     music       a tune with fast forward on and off all the time: sample for sample the same as without (--fast), and by the real clock
                 the same notes at the same distances, without a gap
@@ -76,6 +78,14 @@ TRACKS = 0x12CBA8
 # from the disc sounds as long as ever, so the game has to end it, or not. What an effect does use shows in the log and the video memory
 UNSET = {0x8016B578 + record * 0x40C + 8 + at for record in range(32) for at in range(0, 0x400, 4)}
 
+# The words of a dump that count blanks: frameTimer.vsyncs and the time played; and those that count the picture's lines, 263 a blank (vsyncLine,
+# workLine and drawLine of frameTimer), which by the real clock are never the same
+BLANK_COUNT, PLAYED = 0x1322B8 // 4, 0x133DD8 // 4
+LINE_COUNTS, LINES = [at // 4 for at in (0x1322C8, 0x1322D0, 0x1322D8)], 263
+# and what moves by them: the pattern of the cursor's bar, the glow of a battle's ring of icons
+MOVING = {'cursorPatternStep', 'vramQueueRects', 'battleMenuSpritePrims', 'D_8012D0C4', 'D_800D2DF8', 'D_8012F41C'}
+LATE = 0.01                                         # of the blanks: with one late in each second it would be 0.017
+
 
 def run(title, *options, program=PROGRAM, card=CARD, limit=100, log='sys', env=None, clock=('--fast',)):
     """without a window; gives the log"""
@@ -127,9 +137,9 @@ def look(title, scene, *options, clock=('--fast',)):
     return found[0], found[1], lines, log
 
 
-def compare_scene(title, usual, fast):
+def compare_scene(title, usual, fast, others=()):
     """usual, fast: some looks each. Words that differ between two of the same kind are places of this program's, which the system
-    puts somewhere else at each start (resolution.py)."""
+    puts somewhere else at each start (resolution.py). others: names of variables that may differ"""
     places = quickbattle.symbols()
     for other in fast:
         assert other[2] == usual[0][2], '%s: another log: %s' % (title, [pair for pair in zip(usual[0][2], other[2])
@@ -147,7 +157,7 @@ def compare_scene(title, usual, fast):
                 name = 'sndTracks' if 0 <= at * 4 - TRACKS < 0x28 else name
                 differ[name] = differ.get(name, 0) + 1
                 words += 1
-    odd = {name: count for name, count in differ.items() if name not in VOICES}
+    odd = {name: count for name, count in differ.items() if name not in VOICES and name not in others}
     assert not odd, '%s: other words differ: %s' % (title, odd)
     return '%s (%d frames%s)' % (title, int(re.search(r'end after (\d+)', usual[0][3])[1]),
                                  '; but %d words of the sound driver' % words if words else '')
@@ -180,18 +190,50 @@ def same_way():
 
 
 def same_clock():
-    """by the real clock, 4 x, beside --fast at 1 x"""
+    """by the real clock, 4 x, beside --fast at 1 x. A blank that passes while the game still works on a picture is late: the console had those
+    too, and here a busy machine makes some. The game goes on the same, and what moves by the blanks is that much further"""
     def one(job):
-        scene, fast, number = job
-        found = look('same_clock-%s-%d-%d' % job, scene, *(['--fast-forward=4', ON] if fast else []),
-                     clock=() if fast else ('--fast',))
-        return found
+        scene, kind, number = job
+        return look('same_clock-%s-%d-%d' % job, scene, *(['--fast-forward=4', ON] if kind else []), *(['--slow=100'] if kind == 2 else []),
+                    clock=() if kind else ('--fast',))
+
+    def blanks(found):
+        return int(re.search(r'end after \d+ frames, (\d+)', found[3])[1])
+
+    def without_late(found, usual):
+        """with the numbers of blanks and lines as they are in the usual run, if they are only as many further as blanks were late; the
+        pictures of the moments after a late one count as the same"""
+        late, memory, video = blanks(found) - blanks(usual), [], list(found[1])
+        for i, (data, other) in enumerate(zip(found[0], usual[0])):
+            data = bytearray(data)
+            words, wanted = memoryview(data).cast('i'), memoryview(other).cast('i')
+            here = words[BLANK_COUNT] - wanted[BLANK_COUNT]
+            for at, most in (BLANK_COUNT, late), (PLAYED, here), *((at, (here + 1) * LINES) for at in LINE_COUNTS):
+                least = 0 if at in (BLANK_COUNT, PLAYED) else -LINES
+                more = words[at] - wanted[at]
+                assert least <= more <= most, 'the word at 0x%X is %d further, with %d blanks late' % (at * 4, more, here)
+                words[at] = wanted[at]
+            words.release()
+            memory.append(bytes(data))
+            if here and i < len(video):
+                video[i] = usual[1][i]
+        lines = [re.sub(r'(end after \d+ frames, )\d+', lambda end: end[1] + str(blanks(usual)), line) for line in found[2]]
+        return memory, video, lines, found[3]
 
     scenes = 'field', 'battle'
-    jobs = [(scene, fast, number) for scene in scenes for fast in (0, 1) for number in range(4)]
-    found = list(POOL.map(one, jobs))
-    return 'the same: ' + ', '.join(compare_scene(scene, found[i * 8:i * 8 + 4], found[i * 8 + 4:i * 8 + 8])
-                                    for i, scene in enumerate(scenes))
+    jobs = [(scene, kind, number) for scene in scenes for kind in (0, 1) for number in range(4)] + [('battle', 2, 0)]
+    *found, slowed = POOL.map(one, jobs)
+    text = []
+    for i, scene in enumerate(scenes):
+        usual, real = found[i * 8:i * 8 + 4], found[i * 8 + 4:i * 8 + 8]
+        length = blanks(usual[0])
+        late = [blanks(other) - length for other in real]
+        assert 0 <= min(late) and max(late) <= length * LATE, '%s: %s of %d blanks late' % (scene, late, length)
+        same = compare_scene(scene, usual, [without_late(other, usual[0]) for other in real], MOVING if max(late) else ())
+        text.append('%s; late: %s of %d blanks' % (same, ', '.join(map(str, late)), length))
+    late = blanks(slowed) - length
+    assert late > length * LATE, 'only %d blanks late when drawing takes 100 times as long: the limit finds nothing' % late
+    return 'the same: %s; %d late when drawing takes 100 times as long' % (', '.join(text), late)
 
 
 def off():
@@ -555,7 +597,8 @@ def rows():
     file.write_text('forward = 2\nforwardhold = r2\nforwardswitch = none\n')      # as a player's from before has it
     log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
     assert 'settings: line' not in log, 'a complaint about the old lines'
-    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl']
+    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl',
+            'quicksavebutton = misc', 'quickloadbutton = misc']        # both had the stick, which the speed got for it
     assert lines(file) == want, 'the file: %s' % lines(file)
     speeds = re.findall(r'speed: (\d) x', log)
     assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)

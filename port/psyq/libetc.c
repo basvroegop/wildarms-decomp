@@ -157,6 +157,9 @@ int VSync( int mode )
     Mods_Frame();
     Pause_NextFrame();
     Port_Apart( Rush_NextFrame );
+    if ( !running ) {
+        QuickSave_Frame( Film_IsPlaying() );
+    }
     mode = State_Frame( mode );
     // at least one vertical blank, and at least mode of them since the last call
     wantedVBlank = lastVSync + mode;
