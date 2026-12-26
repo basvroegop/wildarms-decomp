@@ -1938,7 +1938,7 @@ on maps" off there are none, and Cross closes the map as well. It does not hang 
 `minimap.py` holds a field, menus, a walk and a battle with both on against the same without. (It found one word that was not the
 same: `Fld_MapPtr` notes which data were asked for last. The port works that address out by itself now.) The memory card is the same as well.
 
-**What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server. The world, on the test PC at 16:10: 3 ms for each picture that moves at 3 x and 5 ms at
+**What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server. "Shops and inns" adds 0.03 ms in a town. The world, on the test PC at 16:10: 3 ms for each picture that moves at 3 x and 5 ms at
 4 x, and 10 to 20 ms once, when it opens with the names and numbers of all 47 places, which look for room beside each other then, and when Cross changes them. All rooms, there too: up to 8 ms at 3 x and
 10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
 "Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
