@@ -17,7 +17,6 @@
 #include <strings.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <utime.h>
 #include <unistd.h>
 #include "port.h"
 #include "loudness.h"
@@ -208,29 +207,6 @@ static void NameIn( const made_t *of, const char *end, char *to )
     sprintf( to + strlen( to ), "/piece-%08X%s", of->sum, end );
 }
 
-static int ReadKept( made_t *of )
-{
-    char    path[PATH_MAX], wav[PATH_MAX];
-    FILE    *file;
-    int     edition = 0, got;
-
-    NameIn( of, ".txt", path );
-    NameIn( of, ".wav", wav );
-    file = fopen( path, "r" );
-    if ( !file ) {
-        return 0;
-    }
-    got = fscanf( file, "edition %d level %lf frames %d from %d to %d", &edition, &of->sound.level, &of->sound.frames, &of->sound.from, &of->sound.to );
-    fclose( file );
-    if ( got != 5 || edition != MADE_EDITION || of->sound.from < 0 || of->sound.to > of->sound.frames || ( of->sound.to && of->sound.from >= of->sound.to )
-         || ( of->image && ModFile_Size( wav ) != WAV_HEAD + of->sound.frames * 4u + ( of->sound.to ? WAV_LOOP : 0 ) ) ) {
-        return 0;
-    }
-    utime( path, NULL );                        // it is in use
-    of->sound.file = of->image ? strdup( wav ) : NULL;
-    return 1;
-}
-
 static int WriteFile( const char *path, const void *head, unsigned headBytes, const void *data, unsigned bytes, const void *tail, unsigned tailBytes )
 {
     char    part[PATH_MAX + 8];
@@ -245,6 +221,44 @@ static int WriteFile( const char *path, const void *head, unsigned headBytes, co
         unlink( part );
         return 0;
     }
+    return 1;
+}
+
+static int WriteLine( const made_t *of )
+{
+    char    path[PATH_MAX], line[200];
+    int     length = snprintf( line, sizeof( line ), "edition %d level %.4f frames %d from %d to %d\n", MADE_EDITION, of->sound.level, of->sound.frames, of->sound.from, of->sound.to );
+
+    NameIn( of, ".txt", path );
+    return WriteFile( path, "", 0, line, length, "", 0 );
+}
+
+// How often the line of a piece in use is written again: MakeRoom goes by the age of the files.
+#define FRESH           ( 24 * 60 * 60 )        // seconds
+
+static int ReadKept( made_t *of )
+{
+    char        path[PATH_MAX], wav[PATH_MAX];
+    FILE        *file;
+    struct stat st;
+    int         edition = 0, got;
+
+    NameIn( of, ".txt", path );
+    NameIn( of, ".wav", wav );
+    file = fopen( path, "r" );
+    if ( !file ) {
+        return 0;
+    }
+    got = fscanf( file, "edition %d level %lf frames %d from %d to %d", &edition, &of->sound.level, &of->sound.frames, &of->sound.from, &of->sound.to );
+    fclose( file );
+    if ( got != 5 || edition != MADE_EDITION || of->sound.from < 0 || of->sound.to > of->sound.frames || ( of->sound.to && of->sound.from >= of->sound.to )
+         || ( of->image && ModFile_Size( wav ) != WAV_HEAD + of->sound.frames * 4u + ( of->sound.to ? WAV_LOOP : 0 ) ) ) {
+        return 0;
+    }
+    if ( !stat( path, &st ) && time( NULL ) - st.st_mtim.tv_sec > FRESH ) {
+        WriteLine( of );
+    }
+    of->sound.file = of->image ? strdup( wav ) : NULL;
     return 1;
 }
 
@@ -263,16 +277,14 @@ int Made_WriteWav( const char *path, const short *samples, int frames, int rate,
 
 static int Keep( const made_t *of, const short *samples )
 {
-    char    path[PATH_MAX], line[200];
-    int     length = snprintf( line, sizeof( line ), "edition %d level %.4f frames %d from %d to %d\n", MADE_EDITION, of->sound.level, of->sound.frames, of->sound.from, of->sound.to );
+    char path[PATH_MAX];
 
     NameIn( of, ".wav", path );
     Package_MakeFolders( path );
     if ( samples && !Made_WriteWav( path, samples, of->sound.frames, SOUND_RATE, of->sound.from, of->sound.to ) ) {
         return 0;
     }
-    NameIn( of, ".txt", path );
-    return WriteFile( path, "", 0, line, length, "", 0 );
+    return WriteLine( of );
 }
 
 static unsigned openSum;                        // of the packed image that is open: its files stay
@@ -331,8 +343,8 @@ static void MakeRoom( long long more )
             }
             if ( sscanf( entry->d_name, "disc-%8X", &sum ) == 1 && S_ISDIR( st.st_mode ) ) {
                 bytes += FolderBytes( path, 0 );
-                if ( sum != openSum && ( !age || st.st_mtime < age ) ) {
-                    age = st.st_mtime;
+                if ( sum != openSum && ( !age || st.st_mtim.tv_sec < age ) ) {
+                    age = st.st_mtim.tv_sec;
                     strcpy( oldest, path );
                 }
                 continue;
@@ -343,8 +355,8 @@ static void MakeRoom( long long more )
             pthread_mutex_lock( &lock );
             of = FindSum( sum );
             pthread_mutex_unlock( &lock );
-            if ( !( of && ( of->wanted || of->state == MADE_READY ) ) && ( !age || st.st_mtime < age ) ) {
-                age = st.st_mtime;
+            if ( !( of && ( of->wanted || of->state == MADE_READY ) ) && ( !age || st.st_mtim.tv_sec < age ) ) {
+                age = st.st_mtim.tv_sec;
                 strcpy( oldest, path );
             }
             strcpy( strstr( path, ".txt" ), ".wav" );
@@ -510,9 +522,6 @@ static int BeginWork( void )                    // with the lock
 
     if ( !hasThread ) {
         hasThread = pthread_create( &thread, NULL, Work, NULL ) ? -1 : 1;
-        if ( hasThread > 0 ) {
-            pthread_detach( thread );
-        }
     }
     return hasThread > 0;
 }
