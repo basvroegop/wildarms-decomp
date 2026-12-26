@@ -9,8 +9,11 @@
 #include "main/btl_menu.h"
 #include "main/btl_monsterwin.h"
 #include "main/btl_unit.h"
+#include "main/menu_main.h"
 #include "sides.h"
+#include "words.h"
 #include "../include/lower.h"
+#include "../include/option.h"
 #include "../psyq/wide.h"
 
 #define NUMBERS         50              // sprites for them in one picture
@@ -19,6 +22,7 @@
 #define PICKS_MEMBER    900
 #define HAS_MEMBER      901
 #define PICKS_ALLY      902
+#define PLANS           6
 
 lowerScene_t Lower_Scene( void )
 {
@@ -71,26 +75,37 @@ static s32 IsMemberPointedAt( s32 place )
     return ( win->mode != HAS_MEMBER && ( win->flags & WINF_SELECT_ALL ) ) || win->cursor[win->mode == PICKS_ALLY] == place;
 }
 
+void Lower_PutMember( lowerMember_t *to, int who )
+{
+    const gameChar_t *ch = &gameState.chars[who];
+
+    strncpy( to->name, charNames[who], LOWER_NAME - 1 );
+    to->who = who;
+    to->look = Game_GetCharLook( who );
+    to->hp = ch->hp;
+    to->maxHp = ch->maxHp;
+    to->mp = ch->mp;
+    to->maxMp = ch->maxMp;
+    to->states = ch->states << 1;
+    to->level = ch->level + 1;
+    if ( ch->states == 0 ) {
+        strncpy( to->plan, Words_Shown( autoBattleNames[who * PLANS + ch->autoBattle] ), LOWER_NAME - 1 );
+    }
+}
+
 int Lower_ReadParty( lowerMember_t to[PARTY_MOST] )
 {
     s32 isAny = 0, count, i;
 
     memset( to, 0, PARTY_MOST * sizeof( *to ) );
     for ( i = 0; i < partySize && i < PARTY_MOST; i++ ) {
-        s32                 id = ( IsInBattle() ? &partyList : &gameState.party )->ids[i];
-        const gameChar_t    *ch = &gameState.chars[id];
+        s32 id = ( IsInBattle() ? &partyList : &gameState.party )->ids[i];
 
         if ( id < 0 || id > CHAR_CECILIA ) {
             break;
         }
-        strncpy( to[i].name, charNames[id], LOWER_NAME - 1 );
-        to[i].who = id;
-        to[i].look = Game_GetCharLook( id );
-        to[i].hp = ch->hp;
-        to[i].maxHp = ch->maxHp;
-        to[i].mp = ch->mp;
-        to[i].maxMp = ch->maxMp;
-        to[i].states = ch->states << 1;
+        Lower_PutMember( &to[i], id );
+        to[i].place = i;
         if ( IsInBattle() ) {
             const btlUnit_t *unit = &btlCtx->groups.group[GROUP_PARTY].unit[id];
 
@@ -99,7 +114,6 @@ int Lower_ReadParty( lowerMember_t to[PARTY_MOST] )
             to[i].states = unit->stateBits[0] << 1 | unit->stateBits[1] >> 7;       // as Btl_DrawPartyStatus has them
             to[i].isChoosing = HasMenu() && ShownWindow( MENU_STATUS ) && menuState != NULL && menuState->slot == i;
             to[i].isPointedAt = IsMemberPointedAt( i );
-            to[i].place = i;
             isAny |= to[i].isPointedAt;
         }
     }
@@ -218,7 +232,7 @@ int Lower_ReadMenu( cover_t *around, cover_t *help )
     s32 any = 0, isHelp = 0, i;
 
     memset( help, 0, sizeof( *help ) );
-    if ( !HasMenu() ) {
+    if ( !HasMenu() || !( lowerTakes & TAKES_BATTLE ) ) {
         return 0;
     }
     for ( i = 0; i < windowCount; i++ ) {
@@ -270,4 +284,31 @@ int Lower_IsMenus( const unsigned long *word )
     const menuPanel_t *panel = Windows_PanelOf( word );
 
     return Lower_IsBattles( word ) && panel != &btlStatusBox.panel && !( panel != NULL && IsOfBattle( panel ) && IsOwn( panel ) && !IsIn( word, battleMenuSpritePrims, sizeof( battleMenuSpritePrims ) ) );
+}
+
+// The main menu, the party menu and their line of help. Not in every state of theirs is there something below; but then they have just opened or are about to
+// close, and are not to be above for that one picture either.
+static s32 IsOfField( const unsigned long *word )
+{
+    const menuPanel_t *panel;
+
+    if ( runFlags & RUNF_BATTLE ) {
+        return 0;
+    }
+    if ( IsIn( word, mainMenuSpritePrims, 6 * sizeof( menuSpritePrims_t ) ) || MainMenu_HasDrawn( word ) ) {
+        return 1;
+    }
+    panel = Windows_PanelOf( word );
+    if ( panel == NULL ) {
+        return 0;
+    }
+    if ( Windows_IsHelp( panel ) ) {
+        return !( runFlags & RUNF_SCREEN ) && LowerMain_Kind() != MAIN_ABOVE;
+    }
+    return IsIn( panel, mainMenuWindows, ( MAINWIN_OPTION_PAGE + 1 ) * sizeof( menuWindow_t ) ) && !LowerMain_IsAbove( (const menuWindow_t *)panel - mainMenuWindows );
+}
+
+int Lower_IsTaken( const unsigned long *word )
+{
+    return ( ( lowerTakes & TAKES_BATTLE ) && Lower_IsBattles( word ) ) || ( ( lowerTakes & TAKES_MENU ) && IsOfField( word ) );
 }

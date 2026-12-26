@@ -42,6 +42,7 @@ port/sys/largemap.c      while the large map is open, no state is made
 port/sys/lower.c         the second screen, which is made again
 port/sys/lowerbattle.c   the same
 port/sys/lowerlist.c     the same
+port/sys/lowermain.c     the same
 port/sys/lowermap.c      the same
 port/sys/lowertouch.c    a finger that lies on it now
 port/sys/leave.c         the state of a player who has gone away, and its file

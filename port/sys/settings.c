@@ -40,6 +40,15 @@ static const choice_t sizes[] = {
 static const choice_t seconds[] = {
     { "off", "Off", "--no-second-screen" }, { "on", "On", "--second-screen" }, {}
 };
+static const choice_t battleMenus[] = {
+    { "ingame", "In-game", "--battle-menus=ingame" }, { "second", "Second screen", "--battle-menus=second" }, {}
+};
+static const choice_t mainMenus[] = {
+    { "ingame", "In-game", "--main-menu=ingame" }, { "second", "Second screen", "--main-menu=second" }, {}
+};
+static const choice_t secondRows[] = {
+    { "off", "Off", "--no-second-buttons" }, { "on", "On", "--second-buttons" }, {}
+};
 static const choice_t aspects[] = {
     { "4:3", "4:3", "--aspect=4:3" }, { "16:10", "16:10", "--aspect=16:10" }, { "16:9", "16:9", "--aspect=16:9" },
     { "screen", "Screen Size", "--aspect=screen" }, {}
@@ -194,8 +203,15 @@ static const setting_t settings[] = {
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
     { .name = "sixty", .page = PAGE_SCREEN, .label = "60 fps", .value = &sixty, .choices = rates,
       .help = { "Renders battles at 60 fps, using", "interpolation." } },
-    { .name = "secondscreen", .page = PAGE_SCREEN, .label = "Second screen", .value = &secondScreen, .choices = seconds,
-      .help = { "The map on the lower screen, and in a", "battle the enemies, menu and party." } },
+    // This page is there only where there is a second screen: on some devices with Android (setmenu.c).
+    { .name = "secondscreen", .page = PAGE_SECOND, .label = "Second screen", .value = &secondScreen, .choices = seconds,
+      .help = { "The map on the lower screen, and in a", "battle the enemies and the party." } },
+    { .name = "battlemenus", .page = PAGE_SECOND, .label = "Battle menus", .value = &secondBattles, .choices = battleMenus,
+      .help = { "The menus of a battle: the game's own", "above, or large ones to touch below." } },
+    { .name = "mainmenu", .page = PAGE_SECOND, .label = "Main menu", .value = &secondMenus, .choices = mainMenus,
+      .help = { "The main menu: the game's own above,", "or a large one to touch below." } },
+    { .name = "secondbuttons", .page = PAGE_SECOND, .label = "Extra buttons", .value = &secondButtons, .choices = secondRows,
+      .help = { "Speed, save states, quick save and the", "menus as buttons on the lower screen." } },
     { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,

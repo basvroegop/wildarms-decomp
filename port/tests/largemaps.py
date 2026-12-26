@@ -33,6 +33,7 @@ of a room is looked at in minimap.py.
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
     world_early     "Early World Map": without the Magic Map it opens too; the item, the flags and the card saved afterwards are as without
+    world_opens     the names are where they stay from the picture on in which they come: at once after a walk of a few seconds
     world_select    it holds the game, which then goes on as if nothing had been
 
 What it writes goes to build/port/minimap/large/ (never into git).
@@ -707,6 +708,28 @@ def world_trail():
     return 'the steps lead to the leader, over %d x %d dots' % (wide, high)
 
 
+def world_opens():
+    """no name moves after it has come: the first picture has them all, or none while the maps are still being read off the disc"""
+    def one(job):
+        before, slow = job
+        title = 'opens-%d-%d' % job
+        run(title, 'worldopens', '--resolution=4', *EVERY, '--map-places', before=before, slow=slow, known=KNOWN, **WORLDS[0])
+        field = take(OUT / (title + '-field.png'))
+        pictures = [take(path) for path in sorted(OUT.glob(title + '-[0-9]*.png'))]
+        pages = [rows for rows in pictures if rows != field]
+        assert len(pages) > 20, '%s: %d pictures of the map' % (title, len(pages))
+        waiting = next(i for i, rows in enumerate(pages) if rows == pages[-1])
+        assert all(rows == pages[-1] for rows in pages[waiting:]), title + ': it changes once more'
+        letters = [sum(row[x] > 0xC0 and row[x] == row[x + 1] == row[x + 2] for row in rows[:-LINE * 4] for x in range(0, len(row), 3)) for rows in (pages[0], pages[-1])]
+        assert not waiting or letters[0] < letters[1] / 4, '%s: names were there before the last ones: %s' % (title, letters)
+        return waiting
+
+    cold, warm = minimap.POOL.map(one, ((0, 1), (240, 0)))
+    assert cold, 'the slow machine is no slow one'
+    assert not warm, 'after a walk of four seconds they come %d pictures late' % warm
+    return 'after a walk they are there at once; opened on arrival, on a slow machine, after %d pictures, and stay' % cold
+
+
 def world_explored():
     """only the land around the party and around the known places, each tile as on the whole map; the marks are the same"""
     said = []
@@ -785,7 +808,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, legend_rooms, legend_plain, legend_world, legend_both, world_trail, world_explored, world_item, world_early, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, legend_rooms, legend_plain, legend_world, legend_both, world_trail, world_explored, world_item, world_early, world_opens, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

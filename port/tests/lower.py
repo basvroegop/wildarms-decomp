@@ -5,7 +5,8 @@
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=8 runs so many games at a time (else one).
 
-    same_...    with it, also in a shape of its own, the game is the same: memory, video memory, log and length
+    same_...    with it, also in a shape of its own, the game is the same: memory, video memory, log and length. In the field the main menu is opened, and it is on "In-game"
+                for that: below it is another picture, which has a test of its own, mainmenu.py
     above       of the pictures above only those of a battle change by it, and there the menu is gone and the party's names and HP. The arrow at a target, the numbers of
                 the hits and the messages (a skill's name, what a victory brings) are where they were. The menu is below, with the small icons, and the messages are not
     enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
@@ -16,7 +17,10 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     sides       the cards of a battle stand as the figures above: with the left button the arrow above and the mark below both go to the left, over the enemies and over the party
     rests       after a minute without anything new it has half the light, after ten it is black, but not while a battle's menu waits
     dark        a dark room: only its name, and the party
-    row         its line is in the settings menu only when there is a second screen; the setting gets into the file
+    row         its page is in the settings menu only when there is a second screen; the settings get into the file. Without one nothing is written of
+                them, and a file that has them changes nothing and keeps them
+    choices     with "Battle menus" on "In-game" the pictures above are those without a second screen, and below are the party and the enemies without the menu.
+                Changed while a list is open, it goes on in the other place
     sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
     gone        it goes away while the game runs, and comes back with other sizes: when it is gone everything is above
     title       the logos, the film and the title have the name only
@@ -96,10 +100,11 @@ def part(rows, y0, y1):
 # ===== The game above =====
 
 KINDS = {'on': ON, 'on, upright': ('--second=480x854', '--second-screen')}
+INGAME = '--main-menu=ingame'
 
 
 def same_field():
-    return resolution.same('field', KINDS)
+    return resolution.same('field', {name: (*options, INGAME) for name, options in KINDS.items()})
 
 
 def same_menus():
@@ -119,7 +124,7 @@ def same_title():
 
 
 def above():
-    jobs = [(scene, name, options) for scene in ('field', 'menus', 'title') for name, options in (('off', ()), ('on', ON))]
+    jobs = [(scene, name, options) for scene in ('field', 'menus', 'title') for name, options in (('off', ()), ('on', (*ON, INGAME)))]
 
     def one(job):
         scene, name, options = job
@@ -298,7 +303,34 @@ def row():
         said.append(re.sub(' +#.*', '', path.read_text()))
     assert said[0] == 'volume = 4\n', said[0]
     assert 'volume = 3\n' in said[1] and 'secondscreen = on\n' in said[1], said[1]
-    return 'no line for it without one; with one it is behind "60 fps" and gets into the file'
+    path, theirs = OUT / 'row-theirs.txt', 'secondscreen = on\nbattlemenus = ingame\nmainmenu = ingame\nsecondbuttons = off\n'
+    path.write_text('volume = 3\n' + theirs)
+    settings.run('row-theirs', play='change.play,row=%d,steps=1,picture=%s' % (at, OUT / 'row-theirs'), settings=path)
+    text = re.sub(' +#.*', '', path.read_text())
+    assert text == 'volume = 4\n' + theirs, text
+    assert (OUT / 'row-theirs.png').read_bytes() == (OUT / 'row-without.png').read_bytes(), 'another menu because of the lines in the file'
+    return 'no line for it without one, and what the file has of it stays there; with one its page is behind "60 fps" and gets into the file'
+
+
+def middle(rows):
+    """what is between the cards of the enemies and those of the party, on the Thor"""
+    return [row[len(row) // 12 * 3:len(row) // 12 * 9] for row in part(rows, 40, 74)]
+
+
+def choices():
+    ingame = *ON, '--battle-menus=ingame'
+    for play, monsters in ('battle', FOUR), ('won', WEAK):
+        off, on, lean = POOL.map(lambda job: run('choices-%s-%s' % (play, job[0]), play, *job[1], **monsters), (('off', (THOR,)), ('on', ingame), ('lean', (*ingame, '--no-second-buttons'))))
+        for name in off:
+            if not name.endswith('lower'):
+                assert off[name] == on[name] == lean[name], '%s: another picture above' % name
+            elif name in ('ring-lower', 'skill-lower', 'item-lower'):
+                assert len(colours(on[name])) > 8, name + ': nothing below'
+                assert middle(on[name]) != middle(lean[name]) and len(colours(middle(lean[name]))) == 1, name + ': there is a menu below'
+    found = run('choices', 'choices', *ON, option='Battle menus', **FOUR)
+    assert found['list'] != found['above'] and found['closed'] != found['above'], 'the list is not above'
+    assert found['list-lower'] == found['again-lower'], 'the list is not below again'
+    return 'with "In-game" everything above is as without it; a list changes its place while it is open'
 
 
 def sizes():
@@ -427,7 +459,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, sizes, touch, dead, buttons, gone, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, choices, sizes, touch, dead, buttons, gone, title, pace, desk]
 
 
 def main():

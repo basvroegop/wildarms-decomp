@@ -1,13 +1,18 @@
-// lowertouch.c -- a finger on the second screen: the menu of a battle, and a few buttons
+// lowertouch.c -- a finger on the second screen: the menu of a battle, the main menu, and a few buttons
 //
-// In a battle a finger does what the game's own menu can do, through the game's own cursor (port/game/lowermenu.c):
+// A finger does what the game's own menus can do, through the game's own cursor (port/game/lowermenu.c):
 //   an icon of the ring     a tap is the direction and the button that says yes. Whoever stays on it reads what it is for, and then letting go does nothing
 //   a line of a list        they are buttons of their own, 8 to 10 mm high on the AYN Thor (lowerlist.c). A tap takes one. When the game would ask nothing more after that,
 //                           not whom it is for either, the first tap only puts the cursor there, and a second one on it, or on "OK", says yes. Whoever stays on
 //                           it puts the cursor there and reads what it is for. Up and down goes through a longer list, which runs on a little when it is let go
 //   a card                  while the game asks for a target: a tap takes it. "All enemies" and "The whole party" when it is for all of them
 //   "Back"                  the button that says no
+//   "Trade"                 the next two lines that are tapped change places
+//   the arrows              the same window for the next member
+//   a tool, "Leader"        whoever has it takes it into their hand; and goes first
+//   the pad                 while a page is open above that has no other below (lowerpad.c): each of its buttons is that of the controller for as long as a finger is on it
 // The buttons that are there everywhere:
+//   "Menu", "Tools"         on the map: they open the main menu and the game's menu with the tools
 //   "Speed"                 what the Speed button does: fast forward on and off, in a battle the next speed. When fast forward is "Off" it becomes twice as fast
 //   "States"                opens the page of the save states, above
 //   "Quick"                 a tap saves. Who holds it until the bar is full and then lets go loads, but not who just rests there
@@ -103,9 +108,11 @@ static lowerSpot_t At( const lowerSheet_t *to, const lowerPage_t *page, int x, i
     return page->At ? page->At( to, x, y ) : nothing;
 }
 
+static unsigned pressedKeys;                     // of the pad, since somebody last asked: a short tap is not lost
+
 static int IsMenus( lowerOn_t what )
 {
-    return what == ON_ICON || what == ON_LINE || what == ON_CARD || what == ON_BACK || what == ON_YES;
+    return ( what >= ON_ICON && what <= ON_YES ) || ( what >= ON_PREVIOUS && what <= ON_TOOL );
 }
 
 static void Down( const lowerSheet_t *to, const lowerPage_t *page, const event_t *e, int isBlack )
@@ -128,6 +135,9 @@ static void Down( const lowerSheet_t *to, const lowerPage_t *page, const event_t
     finger.line = finger.on.what == ON_LINE ? LowerList_Sum( finger.on.number ) : 0;
     finger.hasStopped = LowerList_Stop() && finger.on.what == ON_LINE;
     finger.isDead = isBlack || finger.on.what == ON_NOTHING || Clock_Microseconds() - e->at > OLD || e->x < rim || e->y < rim || e->x >= to->w - rim || e->y >= to->h - rim;
+    if ( finger.on.what == ON_KEY && !finger.isDead ) {
+        pressedKeys |= finger.on.number;
+    }
 }
 
 // The list follows the finger. Its speed is a mean of the last few moves, for a finger that rests before it is lifted leaves the list where it is.
@@ -149,6 +159,14 @@ static void Move( const lowerSheet_t *to, const lowerPage_t *page, int fromY )
 
     if ( finger.isScrolling ) {
         Scroll( finger.y - fromY );
+        return;
+    }
+    if ( finger.on.what == ON_KEY ) {           // a finger may go from one direction to the next
+        now = At( to, page, finger.x, finger.y );
+        if ( now.what == ON_KEY && now.number != finger.on.number ) {
+            finger.on = now;
+            pressedKeys |= now.number;
+        }
         return;
     }
     if ( dx * dx + dy * dy <= slip * slip ) {
@@ -206,6 +224,24 @@ static void LetGo( int held )
     case ON_BACK:
         LowerMenu_Do( DEED_BACK, 0, which );
         break;
+    case ON_PREVIOUS:
+        LowerMenu_Do( DEED_PREVIOUS, 0, which );
+        break;
+    case ON_NEXT:
+        LowerMenu_Do( DEED_NEXT, 0, which );
+        break;
+    case ON_TRADE:
+        LowerMenu_Do( DEED_TRADE, 0, which );
+        break;
+    case ON_TOOL:
+        LowerMenu_Do( DEED_TOOL, n, which );
+        break;
+    case ON_MENU:
+        LowerMenu_Do( DEED_MENU, 0, 0 );
+        break;
+    case ON_PARTY:
+        LowerMenu_Do( DEED_PARTY, 0, 0 );
+        break;
     case ON_SPEED:
         Say( "speed" );
         if ( BattleSpeed_InBattle() ) {
@@ -258,7 +294,7 @@ int LowerTouch_Frame( const lowerSheet_t *to, const lowerPage_t *page, int isBla
             finger.x = e.x;
             finger.y = e.y;
             LowerMenu_Read( &asked );
-            finger.isDead |= !Program_IsPlayed() || setMenuOpen || controllerOpen || ( IsMenus( finger.on.what ) && asked.which != finger.which );
+            finger.isDead |= ( finger.on.what != ON_KEY && ( !Program_IsPlayed() || setMenuOpen || controllerOpen ) ) || ( IsMenus( finger.on.what ) && asked.which != finger.which );
             if ( !finger.isDead ) {
                 Move( to, page, fromY );
             }
@@ -271,6 +307,7 @@ int LowerTouch_Frame( const lowerSheet_t *to, const lowerPage_t *page, int isBla
             }
         }
     }
+    finger.isDead |= finger.on.what == ON_KEY && page != &lowerPadPage;        // it has gone
     held = Clock_HostVBlanks() - finger.beganAt;
     if ( finger.isDown && !finger.isDead ) {
         Hold( held );
@@ -278,11 +315,32 @@ int LowerTouch_Frame( const lowerSheet_t *to, const lowerPage_t *page, int isBla
     return isThere;
 }
 
+void LowerTouch_Forget( void )
+{
+    memset( &finger, 0, sizeof( finger ) );
+    pressedKeys = 0;
+}
+
+unsigned Lower_Keys( void )
+{
+    unsigned keys = pressedKeys | ( finger.isDown && !finger.isDead && finger.on.what == ON_KEY ? finger.on.number : 0 );
+
+    pressedKeys = 0;
+    return keys;
+}
+
 /* ===== The buttons ===== */
 
 int LowerTouch_IsPressed( lowerOn_t what )
 {
     return finger.isDown && !finger.isDead && finger.on.what == what && ( what == ON_QUICK || Clock_HostVBlanks() - finger.beganAt < TAP_AT_MOST );
+}
+
+lowerSpot_t LowerTouch_Pressed( void )
+{
+    static const lowerSpot_t    nothing;
+
+    return finger.isDown && !finger.isDead && ( finger.on.what == ON_KEY || LowerTouch_IsPressed( finger.on.what ) ) ? finger.on : nothing;
 }
 
 int LowerTouch_PressedLine( void )
@@ -312,6 +370,15 @@ static const char *NameOf( lowerOn_t what, int isSmall )
         return "Back";
     case ON_YES:
         return "OK";
+    case ON_TRADE:
+        return "Trade";
+    case ON_PREVIOUS:
+    case ON_NEXT:
+        return "";                              // an arrow
+    case ON_MENU:
+        return "Menu";
+    case ON_PARTY:
+        return "Tools";
     case ON_SPEED:
         snprintf( speed, sizeof( speed ), isSmall ? "%dx" : "Speed %dx", SpeedNow() );
         return speed;
@@ -324,7 +391,8 @@ static const char *NameOf( lowerOn_t what, int isSmall )
 
 unsigned LowerTouch_Key( void )
 {
-    int all[] = { LowerTouch_IsPressed( finger.on.what ) ? finger.on.what : ON_NOTHING, SpeedNow(), Bar() };
+    lowerSpot_t on = LowerTouch_Pressed();
+    int         all[] = { on.what, on.number, SpeedNow(), Bar(), secondButtons };
 
     return Lower_Sum( LOWER_SUM, all, sizeof( all ) );
 }
@@ -354,6 +422,10 @@ void LowerTouch_DrawButton( const lowerSheet_t *to, const lowerButton_t *button,
     }
     if ( bar >= 0 ) {
         Lower_Fill( to, button->x + ( button->w - inside ) / 2, button->y + button->h - ( isSmall ? 3 : 7 ) * by, inside * bar / 16, 2 * by, 0xF8F8F8 );
+    }
+    if ( button->what == ON_PREVIOUS || button->what == ON_NEXT ) {
+        Lower_Arrow( to, button->x + button->w / 2, button->y + button->h / 2, 6 * by, button->what == ON_NEXT ? ARROW_RIGHT : ARROW_LEFT );
+        return;
     }
     Lower_Write( to, button->x + ( button->w - (int)strlen( name ) * MENU_LETTER_STEP * by ) / 2, y, button->what == ON_SPEED && SpeedNow() > 1 ? LETTERS_DONE : LETTERS_WHITE, name );
 }

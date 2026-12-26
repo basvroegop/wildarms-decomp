@@ -53,6 +53,7 @@
 //     map SIZE NAME                writes a map of every room here, SIZE dots for a tile, and a text with what is marked; SIZE 0:
 //                                  only the text (mapsheet.c)
 //     services NAME                a tool: NAME gets who has something to offer, of all maps, as the flags of the game are (mapsheet.c)
+//     slowmaps 0|1                 the page of the world reads one map of the disc in a frame, as on a slow machine
 //     maplook LOOK ALL             the player's maps in another look (mapdraw.h: 0 or 1); ALL 1: also what has not been seen
 //     include FILE                 stop         fail TEXT
 //
@@ -811,7 +812,8 @@ static int Step( const char *text )
         return frames >= value + RELEASE_FRAMES;
     }
     if ( !strcmp( word, "row" ) ) {
-        if ( frames % ROW_FRAMES == 0 && !strncmp( SetMenu_UnderCursor(), p, strlen( p ) ) ) {
+        Expand( p, other, sizeof( other ) );
+        if ( frames % ROW_FRAMES == 0 && !strncmp( SetMenu_UnderCursor(), other, strlen( other ) ) ) {
             return 1;
         }
         playButtons = frames % ROW_FRAMES < 4 ? BUTTON_DOWN : 0;
@@ -1152,6 +1154,11 @@ static int Step( const char *text )
         TakeValue( TakeValue( p, &value ), &all );
         mapLook = value;
         mapAll = all;
+        return 1;
+    }
+    if ( !strcmp( word, "slowmaps" ) ) {
+        TakeValue( p, &value );
+        mapSlow = value;
         return 1;
     }
     if ( !strcmp( word, "say" ) ) {

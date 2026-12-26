@@ -270,27 +270,29 @@ def battle_speed(job):
 
 # ===== 08: maps =====
 
-MAPS = ' --small-map=upperright --large-map=on --map-rooms=whole --map-chests=hidden --map-people --map-shops=all --map-count'
+# the films show what the port does by itself: only where one has been. WHOLE is for the pictures of all rooms
+MAPS = ' --small-map=upperright --large-map=on --map-rooms=seen --map-chests=hidden --map-people --map-shops=all --map-count'
+WHOLE = MAPS.replace('rooms=seen', 'rooms=whole')
 
 
-def pictures_of_maps(job, base):
+def pictures_of_maps(job, base, whole):
     job.film(base, master=1)
     job.picture(job.frame(base, 120), job.name + '-small', 'The small map in the corner')
     job.picture(job.frame(base, 265), job.name + '-large', 'The large map of where one is', best=1)
-    job.picture(job.frame(base, 390), job.name + '-all', 'All rooms of the place and how they hang together')
+    job.picture(job.frame(whole, 390), job.name + '-all', 'All rooms of the place and how they hang together')
 
 
 @scene('08/town', 'The small map of a town, the large one, and all of its houses', 'maps', options=WIDE + MAPS, names=ADLEHYDE | dict(route='up 110'))
 def map_town(job):
-    pictures_of_maps(job, job.run())
-    small = job.run(options=WIDE + ' --small-map=upperright --map-rooms=whole --map-people --map-shops=all --map-look=flat', more='-flat')
+    pictures_of_maps(job, job.run(), job.run(options=WIDE + WHOLE, more='-whole'))
+    small = job.run(options=WIDE + ' --small-map=upperright --map-rooms=seen --map-people --map-shops=all --map-look=flat', more='-flat')
     job.picture(job.frame(small, 120), '08/town-small-flat', 'The small map drawn flat')
 
 
 @scene('08/dungeon', 'A dungeon: the small map, the room, all rooms with their chests', 'maps', options=WIDE + MAPS, names=place(0, (37, 256, 496, 0), 1, route='up 110'))
 def map_dungeon(job):
-    whole, explored = job.run(), job.run(options=WIDE + MAPS.replace('rooms=whole', 'rooms=seen'), more='-explored')
-    pictures_of_maps(job, whole)
+    explored, whole = job.run(), job.run(options=WIDE + WHOLE, more='-whole')
+    pictures_of_maps(job, explored, whole)
     job.picture(job.frame(whole, 570), '08/dungeon-room', 'Another room, looked at from all rooms: two chests')
     job.compare(job.frame(explored, 390), 'Explored areas', job.frame(whole, 390), 'Whole map', '08/dungeon-explored-whole', 'All rooms: only those one has been in, or everything')
 
@@ -330,7 +332,7 @@ def idle(job):
 
 # ===== 06: two screens =====
 
-BOTH = WIDE + ' --second=1240x1080 --second-screen --large-map=on --map-rooms=whole --map-chests=hidden --map-people --map-shops=all --map-count'
+BOTH = WIDE + ' --second=1240x1080 --second-screen --large-map=on --map-rooms=seen --map-chests=hidden --map-people --map-shops=all --map-count'
 
 
 def on_two(job, base, *moments):

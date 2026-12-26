@@ -1,0 +1,306 @@
+# mainorders.play -- something done in every window of the main menu, with a finger on the second screen or with the buttons: the lines are to be the same
+#     slot=N name=PATH fingers=0|1
+include port/tests/load.play
+wait 60
+random 3
+include port/tests/lower/full.play
+poke gameState+0x18:2 = 50                      # Rudy's HP and
+poke gameState+0x4c:2 = 100                     # Jack's
+let sound : gameSettings:1
+let icon : mainMenuRing+2:s2
+let ring : mainMenuRing:s2
+let tools : partyMenuRing:s2
+if fingers == 1
+    finger-lower menu
+    until ring == 1 max 60
+    wait 30
+    finger-lower icon 0                         # Item: a Heal Berry for Jack
+    wait 12
+    finger-lower line 0
+    wait 12
+    finger-lower card 1
+    wait 40
+    finger-lower back
+    wait 12
+    say one used
+    include port/tests/lower/mainshow.play
+    finger-lower trade
+    wait 8
+    finger-lower line 3
+    wait 8
+    finger-lower line 8
+    wait 12
+    say two traded
+    include port/tests/lower/mainshow.play
+    finger-lower back
+    wait 12
+    finger-lower line 1                         # Arrange
+    wait 12
+    say arranged
+    include port/tests/lower/mainshow.play
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 20
+    finger-lower icon 1                         # Skill: Heal for Rudy
+    wait 12
+    finger-lower card 2
+    wait 12
+    finger-lower line 5
+    wait 12
+    finger-lower card 0
+    wait 40
+    finger-lower back
+    wait 12
+    finger-lower trade
+    wait 8
+    finger-lower line 6
+    wait 8
+    finger-lower line 9
+    wait 12
+    finger-lower previous
+    wait 12
+    finger-lower previous                       # Rudy's ARMs
+    wait 12
+    finger-lower trade
+    wait 8
+    finger-lower line 0
+    wait 8
+    finger-lower line 2
+    wait 12
+    say skills
+    include port/tests/lower/mainshow.play
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 20
+    finger-lower icon 2                         # Equip
+    wait 12
+    finger-lower card 0
+    wait 12
+    finger-lower line 1
+    wait 12
+    finger-lower line 4
+    wait 20
+    finger-lower next                           # and Jack's best
+    wait 12
+    finger-lower line 5
+    wait 8
+    say not yet
+    include port/tests/lower/mainshow.play
+    finger-lower line 5
+    wait 20
+    say equipped
+    include port/tests/lower/mainshow.play
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 20
+    finger-lower icon 3                         # Auto Battle
+    wait 12
+    finger-lower card 2
+    wait 12
+    finger-lower line 4
+    wait 12
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 20
+    finger-lower icon 7                         # Options
+    wait 12
+    finger-lower line 1
+    wait 12
+    finger-lower line 2
+    wait 12
+    finger-lower back
+    wait 12
+    finger-lower line 4
+    wait 12
+    finger-lower line 3
+    wait 12
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 20
+    finger-lower back
+else
+    press triangle
+    until ring == 1 max 60
+    wait 30
+    press cross                                 # Item: a Heal Berry for Jack
+    wait 12
+    press cross
+    press cross
+    wait 12
+    press right
+    press cross
+    wait 40
+    press circle
+    wait 12
+    say one used
+    include port/tests/lower/mainshow.play
+    press down
+    press right
+    press cross
+    press down
+    press down
+    press down
+    press left
+    press cross
+    wait 12
+    say two traded
+    include port/tests/lower/mainshow.play
+    press circle
+    wait 12
+    press down
+    press cross
+    wait 12
+    say arranged
+    include port/tests/lower/mainshow.play
+    press circle
+    wait 12
+    press circle
+    wait 20
+    press down                                  # Skill: Heal for Rudy
+    press cross
+    wait 12
+    press down
+    press right
+    press cross
+    wait 12
+    press down
+    press down
+    press right
+    press cross
+    press cross
+    wait 12
+    press cross
+    wait 40
+    press circle
+    wait 12
+    press down
+    press left
+    press cross
+    press down
+    press right
+    press cross
+    wait 12
+    press l1
+    wait 12
+    press l1
+    wait 12
+    press cross
+    press down
+    press down
+    press cross
+    wait 12
+    say skills
+    include port/tests/lower/mainshow.play
+    press circle
+    wait 12
+    press circle
+    wait 20
+    press down                                  # Equip
+    press cross
+    wait 12
+    loop 2
+        press left
+    end
+    press cross
+    wait 12
+    press down
+    press cross
+    wait 12
+    loop 4
+        press down
+    end
+    press cross
+    wait 20
+    press r1                                    # and Jack's best
+    wait 12
+    loop 5
+        press down
+    end
+    say not yet
+    include port/tests/lower/mainshow.play
+    press cross
+    wait 20
+    say equipped
+    include port/tests/lower/mainshow.play
+    press circle
+    wait 12
+    press circle
+    wait 20
+    press right                                 # to the next column and up again: Auto Battle
+    press up
+    press up
+    press cross
+    wait 12
+    loop 2
+        press right
+    end
+    press cross
+    wait 12
+    loop 4
+        press down
+    end
+    press cross
+    wait 12
+    press circle
+    wait 12
+    press circle
+    wait 20
+    press right                                 # Options
+    press down
+    press cross
+    wait 12
+    press down
+    press cross
+    wait 12
+    press down
+    press down
+    press cross
+    wait 12
+    press circle
+    wait 12
+    press down
+    press down
+    press down
+    press cross
+    wait 12
+    press down
+    press down
+    press right
+    press cross
+    wait 12
+    press circle
+    wait 12
+    press circle
+    wait 20
+    press circle
+end
+until running !& 4 max 60
+wait 30
+say plans and options
+include port/tests/lower/mainshow.play
+if fingers == 1
+    finger-lower tools
+    until tools != 0 max 60
+    wait 30
+    finger-lower tool 6                         # Jack's second tool,
+    wait 12
+    finger-lower tool 9                         # and he leads
+else
+    press start
+    until tools != 0 max 60
+    wait 30
+    press down
+    press right
+    wait 12
+    press cross
+end
+until running !& 4 max 120
+wait 60
+say tools
+include port/tests/lower/mainshow.play
+stop

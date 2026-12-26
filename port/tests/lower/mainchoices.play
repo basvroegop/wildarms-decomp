@@ -1,0 +1,57 @@
+# mainchoices.play -- "Main menu" is changed in the settings while the items are open: to "In-game", where a finger below does nothing and the buttons work,
+# and back, where a finger chooses again; $name-STEP.png and $name-STEP-lower.png     slot=N name=PATH option=Main
+include port/tests/load.play
+wait 60
+random 3
+include port/tests/lower/full.play
+let ring : mainMenuRing:s2
+let first : gameState+0x174:1
+let a = first
+finger-lower menu
+until ring == 1 max 60
+wait 30
+finger-lower icon 0
+wait 12
+finger-lower trade
+wait 8
+finger-lower line 0                             # one is held meanwhile
+wait 8
+shot $name-list.png
+shot-lower $name-list-lower.png
+include port/tests/lower/switch.play
+shot $name-above.png
+shot-lower $name-above-lower.png
+finger-lower at 900 300                         # where the list was
+wait 8
+finger-lower at 100 1040                        # and its "Back"
+wait 8
+if first != a
+    fail a finger did something in a menu that is above
+end
+press circle                                    # it is held no longer
+wait 8
+press down
+wait 8
+include port/tests/lower/switch.play
+shot $name-again.png
+shot-lower $name-again-lower.png
+finger-lower trade
+wait 8
+finger-lower line 0
+wait 8
+finger-lower line 4
+wait 12
+if first == a
+    fail a finger does nothing any more
+end
+include port/tests/lower/switch.play
+press circle
+wait 20
+press circle
+wait 20
+press circle
+until ring == 0 max 60
+wait 20
+shot $name-closed.png
+shot-lower $name-closed-lower.png
+stop

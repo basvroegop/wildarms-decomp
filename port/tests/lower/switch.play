@@ -1,0 +1,7 @@
+# switch.play -- the other choice of an option of the port's settings: $option is how its line begins
+press l3+r3
+wait 5
+row $option
+press right
+press circle
+wait 12

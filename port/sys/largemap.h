@@ -14,6 +14,7 @@ void MapWorld_Run( const mapView_t *view, seenMap_t *explored );
 void Lower_SeeMap( const mapView_t *view, seenMap_t *seen, const mapDrawing_t *how );
 void MapWorld_Signs( const mapView_t *view, seenMap_t *seen, const mapDrawing_t *to, int by, int isNew );
 void MapWorld_Explore( const mapView_t *view, seenMap_t *explored );         // the party is there now
+void MapWorld_ReadAhead( void );                // what the page tells of the places, a bit in each frame
 
 // The two that LargeMap_Run goes to and fro between, on a page that is open. They end when the player leaves them: PAGE_BACK, PAGE_ON.
 pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how, int isPartys );   // view->bounds

@@ -7,6 +7,7 @@
 enum {
     PAGE_ALL,                           // the whole menu; an option with this one has no line in it
     PAGE_SCREEN,
+    PAGE_SECOND,                        // the second screen: only where there is one (port/sys/lower.c)
     PAGE_SOUND,
     PAGE_CONTROLLER,
     PAGE_MAP,
@@ -22,5 +23,7 @@ void SetMenu_AskPage( int page );       // opens it at the next moment the game 
 int  SetMenu_TakeOriginal( void );      // the page on which the line for the game's own one was chosen, once; else 0
 
 int  MainMenu_HasDrawn( const unsigned long *word );    // is this of an icon of the port's in the main menu (port/game/mainmenu.c)
+void MainMenu_PutOn( int place );                       // the cursor of the main menu
+int  MainMenu_Place( void );                            // where it is
 
 #endif

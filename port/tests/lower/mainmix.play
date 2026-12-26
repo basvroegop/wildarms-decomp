@@ -1,0 +1,239 @@
+# mainmix.play -- the main menu below with a finger and the buttons by turns, and what a finger there is not to do
+#     slot=N name=PATH
+include port/tests/load.play
+wait 60
+random 3
+include port/tests/lower/full.play
+poke gameState+0x18:2 = 50                      # Rudy's HP and
+poke gameState+0x4c:2 = 100                     # Jack's
+let hp : gameState+0x18:2
+let ring : mainMenuRing:s2
+let icon : mainMenuRing+2:s2
+let depth : windowStackDepth:s2
+let first : gameState+0x174:1
+let second : gameState+0x175:1
+let count : gameState+0x274:1
+let plan : gameState+0x42:1                     # Rudy's
+
+# opened by a finger, closed by a button, and the other way round
+finger-lower menu
+until ring == 1 max 60
+wait 30
+press circle
+until ring == 0 max 60
+wait 30
+press triangle
+until ring == 1 max 60
+wait 30
+finger-lower back
+until ring == 0 max 60
+wait 30
+finger-lower menu
+until ring == 1 max 60
+wait 30
+
+# the cursor goes where the finger stays, and nothing opens
+finger-lower icon 2 40
+wait 8
+if icon != 2
+    fail the cursor does not go to the icon that a finger stays on
+end
+if ring != 1
+    fail a finger that stayed on an icon has opened it
+end
+finger-lower rest icon 1
+finger-lower at 900 700 100 700 10              # one that slides away from it does nothing either
+finger-lower lift
+wait 8
+if ring != 1
+    fail a finger that slid away has opened something
+end
+press up                                        # and the buttons go on from there
+wait 4
+press up
+wait 8
+if icon != 0
+    fail the buttons do not go on where the finger was
+end
+
+# Item with the button, the target with left and right, and back with a finger
+press cross
+wait 16
+finger-lower line 0
+wait 16
+press right
+wait 8
+press left
+wait 8
+press cross
+wait 30
+if hp == 50
+    fail the berry was not for Rudy
+end
+let left = count
+finger-lower at 620 700                         # the panel below the party: nothing
+wait 8
+if count != left
+    fail a tap on the panel has used an item
+end
+finger-lower back
+wait 16
+
+# "Trade": the first by a finger, then "Back" lets it go; the first by a finger and the second by the buttons; and the same one twice is no trade
+let a = first
+let b = second
+finger-lower trade
+wait 8
+finger-lower line 0
+wait 8
+finger-lower back
+wait 8
+if first != a
+    fail an item has changed its place after "Back"
+end
+finger-lower trade
+wait 8
+finger-lower trade                              # and once more: not after all
+wait 8
+finger-lower line 0
+wait 16
+finger-lower back                               # so that was to use it
+wait 16
+finger-lower trade
+wait 8
+finger-lower line 0
+wait 8
+press right
+press cross
+wait 8
+if first != b
+    fail two items have not changed places
+end
+if second != a
+    fail two items have not changed places
+end
+finger-lower trade
+wait 8
+finger-lower line 0
+wait 8
+finger-lower line 0
+wait 12
+if first != b
+    fail an item has changed places with itself
+end
+shot-lower $name-itself-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 20
+if ring != 1
+    fail the items do not close
+end
+
+# a window closes while a finger is on something in it
+finger-lower icon 3
+wait 16
+finger-lower card 0
+wait 16
+let was = plan
+finger-lower rest line 3
+press circle
+finger-lower lift
+wait 16
+if plan != was
+    fail a finger has done something in a window that was closed
+end
+finger-lower card 0
+wait 16
+
+# a save state, with a window open; the screen goes, and comes back with another size
+state keep 0
+wait 8
+finger-lower back
+wait 12
+finger-lower back
+wait 20
+finger-lower back
+until ring == 0 max 60
+wait 20
+state take 0
+wait 30
+if ring == 0
+    fail the save state is without the menu
+end
+finger-lower line 2
+wait 12
+if plan == was
+    fail a finger does nothing after a save state
+end
+display 0 0
+wait 20
+press circle
+wait 12
+display 640 480
+wait 20
+shot-lower $name-small-lower.png
+finger-lower back
+wait 20
+display 1240 1080
+wait 20
+if ring != 1
+    fail there is no way back
+end
+
+# the pages above, with the pad: Options, "Screen", and the port's own three
+finger-lower icon 7
+wait 16
+finger-lower line 5
+wait 40
+shot $name-screen.png
+shot-lower $name-pad-lower.png
+finger-lower key 0x40                           # down
+wait 8
+finger-lower key 0x2000
+wait 40
+finger-lower back
+wait 20
+loop 2
+    finger-lower icon 6
+    until screens == 0 max 60
+    wait 40
+    shot $name-states.png
+    finger-lower key 0x2000
+    wait 40
+    finger-lower icon 8
+    wait 40
+    finger-lower key 0x40
+    wait 8
+    finger-lower key 0x2000
+    wait 40
+end
+finger-lower icon 5
+wait 40
+shot $name-achievements.png
+finger-lower key 0x2000
+wait 40
+if ring != 1
+    fail the pages above do not come back to the menu
+end
+finger-lower back
+until running !& 4 max 60
+wait 30
+
+# the tools: up and down by the buttons, a tool and "Leader" by a finger; whoever leads is there on the map
+let leader : gameState+8:2
+finger-lower tools
+until running & 4 max 60
+wait 30
+press down
+wait 8
+finger-lower tool 1                             # Rudy's second one, though the cursor is on Jack
+wait 16
+finger-lower tool 14
+until running !& 4 max 60
+wait 60
+if leader != 2
+    fail Cecilia does not lead
+end
+shot-lower $name-leader-lower.png
+stop

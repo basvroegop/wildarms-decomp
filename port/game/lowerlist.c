@@ -1,8 +1,10 @@
-// lowerlist.c -- what a window of a battle's menu has to choose from, for the page that the second screen makes of it (port/sys/lowerlist.c)
+// lowerlist.c -- what a window of a battle's menu or of the main menu has to choose from, for the page that the second screen makes of it (port/sys/lowerlist.c)
 //
-// The items, the ARMs, Fast Draws and spells, the Forces, the equipment and the list for one slot of it, the plans of Auto Battle and the order of the party.
-// Everything here only reads: the lists and the cursor are the game's, what can be used is asked of the game's own functions, and the words and small pictures are
-// those that its windows show (Btl_ItemWinDraw and the others).
+// The items, the ARMs, Fast Draws and spells, the Forces, the equipment and the list for one slot of it, the plans of Auto Battle and the order of the party; and in
+// the main menu also the Options with most of their pages and the places for Teleport. Everything here only reads: the lists and the cursor are the game's, what can be
+// used is asked of the game's own functions, and the words and small pictures are those that its windows show (Btl_ItemWinDraw, Menu_ItemWinDraw and the others).
+//
+// Outside a battle nobody uses ARMs or Fast Draws. The game shows them half as bright; here they are as bright as all else, for there they are read about.
 #include "common.h"
 #include "main/main.h"
 #include "main/btl_armhit.h"
@@ -11,6 +13,13 @@
 #include "main/btl_memberwin.h"
 #include "main/btl_menu.h"
 #include "main/btl_unit.h"
+#include "main/game_item.h"
+#include "main/game_spell.h"
+#include "main/menu_item.h"
+#include "main/menu_main.h"
+#include "main/menu_optionpage.h"
+#include "main/menu_skill.h"
+#include "main/menu_status.h"
 #include "../include/lower.h"
 #include "words.h"
 
@@ -30,6 +39,8 @@
 #define ICONS_PAGE      832                     // the sheets of the small pictures in video memory
 #define WORDS_PAGE      896
 #define WORDS_COLOURS   960, 263
+#define PLACES_FIRST    64                      // where the places for Teleport are in menuListIds (menu_optionpage.c)
+#define ROW_OF_BATTLE   2                       // of the page "Cursor": from here on it is about the ring in a battle
 
 extern int snprintf( char *text, unsigned size, const char *format, ... );
 
@@ -37,24 +48,48 @@ static const u8 kinds[11] = {
     [MENU_ITEM] = LIST_ITEMS, [MENU_SKILL] = LIST_SKILLS, [MENU_EQUIP] = LIST_EQUIP, [BTLWIN_EQUIP_LIST] = LIST_GEAR, [MENU_AUTO_BATTLE] = LIST_PLANS, [MENU_UNIT] = LIST_ORDER,
     [MENU_FORCE] = LIST_FORCES
 };
+static const u8 kindsOfField[MAINWIN_TOOLS] = {
+    [MENU_ITEM] = LIST_ITEMS, [MAINWIN_ITEM_MENU] = LIST_WAYS, [MENU_SKILL] = LIST_SKILLS, [MENU_EQUIP] = LIST_EQUIP, [MAINWIN_EQUIP_LIST] = LIST_GEAR,
+    [MENU_AUTO_BATTLE] = LIST_PLANS, [MENU_OPTIONS] = LIST_OPTIONS
+};
 
 /* ===== Which window ===== */
+
+static s32 IsField( void )
+{
+    return LowerMenu_Now() == MENU_OF_FIELD;
+}
+
+static lowerListKind_t KindOf( s32 window )
+{
+    if ( !IsField() ) {
+        return window < 11 ? kinds[window] : LIST_NONE;
+    }
+    if ( LowerMain_IsAbove( window ) ) {
+        return LIST_NONE;
+    }
+    if ( window == MAINWIN_OPTION_PAGE ) {
+        return mainMenuWindows[window].mode == OPTION_TELEPORT ? LIST_PLACES : LIST_CHOICES;
+    }
+    return window < MAINWIN_TOOLS ? kindsOfField[window] : LIST_NONE;
+}
 
 // The one that asks now: it has the focus, and the ring of commands is away.
 static const menuWindow_t *Window( lowerListKind_t *kind )
 {
-    s32 i;
+    lowerMenu_t now = LowerMenu_Now();
+    s32         i;
 
     *kind = LIST_NONE;
-    if ( !( runFlags & RUNF_BATTLE ) || btlLoadState != -1 || !( runFlags & RUNF_MENU ) || ( runFlags & RUNF_NO_WINDOWS )
-         || ( battleMenuRing.state != 2 && battleMenuRing.state != 4 ) ) {
+    if ( ( now != MENU_OF_BATTLE || ( battleMenuRing.state != 2 && battleMenuRing.state != 4 ) ) && ( now != MENU_OF_FIELD || mainMenuRing.state != 2 ) ) {
         return NULL;
     }
-    for ( i = 0; i < 11; i++ ) {
-        const menuWindow_t *win = &battleMenuWindows[i];
+    for ( i = 0; i <= MAINWIN_OPTION_PAGE; i++ ) {
+        lowerListKind_t     is = KindOf( i );
+        const menuWindow_t  *win = now == MENU_OF_FIELD ? &mainMenuWindows[i] : &battleMenuWindows[i];
 
-        if ( kinds[i] != LIST_NONE && ( win->flags & WINF_FOCUS ) && ( win->flags & WINF_SHOWN ) && win->panel.state == PANEL_OPEN ) {
-            *kind = kinds[i];
+        if ( is != LIST_NONE && ( win->flags & WINF_FOCUS ) && ( win->flags & WINF_SHOWN ) && win->panel.state == PANEL_OPEN ) {
+            *kind = is;
             return win;
         }
     }
@@ -69,15 +104,20 @@ lowerListKind_t LowerList_Kind( void )
     return kind;
 }
 
+static const menuState_t *State( void )
+{
+    return IsField() ? &mainMenuState : &battleMenuState;
+}
+
 static s32 Member( void )
 {
-    return partyList.ids[menuState->slot];
+    return ( IsField() ? &gameState.party : &partyList )->ids[State()->slot];
 }
 
 // Whose skills they are.
 static s32 SkillsOf( const menuWindow_t *win )
 {
-    return win->flags & FOR_BULLETS ? CHAR_RUDY : Member();
+    return ( win->flags & FOR_BULLETS ) && !IsField() ? CHAR_RUDY : Member();       // in the field the game has made them the one whose turn it is, and with a Secret Sign that is Jack
 }
 
 static s32 IsSecond( lowerListKind_t kind, const menuWindow_t *win )
@@ -116,6 +156,16 @@ static void PutItem( lowerOption_t *to, s32 id )
     Name( to, itemNames[id]->name );
 }
 
+static s32 CanUseItem( s32 number )
+{
+    s32 id = menuListIds[number];
+
+    if ( IsField() ) {
+        return Game_IsItemUsable( id ) != 0 && Menu_CanUseItemHere( id ) != 0;
+    }
+    return Btl_GetItemCountLeft( number ) != 0 && Menu_CanUseItem( id ) != 0;
+}
+
 static void PutListed( s32 number, lowerOption_t *to )
 {
     s32 id = menuListIds[number];
@@ -124,14 +174,17 @@ static void PutListed( s32 number, lowerOption_t *to )
         return;
     }
     PutItem( to, id );
-    to->isGrey = Btl_GetItemCountLeft( number ) == 0 || Menu_CanUseItem( id ) == 0;
-    snprintf( to->parts[0].text, sizeof( to->parts[0].text ), "%d", (int)Btl_GetItemCountLeft( number ) );
+    to->isGrey = !CanUseItem( number );
+    snprintf( to->parts[0].text, sizeof( to->parts[0].text ), "%d", IsField() ? menuListCounts[number] : (int)Btl_GetItemCountLeft( number ) );
 }
 
 static s32 CanUseSkill( const menuWindow_t *win, s32 number )
 {
     s32 id = menuListIds[number], who = Member();
 
+    if ( IsField() ) {
+        return id != NOBODY && ( ( win->flags & FOR_BULLETS ) || ( who == CHAR_CECILIA && Game_IsSpellUsable( id ) != 0 && Game_CanCastSpell( id ) != 0 && Menu_CanCastSpellHere( id ) != 0 ) );
+    }
     return id != NOBODY && ( ( win->flags & FOR_BULLETS ) || ( Btl_IsSkillUsable( id, who ) != 0 && Btl_CanAffordSkill( number, id, who ) != 0 ) );
 }
 
@@ -143,7 +196,7 @@ static void PutSkill( const menuWindow_t *win, s32 number, lowerOption_t *to )
         return;
     }
     to->isThere = 1;
-    to->isGrey = !CanUseSkill( win, number );
+    to->isGrey = !CanUseSkill( win, number ) && ( !IsField() || who == CHAR_CECILIA );
     to->icon = who == CHAR_RUDY ? Icon( 0x104, 2 ) : who == CHAR_JACK ? Icon( 0x105, 0 ) : id >> 4 & 1 ? Icon( 0x107, 11 ) : Icon( 0x106, 1 );
     Name( to, skillNameTables[who][id] + 1 );
     if ( who == CHAR_RUDY ) {
@@ -184,6 +237,17 @@ static void PutForce( s32 number, lowerOption_t *to )
     Name( to, forceNames[IsForceKnown( number ) ? Member() * 4 + number : 12] );
 }
 
+void LowerList_PutEquipped( int who, int slot, lowerOption_t *to )
+{
+    const gameChar_t *ch = &gameState.chars[who];
+
+    to->look = -1;
+    if ( ch->equip[slot] >= 0 ) {
+        PutItem( to, ch->equip[slot] );
+    }
+    to->label = Word( 80, slot * 8, 32 );
+}
+
 static void PutSlot( s32 number, lowerOption_t *to )
 {
     const gameChar_t *ch = &gameState.chars[Member()];
@@ -194,10 +258,8 @@ static void PutSlot( s32 number, lowerOption_t *to )
         to->label = Word( 176, 0, 72 );         // "Optimum"
         return;
     }
-    if ( ch->equip[number] >= 0 ) {
-        PutItem( to, ch->equip[number] );
-    }
-    to->label = Word( 80, number * 8, 32 );
+    LowerList_PutEquipped( Member(), number, to );
+    to->isThere = 1;
 }
 
 static void PutGear( s32 number, lowerOption_t *to )
@@ -238,26 +300,87 @@ static void PutMember( const menuWindow_t *win, s32 number, lowerOption_t *to )
     }
 }
 
+static void PutWay( s32 number, lowerOption_t *to )
+{
+    const menuEntry_t *entry = itemMenuEntries[number];
+
+    to->isThere = 1;
+    to->icon = Icon( entry->row * 20 + entry->col, entry->palette );
+    Name( to, entry->text );
+}
+
+static void PutLine( s32 number, lowerOption_t *to )
+{
+    const char *name, *help;
+
+    to->isThere = Option_ReadLine( number, &to->icon, &name, &help, &to->isGrey );
+    if ( to->isThere ) {
+        Name( to, name );
+    }
+}
+
+static void PutChoice( const menuWindow_t *win, s32 number, lowerOption_t *to )
+{
+    s32 isSet;
+
+    to->isThere = 1;
+    if ( win->mode == OPTION_MVS ) {
+        isSet = gameSettings.battleView == number;
+        Name( to, mvsLabels[number] + 1 );
+    } else if ( win->mode == OPTION_SOUND ) {
+        isSet = gameSettings.soundMode == number;
+        Name( to, soundLabels[number] + 1 );
+    } else if ( number < ROW_OF_BATTLE ) {
+        isSet = gameSettings.cursorMemory == number;
+        Name( to, cursorLabels[number] + 1 );
+    } else {
+        isSet = gameSettings.cmdCursorFixed == number - ROW_OF_BATTLE;
+        Name( to, cmdCursorLabels[number - ROW_OF_BATTLE] + 1 );
+    }
+    to->icon = isSet ? Icon( 300, 2 ) : Icon( 301, 3 );
+}
+
+static void PutPlace( s32 number, lowerOption_t *to )
+{
+    to->isThere = 1;
+    Name( to, placeNames[menuListIds[PLACES_FIRST + number]] );
+}
+
 // Whether the game asks nothing more when it is chosen: no target, no second spell, and no "OK?".
 static s32 IsLast( lowerListKind_t kind, const menuWindow_t *win, s32 number )
 {
-    s32 who = Member(), id = menuListIds[number];
+    s32 who = Member(), id = menuListIds[number], isField = IsField();
 
     switch ( kind ) {
     case LIST_ITEMS:
-        return menuListCounts[number] != 0 && id != ITEM_BULLET_CLIP && Btl_GetItemCountLeft( number ) != 0 && Menu_CanUseItem( id ) != 0 && Menu_GetItemTarget( id ) == 0;
+        return menuListCounts[number] != 0 && id != ITEM_BULLET_CLIP && !( isField && id == ITEM_SECRET_SIGN ) && CanUseItem( number )
+               && ( isField ? Game_GetItemTarget( id ) : Menu_GetItemTarget( id ) ) == 0;
     case LIST_SKILLS:
         if ( number >= SKILLS_MOST || !CanUseSkill( win, number ) ) {
             return 0;
+        }
+        if ( isField && !( win->flags & FOR_BULLETS ) ) {
+            return Game_GetSpellTarget( id ) == 0 && id != SPELL_TELEPORT;
         }
         return ( win->flags & FOR_BULLETS ) || ( Btl_GetSkillTarget( id, who ) == 0 && win->mode != FIRST_SPELL );
     case LIST_FORCES:
         return CanUseForce( number ) && ( number == 1 || ( number == 2 && who != CHAR_JACK ) );
     case LIST_EQUIP:
         return number == EQUIP_SLOTS && !( gameState.chars[who].states & IS_LOCKED );       // it puts on three things at once
+    case LIST_PLACES:
+        return 1;
     default:
         return 0;
     }
+}
+
+int LowerList_IsToTake( int number )
+{
+    lowerListKind_t     kind;
+    const menuWindow_t  *win = Window( &kind );
+
+    (void)number;
+    return kind != LIST_SKILLS || !IsField() || ( win->flags & FOR_BULLETS ) || Member() == CHAR_CECILIA;
 }
 
 int LowerList_IsLast( int number )
@@ -299,6 +422,18 @@ void LowerList_ReadOption( int number, lowerOption_t *to )
     case LIST_ORDER:
         PutMember( win, number, to );
         break;
+    case LIST_WAYS:
+        PutWay( number, to );
+        break;
+    case LIST_OPTIONS:
+        PutLine( number, to );
+        break;
+    case LIST_CHOICES:
+        PutChoice( win, number, to );
+        break;
+    case LIST_PLACES:
+        PutPlace( number, to );
+        break;
     }
     to->isLast = IsLast( kind, win, number );
 }
@@ -308,7 +443,7 @@ void LowerList_ReadOption( int number, lowerOption_t *to )
 // The help of the game is one line. In that of a plan code 1 puts in what the member's skills are called; code 0x11 is another colour.
 // '~' and '^' are brackets round a name. The game draws its help with the letters of the program (fontGlyphs), where '~' is the one that opens; the page has those
 // of the font page, where it is the one that closes. So the two change places here.
-static void Copy( char to[LOWER_HELP], const char *text )
+void LowerList_CopyHelp( char to[LOWER_HELP], const char *text )
 {
     s32 at = 0;
 
@@ -330,6 +465,9 @@ static const char *HelpOf( lowerListKind_t kind, const menuWindow_t *win, s32 nu
 {
     static const char *const    places[] = { "Who comes first?", "Who comes second?", "Who comes third?" };
     const gameChar_t            *ch = &gameState.chars[Member()];
+    lowerSprite_t               icon;
+    const char                  *name, *help;
+    int                         isGrey;
 
     switch ( kind ) {
     case LIST_ITEMS:
@@ -346,8 +484,46 @@ static const char *HelpOf( lowerListKind_t kind, const menuWindow_t *win, s32 nu
         return autoBattleHelp[Member() * PLANS + number];
     case LIST_ORDER:
         return win->mode < ORDER_IS_MADE ? places[win->mode] : NULL;
+    case LIST_WAYS:
+        return itemMenuHelp[number];
+    case LIST_OPTIONS:
+        return Option_ReadLine( number, &icon, &name, &help, &isGrey ) ? help : NULL;
+    case LIST_CHOICES:
+        return win->mode == OPTION_MVS ? "How a battle is seen." : win->mode == OPTION_CURSOR ? ( number < ROW_OF_BATTLE ? "In the menus." : cmdCursorLabel + 1 ) : optionHelp[win->mode];
+    case LIST_PLACES:
+        return "Where to?";
     default:
         return NULL;
+    }
+}
+
+static const char *TitleOf( lowerListKind_t kind, const menuWindow_t *win )
+{
+    switch ( kind ) {
+    case LIST_ORDER:
+        return btlCmdCaptions[UNIT_CAPTION];
+    case LIST_ITEMS:
+        return IsField() ? "Items" : NULL;
+    case LIST_WAYS:
+        return "Items";
+    case LIST_OPTIONS:
+        return "Options";
+    case LIST_CHOICES:
+        return optionEntries[win->mode]->text;
+    case LIST_PLACES:
+        return "Teleport";
+    default:
+        return NULL;
+    }
+}
+
+static void ReadWho( lowerMember_t *to, s32 slot )
+{
+    lowerMember_t   party[PARTY_MOST];
+    s32             count = Lower_ReadParty( party );       // in a battle from left to right, the first at the right
+
+    if ( slot < count ) {
+        *to = party[IsField() ? slot : count - 1 - slot];
     }
 }
 
@@ -362,8 +538,7 @@ static s32 Used( lowerListKind_t kind, s32 count )
 void LowerList_Read( lowerList_t *to )
 {
     const menuWindow_t  *win;
-    lowerMember_t       party[PARTY_MOST];
-    s32                 slot = menuState != NULL ? menuState->slot : -1, count;
+    s32                 slot = State()->slot;
 
     memset( to, 0, sizeof( *to ) );
     win = Window( &to->kind );
@@ -371,8 +546,9 @@ void LowerList_Read( lowerList_t *to )
         to->kind = LIST_NONE;
         return;
     }
-    to->which = to->kind | slot << 3 | ( win->flags & ( FOR_BULLETS | SECOND_SPELL ) ) << 3 | ( to->kind == LIST_GEAR ? menuState->equipSlot : 0 ) << 5;
-    to->cols = to->kind == LIST_ITEMS || ( to->kind == LIST_SKILLS && SkillsOf( win ) != CHAR_RUDY ) ? 2 : 1;
+    to->which = to->kind | slot << 4 | ( win->flags & ( FOR_BULLETS | SECOND_SPELL ) ) << 4 | ( to->kind == LIST_GEAR ? State()->equipSlot : 0 ) << 6 | IsField() << 20
+                | ( to->kind == LIST_CHOICES ? win->mode : 0 ) << 21;
+    to->cols = to->kind == LIST_ITEMS || ( to->kind == LIST_SKILLS && SkillsOf( win ) != CHAR_RUDY ) ? 2 : to->kind == LIST_CHOICES ? optionPageCols : 1;
     switch ( to->kind ) {
     case LIST_FORCES:
         to->count = FORCES;
@@ -383,39 +559,40 @@ void LowerList_Read( lowerList_t *to )
     case LIST_ORDER:
         to->count = win->mode == ORDER_IS_MADE ? 1 : formationLeft;
         break;
+    case LIST_WAYS:
+        to->count = 2;
+        break;
+    case LIST_OPTIONS:
+        to->count = optionCount;
+        break;
+    case LIST_CHOICES:
+    case LIST_PLACES:
+        to->count = optionPageCount;
+        break;
     default:
         to->count = menuListLen;
     }
     to->used = Used( to->kind, to->count );
     to->top = win->top;
     to->chosen = win->cursor[IsSecond( to->kind, win )];
-    to->held = IsSecond( to->kind, win ) && ( to->kind == LIST_ITEMS || ( win->flags & SECOND_SPELL ) ) ? win->cursor[0] : -1;
+    to->held = IsSecond( to->kind, win ) && ( to->kind == LIST_ITEMS || ( IsField() ? !( win->flags & FOR_BULLETS ) : win->flags & SECOND_SPELL ) ) ? win->cursor[0] : -1;
     if ( to->chosen < 0 || to->chosen >= to->count ) {
         to->chosen = 0;
     }
     to->isLast = IsLast( to->kind, win, to->chosen );
-    Copy( to->help, HelpOf( to->kind, win, to->chosen ) );
-    Copy( to->title, to->kind == LIST_ORDER ? btlCmdCaptions[UNIT_CAPTION] : NULL );
-    count = Lower_ReadParty( party );           // from left to right, the first at the right
-    if ( slot < count ) {
-        to->who = party[count - 1 - slot];
-    }
+    LowerList_CopyHelp( to->help, HelpOf( to->kind, win, to->chosen ) );
+    LowerList_CopyHelp( to->title, TitleOf( to->kind, win ) );
+    ReadWho( &to->who, slot );
 }
 
 /* ===== Beside it ===== */
 
-static void ReadValues( lowerNotes_t *to )
+void LowerList_PutStats( lowerNotes_t *to, int from )
 {
-    const gameChar_t    *ch = &gameState.chars[Member()];
-    s32                 slot = menuState->equipSlot, i;
+    s32 i;
 
-    to->notes[0].label = Word( 80, slot * 8, 32 );
-    to->notes[0].look = -1;
-    if ( ch->equip[slot] >= 0 ) {
-        strncpy( to->notes[0].text, Words_Shown( itemNames[ch->equip[slot]]->name ), LOWER_NAME - 1 );
-    }
     for ( i = 0; i < STAT_COUNT; i++ ) {        // the game has just counted them for its own window
-        s32 now = statTotals[0][i], next = statTotals[1][i], n = i + 1;
+        s32 now = statTotals[0][i], next = statTotals[1][i], n = i + from;
 
         to->notes[n].look = -1;
         to->notes[n].isBetter = next > now;
@@ -430,7 +607,20 @@ static void ReadValues( lowerNotes_t *to )
             }
         }
     }
-    to->count = STAT_COUNT + 1;
+    to->count = STAT_COUNT + from;
+}
+
+static void ReadValues( lowerNotes_t *to )
+{
+    const gameChar_t    *ch = &gameState.chars[Member()];
+    s32                 slot = State()->equipSlot;
+
+    to->notes[0].label = Word( 80, slot * 8, 32 );
+    to->notes[0].look = -1;
+    if ( ch->equip[slot] >= 0 ) {
+        strncpy( to->notes[0].text, Words_Shown( itemNames[ch->equip[slot]]->name ), LOWER_NAME - 1 );
+    }
+    LowerList_PutStats( to, 1 );
 }
 
 void LowerList_ReadNotes( lowerNotes_t *to )

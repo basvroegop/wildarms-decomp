@@ -133,6 +133,8 @@ the opening film, the title. Options, most of them for tests:
 | `--touch-size=SIZE`, `--touch-transparency=MUCH` | `small`, `normal` or `large`; `low`, `normal` or `high` |
 | `--touch-screen=DPI[,LEFT,TOP,RIGHT,BOTTOM]` | the same on a computer, for tests: a window that takes fingers, with so many dots per inch and so many taken at its edges |
 | `--second-screen` | there is a picture on a second screen too (`--no-second-screen`, the default), see "A second screen" |
+| `--battle-menus=WHERE`, `--main-menu=WHERE` | with a second screen: these menus `ingame`, the game's own above, or `second`, the port's own below (the default) |
+| `--no-second-buttons` | with a second screen: no buttons there for the speed, the save states and the menus (`--second-buttons`, the default) |
 | `--second=1240x1080` | there is a second screen, of that size: on a desktop in a window of its own, in a test for `shot-lower` |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
@@ -240,7 +242,7 @@ on Linux.
 | Linux | Windows |
 |---|---|
 | `mmap` at 0x80000000, 0x1F800000 and 0xBFC00000 | `VirtualAlloc` there, in a program marked "large address aware": a test program got all three in 2000 starts out of 2000 on Windows 11 |
-| linked at 0x400000, `-no-pie` | the same, without address randomization or a table to move it; `port/layout.ld` and its check are the same too (decision 3) |
+| linked at 0x400000, `-no-pie` | linked at 0x200000, for its code and tables are larger and the variables have to end below 8 MB; without address randomization or a table to move it; `port/layout.ld` and its check are the same too (decision 3) |
 | the game's own stack (`context.S`) | the same, and the thread block (`fs:`) is told where it is, or Windows ends the program at the first fault |
 | `SIGSEGV`, `SIGTRAP`: accesses through NULL, breakpoints of tests, the report of a crash | a vectored exception handler, which gives the same functions the same registers |
 | pthreads, `clock_nanosleep`, a clock that stops in sleep | Windows' own locks, a high resolution timer, the unbiased interrupt time |
@@ -635,7 +637,11 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | | Dithering | `dithering = on` or `off` | on |
 | | 60 fps | `sixty = off` or `on` | off: 30 pictures a second, as the original |
 | | *Position* | | the original's page |
-| | Second screen | `secondscreen = off` or `on` | off; the line is there only when there is one |
+| | *Second screen* | | a page of its own, there only when there is one: on some devices with Android |
+| Second screen | Second screen | `secondscreen = off` or `on` | off |
+| | Battle menus | `battlemenus = ingame` or `second` | second: the port's own, for a finger, below |
+| | Main menu | `mainmenu = ingame` or `second` | second: the same |
+| | Extra buttons | `secondbuttons = off` or `on` | on: speed, save states and menus as buttons below |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
 | Controller | *Controller Config.* | | which button does what: "The buttons, and Controller Config." |
@@ -1194,11 +1200,16 @@ Of 331 places and effects of the maps the slowest from the farthest takes 2.7 ms
 
 For a device with a smaller screen below, such as the AYN Thor. "Second screen" in the settings menu, off at first, and there only when there is one. On a desktop `--second=1240x1080 --second-screen` shows it in a window of its own.
 
+Its page in the settings has four lines (user, 2026-12-26), and is there only with a second screen; elsewhere nothing is shown of them, nothing gets into the file, and a file that has them does no harm. "Second screen" is the main switch. "Battle menus" and "Main menu" say each whether that menu is the game's own above
+("In-game", and then above everything is as without a second screen) or the port's own below ("Second screen"); what follows is about the latter. "Extra buttons" are those for the speed, the save states and the menus. Each can be changed at any time, also while such a menu is open: it goes on in the other place.
+
 | the game shows | below |
 |---|---|
 | a town, a dungeon, the world | the map, as large as it fits, its name above it and the party's HP below. A room that is larger goes along when the party is too far from the middle |
 | a battle | the monsters, the ring of commands, enlarged, or a large list of what a window of it has to choose from, and the party: HP, MP, states, Force. Who chooses has a light frame. The cards stand as the figures do above while the player chooses, so left and right move the mark to the same side on both. |
-| a menu, a shop | the last map, darker; in a talk as it is |
+| the main menu, the tools | pages of the port's own for a finger, see below; above is the field |
+| one of the port's pages, or a page of the main menu that has to be looked at above | a pad: the directions, "OK", "Back" and two that turn pages |
+| a shop, an inn, saving | the last map, darker; in a talk as it is |
 | the logos, a film, the title | the name |
 
 - **It tells no more than the settings do for the picture above**: the explored part only, chests, hidden items, people and shops when they are switched on, a dark room not at all, of a monster the name, and HP and weakness always, never or after Analyze. Two things are its own:
@@ -1217,6 +1228,15 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
   - **Its size** (`port/sys/lowerlist.c`): a button is 32 to 46 of the console's dots high, 8 to 11 mm on the Thor, by whether all of them fit; the same dots on every other screen, from 320 x 320 on. As many columns as in the game, with the empty places, so that the directions on the controller do what one sees.
   - **A long list** goes along with the game's cursor, also page by page. A finger moves it dot by dot, it runs on a little when it is let go, and a touch stops it; the cursor stays where it is, and while it is out of sight its name stands before the help. How far the list has been moved is nothing that the game or a save state knows.
   - A button is drawn once and kept, so a list that moves costs 0.3 ms for each picture on the Ryzen at 1240 x 1080.
+- **The main menu** (user, 2026-12-26) goes the same way, with "Main menu" on "Second screen". `port/game/lowermain.c` reads from the game's windows what there is and which of them asks, `port/sys/lowermain.c` draws it, and all lists are the page above.
+  - **The icons** stand in three columns below the party, 24 x 11 mm each on the Thor, with the port's "Achievements" and "Save states" and a ninth, "Settings", that is only here (above it is a line of Options). The directions do what one sees. The party has HP, MP, level, states, the plan of Auto Battle and the leader's tool; at the top are the
+    place, the time played and the Gella.
+  - **Whose skills, equipment, plan or status**: the icons become dark and a member is tapped. Once in there, an arrow at each end of the head goes to the next member, as L1 and R1 do.
+  - **For whom**: what is given, what it does and how many are left or what it costs, below the party; for an apple the values that it can raise. For the whole party there is one button.
+  - **Trade**: a button of the items and the skills, also in a battle. The next two that are tapped change places. "Back" lets the first one go. "Arrange" is where the game has it: behind "Back" from the items.
+  - **The tools** are a page of rows, one for each member: their tools, and "Leader" for who goes first; for somebody who is elsewhere, "Go to".
+  - **What stays above**, with the pad below: of Options the screen saver, the controller, the map, the place of the picture, the icon and window editors, and "Load"; the Magic Map; and the port's own pages. The first ones change the picture above, or are a drawing board there; the port's have their own way for every line, and one pad
+    works all of them (`port/sys/lowerpad.c`). A button of it is that button of the controller as long as a finger is on it, and one can slide from one direction to the next.
 - **It takes a finger** (user, 2026-12-26), beside the controller, which goes on working. A touch goes through the game's own cursor and buttons (`port/game/lowermenu.c` around `Btl_RunMenu` and `Menu_MoveCursor`), so nothing can be chosen that the controller could not, and it does not matter which buttons the player has given the actions:
 
   | touch | does |
@@ -1226,15 +1246,18 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
   | the same, when the game would ask nothing more after it | the first tap puts the cursor there and "OK" appears; a second tap on it or on "OK" chooses it. That is an item or a spell without a target, "Summon Guardian", "Protector" and "High Guardian", the ARM that gets the bullets, and "Auto Equip" |
   | a drag over a list | moves it |
   | the card of a monster or a member, when the game asks for a target | that one; if the game asks for a group or for all, any of them. For all there is also a button in the middle, "All enemies" or "The whole party" |
+  | an icon, a member or a tool of the main menu | the same as with a list: that one, or its help when it is held |
+  | the arrows beside a name | the same window for the member before, or the next |
+  | "Trade" | the next two that are tapped change places; once more, and they do not |
   | "Back" | what the game's button for back does |
 
-  A finger that was down before the menu came, one that begins within a millimetre of the edge, a second finger, and one under which the list has become another one do nothing. Two items change places as in the game when the first is taken with the controller; the second may be a tap. With a finger alone they cannot, for a tap uses the item.
+  A finger that was down before the menu came, one that begins within a millimetre of the edge, a second finger, and one under which the list has become another one do nothing. Two items also change places as in the game, with the controller, and then the second may be a tap.
 - **Buttons for the port's own things**, right in the strip above a map and beside the ring: the speed (what the button for it does, `Forward_Toggle` and `BattleSpeed_Next`; where fast forward is "Off" a tap begins with 2x), "States" (the page of the save states, above, where the controller works it) and "Quick": a tap saves, and
-  held until it is full and let go it loads, so that no stray tap loses anything. A finger that only rests there does neither. While a large list is open they are away.
+  held until it is full and let go it loads, so that no stray tap loses anything. A finger that only rests there does neither. While a large list or the main menu is open they are away. At both ends of the party's strip below a map are "Menu" and "Tools", which open these two when the main menu is below.
 - **It rests.** After a minute without a button and without anything new it has half the light, after ten it is black, until there is one: the Thor's is an AMOLED. Tiles that move and people that walk about do not count. Not black while a battle's menu waits there, for that is nowhere else.
 - **On Android** (`Second.java`) it is a `Presentation` on the first display marked for one, without the focus: else a touch below would take the controller away from the game. Fingers come from there by `Game.touchedSecond` into a queue (`port/sys/lowertouch.c`), which the game's thread reads once a frame; on a desktop the mouse in that window is one. It goes when the setting is switched off, the game is not seen or the display goes, and then everything is above as before.
 
-`port/tests/lower.py` tries it, and `port/tests/touchlists.py` the lists, without a device.
+`port/tests/lower.py` tries it, `port/tests/touchlists.py` the lists and `port/tests/mainmenu.py` the main menu, without a device.
 
 ## Buttons on the screen
 
@@ -2145,7 +2168,7 @@ sits in the inn, so the inn's door has the bed and the bullets side by side.
   not taken, for of 16 dots across a small map has only room for one or two, and there is none for a bed. Where two lie on each other one goes aside. The large map's
   legend names them.
 - *On the map of the world* the symbols of a town are in a row under its name, as they would be found there now, without the places to save, which nearly every town has. The maps behind the marks are read from the
-  disc for it, a few in each picture, 24 ms all together on the test PC. The merchants who stand in the world itself have theirs where they stand.
+  disc for it, a few in each picture, 24 ms all together on the test PC. The merchants who stand in the world itself have theirs where they stand, once the party has been near, also with "all" (user, 2026-12-26); with "Minimap locations" on whole all of them, as the names.
 - *What it does not know.* Whether there is money enough, or the smith's part of the story is done. In Tarjon nobody reloads: a script for it is there, but the person is never put anywhere.
 
 **What is in them** ("Chest contents", `port/sys/maplabels.c`) is written on the large map beside each closed chest and hidden item that is marked: the name of what it
@@ -2255,7 +2278,8 @@ treasures has only its name. The numbers are there while the legend is open (use
 on maps" off there are none. It does not hang on "Chest counter": it has a switch of its own, and a player may well want only one of them.
 
 - *Where it comes from.* The other maps are not in memory. They are read off the player's disc while the map is open, as many in a frame as go into 4 ms, and kept: all of them take
-  10 ms on the test PC, over three frames, and 2 ms at each later opening, for some depend on the story (below). Until then the names stand alone. No list of treasures is in the
+  10 ms on the test PC (90 on the Steam Deck), and 2 (6) at each later opening, for some depend on the story (below). Nearly always it is done before the page opens: while the party walks in the
+  world one map is read in a frame. When it is not, the page shows its places without a name until then, for the names would move when the symbols come (user, 2026-12-26). No list of treasures is in the
   port, but for the places with a Fast Draw. How many the party has is looked up in the game's flags each time, so it is right for any save.
 - *What belongs to a place:* what is behind its mark. That is the map its door leads to, and from there each map that a door, a shelf or a person leads on to, up to one that has a
   mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, Port Timney its
@@ -2283,7 +2307,7 @@ The ground of the style "flat" was slow, for each dot asked all dots around it w
 moves. Now a quarter of a tile is asked once, only the dots beside a wall look around themselves, and the rows are shared out over the cores: 0.3 to 1.1 ms. 5700 drawings of 60 maps were compared, dot for dot the same.
 
 **To look at it**: `port/pk port/tests/mapsheet.py` draws the rooms of every map in all looks (150 MB in `build/port/minimap/`); in a play `map SIZE NAME`
-writes those of the map the party is on, `services FILE` what the people of all maps offer with the flags as they are, and `maplook LOOK ALL` shows the maps in the game with all of the room.
+writes those of the map the party is on, `services FILE` what the people of all maps offer with the flags as they are, `maplook LOOK ALL` shows the maps in the game with all of the room, and `slowmaps 1` reads as slowly as a small machine.
 
 ## Sound
 
@@ -2423,6 +2447,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `touch.py` | buttons on the screen: where they are on 13 screens in three sizes and what any fingers do to them (`touch_test.c`, without the game); told fingers in the program's window: every button, two thumbs, the speed and the quick save; a controller that comes and goes, a remote control; the settings menu with a finger only; the same memory and the same window with them off or with a controller; pictures of three shapes to look at; its scripts are in `touch/` |
 | `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; that the arrow goes on in every frame of a walk by even steps, also where the map goes along; told fingers in a battle's ring, at targets and on the buttons, and those that have to do nothing; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
 | `touchlists.py` | the large lists of the second screen: something chosen in every window by a finger and by the buttons gives the same commands, equipment, plan and order; the options that need a second tap; finger and buttons by turns, unusable options, a list that changes and a window that closes under a finger, a save state, a screen that goes and comes back; a picture of every window at six sizes, in `build/port/touchlists/`. A minute with `JOBS=4` |
+| `mainmenu.py` | the main menu on the second screen: something done in every window of it by a finger and by the buttons gives the same party, items, skills and settings; what needs a second tap; finger and buttons by turns, "Trade", a save state, another size meanwhile; what stays above, with the pad alone; "Main menu" changed while it is open; every page at six sizes |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |

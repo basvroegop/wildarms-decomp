@@ -1,19 +1,20 @@
 // lower.c -- a second screen below the first, as the AYN Thor has it: what is on it, and how it gets there. An option, off at first
 //
 // The game knows nothing of it. While the party walks about it has the map, large (lowermap.c); in a battle the monsters, the menu of the battle and the
-// party (lowerbattle.c), or what one of its windows has to choose from (lowerlist.c). On the title and while a film runs there is only the name. In a
-// menu or a shop the last map stays, darker, and in a talk as it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
+// party (lowerbattle.c), or what one of its windows has to choose from (lowerlist.c); the main menu and the tools have pages too (lowermain.c), and what has to stay above
+// gets a pad below (lowerpad.c). On the title and while a film runs there is only the name. In a shop the last map stays, darker, and in a talk as it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
 //
 // The picture above must not lose its pace by it. So a new one is made only when there is something new on it, and then in small steps, one while the game
 // waits for the screen (VSync, port/psyq/libetc.c): the field has up to ten a second and a battle thirty. Only whoever walks about on the map is there anew in
 // every frame, and of such a picture only the spots are drawn that change. A complete one goes to whoever shows it, on a
 // thread of theirs: a window of its own on a desktop (window.c), Android's second display (port/wasm/outside/android.c), or a test's file.
 //
-// There is no line for it in the settings menu where there is no second screen. --second=1240x1080 says that there is one, for tests and for a look at it
-// on a desktop.
+// Its page in the settings menu is there only where there is a second screen, and only Android tells of one. So nothing of it gets into anybody else's file, and
+// one that has it does nothing there. --second=1240x1080 says that there is one, for tests and for a look at it on a desktop.
 //
-// lowerTakes: the menu of a battle and the party's names and HP are there alone and no longer above, as long as there
-// is one. That is decided here, before each picture, and done in port/psyq/wide.c; so when the screen goes, all of it is above again with the next picture.
+// lowerTakes: the menu of a battle, with the party's names and HP, is there alone and no longer above, as long as there is one and the player has it so ("Battle
+// menus"); the main menu likewise. That is decided here, before each picture, and done in port/psyq/wide.c; so when the screen goes, or the player
+// decides otherwise in the middle of a menu, all of it is above again with the next picture. The menus that stay above take no finger below either.
 //
 // Nobody looks at the same map for long, and the screen may be one that burns in: after a minute without a button and without anything new it is half as
 // light, and after ten it is black, until there is one. Tiles that move and people that walk about do not count. It is never black while a battle's menu waits there, for that is nowhere else.
@@ -24,7 +25,8 @@
 #include "port.h"
 #include "lowertouch.h"
 
-int                     secondScreen;           // the setting
+int                     secondScreen;           // the settings
+int                     secondBattles = 1, secondMenus = 1, secondButtons = 1;
 int                     lowerTakes;
 
 #define SIDE_LEAST      320                     // smaller ones cannot be read
@@ -104,6 +106,47 @@ void Lower_Edge( const lowerSheet_t *to, int x, int y, int w, int h, int line, u
 void Lower_Write( const lowerSheet_t *to, int x, int y, int letters, const char *text )
 {
     SetMenu_WriteIn( to->dots, to->w, to->h, x, y, to->by, letters, text );
+}
+
+void Lower_WriteLines( const lowerSheet_t *to, int x, int y, int w, int h, const char *text )
+{
+    int     room = w / MENU_LETTER_STEP, cut = strlen( text );
+    char    line[96];
+
+    if ( cut > room ) {
+        for ( cut = room; cut > 0 && text[cut] != ' '; cut-- ) {
+        }
+        cut = cut ? cut : room;
+    }
+    snprintf( line, sizeof( line ), "%.*s", cut, text );
+    y += ( h - ( text[cut] ? 2 : 1 ) * MENU_LETTER_H ) * to->by / 2;
+    Lower_Write( to, x, y, LETTERS_WHITE, line );
+    snprintf( line, sizeof( line ), "%.*s", room, &text[text[cut] == ' ' ? cut + 1 : cut] );
+    Lower_Write( to, x, y + MENU_LETTER_H * to->by, LETTERS_WHITE, line );
+}
+
+void Lower_Arrow( const lowerSheet_t *to, int x, int y, int size, lowerArrow_t way )
+{
+    int i;
+
+    for ( i = 0; i < size; i++ ) {              // from the point on
+        int at = i - size / 2, wide = 2 * i + 1;
+
+        switch ( way ) {
+        case ARROW_UP:
+            Lower_Fill( to, x - i, y + at, wide, 1, 0xF8F8F8 );
+            break;
+        case ARROW_DOWN:
+            Lower_Fill( to, x - i, y - at, wide, 1, 0xF8F8F8 );
+            break;
+        case ARROW_LEFT:
+            Lower_Fill( to, x + at, y - i, 1, wide, 0xF8F8F8 );
+            break;
+        case ARROW_RIGHT:
+            Lower_Fill( to, x - at, y - i, 1, wide, 0xF8F8F8 );
+            break;
+        }
+    }
 }
 
 void Lower_WriteHp( const lowerSheet_t *to, int right, int y, int hp, int most )
@@ -350,10 +393,27 @@ static unsigned             longest, steps, all;        // of the steps, in micr
 
 static const lowerPage_t *WantedPage( void )
 {
+    if ( setMenuOpen ) {                        // one of the port's own pages is above
+        return secondMenus || page == &lowerPadPage ? &lowerPadPage : page;
+    }
     if ( !Program_IsPlayed() || Screen_ShowsFilm() ) {
         return &lowerTitlePage;
     }
-    return Lower_Scene() != LOWER_BATTLE ? &lowerFieldPage : LowerList_IsShown() ? &lowerListPage : &lowerBattlePage;
+    if ( Lower_Scene() == LOWER_BATTLE ) {
+        return LowerList_IsShown() ? &lowerListPage : &lowerBattlePage;
+    }
+    switch ( LowerMain_Kind() ) {
+    case MAIN_NONE:
+        return &lowerFieldPage;
+    case MAIN_WAITS:
+        return page == &lowerListPage ? page : &lowerMainPage;
+    case MAIN_LIST:
+        return &lowerListPage;
+    case MAIN_ABOVE:
+        return &lowerPadPage;
+    default:
+        return &lowerMainPage;
+    }
 }
 
 static void DarkenShare( const void *on, int who, int row, int end )
@@ -440,6 +500,12 @@ static void Move( const lowerSheet_t *to, unsigned now )
     }
 }
 
+// A menu waits there that is nowhere else, or the buttons for one.
+static int IsNeeded( void )
+{
+    return page == &lowerListPage || page == &lowerMainPage || page == &lowerPadPage || ( page == &lowerBattlePage && LowerBattle_HasMenu() );
+}
+
 // One step of the page, or a look whether there is to be another one.
 static void Make( const lowerSheet_t *to, unsigned now, int blank )
 {
@@ -458,7 +524,7 @@ static void Make( const lowerSheet_t *to, unsigned now, int blank )
             stirredAt = blank;
             darker = 0;
         }
-        darker = blank - stirredAt > HALF_FOR && !LowerBattle_HasMenu() && !LowerList_IsShown() ? 2 : blank - stirredAt > LIGHT_FOR && !darker ? 1 : darker;
+        darker = blank - stirredAt > HALF_FOR && !IsNeeded() ? 2 : blank - stirredAt > LIGHT_FOR && !darker ? 1 : darker;
         key += page->Put ? 0 : darker;
         doneAt = now;
         if ( !isAll && isShown && key == madeKey ) {
@@ -481,7 +547,7 @@ static void Frame( void )
     unsigned            now = Clock_Microseconds();
     int                 blank = Clock_HostVBlanks();
 
-    lowerTakes = Lower_IsOn();
+    lowerTakes = !Lower_IsOn() ? 0 : ( secondBattles ? TAKES_BATTLE : 0 ) | ( secondMenus ? TAKES_MENU : 0 );
     if ( Input_IsHeld() ) {
         stirredAt = blank;
         darker = 0;
@@ -492,6 +558,8 @@ static void Frame( void )
             LowerMap_Forget();
             LowerBattle_Forget();
             LowerList_Forget();
+            LowerMain_Forget();
+            LowerTouch_Forget();
         }
         return;
     }
@@ -504,6 +572,7 @@ static void Frame( void )
         LowerMap_Forget();
         LowerBattle_Forget();
         LowerList_Forget();
+        LowerMain_Forget();
         isShown = 0;
     }
     if ( to.w < SIDE_LEAST || to.h < SIDE_LEAST || ( making->w != to.w || making->h != to.h || !making->room ) ) {
@@ -523,6 +592,9 @@ static void Frame( void )
             LowerList_Return();
         }
     }
+    if ( setMenuOpen && page != &lowerPadPage ) {
+        return;                                 // what is there stays until it closes
+    }
     sheet = to;
     if ( LowerTouch_Frame( &to, page, darker == 2 ) ) {
         stirredAt = blank;
@@ -541,7 +613,7 @@ void Lower_Frame( void )
 // By looking everywhere, as a finger would: so a test presses what is shown and where it is shown.
 int Lower_FindSpot( const char *what, int number, int *x, int *y )
 {
-    static const char *const    names[] = { "", "icon", "line", "card", "back", "yes", "speed", "states", "quick" };
+    static const char *const    names[] = { "", "icon", "line", "card", "back", "yes", "speed", "states", "quick", "previous", "next", "trade", "tool", "menu", "tools", "key" };
     int                         kind = 0, count = 0, sumX = 0, sumY = 0, i, atX, atY;
 
     for ( i = 1; i < sizeof( names ) / sizeof( *names ); i++ ) {
@@ -580,6 +652,8 @@ void Lower_TakenUp( void )
     LowerMap_Forget();
     LowerBattle_Forget();
     LowerList_Forget();
+    LowerMain_Forget();
+    LowerTouch_Forget();
 }
 
 /* ===== The menu of a battle ===== */

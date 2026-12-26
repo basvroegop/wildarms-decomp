@@ -1,0 +1,50 @@
+# mainabove.play -- what stays above of the main menu, with a finger on the pad below alone: "Screen Svr", the icon editor and "Load"     slot=N name=PATH
+include port/tests/load.play
+wait 60
+let ring : mainMenuRing:s2
+let saver : gameSettings+3:1
+finger-lower menu
+until ring == 1 max 60
+wait 30
+finger-lower icon 7                             # Options
+wait 20
+finger-lower line 3
+wait 40
+let was = saver
+finger-lower key 0x20                           # right, and OK
+wait 8
+finger-lower key 0x4000
+wait 8
+if saver == was
+    fail the pad does not reach the screen saver's page
+end
+shot $name-saver.png
+finger-lower key 0x2000                         # from the time, and out of it
+wait 30
+finger-lower key 0x2000
+wait 30
+finger-lower at 500 800 500 200 10
+wait 60
+finger-lower line 7                             # Icon
+until screens == 1 max 60
+wait 60
+finger-lower key 0x20 60                        # held: the hand goes on to "Exit"
+finger-lower key 0x40 40
+wait 4
+shot $name-editor.png
+finger-lower key 0x4000
+until screens == 0 max 200
+wait 60
+finger-lower at 500 800 500 200 10
+wait 60
+finger-lower line 9                             # Load
+until screens == 1 max 200
+wait 90
+shot $name-load.png
+shot-lower $name-load-lower.png
+finger-lower key 0x2000
+until screens == 0 max 300
+wait 120
+shot $name-end.png
+shot-lower $name-end-lower.png
+stop

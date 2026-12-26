@@ -1,0 +1,91 @@
+# mainlast.play -- the main menu below: what the game would do at once, without a target, asks for a second tap; and a Bullet Clip, which asks for an ARM
+#     slot=N name=PATH
+include port/tests/load.play
+wait 60
+random 3
+include port/tests/lower/full.play
+let mp : gameState+0x84:2                       # Cecilia's
+let ring : mainMenuRing:s2
+let clips : gameState+0x28d:1
+let bullets : gameState+0x38a:2                 # of the ARM in the fourth place
+let hp : gameState+0x18:2                       # Rudy's
+let before = mp
+finger-lower menu
+until ring == 1 max 60
+wait 30
+finger-lower icon 1                             # Skill
+wait 12
+finger-lower at 620 620                         # an icon, dark now: nothing
+wait 12
+if ring != 2
+    fail an icon was taken while somebody is to be chosen
+end
+finger-lower card 2
+wait 12
+finger-lower line 8                             # "Curse"
+wait 20
+if mp != before
+    fail one tap has used a spell
+end
+shot-lower $name-spell-lower.png
+finger-lower line 5                             # "Heal" asks for whom: that is enough
+wait 12
+finger-lower back
+wait 12
+finger-lower line 8
+wait 20
+if mp != before
+    fail one tap after another one has used a spell
+end
+finger-lower line 9 40                          # one that cannot be used, and only looked at
+wait 8
+finger-lower line 8
+wait 8
+finger-lower yes
+until mp != before max 60
+wait 60
+if ring != 0
+    finger-lower back
+    wait 20
+end
+if ring != 0
+    finger-lower back
+    wait 20
+end
+if ring != 0
+    finger-lower back
+    wait 20
+end
+if ring != 0
+    fail the menu does not close
+end
+wait 60
+finger-lower menu
+until ring == 1 max 60
+wait 30
+finger-lower icon 0                             # Item: "Bullet Clip"
+wait 12
+loop 12
+    press down
+end
+let had = clips
+let loaded = bullets
+finger-lower line 25
+wait 16
+shot-lower $name-clip-lower.png
+finger-lower line 3
+wait 16
+if clips != had
+    fail one tap has loaded an ARM
+end
+if bullets != loaded
+    fail one tap has loaded an ARM
+end
+finger-lower line 3
+until bullets != loaded max 60
+if clips == had
+    fail a Bullet Clip is still there
+end
+wait 30
+shot-lower $name-loaded-lower.png
+stop

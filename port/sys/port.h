@@ -626,7 +626,7 @@ extern int  fieldZoom, worldZoom;                   // the settings: how near th
 extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
 extern int  stageOn;                                // the window shows the stage: one of these is in force
 extern int  windowsNoted;                           // before.S writes down which window the game draws (port/game/windows.c)
-extern int  lowerTakes;                             // a battle's windows are on the second screen alone (lower.c)
+extern int  lowerTakes;                             // whose windows are on the second screen alone (lower.c, port/include/lower.h)
 // The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
 #define ZOOM_USUAL          2
 
@@ -743,7 +743,7 @@ enum { MAPSHOPS_OFF, MAPSHOPS_VISITED, MAPSHOPS_ALL };      // the first: once t
 extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
 extern int  worldMapEarly;                          // setting
 extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapShops, mapTrail, mapDark, mapWorldSeen;     // settings
-extern int  mapAll;                                 // no setting: for tests
+extern int  mapAll, mapSlow;                        // no settings: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
 void MiniMap_NextPicture( void );                   // the screen gets the picture of the frame before
@@ -783,7 +783,9 @@ unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its u
 
 /* ===== The second screen (lower.c) ===== */
 
-extern int  secondScreen;                           // the setting
+extern int  secondScreen;                           // the settings: whether it is used;
+extern int  secondBattles, secondMenus;             // the menus of a battle and the main menu: 1 below, 0 above as the game has them;
+extern int  secondButtons;                          // and the row of buttons
 void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
 int  Lower_IsOn( void );                            // there is one, and it is used
 int  Lower_IsPossible( void );                      // there is one: the settings menu has its line
@@ -794,8 +796,9 @@ void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
 void Lower_GetSize( int *w, int *h );
 typedef enum { LOWER_DOWN, LOWER_MOVE, LOWER_UP, LOWER_AWAY } lowerFinger_t;       // away: it has become something else, as a gesture of the system
+unsigned Lower_Keys( void );                        // BUTTON_*, what they are on the port's pages: held on the pad there, or pressed since this was last asked (lowertouch.c)
 void Lower_Finger( lowerFinger_t what, int id, int x, int y );         // from any thread, in the dots of the last picture (lowertouch.c)
-int  Lower_FindSpot( const char *what, int number, int *x, int *y );   // for tests: the middle of "icon", "line", "card", "back", "yes", "speed", "states" or "quick"; 0: there is none
+int  Lower_FindSpot( const char *what, int number, int *x, int *y );   // for tests: the middle of "icon", "line", "card", "back", ... (its list of names); 0: there is none
 // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
 const unsigned *Lower_Take( int *w, int *h, int part[4] );
 const unsigned *Lower_Last( int *w, int *h );       // for record.c: the last one that was made, when nobody else takes them

@@ -48,7 +48,7 @@ HERE, THERE = (('build/port/wasm/x86-64/wildarms', 'build/port/wasm/windows/wild
 OUT = Path(THERE).parent / 'same'                   # what the program for Linux does
 CARDS = Path('build/port/cards')
 FIRST, BEST = 'wild-arms.14496.mcd', 'SCEVMC0-SCUS94608.mcd'
-PROGRAM_FROM, PROGRAM_TO = 0x400000, 0x1400000      # where both programs lie
+PROGRAM_FROM, PROGRAM_TO = 0x200000, 0x1400000      # where both programs lie; the one for Linux begins at 0x400000
 # port/sys/modules.c; without a native function too, for only Windows has one for __main (windows/start.c)
 JUMP = re.compile(rb'\xB8....\xFF\xE0|\x0F\x0B\x0F\x0B\x0F\x0B\x90', re.S)
 UNSET = {0x8012CBE8 + at for at in (24, 28)}        # mainJmpBuf: context.S keeps the limits of the stack there on Windows

@@ -89,6 +89,7 @@ static counter_t        counters[2];
 static int              counterCount;
 static int              placeMap = -1;          // where the party is
 static int              isMenu, hasMap;
+static int              hasOpeners;             // "Menu" and "Tools"
 static int              partyX, partyZ;
 static unsigned         elsewhereAt;            // since when they are not on the map that is shown
 static int              isElsewhere;
@@ -256,10 +257,11 @@ static unsigned Key( const lowerSheet_t *to )
     static unsigned sum;                        // of the map as it was when it could last be read
     unsigned        now = Clock_Microseconds();
     viewPlace_t     place;
-    int             all[5] = { 0 };
+    int             all[6] = { 0 };
 
     seenLast = isFresh;
     isMenu = Lower_Scene() == LOWER_MENU;
+    hasOpeners = !isMenu && secondButtons && ( lowerTakes & TAKES_MENU );
     memset( counters, 0, sizeof( counters ) );
     counterCount = 0;
     if ( MapView_ReadPlace( &place ) ) {
@@ -288,6 +290,7 @@ static unsigned Key( const lowerSheet_t *to )
     all[2] = hasMap;
     all[3] = placeMap;
     all[4] = LowerTouch_Key();
+    all[5] = hasOpeners;
     return Lower_Sum( Lower_Sum( Lower_Sum( LOWER_SUM, all, sizeof( all ) ), counters, sizeof( counters ) ), party, partyCount * sizeof( *party ) );
 }
 
@@ -411,6 +414,9 @@ static int PutButtons( const lowerSheet_t *to, lowerButton_t buttons[BUTTONS] )
     static const lowerOn_t  what[BUTTONS] = { ON_QUICK, ON_STATES, ON_SPEED };
     int                     by = to->by, right = to->w - 3 * by, needed = placeMap < 0 ? 0 : (int)strlen( MapView_PlaceName( placeMap ) ) * MENU_LETTER_STEP + 8, i, first, count = 0;
 
+    if ( !secondButtons ) {
+        return 0;
+    }
     for ( i = 0; i < counterCount; i++ ) {
         needed += (int)strlen( counters[i].text ) * MENU_LETTER_STEP + 21;
     }
@@ -437,7 +443,7 @@ static void DrawHead( const lowerSheet_t *to )
     for ( i = 0; i < count; i++ ) {
         LowerTouch_DrawButton( to, &buttons[i], 1 );
     }
-    right = buttons[count - 1].x - 6 * by;
+    right = count ? buttons[count - 1].x - 6 * by : to->w - 3 * by;
     if ( placeMap >= 0 ) {
         Lower_Write( to, 5 * by, 3 * by, LETTERS_WHITE, MapView_PlaceName( placeMap ) );
     }
@@ -450,17 +456,35 @@ static void DrawHead( const lowerSheet_t *to )
     }
 }
 
+// Two more at the ends of the party's strip, large ones: they open the main menu and the tools, while that menu is below as well.
+#define OPENERS         2
+#define OPENER_W        46
+
+static int PutOpeners( const lowerSheet_t *to, int top, lowerButton_t buttons[OPENERS] )
+{
+    int             by = to->by, w = OPENER_W * by;
+    lowerButton_t   menu = { ON_MENU, 2 * by, top + 2 * by, w, ( FOOT - 4 ) * by }, tools = { ON_PARTY, to->w - w - 2 * by, top + 2 * by, w, ( FOOT - 4 ) * by };
+
+    buttons[0] = menu;
+    buttons[1] = tools;
+    return hasOpeners ? OPENERS : 0;
+}
+
 static void DrawParty( const lowerSheet_t *to )
 {
-    int by = to->by, i;
+    lowerButton_t   buttons[OPENERS];
+    int             by = to->by, i, count = PutOpeners( to, 0, buttons ), first = count ? ( OPENER_W + 1 ) * by : 0, wide = to->w - 2 * first;
 
     Lower_Fill( to, 0, 0, to->w, to->h, STRIP_COLOUR );
+    for ( i = 0; i < count; i++ ) {
+        LowerTouch_DrawButton( to, &buttons[i], 0 );
+    }
     for ( i = 0; i < partyCount; i++ ) {
         const lowerMember_t *who = &party[i];
-        int                 left = to->w * i / PARTY_MOST + 5 * by, right = to->w * ( i + 1 ) / PARTY_MOST - 5 * by;
+        int                 left = first + wide * i / PARTY_MOST + 5 * by, right = first + wide * ( i + 1 ) / PARTY_MOST - 5 * by;
 
         Lower_Write( to, left, 3 * by, LETTERS_WHITE, who->name );
-        Lower_States( to, left + ( (int)strlen( who->name ) * MENU_LETTER_STEP + 3 ) * by, 5 * by, who->states, 4 );
+        Lower_States( to, left + ( (int)strlen( who->name ) * MENU_LETTER_STEP + 3 ) * by, 5 * by, who->states, count ? 1 : 4 );
         Lower_WriteHp( to, right, 15 * by, who->hp, who->maxHp );
         Lower_Bar( to, left, 27 * by, right - left, 5 * by, who->maxHp > 0 ? (float)who->hp / who->maxHp : 0 );
     }
@@ -702,13 +726,19 @@ static void Put( const lowerSheet_t *to, lowerHas_t *has )
 
 static lowerSpot_t At( const lowerSheet_t *to, int x, int y )
 {
-    lowerButton_t   buttons[BUTTONS];
+    lowerButton_t   buttons[BUTTONS], openers[OPENERS];
     lowerSpot_t     on = { ON_NOTHING, 0 };
     int             count = PutButtons( to, buttons ), i;
 
     for ( i = 0; i < count; i++ ) {
         if ( x >= buttons[i].x && x < buttons[i].x + buttons[i].w && y < ( HEAD + BELOW ) * to->by ) {
             on.what = buttons[i].what;
+        }
+    }
+    count = PutOpeners( to, to->h - FOOT * to->by, openers );
+    for ( i = 0; i < count; i++ ) {
+        if ( y >= openers[i].y && x >= openers[i].x && x < openers[i].x + openers[i].w ) {
+            on.what = openers[i].what;
         }
     }
     return on;

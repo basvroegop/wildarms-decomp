@@ -1,0 +1,45 @@
+# listtrade.play -- in a battle: two items change places by "Trade" and two taps; the second is out of sight at first     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+include port/tests/lower/full.play
+battle kind group
+menu
+heal lasting
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+let first : gameState+0x174:1
+let far : gameState+0x182:1
+let a = first
+let b = far
+finger-lower icon 0                             # Fight
+until ring == 3 max 20
+wait 8
+finger-lower icon 3                             # Item
+wait 12
+finger-lower trade
+wait 8
+shot-lower $name-first-lower.png
+finger-lower line 0
+wait 8
+shot-lower $name-second-lower.png
+finger-lower at 500 800 500 400 10
+wait 60
+finger-lower line 14
+wait 12
+shot-lower $name-done-lower.png
+if first != b
+    fail two items have not changed places
+end
+if far != a
+    fail two items have not changed places
+end
+if who != 0
+    fail a trade has given a command
+end
+finger-lower line 14                            # and now a tap is a command again: the berry, for Jack
+wait 12
+finger-lower card 1
+until who == 1 max 20
+stop
