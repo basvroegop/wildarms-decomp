@@ -56,7 +56,8 @@ static int IsOurs( const void *text )
 static struct {
     u8          *text;                          // where the text begins that the box shows
     u8          *at;                            // the game's place after the last call
-    s32         ours;                           // and ours, with these words:
+    s32         ours;                           // and ours, in the copy of this text with these words:
+    u8          *of;
     u32         sum;
 } boxes[BOXES];
 STATE_CONSOLE( 1, boxes );
@@ -148,13 +149,21 @@ static void PutIn( s32 number, swap_t *to )
     to->line = of;
     to->had = of->text;
     of->text = (char *)copy->text;
-    of->pos = boxes[number].at == at && boxes[number].sum == wordsSum ? boxes[number].ours : Words_Place( copy, at - to->text );
+    of->pos = boxes[number].at == at && boxes[number].of == to->text && boxes[number].sum == wordsSum ? boxes[number].ours : Words_Place( copy, at - to->text );
 }
 
 // The game's address for one in our copy.
 static u8 *Home( const swap_t *of, const wordsText_t *copy, const char *at )
 {
     return of->text + copy->back[(u8 *)at - copy->text];
+}
+
+static void Remember( s32 number, const swap_t *of, const wordsText_t *copy, const char *at )
+{
+    boxes[number].at = Home( of, copy, at );
+    boxes[number].ours = (u8 *)at - copy->text;
+    boxes[number].of = of->text;
+    boxes[number].sum = wordsSum;
 }
 
 static int IsIn( const wordsText_t *copy, const char *at )
@@ -176,9 +185,7 @@ static void TakeOut( s32 number, const swap_t *of )
             char *at = is->text + is->pos;
 
             if ( is->endW == 0 ) {
-                boxes[number].at = Home( of, copy, at );
-                boxes[number].ours = (u8 *)at - copy->text;
-                boxes[number].sum = wordsSum;
+                Remember( number, of, copy, at );
             }
             is->pos = (char *)Home( of, copy, at ) - begins;
             is->text = begins;
@@ -186,9 +193,7 @@ static void TakeOut( s32 number, const swap_t *of )
     }
     for ( i = 0; i < 20; i++ ) {
         if ( IsIn( copy, textReturns[i] ) ) {
-            boxes[number].at = Home( of, copy, textReturns[i] );
-            boxes[number].ours = (u8 *)textReturns[i] - copy->text;
-            boxes[number].sum = wordsSum;
+            Remember( number, of, copy, textReturns[i] );
             textReturns[i] = (char *)boxes[number].at;
         }
     }
