@@ -202,6 +202,7 @@ void FilmTwins_Run( void ) __attribute__(( noreturn ));
 int  MusicList_Choose( const char *path );          // --list-music, and with a folder also their sound (musiclist.c); path: "" for none
 int  MusicList_On( void );
 void MusicList_Run( void );                         // ends the program
+double MusicLevel_Of( const char *name );           // how loud "tune-DCE85F3C" is, in LUFS; LOUDNESS_NONE (loudness.h): no such piece (musiclevels.c)
 
 // makemusic.c
 int  MakeMusic_Choose( const char *path, int all ); // --make-music and --make-music-all: a mod with music from another game's disc

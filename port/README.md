@@ -2115,7 +2115,7 @@ writes those of the map the party is on, `services FILE` what the people of all 
 | `port/sys/sound.c` | the clock: who asks for the next samples, the device, `--wav` |
 | `port/sys/stream.c` | the disc's sound: finds the track's sectors and unpacks them (XA) |
 | `port/sys/music.c`, `musicfeed.c`, `soundfile.c`, `modmusic.c` | a mod's sound files in place of the music, see "Music of your own"; the thread that decodes, the readers of WAV and Ogg Vorbis, and which file plays for which piece |
-| `port/sys/musiclist.c`, `port/game/musiclist.c`, `port/psyq/tune.c` | `--list-music`, and the names of the tunes |
+| `port/sys/musiclist.c`, `port/game/musiclist.c`, `port/psyq/tune.c`, `port/sys/musiclevels.c` | `--list-music`, the names of the tunes, and how loud each is |
 | `port/sys/makemusic.c`, `otherimage.c`, `wa2disc.c`, `wa2play.c` | `--make-music`: the mod it writes and how loud (`loudness.h`), the reader of another game's disc, the pieces of Wild Arms 2, and what plays them |
 | `port/psyq/libsnd.c`, `sequence.c` | the library: banks, tones, the choice of a voice, volumes; the player of sequences |
 
@@ -2320,7 +2320,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
-  memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
+  memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files; `musiclevels.py`, which measures with it how loud each piece of the music is, for `port/sys/musiclevels.c`.
 - `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
 - `port/setup/`: Setup, which builds the game on a player's machine, and what makes its downloads ("Setup"); its image is `port/package/Dockerfile.setup`.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.
