@@ -96,6 +96,7 @@ the opening film, the title. Options, most of them for tests:
 | `--quick-battle` | the field fades over into the battle, where everybody stands ready (`--no-quick-battle`), see "Into a battle" |
 | `--enemy-hp=KIND` | `off` (the default), `analyzed` or `always`: a bar over each enemy in a battle with the HP it has left, see "Bars for the enemies' HP" |
 | `--enemy-weakness=KIND` | the same three: a mark at each enemy of the element that hits it double, see "The enemies' weaknesses" |
+| `--idle-in-menus` | in a battle those who wait go on breathing while a menu is open (`--no-idle-in-menus`), see "Idle in menus" |
 | `--battle-speed=N` | 1 (the default), 2, 3 or 4: battles go so many times as fast, their menus and messages do not, see "The speed of battles" |
 | `--item-fix` | the "255 item trick" does not work (`--no-item-fix`), see there |
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast outside battles while it is switched on, see "Fast forward" |
@@ -616,6 +617,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Battle Speed | `battlespeed = 1`, `2`, `3` or `4`; its button in a battle changes it too | 1 |
 | | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
 | | Enemy weakness | `enemyweakness = off`, `analyzed` or `always` | off |
+| | Idle in menus | `idleinmenus = off` or `on` | off: they stand frozen, as in the original |
 | | 255 item fix | `itemfix = off` or `on` | off: the trick works |
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button works in battles only |
 | | Boot | `start = intro` or `saves` | intro |
@@ -1391,6 +1393,26 @@ mark from the next battle on.
 *A "?" before the spell,* as in Octopath, is made but off: `weaknessAsks` in `hpbars.c`, `--weakness-asks` to try it. It stands at the enemies that have a weakness Analyze could still tell, and not at bosses. It would give away
 which enemies have one.
 
+## Idle in menus
+
+In the original, party and monsters freeze as soon as the menu of a battle opens. The game goes on with everything else there, camera, lights and effects too; only `Btl_AnimateObjs`, which moves the
+models, does nothing while `RUNF_MENU` is set. With `--idle-in-menus`, or "Idle in menus" in the settings menu, those who stand and wait go on breathing. The menus outside of battles stay as they are.
+
+**Only the picture is another** (`port/game/idle.c`). The game's memory is at every moment what it is without the option, also while the menu is open, and so are the course, the sound and the save states:
+
+- *Who:* a fighter that stands, has nothing to do and is in an animation that goes round and round. It gets a second set of parts, and the game's own `Btl_AnimateObj` moves that. So who has fallen, sleeps or is held in
+  a pose stands still: `idle.py` compares, for every state, who moves in the menu with whom the game moves outside of it. (A monster that sleeps breathes in the original too.)
+- *The picture:* the game draws its fighters as ever. Then its own `Btl_DrawObjs` draws them once more from copies, with the primitives in them, into two ordering tables of the port's. While the list is drawn, and only then, the entries of the
+  game's tables lead there. Copies of all of them, for in one table they lie in between each other. There is room for 384 KB of models; the largest battle has 230. If a mod had more, one would see the game's own.
+- *The way back:* there is none that one could see. When the menu closes, each goes on from where it stands, at the game's pace, for as long as the game leaves it in that animation. That ends when it does something or is hit, and the game cuts to that from any
+  place of the waiting anyway. To run round to where the game has it would be some two seconds of hasty breathing after every menu, or a jump.
+- *The pace* is the usual one while the menu is open, whatever "Battle Speed" says, as for all else in a menu; after it they go as fast as the battle.
+- *What goes by the place* of a fighter and not by its pose stands as still as before: the arrow, numbers, bars and marks.
+- *"60 fps":* a corner of a copy has the name of the game's own (`Idle_Home`), so `between.c` finds it again, also from the last picture before the menu to the first one in it.
+- *A save state* does not have where they stand: after it they begin where the game has them.
+
+It takes some 0.5 ms a picture on a desktop PC while somebody waits; off, nothing.
+
 ## The "255 item trick"
 
 A command of the battle menu remembers the item and its place in the list. Whoever swaps two items later in the same turn changes the
@@ -2102,6 +2124,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; a minute with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
+| `idle.py` | fighters that breathe in the menu: 27 battles, all windows and any buttons, off and on, the same to the byte at some 450 moments, in the menus too; off, the same as an older program (`BEFORE=FILE`); in every eighth group of monsters (`ALL=1`: in all) they move; for every state of a unit who moves in the menu and whom the game moves outside of it; no jump when the menu closes; bars and marks stand still; save states; "60 fps"; other shapes; what it costs; `sheet.png` to look at; six minutes with `JOBS=6`; its scripts are in `idle/` |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
@@ -2189,7 +2212,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of the speed, of the maps and of quick save and load; `startscreens.c`, whether the title or the choice of a save is there;
-  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `zoom.c`, the field from nearer or farther, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `services.c`, who has an inn, a shop and the like, `mapscript.c`, which reads scripts for all of them.
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `idle.c`, fighters that go on waiting while a menu is open, `sides.c`, what lies beside the field in a wider picture, `zoom.c`, the field from nearer or farther, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `services.c`, who has an inn, a shop and the like, `mapscript.c`, which reads scripts for all of them.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `zoomed.c` the field there from nearer or farther, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.

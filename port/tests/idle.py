@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""idle.py -- the option "Idle in menus": in a battle those who wait go on breathing while a menu is open; four minutes with JOBS=6
+"""idle.py -- the option "Idle in menus": in a battle those who wait go on breathing while a menu is open; six minutes with JOBS=6
 
     port/pk env JOBS=6 port/tests/idle.py [NAME...]
 
@@ -10,7 +10,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=6 
     buttons     the same while any buttons are pressed: windows open and close at once, every page, every target
     before      only with BEFORE=FILE, the program as it was before this option: with it off memory, pictures and log are the same as there
     moves       in every eighth group of monsters (ALL=1: all 420) the picture moves in the menu; off it does not. All models have room
-    still       for each state of a unit, and for one who has fallen: in the menu move those whom the game moves outside of it, and no others
+    still       for each state of a unit, for one who has fallen and in 38 groups of monsters: in the menu move those whom the game moves outside of it, and no others
     goes_on     when the menu closes the fighters go on from where they stand: no picture differs more from the one before than in the menu
     signs       the arrow, bars and marks stand where they stand with the option off
     states      a save state from an open menu, taken up at once and later: the same memory as with the option off, and they move again
@@ -18,7 +18,9 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=6 
     shapes      in a wider and in a finer picture: the game's menu, everything else as off
     cost        what a picture takes, on and off, in a menu (by the clock: alone on the machine)
 
-What it writes goes to build/port/idle/ (never into git); sheet.png has pictures of a menu, one below the other off and on.
+    sheet       sheet.png: four moments of an open menu, off in the upper row and on in the lower one
+
+What it writes goes to build/port/idle/ (never into git).
 """
 import os
 import re
@@ -206,25 +208,28 @@ def moves():
 
 
 def still():
-    def one(bit):
-        title = 'still-%d' % bit
-        log = run(title, PLAYS + 'still.play', ON, log='sys,mid', encounter=battles.FALLBACK if bit < 0 else 60, backdrop=5, bit=bit)
+    def one(job):
+        bit, encounter = job
+        title = 'still-%d-%d' % job
+        log = run(title, PLAYS + 'still.play', ON, log='sys,mid', encounter=encounter, backdrop=5, bit=bit)
         in_menu = {mask for _, part, mask in masks(log) if part == 'the menu'}
         cursors = [re.findall(r':4 ?= (-?\d+)', line) for line in re.findall(r'play: (btlObjs.*)', log)]
-        assert len(cursors) == 14 and len(cursors[0]) == FIGHTERS, '%d: %s' % (bit, cursors[:1])
+        assert len(cursors) == 14 and len(cursors[0]) == FIGHTERS, '%s: %s' % (job, cursors[:1])
         game = sum((len({line[i] for line in cursors}) > 1) << i for i in range(FIGHTERS))
-        assert len(in_menu) == 1, '%d: in the menu move %s' % (bit, in_menu)
-        ours = in_menu.pop()
+        assert len(in_menu) == 1, '%s: in the menu move %s' % (job, in_menu)
+        ours = in_menu.pop() & (1 << FIGHTERS) - 1
         # Cecilia casts meanwhile
-        assert ours & 0xFB == game & 0xFB and ours & 4, '%d: in the menu move 0x%X, by the game 0x%X' % (bit, ours, game)
+        assert ours & 0xFB == game & 0xFB and ours & 4, '%s: in the menu move 0x%X, by the game 0x%X' % (job, ours, game)
         return ~ours & 0xB
 
     bits = [-1, *battles.STATES]
-    found = dict(zip(bits, POOL.map(one, bits)))
+    found = dict(zip(bits, POOL.map(one, [(bit, battles.FALLBACK if bit < 0 else 60) for bit in bits])))
+    groups = range(3, 420, 11)
+    list(POOL.map(one, [(-2, encounter) for encounter in groups]))
     who = {bit: [name for i, name in ((1, 'Jack'), (3, 'the monster')) if left >> i & 1] for bit, left in found.items()}
-    who = {bit: names for bit, names in who.items() if names and bit != battles.FALLBACK}
+    who = {bit: names for bit, names in who.items() if names}
     assert 8 in who and -1 in who, 'nobody sleeps or has fallen: %s' % who
-    return '%d states as the game does outside the menu; still stand: %s' % (len(bits), who)
+    return '%d states and %d groups of monsters as the game does outside the menu; still stand: %s' % (len(bits), len(groups), who)
 
 
 def goes_on():
@@ -336,7 +341,19 @@ def cost():
     return 'ms a frame in all, off and on: ' + '; '.join(text)
 
 
-CHECKS = [course, buttons, before, moves, still, goes_on, signs, states, sixty, shapes, cost]
+def sheet():
+    """two battles, each off in the upper row and on in the lower one"""
+    files = []
+    for encounter in 60, 33:
+        for option in OFF, ON:
+            title = 'sheet-%d-%s' % (encounter, option[2:4])
+            look(title, encounter, option, '--resolution=2', '--enemy-hp=always', '--enemy-weakness=always')
+            files += [OUT / ('%s-%d.png' % (title, i)) for i in (1, 3, 5, 6)]
+    compare.sheet(OUT / 'sheet.png', 4, *files)
+    return 'two battles, off and on, to look at'
+
+
+CHECKS = [course, buttons, before, moves, still, goes_on, signs, states, sixty, shapes, cost, sheet]
 
 
 def main():

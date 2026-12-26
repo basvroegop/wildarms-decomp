@@ -1,5 +1,5 @@
 # still.play -- who waits and who stands still, in the menu and then, by the game itself, outside of it: Jack and the first monster are in a
-# state (UST_*), or Jack has fallen (bit -1).  slot encounter backdrop bit name
+# state (UST_*), or Jack has fallen (bit -1); -2: nothing of it.  slot encounter backdrop bit name
 include port/tests/load.play
 wait 40
 random 3
