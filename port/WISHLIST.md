@@ -178,7 +178,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | | wish | state |
 |---|---|---|
 | port 3b | Quick save and quick load on buttons of their own | user, 2026-12-25; short, right after the zoom; see below |
-| port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
+| port 4 | Shops, inns and who reloads ARMs marked on the maps | **done** (2026-12-26): "Shops and inns", off at first; see below |
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
 | port 6 | Android, with two screens | needs the 64-bit program, which is there |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
@@ -313,6 +313,10 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
 - What a building is follows from the scripts: a map's script opens the screen of a shop or lets the party rest (`Map_RestParty`). So a door leads to a shop when the script of someone behind that door opens such a screen.
   Whether that can be found for all towns by reading the scripts, or only once the player has been inside, is to be tried.
 - Whether a mark is there from the start or after the first visit: the same choice as with the places on the world map.
+- Done (2026-12-26). It can be found for every town from the scripts alone, nothing is listed by hand, and it follows the story. Somebody reloads ARMs in Adlehyde, Milama, Saint Centour, the Ship Graveyard, Rosetta and Court
+  Seim in the inn, in Baskar and Port Timney in the open, and in the Ancient Arena; nobody does in Surf Village, Curan Abbey and Tarjon. The choices are off, visited and all. How it works: `README.md`,
+  "Maps for the player".
+- What could still be done: the game's own item icons in place of the drawn symbols, for the large map only, where there is room; the prices or goods of a shop on the map.
 
 **Quick save and quick load** (user, 2026-12-25). One save state more, apart from the 40, that a button writes and a button takes up at once, without a menu. The buttons are set as the others are.
 - It stands first on the page "Save states", as "Quick save", whatever its age, and can be loaded or deleted there like any other. A new one takes the place of the old one without a question.
