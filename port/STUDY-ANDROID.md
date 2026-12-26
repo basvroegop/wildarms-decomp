@@ -35,6 +35,16 @@ So the riskiest part, the game itself, is not one. **Nothing here has shown a pi
 | zig for arm64, with the 52 MB of files that it needs and the test app's own command | compiles and links a library, 27 s the first time and 1.8 s after that, under `qemu`; the library loads and answers. In an app: not tried |
 | `port/android/thor.sh`, all of its commands | played against a stand-in for `adb` with Android 13's own shell behind it |
 
+**On the user's Thor (2026-12-26): it ran at the first try.** The one that is not a Lite: Android 13, a Snapdragon 8 Gen 2 (QCS8550), pages of 4 KB; the upper screen 1080 × 1920, the lower one 1080 × 1240, both 120 and 60 Hz.
+
+| | |
+|---|---|
+| Installed, 637 MB of disc sent, started (`thor.sh all`) | 53 s. The app reads the disc that `adb` put there |
+| Picture, sound, controller | the film, both screens fetched (the lower one shows the launcher); sound by AAudio; "Odin Controller", for which Xbox's symbols are the right ones |
+| zig **inside an app** (`thor.sh zigtest`) | works: it starts in 14 ms, the first `zig cc` takes 3.1 s, the next 0.08; the library loads and is called. So lane 5 has no wall in its way that is known |
+| Drawing, ms a picture, usual / most, of 16.7 | in the table of chapter 5 |
+| Away for 8 s and back | the same process goes on; but Android's bars stayed in the picture: mended since then, see chapter 3 |
+
 ## 1. How the player gets it
 
 | | the app builds the game | Setup on a PC makes an app | our app, a library from the PC |
@@ -73,26 +83,45 @@ with a day's wait, once. Known one becomes with a full account ($25 and an ident
 - **From API 30 (Android 11)**: `memfd_create` is there since then. **For API 35**; 37 later, for it brings rules of its own. Only arm64. Pages of 16 KB are fine: all of ours is cut at 16 KB, and the game's block goes by 64 KB.
 - **The Thor has Android 13 (API 33)**, arm64 only, with Google Play (read).
 
-## 3. What has to change in the program
+## 3. What has changed in the program
 
-What is outside the block is small, and Android goes the ways of Linux in it. In order of weight:
+What is outside the block is small, and Android goes the ways of Linux in it. Lane 2 has made an app of it (`port/README.md`, "The app for Android"):
 
-| now | on Android | |
+| | how it is now | tried |
 |---|---|---|
-| `main` of a program | a function in a library that SDL starts in a thread of its own | tried |
-| a window is there until the end | an app goes to the background at any time, loses its picture, and may be ended there without a word: stop the game and the sound, save the settings, and write a save state to be taken up next time | `window.c` knows only the loss of the focus |
-| folders by `HOME`, disc beside the program (`package.c`) | the app's own folder, given by Java | the variables for it are there already |
-| the disc image by path | **Android's picker** gives no path but an open file. Read through that, or copied once into the app's folder (637 MB) | advice: ask, as Setup does; the copy is the safe one |
-| message boxes by a second start of the program, kdialog, zenity (`say.c`) | SDL's box, or one in Java | |
-| achievements by starting `curl` (`http.c`) | there is none: Java's `HttpsURLConnection` | as WinHTTP on Windows |
-| the log on stderr, the crash report | to a file, with a line in the app to share it. Android looks at faults first and passes on what is not its own (read) | |
-| `open( "/" )` for all paths | an app may go through `/` but not read it (read) | done: `O_PATH` in `outside/files.c` |
-| F1 and both sticks for the menu, Esc | the Back button too; the drawn keyboard for names is there | |
-| `flock`, `fsync`, threads, 8 GB of addresses, clocks | the same | tried, but not in an app |
+| `main` of a program | a function in a library that SDL starts in a thread of its own, in a process of its own (`:game`). Below it lies the app's page, in another process, which comes up when the first one has ended | on the Thor |
+| the player goes away | the game and its sound stand still, the settings are written, and a save state is made of that moment, in a file of its own | on the Thor, and on Linux (`deck.py window_leave`) |
+| and comes back after Android has ended the game | **they are where they were, by itself, without a question**; "Back where you were" is on the screen for a moment | on the Thor: in the field, twice in a row, and in a battle; on Linux |
+| the whole display | taken again after every return, after a dialog and after the screen was dark, the edge with a camera too | on the Thor, which has no such edge |
+| messages, the end by a fault | the app's page says it, with "Start again", "Choose the disc image", "Files and saves", "Share the log" | on the Thor: a message, and a process that was ended with force |
+| the disc image | Android's picker, then a copy in the app's folder with a bar, its size and sum looked at on the way | on the Thor: a wrong file, then the right one; the copy takes some seconds. With Java on a computer (`android_app.py`) also files that are cut off, too long, changed, or go away in the middle |
+| saves out and in | the picker: one ZIP of all, or a card. What would be replaced is asked about first, and kept in a ZIP as well | on the Thor, cards and states of another device too, the same in every byte afterwards; damaged ones on a computer |
+| achievements | Java's `HttpsURLConnection`, https only | on the Thor, with the test server: logged in and earned; one with a certificate of nobody's gets nothing |
+| the log | in the app's folder, and "Share the log" gives it as a text to any other app | in the folder: yes. Sharing: not pressed yet |
+| Back | opens the settings menu, and goes back on the app's page | on the Thor |
 
-**Saves** lie in the app's own folder: an update keeps them, removing the app does not. So the app gets "Copy the saves out" and "Take saves in" through the same picker, as a ZIP or as single cards; those of a PC are the same files.
+**Why without a question.** On a handheld one presses the start button and expects to find the game as it was; Android ends an app that nobody sees when it wants the memory, and the player cannot know whether it did. A question would come only then, and could not be explained in a line. Nothing is lost by it: the state is
+no save of the player's, no card, state or quick save is touched, and whoever wants the title ends the game with "Quit the game" and starts it again. It is thrown away when the player comes back to a game that is still there. None is made in a film, on the title and on the memory-card screens: there it
+begins at the beginning. A state with which the program ended at once is not taken up a second time.
 
-**The controller** of the Thor calls itself "Odin Controller" and has a switch in Android's quick settings between Nintendo's and Xbox's letters (read). Our button symbols and "yes and no by the letters" have to be looked at with both.
+**Why the disc is copied.** The picker gives an open file, not a place. Behind it may be a card that is taken out or a cloud, and then a read in the middle of a battle takes seconds or fails; and the right to it can be gone at the next start. The copy costs 637 MB; the page says that the chosen file is not needed any more.
+
+**Saves** lie in the app's own folder: an update keeps them, removing the app does not. Those of a PC are the same files. The login for the achievements is never in the ZIP.
+
+**Only by a cable**: the folder for mods, and what "before-DATE.zip" keeps, for other apps cannot look into the app's folder. A row "Take a mod in" would be the same work as for the saves.
+
+**The controller** of the Thor calls itself "Odin Controller" and has a switch in Android's quick settings between Nintendo's and Xbox's letters (read). With Xbox's the symbols are right; the other way has not been looked at.
+
+**First settings on Android: proposed, not done.** Now all is off and the picture the original's, as everywhere.
+
+| | proposal | why |
+|---|---|---|
+| Resolution | 3 x | the display has 4.5 times the original's lines; the worst picture takes 7.9 ms of 16.7. 4 x goes as well, 8.5 ms, and is warmer |
+| Picture | 16:9 | the display is exactly that; else a quarter of it is black |
+| Battles at 60 | on | there is time enough for it |
+| Button symbols | by the controller, as now | "Xbox" is found by itself or is one row away |
+
+A way between: at the first start one page with two buttons, "As it was in 1996" and "Made for this screen".
 
 ## 4. The second screen
 
@@ -123,10 +152,15 @@ The game's memory may be read only between two frames, by the game's own thread.
 
 ## 5. Speed
 
-The Thor has a Snapdragon 8 Gen 2, **but the "Lite" an 865** (read), three years older. A Steam Deck takes 2 to 3 times as long as the test PC, and shows battles at 60 with the finer picture, and 4 x. One fast core of the 8 Gen 2 should be about a Deck's or better, one of the 865 somewhat slower: both guesses,
-until `speed.sh` has run there. Then, from the PC's figures at 3 x: field 1.2 ms usual, 3.2 most; battle 1.9 and 5.7; the world from the air 3.3 and 8.1, so in the worst picture 11 to 24 ms on a Thor, where a picture has 16.7.
+Measured on the Thor with `thor.sh speed`, ms a picture, usual / most; a picture has 16.7:
 
-To start with: 16:9, **2 x** in place of 3 x, battles at 60 on, the lower screen drawn on a slower core, the upper screen at 60 Hz. Heat and battery want measuring over half an hour, not a minute.
+| | 2 x | 3 x | 4 x |
+|---|---|---|---|
+| field | 0.75 / 3.59 | 0.80 / 2.98 | 1.10 / 5.22 |
+| battle | 1.98 / 5.80 | 2.79 / 7.89 | 2.59 / 8.54 |
+| the world from the air | 1.60 / 3.59 | 1.89 / 5.91 | 2.14 / 6.60 |
+
+So 3 x is no trouble, with room for the lower screen on another core. That is without a window and for minutes only: heat and battery want measuring over half an hour. A Thor *Lite* has an 865, three years older (read), and has not been measured.
 
 ## 6. Testing
 
@@ -138,15 +172,16 @@ To start with: 16:9, **2 x** in place of 3 x, battles at 60 on, the lower screen
 | any Android phone, "Simulate secondary displays" in the developer settings | the second screen | a phone of the user's |
 | **the Thor by adb over Wi-Fi** | everything | below |
 
-**Advice: the Thor.** What the user does there, once, five minutes: Settings → About → tap the build number seven times; Developer options → *Wireless debugging* on; "Pair device with pairing code", and give the six digits and the address to me at that moment.
+**Advice: the Thor.** What the user does there, once, five minutes: Settings → About → tap the build number seven times; Developer options → *Wireless debugging* on; "Pair device with pairing code". A small window opens with six digits and an address with a port: these are wanted, and only while it is open.
+**The page behind it shows the same address with another port**; that one is wanted afterwards, for connecting, and it is a new one each time that the switch is put on. The two are easily taken for each other.
 Then installing, starting, pictures of both screens (`screencap -d`), logs and buttons go by command from a container on the PC. `adb` is open source and in Debian. After a restart wireless debugging has to be switched on again.
 
 ## 7. Lanes
 
 A lane of the port took an agent like me one to three hours so far, and these should be no longer, but for the time in which the user has to have the Thor at hand.
 
-1. **A picture on the Thor.** *(All but the device is there: `port/android/make-apk.sh`, `thor.sh`.)* The package without Google's SDK, SDL2 with its Java, the game's library inside, *for the user's own device only and never passed on*. Window, sound, controller, disc sent by adb; `speed.sh` there. *Can go wrong:* the package's tools; sound that comes late; the letters of the buttons.
-2. **An app and not a program.** Background and return, a state when it is ended, Back, message boxes, log, achievements, the picker for the disc image, saves out and in. *Can go wrong:* the picture after a return; the picker on a card.
+1. **A picture on the Thor.** *(Done.)* The package without Google's SDK, SDL2 with its Java, the game's library inside, *for the user's own device only and never passed on*. Window, sound, controller, disc sent by adb; `speed.sh` there. *Can go wrong:* the package's tools; sound that comes late; the letters of the buttons.
+2. **An app and not a program.** *(Done; `port/tests/android_device.py` tries it on the Thor.)* Background and return, a state when it is ended, Back, message boxes, log, achievements, the picker for the disc image, saves out and in. *Can go wrong:* the picture after a return; the picker on a card.
 3. **The second screen.** First a picture that stands still, on the real one; then the maps parted from their pages; then the party; the setting. *Can go wrong:* the focus; sleep and waking up; the firmware's own ideas about the lower screen.
 4. **Touch on it**, and what playing has shown.
 5. **The app builds the game.** zig and the rest in the app, Setup's list with a target more, the bar, the test in a second process, the update of the app with a new building. *Can go wrong:* most of all this one: zig in an app's sandbox, memory. So **one hour of it comes with lane 1**: starting `libzig.so` in the app and compiling one file (`port/android/zigtest/`, `thor.sh zigtest`).
@@ -157,8 +192,8 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 ## For the user to decide
 
 1. **The app builds the game itself**, or a PC does? *Advice: the app; lanes 1 to 4 are the same for both.*
-2. **Which Thor is it**, a Lite or another one, and which Android does it show? It decides about speed only.
-3. **Wireless debugging on the Thor**, when lane 1 begins. *Advice: yes; there is no other good test.*
+2. **The first settings on Android** (end of chapter 3): the original's, as everywhere, the proposal there, or a page that asks once. *Advice: the page that asks.*
+3. **Back where one was without a question** (chapter 3): it is made so. *Advice: leave it.*
 4. **Google's SDK terms**: not needed for the package. The emulator is not worth them, nor a change of the PC's kernel.
 5. **The lower screen**: decided, see the table above. Open: whether the ring and the windows then leave the upper screen.
 6. **A name for the package**, which can never change afterwards: *advice: one that names neither the game nor a person, such as `app.holmcross`.*
@@ -166,7 +201,9 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 
 ## Not known
 
-- Everything that needs a device: picture, sound, delay, speed, heat, both screens at once, zig inside an app.
+- Delay of the sound and the buttons, heat, battery, both screens at once; whether zig in the app also gets through the whole game, with the memory that it wants.
+- The app on Android 11, 12, 14 and later, on a display with a camera in it, and with the disc image on a memory card or in a cloud: only the copy that goes away in the middle was tried, on a computer.
+- The page by the buttons of the real controller: the test sends their key codes, not from a controller. Android's own picker opens its keyboard over everything when a name is asked for; the controller's B takes it away.
 - Whether the Thor's lower screen really refuses nothing: what is said of it here is from others' code and notes, some made with the device in hand, some not.
 - The lists of what an app may call were compared for Android 13 only.
 

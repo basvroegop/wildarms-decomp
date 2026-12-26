@@ -25,6 +25,7 @@ void HOST( Host_PrintCalls )( void );                                   // to st
 void HOST( Host_HoldSignals )( void );                                  // SIGTERM and its like, in this thread and all that it starts from now on
 void HOST( Host_WaitForSignal )( char *name, int size );                // for one of those
 void HOST( Host_Say )( const char *text, int goesOn );                  // in a box; goesOn: a warning, no end
+void HOST( Host_ShowFiles )( void );                                    // the app's page for them, on Android
 
 // One question to a server (port/sys/net.h). body is from malloc.
 void HOST( Host_Ask )( const char *agent, const char *url, const char *post, const char *type, int *status, char **body, unsigned *size );

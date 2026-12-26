@@ -686,14 +686,14 @@ static void LetGo( void )
     Forward_End();
 }
 
-// A phone or a handheld shows something else now, or the game again. SDL2 stops the sound by itself, and its next look for events lasts until the game is back.
+// A phone or a handheld shows something else now, or the game again (leave.c). SDL2 stops the sound by itself, and its next look for events lasts until the game is back.
 static void Seen( int is )
 {
     Log_Always( is ? "the game is seen again" : "the game is not seen any more" );
     if ( !is ) {
         LetGo();
     }
-    Clock_StandStill( !is );
+    Leave_Seen( is );
 }
 
 // The setting may have been changed by the menu, on the game's thread; only this one may touch the window.

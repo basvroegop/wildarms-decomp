@@ -267,15 +267,29 @@ controllers, settings, save states, mods, maps, achievements. A package for Linu
 
 ### The app for Android
 
-A first one, for a device of one's own: the game is compiled in it, so **it is never passed on**. The plan, with what others would get in its place: `STUDY-ANDROID.md`. No device has run it yet.
+For a device of one's own: the game is compiled in it, so **it is never passed on**. The plan, with what others would get in its place, and what the user's Thor has shown: `STUDY-ANDROID.md`.
 
     IMAGE=wildarms-wasm    make -C port WASM=1
     IMAGE=wildarms-android make -f port/wasm/host.mk HOST=android WASMTOOL=build/port/wasm/tools/wasmtool -j6
     IMAGE=wildarms-apk     port/android/make-apk.sh           # build/android/holmcross.apk, looked through by check-apk.py; with "zigtest" the small app that tries zig on the device
-    IMAGE=wildarms-apk     port/android/thor.sh               # says its commands: pair, connect, install, disc, start, pictures, log, speed, zigtest ...
+    IMAGE=wildarms-apk     port/android/thor.sh               # says its commands: pair, connect, busy, install, disc, start, pictures, log, speed, zigtest ...
+    IMAGE=wildarms-apk     port/tests/android_app.py disc     # the app's files and network, with Java on a computer
+    IMAGE=wildarms-apk     port/tests/android_device.py       # the app on the device: away and back, ended meanwhile, the page, the picker, the network. The player's saves are not touched
 
-SDL2's own activity starts the game as a library (`port/android/app/`). Everything of the player's lies in the app's folder, `Android/data/app.holmcross/files`: `disc/` for the disc image, `wildarms/` for saves, settings and log. While something else is on the screen the game and
-its sound stand still, and the picture is made anew if Android has thrown it away (`window.c`, `Clock_StandStill`; `deck.py window_away` plays that on Linux). The Back button opens the settings, as F1.
+| `port/android/app/` | |
+|---|---|
+| `Holmcross.java` | what the app begins with, and its one page: choose the disc image, saves out and in, share the log, and what the game said when it stopped. With a disc image it goes straight to the game. Plain buttons for a finger or a controller |
+| `Game.java` | the game: SDL2's own activity, unchanged, in a process of its own (`:game`), above the page. It takes the whole display |
+| `Disc.java`, `Saves.java`, `Web.java` | the copy of the disc image, cards and ZIP files, https. Nothing of Android's in them, so they are tried on a computer |
+| `Folders.java` | the app's folder, `Android/data/app.holmcross/files`: `disc/`, and `wildarms/` for saves, settings and log |
+
+- **The end.** When the game's process has gone Android shows the page again. The game leaves a file about how it ended (`wasm/outside/android.c`): empty, and the app closes too; a text, and the page has it; none, and Android's own reason is there.
+- **The player goes away** (`port/sys/leave.c`): the game and its sound stand still, and `states/resume.wastate` is written. If Android has ended the game meanwhile, the next start takes that up by itself and says "Back where you were". It is on no page and none of the player's. `--no-resume` leaves it
+  alone. On Linux SDL's messages are played to the program (`deck.py window_away`, `window_leave`).
+- **"Files and saves"** in the settings menu opens the page over the game. After a new disc image or other settings the game's process is ended there and comes back with the state.
+- **The ZIP** holds the cards, the maps walked on (`card*.mcd.maps`) and the save states, never the login for the achievements.
+- **Tests on a device** (`android_device.py`) play in a folder of their own, `files/test/`, for half an hour after they have touched `files/test-now`; the player's saves are not opened. `thor.sh busy` says whether somebody is using the device, and nothing is started or installed then; `MINE=1` for whoever holds it.
+- The picture is made anew if Android has thrown it away (`window.c`). The Back button opens the settings, as F1. "Screen" is not among them: there is no window.
 
 ### The program for Windows
 

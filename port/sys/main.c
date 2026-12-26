@@ -168,6 +168,7 @@ static void Usage( void )
         "                   settings.txt beside the memory cards, and none without a window)\n"
         "  --states=FOLDER  where the save states of that menu are (default: the folder states beside the memory cards, and\n"
         "                   none without a window)\n"
+        "  --no-resume      begins at the beginning, also when the last run was ended while something else was in front (Android)\n"
         "  --mods=FOLDER    where the mods are: patches (PPF, IPS, xdelta) and files for the disc (default: the folder mods beside\n"
         "                   the memory cards, and none without a window). Which are on is in mods.txt beside the settings\n"
         "  --mod=NAME       this one of that folder is on in this run; more than one: in this order. mods.txt is left alone\n"
@@ -306,6 +307,8 @@ int main( int argc, char **argv )
             Mods_ChooseNone();
         } else if ( !strcmp( a, "--check-mods" ) ) {
             checkMods = 1;
+        } else if ( !strcmp( a, "--no-resume" ) ) {
+            leaveNoResume = 1;
         } else if ( !strcmp( a, "--list-music" ) && MusicList_Choose( "" ) ) {
             wantWindow = 0;
         } else if ( !strncmp( a, "--list-music=", 13 ) && a[13] && MusicList_Choose( a + 13 ) ) {
@@ -366,6 +369,9 @@ int main( int argc, char **argv )
         Package_Start();
     }
     Settings_Load( wantWindow );
+    if ( Port_OnAndroid() ) {
+        windowFull = 1;             // there is nothing else, so the menu has no line for it
+    }
     StateFiles_Init( wantWindow );
     Mods_Init( wantWindow );
     if ( soundTwins && !skipIntro ) {

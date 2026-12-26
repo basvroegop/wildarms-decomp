@@ -1,7 +1,7 @@
 // network.c -- questions to a server for the inside of the 64-bit program
 //
 // port/sys/http.c is compiled for the outside as it is, and asks the system's curl: a Mac has that too, in /usr/bin, and it goes by the certificates of the system.
-// Whoever wants another way there, Apple's own library for one, writes another Http_Ask.
+// Whoever wants another way there, Apple's own library for one, writes another Http_Ask, as android.c has it.
 #include <stdlib.h>
 #include <string.h>
 #include "outside.h"
