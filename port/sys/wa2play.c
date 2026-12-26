@@ -186,7 +186,7 @@ static void SetVolume( int number )
     pan = Part_Byte( pans, ( InBank( v->tone + TONE_PAN ) >> 2 ) + ( InBank( v->program + PROGRAM_PAN ) >> 2 << 5 ) );
     pan = Part_Byte( pans, ( pan >> 2 ) + ( c->pan >> 2 << 5 ) );
     for ( side = 0; side < 2; side++ ) {
-        Spu_Set( SPU_VOICE( number ) + 2 * side, ( loud * Part_Byte( play.music->sides, ( pan >> 2 ) * 2 + side ) >> 7 ) / HALF & 0x3FFF );
+        Spu_Set( SPU_VOICE( number ) + 2 * side, ( ( loud * Part_Byte( play.music->sides, ( pan >> 2 ) * 2 + side ) >> 7 ) / HALF ) & 0x3FFF );
     }
 }
 
@@ -264,7 +264,7 @@ static void Sound( int channel, int key, int touch, int program, int tone )
     }
     SetPitch( number, InBank( flags & TONE_BENDS_AS_PROGRAM ? program + PROGRAM_BEND : tone + TONE_BEND ) );
     SetVolume( number );
-    Spu_Set( SPU_VOICE( number ) + SPU_START, SAMPLES_AT / 8 + Part_Half( play.music->bank, tone + TONE_SAMPLE ) );
+    Spu_Set( SPU_VOICE( number ) + SPU_START, ( SAMPLES_AT / 8 + Part_Half( play.music->bank, tone + TONE_SAMPLE ) ) & 0xFFFF );
     Spu_Set( SPU_VOICE( number ) + SPU_ADSR1, Part_Half( play.music->bank, tone + TONE_ADSR1 ) );
     Spu_Set( SPU_VOICE( number ) + SPU_ADSR2, Part_Half( play.music->bank, tone + TONE_ADSR2 ) );
     play.on |= 1u << number;
