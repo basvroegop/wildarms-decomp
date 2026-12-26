@@ -1,0 +1,25 @@
+# always.play -- whatever the buttons are, both sticks pressed open the settings menu, also while a place waits for a button:  slot=N name=PATH
+include masks.play
+include port/tests/load.play
+wait 60
+press l3+r3
+wait 16
+press circle
+wait 16
+include reopen.play
+loop 3                                          # "Quick save", which has the left stick
+    press up
+end
+press cross
+press l3+r3
+wait 16
+shot $name-1.png
+press circle
+wait 16
+shot $name-2.png                                # and it still waits
+press r3                                        # the stick by itself is a button for it: that of "Speed"
+wait 16
+shot $name-3.png
+press circle
+wait 100
+stop

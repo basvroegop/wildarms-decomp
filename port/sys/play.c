@@ -58,6 +58,7 @@
 #include <string.h>
 #include "port.h"
 #include "state.h"
+#include "../include/controller.h"
 #include "../game/fighter.h"
 #include "../game/maps.h"
 #include "../game/sounds.h"
@@ -852,7 +853,7 @@ static int Step( const char *text )
             playButtons = 0;
             return 1;
         }
-        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? BUTTON_CROSS : 0;
+        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? Actions_Buttons( BUTTON_CROSS ) : 0;
         return 0;
     }
     if ( !strcmp( word, "order" ) ) {
@@ -918,7 +919,7 @@ static int Step( const char *text )
             return 1;
         }
         rounds = Fight_Rounds();
-        playButtons = Fight_WantsCross() && frames % 12 < 4 ? BUTTON_CROSS : 0;
+        playButtons = Fight_WantsCross() && frames % 12 < 4 ? Actions_Buttons( BUTTON_CROSS ) : 0;
         return 0;
     }
     if ( !strcmp( word, "turn" ) ) {
@@ -951,7 +952,7 @@ static int Step( const char *text )
         if ( *other ) {
             TakePicture( other );
         }
-        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? BUTTON_CROSS : 0;
+        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? Actions_Buttons( BUTTON_CROSS ) : 0;
         return 0;
     }
     if ( !strcmp( word, "let" ) ) {

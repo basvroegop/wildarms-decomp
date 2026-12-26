@@ -1,0 +1,46 @@
+# kept.play -- the player's buttons count in an older state and an older save as well:  slot=N name=PATH
+include masks.play
+include port/tests/load.play
+wait 60
+state keep 0
+include reopen.play
+loop 9                                          # "Accept"
+    press up
+end
+press cross
+press triangle
+press triangle                                  # this accepts now, and is given to the same place once more
+press triangle
+wait 6
+if accept != 0x10
+    fail Accept has not got triangle
+end
+press circle
+wait 40
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+state take 0
+wait 20
+show accept dash menu
+if accept != 0x10
+    fail an older state brings the older buttons back
+end
+if dash != 0x10
+    fail Dash has the older one
+end
+wait 90
+press l3+r3                                     # "All defaults", twice: the older ones, and still the player's
+wait 16
+row All defaults
+press triangle
+press triangle
+press circle
+wait 20
+if accept != 0x40
+    fail all defaults are not the game's own buttons
+end
+if menu != 0x10
+    fail the menu has another button than at first
+end
+wait 90
+stop

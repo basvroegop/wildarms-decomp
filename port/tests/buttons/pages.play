@@ -1,0 +1,92 @@
+# pages.play -- the port's own pages with a hand on every button they know:  slot=N name=PATH manyMap=N manyX=X manyZ=Z.  buttons.py puts it on other buttons.
+include masks.play
+include port/tests/load.play
+wait 60
+press l3+r3
+wait 16
+press r1                                        # from part to part
+press r1
+press l1
+wait 4
+shot $name-all.png
+row Save states
+press cross
+wait 16
+press down
+wait 6
+shot $name-states.png
+press circle
+wait 16
+press circle
+wait 16
+press select                                    # the large map
+wait 30
+shot $name-room.png
+press cross                                     # its legend
+wait 10
+press triangle                                  # all rooms
+wait 60
+shot $name-rooms.png
+press r1
+wait 20
+press l1
+wait 20
+press circle                                    # back to the room
+wait 20
+press circle
+wait 20
+press triangle                                  # the main menu, and the save states from there
+until running & 4
+wait 24
+shot $name-main.png
+press square
+wait 16
+press circle
+wait 20
+press circle
+until running !& 4
+let toMap = manyMap                             # a place with many rooms
+let toX = manyX
+let toZ = manyZ
+let toDir = 0
+include port/tests/goto.play
+wait 90
+press select
+wait 30
+press triangle                                  # all of them
+wait 60
+press r1
+wait 20
+press right
+wait 10
+press cross
+wait 20
+shot $name-many.png
+press l1
+wait 20
+press triangle                                  # the chosen one
+wait 20
+press triangle                                  # and all again
+wait 20
+press circle
+wait 20
+press circle
+wait 20
+let toMap = 0
+let toX = 2000
+let toZ = 1200
+let toDir = 0
+include port/tests/goto.play
+wait 60
+press select                                    # the world
+wait 60
+press r1
+wait 10
+press triangle
+wait 10
+shot $name-world.png
+press l1
+wait 10
+press circle
+wait 30
+stop

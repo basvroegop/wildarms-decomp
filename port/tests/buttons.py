@@ -10,6 +10,11 @@ NAME picks checks by the start of their names; without one, all of them.
                 with all ten buttons, the title, and scenes of resolution.py without a symbol
     places      both places with each set: nothing else in the picture has changed; at 4 x they are the same dots; in a wide
                 picture they are there too
+    rebind      "Controller Config.": the buttons of "Accept" and "Cancel" elsewhere, "Dash" along with them, a press that only chooses, what is refused, the
+                five seconds, older states and an older save, "All defaults", and both sticks at any moment
+    rules       random changes there, against the same rules told in Python: what the game has at the end, and the file of the settings
+    pages       the settings menu, the save states, the maps, the lines on the title and at the saves, with the actions on other buttons
+    game        menus, a battle and a talk of the game itself, in the same way: the same memory at the end
     change      another set from the settings menu while the symbols are on the screen, and back again
     pads        "Automatic" with a window: controllers of all makes, one after the other, while the symbols are on the screen
     letters     Nintendo's controllers and an AYN Thor go by the letters, all others by the places, whatever symbols are chosen: what each of
@@ -17,6 +22,7 @@ NAME picks checks by the start of their names; without one, all of them.
 
 What it writes goes to build/port/buttons/ (never into git); sheet.png has both places with every set, and the settings menu.
 """
+import random
 import re
 import shutil
 import subprocess
@@ -28,6 +34,7 @@ from pathlib import Path
 sys.path[:0] = ['port/tests', 'port/tools']
 import compare                                      # noqa: E402
 import deck                                         # noqa: E402
+import minimap                                      # noqa: E402
 import resolution                                   # noqa: E402
 import settings                                     # noqa: E402
 from deck import PROGRAM                            # noqa: E402
@@ -300,6 +307,293 @@ def letters():
     return ', '.join(title for title, *_ in LETTERS) + ' and the title'
 
 
+# ===== Other buttons for the actions =====
+
+ACTIONS = 'menu', 'tools', 'accept', 'cancel', 'role', 'dash'
+NUMBERS = dict(l2=1, r2=2, l1=3, r1=4, triangle=5, circle=6, cross=7, square=8, select=9, l3=10, r3=11, start=12, back1=14, misc=18, tab=20, f=21,
+               f5=23, f9=24)
+WORDS = {number: word for word, number in NUMBERS.items()}
+FIRST = [[5, 0], [8, 0], [7, 0], [6, 0], [12, 0], [7, 0], [11, 20], [9, 0], [10, 23], [10, 24]]        # the rows of the screen as they are at first
+PORTS = 'speedbutton', 'mapbutton', 'quicksavebutton', 'quickloadbutton'
+
+
+def kept_in(file):
+    return dict(line.split('#')[0].strip().split(' = ') for line in file.read_text().splitlines() if ' = ' in line) if file.exists() else {}
+
+
+def play(title, name, *options, limit=150):
+    """a play of this folder with a file for the settings"""
+    file = OUT / (title + '.txt')
+    file.unlink(missing_ok=True)
+    run(title, name, '--settings=%s' % file, *options, limit=limit)
+    return kept_in(file), (OUT / (title + '.log')).read_text()
+
+
+def rebind():
+    """what the player of the Thor told, step by step, and the rest of the screen"""
+    def dash():
+        found, _ = play('rebind-dash', 'dash.play')
+        want = dict(ownbuttons='on', acceptbutton='square', toolsbutton='cross', cancelbutton='triangle', menubutton='circle', dashbutton='square')
+        assert found == want, 'the file: %s' % found
+        text = (Path(PLAYS) / 'older.play').read_text() + (Path('port/tests/load.play').read_text())
+        text = text.replace('include masks.play', 'include %smasks.play' % PLAYS)
+        head, loads = text[:text.index('# load.play')], text[text.index('# load.play'):].replace('include names', 'include port/tests/names')
+        path = OUT / 'rebind-older.play'
+        path.write_text(head.replace('include port/tests/load.play\n', loads.replace('press cross', 'press square')))
+        return other(path, '--settings=%s' % (OUT / 'rebind-dash.txt'))
+
+    def always():
+        _, log = play('rebind-always', 'always.play')
+        opened = re.findall(r'the menu opens(?:, page (.*))?', log)
+        assert opened == ['', 'Controller', ''], 'both sticks open: %s' % opened
+        return kept_in(OUT / 'rebind-always.txt')
+
+    jobs = [POOL.submit(job) for job in (dash, always)]
+    jobs += [POOL.submit(play, 'rebind-' + name, name + '.play') for name in ('untouched', 'refuse', 'kept')]
+    results = [job.result() for job in jobs]
+    assert results[1] == dict(speedbutton='none', quicksavebutton='r3'), 'both sticks have changed a row: %s' % results[1]
+    assert results[2][0] == {}, 'nothing was changed, and the file has %s' % results[2][0]
+    assert results[4][0] == dict(ownbuttons='on'), 'after "All defaults" the file has %s' % results[4][0]
+    names = 'dash-wait', 'dash-1', 'dash-2', 'refuse-1', 'refuse-2', 'refuse-3', 'refuse-4', 'untouched-1', 'always-1', 'always-2', 'always-3'
+    compare.sheet(OUT / 'sheet-rebind.png', 4, *(OUT / ('rebind-%s.png' % name) for name in names))
+    return 'Dash goes along and works; a press that chooses changes nothing; none is left without one; kept in older states and saves'
+
+
+def other(path, *options, title=None, limit=150, card=BEST, names=None):
+    """a play that is not in this folder"""
+    title = title or path.stem
+    copy = OUT / (title + '.mcd')
+    shutil.copy(card, copy)
+    done = subprocess.run(['timeout', str(limit), PROGRAM, '--headless', '--fast', '--log=sys', '--card2=none', '--card1=%s' % copy, '--skip-intro',
+                           '--play=%s,%s' % (path, names or 'slot=0,name=%s' % (OUT / title)), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    copy.unlink()
+    log = done.stdout.decode('latin1')
+    (OUT / (title + '.log')).write_text(log)
+    assert done.returncode == 0, '%s: exit %d %s' % (title, done.returncode, log[-300:])
+    return log
+
+
+class Screen:
+    """the rules of "Controller Config.", told a second time: the rows, and where the cursor is"""
+
+    def __init__(self):
+        self.rows = [list(row) for row in FIRST]
+        self.isChosen = False
+        self.row, self.column = 11, 0
+        self.script = []
+
+    def shares(self, a, b):
+        return (a == 5 and b < 5) or (b == 5 and a < 5) or {a, b} == {8, 9}
+
+    def press(self, number):
+        self.script.append('press ' + (number if isinstance(number, str) else WORDS[number]))
+
+    def button(self, action):
+        first, second = self.rows[action]
+        return first or second
+
+    def go(self, row, column):
+        while self.row != row:
+            self.press('down' if row > self.row else 'up')
+            self.row += 1 if row > self.row else -1
+            if self.row >= 10:
+                self.column = 0
+        if row < 10 and column != self.column:
+            self.press('right' if column else 'left')
+            self.column = column
+
+    def follow(self, rows):
+        """the buttons that Dash shares go along"""
+        if self.row >= 5:
+            return
+        for place, button in enumerate(self.rows[5]):
+            home = [(row, i) for row in range(5) for i in range(2) if button and self.rows[row][i] == button]
+            if home and rows[5][place] == button and button not in rows[home[0][0]]:
+                row, i = home[0]
+                new = rows[row][i] or rows[row][1 - i]
+                rows[5][place] = 0 if new == rows[5][1 - place] else new
+
+    def finish(self, rows):
+        self.follow(rows)
+        for row in range(6, 10):
+            for i in range(2):
+                if (row, i) != (self.row, self.column) and any(
+                        rows[row][i] and rows[row][i] in rows[to] for to in range(10) if to != row and not self.shares(row, to)):
+                    rows[row][i] = 0
+        if not all(any(row) for row in rows[:6]):
+            return False
+        self.isChosen |= rows[:6] != self.rows[:6]
+        self.rows = rows
+        return True
+
+    def give(self, number):
+        if self.row < 6 and (number > 12 or number in (10, 11)):
+            return False
+        rows = [list(row) for row in self.rows]
+        old = rows[self.row][self.column]
+        for row in range(10):
+            for i in range(2):
+                if rows[row][i] == number and not self.shares(self.row, row):
+                    rows[row][i] = 0 if row < 6 and (old > 12 or old in (10, 11)) else old
+        rows[self.row][self.column] = number
+        return self.finish(rows)
+
+    def assign(self, row, column, number):
+        self.go(row, column)
+        self.press(self.button(2))
+        self.press(number)
+        if not self.give(number):
+            self.press('left')                              # it waits for another one
+
+    def clear(self, row, column):
+        self.go(row, column)
+        self.press(self.button(1))
+        if self.rows[row][column]:
+            rows = [list(row) for row in self.rows]
+            rows[row][column] = 0
+            self.finish(rows)
+
+    def reset(self):
+        self.go(10, 0)
+        self.press(self.button(2))
+        self.rows = [list(row) for row in FIRST]
+        self.isChosen = True
+
+
+def rules():
+    """random changes, against the rules told here: what the game has at the end, and the file"""
+    def one(seed):
+        chance, screen = random.Random(seed), Screen()
+        for _ in range(40):
+            row, column, what = chance.randrange(10), chance.randrange(2), chance.random()
+            if what < 0.72:
+                screen.assign(row, column, chance.choice(list(WORDS)))
+            elif what < 0.98:
+                screen.clear(row, column)
+            else:
+                screen.reset()
+        if seed % 2:
+            screen.go(11, 0)
+            screen.press(screen.button(2))
+        else:
+            screen.press(screen.button(3))
+        title = 'rules-%d' % seed
+        path = OUT / (title + '.play')
+        path.write_text('include %smasks.play\ninclude %sopen.play\n' % (PLAYS, PLAYS) + '\n'.join(screen.script)
+                        + '\nwait 40\nif screens != 0\n    fail the screen is still there\nend\nshow '
+                        + ' '.join(action + number for action in ACTIONS for number in ('', '2')) + '\nwait 100\nstop\n')
+        file = OUT / (title + '.txt')
+        file.unlink(missing_ok=True)
+        log = other(path, '--settings=%s' % file)
+        has = [int(value) for value in re.findall(r' \w+ ?= (\d+) \(', re.search(r'play: menu.*', log)[0])]
+        want = [1 << number - 1 if number else 0 for row in screen.rows[:6] for number in row]
+        assert has == want, '%s: the game has %s, not %s' % (title, has, want)
+        lines, names = kept_in(file), [action + 'button' for action in ACTIONS] + list(PORTS)
+        kept = [[NUMBERS.get(lines.get(name + more, WORDS.get(first[i], 'none')), 0) for i, more in enumerate(('', '2'))]
+                for name, first in zip(names, FIRST)]
+        assert (lines.get('ownbuttons') == 'on') == screen.isChosen, '%s: ownbuttons is %s' % (title, lines.get('ownbuttons'))
+        assert kept == screen.rows, '%s: the file has %s, not %s' % (title, kept, screen.rows)
+        path.unlink()
+        return len(screen.script)
+
+    return '%d presses in %d runs' % (sum(POOL.map(one, range(RULES))), RULES)
+
+
+RULES = 24
+# who is where in place of cross, circle, triangle and square, and what turns pages when that is taken
+SWAPS = {'letters': dict(cross='circle', circle='cross', triangle='square', square='triangle'),
+         'shoulders': dict(cross='l1', circle='r1', triangle='l2', square='triangle', l1='square', r1='r2')}
+
+
+def given(swap):
+    return ['--own-buttons'] + ['--%s-button=%s' % pair for pair in (
+        ('accept', swap['cross']), ('dash', swap['cross']), ('cancel', swap['circle']), ('menu', swap['triangle']), ('tools', swap['square']))]
+
+
+def written(path, swap):
+    """the lines of a play and of those it includes, with its presses on other buttons"""
+    for line in path.read_text().splitlines():
+        words = line.split()
+        if words[:1] == ['include']:
+            yield from written(Path(words[1]) if '/' in words[1] else path.parent / words[1], swap)
+        elif words[:1] in (['press'], ['hold'], ['mash']):
+            words[1] = '+'.join(swap.get(button, button) for button in words[1].split('+'))
+            yield ' '.join(words)
+        else:
+            yield line
+
+
+def moved_play(title, path, swap):
+    to = OUT / (title + '.play')
+    to.write_text('\n'.join(written(Path(path), swap)) + '\n')
+    return to
+
+
+def pages():
+    """the port's own pages, the line on the title and at the saves: the same with other buttons, pressed where they are"""
+    plays = {'pages': (PLAYS + 'pages.play', (), SWAPS),
+             'wide': (PLAYS + 'pages.play', ('--aspect=16:9',), {'shoulders': SWAPS['shoulders']}),
+             'line': ('port/tests/settings/startline.play', ('--intro',), {'letters': SWAPS['letters']}),
+             'options': ('port/tests/settings/pages.play', (), {'letters': SWAPS['letters']})}
+    said = re.compile(r'settings: the .*|map: shows .* dots|rooms: \d+ chosen, .* drawn|states?: .*|play: .*')
+
+    def one(job):
+        name, kind = job
+        path, options, swaps = plays[name]
+        swap = swaps.get(kind, {})
+        title = 'pages-%s-%s' % (name, kind)
+        folder = OUT / title
+        shutil.rmtree(folder, ignore_errors=True)
+        log = other(moved_play(title, path, swap), '--large-map=on', '--map-look=tiles', '--states=%s' % folder, *(given(swap) if swap else ()), *options,
+                    card=settings.CARD if name == 'line' else BEST, names='slot=%d,name=%s' % (settings.SLOT if name == 'line' else 0, OUT / title) + many)
+        return [line for line in said.findall(log.replace(title, '')) if 'picture' not in line]
+
+    place = minimap.entrance(37)
+    many = ',manyMap=%d,manyX=%d,manyZ=%d' % (place['toMap'], place['toX'], place['toZ'])
+    jobs = [(name, kind) for name, (_, _, swaps) in plays.items() for kind in ('usual', *swaps)]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    for (name, kind), log in found.items():
+        usual = found[name, 'usual']
+        first = next((pair for pair in zip(usual, log) if pair[0] != pair[1]), (len(usual), len(log)))
+        assert log == usual and len(log) >= 6, '%s with %s: %s' % (name, kind, first)
+    compare.sheet(OUT / 'sheet-pages.png', 3, *(OUT / ('pages-pages-%s-%s.png' % (kind, picture)) for picture in ('all', 'states', 'room', 'many', 'main', 'world')
+                                                for kind in ('usual', *SWAPS)))
+    return 'the same in %d runs, %d lines' % (len(jobs), sum(map(len, found.values())))
+
+
+# what differs of itself: the buttons, and who has which
+OF_BUTTONS = [('padActionMasks', 0xA0), ('padHeldLast', 4), ('padReleased', 4), ('padPressed', 4), ('padHeld', 4), ('padBlock', 0x60)]
+
+
+def game():
+    """menus, a battle, a save: the game's memory at the end is the same with the buttons elsewhere"""
+    places = {name: int(at, 16) & 0x1FFFFF for at, name in re.findall(r'^V (\w+) \w+ (\w+)$', Path('port/names.txt').read_text(), re.M)}
+    own = [(places[name], places[name] + size) for name, size in OF_BUTTONS]
+    scenes = {'menus': resolution.SCENES['menus'], 'battle': resolution.SCENES['battle'], 'talk': (resolution.same_play(7, 0), BEST)}
+
+    def one(job):
+        scene, kind = job
+        path, card = scenes[scene][:2]
+        path, _, names = path.partition(',')
+        swap = SWAPS['letters'] if kind == 'letters' else {}
+        title = 'game-%s-%s' % (scene, kind)
+        other(moved_play(title, path, swap).with_suffix('.play'), *(given(swap) if swap else ()), title=title, card=card,
+              names=names.replace('$', str(OUT / title)))
+        data = (OUT / (title + '.ram')).read_bytes()
+        (OUT / (title + '.ram')).unlink()
+        return data
+
+    kinds = 'usual', 'again', 'third', 'letters'
+    jobs = [(scene, kind) for scene in scenes for kind in kinds]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    for scene in scenes:
+        first, *more, last = (found[scene, kind] for kind in kinds)
+        noise = {at // 4 for data in more for at in range(len(first)) if data[at] != first[at]}
+        wrong = [at for at in range(len(first)) if first[at] != last[at] and at // 4 not in noise and not any(a <= at < b for a, b in own)]
+        assert not wrong, '%s: %d bytes differ, the first at 0x%X' % (scene, len(wrong), wrong[0])
+    return ', '.join(scenes)
+
+
 def sheet():
     names = ['place-%s-%s.png' % (name, picture) for picture in ('0', '1') for name in SETS]
     names += ['change-%d-menu.png' % n for n in range(1, len(SETS))] + ['place-ps5wide-1.png']
@@ -314,7 +608,7 @@ def main():
     resolution.OUT = deck.OUT = OUT
     deck.SHIM = OUT / 'deck_shim.so'
     deck.build_shim()
-    checks = (same_controller, same_prompt, same_menus, same_battle, same_save, places, change, pads, letters)
+    checks = (same_controller, same_prompt, same_menus, same_battle, same_save, places, change, rebind, rules, pages, game, pads, letters)
     failed = done = 0
     for check in checks:                                    # places first makes the pictures the last three compare with
         if names and not any(check.__name__.startswith(name) for name in names):
