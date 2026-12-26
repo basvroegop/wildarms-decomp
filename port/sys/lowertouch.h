@@ -7,10 +7,12 @@
 typedef struct {
     lowerOn_t   what;                           // ON_BACK to ON_QUICK
     int         x, y, w, h;                     // in the screen's dots
+    const char  *name;                          // NULL: the usual one
 } lowerButton_t;
 
 unsigned LowerTouch_Key( void );                // a number for how the buttons look now
 int  LowerTouch_IsPressed( lowerOn_t what );
+int  LowerTouch_PressedLine( void );            // of a list; -1: none
 void LowerTouch_DrawButton( const lowerSheet_t *to, const lowerButton_t *button, int isSmall );       // small: a line of letters high
 int  LowerTouch_WidthOf( lowerOn_t what );      // of a small one, in the console's dots
 

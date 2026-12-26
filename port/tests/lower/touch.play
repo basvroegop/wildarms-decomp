@@ -32,14 +32,10 @@ if fingers == 1
     finger-lower icon 2                         # Jack: Skill
     wait 12
     shot-lower $name-skill-lower.png
-    finger-lower line 1
-    shot-lower $name-skill1-lower.png
-    finger-lower yes
+    finger-lower line 0
     wait 8
     finger-lower back                           # another one after all
     wait 12
-    finger-lower line 0
-    finger-lower line 1
     finger-lower line 1
     wait 8
     shot-lower $name-all-lower.png
@@ -49,7 +45,6 @@ if fingers == 1
     finger-lower icon 3                         # Cecilia: Item
     wait 12
     shot-lower $name-item-lower.png
-    finger-lower line 2
     finger-lower line 2
     wait 12
     shot-lower $name-friend-lower.png

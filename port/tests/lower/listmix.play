@@ -1,0 +1,186 @@
+# listmix.play -- the lists of the second screen with a finger and the buttons at once, and what a finger there is not to do
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+include port/tests/lower/full.play
+battle kind group
+menu
+heal lasting
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+let cursor : battleMenuWindows+80:s2            # MENU_ITEM's: 44 + 36
+let second : battleMenuWindows+82:s2
+let mode : battleMenuWindows+76:s2
+let top : battleMenuWindows+78:s2
+finger-lower icon 0                             # Fight
+until ring == 3 max 20
+wait 8
+finger-lower icon 3                             # Item
+wait 12
+
+# the list goes along with the buttons
+loop 12
+    press down
+end
+if cursor != 24
+    fail the buttons do not move the cursor
+end
+finger-lower line 24 40                         # stays on it: nothing is chosen
+finger-lower line 23 40                         # the cursor goes there, and no more
+wait 8
+if cursor != 23
+    fail a finger that stays on a line does not bring the cursor there
+end
+if mode != 100
+    fail a finger that stayed on a line has chosen it
+end
+let before = cursor
+press r2
+wait 8
+if cursor == before
+    fail there is no next page
+end
+finger-lower line cursor 40
+press l2
+wait 8
+if cursor != before
+    fail there is no page before
+end
+finger-lower line cursor 40
+
+# a finger moves the list, and the cursor stays
+finger-lower at 500 300 500 800 6
+finger-lower at 300 500                         # it still runs: that stops it, and nothing else
+wait 8
+if cursor != before
+    fail a finger that moves the list has moved the cursor
+end
+if mode != 100
+    fail a finger that stopped the list has chosen something
+end
+shot-lower $name-away-lower.png
+press down                                      # and the buttons bring it back
+wait 8
+finger-lower line cursor 40
+finger-lower at 300 500 900 500 10              # to the side
+finger-lower at 300 500 300 1050 10             # beyond the last one, over the help
+loop 30
+    finger-lower at 500 300 500 800 6           # far beyond the first one
+end
+wait 60
+finger-lower line 0 40
+if cursor != 0
+    fail the list does not begin with its first one
+end
+
+# an empty place, and one that cannot be used
+finger-lower at 500 800 500 400 10
+wait 60
+finger-lower line 14
+wait 8
+if mode != 100
+    fail an item that cannot be used was chosen
+end
+if cursor != 14
+    fail an item that cannot be used was chosen
+end
+
+# two items change places: the first by the buttons, the second by a finger
+press up
+press up
+press cross
+if mode != 101
+    fail the first item is not held
+end
+shot-lower $name-held-lower.png
+let place = cursor
+let first : gameState+0x174+place:1
+let was = first
+finger-lower at 500 300 500 500 10
+wait 60
+finger-lower line 9
+wait 8
+if mode != 100
+    fail the items have not changed places
+end
+if first == was
+    fail the items have not changed places
+end
+
+# the list changes under a finger: it was another item that it came down on
+press cross
+press down
+let where = second
+finger-lower rest line where
+press cross                                     # they change places
+finger-lower lift
+wait 8
+if mode != 100
+    fail a finger took an item that it was not on
+end
+if ring != 4
+    fail a finger took an item that it was not on
+end
+shot-lower $name-changed-lower.png
+
+# the window goes while a finger is on it
+finger-lower rest line where
+press circle
+finger-lower lift
+wait 12
+if ring != 3
+    fail a finger has done something in a window that was closed
+end
+if who != 0
+    fail a finger has done something in a window that was closed
+end
+
+# moved away and closed: when it opens again the cursor can be seen
+finger-lower icon 3
+wait 12
+let where = cursor
+loop 3
+    finger-lower at 500 800 500 300 10
+    wait 10
+end
+finger-lower back
+wait 12
+finger-lower icon 3
+wait 12
+finger-lower line where 40
+finger-lower back
+wait 12
+
+# a save state brings the window back, and the screen goes and comes
+finger-lower icon 3
+wait 12
+state keep 0
+wait 8
+finger-lower back
+wait 12
+state take 0
+wait 20
+if ring != 4
+    fail the save state is without the window
+end
+finger-lower line cursor 40
+display 0 0
+wait 20
+press down
+display 1240 1080
+wait 20
+finger-lower line cursor 40
+shot-lower $name-back-lower.png
+display 640 480
+wait 20
+finger-lower line cursor 40
+display 1240 1080
+wait 20
+finger-lower back
+wait 12
+if ring != 3
+    fail there is no way back
+end
+stop

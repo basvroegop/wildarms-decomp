@@ -17,6 +17,7 @@
 #include "../sys/modwords.h"
 #include "mapview.h"
 #include "state.h"
+#include "words.h"
 
 #define BOXES           4                       // of the list of text boxes; the game never has more than two
 #define ARGUMENTS       10                      // of a text, by one digit
@@ -250,6 +251,13 @@ static u8 *Changed( const u8 *str )
         return NULL;
     }
     return Words_Change( str, 0, 1, NULL, str == (u8 *)btlMessageText ? party : NULL, &line ) ? line.text : NULL;
+}
+
+const char *Words_Shown( const char *text )
+{
+    u8 *changed = Changed( (const u8 *)text );
+
+    return changed ? (char *)changed : text;
 }
 
 // Code 1 of a text puts a string in, such as a monster's name in a message of a battle. For the time of a call those are changed ones as well.

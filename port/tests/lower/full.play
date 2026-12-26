@@ -1,0 +1,36 @@
+# full.play -- included by others: every list of the menu as long as it can be. Items 0 to 99, but 1 and 16 ("Ambrosia", for the whole party) have changed places;
+# all ARMs with 0 to 7 bullets, all Fast Draws, spells 0 to 63
+let i = 0
+loop 100
+    poke gameState+0x174+i:1 = i
+    poke gameState+0x274+i:1 = 9
+    let i = i + 1
+end
+loop 156
+    poke gameState+0x174+i:1 = 0
+    poke gameState+0x274+i:1 = 0
+    let i = i + 1
+end
+poke gameState+0x175:1 = 16
+poke gameState+0x184:1 = 1
+let i = 0
+let at = 0
+loop 8
+    poke gameState+0x374+at:1 = i
+    poke gameState+0x378+at:2 = i
+    let i = i + 1
+    let at = at + 6
+end
+let i = 0
+let at = 0
+loop 16
+    poke gameState+0x3a4+at:1 = i
+    poke gameState+0x3a5+at:1 = i + 2
+    let i = i + 1
+    let at = at + 2
+end
+let i = 0
+loop 64
+    poke gameState+0x3c4+i:1 = i
+    let i = i + 1
+end
