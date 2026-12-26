@@ -198,7 +198,7 @@ static void ReadSigns( void )
 {
     int i;
 
-    signs = 1u << SIGN_CHOSEN;
+    signs = 1u << SIGN_CHOSEN | MapLegend_OfCounters();
     for ( i = 0; i < roomCount; i++ ) {
         signs |= MapLegend_Of( how, view, &rooms[i].part ) | (unsigned)MapDraw_HasUnseen( how, &rooms[i].part ) << SIGN_BLUISH;
     }

@@ -160,7 +160,7 @@ static int HiddenBy( const mapDrawing_t *to, const mapView_t *view, const viewRo
 pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how, int isPartys )
 {
     viewRoom_t      part = MapShops_Widen( how, view, &view->bounds, LargeMap_PartOf( &view->bounds, how ) );
-    unsigned        signs = MapLegend_Of( how, view, &part ) | (unsigned)MapDraw_HasUnseen( how, &part ) << SIGN_FAINT;
+    unsigned        signs = MapLegend_Of( how, view, &part ) | MapLegend_OfCounters() | (unsigned)MapDraw_HasUnseen( how, &part ) << SIGN_FAINT;
     int             cols = part.x1 - part.x0, rows = part.z1 - part.z0, by = page->by, hasMore = !isPartys || MapRooms_HasMore( view, how );
     int             allW = 0, allH = 0, isNew = 1, lifted = 0, shownLeft = 0, shownTop = 0, line = MapPage_LineTop( page );
     unsigned        began = Clock_Microseconds();

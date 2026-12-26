@@ -21,6 +21,7 @@ int  MapLegend_Button( mapPage_t *page, int x, int y ); // on the line with the 
 
 // Those on the map of a part of the place, seen or whole, and what is switched on: all but SIGN_FAINT and what only one of the pages has.
 unsigned MapLegend_Of( const mapDrawing_t *how, const mapView_t *view, const viewRoom_t *part );
+unsigned MapLegend_OfCounters( void );                  // and those of the counters at the top
 
 // While it is open: the console's dots that it takes, and onto the page, the last line ending at bottom.
 int  MapLegend_Height( const mapPage_t *page, unsigned signs );

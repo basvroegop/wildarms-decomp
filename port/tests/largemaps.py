@@ -614,11 +614,15 @@ def legend_rooms():
                      if inside(int(dx or x), int(dz or z))}
             return marks | shops
 
+        # the counters at the top count for the whole place, which may be several maps
+        chests, hidden = (int(all_) for all_ in re.search(r'^count chests \S+ of (\d+) hidden \S+ of (\d+)', text, re.M).groups())
+        counted = {name for name, some in (('Chest', chests), ('Hidden item', hidden)) if some}
         others = {'Party', 'Door', 'Trail', 'Not seen yet', 'More map', 'Chosen', "Party's room", 'Ways'}
         assert not found['closed'] and not found['rooms-closed'] and not found['shut'] and not found['end'], title + ': it is there when it is closed'
         for page, within in ('open', {party}), ('rooms-open', shown):
             names = {name for name, _, _ in found[page]}
-            assert names - others == there(within), '%s, %s: the legend has %s, the map %s' % (title, page, sorted(names - others), sorted(there(within)))
+            assert names - others == there(within) | counted, '%s, %s: the legend has %s, the map %s' % (
+                title, page, sorted(names - others), sorted(there(within) | counted))
             assert {'Party', 'Not seen yet'} <= names and ('Chosen' in names) == ('Ways' in names) == (page != 'open'), '%s: %s' % (title, names)
             top = check_legend(title, page, found[page], pictures[page], by)
             if page == 'open':                      # the map ends above it, and all of it is there or an arrow says that it goes on

@@ -3,8 +3,9 @@
 // Cross opens and closes it. It is closed at first, for it takes room from the map; as it was left it stays, on all three maps, until the
 // program ends. It lies below the map and never over it: each map makes itself smaller, or moves, for as long as it is open.
 //
-// It names the signs that the map has now and no others: a map without chests says nothing about chests, nor does one on which they are not
-// marked. Each sign is drawn by what draws it on the map. One after the other, on as many lines as it takes: columns would take more.
+// It names the signs that the page has now and no others: a map without chests says nothing about chests, nor does one on which they are not
+// marked. The counters at the top are part of the page, and they may count a chest that lies in another room. Each sign is drawn by what
+// draws it on the map. One after the other, on as many lines as it takes: columns would take more.
 #include <string.h>
 #include "port.h"
 #include "largemap.h"
@@ -70,6 +71,18 @@ unsigned MapLegend_Of( const mapDrawing_t *how, const mapView_t *view, const vie
         if ( MapDraw_MarkPlace( how, part, &view->marks[i], &unused, &unused ) ) {
             signs |= 1u << ofMark[view->marks[i].kind];
         }
+    }
+    return signs;
+}
+
+unsigned MapLegend_OfCounters( void )
+{
+    counter_t   counters[2];
+    int         count = MapPage_ReadCounters( counters ), i;
+    unsigned    signs = 0;
+
+    for ( i = 0; i < count; i++ ) {
+        signs |= 1u << ( counters[i].kind == MARK_CHEST ? SIGN_CHEST : SIGN_HIDDEN );
     }
     return signs;
 }
