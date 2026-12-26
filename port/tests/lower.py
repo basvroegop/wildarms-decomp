@@ -20,8 +20,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
     gone        it goes away while the game runs, and comes back with other sizes: when it is gone everything is above
     title       the logos, the film and the title have the name only
-    touch       a finger gives the orders of a turn on the menu below: the commands are the same as with the buttons
-    windows     and goes through the windows of the first ring: the formation, Equip, Auto Battle
+    touch       a finger gives the orders of a turn on the menu below: the commands are the same as with the buttons.
+                The large lists have a test of their own, touchlists.py
     dead        one that lies at the rim, stays too long, slides away or comes where nothing is asked does nothing, and the buttons work beside it. In between the
                 port's own menu opens and closes
     buttons     the speed, the save states, quick save and quick load below, on a map and in a battle
@@ -60,8 +60,8 @@ TOWN = dict(toMap=14, toX=1016, toZ=900, toDir=0, dark=0)
 SHOP = dict(toMap=14, toX=1200, toZ=672, toDir=0)
 
 
-def run(title, play, *options, intro=False, **names):
-    """a play of port/tests/lower/; its pictures by their names, as rows of bytes"""
+def run(title, play, *options, intro=False, keep=False, **names):
+    """a play of port/tests/lower/; its pictures by their names, as rows of bytes; keep: they stay there"""
     copy = OUT / (title + '.mcd')
     shutil.copy(BEST, copy)
     text = ''.join(',%s=%s' % pair for pair in names.items())
@@ -75,7 +75,8 @@ def run(title, play, *options, intro=False, **names):
     found = {}
     for path in OUT.glob(title + '-*.png'):
         found[path.stem[len(title) + 1:]] = read(path)
-        path.unlink()
+        if not keep:
+            path.unlink()
     return found
 
 
@@ -337,11 +338,6 @@ def touch():
     return 'the same three commands as with the buttons, also when the player has given them to others'
 
 
-def windows():
-    found = run('windows', 'touchwins', *ON, **FOUR)
-    return '%d pictures, a new order of the party, and the way back out of each' % len(found)
-
-
 def dead():
     run('dead', 'touchdead', *ON, **FOUR)
     return 'nothing chosen by eight that should not, and the buttons work'
@@ -431,7 +427,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, sizes, touch, windows, dead, buttons, gone, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, sizes, touch, dead, buttons, gone, title, pace, desk]
 
 
 def main():

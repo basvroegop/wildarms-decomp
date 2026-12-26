@@ -8,6 +8,8 @@
 // It counts only if the same place still stands there and was put there for this picture or the one before. If the game has
 // moved the corner afterwards, or copied it from somewhere else, there is no fraction and the corner is where the console
 // has it. Models, most sprites that turn and the lines of a battle are stored right into their primitives.
+// Where the port itself draws a copy, it takes the fractions along (Corner_Keep, Corner_Give): beside the same thing drawn from
+// the original it would lie up to a dot off.
 #include "port.h"
 #include "corners.h"
 #include "../game/idle.h"
@@ -27,6 +29,9 @@ static note_t       *notes;             // NOTES of the console's memory, OTHER_
 static const char   *passing;           // PASSING_NOTES for words of which each primitive is drawn as soon as it is noted
 static unsigned     passingSize;
 static int          frame;
+static const char   *given;             // a copy of a primitive, and what was known of the corners it was copied from
+static const unsigned *givenFractions;
+static unsigned     givenSize;
 
 // They would take the places of others that are still needed.
 void Corner_Passing( const void *words, unsigned size )
@@ -75,10 +80,38 @@ void Corner_Note( const void *word, int fractionX, int fractionY )
 
 void Corner_Find( const void *word, int *fractionX, int *fractionY )
 {
-    const note_t *n = NoteFor( word );
+    const note_t    *n;
+    unsigned        at = (unsigned)( (const char *)word - given );
 
+    if ( at < givenSize ) {
+        if ( !coarseCorners ) {
+            *fractionX = givenFractions[at / 4] >> 16;
+            *fractionY = givenFractions[at / 4] & 0xFFFF;
+        }
+        return;
+    }
+    n = NoteFor( word );
     if ( n->word == word && n->place == *(const unsigned *)word && frame - n->frame <= 2 && !coarseCorners ) {
         *fractionX = n->x;
         *fractionY = n->y;
     }
+}
+
+void Corner_Keep( const void *word, int words, unsigned *to )
+{
+    int i;
+
+    for ( i = 0; i < words; i++ ) {
+        int x = 0, y = 0;
+
+        Corner_Find( (const unsigned *)word + i, &x, &y );
+        to[i] = (unsigned)x << 16 | y;
+    }
+}
+
+void Corner_Give( const void *copy, int words, const unsigned *kept )
+{
+    given = copy;
+    givenSize = words * 4;
+    givenFractions = kept;
 }

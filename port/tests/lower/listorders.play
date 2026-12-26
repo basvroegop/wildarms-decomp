@@ -1,0 +1,269 @@
+# listorders.play -- something chosen in every window of a battle's menu, with a finger on the second screen or with the buttons: the lines at the end are to be the same
+#     slot=N name=PATH kind=N group=N fingers=0|1 third=0|1      third: Rudy's ARM and Cecilia's spell, or his Force and her item
+include port/tests/load.play
+wait 40
+random 3
+include port/tests/lower/full.play
+battle kind group
+menu
+heal lasting
+health 1 500
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+let rudy = 7808 + 272                           # in btlCtx: btlUnit_t.cmds
+let jack = rudy + 472
+let cecilia = jack + 472
+if fingers == 1
+    finger-lower icon 1                         # Equip
+    wait 12
+    finger-lower card 1                         # Jack
+    wait 12
+    finger-lower line 1                         # the left hand
+    wait 12
+    finger-lower at 900 800 900 300 10
+    wait 60
+    finger-lower line 9                         # and it is back at Equip
+    wait 12
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 12
+    finger-lower icon 3                         # Auto Battle
+    wait 12
+    finger-lower card 2                         # Cecilia
+    wait 12
+    finger-lower line 4
+    wait 8
+    show gameState+0xaa:1                       # her plan
+    finger-lower line 0
+    wait 8
+    finger-lower back
+    wait 12
+    finger-lower back
+    wait 12
+    finger-lower icon 2                         # Unit
+    wait 12
+    finger-lower line 1
+    wait 8
+    finger-lower line 1
+    wait 8
+    finger-lower line 0
+    wait 8
+    finger-lower line 0
+    wait 12
+    show gameState+0x420:4 gameState+0x424:4 gameState+0x428:4
+    finger-lower icon 2                         # and as it was
+    wait 12
+    finger-lower line 2
+    wait 8
+    finger-lower line 0
+    wait 8
+    finger-lower line 0
+    wait 8
+    finger-lower line 0
+    wait 12
+else
+    hold up 6
+    press up+cross
+    wait 12
+    press down
+    press cross
+    wait 12
+    press down
+    press cross
+    wait 12
+    loop 9
+        press down
+    end
+    press cross
+    wait 12
+    press circle
+    wait 12
+    press circle
+    wait 12
+    hold left 6
+    press left+cross
+    wait 12
+    press down
+    press down
+    press cross
+    wait 12
+    loop 4
+        press down
+    end
+    press cross
+    wait 8
+    show gameState+0xaa:1
+    loop 4
+        press up
+    end
+    press cross
+    wait 8
+    press circle
+    wait 12
+    press circle
+    wait 12
+    hold down 6
+    press down+cross
+    wait 12
+    press up
+    press up
+    press down
+    press cross
+    wait 8
+    press up
+    press up
+    press down
+    press cross
+    wait 8
+    press cross
+    wait 8
+    press cross
+    wait 12
+    show gameState+0x420:4 gameState+0x424:4 gameState+0x428:4
+    hold down 6
+    press down+cross
+    wait 12
+    press up
+    press up
+    press down
+    press down
+    press cross
+    wait 8
+    press up
+    press up
+    press cross
+    wait 8
+    press cross
+    wait 8
+    press cross
+    wait 12
+end
+if ring != 1
+    fail the windows are not closed
+end
+show gameState+0x6c:2 gameState+0x6e:2 gameState+0x70:2 gameState+0x420:4 gameState+0x424:4 gameState+0x428:4
+if fingers == 1
+    finger-lower icon 0                         # Fight
+    until ring == 3 max 20
+    wait 8
+    if third == 0
+        finger-lower icon 2                     # Rudy: his ARMs
+        wait 12
+        finger-lower at 500 800 500 200 10
+        wait 60
+        finger-lower line 6
+    else
+        finger-lower icon 1                     # his Forces: the first is for an ARM
+        wait 12
+        finger-lower line 0
+        wait 12
+        finger-lower line 5
+    end
+    wait 12
+    finger-lower card 1
+    until who == 1 max 20
+    wait 8
+    finger-lower icon 2                         # Jack: a Fast Draw for all of them
+    wait 12
+    finger-lower at 500 800 500 200 10
+    wait 60
+    finger-lower line 13
+    wait 12
+    shot-lower $name-all-lower.png
+    finger-lower yes                            # "All enemies"
+    until who == 2 max 20
+    wait 8
+    if third == 0
+        finger-lower icon 2                     # Cecilia: a spell far down, for the party
+        wait 12
+        loop 2
+            finger-lower at 500 800 500 200 10
+            wait 60
+        end
+        finger-lower at 500 800 500 350 10
+        wait 60
+        finger-lower line 44
+        wait 12
+        finger-lower yes                        # "The whole party"
+    else
+        finger-lower icon 3                     # Item
+        wait 12
+        finger-lower at 500 800 500 400 10
+        wait 60
+        finger-lower line 15
+        wait 12
+        finger-lower card 1
+    end
+else
+    press cross
+    until ring == 3 max 20
+    wait 8
+    if third == 0
+        hold up 6
+        press up+cross
+        wait 12
+        loop 6
+            press down
+        end
+        press cross
+    else
+        hold down 6
+        press down+cross
+        wait 12
+        press up
+        press up
+        press cross
+        wait 12
+        loop 5
+            press down
+        end
+        press cross
+    end
+    wait 12
+    press left
+    press cross
+    until who == 1 max 20
+    wait 8
+    hold up 6
+    press up+cross
+    wait 12
+    loop 6
+        press down
+    end
+    press right
+    press cross
+    wait 12
+    press cross
+    until who == 2 max 20
+    wait 8
+    if third == 0
+        hold up 6
+        press up+cross
+        wait 12
+        loop 22
+            press down
+        end
+        press cross
+        wait 12
+        press cross
+    else
+        hold left 6
+        press left+cross
+        wait 12
+        loop 7
+            press down
+        end
+        press right
+        press cross
+        press cross
+        wait 12
+        press left
+        press cross
+    end
+end
+wait 6
+show btlCtx@+rudy:4 btlCtx@+rudy+4:4 btlCtx@+jack:4 btlCtx@+jack+4:4 btlCtx@+cecilia:4 btlCtx@+cecilia+4:4
+until ring != 3 and ring != 4 max 60
+stop

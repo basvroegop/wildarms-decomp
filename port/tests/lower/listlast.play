@@ -1,0 +1,87 @@
+# listlast.play -- what is a command at once, without a target, asks for a second tap below; and a Bullet Clip, which asks for an ARM
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+include port/tests/lower/full.play
+battle kind group
+menu
+heal lasting
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+let sword : gameState+0x6c:2                      # Jack's
+poke gameState+0x6c:2 = 0xffff
+finger-lower icon 1                             # Equip
+wait 12
+finger-lower card 1
+wait 12
+finger-lower line 5                             # "Auto Equip" puts on several things
+wait 12
+if sword != 0xffff
+    fail one tap has changed the equipment
+end
+shot-lower $name-equip-lower.png
+finger-lower line 5
+wait 12
+if sword == 0xffff
+    fail a second tap has not changed it
+end
+finger-lower back
+wait 12
+finger-lower back
+wait 12
+finger-lower icon 0                             # Fight
+until ring == 3 max 20
+wait 8
+finger-lower icon 1                             # Rudy: Force
+wait 12
+finger-lower line 1                             # "Summon Guardian"
+wait 12
+if ring != 4
+    fail one tap has given a command
+end
+shot-lower $name-force-lower.png
+finger-lower line 2                             # another one like it: that is the first tap again
+wait 12
+finger-lower line 1
+wait 12
+if ring != 4
+    fail one tap after another one has given a command
+end
+finger-lower line 1
+until who == 1 max 20
+wait 8
+finger-lower icon 3                             # Jack: Item
+wait 12
+loop 2
+    finger-lower at 500 800 500 200 10
+    wait 60
+end
+finger-lower line 33                            # "Lucky Card"
+wait 12
+finger-lower line 32                            # cannot be used
+wait 12
+finger-lower line 33
+wait 12
+if ring != 4
+    fail one tap has used an item
+end
+shot-lower $name-item-lower.png
+finger-lower yes
+until who == 2 max 20
+wait 8
+finger-lower icon 3                             # Cecilia: "Bullet Clip"
+wait 12
+shot-lower $name-again-lower.png                # where Jack has left it
+finger-lower line 25
+wait 12
+shot-lower $name-clip-lower.png
+finger-lower line 3                             # which ARM
+wait 12
+if ring != 4
+    fail one tap has loaded an ARM
+end
+finger-lower line 3
+until ring != 3 and ring != 4 max 60
+stop

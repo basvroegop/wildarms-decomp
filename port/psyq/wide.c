@@ -21,6 +21,7 @@
 #include "port.h"
 #include "raster.h"
 #include "wide.h"
+#include "corners.h"
 #include "zoomed.h"
 #include "state.h"
 #include "../include/lower.h"
@@ -50,7 +51,8 @@ typedef struct {
     int             by, left, right;
     int             words;
     int             room;
-    unsigned long   *packets;                   // each command with its number of words before it, and MAPS_OWN
+    unsigned long   *packets;                   // each command with its number of words before it, and MAPS_OWN; after it what
+                                                // corners.c knows of each of them
 } side_t;
 
 static side_t   sides[SIDES];
@@ -76,7 +78,7 @@ static void Take( const unsigned long *word, int length )
 {
     side_t *s = &sides[sideCount];
 
-    if ( s->words + 1 + length > s->room ) {
+    if ( s->words + 1 + 2 * length > s->room ) {
         s->room = s->room ? s->room * 2 : 65536;
         s->packets = realloc( s->packets, s->room * sizeof( *s->packets ) );
         if ( !s->packets ) {
@@ -85,6 +87,12 @@ static void Take( const unsigned long *word, int length )
     }
     s->packets[s->words++] = length | Wide_KindOf( word );
     memcpy( &s->packets[s->words], word, length * sizeof( *word ) );
+    s->words += length;
+    if ( fineBy > 1 ) {
+        Corner_Keep( word, length, (unsigned *)&s->packets[s->words] );
+    } else {
+        memset( &s->packets[s->words], 0, length * sizeof( *word ) );
+    }
     s->words += length;
 }
 
@@ -343,7 +351,8 @@ static int Extent( const unsigned long *word, int *y0, int *y1, int *w )
 const unsigned long *Wide_Lengthen( const unsigned long *word, int length, int kind )
 {
     static unsigned long    longer[12];
-    STATE_OUT( "used at once", longer );
+    static unsigned         kept[12];
+    STATE_OUT( "used at once", longer, kept );
     int                     y0, y1, w, i;
 
     if ( tallBy && kind && Extent( word, &y0, &y1, &w ) && *word >> 24 < 0x40 && ( w >= LARGE_W || kind & STAYS ) && y1 - y0 >= STRIP
@@ -351,10 +360,13 @@ const unsigned long *Wide_Lengthen( const unsigned long *word, int length, int k
         int step = 1 + ( *word >> 26 & 1 ) + ( *word >> 28 & 1 ), corners = *word >> 27 & 1 ? 4 : 3, down = draw.ofsY - Top();
 
         memcpy( longer, word, length * sizeof( *word ) );
+        Corner_Keep( word, length, kept );          // the edge that stays has to meet what lies beside it
+        Corner_Give( longer, length, kept );
         for ( i = 0; i < corners; i++ ) {
-            int y = Signed11( word[1 + i * step] >> 16 ) + down;
+            int y = Signed11( word[1 + i * step] >> 16 ) + down, was = y;
 
             y = y > 0 && y <= STRIP + 1 && y == y0 ? 0 : y >= PICTURE_H - STRIP && y < PICTURE_H && y == y1 ? PICTURE_H : y;
+            kept[1 + i * step] &= y == was ? 0xFFFFFFFF : 0xFFFF0000;
             longer[1 + i * step] = ( ( y - down ) & 0xFFFF ) << 16 | ( word[1 + i * step] & 0xFFFF );
         }
         return longer;
@@ -423,8 +435,9 @@ static void DrawSides( void )
             left = left > scene.windowLeft ? left : scene.windowLeft;
             right = right < scene.windowRight ? right : scene.windowRight;
         }
-        for ( at = 0; at < s->words; at += 1 + ( s->packets[at] & WORDS ) ) {
+        for ( at = 0; at < s->words; at += 1 + 2 * ( s->packets[at] & WORDS ) ) {
             const unsigned long *word = &s->packets[at + 1];
+            int                 length = s->packets[at] & WORDS;
 
             switch ( *word >> 24 ) {
             case 0xE1:
@@ -438,7 +451,8 @@ static void DrawSides( void )
                 break;
             default:
                 if ( *word >> 24 >= 0x20 && *word >> 24 < 0x80 && !( s->packets[at] & COVER ) ) {
-                    InField( word, s->packets[at] & WORDS, STAGE_X + s->by - scene.shift, STAGE_X + left,
+                    Corner_Give( word, length, (const unsigned *)( word + length ) );
+                    InField( word, length, STAGE_X + s->by - scene.shift, STAGE_X + left,
                              STAGE_X + right - 1, s->packets[at] & ~WORDS );
                 }
                 break;
@@ -446,6 +460,7 @@ static void DrawSides( void )
         }
         draw = usual;
     }
+    Corner_Give( NULL, 0, NULL );
 }
 
 // A primitive that lies on the screen over the zoomed field, by dots to the side and down, from column x0 to x1 - 1 of the console's.

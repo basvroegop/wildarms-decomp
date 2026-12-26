@@ -1,0 +1,73 @@
+# flight.play -- boards the plane and flies, for widescreen.py: pictures of the way up, along at both heights, in a turn and down again
+#     name=PATH
+let slot = 6
+let kind = 1
+include port/tests/load.play
+let riding : gameState+0x410@+18:s2
+let record = kind * 12
+let vehicleX : gameState+0x444+record:s4
+let vehicleZ : gameState+0x448+record:s4
+let side = 0
+loop 4
+    if riding == 0
+        let toMap = 0
+        let toX = vehicleX
+        let toZ = vehicleZ
+        let toDir = 0
+        if side == 0
+            let toZ = toZ + 24
+        end
+        if side == 1
+            let toX = toX - 24
+        end
+        if side == 2
+            let toZ = toZ - 24
+        end
+        if side == 3
+            let toX = toX + 24
+        end
+        include port/tests/goto.play
+        wait 60
+        loop 3
+            if riding == 0 and running !& 3
+                try walk vehicleX vehicleZ max 40
+                press cross
+                wait 30
+            end
+        end
+        let side = side + 1
+    end
+end
+if riding == 0
+    fail not on board
+end
+until running !& 3 max 600
+poke gameState+0x440+record+1:1 = 1                  # it goes to the second height as well
+let n = 0
+loop 52
+    if n == 8
+        hold up+right
+    end
+    if n == 20
+        hold up
+    end
+    if n == 26                                       # higher
+        press cross
+        hold up
+    end
+    if n == 36
+        hold up+left
+    end
+    if n == 42                                       # and down, up again by itself where it cannot land
+        press circle
+        hold up
+    end
+    if n == 47
+        press circle
+        hold up
+    end
+    wait 12
+    shot $name-$n.png
+    let n = n + 1
+end
+stop

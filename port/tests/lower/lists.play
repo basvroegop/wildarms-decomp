@@ -1,0 +1,105 @@
+# lists.play -- a picture of each window of a battle's menu, as the second screen has it for a finger; all lists full; $name-STEP-lower.png
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+include port/tests/lower/full.play
+battle kind group
+menu
+heal lasting
+health 1 500
+state 0 0 9 1                                   # poison
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+shot-lower $name-ring-lower.png
+finger-lower icon 2                             # Unit
+wait 12
+shot-lower $name-unit-lower.png
+finger-lower line 2
+wait 8
+shot-lower $name-unit1-lower.png
+finger-lower line 0
+wait 8
+finger-lower line 0
+wait 8
+shot-lower $name-unitok-lower.png
+finger-lower back
+wait 12
+loop 3
+    if ring != 1
+        finger-lower back
+        wait 12
+    end
+end
+finger-lower icon 1                             # Equip
+wait 12
+shot-lower $name-equipwho-lower.png
+finger-lower card 1
+wait 12
+shot-lower $name-equip-lower.png
+finger-lower line 1
+wait 12
+shot-lower $name-gear-lower.png
+finger-lower back
+wait 12
+finger-lower back
+wait 12
+finger-lower back
+wait 12
+finger-lower icon 3                             # Auto Battle
+wait 12
+finger-lower card 0
+wait 12
+shot-lower $name-auto-lower.png
+finger-lower back
+wait 12
+finger-lower back
+wait 12
+finger-lower icon 0                             # Fight
+until ring == 3 max 20
+wait 8
+finger-lower icon 1                             # Rudy: Force
+wait 12
+shot-lower $name-force-lower.png
+finger-lower back
+wait 12
+finger-lower icon 2                             # his ARMs
+wait 12
+shot-lower $name-arms-lower.png
+finger-lower back
+wait 12
+finger-lower icon 0                             # attacks
+wait 8
+shot-lower $name-aim-lower.png
+finger-lower card 1
+until who == 1 max 20
+wait 8
+finger-lower icon 2                             # Jack: Fast Draws
+wait 12
+shot-lower $name-draws-lower.png
+finger-lower back
+wait 12
+finger-lower icon 0
+wait 8
+finger-lower card 0
+until who == 2 max 20
+wait 8
+finger-lower icon 2                             # Cecilia: spells
+wait 12
+shot-lower $name-spells-lower.png
+finger-lower back
+wait 12
+finger-lower icon 3                             # Item
+wait 12
+shot-lower $name-items-lower.png
+finger-lower at 500 700 500 300 12
+wait 40
+shot-lower $name-items1-lower.png
+press down
+shot-lower $name-items2-lower.png               # back with the cursor
+press up
+finger-lower line 1                             # for the whole party
+wait 12
+shot-lower $name-party-lower.png
+stop
