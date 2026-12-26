@@ -1,0 +1,64 @@
+# dash.play -- the player of an AYN Thor: "Accept" and "Cancel" go to the places of "Tools" and "Menu". "Dash", on the button of "Accept",
+# goes along, and counts at once:  slot=N name=PATH.  Pictures: $name-wait.png, $name-1.png, $name-2.png
+include masks.play
+include open.play
+loop 9                                          # from "Exit" to "Accept"
+    press up
+end
+press cross
+wait 20
+shot $name-wait.png
+if accept != 0x40
+    fail a press that chooses the place changes it
+end
+press square
+wait 10
+if accept != 0x80
+    fail Accept has not got its button
+end
+if tools != 0x40
+    fail Tools has not got the other one for it
+end
+shot $name-1.png
+if dash != 0x80
+    fail Dash has stayed behind
+end
+press down                                      # "Cancel"
+press square                                    # which accepts now
+press triangle
+wait 10
+if cancel != 0x10
+    fail Cancel has not got its button
+end
+if menu != 0x20
+    fail Menu has not got the other one for it
+end
+if dash != 0x80
+    fail Dash has gone with Cancel
+end
+shot $name-2.png
+press triangle                                  # not on "Exit", and away all the same
+wait 40
+if screens != 0
+    fail Cancel does not leave
+end
+mash triangle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+hold down 40                                    # away from who stands there
+hold none
+wait 10
+hold square
+wait 6
+if actions !& 0x10000000
+    fail the new button does not dash
+end
+hold cross
+wait 6
+if actions & 0x10000000
+    fail the old button dashes still
+end
+hold none
+wait 60
+press circle                                    # the menu
+until running & 4
+stop

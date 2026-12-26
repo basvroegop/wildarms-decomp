@@ -1,0 +1,80 @@
+# refuse.play -- no action is left without a button:  slot=N name=PATH.  Pictures: $name-1.png ..
+include masks.play
+include open.play
+loop 11                                         # to "Menu"
+    press up
+end
+press square                                    # its only one is taken away
+wait 6
+shot $name-1.png
+if menu != 0x10
+    fail Menu has none
+end
+press right
+press cross
+press circle                                    # the only one of "Cancel", and there is none to give for it
+wait 6
+shot $name-2.png
+if cancel != 0x20
+    fail Cancel has none
+end
+press l3                                        # the game does not know it
+wait 6
+shot $name-3.png
+press select                                    # it has gone on waiting
+wait 6
+if menu2 != 0x100
+    fail Menu has not got a second one
+end
+press left
+press cross
+press circle                                    # now Cancel gets triangle for it
+wait 6
+if cancel != 0x10
+    fail Cancel has not got the other one
+end
+if menu != 0x20
+    fail Menu has not got circle
+end
+press square                                    # and now it can be without this one
+wait 6
+if menu != 0
+    fail the button has not been taken away
+end
+press square                                    # nothing there
+loop 5                                          # "Dash"
+    press down
+end
+press square
+wait 6
+if dash != 0x40
+    fail Dash has none
+end
+press right                                     # L1 as well, and then only that
+press cross
+press l1
+press left
+press square
+wait 6
+if dash + dash2 != 4
+    fail Dash has not only L1
+end
+press down                                      # "Speed": here a place can be empty
+press square
+press right
+press square
+press cross
+press start                                     # the only one of "Role"
+wait 6
+shot $name-4.png
+if role != 0x800
+    fail Role has none
+end
+press left                                      # it no longer waits
+press triangle                                  # "Cancel"
+wait 40
+if screens != 0
+    fail Cancel does not leave
+end
+wait 90
+stop

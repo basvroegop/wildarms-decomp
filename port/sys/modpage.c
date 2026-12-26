@@ -530,7 +530,7 @@ int ModPage_TitleRoom( void )
     int     hasButton;
 
     MakeRight( text, sizeof( text ), &hasButton );
-    return LETTERS - 2 - (int)strlen( text ) - 3 * hasButton;
+    return LETTERS - 2 - (int)strlen( text ) - ( hasButton ? ( SetMenu_SymbolWidth( SYMBOL_CROSS ) + 5 ) / MENU_LETTER_STEP : 0 );
 }
 
 void ModPage_DrawRight( void )
@@ -542,6 +542,6 @@ void ModPage_DrawRight( void )
     x = LIST_X + LIST_W - 14 - strlen( text ) * MENU_LETTER_STEP;
     SetMenu_DrawText( x, 12, WHITE, text );
     if ( hasButton ) {
-        SetMenu_DrawSymbol( x - 18, 12, SYMBOL_CROSS );
+        SetMenu_DrawSymbol( x - 2 - SetMenu_SymbolWidth( SYMBOL_CROSS ), 12, SYMBOL_CROSS );
     }
 }

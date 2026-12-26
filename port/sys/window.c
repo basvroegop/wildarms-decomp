@@ -19,6 +19,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include "port.h"
+#include "../include/controller.h"
 #include "sdl.h"
 #ifdef __wasm__
 #include "../wasm/inside/host.h"
@@ -412,6 +413,10 @@ static void *RunLower( void *unused )
 #define NOT_PUSHED      12000
 #define MAX_PADS        4
 
+// Enter says yes and Escape no, whatever the player has put these on in "Controller Config."; the other keys have the place of a button.
+#define KEY_YES         0x10000000      // above the BUTTON_s
+#define KEY_NO          0x20000000
+
 static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_UP, BUTTON_UP }, { SDL_SCANCODE_DOWN, BUTTON_DOWN },
     { SDL_SCANCODE_LEFT, BUTTON_LEFT }, { SDL_SCANCODE_RIGHT, BUTTON_RIGHT },
@@ -419,7 +424,7 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_A, BUTTON_SQUARE }, { SDL_SCANCODE_S, BUTTON_TRIANGLE },
     { SDL_SCANCODE_Q, BUTTON_L1 }, { SDL_SCANCODE_W, BUTTON_R1 },
     { SDL_SCANCODE_1, BUTTON_L2 }, { SDL_SCANCODE_2, BUTTON_R2 },
-    { SDL_SCANCODE_RETURN, BUTTON_CROSS }, { SDL_SCANCODE_ESCAPE, BUTTON_CIRCLE },
+    { SDL_SCANCODE_RETURN, KEY_YES }, { SDL_SCANCODE_ESCAPE, KEY_NO },
     { SDL_SCANCODE_SPACE, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
     { SDL_SCANCODE_TAB, BUTTON_TAB }, { SDL_SCANCODE_F, BUTTON_F }, { SDL_SCANCODE_RCTRL, BUTTON_RCTRL },
     { SDL_SCANCODE_F5, BUTTON_F5 }, { SDL_SCANCODE_F9, BUTTON_F9 },
@@ -551,7 +556,9 @@ static void SendButtons( void )
         }
     }
     if ( !any || windowKeyboard || setMenuOpen ) {
-        held |= keysHeld;
+        held |= keysHeld & ~( KEY_YES | KEY_NO );
+        held |= keysHeld & KEY_YES ? Input_ButtonOf( Actions_Number( SYMBOL_CROSS ) ) : 0;
+        held |= keysHeld & KEY_NO ? Input_ButtonOf( Actions_Number( SYMBOL_CIRCLE ) ) : 0;
     }
     held |= menuKeyHeld;
     if ( held != last && !textWanted ) {

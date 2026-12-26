@@ -11,9 +11,10 @@ typedef struct {
     int         w, h;                           // dots, of which by make one of the console's
     int         by;
     int         below;                          // dots that the legend takes at the bottom, above the lines (maplegend.h)
-    unsigned    held, pressed;                  // the buttons: now, and those that were not held a frame ago
+    unsigned    held, pressed;                  // the buttons: now, and those that were not held a frame ago. BUTTON_CROSS is the player's "Accept", and
+                                                // so on (Actions_Roles)
     int         frames;                         // that the page has been open
-    unsigned    uses;                           // the buttons that do something on it; one of the map's among them does not close it
+    unsigned    uses;                           // the buttons that do something on it, in the same way; one of the map's among them does not close it
 } mapPage_t;
 
 typedef enum {
@@ -28,7 +29,7 @@ void MapPage_Clear( mapPage_t *page );          // the game's picture, dark
 pageEnd_t MapPage_Show( mapPage_t *page );      // to the screen, for one frame, and what the player did
 void MapPage_Close( pageEnd_t end );            // the game goes on
 
-// The game's letters, or a button of the set in force (its number as in buttons.c), from x, y on; where the next thing goes.
+// The game's letters, or the picture of the player's button for what SYMBOL_CROSS and so on do on a page, from x, y on; where the next thing goes.
 int  MapPage_Write( mapPage_t *page, int x, int y, const char *text );
 int  MapPage_Button( mapPage_t *page, int x, int y, int symbol );
 void MapPage_CloseButton( mapPage_t *page, int x, int y );  // the last on the line: the one that closes it, and "Close"

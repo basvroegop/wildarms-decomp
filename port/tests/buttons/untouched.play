@@ -1,0 +1,52 @@
+# untouched.play -- all rows are chosen, and nothing is changed: by a direction, by the button that is there already, by five seconds:  slot=N name=PATH
+include masks.play
+include open.play
+loop 2
+    press up
+end
+loop 10                                         # every row, from below
+    press cross
+    wait 4
+    press left
+    press right
+    press cross
+    wait 4
+    press left
+    press left
+    press up
+end
+if accept + accept2 != 0x40
+    fail Accept has changed
+end
+loop 2                                          # "Accept"
+    press down
+end
+press cross
+press cross
+wait 10
+if accept != 0x40
+    fail its own button has taken it away
+end
+press down                                      # "Cancel"
+press cross
+wait 200
+shot $name-1.png
+press circle                                    # its own: it still waits, and is not left
+wait 20
+if screens == 0
+    fail it did not wait three seconds
+end
+press cross
+wait 320                                        # and now it no longer does
+shot $name-2.png
+press circle
+wait 40
+if screens != 0
+    fail it waits for ever
+end
+if cancel != 0x20
+    fail Cancel has changed
+end
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 90
+stop
