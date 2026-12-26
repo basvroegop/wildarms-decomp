@@ -194,7 +194,7 @@ static unsigned Key( const lowerSheet_t *to )
     static unsigned sum;                        // of the map as it was when it could last be read
     unsigned        now = Clock_Microseconds();
     viewPlace_t     place;
-    int             all[4];
+    int             all[6] = { 0 };
 
     seenLast = isFresh;
     isMenu = Lower_Scene() == LOWER_MENU;
@@ -202,6 +202,10 @@ static unsigned Key( const lowerSheet_t *to )
     counterCount = 0;
     if ( MapView_ReadPlace( &place ) ) {
         placeMap = place.map;
+        if ( !seenLast && place.map == have->place && place.room == ( have->view.world ? -1 : have->view.room ) ) {
+            have->view.leaderX = all[4] = place.x;      // they may have walked on before the talk began, or walk in a scene
+            have->view.leaderZ = all[5] = place.z;
+        }
     }
     if ( seenLast ) {
         mapDrawing_t how = HowFor( to, have );

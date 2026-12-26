@@ -291,8 +291,8 @@ static void Finish( void )
     isMaking = 0;
     isShown = 1;
     doneAt = Clock_Microseconds();
-    if ( ++count % 256 == 0 ) {
-        Log_Print( LOG_SYS, "second screen: %u pictures; of the last 256 a step took %u us, the longest %u", count, all / steps, longest );
+    if ( ++count % 64 == 0 ) {
+        Log_Print( LOG_SYS, "second screen: %u pictures; of the last 64 a step took %u us, the longest %u", count, all / steps, longest );
         longest = steps = all = 0;
     }
 }
