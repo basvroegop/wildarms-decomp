@@ -362,7 +362,7 @@ the program, as in the 32-bit one, but that run stays outside (`outside/say.c`).
 | functions of the game that the port gets in before (`before.S`) | `port/wasm/inside/before.c`, in C |
 | threads (the sound, work shared out over the cores) | wasm's own: WASI's C library with pthreads. A new thread gets a copy of the instance, for its own stack and variables; the memory is the same. Waiting is `threads.c`. What is atomic in our C has to be made so again in `after.h`: `wasm2c` writes it as ordinary reads and writes, for a memory that is said not to be shared |
 | files | WASI's calls, answered by `files.c` with the same numbers for open files on both sides |
-| memory | `block.c`: 8 GB of addresses, of which some megabytes are used. The console's RAM is at 0 and at 0x80000000, as on the console, so there is nothing to do for reads through NULL. All else is closed, and an access there is a fault with a report as ever; so no access has to be checked before |
+| memory | `block.c`: 8 GB of addresses, of which some megabytes are used. The console's RAM is at 0, at 0x80000000 and three times more behind that, as on the console, so there is nothing to do for reads through NULL or past its end. All else is closed, and an access there is a fault with a report as ever; so no access has to be checked before |
 
 **What must be so for a function of the port:** nothing but C. A file with assembly, or for one processor, needs an `#ifdef __wasm__` (seven files have one). Vectors: clang's own types go through wasm to SSE and to NEON.
 
@@ -756,6 +756,9 @@ library: `Cd_Wait( 1 )` in `cd_file.c`, and the ones on `Cd_SectorsLeft` in `sys
 - Reads and writes through NULL. `port/sys/lowmem.c` gives them the console's memory, which also begins at address 0,
   and names each place once in the log. It covers the first 2 MB; any other wild address still stops the program. Those
   found in step 1 are guarded under `#ifdef PORT`.
+- Reads just past the 2 MB. On the console the same memory stands there again, up to 0x80800000, and so it does here (`lowmem.c`,
+  `port/wasm/outside/block.c`). The game does read there: a battle's animation can go on after the file with its numbers has been
+  replaced, as after a Guardian (`Btl_StepQuadAnim`); what it then draws is what the console draws. Test: `port/tests/mirror.py`.
 - Functions that end without `return` while the caller uses the result. `Sys_ReadPads`, `Btl_Frame` and
   `Fld_ReadTileAhead` return retail's value under `PORT`. In the battles no caller uses such a result: that of
   `Btl_PickAutoCmd` goes through `Btl_AutoCmd` to `Btl_StatePartyAct`, which drops it.

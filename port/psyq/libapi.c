@@ -263,7 +263,7 @@ void Pad_Refresh( void )
         return;
     }
     if ( buttons != last ) {
-        Log_Print( LOG_PAD, "buttons 0x%04X", buttons );
+        Log_Print( LOG_PRESS, "buttons 0x%04X", buttons );
         last = buttons;
     }
     padBuffers[0][0] = 0;                   // the read went well

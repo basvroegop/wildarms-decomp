@@ -2,7 +2,8 @@
 //
 // Inside, an address has 32 bits, as on the console, and every access adds the place of the block to it. So the console's memory is at 0x80000000 of the block,
 // the scratchpad at 0x1F800000, and our own variables (port/wasm.mk) begin at 2 MB. As on the console its memory is at 0 as well: a read through NULL
-// gives what the console gives, and a write goes where it went there.
+// gives what the console gives, and a write goes where it went there. And behind its 2 MB the same 2 MB follow three times more, up to 0x80800000: an animation
+// that goes on when its file has made room for another (Btl_StepQuadAnim, after a Guardian) reads there.
 //
 // An access may add up to 4 GB more to an address (a[i - 1] of a table, with the table's address in the instruction): in 32 bits that comes round to the front again, but the
 // machine calculates with 64. So the block stands there twice, its second half with the same memory as the first.
@@ -30,6 +31,9 @@ static const struct {
 } parts[] = {
     { 0,            0x200000,               0 },                    // the console's memory,
     { 0x80000000,   0x200000,               0 },
+    { 0x80200000,   0x200000,               0 },
+    { 0x80400000,   0x200000,               0 },
+    { 0x80600000,   0x200000,               0 },
     { 0x200000,     OWN_MOST - 0x200000,    0x200000 },             // ours,
     { 0x1F800000,   PAGE,                   OWN_MOST },             // the scratchpad (within ours: see Block_Make),
     { 0xBFC00000,   PAGE,                   OWN_MOST + PAGE }       // and where the console starts (BIOS_RESET)

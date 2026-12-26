@@ -642,7 +642,7 @@ static void SendButtons( void )
     held |= menuKeyHeld | touchHeld;
     if ( held != last && !textWanted ) {
         last = held;
-        Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
+        Log_Print( LOG_PRESS, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
     Input_SetHeld( held );
 }
