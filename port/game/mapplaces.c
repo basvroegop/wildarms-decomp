@@ -1,4 +1,5 @@
-// mapplaces.c -- the treasures of the maps that the party is not in, off the player's disc, and which maps make up a place of the world
+// mapplaces.c -- the treasures of the maps that the party is not in, and what their people offer, off the player's disc, and which maps make
+// up a place of the world
 //
 // The disc has the 128 maps one behind the other in a file (Fld_SeekMap). The first part of a map is not packed: its kinds of actors,
 // their scripts, its houses. Where the actors stand is in the part behind it. So a map is read as the game would load it, and then the
@@ -21,6 +22,7 @@
 #include "../include/mapview.h"
 #include "mapscript.h"
 #include "mapplaces.h"
+#include "services.h"
 #include "treasure.h"
 
 #define MAPS_FILE       "\\BIN\\CDSTG.BIN;1"
@@ -33,6 +35,7 @@
 #define PARTS           6
 #define SPAWNS          320
 #define KINDS           256
+#define OFFERS          24                          // of one map: none has as many
 #define WORLDS          2                           // the first two maps
 
 typedef u32 maps_t[MAPS / 32];                      // a bit for each
@@ -42,9 +45,13 @@ typedef struct {
     s32         changes;                            // later in the story a door of it leads to another map, or a chest comes
     treasures_t treasures;
     maps_t      leadsTo, everLeadsTo;               // now, and at any time
+    s32         hasOffers, offersChange;            // whether they have been read, and hang on the story
+    s32         offerCount;
+    viewService_t offers[OFFERS];                   // by whom is there now
 } mapFacts_t;
 
 static mapFacts_t   facts[MAPS];
+static s32          wantsOffers;                    // the maps are read for what their people offer as well
 
 #define PYRAMIDS        18                          // their map
 #define PYRAMID_COUNT   6
@@ -132,6 +139,19 @@ static void AddWays( mapFacts_t *of, s32 script )
     }
 }
 
+static void AddOffers( mapFacts_t *of, s32 map, const actorDef_t *def, s32 x, s32 z )
+{
+    u32 offers = Services_IsAway( def ) ? 0 : Services_Of( map, def );
+    s32 i;
+
+    of->offersChange |= Services_HasAtAnyTime( map, def );
+    for ( i = 0; i < SERVICES; i++ ) {
+        if ( ( offers >> i & 1 ) && of->offerCount < OFFERS ) {
+            of->offers[of->offerCount++] = (viewService_t){ .service = i, .map = map, .x = x, .z = z };
+        }
+    }
+}
+
 static void ReadMap( s32 map )
 {
     static u8           *data;
@@ -152,6 +172,10 @@ static void ReadMap( s32 map )
         return;
     }
     Script_Use( data );
+    of->hasOffers = wantsOffers;
+    if ( wantsOffers ) {
+        Services_BeginMap();
+    }
     defs = Script_Table( MAP_ACTOR_DEFS );
     for ( pass = 0; pass < 2; pass++ ) {            // the doors, and then what is not in a house without one
         for ( i = 0; i < SPAWNS && spawns[i].set != 0xFF; i++ ) {
@@ -172,6 +196,9 @@ static void ReadMap( s32 map )
                 of->changes |= Treasure_IsLost( map, def );
                 if ( !MapView_IsInAreas( x, z, left ) && !Treasure_IsLost( map, def ) ) {
                     Treasure_Add( &of->treasures, def );
+                    if ( wantsOffers ) {
+                        AddOffers( of, map, def, x, z );
+                    }
                     if ( part >= 1 && part <= PYRAMID_COUNT ) {
                         Treasure_Add( &pyramids[part - 1], def );
                     }
@@ -195,6 +222,18 @@ const treasures_t *MapPlaces_Treasures( s32 map )
         ReadMap( map );
     }
     return &facts[map].treasures;
+}
+
+int MapView_ReadServicesOf( int map, viewService_t *services, int most )
+{
+    s32 i;
+
+    wantsOffers = 1;
+    ReadMap( map );
+    for ( i = 0; i < facts[map].offerCount && i < most; i++ ) {
+        services[i] = facts[map].offers[i];
+    }
+    return i;
 }
 
 /* ===== The places ===== */
@@ -255,12 +294,13 @@ static s32 HaveOneName( s32 a, s32 b )
     return *first == *second;
 }
 
-void MapView_BeginPlaces( void )
+void MapView_BeginPlaces( int withServices )
 {
     s32 i;
 
+    wantsOffers = withServices;
     for ( i = WORLDS; i < MAPS; i++ ) {
-        facts[i].isRead &= !facts[i].changes;
+        facts[i].isRead &= !facts[i].changes && ( !withServices || ( facts[i].hasOffers && !facts[i].offersChange ) );
     }
 }
 
@@ -292,6 +332,22 @@ void MapView_CountPlace( const viewTown_t *town, viewTreasure_t *of )
     }
     of->map = town->leadsTo;
     Treasure_Count( &all, &of->chests, &of->hidden );
+}
+
+int MapView_ReadTownServices( const viewTown_t *town, viewService_t *services, int most )
+{
+    maps_t  place = { 0 };
+    s32     count = 0, i, k;
+
+    if ( !town->part ) {                            // the pyramids have nobody
+        Follow( place, town->leadsTo, 0 );
+    }
+    for ( i = 0; i < MAPS; i++ ) {
+        for ( k = 0; Has( place, i ) && k < facts[i].offerCount && count < most; k++ ) {
+            services[count++] = facts[i].offers[k];
+        }
+    }
+    return count;
 }
 
 int MapView_CountUnmarked( viewTreasure_t *places, int most )

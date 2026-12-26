@@ -11,6 +11,7 @@
 #include <string.h>
 #include "port.h"
 #include "mapdraw.h"
+#include "mapshops.h"
 
 #define TILE            16                      // dots of the game
 #define MOST            VIEW_TILES
@@ -889,6 +890,9 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
     }
     for ( i = 0; i < view->markCount && to->mark; i++ ) {
         DrawMark( to, part, &view->marks[i] );
+    }
+    if ( to->shops != MAPSHOPS_OFF && to->mark ) {
+        MapShops_Draw( to, view, part );
     }
     if ( to->mark && IsInside( part, view->leaderX, view->leaderZ ) ) {
         MapDraw_Leader( to, ( view->leaderX - part->x0 * TILE ) * to->size / TILE - to->left,

@@ -15,6 +15,7 @@ void MapLabels_Avoid( int x, int z, int half );             // no label lies ove
 // A label, and its mark that no label lies over. Of a town that the player does not know yet it is see-through.
 void MapLabels_Add( const char *text, int x, int z, markKind_t kind );
 void MapLabels_AddIn( const char *text, int x, int z, markKind_t kind, int letters );       // in another colour (LETTERS_DONE)
+void MapLabels_Services( unsigned services );               // the last one gets the symbols of these under its text (mapshops.h)
 void MapLabels_Arrange( const labelSpace_t *space );        // finds a place in space for each of them
 
 // All of it for the chests of a room. Reads the contents and finds a place in space for each label. to: the drawing, at left and top 0; by: dots for one of the console's.

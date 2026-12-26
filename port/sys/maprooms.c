@@ -11,6 +11,7 @@
 #include <string.h>
 #include "port.h"
 #include "largemap.h"
+#include "mapshops.h"
 #include "roomplan.h"
 
 #define TILE            16
@@ -117,7 +118,7 @@ static void FindRooms( void )
         int         room = plan.rooms[i];
         shown_t     *to = &rooms[roomCount];
 
-        *to = (shown_t){ .room = room, .part = LargeMap_PartOf( &view->rooms[room], how ) };
+        *to = (shown_t){ .room = room, .part = MapShops_Widen( how, view, &view->rooms[room], LargeMap_PartOf( &view->rooms[room], how ) ) };
         if ( to->part.x1 <= to->part.x0 ) {
             continue;
         }
@@ -220,6 +221,7 @@ static void DrawRoom( shown_t *room, int by )
     to.h = ( room->part.z1 - room->part.z0 ) * size;
     to.mark = MarkSize( by );
     to.line = by > 1 ? by / 2 : 1;
+    to.symbol = by;
     MapDraw( &to, ViewOf( room->room ), &room->part );
     room->isDrawn = 1;
 }

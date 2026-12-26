@@ -637,9 +637,11 @@ enum { SMALLMAP_OFF, SMALLMAP_UPPER_RIGHT, SMALLMAP_UPPER_LEFT, SMALLMAP_LOWER_R
 
 enum { MAPCHESTS_OFF, MAPCHESTS_ON, MAPCHESTS_HIDDEN };     // the last: also what lies hidden in pots and crates
 
+enum { MAPSHOPS_OFF, MAPSHOPS_VISITED, MAPSHOPS_ALL };      // the first: once the party has seen who is there
+
 extern int  mapAsked;                               // the game wants its Magic Map: the large map comes instead (before.S)
 extern int  worldMapEarly;                          // setting
-extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapTrail, mapDark, mapWorldSeen;     // settings
+extern int  smallMap, largeMap, mapLook, mapRooms, mapChests, mapCount, mapPlaces, mapContents, mapPeople, mapShops, mapTrail, mapDark, mapWorldSeen;     // settings
 extern int  mapAll;                                 // no setting: for tests
 
 void MiniMap_Frame( int safe );                     // the game waits for the screen: looks where the party is, runs the large map
@@ -653,6 +655,7 @@ void Seen_Load( const unsigned char *data );        // what has been seen, kept 
 void Seen_BeforeCard( int slot, const unsigned char *image );      // a card is about to be written
 int  MapView_IsSaveOfNow( const unsigned char *data );             // port/game/mapview.c: whether it is a save of the running game
 void MapSheet_Write( const char *name, int size );
+void MapSheet_WriteServices( const char *name );
 
 /* ===== The bars of the enemies' HP (hpbars.c) ===== */
 

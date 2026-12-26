@@ -10,6 +10,7 @@
 #include <string.h>
 #include "port.h"
 #include "maplabels.h"
+#include "mapshops.h"
 
 #define LETTERS         24
 #define BORDER          2                       // of the console's dots, around the text
@@ -30,6 +31,7 @@ typedef struct {
     int     x, z;                               // the middle of its mark
     markKind_t kind;                            // the mark's
     int     letters;                            // their colour
+    unsigned services;                          // a bit for each that has its symbol under the text
     int     isPlaced, isShown;
     box_t   box;
     int     cost;                               // how far from its mark, and what is in the way
@@ -135,7 +137,14 @@ static int Crossings( const label_t *label, const box_t *box )
 
 static int Width( const label_t *label )
 {
-    return ( strlen( label->text ) * MENU_LETTER_STEP + 1 + 2 * BORDER ) * detail;
+    int text = strlen( label->text ) * MENU_LETTER_STEP + 1, symbols = __builtin_popcount( label->services ) * SYMBOL_STEP + 1;
+
+    return ( ( text > symbols ? text : symbols ) + 2 * BORDER ) * detail;
+}
+
+static int Height( const label_t *label )
+{
+    return ( MENU_LETTER_H + 1 + ( label->services ? SHOP_SYMBOL + 1 : 0 ) ) * detail;
 }
 
 static int Costs( label_t *label )
@@ -149,7 +158,7 @@ static int Costs( label_t *label )
 
 static void Place( label_t *label, const labelSpace_t *space )
 {
-    int w = Width( label ), h = ( MENU_LETTER_H + 1 ) * detail;
+    int w = Width( label ), h = Height( label );
     int far = reach * detail, step = GRID * detail, best = far, x, z;
 
     // Where it was, if it can stay there: only a better place is looked for then, and most of them are passed over at once.
@@ -182,7 +191,7 @@ static int AreNear( const label_t *a, const label_t *b )
 {
     int x = abs( a->x - b->x ), z = abs( a->z - b->z );
 
-    return x < 2 * reach * detail + Width( a ) + Width( b ) && z < 2 * ( reach + MENU_LETTER_H + 1 ) * detail;
+    return x < 2 * reach * detail + Width( a ) + Width( b ) && z < 2 * reach * detail + Height( a ) + Height( b );
 }
 
 static void PlaceAgain( label_t *first, label_t *second, const labelSpace_t *space )
@@ -258,6 +267,13 @@ void MapLabels_AddIn( const char *text, int x, int z, markKind_t kind, int lette
         *label = (label_t){ .x = x, .z = z, .kind = kind, .letters = letters };
         snprintf( label->text, sizeof( label->text ), "%s", text );
         labelCount++;
+    }
+}
+
+void MapLabels_Services( unsigned services )
+{
+    if ( labelCount > 0 ) {
+        labels[labelCount - 1].services = services;
     }
 }
 
@@ -348,6 +364,18 @@ static void DrawLine( unsigned *dots, int w, int h, int x0, int z0, int x1, int 
     }
 }
 
+static void DrawSymbols( unsigned *dots, int w, int h, const label_t *label, int x, int z )
+{
+    int i;
+
+    for ( i = 0; i < SERVICES; i++ ) {
+        if ( label->services >> i & 1 ) {
+            MapShops_Symbol( dots, w, h, i, x, z, detail );
+            x += SYMBOL_STEP * detail;
+        }
+    }
+}
+
 void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpace_t *shown )
 {
     int i;
@@ -380,6 +408,7 @@ void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpac
                 Fill( dots, w, h, x + box->x0, z + box->z0, x + box->x1, z + box->z1, BOX_COLOUR );
             }
             SetMenu_WriteIn( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, label->letters, label->text );
+            DrawSymbols( dots, w, h, label, x + box->x0 + BORDER * detail, z + box->z0 + ( MENU_LETTER_H + 1 ) * detail );
         }
     }
 }
