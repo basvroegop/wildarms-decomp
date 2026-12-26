@@ -27,6 +27,7 @@ import zipfile
 from pathlib import Path
 
 KEY = os.environ.get('PROGRAM', 'build/port/wildarms')
+FILES = 'files'                                     # where parts.txt and the archives are in the downloads for Linux and Windows
 PICTURES = Path('port/setup/pictures.txt')
 # (options, frames, every how many a picture is in the file). Together 300 pictures. The first has the logos, the film and the title, so the programs of the disc
 # before the game; the second a new game, with somebody who walks about and
@@ -226,10 +227,9 @@ def until(process, words):
 
 def changed(download, name, change):
     """a copy of the download in which the source has another file"""
-    copy = Path(tempfile.mkdtemp())
-    for path in Path(download).iterdir():
-        if path.is_file():
-            shutil.copy(path, copy)
+    whole = Path(tempfile.mkdtemp()) / 'copy'
+    shutil.copytree(download, whole)
+    copy = whole / FILES
     with tarfile.open(copy / 'source.tar.xz') as old:
         files = [(entry, old.extractfile(entry).read() if entry.isfile() else None) for entry in old]
     with tarfile.open(copy / 'source.tar.xz', 'w:xz', preset=1, format=tarfile.USTAR_FORMAT) as new:
@@ -242,7 +242,7 @@ def changed(download, name, change):
     parts = (copy / 'parts.txt').read_text()
     parts = re.sub(r'archive\tsource.tar.xz\t.*', 'archive\tsource.tar.xz\t%d\t%s' % (len(data), hashlib.md5(data).hexdigest()), parts)
     (copy / 'parts.txt').write_text(parts)
-    return copy
+    return whole
 
 
 def build(system, disc, *names):
@@ -269,6 +269,11 @@ def build(system, disc, *names):
         assert code == 1 and words in text, 'it should have said "%s": %d\n%s' % (words, code, text[-1500:])
         assert not (to / 'Holmcross').exists() and not (to / 'setup-new').exists()
 
+    def check():
+        """whether the game finds its disc image, and what it says"""
+        said = subprocess.run([AT / 'Holmcross', '--headless', '--fast', '--frames=2', '--card1=none', '--card2=none', '--settings=none', '--no-mods'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': '/tmp'})
+        return said.returncode, said.stdout.decode()
+
     @test
     def plain():
         watch = Watch(here)
@@ -279,10 +284,11 @@ def build(system, disc, *names):
         assert code == 0, text + (AT / 'setup-work/log.txt').read_text()[-3000:]
         print('built in %.0f s; at most %d MB of memory and %d MB on the disk' % (time.time() - begun, watch.memory, watch.disk))
         there = sorted(path.name for path in AT.iterdir())
-        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'lib', 'licences', 'setup-log.txt'], there
+        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'disc.txt', 'lib', 'licences', 'setup-log.txt'], there
         assert (AT / 'lib/libSDL2-2.0.so.0').stat().st_size > 1000000 and 'Wïld' not in (AT / 'setup-log.txt').read_text()
-        said = subprocess.run([AT / 'Holmcross', '--check'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': '/tmp', 'WILDARMS_DISC': disc})
-        print('    ' + said.stdout.decode().strip().replace('\n', '\n    '))
+        assert (AT / 'disc.txt').read_text().splitlines()[1:] == [disc]
+        code, text = check()
+        assert code == 0, text
         (AT / 'mine.txt').write_text('of the player')
 
     before = tree(AT)
@@ -297,7 +303,16 @@ def build(system, disc, *names):
         refuses('This is a folder', '--disc=/tmp')
         small = here / 'game.cue'
         small.write_text('FILE')
-        refuses('The large .bin file is beside it', '--disc=%s' % small)
+        refuses('The large .bin file that belongs to it is not beside it', '--disc=%s' % small)
+        small.write_text('FILE "C:\\images\\Track 1.bin" BINARY\r\n  TRACK 01 MODE2/2352\r\n')
+        (here / 'Track 1.bin').symlink_to(disc)
+        refuses('too little room on the disk', '--disc=%s' % small, to=Path('/small/game'))        # so it has found the image
+        small.unlink()
+        # whoever is root here may write there, and it does not
+        (here / 'way').symlink_to('/usr/lib')
+        for folder in ('/usr/share/game', '/', '/etc/x/game', here / 'way/game'):
+            refuses('belongs to the system', good, to=Path(folder))
+        assert not any(Path(name).exists() for name in ('/usr/share/game', '/etc/x', '/usr/lib/game', '/setup-work'))
         small = here / 'game.chd'
         small.write_text('FILE')
         refuses('another kind of disc image', '--disc=%s' % small)
@@ -314,6 +329,10 @@ def build(system, disc, *names):
         (here / 'mine/README.txt').write_text('of the player')
         refuses('one of them is called "README.txt"', good, to=here / 'mine')
         assert (here / 'mine/README.txt').read_text() == 'of the player'
+        (here / 'mine3/Holmcross').mkdir(parents=True)          # a folder with the program's name, as in the folder with all games
+        (here / 'mine3/Holmcross/x').write_text('of the player')
+        code, text = setup(download, good, '--to=%s' % (here / 'mine3'))
+        assert code == 1 and 'one of them is called "Holmcross"' in text and (here / 'mine3/Holmcross/x').read_text() == 'of the player', text
         (here / 'mine2').mkdir()
         (here / 'mine2/x').write_text('of the player')
         refuses('There are other files in the folder where the game would be built', good, '--work=%s' % (here / 'mine2'))
@@ -324,18 +343,17 @@ def build(system, disc, *names):
     @test
     def damaged():
         """a download that did not come whole"""
-        copy = Path(tempfile.mkdtemp())
-        for path in download.iterdir():
-            if path.is_file():
-                shutil.copy(path, copy)
+        whole = Path(tempfile.mkdtemp()) / 'copy'
+        shutil.copytree(download, whole)
+        copy = whole / FILES
         data = bytearray((copy / 'tools.tar.xz').read_bytes())
         data[len(data) // 2] ^= 1
         (copy / 'tools.tar.xz').write_bytes(data)
-        refuses('is damaged', good, at=copy)
+        refuses('is damaged', good, at=whole)
         (copy / 'tools.tar.xz').unlink()
-        refuses('is missing', good, at=copy)
+        refuses('is missing', good, at=whole)
         (copy / 'parts.txt').unlink()
-        refuses('Files of the download are missing', good, at=copy)
+        refuses('Files of the download are missing', good, at=whole)
 
     @test
     def stop():
@@ -372,15 +390,99 @@ def build(system, disc, *names):
 
     @test
     def again():
-        """over an older game, in what a killed Setup has left"""
+        """over an older game, in what a killed Setup has left; and with the disc image put into the game's folder now"""
+        where = (AT / 'disc.txt').read_text()
         (AT / 'Holmcross').write_text('an older one')
         (AT / 'licences/of-before.txt').write_text('an older one')
         code, text = setup(download, good, '--to=%s' % AT, '--copy-disc')
         assert code == 0, text
         disc = AT / 'Wild Arms (USA).bin'
         assert disc.stat().st_size == 637163856
+        assert not (AT / 'disc.txt').exists()                   # which named the other place
         disc.unlink()
+        (AT / 'disc.txt').write_text(where)
         same()
+
+    @test
+    def place():
+        """the game reads the disc image from where it lies, and says what to do when it is there no more"""
+        kept = (AT / 'disc.txt').read_text()
+        moved = here / 'Gone 荒野.bin'
+        (AT / 'disc.txt').write_text(kept.replace(disc, str(moved)))
+        code, text = check()
+        assert code != 0 and 'The disc image is not where it was' in text and str(moved) in text and 'Setup once more' in text, text
+        print('    ' + text.strip().replace('\n', '\n    '))
+        moved.symlink_to(disc)
+        code, text = check()
+        assert code == 0, text
+        (AT / 'disc.txt').write_text(kept)
+
+    @test
+    def window():
+        """the pages of the window, drawn into memory (port/setup/rehearse.c): a wrong file, a folder chosen in the list, a stop, a building, and another"""
+        home = here / 'home'
+        shutil.rmtree(home, ignore_errors=True)
+        (home / 'Downloads/a/b/c').mkdir(parents=True)
+        (home / 'Games/old').mkdir(parents=True)
+        (home / 'Downloads/a/b/c/Wild Arms (USA).bin').symlink_to(disc)        # what is found is no link: so not this one
+        shots = os.environ.get('SHOTS')
+
+        def run(script, *options):
+            path = here / 'script.txt'
+            path.write_text('\n'.join(line for line in script.split('\n') if shots or not line.strip().startswith('shot')).replace('SHOTS', str(shots)).replace('    ', ''))
+            said = subprocess.run([download / BUILDER, '--script=%s' % path, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': str(home)}, timeout=600)
+            assert said.returncode == 0, said.stdout.decode()
+            return said.stdout.decode()
+
+        game = home / 'Games/Holmcross'
+        run("""
+            until looking 0
+            shot SHOTS/1-looking.ppm
+            press accept
+            until browse 0
+            press back
+            until looking 0
+            drop /etc/passwd
+            until message 0
+            shot SHOTS/2-wrong-file.ppm
+            press accept
+            drop %s
+            until home 0
+            shot SHOTS/3-home.ppm
+            press accept
+            until work 5
+            press back
+            press left
+            shot SHOTS/4-stop.ppm
+            press accept
+            until home 20""" % disc)
+        assert not game.exists() and (home / 'Games/old').exists()
+        text = run("""
+            press up
+            press up
+            press up
+            press accept
+            until browse 0
+            shot SHOTS/5-folder.ppm
+            press extra
+            until home 0
+            press accept
+            until work 5
+            until done 400
+            shot SHOTS/6-done.ppm
+            press left
+            press accept
+            until done 5
+            shot SHOTS/7-entry.ppm""", good, '--to=%s' % (home / 'Games/x/Holmcross'))
+        assert (game / 'Holmcross').stat().st_size > 1000000 and (game / 'disc.txt').read_text().splitlines()[1] == disc, text
+        run("""
+            shot SHOTS/8-again.ppm
+            press accept
+            until failed 30
+            shot SHOTS/9-failed.ppm
+            press accept
+            until home 0""", '--disc=%s' % disc, '--from=%s/files' % changed(download, 'src/main/sys_main.c', lambda data: data + b'\nthis is no C\n'), '--to=%s' % game)
+        assert (game / 'Holmcross').stat().st_size > 1000000
 
     @test
     def full():
@@ -427,9 +529,9 @@ def build(system, disc, *names):
 def cross(system):
     """builds the game for a Mac here: its download with the programs of Linux' in it. So its list and its compiler's libraries are complete"""
     copy = Path(tempfile.mkdtemp())
-    download, linux = Path('build/port/setup') / system, Path('build/port/setup/linux')
+    download, linux = Path('build/port/setup') / system / 'Holmcross Setup.app/Contents/Resources', Path('build/port/setup/linux')
     programs = re.compile(r'(\./)?tools/(zig/zig|wasmtool|wabt/bin/\w+)$')
-    with tarfile.open(linux / 'tools.tar.xz') as archive:
+    with tarfile.open(linux / FILES / 'tools.tar.xz') as archive:
         ready = {entry.name: archive.extractfile(entry).read() for entry in archive if programs.match(entry.name)}
     with tarfile.open(download / 'tools.tar.xz') as old, tarfile.open(copy / 'tools.tar.xz', 'w:xz', preset=0, format=tarfile.USTAR_FORMAT) as new:
         for entry in old:
@@ -438,7 +540,7 @@ def cross(system):
             new.addfile(entry, io.BytesIO(data) if data is not None else None)
     assert len(ready) == 5, sorted(ready)
     shutil.copy(download / 'source.tar.xz', copy)
-    shutil.copy(linux / BUILDER, copy)
+    shutil.copy(linux / BUILDER, copy)                 # beside parts.txt it is good as well
     parts = [line for line in (download / 'parts.txt').read_text().splitlines() if not line.startswith(('archive', 'finish'))]
     for name in ('tools.tar.xz', 'source.tar.xz'):
         data = (copy / name).read_bytes()

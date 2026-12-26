@@ -12,4 +12,8 @@
 #define MAC_SDL         "../Frameworks/SDL2.framework/Versions/A/SDL2"      // in "Holmcross.app" the program is in Contents/MacOS
 #define WINDOWS_SDL     "SDL2.dll"
 
+// Where the disc image is that the player does not want beside the game: a text of one path, which Setup writes (port/setup/build.c)
+#define DISC_FILE       "disc.txt"
+#define MAC_DISC_FILE   "../Resources/disc.txt"
+
 #endif

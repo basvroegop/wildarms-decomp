@@ -141,6 +141,41 @@ static int FindDiscIn( const char *folder, char *path, char *other )
     return found;
 }
 
+// Where the player told Setup that the image lies and stays: the line in DISC_FILE that is no remark (port/setup/build.c writes it). 1: it says a place.
+static int RememberedDisc( char *path )
+{
+    char    file[PATH_MAX], line[PATH_MAX];
+    FILE    *from = Package_Path( Port_OnMac() ? MAC_DISC_FILE : DISC_FILE, file ) ? fopen( file, "r" ) : NULL;
+    int     found = 0;
+
+    while ( from && !found && fgets( line, sizeof( line ), from ) ) {
+        line[strcspn( line, "\r\n" )] = 0;
+        if ( *line && *line != '#' ) {
+            strcpy( path, line );
+            found = 1;
+        }
+    }
+    if ( from ) {
+        fclose( from );
+    }
+    return found;
+}
+
+// "folder" is where an image would be found too.
+static const char *TakeRemembered( char *path, const char *folder )
+{
+    struct stat st;
+
+    if ( !RememberedDisc( path ) ) {
+        return NULL;
+    }
+    if ( !stat( path, &st ) && st.st_size == DISC_BYTES ) {
+        return path;
+    }
+    Port_Stop( "The disc image is not where it was when the game was set up:\n%s\n\nIf that is on a drive or a memory card, connect it and start the game again. If the image "
+               "has been moved, run Holmcross Setup once more and choose it there, or copy the .bin file to:\n%s", path, folder );
+}
+
 const char *Package_FindDisc( void )
 {
     static char path[PATH_MAX];
@@ -159,12 +194,18 @@ const char *Package_FindDisc( void )
             if ( FindDiscIn( folder, path, other ) || ( Package_Path( "../../..", disc ) && FindDiscIn( disc, path, other ) ) ) {
                 return path;
             }
+            if ( TakeRemembered( path, folder ) ) {
+                return path;
+            }
             Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to the folder in which "
                        "\"" GAME_TITLE "\" itself is, or to this one:\n%s%s\n\n(In the Finder: Go, Go to Folder.)", DISC_BYTES, folder, other );
         }
         Package_Path( "", folder );
         folder[strlen( folder ) - 1] = 0;
         if ( FindDiscIn( folder, path, other ) || ( Package_Path( "disc", disc ) && FindDiscIn( disc, path, other ) ) ) {
+            return path;
+        }
+        if ( TakeRemembered( path, folder ) ) {
             return path;
         }
         Port_Stop( "No disc image found. Copy the .bin file of your own disc (Wild Arms, American release, %d bytes) to:\n%s%s",

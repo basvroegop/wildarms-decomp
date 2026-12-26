@@ -107,13 +107,12 @@ Make, a shell, `sed`, `awk` and Python are not on a player's machine: Setup runs
 
 1. **Done (2026-12-25). Windows, 64 bits, finished:** the window, sound, boxes, WinHTTP, file names in any language, the clock in sleep, reports of faults; `windows.py` on the real Windows. Most of it lies in `port/sys/windows/`.
 2. **Done (2026-12-25), but for a run on a real Mac and a Deck. The build without make:** the list of steps, written by our makefiles, the program that runs them, the test after the build, a download per system. It is a program for a terminal: "Setup" in `README.md` has how it works, its interface for the window, and the figures: 42 to 49 s on a bare Linux, 66 to 84 s on Windows, 6 processors, about 1 to 1.7 GB of memory, 640 to 710 MB of disk while it builds.
-3. **Setup's window**, on `port/setup/build.h`: finding the disc, progress, messages, entries for Steam, the desktop and the start menu. To know beforehand:
-   - The disc *read where it lies* (point 8 below) is not there yet. Setup can copy it into the game's folder; else the game finds one beside itself, in `disc/`, or by `WILDARMS_DISC`. It takes a line in the settings, or a small file beside the program, that says where it is.
-   - On Windows Setup is a console program now, and Linux has no window library ready made in it: SDL2 lies in `tools.tar.xz`, so the window needs its own copy, or to unpack that one first.
-   - On a Mac what comes out of the browser is quarantined, and macOS may run an app out of a hidden place of its own: then `parts.txt` is not beside it. An app with all of it inside does not have that.
-   - A program run "as administrator" can write everywhere: "a folder that cannot be written" is then no protection against a bad choice, such as Windows' own folder.
-4. **Update, repair, remove**, and the download page with its texts. The Deck in both modes, measured there.
-5. **The Mac**, if it is to be in the first version: Setup as an app, signing.
+3. **Done (2026-12-26), but for a Deck and the Mac's window. Setup's window**, on `port/setup/build.h`: "Setup" in `README.md`, "The window". The disc is read where it lies, or copied; the disc image is found by itself; Steam and the start menu; a folder of the system is refused; on a Mac Setup is an app, signed in no one's name.
+4. **Update, repair, remove**, and the download page with its texts. The Deck in both modes, measured there. To know beforehand:
+   - The first page knows when there is a game in the folder ("Build it again", `Build_HasGame`), and has room beside "Build" and "Quit" for more buttons. To build it again *is* the update and the repair now; saves and settings are not touched.
+   - Setup does not remember where a game was put: it looks at the usual folder. A game elsewhere could say so in a small file in the player's settings, or by the entry for Steam or the start menu.
+   - To remove it: what is ours in the folder is what the archives had in `game/`, the program, `disc.txt` and `setup-log.txt`. The entries are `holmcross.desktop` and `Holmcross.lnk`. The entry in Steam's library is Steam's, and only the player can take it away. The copy of the disc image is the player's: ask.
+   - An update of 1.5 MB (`source.tar.xz` alone) wants the tools of the older download. They are gone after the building now.
 
 Lanes 1 and 2 can go side by side.
 

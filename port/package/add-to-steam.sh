@@ -3,7 +3,7 @@
 # a tool that adds it to the library at once. Run it again after moving this folder. It writes only one .desktop file.
 #
 # Before it was called Holmcross its entry was "Wild Arms", in wildarms.desktop. There is never a second entry beside such a one, and one that starts another
-# copy of the game stays as it is, in the menu and in Steam.
+# copy of the game stays as it is, in the menu and in Steam. With --quiet it opens no box: Setup shows what it says.
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 program="$here/Holmcross"
@@ -12,9 +12,11 @@ entry="$data/applications/holmcross.desktop"
 old="$data/applications/wildarms.desktop"
 [ -f "$old" ] && entry="$old"
 
+quiet="$1"
+
 say() {
     echo "$1"
-    if [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && command -v kdialog > /dev/null; then kdialog --title "Holmcross" --msgbox "$1"; fi
+    if [ "$quiet" != --quiet ] && [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && command -v kdialog > /dev/null; then kdialog --title "Holmcross" --msgbox "$1"; fi
 }
 
 chmod +x "$program"
@@ -63,7 +65,7 @@ if inSteam "$program"; then
 elif inSteam "Wild Arms" || inSteam "Holmcross"; then
     say "Steam has an entry for the game already, which starts another copy; it stays as it is. To start this one with it: its Properties in Steam, Target:
 \"$program\""
-elif command -v steamos-add-to-steam > /dev/null && steamos-add-to-steam "$entry"; then
+elif command -v steamos-add-to-steam > /dev/null && steamos-add-to-steam "$entry" > /dev/null 2>&1; then
     say "Holmcross has been passed on to Steam: look in the library under Non-Steam."
 else
     say "Holmcross is in the application menu. In Steam: Games, Add a Non-Steam Game, tick Holmcross."

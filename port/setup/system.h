@@ -32,6 +32,7 @@ long long   System_FreeDisk( const char *folder );                          // b
 void        System_Whole( const char *path, char *to );                     // the whole path of one that may go from where Setup was started; to: PATH_MOST
 int         System_LongestPath( void );                                     // that every program can work with, in the letters that System_Letters counts
 int         System_Letters( const char *path );
+int         System_IsSystems( const char *path );                           // a whole path: whether it is in, or is, a folder that belongs to the system
 
 const char  *System_Why( void );
 why_t       System_WhyKind( void );
