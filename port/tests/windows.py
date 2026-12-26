@@ -165,7 +165,7 @@ def clean(log):
         line = re.sub(r'(, in|read in) \d+ us', r'\1 so many us', line)                                 # the maps
         line = re.sub(r'us, over \d+ frames', 'us, over some frames', line)
         line = re.sub(r'(mods: .* pieces,) \d+ ms', r'\1 so many ms', line)
-        if '] sys  map: ' in line:
+        if '] sys  map: ' in line or '] sys  legend: ' in line:
             maps.add(line.split('] sys  ')[1])
             continue
         lines.append(re.sub(r'\b(0x)?0*([4-9a-fA-F][0-9a-fA-F]{5}|1[0-3][0-9a-fA-F]{5})\b', 'NATIVE', re.sub(r'\b0x(?=[89a-f]\w{7}\b)', '', line)))
