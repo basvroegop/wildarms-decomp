@@ -14,6 +14,9 @@
 
 static mapView_t    view;
 
+// service_t
+static const char *const services[SERVICES] = { "inn", "items", "gear", "guild", "smith", "reload", "healer", "save" };
+
 static struct { const char *name; int size; } wanted;
 
 static void Write( void )
@@ -28,6 +31,7 @@ static void Write( void )
     viewCount_t chests, hidden;
 
     MapView_Read( &view );
+    MapView_ReadServices( &view );
     snprintf( path, sizeof( path ), "%s.txt", wanted.name );
     file = fopen( path, "w" );
     if ( !file ) {
@@ -45,6 +49,11 @@ static void Write( void )
         MapView_ReadContents( &view.marks[i], contents, sizeof( contents ) );
         fprintf( file, "%s %d %d height %d actor %d: %s\n", marks[view.marks[i].kind], view.marks[i].x, view.marks[i].z,
                  view.marks[i].height, view.marks[i].actor, contents );
+    }
+    for ( i = 0; i < view.serviceCount; i++ ) {
+        viewService_t *s = &view.services[i];
+
+        fprintf( file, s->isDoor ? "service %s %d %d door %d %d\n" : "service %s %d %d\n", services[s->service], s->x, s->z, s->doorX, s->doorZ );
     }
     MapView_Count( &chests, &hidden );
     fprintf( file, "count chests %d of %d hidden %d of %d\n", chests.found, chests.all, hidden.found, hidden.all );
@@ -86,6 +95,31 @@ static void Write( void )
         }
     }
     fclose( file );
+}
+
+// What the people of every map have to offer, as the flags of the game are now.
+static void WriteServices( void )
+{
+    static viewService_t found[64];
+    FILE    *file = fopen( wanted.name, "w" );
+    int     map, count, i;
+
+    if ( !file ) {
+        Port_Stop( "services: %s cannot be written", wanted.name );
+    }
+    for ( map = 0; map < 128; map++ ) {
+        count = MapView_ReadServicesOf( map, found, 64 );
+        for ( i = 0; i < count; i++ ) {
+            fprintf( file, "%d %s %d %d\n", map, services[found[i].service], found[i].x, found[i].z );
+        }
+    }
+    fclose( file );
+}
+
+void MapSheet_WriteServices( const char *name )
+{
+    wanted.name = name;
+    Port_Apart( WriteServices );
 }
 
 void MapSheet_Write( const char *name, int size )

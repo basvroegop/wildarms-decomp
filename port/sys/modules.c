@@ -9,6 +9,7 @@
 // The jump travels with the file, so a program or overlay that is loaded or copied anywhere is ready to call, and
 // loading another overlay over it replaces its functions. build/port/modules.s holds the list, made from the symbol
 // tables of the matching build by port/tools/modtool.c.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -180,6 +181,21 @@ int Module_IsStart( int number, unsigned addr )
     for ( m = portModules; m->name && strcmp( m->name, "main" ); m++ ) {
     }
     return m->name && !portModules[number].entry && FunctionOf( m, addr, 1 );
+}
+
+/* ===== For the maps (port/game/services.c) ===== */
+
+int Module_IsMapFunction( int map, unsigned address, const char *name )
+{
+    char            program[16];
+    const module_t  *m;
+    const char      *found;
+
+    snprintf( program, sizeof( program ), "cdstg%03d", map );
+    for ( m = portModules; m->name && strcmp( m->name, program ); m++ ) {
+    }
+    found = m->name ? FunctionOf( m, address, 1 ) : NULL;
+    return found && !strcmp( found, name );
 }
 
 /* ===== For save states ===== */

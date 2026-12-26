@@ -15,6 +15,7 @@
 #include "../include/mapview.h"
 #include "mapscript.h"
 #include "mapplaces.h"
+#include "services.h"
 #include "treasure.h"
 #include "state.h"
 
@@ -660,6 +661,140 @@ void MapView_Read( mapView_t *view )
     MapView_ReadLayers( view, view->room );
     AddDoors( view );
     AddMarks( view );
+}
+
+/* ===== What the people have to offer ===== */
+
+// Whoever runs a shop is marked where he stands, and so is each door that has to be gone through to get there: that of the house in the town,
+// and in the house the one to the next floor. So a door is asked two things: whether the way from outside comes to that person
+// only through the room it is in, and whether it leads there without going back. Outside is where the ways to the world are. Every town has that
+// in one piece; and what the towns have on another map (Adlehyde's castle) is only a place to save.
+typedef struct {
+    u32 bits[( VIEW_ROOMS + 31 ) / 32];
+} rooms_t;
+
+static s32 HasRoom( const rooms_t *rooms, s32 room )
+{
+    return rooms->bits[room / 32] >> room % 32 & 1;
+}
+
+static void AddRoom( rooms_t *rooms, s32 room )
+{
+    rooms->bits[room / 32] |= 1u << room % 32;
+}
+
+static s32 RoomOf( const mapView_t *view, s32 x, s32 z )
+{
+    s32 i;
+
+    for ( i = 0; i < VIEW_ROOMS; i++ ) {
+        if ( IsIn( view->rooms[i], x, z ) ) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+typedef struct {
+    s32 from, to;                                   // rooms, or -1: to another map
+} way_t;
+
+// The rooms that one gets to from those in from, without those in without.
+static rooms_t Reach( const way_t *ways, s32 count, rooms_t from, const rooms_t *without )
+{
+    s32 isMore = 1, i;
+
+    while ( isMore ) {
+        isMore = 0;
+        for ( i = 0; i < count; i++ ) {
+            if ( ways[i].from >= 0 && ways[i].to >= 0 && HasRoom( &from, ways[i].from ) && !HasRoom( &from, ways[i].to )
+                 && !HasRoom( without, ways[i].to ) ) {
+                AddRoom( &from, ways[i].to );
+                isMore = 1;
+            }
+        }
+    }
+    return from;
+}
+
+static void AddServiceDoors( mapView_t *view )
+{
+    static way_t    ways[VIEW_DOORS];
+    STATE_OUT( "used at once", ways );
+    rooms_t         outside = { { 0 } };
+    s32             persons = view->serviceCount, hasWorld = 0, isTown = 0, i, k;
+
+    for ( i = 0; i < persons; i++ ) {
+        isTown |= view->services[i].service != SERVICE_SAVE;
+    }
+    if ( !isTown ) {
+        return;                                     // in a cave the way to a place to save is the way through the cave
+    }
+    for ( i = 0; i < view->doorCount; i++ ) {
+        const viewDoor_t *door = &view->doors[i];
+
+        ways[i].from = RoomOf( view, door->x, door->z );
+        ways[i].to = door->map < 0 ? RoomOf( view, door->toX, door->toZ ) : -1;
+        hasWorld |= door->map == 0 || door->map == 1;
+    }
+    for ( i = 0; i < view->doorCount; i++ ) {
+        if ( ways[i].from >= 0 && ( view->doors[i].map == 0 || view->doors[i].map == 1 || ( !hasWorld && view->doors[i].map > 1 ) ) ) {
+            AddRoom( &outside, ways[i].from );
+        }
+    }
+    for ( i = 0; i < view->doorCount; i++ ) {
+        const viewDoor_t    *door = &view->doors[i];
+        rooms_t             behind = { { 0 } }, without = outside, around = { { 0 } }, own = { { 0 } };
+        s32                 from = ways[i].from, to = ways[i].to;
+
+        if ( from < 0 || to < 0 || from == to || HasRoom( &outside, to ) ) {
+            continue;
+        }
+        AddRoom( &behind, to );
+        AddRoom( &without, from );
+        behind = Reach( ways, view->doorCount, behind, &without );
+        if ( !HasRoom( &outside, from ) ) {
+            AddRoom( &own, from );
+            around = Reach( ways, view->doorCount, outside, &own );
+        }
+        for ( k = 0; k < persons && view->serviceCount < VIEW_SERVICES; k++ ) {
+            s32 room = RoomOf( view, view->services[k].x, view->services[k].z );
+
+            if ( room >= 0 && HasRoom( &behind, room ) && !HasRoom( &around, room ) ) {
+                viewService_t *service = &view->services[view->serviceCount++];
+
+                *service = view->services[k];
+                service->isDoor = 1;
+                service->doorX = door->x;
+                service->doorZ = door->z - door->h / 2;
+            }
+        }
+    }
+}
+
+void MapView_ReadServices( mapView_t *view )
+{
+    s32 i, k;
+
+    view->serviceCount = 0;
+    Services_LookAgain( view->map );
+    for ( i = 0; i < actorCount; i++ ) {
+        const fldActor_t    *actor = &fldActors[i];
+        const fldBody_t     *body = &actor->body;
+        u32                 offers;
+
+        if ( !( body->flags & BODYF_SHOWN ) || ( body->flags & BODYF_FALLING ) || actor->def == NULL ) {
+            continue;
+        }
+        offers = Services_Of( view->map, actor->def );
+        for ( k = 0; k < SERVICES && offers && !MapView_IsLeftOver( actor ); k++ ) {
+            if ( ( offers >> k & 1 ) && view->serviceCount < VIEW_SERVICES ) {
+                view->services[view->serviceCount++] = (viewService_t){ .service = k, .map = view->map, .x = PlaceX( body ),
+                                                                        .z = PlaceZ( body ) };
+            }
+        }
+    }
+    AddServiceDoors( view );
 }
 
 /* ===== The world ===== */

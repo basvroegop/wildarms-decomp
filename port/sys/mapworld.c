@@ -25,6 +25,7 @@
 #include "largemap.h"
 #include "maplabels.h"
 #include "mappage.h"
+#include "mapshops.h"
 #include "seen.h"
 
 #define TILE            16                      // dots of the game
@@ -57,6 +58,7 @@ static viewTreasure_t   unmarked[UNMARKED];
 static int              unmarkedCount;
 static viewCount_t      loose;                          // what lies about in the world itself, not in a place of it
 static int              isCounted;                      // all of the maps have been read
+static unsigned         services[TOWNS];                // what the towns have to offer, a bit for each service_t
 
 /* ===== The places ===== */
 
@@ -196,6 +198,53 @@ static viewCount_t Sum( const viewCount_t *chests, const viewCount_t *hidden )
     return (viewCount_t){ chests->all + withHidden * hidden->all, chests->found + withHidden * hidden->found };
 }
 
+/* ===== What the towns have to offer ===== */
+
+// With "Shops and inns" on visited only those whose keeper the party has seen. Places to save are nearly everywhere, and are left out.
+static void ReadServices( void )
+{
+    static viewService_t    of[VIEW_SERVICES];
+    int                     i, k, count;
+
+    for ( i = 0; i < townCount; i++ ) {
+        count = mapShops == MAPSHOPS_OFF ? 0 : MapView_ReadTownServices( &towns[i], of, VIEW_SERVICES );
+        services[i] = 0;
+        for ( k = 0; k < count; k++ ) {
+            if ( of[k].service != SERVICE_SAVE
+                 && ( mapShops == MAPSHOPS_ALL || Seen_HasSeen( of[k].map, of[k].x / TILE, of[k].z / TILE ) ) ) {
+                services[i] |= 1u << of[k].service;
+            }
+        }
+        if ( services[i] ) {
+            Log_Print( LOG_SYS, "map: %s has services 0x%02X", MapView_PlaceName( towns[i].map ), services[i] );
+        }
+    }
+}
+
+// The merchants out in the world are people as in a town: the drawing that has their symbols on it.
+static mapDrawing_t ShopsOn( const mapDrawing_t *to )
+{
+    mapDrawing_t how = *to;
+
+    how.shops = mapShops;
+    how.seen = explored->tiles;
+    how.seenCols = explored->cols;
+    return how;
+}
+
+static unsigned AllServices( const mapView_t *view )
+{
+    static const mapDrawing_t   none;
+    mapDrawing_t                how = ShopsOn( &none );
+    unsigned                    all = MapShops_In( &how, view, world );
+    int                         i;
+
+    for ( i = 0; i < townCount && isCounted; i++ ) {
+        all |= services[i];
+    }
+    return all;
+}
+
 // Reads some more of the maps; 1 at the moment when all of them are there and have been counted.
 static int Count( void )
 {
@@ -206,7 +255,7 @@ static int Count( void )
     char            part[8];
     viewCount_t     chests, hidden;
 
-    if ( isCounted || mapChests == MAPCHESTS_OFF ) {
+    if ( isCounted || ( mapChests == MAPCHESTS_OFF && mapShops == MAPSHOPS_OFF ) ) {
         return 0;
     }
     do {
@@ -219,6 +268,7 @@ static int Count( void )
     }
     Log_Print( LOG_SYS, "map: the maps of all places read in %u us, over %u frames", took, frames );
     took = frames = 0;
+    ReadServices();
     for ( i = 0; i < townCount; i++ ) {
         MapView_CountPlace( &towns[i], &of );
         counts[i] = Sum( &of.chests, &of.hidden );
@@ -300,9 +350,13 @@ static void PlaceNames( const mapView_t *view, int by )
 
     MapLabels_Begin( by, MARK * by, by, FARTHEST );
     MapLabels_Avoid( DotOf( view->leaderX ), DotOf( view->leaderZ ), 6 * by );
+    for ( i = 0; i < view->serviceCount; i++ ) {
+        MapLabels_Avoid( DotOf( view->services[i].x ), DotOf( view->services[i].z ), ( SHOP_SYMBOL + 1 ) / 2 * by );
+    }
     for ( i = 0; i < townCount; i++ ) {
         letters = NameOf( towns[i].map, counts[i], text );
         MapLabels_AddIn( text, DotOf( towns[i].x ), DotOf( towns[i].z ), KindOf( &towns[i] ), letters );
+        MapLabels_Services( isCounted ? services[i] : 0 );
     }
     MapLabels_Arrange( &space );
 }
@@ -334,6 +388,7 @@ static void DrawNearestName( const mapView_t *view, const mapDrawing_t *to, int 
         letters = NameOf( towns[nearest].map, counts[nearest], text );
         MapLabels_AddIn( text, DotOf( towns[nearest].x ) - to->left, DotOf( towns[nearest].z ) - to->top, KindOf( &towns[nearest] ),
                          letters );
+        MapLabels_Services( isCounted ? services[nearest] : 0 );
         MapLabels_Arrange( &all );
         MapLabels_Draw( to->dots, to->w, to->h, 0, 0, &all );
     }
@@ -343,6 +398,7 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
 {
     const trail_t   *trail = Trail_Get();
     labelSpace_t    all = { 0, 0, cols * to->size, rows * to->size };
+    mapDrawing_t    shops;
     int             i;
 
     MapDraw( to, view, world );                 // its mark is 0: the leader comes last, over the names
@@ -363,6 +419,8 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
         MapDraw_Mark( to->dots, to->w, to->h, KindOf( &towns[i] ), DotOf( towns[i].x ) - to->left - to->mark / 2,
                       DotOf( towns[i].z ) - to->top - to->mark / 2, to->mark, by );
     }
+    shops = ShopsOn( to );
+    MapShops_Draw( &shops, view, world );
     if ( HasRoomForAll() ) {
         MapLabels_Draw( to->dots, to->w, to->h, -to->left, -to->top, &all );
     } else {
@@ -374,7 +432,7 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
 // The dots at the bottom that the map does not have.
 static int LinesH( const mapPage_t *page )
 {
-    return ( HasCountLine() ? 2 : 1 ) * PAGE_LINE * page->by;
+    return ( HasCountLine() ? 2 : 1 ) * PAGE_LINE * page->by + page->below;
 }
 
 static void WriteCountLine( mapPage_t *page )
@@ -453,10 +511,11 @@ static void Move( const mapView_t *view, const mapPage_t *page )
 static void Update( const mapView_t *view, mapPage_t *page, int isNew )
 {
     static mapDrawing_t shown;
-    mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by,
+    mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by, .symbol = page->by,
                                 .seen = mapWorldSeen ? explored->tiles : NULL, .seenCols = explored->cols };
-    unsigned            began = Clock_Microseconds();
+    unsigned            began = Clock_Microseconds(), all = AllServices( view );
 
+    page->below = MapShops_LegendLines( page, all ) * PAGE_LINE * page->by;
     to.w = page->w;
     to.h = page->h - LinesH( page );
     to.left = FirstDot( middleX, to.w, cols * to.size );
@@ -473,6 +532,9 @@ static void Update( const mapView_t *view, mapPage_t *page, int isNew )
     WriteLine( page );
     if ( HasCountLine() ) {
         WriteCountLine( page );
+    }
+    if ( page->below ) {
+        MapShops_Legend( page, all, page->h - LinesH( page ) + page->below );
     }
     MapPage_Arrows( page, to.h, to.left > 0, to.left + to.w < cols * to.size, to.top > 0, to.top + to.h < rows * to.size,
                     MapLabels_Covers );
@@ -495,7 +557,7 @@ void MapWorld_Run( const mapView_t *view, seenMap_t *to )
     }
     ReadTowns();
     ExploreKnownPlaces( to );
-    MapView_BeginPlaces();
+    MapView_BeginPlaces( mapShops != MAPSHOPS_OFF );
     isCounted = 0;
     FindSizes( &page );
     at = sizes[0] * 2 < page.by * 3;            // the whole of it when that is not too small

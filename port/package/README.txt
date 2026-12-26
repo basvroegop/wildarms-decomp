@@ -75,6 +75,10 @@ maps" can mark hidden items as well, in pots, crates and on shelves (blue), and 
 Draw (a blue cross). "Chest counter" shows how many of the place's chests are open, "Chest contents" writes on the large
 map what is in each: that one gives secrets away. In dark rooms, where a candle shows only what is around you, there are
 no maps; "Maps in the dark" brings them there too.
+"Shops and inns" puts symbols on both maps, on the door and on the person inside: a bed for an inn, a flask for items, a
+sword for weapons and armour, a star for the Magic Guild, a hammer for the ARM smith, bullets for whoever reloads your
+ARMs (often somebody in the inn), a cross for a healer, a disk for a place to save. The large map says what each means,
+and on the world map they are under the names of the towns. "Visited" shows those you have seen, "all" every one.
 World Map. "Better World Map" gives you a large map, with Select (keyboard: Backspace); the direction pad moves it, Select
 or B closes it. In a room it shows that one; Triangle (Y) shows all rooms of the place with the ways between them: go from
 one to the next, A shows it close up, B goes back, L1 and R1 zoom. On the world map it shows the world if you have the

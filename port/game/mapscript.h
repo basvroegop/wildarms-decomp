@@ -9,10 +9,13 @@
 enum { MAP_HEADER, MAP_RECTS, MAP_AREAS, MAP_TILE_ANIMS, MAP_IMAGES, MAP_ACTOR_DEFS, MAP_KIND_SCRIPTS, MAP_RECT_SCRIPTS, MAP_SCRIPTS,
        MAP_SOUND_BANKS, MAP_SOUNDS };
 
-enum { OP_LET = 0x08, OP_GOTO = 0x0D };             // the commands that somebody looks for
+// the commands that somebody looks for
+enum { OP_LET = 0x08, OP_GOTO = 0x0D, OP_SHOW = 0x0F, OP_HIDE = 0x10, OP_PLACE = 0x11, OP_MENU = 0x16, OP_CODE = 0x18 };
 
 // Gets a command and the place of its operands; 1: it has found what it was looking for.
 typedef s32 (*scriptLook_t)( s32 op, u8 *operands, void *more );
+// isSure: the script comes there whatever the player does.
+typedef s32 (*storyLook_t)( s32 op, u8 *operands, s32 isSure, void *more );
 
 void Script_Use( u8 *data );                        // all of this is about these data of a map then; NULL: the one the party is in
 s32 Script_IsOther( void );                         // whether there are such
@@ -22,6 +25,8 @@ s32 Script_OfKind( s32 kind );                      // the script of a kind of a
 
 s32 Script_Look( s32 offset, scriptLook_t look, void *more );   // at every command, until look gives 1: then it gives 1 too
 s32 Script_LookNow( s32 offset, scriptLook_t look, void *more );    // only on the way that it would go now
+s32 Script_LookInStory( s32 offset, storyLook_t look, void *more, s32 isAnyTime );    // on the ways that the game's flags
+                                                    // leave open, with its calls and variable 0; isAnyTime: whatever the flags are
 u8  *Script_At( s32 offset );                       // an address in the map's data
 u8  *Script_SkipExpression( u8 *p, s32 depth );     // depth: 0
 

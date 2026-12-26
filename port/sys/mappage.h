@@ -10,6 +10,7 @@ typedef struct {
     unsigned    *dots;                          // what is drawn on, w x h
     int         w, h;                           // dots, of which by make one of the console's
     int         by;
+    int         below;                          // dots that a legend takes at the bottom, above the line with the buttons
     unsigned    held, pressed;                  // the buttons: now, and those that were not held a frame ago
     int         frames;                         // that the page has been open
     unsigned    uses;                           // the buttons that do something on it; one of the map's among them does not close it

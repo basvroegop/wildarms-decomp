@@ -11,6 +11,7 @@
 #include <string.h>
 #include "port.h"
 #include "largemap.h"
+#include "mapshops.h"
 #include "roomplan.h"
 
 #define TILE            16
@@ -117,7 +118,7 @@ static void FindRooms( void )
         int         room = plan.rooms[i];
         shown_t     *to = &rooms[roomCount];
 
-        *to = (shown_t){ .room = room, .part = LargeMap_PartOf( &view->rooms[room], how ) };
+        *to = (shown_t){ .room = room, .part = MapShops_Widen( how, view, &view->rooms[room], LargeMap_PartOf( &view->rooms[room], how ) ) };
         if ( to->part.x1 <= to->part.x0 ) {
             continue;
         }
@@ -220,6 +221,7 @@ static void DrawRoom( shown_t *room, int by )
     to.h = ( room->part.z1 - room->part.z0 ) * size;
     to.mark = MarkSize( by );
     to.line = by > 1 ? by / 2 : 1;
+    to.shops = MAPSHOPS_OFF;                        // later, over the ways
     MapDraw( &to, ViewOf( room->room ), &room->part );
     room->isDrawn = 1;
 }
@@ -349,6 +351,25 @@ static void DrawWays( mapPage_t *page )
     }
 }
 
+// What the houses offer, which a way would cross.
+static void DrawSymbols( mapPage_t *page )
+{
+    mapDrawing_t    to = *how;
+    int             i;
+
+    to.size = sizes[at];
+    to.symbol = page->by;
+    for ( i = 0; i < roomCount && how->shops != MAPSHOPS_OFF; i++ ) {
+        const viewRoom_t *part = &rooms[i].part;
+
+        if ( rooms[i].isDrawn ) {
+            to.w = ( part->x1 - part->x0 ) * to.size;
+            to.h = ( part->z1 - part->z0 ) * to.size;
+            MapShops_DrawOnto( page, rooms[i].x * to.size - left, rooms[i].z * to.size - top, &to, view, part );
+        }
+    }
+}
+
 // On top of all: a way can lead over the place.
 static void DrawLeader( mapPage_t *page )
 {
@@ -429,6 +450,7 @@ static void Draw( mapPage_t *page )
     }
     PutRoom( page, &rooms[chosen], 1 );
     DrawWays( page );
+    DrawSymbols( page );
     DrawLeader( page );
     if ( mapCount ) {
         for ( i = 0; i < ( Top( page ) - 2 * page->by ) * page->w; i++ ) {
