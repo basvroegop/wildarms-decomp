@@ -8,6 +8,8 @@
 #include "common.h"
 #include "main/main.h"
 #include "fighter.h"
+#include "../include/enemies.h"
+#include "../include/mapview.h"
 
 extern void Log_Always( const char *format, ... );
 extern int  sprintf( char *buffer, const char *format, ... );
@@ -422,4 +424,74 @@ void Fight_Report( const char *title )
     }
     Log_Always( "battle: %s: goes on, %d units; %d frames seen; overlay %d.%d, effects%s", title, count, shown, effectBin,
                 effectOverlay, text );
+}
+
+/* ===== What every monster is weak against ===== */
+
+#define GROUPS_FILE     "\\BIN\\CDEN.BIN;1"
+#define GROUPS          420             // of monsters, with so many bytes for each,
+#define GROUP_BYTES     0x47800
+#define GROUP_START     0x100           // and in them its btlFile_t
+#define KINDS           256
+
+// For every kind of monster on the disc, as it comes and under Eraser: whether the marks of hpbars.c say the same as the game's own arithmetic when a
+// blow with each of the elements alone hits. The game's functions do all of it, on a unit of our own. Says how many there are; 0: they differ.
+int Fight_CheckWeaknesses( void )
+{
+    static btlFile_t    file;
+    static btlUnit_t    unit;
+    static u8           seen[KINDS];
+    const screenFade_t  fade = screenFade;
+    const s32           gain = forceGain;
+    int                 allKinds = 0, bossCount = 0, wrong = 0, nulled = 0, i, j, k;
+    int                 having[9] = { 0 }, bosses[9] = { 0 }, elements[8] = { 0 };
+
+    memset( seen, 0, sizeof( seen ) );
+    for ( i = 0; i < GROUPS; i++ ) {
+        if ( !Disc_ReadPart( GROUPS_FILE, i * GROUP_BYTES + GROUP_START, &file, sizeof( file ) ) ) {
+            return 0;
+        }
+        for ( j = 0; j < file.groupCount; j++ ) {
+            btlMonster_t *def = &file.groups[j].monster;
+
+            for ( k = 0; k < 2; k++ ) {             // 1: under Eraser
+                int element, count = 0, weak;
+
+                memset( &unit, 0, sizeof( unit ) );
+                unit.def = def;
+                unit.cmd = &unit.cmds[0];
+                if ( k == 1 ) {
+                    Btl_SetBit( &unit, unit.stateBits, UST_ERASER );
+                }
+                Btl_SetupElements( &unit, 1 );
+                weak = Enemies_WeakTo( &unit ) << 1;
+                for ( element = 0; element < 8; element++ ) {
+                    int isDouble;
+
+                    unit.hitElements = 1 << element;
+                    isDouble = Btl_SetupElements( &unit, 7 ) == 0x20;
+                    wrong += isDouble != ( weak >> element & 1 );
+                    count += isDouble;
+                    elements[element] += isDouble && !k && !seen[def->name];
+                }
+                if ( k == 1 ) {
+                    nulled += count == 0;
+                } else if ( !seen[def->name] ) {
+                    having[count]++;
+                    bosses[count] += ( def->flags & MONF_BOSS ) != 0;
+                    bossCount += ( def->flags & MONF_BOSS ) != 0;
+                    allKinds++;
+                }
+            }
+            nulled--;
+            seen[def->name] = 1;
+        }
+    }
+    screenFade = fade;
+    forceGain = gain;
+    Log_Always( "weaknesses: %d kinds, %d of them bosses; %d without one, %d with one, %d with more; of the bosses %d, %d, %d", allKinds, bossCount,
+                having[0], having[1], allKinds - having[0] - having[1], bosses[0], bosses[1], bossCount - bosses[0] - bosses[1] );
+    Log_Always( "weaknesses: evil %d, holy %d, thunder %d, wind %d, fire %d, water %d, earth %d, none of these %d; %d wrong; under Eraser %d still have one",
+                elements[1], elements[2], elements[3], elements[4], elements[5], elements[6], elements[7], elements[0], wrong, -nulled );
+    return !wrong && !nulled;
 }

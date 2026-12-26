@@ -169,7 +169,7 @@ def has_bars(plain, barred):
 def alone():
     program = '/tmp/hpbars_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-O1', '-g', '-Wall', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-o', program,
-                    'port/tests/hpbars_test.c'], check=True)
+                    'port/tests/hpbars_test.c', '-lm'], check=True)
     done = subprocess.run(['timeout', '100', program], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     text = done.stdout.decode().strip()
     assert done.returncode == 0, text

@@ -22,6 +22,7 @@
 //     heal [lasting]               everybody healthy, full of MP, all Forces; lasting: no blow kills a monster,
 //                                  and none runs away
 //     health WHO HP                state WHO BIT [TIMER [VALUE]]     a state is one of UST_* (include/main/btl_local.h)
+//     weaknesses                   whether the marks of the enemies' weaknesses say what the game reckons, for every kind of monster
 //     turn [alone] [max N] [FILE]  lets the turn run until the menu is open again or the battle is over; alone: only
 //                                  who has an order acts. FILE becomes the picture of the middle of the action
 //     fight [max N]                fights on with the buttons, or lets Auto Battle, until the battle is over
@@ -965,6 +966,12 @@ static int Step( const char *text )
             Fail( "0x%08X is not in the console's memory", addr );
         }
         memcpy( (void *)addr, &value, size );
+        return 1;
+    }
+    if ( !strcmp( word, "weaknesses" ) ) {
+        if ( !Fight_CheckWeaknesses() ) {
+            Fail( "a mark and the game's arithmetic differ" );
+        }
         return 1;
     }
     if ( !strcmp( word, "random" ) ) {

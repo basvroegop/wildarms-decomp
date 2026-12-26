@@ -188,6 +188,7 @@ static void Usage( void )
         "  --quick-battle, --no-quick-battle   a short fade and everybody stands ready, or the original's way into a battle\n"
         "  --enemy-hp=KIND                 bars of the enemies' HP: off (the default), analyzed (only of those the spell\n"
         "                                  Analyze has told of once), or always\n"
+        "  --enemy-weakness=KIND           marks of the element that hits an enemy double: off (the default), analyzed, always\n"
         "  --item-fix, --no-item-fix       whether the trick that turns one item into 255 is taken out\n"
         "  --fast-forward=N                off (the default), 2, 3 or 4: so many times as fast, the music as it was\n"
         "  --speed-button=B, --speed-button2=B   the buttons that switch it on and off, and in a battle go to its next\n"
@@ -220,6 +221,7 @@ static void Usage( void )
         "  --fast           do not wait for the clock: every run is the same, as quick as it can be\n"
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
         "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
+        "  --weakness-asks  with --enemy-weakness=analyzed: a \"?\" at an enemy whose weakness Analyze has not told yet\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --cores=N        N threads draw together, whatever the machine has: 1 to 6\n"
         "  --frames=N       stop after N frames\n"
@@ -302,6 +304,8 @@ int main( int argc, char **argv )
             soundTwins = 1;
         } else if ( !strcmp( a, "--windows-in-middle" ) ) {
             windowsInMiddle = 1;
+        } else if ( !strcmp( a, "--weakness-asks" ) ) {
+            weaknessAsks = 1;
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {

@@ -1,4 +1,5 @@
-// hpbars_test.c -- the drawing of the bars without the game (port/tests/hpbars.py builds it): one enemy is where this test says
+// hpbars_test.c -- the drawing of the bars and of the marks of weaknesses without the game (port/tests/hpbars.py builds it): one enemy is where
+// this test says
 //
 // The pictures come as they do in the program: HpBars_Frame when the game has put one together, HpBars_NextPicture when the one before goes on
 // the screen. Each check draws a whole picture and looks where it has dots.
@@ -7,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../sys/hpbars.c"
+#include "../sys/weakmarks.c"
 
 #define H       240
 #define MOST    ( 640 * 4 )
@@ -281,6 +283,148 @@ static void When( void )
     CHECK( Look( 1, 0, 0 ).x1 < 0, "without a battle" );
 }
 
+/* ===== The marks ===== */
+
+// Whether the mark of that number is on the screen with its corner at (x, y), dot for dot as it was drawn by hand.
+static int IsMark( int mark, int x, int y )
+{
+    int i, j;
+
+    Look( 1, 0, 0 );
+    for ( j = 0; j < MARK_SIDE; j++ ) {
+        for ( i = 0; i < MARK_SIDE; i++ ) {
+            char        sign = small[mark][j][i];
+            unsigned    wanted = sign == '.' ? NOTHING : sign == 'k' ? PLATE : colours[mark][sign == 'a'];
+
+            if ( dots[y + j][x + i] != wanted ) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+static void Marks( void )
+{
+    int     i, k, by;
+    look_t  look, before;
+
+    // the drawings by hand have their size, and no two are alike
+    for ( i = 0; i < MARKS; i++ ) {
+        for ( k = 0; k < MARK_SIDE; k++ ) {
+            CHECK( strlen( small[i][k] ) == MARK_SIDE, "mark %d, row %d is %d wide", i, k, (int)strlen( small[i][k] ) );
+        }
+        for ( k = 0; k < i; k++ ) {
+            int x, y, other = 0;
+
+            for ( y = 0; y < MARK_SIDE; y++ ) {
+                for ( x = 0; x < MARK_SIDE; x++ ) {
+                    other += ( small[i][y][x] == 'k' ) != ( small[k][y][x] == 'k' );       // by its shape, whatever the colours
+                }
+            }
+            CHECK( other >= 12, "marks %d and %d differ in %d dots only", i, k, other );
+        }
+    }
+    // each alone, left of where the arrow comes; and beside the bar, which stays where it is
+    enemyWeakness = BARS_ALWAYS;
+    for ( i = 0; i < 7; i++ ) {
+        enemy.weak = 1 << i;
+        enemyBars = BARS_OFF;
+        Settle();
+        CHECK( IsMark( i, 160 - 6 - 1 - 11, 94 - 4 ), "mark %d is not where it should be alone", i );
+        look = Look( 1, 0, 0 );
+        CHECK( look.x1 - look.x0 == 10 && look.y1 - look.y0 == 10, "mark %d is not alone", i );
+        enemyBars = BARS_ALWAYS;
+        Settle();
+        CHECK( IsMark( i, 147 - 1 - 11, 94 - 4 ), "mark %d is not beside the bar", i );
+        look = Look( 1, 0, 0 );
+        CHECK( look.x0 == 135 && look.x1 == 172 && look.y0 == 90 && look.y1 == 100, "with mark %d: %d, %d to %d, %d", i, look.x0, look.y0, look.x1, look.y1 );
+    }
+    for ( by = 2; by <= 4; by++ ) {
+        look = Look( by, 0, 0 );
+        CHECK( look.x0 == 135 * by && look.x1 == 173 * by - 1 && look.y0 == 90 * by && look.y1 == 101 * by - 1, "at %d x: %d, %d to %d, %d", by, look.x0,
+               look.y0, look.x1, look.y1 );
+    }
+    // more than one, as a mod could have it: a row
+    enemy.weak = 1 << 6 | 1 << 1;
+    Settle();
+    CHECK( IsMark( 1, 147 - 1 - 22, 90 ) && IsMark( 6, 147 - 1 - 11, 90 ), "two marks" );
+    // at the edge the bar makes room, at the top both stay in the picture
+    enemy.weak = 1;
+    enemy.x = 5;
+    enemy.y = -50;
+    Settle();
+    CHECK( IsMark( 0, 4, 14 ), "at the corner" );
+    look = Look( 1, 0, 0 );
+    CHECK( look.x1 == 4 + 11 + 1 + 26 - 1, "the bar at the corner ends at %d", look.x1 );
+    enemyBars = BARS_OFF;
+    enemy.x = 318;
+    Settle();
+    CHECK( IsMark( 0, 300, 14 ), "at the right edge" );
+    enemy.x = 160;
+    enemy.y = 100;
+    // halfway between two pictures
+    Settle();
+    before = Look( 2, 0, 0 );
+    enemy.x = 170;
+    Picture();
+    Picture();
+    look = Look( 2, 0, 1 );
+    CHECK( look.x0 - before.x0 == 10, "between two it is at %d, before at %d", look.x0, before.x0 );
+    enemy.x = 160;
+    // under a window, in a flash and in the dark
+    coverCount = 1;
+    cover = (cover_t){ 100, 80, 148, 120 };
+    Settle();
+    look = Look( 1, 0, 0 );
+    CHECK( look.x0 == 148, "under a window it begins at %d", look.x0 );
+    coverCount = 0;
+    for ( k = 1; k <= 2; k++ ) {
+        fade = (fade_t){ k, { 255, 255, 255 } };
+        Settle();
+        Look( 1, 0, 0 );
+        for ( i = 0; i < MARK_SIDE; i++ ) {
+            CHECK( dots[95][142 + i] == ( k == 1 ? 0xFFFFFF : 0 ), "in the flash or the dark it is %06X", dots[95][142 + i] );
+        }
+    }
+    fade.how = 0;
+    // when: what the spell has told, from its last message on; a boss never. All three settings beside all three of the bars'
+    for ( i = 0; i < 9; i++ ) {
+        int isBoss;
+
+        enemyBars = i / 3;
+        enemyWeakness = i % 3;
+        for ( hasTold = 0; hasTold < 2; hasTold++ ) {
+            Settle();
+            look = Look( 1, 0, 0 );
+            CHECK( ( look.x1 >= 0 && look.y1 - look.y0 == 10 ) == ( enemyWeakness == 2 || ( enemyWeakness == 1 && hasTold ) ),
+                   "bars %d, marks %d, told %d: a mark is %sthere", i / 3, i % 3, hasTold, look.x1 >= 0 && look.y1 - look.y0 == 10 ? "" : "not " );
+            CHECK( ( look.x1 >= 158 ) == ( enemyBars == 2 || ( enemyBars == 1 && hasTold ) ), "bars %d, marks %d, told %d: the bar", i / 3, i % 3, hasTold );
+        }
+        hasTold = 0;
+        weaknessAsks = 1;
+        for ( isBoss = 0; isBoss < 2; isBoss++ ) {
+            enemy.isBoss = isBoss;
+            enemyBars = BARS_OFF;
+            Settle();
+            CHECK( IsMark( MARK_ASKS, 142, 90 ) == ( enemyWeakness == 1 && !isBoss ), "marks %d, a boss %d: the question mark", i % 3, isBoss );
+        }
+        enemy.isBoss = weaknessAsks = 0;
+    }
+    enemyWeakness = BARS_ANALYZED;
+    analyzedNow = enemy.kind;                   // the HP is told, the weakness not yet
+    Settle();
+    CHECK( hasTold && Look( 1, 0, 0 ).x1 < 0, "the mark comes before the spell tells it" );
+    analyzedNow = -1;
+    Settle();
+    CHECK( IsMark( 0, 142, 90 ), "it does not come with the message" );
+    enemy.weak = 0;                             // Eraser
+    Settle();
+    CHECK( Look( 1, 0, 0 ).x1 < 0, "a mark without a weakness" );
+    enemyWeakness = BARS_OFF;
+    enemyBars = BARS_ALWAYS;
+}
+
 int main( void )
 {
     enemyBars = BARS_ALWAYS;
@@ -293,6 +437,9 @@ int main( void )
     Between();
     Over();
     When();
-    printf( failed ? "%d wrong\n" : "place and size at 1 to 4 x in three widths, seven parts, three blows, between two pictures, windows, fades, settings\n", failed );
+    isFighting = 1;
+    Marks();
+    printf( failed ? "%d wrong\n" : "place and size at 1 to 4 x in three widths, seven parts, three blows, between two pictures, windows, fades, settings; "
+            "the marks in the same ways\n", failed );
     return failed > 0;
 }
