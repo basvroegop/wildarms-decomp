@@ -208,6 +208,8 @@ static void Usage( void )
         "                                  ground one can walk on, as a shape)\n"
         "  --map-chests, --no-map-chests   whether chests that are still closed are marked on them\n"
         "  --map-people, --no-map-people   whether people and animals are marked on them\n"
+        "  --map-shops=visited|all, --no-map-shops   whether inns, shops, guilds, places to save and who\n"
+        "                                  reloads the ARMs are marked on them: those the party has seen, or all (off is the default)\n"
         "  --world-on-map=whole            on the map of the world all of its land; explored: only where the party has been\n"
         "  --map-trail, --no-map-trail     whether the party's last steps in the room are on them, as dots\n"
         "  --map-dark, --no-map-dark       whether the maps are there also in dark rooms, where a light shows only what is near\n"

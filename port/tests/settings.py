@@ -56,7 +56,7 @@ PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
 DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, fieldzoom=2, worldzoom=2, resolution=0, smooth=0, dithering=0, sixty=0, volume=10, buttons=0, keyboard=0,
-                smallmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0, mapdark=0,
+                smallmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, mapshops=0, maptrail=0, mapdark=0,
                 largemap=0, earlyworldmap=0, worldonmap=0, mapplaces=1,
                 battle=0, battlespeed=0, enemyhp=0, enemyweakness=0, itemfix=0, forward=0, start=0)
 ROWS = list(DEFAULTS)                               # in the menu's order
@@ -75,7 +75,7 @@ OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=
              dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
              smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), worldonmap=('explored', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
-             mappeople=('on', 1), maptrail=('on', 1), mapdark=('on', 1),
+             mappeople=('on', 1), mapshops=('all', 2), maptrail=('on', 1), mapdark=('on', 1),
              battle=('quick', 1), battlespeed=('3', 2), enemyhp=('always', 2), enemyweakness=('analyzed', 1), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
              achievements=('on', 1), mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
              speedbutton=('back2', 15), speedbutton2=('f', 21),
@@ -271,7 +271,7 @@ def file_order():
                    quickloadbutton='--quick-load-button=l3', quickloadbutton2='--quick-load-button2=f9',
                    smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', worldonmap='--world-on-map=whole', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count', mapplaces='--map-places',
-                   mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', mapdark='--no-map-dark', keyboard='--no-keyboard',
+                   mapcontents='--no-map-contents', mappeople='--no-map-people', mapshops='--no-map-shops', maptrail='--no-map-trail', mapdark='--no-map-dark', keyboard='--no-keyboard',
                    achievements='--no-achievements')
     found = in_effect(run('file_order', *options.values(), settings=path))
     assert found == dict(DEFAULTS, volume=9, start=1), found

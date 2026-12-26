@@ -41,6 +41,7 @@
 //                                  same with it and without; settings 0: no more, and all as they were
 //     map SIZE NAME                writes a map of every room here, SIZE dots for a tile, and a text with what is marked; SIZE 0:
 //                                  only the text (mapsheet.c)
+//     services NAME                a tool: NAME gets who has something to offer, of all maps, as the flags of the game are (mapsheet.c)
 //     maplook LOOK ALL             the player's maps in another look (mapdraw.h: 0 or 1); ALL 1: also what has not been seen
 //     include FILE                 stop         fail TEXT
 //
@@ -988,6 +989,11 @@ static int Step( const char *text )
         TakeValue( p, &value );
         Expand( strchr( p, ' ' ), other, sizeof( other ) );
         MapSheet_Write( other, value );
+        return 1;
+    }
+    if ( !strcmp( word, "services" ) ) {
+        Expand( p, other, sizeof( other ) );
+        MapSheet_WriteServices( other );
         return 1;
     }
     if ( !strcmp( word, "maplook" ) ) {

@@ -17,6 +17,7 @@ port/game/ground.c       used within the drawing of one face
 port/game/mapplaces.c    what the disc has of other maps, read when it is asked for
 port/game/mapscript.c    used within one look into a script
 port/game/scene.c        made again for each picture (Scene_NextPicture)
+port/game/services.c     what the scripts of the party's map offer, looked up again when a flag of the game has changed
 port/game/sides.c        used within one drawing of the sides
 port/game/strips.c       taken out of the game's list again once that is drawn (Strips_Forget, TakeOutOurs in state.c)
 port/game/treasure.c     used within one count, which is made from the game's flags

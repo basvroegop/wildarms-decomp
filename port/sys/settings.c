@@ -131,6 +131,9 @@ static const choice_t chestContents[] = {
 static const choice_t peopleMarks[] = {
     { "off", "Off", "--no-map-people" }, { "on", "On", "--map-people" }, {}
 };
+static const choice_t shopMarks[] = {
+    { "off", "Off", "--no-map-shops" }, { "visited", "Visited", "--map-shops=visited" }, { "all", "All", "--map-shops=all" }, {}
+};
 static const choice_t trails[] = {
     { "off", "Off", "--no-map-trail" }, { "on", "On", "--map-trail" }, {}
 };
@@ -188,6 +191,8 @@ static const setting_t settings[] = {
       .help = { "The large map tells what is in each", "marked chest. It gives secrets away!" } },
     { .name = "mappeople", .page = PAGE_MAP, .label = "People on maps", .value = &mapPeople, .choices = peopleMarks,
       .help = { "A green dot for a person or an animal.", "" } },
+    { .name = "mapshops", .page = PAGE_MAP, .label = "Shops and inns", .value = &mapShops, .choices = shopMarks,
+      .help = { "Inns, shops, guilds, places to save,", "and who reloads or improves your ARMs." } },
     { .name = "maptrail", .page = PAGE_MAP, .label = "Trail on maps", .value = &mapTrail, .choices = trails,
       .help = { "Dots for your last steps in this room:", "the fainter, the longer ago." } },
     { .name = "mapdark", .page = PAGE_MAP, .label = "Maps in the dark", .value = &mapDark, .choices = mapsInDark,

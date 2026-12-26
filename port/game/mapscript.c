@@ -1,8 +1,9 @@
 // mapscript.c -- looks through the scripts of a map, without running them
 //
 // reports/mapdata.md has the commands. A script goes different ways, which hang on the flags of the game; here all of them are
-// gone, each once, or only those that it would go now. mapview.c looks for where a door leads to, treasure.c for what a chest gives, and
-// mapplaces.c for both in the maps that the party is not in, off the disc.
+// gone, each once, or only those that it would go now, or those that the story leaves open. mapview.c looks for where a door leads to,
+// treasure.c for what a chest gives, services.c for what somebody has to offer, and mapplaces.c for all of it in the maps that the party is
+// not in, off the disc.
 #include "common.h"
 #include "main/main.h"
 #include "mapscript.h"
@@ -153,6 +154,51 @@ static s32 IsTrue( u8 *expression )
     return Fld_ScrEval( &expression ) != 0;
 }
 
+// The command behind the one at p, and in *to where else that one can go on, or NULL. Only for a byte below OP_COUNT.
+static u8 *Behind( u8 *p, u8 **to )
+{
+    s32         op = *p;
+    u8          *from = ++p;
+    const char  *f;
+
+    *to = NULL;
+    for ( f = operands[op]; *f; f++ ) {
+        switch ( *f ) {
+        case 'o':
+            if ( op != OP_CALL || p[0] != 0xFE || p[1] != 0xFF ) {
+                *to = Script_At( p[0] | p[1] << 8 );
+            }
+            p += 2;
+            break;
+        case 'e':
+            p = Script_SkipExpression( p, 0 );
+            break;
+        case 't':
+            p = SkipTarget( p );
+            break;
+        case 's':
+            while ( *p != 0 && *p < 0xFD ) {
+                p += ( *p >= 0x81 && *p <= 0x9F ) || *p >= 0xE0 ? 2 : 1;
+            }
+            p++;
+            break;
+        case 'm':
+            while ( *p != 0xFE && *p != 0xFF ) {
+                p++;
+            }
+            p++;
+            break;
+        case 'x':
+            p = SkipTail( op, from, p );
+            break;
+        default:
+            p += *f - '0';
+            break;
+        }
+    }
+    return p;
+}
+
 static s32 Look( s32 offset, scriptLook_t look, void *more, s32 isNow )
 {
     static u8   *branches[SCRIPT_BRANCHES];
@@ -164,9 +210,8 @@ static s32 Look( s32 offset, scriptLook_t look, void *more, s32 isNow )
     while ( count > 0 ) {
         p = branches[--count];
         while ( commands++ < SCRIPT_COMMANDS ) {
-            s32         op = *p;
-            u8          *from = p + 1, *to = NULL;
-            const char  *f;
+            s32 op = *p;
+            u8  *from = p + 1, *to;
 
             if ( op >= OP_COUNT ) {
                 return 0;                           // no script: rather nothing than something wrong
@@ -179,41 +224,7 @@ static s32 Look( s32 offset, scriptLook_t look, void *more, s32 isNow )
                 p = IsTrue( from ) ? p + 2 : Script_At( p[0] | p[1] << 8 );
                 continue;
             }
-            p = from;
-            for ( f = operands[op]; *f; f++ ) {
-                switch ( *f ) {
-                case 'o':
-                    if ( op != OP_CALL || p[0] != 0xFE || p[1] != 0xFF ) {
-                        to = Script_At( p[0] | p[1] << 8 );
-                    }
-                    p += 2;
-                    break;
-                case 'e':
-                    p = Script_SkipExpression( p, 0 );
-                    break;
-                case 't':
-                    p = SkipTarget( p );
-                    break;
-                case 's':
-                    while ( *p != 0 && *p < 0xFD ) {
-                        p += ( *p >= 0x81 && *p <= 0x9F ) || *p >= 0xE0 ? 2 : 1;
-                    }
-                    p++;
-                    break;
-                case 'm':
-                    while ( *p != 0xFE && *p != 0xFF ) {
-                        p++;
-                    }
-                    p++;
-                    break;
-                case 'x':
-                    p = SkipTail( op, from, p );
-                    break;
-                default:
-                    p += *f - '0';
-                    break;
-                }
-            }
+            p = Behind( p, &to );
             if ( to != NULL ) {
                 for ( i = 0; i < knownCount && known[i] != to; i++ ) {
                 }
@@ -238,4 +249,182 @@ s32 Script_Look( s32 offset, scriptLook_t look, void *more )
 s32 Script_LookNow( s32 offset, scriptLook_t look, void *more )
 {
     return Look( offset, look, more, 1 );
+}
+
+/* ===== The ways that the story leaves open ===== */
+
+// The people of a town share their scripts: each one puts a number into variable 0 and calls the same piece, which opens this shop or that by
+// it. So here calls return to where they came from, and variable 0 is followed. Of what a condition asks, only the flags of the game and the
+// numbers in the script are known; whatever else it asks, for the player's answer, his money, who is in the party, both ways are gone.
+#define CALLS           8
+#define NOT_KNOWN       0x7FFFFFFF
+#define PLACES          4096                        // twice of what the longest script needs
+#define FLAGS           ( (s32)sizeof( gameFlags ) * 8 )
+
+enum { EX_EQ, EX_NE, EX_GT, EX_GE, EX_LT, EX_LE, EX_AND, EX_OR, EX_XOR, EX_NOT, EX_ADD, EX_SUB, EX_MUL, EX_CONST = 0x10, EX_VAR = 0x13,
+       EX_FLAG };
+
+typedef struct {
+    u8  *p;
+    s32 variable;                                   // the first one, or NOT_KNOWN
+    u8  *back[CALLS];                               // to where the calls return
+    s32 calls;
+    s32 isSure;                                     // no condition before it was open
+} way_t;
+
+static s32 anyTime;                                 // the flags are not known either
+static u32 places[PLACES];                          // where a way has been, each with its variable and its calls
+
+// The value of an expression, or NOT_KNOWN.
+static s32 Worth( u8 *p, s32 variable, s32 depth )
+{
+    s32 op = *p++, a, b;
+
+    if ( op == EX_CONST ) {
+        return (s16)( p[0] | p[1] << 8 );
+    }
+    if ( depth > 24 || ( op > EX_MUL && op != EX_VAR && op != EX_FLAG ) ) {
+        return NOT_KNOWN;
+    }
+    a = Worth( p, variable, depth + 1 );
+    if ( op == EX_VAR ) {
+        return a == 0 || a == -20 ? variable : NOT_KNOWN;
+    }
+    if ( op == EX_FLAG ) {                          // below 0: one of the script's own actor
+        return a >= 0 && a < FLAGS && !anyTime ? Game_TestFlag( a ) : NOT_KNOWN;
+    }
+    if ( op == EX_NOT ) {
+        return a == NOT_KNOWN ? a : !a;
+    }
+    b = Worth( Script_SkipExpression( p, 0 ), variable, depth + 1 );
+    if ( op == EX_AND && ( a == 0 || b == 0 ) ) {   // whatever the other one is
+        return 0;
+    }
+    if ( op == EX_OR && ( a == -1 || b == -1 ) ) {
+        return -1;
+    }
+    if ( a == NOT_KNOWN || b == NOT_KNOWN ) {
+        return NOT_KNOWN;
+    }
+    switch ( op ) {
+    case EX_EQ:
+        return -( a == b );
+    case EX_NE:
+        return -( a != b );
+    case EX_GT:
+        return -( a > b );
+    case EX_GE:
+        return -( a >= b );
+    case EX_LT:
+        return -( a < b );
+    case EX_LE:
+        return -( a <= b );
+    case EX_AND:
+        return a & b;
+    case EX_OR:
+        return a | b;
+    case EX_XOR:
+        return a ^ b;
+    case EX_ADD:
+        return a + b;
+    case EX_SUB:
+        return a - b;
+    }
+    return a * b;
+}
+
+// Whether a way has been here with the same variable and the same calls; notes it. 1 as well when there is no more room.
+static s32 HasBeen( const way_t *way )
+{
+    u32 key = (u32)way->p * 31 + way->variable, i, at;
+
+    for ( i = 0; i < way->calls; i++ ) {
+        key = key * 0x01000193 + (u32)way->back[i];
+    }
+    key = key * 2 + way->isSure;
+    key += key == 0;
+    for ( i = 0, at = key * 0x9E3779B1u >> 20; i < PLACES && places[at]; i++, at = ( at + 1 ) % PLACES ) {
+        if ( places[at] == key ) {
+            return 1;
+        }
+    }
+    if ( i < PLACES ) {
+        places[at] = key;
+    }
+    return i == PLACES;
+}
+
+// let, behind the command: "variable 0 = ..."
+static void FollowLet( way_t *way, u8 *let )
+{
+    if ( let[0] == EX_VAR ) {
+        s32 number = Worth( let + 1, NOT_KNOWN, 0 );
+
+        if ( number == 0 || number == -20 ) {
+            way->variable = Worth( Script_SkipExpression( let + 1, 0 ), way->variable, 0 );
+        }
+    }
+}
+
+s32 Script_LookInStory( s32 offset, storyLook_t look, void *more, s32 isAnyTime )
+{
+    static way_t    ways[SCRIPT_BRANCHES];
+    s32             count = 1, commands = 0;
+
+    anyTime = isAnyTime;
+    memset( places, 0, sizeof( places ) );
+    ways[0] = (way_t){ .p = Script_At( offset ), .variable = NOT_KNOWN, .isSure = 1 };
+    while ( count > 0 ) {
+        way_t way = ways[--count];
+
+        while ( way.p != NULL && commands++ < PLACES && !HasBeen( &way ) ) {
+            u8  *from = way.p + 1, *to;
+            s32 op = *way.p, worth;
+
+            if ( op >= OP_COUNT ) {
+                return 0;
+            }
+            if ( look( op, from, way.isSure, more ) ) {
+                return 1;
+            }
+            way.p = Behind( way.p, &to );
+            switch ( op ) {
+            case OP_LET:
+                FollowLet( &way, from );
+                break;
+            case OP_RETURN:
+                way.p = way.calls > 0 ? way.back[--way.calls] : NULL;
+                break;
+            case OP_CALL:
+                if ( to != NULL && way.calls < CALLS ) {
+                    way.back[way.calls++] = way.p;
+                    way.p = to;
+                }
+                break;
+            case OP_IF:
+            case OP_WHILE:
+                worth = Worth( from, way.variable, 0 );
+                if ( worth == NOT_KNOWN ) {
+                    way.isSure = 0;
+                    if ( count < SCRIPT_BRANCHES ) {
+                        ways[count] = way;
+                        ways[count++].p = to;
+                    }
+                } else if ( worth == 0 ) {
+                    way.p = to;
+                }
+                break;
+            case OP_JUMP:
+            case OP_BREAK:
+                way.p = to;
+                break;
+            case OP_END:
+            case OP_ENDING:
+            case OP_RESTART:
+                way.p = NULL;
+                break;
+            }
+        }
+    }
+    return 0;
 }

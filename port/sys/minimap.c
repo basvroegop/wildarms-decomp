@@ -38,6 +38,7 @@ int                 mapLook;                    // as mapdraw.h has them
 int                 mapRooms;                   // 1: all of a room, 0: what has been seen of it
 int                 mapChests;                  // MAPCHESTS_OFF to MAPCHESTS_HIDDEN
 int                 mapPeople;                  // 1: they are marked
+int                 mapShops;                   // MAPSHOPS_OFF to MAPSHOPS_ALL
 int                 mapCount, mapContents;      // 1: how many chests there are, and what is in them
 int                 mapPlaces = 1;              // 1: how many there are in each place of the world, when chests are marked
 int                 mapTrail;                   // 1: the party's last steps are on them
@@ -101,6 +102,7 @@ static mapDrawing_t Drawing( void )
     return (mapDrawing_t){
         .look = mapLook, .seen = mapAll ? NULL : seen->tiles, .seenCols = view.layers[0].cols, .whole = mapRooms,
         .chests = mapChests != MAPCHESTS_OFF, .hidden = mapChests == MAPCHESTS_HIDDEN, .people = mapPeople,
+        .shops = mapShops, .symbol = fineBy,
         .trail = mapTrail ? Trail_Get() : NULL, .starts = seen->starts, .startCount = seen->startCount
     };
 }
@@ -364,6 +366,11 @@ static void Frame( void )
         return;
     }
     MapView_Read( &view );
+    if ( mapShops != MAPSHOPS_OFF ) {
+        MapView_ReadServices( &view );
+    } else {
+        view.serviceCount = 0;
+    }
     seen = Seen_Map( view.map, view.layers[0].cols, view.layers[0].rows );
     if ( !seen ) {
         return;
@@ -410,7 +417,7 @@ void MiniMap_TakenUp( void )
 }
 
 STATE_PART( 1, isHidden );
-STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapCount, mapContents, mapPlaces, mapTrail, mapDark, worldMapEarly, mapWorldSeen, mapAll );
+STATE_OUT( "settings", smallMap, largeMap, mapButtons, mapLook, mapRooms, mapChests, mapPeople, mapShops, mapCount, mapContents, mapPlaces, mapTrail, mapDark, worldMapEarly, mapWorldSeen, mapAll );
 STATE_OUT( "saves a second look", lastX, lastZ, lastMap );
 STATE_OUT( "made again for each picture", view, seen, smalls, next, ready, shown, isSafe );
 STATE_OUT( "asked of the running program", mapAsked, asked, isOpening, opens, hides );

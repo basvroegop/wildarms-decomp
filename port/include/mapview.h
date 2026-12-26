@@ -8,6 +8,7 @@
 #define VIEW_AREAS      24                  // houses: see viewRoom_t
 #define VIEW_ROOMS      ( VIEW_RECTS + VIEW_AREAS )
 #define VIEW_MARKS      128
+#define VIEW_SERVICES   96
 #define VIEW_TILES      256                 // no room is larger, across or down
 
 // one picture of 16 x 16 dots in video memory, as the game has it (fldTile_t)
@@ -62,6 +63,18 @@ typedef struct {
     int             actor;                  // which of the map's
 } viewMark_t;
 
+// what somebody has to offer: a night's rest, berries and the like, what is worn (weapons, armour, charms), spells, better ARMs, bullets, a cure,
+// and a place to save
+typedef enum { SERVICE_INN, SERVICE_ITEMS, SERVICE_GEAR, SERVICE_GUILD, SERVICE_SMITH, SERVICE_RELOAD, SERVICE_HEALER, SERVICE_SAVE, SERVICES } service_t;
+
+typedef struct {
+    service_t       service;
+    int             map;                    // whoever has it is on this one,
+    int             x, z;                   // there, in dots
+    int             isDoor;                 // it is told at a door on the way to them:
+    int             doorX, doorZ;           // the middle of its upper edge
+} viewService_t;
+
 // a place on the world map: a town, a cave, a tower
 typedef struct {
     int     x, z;                           // in dots, the middle
@@ -98,6 +111,8 @@ typedef struct {
     viewDoor_t      doors[VIEW_DOORS];      // all of the map
     int             markCount;
     viewMark_t      marks[VIEW_MARKS];      // all of the map: the chests, what is hidden, and the people
+    int             serviceCount;           // of MapView_ReadServices; 0 when nobody has asked
+    viewService_t   services[VIEW_SERVICES];
 } mapView_t;
 
 int  MapView_IsLeaderSliding( void );       // it does, and the leader dashes or has not come to a stand after it
@@ -108,6 +123,7 @@ const unsigned char *MapView_StartedWith( int *isStarting );
 int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the card, without its header: is it of this moment?
 int  MapView_ReadPlace( viewPlace_t *place );   // also in a talk or a menu; 0 in a battle and between two maps
 void MapView_Read( mapView_t *view );       // only while it does
+void MapView_ReadServices( mapView_t *view );       // then what the people here have to offer, and the doors to them
 void MapView_Count( viewCount_t *chests, viewCount_t *hidden );     // of the place the party is in: port/game/treasure.c
 void MapView_ReadContents( const viewMark_t *mark, char *text, int size );  // what is in a chest or hidden, "" when nothing says it
 int  MapView_HasMagicMap( void );            // the item that opens the game's own map of the world
@@ -115,14 +131,17 @@ int  MapView_ReadTowns( viewTown_t *towns, int most );      // of the world the 
 int  MapView_ReadKnown( int *maps, int most );              // the places that the game shows on its map of the world
 const char *MapView_PlaceName( int map );   // "" for some
 // What there is in the other maps comes off the disc, a map at a time (port/game/mapplaces.c), and is kept.
-void MapView_BeginPlaces( void );           // for a look at the world of now: a few maps are read again, as the story has them
+void MapView_BeginPlaces( int withServices );       // for a look at the world of now: a few maps are read again, as the story has them
 int  MapView_ReadPlaces( void );            // the next map; 1 when there are no more
 void MapView_CountPlace( const viewTown_t *town, viewTreasure_t *of );      // what its door leads to, with all that is behind it
 int  MapView_CountUnmarked( viewTreasure_t *places, int most );     // those that no door of the worlds leads to; how many
+int  MapView_ReadTownServices( const viewTown_t *town, viewService_t *services, int most );     // of all that is behind its door; how many
+int  MapView_ReadServicesOf( int map, viewService_t *services, int most );  // as the story is now, off the disc; how many
 void MapView_ReadLayers( mapView_t *view, int room );   // the layers as another room of the map has them
 
 // for port/game/, from port/sys/disc.c: a part of a file of the disc; 0 when it does not have that
 int  Disc_ReadPart( const char *file, int offset, void *to, int size );
+int  Module_IsMapFunction( int map, unsigned address, const char *name );   // port/sys/modules.c: whether that of the map's program is there
 void *Program_Memory( unsigned size );       // port/sys/program.c: for a large buffer; it is not asked for twice
 
 #endif

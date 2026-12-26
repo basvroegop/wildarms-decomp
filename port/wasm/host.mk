@@ -15,8 +15,11 @@ HOST_CC_arm64  := aarch64-linux-gnu-gcc
 HOST_CC_mac    := clang -arch arm64 -arch x86_64 -Xarch_x86_64 -msse4.1 -mmacosx-version-min=11.0
 HOST_CC_plain  := clang -m64 -DPLAIN_POSIX
 HOST_CC_windows := zig cc -target x86_64-windows-gnu -msse4.1 -g0 -DWASM_RT_NONCONFORMING_UNCHECKED_STACK_EXHAUSTION=1 -include port/wasm/outside/windows/before.h
+# Android from 11 (API 30) on, in the image wildarms-android: a first try, without a window (port/STUDY-ANDROID.md)
+HOST_CC_android := ZIG_LIBC=/opt/android/libc.txt zig cc -target aarch64-linux-android.30 -g0 -fPIC
 HOST_LD_x86-64 := -ldl -rdynamic
 HOST_LD_arm64  := -ldl -static
+HOST_LD_android := -dynamic -L/opt/android/lib -ldl -rdynamic -lunwind -Wl,-z,max-page-size=16384
 HOST_LD_mac    := -rdynamic
 HOST_LD_plain  := -ldl -rdynamic
 HOST_LD_windows := -s -Wl,--stack,8388608 -Wl,--subsystem,windows -lole32 -lshell32 -luuid -lwinhttp

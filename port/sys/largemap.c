@@ -7,6 +7,7 @@
 #include "port.h"
 #include "largemap.h"
 #include "maplabels.h"
+#include "mapshops.h"
 
 #define MARGIN          16                      // of the console's dots, on every side
 #define TILE_MOST       8                       // for a small room; a larger one gets fewer, but no less than
@@ -45,10 +46,16 @@ viewRoom_t LargeMap_PartOf( const viewRoom_t *room, const mapDrawing_t *how )
     return part;
 }
 
+// The first row of the map: it is in the middle of what a legend leaves.
+static int TopOf( const mapPage_t *page, const mapDrawing_t *to )
+{
+    return ( page->h - page->below - to->h ) / 2;
+}
+
 // Beside the marks as far as the picture goes; where the map moves, as far as its margins.
 static labelSpace_t LabelSpace( const mapPage_t *page, const mapDrawing_t *to, int allW, int allH, int hasLine )
 {
-    int             by = page->by, beside = ( MARGIN - 2 ) * by, left = ( page->w - to->w ) / 2, top = ( page->h - to->h ) / 2;
+    int             by = page->by, beside = ( MARGIN - 2 ) * by, left = ( page->w - to->w ) / 2, top = TopOf( page, to );
     labelSpace_t    space = { -beside, -beside, allW + beside, allH + beside };
 
     if ( allW <= to->w ) {
@@ -57,7 +64,7 @@ static labelSpace_t LabelSpace( const mapPage_t *page, const mapDrawing_t *to, i
     }
     if ( allH <= to->h ) {
         space.z0 = ( mapCount ? MARGIN : 2 ) * by - top;
-        space.z1 = ( hasLine ? MapPage_LineTop( page ) : page->h ) - 2 * by - top;
+        space.z1 = ( hasLine ? MapPage_LineTop( page ) : page->h ) - page->below - 2 * by - top;
     }
     return space;
 }
@@ -72,7 +79,7 @@ static void PutRows( const void *on, int who, int from, int end )
 {
     const mapDrawing_t  *to = ( (const put_t *)on )->to;
     mapPage_t           *page = ( (const put_t *)on )->page;
-    int                 left = ( page->w - to->w ) / 2, top = ( page->h - to->h ) / 2, x, y;
+    int                 left = ( page->w - to->w ) / 2, top = TopOf( page, to ), x, y;
 
     for ( y = from; y < end; y++ ) {
         unsigned        *at = &page->dots[( top + y ) * page->w + left];
@@ -107,9 +114,11 @@ static void Begin( mapDrawing_t *to, const mapView_t *view, const viewRoom_t *pa
 
 pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how, int isPartys )
 {
-    viewRoom_t      part = LargeMap_PartOf( &view->bounds, how );
+    viewRoom_t      part = MapShops_Widen( how, view, &view->bounds, LargeMap_PartOf( &view->bounds, how ) );
+    unsigned        services = MapShops_In( how, view, &part );
     int             cols = part.x1 - part.x0, rows = part.z1 - part.z0, tile = TILE_MOST, by = page->by;
-    int             mostW = page->w - 2 * MARGIN * by, mostH = page->h - 2 * MARGIN * by, hasMore = !isPartys || MapRooms_HasMore( view, how );
+    int             hasMore = !isPartys || MapRooms_HasMore( view, how ), below = MapShops_LegendLines( page, services ) * PAGE_LINE * by;
+    int             mostW = page->w - 2 * MARGIN * by, mostH = page->h - 2 * MARGIN * by - below, bottom = hasMore ? MapPage_LineTop( page ) : page->h;
     int             allW, allH, isNew = 1, shownLeft = 0, shownTop = 0;
     unsigned        began = Clock_Microseconds();
     mapDrawing_t    to = *how, whole;
@@ -125,6 +134,7 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
     while ( tile > TILE_LEAST && ( cols * tile * by > mostW || rows * tile * by > mostH ) ) {
         tile--;
     }
+    page->below = below;
     allW = cols * tile * by;
     allH = rows * tile * by;
     to.dots = dots;
@@ -132,7 +142,7 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
     to.w = allW < mostW ? allW : mostW;
     to.h = allH < mostH ? allH : mostH;
     to.mark = ( tile > 5 ? 6 : 4 ) * by;
-    to.line = by;
+    to.line = to.symbol = by;
     Begin( &to, view, &part, isPartys, allW, allH );
     if ( mapContents ) {
         whole = to;
@@ -148,13 +158,16 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
             Rows_Do( PutRows, &(put_t){ page, &to }, to.h, 32 );
             if ( mapContents ) {
                 space = (labelSpace_t){ to.left, to.top, to.left + to.w, to.top + to.h };
-                MapLabels_Draw( page->dots, page->w, page->h, ( page->w - to.w ) / 2 - to.left, ( page->h - to.h ) / 2 - to.top, &space );
+                MapLabels_Draw( page->dots, page->w, page->h, ( page->w - to.w ) / 2 - to.left, TopOf( page, &to ) - to.top, &space );
             }
             if ( hasMore ) {
                 WriteLine( page, isPartys );
             }
+            if ( below ) {
+                MapShops_Legend( page, services, hasMore ? page->h - PAGE_LINE * by : page->h );
+            }
             MapPage_Counters( page, MARGIN * by );
-            MapPage_Arrows( page, hasMore ? MapPage_LineTop( page ) : page->h, to.left > 0, to.left + to.w < allW, to.top > 0,
+            MapPage_Arrows( page, bottom - below, to.left > 0, to.left + to.w < allW, to.top > 0,
                             to.top + to.h < allH, mapContents ? MapLabels_Covers : NULL );
             shownLeft = to.left;
             shownTop = to.top;

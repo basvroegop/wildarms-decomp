@@ -31,6 +31,7 @@ typedef struct {
     int                 seenCols;
     int                 whole;                  // 1: what has not been seen is there too, see-through; its doors, chests and people as well
     int                 chests, hidden, people; // whether they are marked
+    int                 shops, symbol;          // MAPSHOPS_*, and the dots for one of their symbols' dots (mapshops.h)
     const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them
     int                 startCount;
