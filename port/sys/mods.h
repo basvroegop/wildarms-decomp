@@ -49,9 +49,6 @@ int  Content_Join( content_t *const *all, int count, joined_t *to );    // in th
 void Joined_Free( joined_t *of );
 int  Content_Refuse( content_t *of, const char *format, ... ) __attribute__(( format( printf, 2, 3 ) ));    // 0; only the first reason counts
 
-typedef struct { char path[PATH_MAX]; char name[256]; int isFolder; } found_t;
-int  Folder_List( const char *path, found_t **list );                   // by their names, without hidden ones; -1 when it cannot be read. To be freed
-
 void Content_Check( content_t *of );                                    // modcheck.c: fills in isWhole, wrong and note
 
 /* ===== The player's list ===== */

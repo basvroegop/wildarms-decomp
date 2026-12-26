@@ -7,7 +7,6 @@
 // can be used together as long as they change other parts of it. What a patch does to a sector's first 16 bytes and to its check bytes at the end is
 // left out: nothing here reads them. But they say something: a patch that writes check bytes that do not belong to the data was not made for this disc.
 #define _GNU_SOURCE
-#include <dirent.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -18,11 +17,11 @@
 #include "port.h"
 #include "achieve.h"
 #include "disc.h"
+#include "modfiles.h"
 #include "mods.h"
 
 #define MOST_COMPARED       200000000           // bytes that a mod brings: more are taken as they are
 #define MANY_PIECES         ( MOST_PIECES / 2 ) // from then on a sector's bytes are not told apart any more
-#define FILES_MOST          512                 // in a folder
 #define DEEPEST             3                   // folders in a folder that is a mod
 #define FORM_AT             18                  // in a raw sector: what kind it is
 #define FORM_2              0x20                // with more data, and no check bytes but four
@@ -127,77 +126,20 @@ static int PatchedFile( const store_t *file, fileKind_t kind, const char *name )
 
 /* ===== Folders ===== */
 
-static int Small( int letter )
-{
-    return letter >= 'A' && letter <= 'Z' ? letter + 'a' - 'A' : letter;
-}
-
-static int CompareFound( const void *a, const void *b )
-{
-    const unsigned char *one = (const unsigned char *)( (const found_t *)a )->name, *other = (const unsigned char *)( (const found_t *)b )->name;
-
-    // the same on every system, whatever that one thinks of letters that are not English
-    while ( *one && Small( *one ) == Small( *other ) ) {
-        one++;
-        other++;
-    }
-    return Small( *one ) - Small( *other );
-}
-
-int Folder_List( const char *path, found_t **list )
-{
-    DIR             *dir = opendir( path );
-    struct dirent   *entry;
-    int             count = 0;
-
-    *list = NULL;
-    if ( !dir ) {
-        return -1;
-    }
-    while ( count < FILES_MOST && ( entry = readdir( dir ) ) ) {
-        found_t     *more, *to;
-        struct stat st;
-
-        if ( *entry->d_name == '.' || !strcmp( entry->d_name, "__MACOSX" ) ) {
-            continue;
-        }
-        more = count % 16 ? *list : realloc( *list, ( count + 16 ) * sizeof( *more ) );
-        if ( !more ) {
-            break;
-        }
-        *list = more;
-        to = &more[count];
-        if ( snprintf( to->path, sizeof( to->path ), "%s/%s", path, entry->d_name ) >= (int)sizeof( to->path )
-             || snprintf( to->name, sizeof( to->name ), "%s", entry->d_name ) >= (int)sizeof( to->name ) || stat( to->path, &st )
-             || ( !S_ISDIR( st.st_mode ) && !S_ISREG( st.st_mode ) ) ) {
-            continue;
-        }
-        to->isFolder = S_ISDIR( st.st_mode );
-        count++;
-    }
-    closedir( dir );
-    if ( count ) {
-        qsort( *list, count, sizeof( **list ), CompareFound );
-    }
-    return count;
-}
-
+// By its name and its first bytes: a packed one is not unpacked for this.
 static int KindOfFile( const char *path, const char *name )
 {
-    layer_t     one = {};
-    int         kind = NO_MOD;
-    fileKind_t  is;
+    unsigned char   head[4096];
+    store_t         start = { .fd = -1, .bytes = head };
+    fileKind_t      is;
 
     if ( DiscFile( name ) >= 0 ) {
         return MOD_FILE;
     }
-    if ( Layer_AddFile( &one, path ) >= 0 ) {
-        is = FileKind( one.stores, name );
-        kind = is == FILE_OTHER ? NO_MOD : is == FILE_PACKED || is == FILE_UNKNOWN_PATCH ? MOD_UNREADABLE
-               : PatchedFile( one.stores, is, name ) >= 0 ? MOD_FOR_FILE : MOD_FOR_DISC;
-    }
-    Layer_Free( &one );
-    return kind;
+    start.size = ModFile_Head( path, head, sizeof( head ) );
+    is = FileKind( &start, name );
+    return is == FILE_OTHER ? NO_MOD : is == FILE_PACKED || is == FILE_UNKNOWN_PATCH ? MOD_UNREADABLE
+           : PatchedFile( &start, is, name ) >= 0 ? MOD_FOR_FILE : MOD_FOR_DISC;
 }
 
 static int FolderHasParts( const char *path, int depth )
