@@ -1,4 +1,4 @@
-# touchrow.play -- the buttons for a finger on the second screen, on a map and in a battle; $name-STEP-lower.png
+# touchrow.play -- the buttons of the second screen's bar, on a map and in a battle; $name-STEP-lower.png
 #     slot=N name=PATH kind=N group=N
 include port/tests/load.play
 wait 60
@@ -10,14 +10,12 @@ shot-lower $name-fast-lower.png
 finger-lower speed
 wait 12
 shot-lower $name-usual-lower.png
-finger-lower quick
+finger-lower save
+finger-lower save
 wait 60
-finger-lower quick 0 40                         # let go before the bar is full: nothing
-wait 60
-finger-lower quick 0 70
+finger-lower load
+finger-lower load
 wait 100
-finger-lower quick 0 300                        # only rests there
-wait 60
 say states
 finger-lower states
 wait 20
@@ -33,12 +31,15 @@ finger-lower speed
 finger-lower speed
 wait 4
 shot-lower $name-battle-lower.png
-finger-lower quick
+finger-lower save
+finger-lower save
 wait 60
-finger-lower icon 0
+finger-lower icon 0                             # Fight: and with the quick save it is not chosen yet
 wait 12
-finger-lower quick 0 20
+finger-lower load
+finger-lower load
 wait 60
+finger-lower icon 3 40
 shot-lower $name-loaded-lower.png
 say end
 stop

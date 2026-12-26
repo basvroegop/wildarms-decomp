@@ -343,6 +343,7 @@ extern int  quickSaveButtons[2], quickLoadButtons[2];       // settings (Input_B
 
 unsigned QuickSave_Look( unsigned held );           // the buttons now, on the game's thread; those that it keeps from the game, held or not
 void QuickSave_Ask( int isLoad );                   // saves, or loads, as its buttons do
+int  QuickSave_IsThere( void );                     // there is one to load
 void QuickSave_Frame( int isFilm );                 // the game waits for the screen: does what was asked for
 void QuickSave_Say( const char *line, const char *second );     // in its corner for a moment; 30 letters each
 void QuickSave_Finish( void );                      // waits until none is being written any more
@@ -785,7 +786,7 @@ unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its u
 
 extern int  secondScreen;                           // the settings: whether it is used;
 extern int  secondBattles, secondMenus;             // the menus of a battle and the main menu: 1 below, 0 above as the game has them;
-extern int  secondButtons;                          // and the row of buttons
+extern int  secondButtons;                          // and the bar of buttons
 void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
 int  Lower_IsOn( void );                            // there is one, and it is used
 int  Lower_IsPossible( void );                      // there is one: the settings menu has its line
@@ -795,6 +796,8 @@ int  Lower_HasShot( void );                         // and whether that has been
 void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
 void Lower_GetSize( int *w, int *h );
+void Lower_SetBattery( int percent, int isCharging );        // the same; percent -1: it is not known, and nothing is shown of it
+int  Lower_ParseBattery( const char *text );        // for tests: --battery=37 or 37,charging; 0 when it is wrong
 typedef enum { LOWER_DOWN, LOWER_MOVE, LOWER_UP, LOWER_AWAY } lowerFinger_t;       // away: it has become something else, as a gesture of the system
 unsigned Lower_Keys( void );                        // BUTTON_*, what they are on the port's pages: held on the pad there, or pressed since this was last asked (lowertouch.c)
 void Lower_Finger( lowerFinger_t what, int id, int x, int y );         // from any thread, in the dots of the last picture (lowertouch.c)

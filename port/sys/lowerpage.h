@@ -8,7 +8,7 @@
 
 #define LOWER_BACK      0x101018                // where there is nothing
 
-// The picture that a page draws on: w x h dots of the screen, by of them for one of the console's.
+// The picture that a page draws on: w x h dots of the screen, all of it that is below the bar, by of them for one of the console's.
 typedef struct {
     unsigned    *dots;                          // 0xRRGGBB
     int         w, h, by;
@@ -32,7 +32,9 @@ typedef struct {
 
 // What a finger can be on (lowertouch.c); number: of the icon, the line, the place of a target, the tool as LowerMenu_Do has it, or the button of the pad.
 typedef enum {
-    ON_NOTHING, ON_ICON, ON_LINE, ON_CARD, ON_BACK, ON_YES, ON_SPEED, ON_STATES, ON_QUICK, ON_PREVIOUS, ON_NEXT, ON_TRADE, ON_TOOL,
+    ON_NOTHING, ON_ICON, ON_LINE, ON_CARD, ON_BACK, ON_YES,
+    ON_SPEED, ON_STATES, ON_SAVE, ON_LOAD,      // of the bar (lowerbar.c)
+    ON_PREVIOUS, ON_NEXT, ON_TRADE, ON_TOOL,
     ON_MENU, ON_PARTY,                          // on the map: they open the main menu, and the tools
     ON_KEY                                      // of the pad (lowerpad.c)
 } lowerOn_t;
@@ -64,6 +66,7 @@ typedef struct {
 extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage, lowerListPage, lowerMainPage, lowerPadPage;
 
 // lower.c
+lowerSpot_t Lower_At( const lowerPage_t *of, int x, int y );         // in the dots of the whole screen, of which a page has only a part
 unsigned Lower_Sum( unsigned sum, const void *of, int size );       // goes on with a key
 #define LOWER_SUM       2166136261u             // and begins one
 void Lower_Fill( const lowerSheet_t *to, int x, int y, int w, int h, unsigned colour );

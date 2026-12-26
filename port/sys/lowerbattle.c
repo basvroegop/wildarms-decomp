@@ -19,8 +19,9 @@
 #define COLS            3                       // cards beside each other. All sizes here are the console's dots
 #define CARD_W          101
 #define CARD_GAP        2
-#define CARD_H          39
-#define MEMBER_H        66
+#define CARD_H          34                      // with figures or marks below the bar,
+#define CARD_LOW_H      26                      // and when no monster has any: then the ring can be larger
+#define MEMBER_H        61
 #define EDGE            2
 #define CHOSEN          0xFFE070
 #define FORCE_COLOUR    0x60B8F8
@@ -40,9 +41,10 @@ typedef struct {
 static foe_t        foes[LOWER_MONSTERS];
 static friend_t     friends[PARTY_MOST];
 static int          foeCount, friendCount;
+static int          foeH;                       // how high their cards are
 
 static unsigned     *board;                     // the cards, w x h of the screen; the menu's place is empty
-static int          boardW, boardH, boardRows;
+static int          boardW, boardH, boardEnd;
 static unsigned     foesDrawn, friendsDrawn;    // the sums of what is on it
 static int          step;
 
@@ -163,22 +165,22 @@ static void DrawFoe( const lowerSheet_t *to, const foe_t *foe, int x, int y )
 {
     int by = to->by, right = x + ( CARD_W - 7 ) * by, element, at = x + 6 * by;
 
-    SetMenu_WriteWindow( to->dots, to->w, to->h, x, y, by, CARD_W, CARD_H );
-    Lower_Write( to, x + 7 * by, y + 5 * by, LETTERS_WHITE, foe->of.name );
+    SetMenu_WriteWindow( to->dots, to->w, to->h, x, y, by, CARD_W, foeH );
+    Lower_Write( to, x + 7 * by, y + 4 * by, LETTERS_WHITE, foe->of.name );
     if ( foe->told.isThere && foe->told.hasBar ) {
-        Lower_Bar( to, x + 7 * by, y + 18 * by, ( CARD_W - 14 ) * by, 5 * by, foe->told.part );
+        Lower_Bar( to, x + 7 * by, y + 16 * by, ( CARD_W - 14 ) * by, 5 * by, foe->told.part );
     }
     if ( foe->told.isThere && foe->told.hasNumber ) {
-        Lower_WriteHp( to, right, y + 23 * by, foe->told.hp, foe->told.maxHp );
+        Lower_WriteHp( to, right, y + 20 * by, foe->told.hp, foe->told.maxHp );
     }
     for ( element = 0; foe->told.isThere && element < MARKS; element++ ) {
         if ( foe->told.weak >> element & 1 ) {
-            PutMark( to, element, at, y + 23 * by );
+            PutMark( to, element, at, y + 20 * by );
             at += MARK_SIDE * by;
         }
     }
     if ( foe->of.isPointedAt ) {
-        Lower_Edge( to, x, y, CARD_W * by, CARD_H * by, EDGE * by, CHOSEN );
+        Lower_Edge( to, x, y, CARD_W * by, foeH * by, EDGE * by, CHOSEN );
     }
 }
 
@@ -207,13 +209,13 @@ static void DrawFriend( const lowerSheet_t *to, const friend_t *who, int x, int 
     if ( who->told.isThere && who->told.hasFallen ) {
         Lower_Dim( to, x + 6 * by, y + 6 * by, FACE_W * by, FACE_H * by );
     }
-    Lower_Write( to, left, y + 5 * by, LETTERS_WHITE, of->name );
-    Lower_WriteHp( to, right, y + 17 * by, hp, of->maxHp );
-    Lower_Bar( to, left, y + 30 * by, ( CARD_W - 38 ) * by, 5 * by, part );
-    Lower_Write( to, left, y + 35 * by, LETTERS_WHITE, "MP" );
-    Lower_WriteHp( to, right, y + 35 * by, of->mp, of->maxMp );
-    LowerBattle_DrawForce( to, of, left, y + 49 * by );
-    Lower_States( to, x + 7 * by, y + 54 * by, of->states, 8 );
+    Lower_Write( to, left, y + 4 * by, LETTERS_WHITE, of->name );
+    Lower_WriteHp( to, right, y + 15 * by, hp, of->maxHp );
+    Lower_Bar( to, left, y + 27 * by, ( CARD_W - 38 ) * by, 5 * by, part );
+    Lower_Write( to, left, y + 31 * by, LETTERS_WHITE, "MP" );
+    Lower_WriteHp( to, right, y + 31 * by, of->mp, of->maxMp );
+    LowerBattle_DrawForce( to, of, left, y + 44 * by );
+    Lower_States( to, x + 7 * by, y + 49 * by, of->states, 8 );
     if ( of->isChoosing || of->isPointedAt ) {
         Lower_Edge( to, x, y, CARD_W * by, MEMBER_H * by, EDGE * by, CHOSEN );
     }
@@ -243,11 +245,11 @@ static int LeftOf( const lowerSheet_t *to, int i, int count )       // in the sc
 
 /* ===== Where all of it is ===== */
 
-#define KEY_W        66                      // of the console's dots: "Speed 4x" fits
-#define KEY_H        28
+#define BACK_W          60                      // of the console's dots
+#define BACK_H          36
 #define ALL_W           122
 #define ALL_H           40
-#define BUTTONS         5
+#define BUTTONS         2
 #define RING_MOST       3                       // times as large as the letters of the cards: an icon is 12 mm on the AYN Thor
 
 typedef struct {
@@ -266,7 +268,7 @@ static lowerAsked_t asked;                      // now
 
 static int FoesEnd( const lowerSheet_t *to )
 {
-    return ( RowsOf( foeCount ) * ( CARD_H + CARD_GAP ) + CARD_GAP ) * to->by;
+    return ( RowsOf( foeCount ) * ( foeH + CARD_GAP ) + CARD_GAP ) * to->by;
 }
 
 static int FriendsTop( const lowerSheet_t *to )
@@ -290,32 +292,20 @@ static int SizeFor( int w, int h, int most )
     return by;
 }
 
-static void PutButton( layout_t *how, const lowerSheet_t *to, lowerOn_t what, int isRight, int y )
-{
-    int             w = KEY_W * to->by;
-    lowerButton_t   button = { what, isRight ? to->w - w - CARD_GAP * to->by : CARD_GAP * to->by, y, w, KEY_H * to->by, NULL };
-
-    how->buttons[how->buttonCount++] = button;
-}
-
-// The ring is in the middle between the monsters and the party, as large as it can be, and the buttons on both sides of it. When a command goes to all of
-// them, there is one button for that in its place: any of the cards does the same. They all hang on the party's cards, which never move.
+// The ring is in the middle between the monsters and the party, as large as it can be, and "Back" at the left above the party's cards, which never move. When a command
+// goes to all of them, there is one button for that in the ring's place: any of the cards does the same.
 static layout_t LayOut( const lowerSheet_t *to )
 {
     layout_t    how = { .asked = asked };
-    int         by = to->by, top = FoesEnd( to ), bottom = FriendsTop( to ), lower = bottom - ( KEY_H + 1 ) * by, upper = lower - ( KEY_H + 2 ) * by;
-    int         middle = to->w - 2 * ( KEY_W + 2 * CARD_GAP ) * by;
+    int         by = to->by, top = FoesEnd( to ), bottom = FriendsTop( to ), middle = to->w - 2 * ( BACK_W + 2 * CARD_GAP ) * by;
 
     if ( asked.canGoBack ) {
-        PutButton( &how, to, ON_BACK, 0, lower );
-    }
-    if ( secondButtons ) {
-        PutButton( &how, to, ON_SPEED, 0, upper );
-        PutButton( &how, to, ON_STATES, 1, upper );
-        PutButton( &how, to, ON_QUICK, 1, lower );
+        lowerButton_t back = { ON_BACK, CARD_GAP * by, bottom - ( BACK_H + 1 ) * by, BACK_W * by, BACK_H * by };
+
+        how.buttons[how.buttonCount++] = back;
     }
     if ( asked.isAll ) {
-        lowerButton_t all = { ON_YES, ( to->w - ALL_W * by ) / 2, ( upper + lower + KEY_H * by - ALL_H * by ) / 2, ALL_W * by, ALL_H * by,
+        lowerButton_t all = { ON_YES, ( to->w - ALL_W * by ) / 2, ( top + bottom - ALL_H * by ) / 2, ALL_W * by, ALL_H * by,
                               asked.what == ASKS_MONSTER ? "All enemies" : "The whole party" };
 
         how.buttons[how.buttonCount++] = all;
@@ -330,7 +320,7 @@ static layout_t LayOut( const lowerSheet_t *to )
 
 static unsigned FoesKey( void )
 {
-    return Lower_Sum( Lower_Sum( LOWER_SUM, &foeCount, sizeof( foeCount ) ), foes, foeCount * sizeof( *foes ) );
+    return Lower_Sum( Lower_Sum( LOWER_SUM + foeH, &foeCount, sizeof( foeCount ) ), foes, foeCount * sizeof( *foes ) );
 }
 
 static unsigned FriendsKey( void )
@@ -348,13 +338,14 @@ static unsigned Key( const lowerSheet_t *to )
     (void)to;
     foeCount = Lower_ReadMonsters( monsters );
     friendCount = Lower_ReadParty( party );
-    for ( i = 0; i < foeCount; i++ ) {
+    for ( foeH = CARD_LOW_H, i = 0; i < foeCount; i++ ) {
         foes[i].of = monsters[i];
         foes[i].told = *HpBars_Told( monsters[i].figure );
         if ( !foes[i].told.hasBar && !foes[i].told.hasNumber ) {        // what the player does not see must not count as something new
             foes[i].told.hp = 0;
             foes[i].told.part = 0;
         }
+        foeH = foes[i].told.isThere && ( foes[i].told.hasNumber || foes[i].told.weak ) ? CARD_H : foeH;
     }
     for ( i = 0; i < friendCount; i++ ) {
         friends[i].of = party[i];
@@ -431,7 +422,7 @@ static void Join( const lowerSheet_t *to )
     layout = LayOut( to );
     Rows_Do( JoinShare, to, to->h, 64 );
     for ( i = 0; i < layout.buttonCount; i++ ) {
-        LowerTouch_DrawButton( to, &layout.buttons[i], 0 );
+        LowerTouch_DrawButton( to, &layout.buttons[i] );
     }
 }
 
@@ -446,13 +437,13 @@ static lowerStep_t Step( const lowerSheet_t *to )
     if ( step == 0 ) {
         step = 1;
         if ( foesDrawn != FoesKey() ) {
-            int rows = RowsOf( foeCount );
+            int end = FoesEnd( to );
 
-            Lower_Fill( &on, 0, 0, to->w, ( rows > boardRows ? rows : boardRows ) * ( CARD_H + CARD_GAP ) * by + CARD_GAP * by, LOWER_BACK );
+            Lower_Fill( &on, 0, 0, to->w, end > boardEnd ? end : boardEnd, LOWER_BACK );
             for ( i = 0; i < foeCount; i++ ) {
-                DrawFoe( &on, &foes[i], LeftOf( to, i, foeCount ), ( CARD_GAP + RowOf( i, foeCount ) * ( CARD_H + CARD_GAP ) ) * by );
+                DrawFoe( &on, &foes[i], LeftOf( to, i, foeCount ), ( CARD_GAP + RowOf( i, foeCount ) * ( foeH + CARD_GAP ) ) * by );
             }
-            boardRows = rows;
+            boardEnd = end;
             foesDrawn = FoesKey();
             return STEP_MORE;
         }
@@ -487,7 +478,7 @@ static int CardAt( const lowerSheet_t *to, int x, int y )
     int by = to->by, i;
 
     for ( i = 0; i < foeCount && layout.asked.what == ASKS_MONSTER; i++ ) {
-        if ( IsWithin( x, y, LeftOf( to, i, foeCount ), ( CARD_GAP + RowOf( i, foeCount ) * ( CARD_H + CARD_GAP ) ) * by, CARD_W * by, CARD_H * by ) ) {
+        if ( IsWithin( x, y, LeftOf( to, i, foeCount ), ( CARD_GAP + RowOf( i, foeCount ) * ( foeH + CARD_GAP ) ) * by, CARD_W * by, foeH * by ) ) {
             return foes[i].of.place;
         }
     }
@@ -533,7 +524,7 @@ void LowerBattle_Forget( void )
     free( copy );
     board = NULL;
     copy = NULL;
-    menu.w = help.w = boardRows = 0;
+    menu.w = help.w = boardEnd = 0;
     memset( &layout, 0, sizeof( layout ) );
     memset( &asked, 0, sizeof( asked ) );
 }

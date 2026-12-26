@@ -237,6 +237,7 @@ u32 SDL( CreateWindow )( UNUSED, u32 title, u32 x, u32 y, u32 w, u32 h, u32 flag
 
 void SDL( GetWindowSize )( UNUSED, u32 window, u32 w, u32 h )           { sdl.GetWindowSize( Thing( window ), At( w ), At( h ) ); }
 void SDL( SetWindowSize )( UNUSED, u32 window, u32 w, u32 h )           { sdl.SetWindowSize( Thing( window ), w, h ); }
+u32  SDL( GetPowerInfo )( UNUSED, u32 seconds, u32 percent )            { return sdl.GetPowerInfo( AtOrNull( seconds ), At( percent ) ); }
 u32  SDL( GetWindowID )( UNUSED, u32 window )                           { return sdl.GetWindowID( Thing( window ) ); }
 u32  SDL( GetWindowFlags )( UNUSED, u32 window )                        { return sdl.GetWindowFlags( Thing( window ) ); }
 u32  SDL( SetWindowFullscreen )( UNUSED, u32 window, u32 how )          { return sdl.SetWindowFullscreen( Thing( window ), how ); }

@@ -468,6 +468,23 @@ static void DrawLower( void )
 #ifdef __wasm__
 #define LOOK_FOR_LOWER  500             // milliseconds: the display may come or go, or the setting change
 #define LOOK_WHILE_AWAY 5000
+#define ASK_BATTERY     ( 5 * 1000000u )        // microseconds. The system knows it already, but it is a question to another process: so not for each picture
+
+static void AskBattery( void )
+{
+    static unsigned askedAt;
+    static int      hasAsked;
+    unsigned        now = Clock_Microseconds();
+    int             percent = -1, state;
+
+    if ( hasAsked && now - askedAt < ASK_BATTERY ) {
+        return;
+    }
+    hasAsked = 1;
+    askedAt = now;
+    state = sdl.GetPowerInfo( NULL, &percent );
+    Lower_SetBattery( state == SDL_POWERSTATE_UNKNOWN || state == SDL_POWERSTATE_NO_BATTERY ? -1 : percent, state == SDL_POWERSTATE_CHARGING || state == SDL_POWERSTATE_CHARGED );
+}
 
 // On Android: Java has the display (port/android/app/Second.java), and this thread brings it the pictures. How long that takes, the game does not notice.
 static void *RunLower( void *unused )
@@ -479,6 +496,9 @@ static void *RunLower( void *unused )
     for ( ;; ) {
         Host_SecondSize( secondScreen, &w, &h );
         Lower_SetSize( w, h );
+        if ( w && secondScreen ) {
+            AskBattery();
+        }
         dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h, part ) : NULL;
         if ( dots ) {
             Host_ShowSecond( dots, w, h, part );

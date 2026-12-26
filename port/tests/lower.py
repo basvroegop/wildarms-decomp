@@ -29,6 +29,10 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     dead        one that lies at the rim, stays too long, slides away or comes where nothing is asked does nothing, and the buttons work beside it. In between the
                 port's own menu opens and closes
     buttons     the speed, the save states, quick save and quick load below, on a map and in a battle
+    bar         the bar at the top is the same, dot for dot, above every page, at every size, but for buttons that are dark there: "Quick load" without a quick save, and all of
+                them while a page of the port is open. Without "Extra buttons" it is a thin one with the battery, and without a battery there is none
+    taps        "Quick save" and "Quick load" want two taps: one does nothing, nor do two with three seconds, something else or another page between them
+    battery     how full it is, another colour when that is little, the sign while it is charged; it does not light the screen again
     pace        by the real clock, one game after the other: how even the pictures above come without it and with it, and how long the game's thread is kept.
                 It says how it is, for that hangs on the machine
     desk        on a desktop (the image wildarms-test, port/tests/deck.py): a window of its own with the picture in it. The game's own window has the keyboard, and
@@ -58,6 +62,7 @@ POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 1)))
 THOR = '--second=1240x1080'
 ON = THOR, '--second-screen'
 ONE, FOUR = dict(kind=43, group=5), dict(kind=390, group=5)         # one monster that says little, and four of a kind
+BAR = 39                                            # the height of the bar, of the console's dots
 WEAK = dict(kind=350, group=5)                      # four that are soon beaten
 CAVE = dict(toMap=37, toX=2424, toZ=1320, toDir=0, dark=0)
 TOWN = dict(toMap=14, toX=1016, toZ=900, toDir=0, dark=0)
@@ -173,8 +178,8 @@ def enemies():
     kinds = dict(off=(), hp=('--enemy-hp=always',), hp_told=('--enemy-hp=analyzed',), weak=('--enemy-weakness=always',), weak_told=('--enemy-weakness=analyzed',),
                  both=('--enemy-hp=always', '--enemy-weakness=always'), party=('--party-hp',))
     found = dict(zip(kinds, POOL.map(one, kinds.items())))
-    before = {name: part(pictures['before-lower'], 0, 30) for name, pictures in found.items()}
-    told = {name: part(pictures['told-lower'], 0, 30) for name, pictures in found.items()}
+    before = {name: part(pictures['before-lower'], 15, 30) for name, pictures in found.items()}
+    told = {name: part(pictures['told-lower'], 15, 30) for name, pictures in found.items()}
 
     def bars(rows):
         return sum(row[x + 1] > max(row[x], row[x + 2]) + 60 for row in rows for x in range(0, len(row), 3))
@@ -209,7 +214,7 @@ def map_():
 
 def dark():
     found = run('dark', 'place', *ON, '--map-rooms=whole', '--map-chests=hidden', **dict(CAVE, dark=1))['there-lower']
-    middle = colours(part(found, 15, 80))
+    middle = colours(part(found, 21, 80))
     assert len(middle) == 1, 'there is something on the map: %d colours' % len(middle)
     return 'no map, but the name and the party'
 
@@ -220,7 +225,7 @@ LEFT, SLANT = 0, 3              # ways of walk.play
 def walk():
     def arrow(rows, by, title):
         """the middle of what is red, of the map's place; a dot that is half red, at its edge, counts half"""
-        rows = rows[17 * by:-34 * by]
+        rows = rows[(BAR + 17) * by:-34 * by]
         found = [(x // 3, y) for y, row in enumerate(rows) for x in range(0, len(row), 3) if row[x] > 0xD0 and row[x + 1] < 0x60 and row[x + 2] < 0x50]
         assert found, 'no arrow: ' + title
         (x0, y0), (x1, y1) = map(min, zip(*found)), map(max, zip(*found))
@@ -273,7 +278,7 @@ def sides():
     def one(kind):
         found = run('sides-%d' % kind, 'sides', *ON, kind=kind, group=5)
         above_ = [where(found['foe%d' % i], 0, 100, arrow) for i in range(3)], [where(found['friend%d' % i], 0, 100, arrow) for i in range(3)]
-        below = [where(found['foe%d-lower' % i], 0, 30, mark) for i in range(3)], [where(found['friend%d-lower' % i], 74, 100, mark) for i in range(3)]
+        below = [where(found['foe%d-lower' % i], 15, 37, mark) for i in range(3)], [where(found['friend%d-lower' % i], 74, 100, mark) for i in range(3)]
         for what, places in ('above', above_), ('below', below):
             for list_ in places:
                 assert list_[0] > list_[1] > list_[2], '%d, %s: %s' % (kind, what, list_)
@@ -326,7 +331,7 @@ def choices():
                 assert off[name] == on[name] == lean[name], '%s: another picture above' % name
             elif name in ('ring-lower', 'skill-lower', 'item-lower'):
                 assert len(colours(on[name])) > 8, name + ': nothing below'
-                assert middle(on[name]) != middle(lean[name]) and len(colours(middle(lean[name]))) == 1, name + ': there is a menu below'
+                assert len(colours(middle(on[name]))) == len(colours(middle(lean[name]))) == 1, name + ': there is a menu below'
     found = run('choices', 'choices', *ON, option='Battle menus', **FOUR)
     assert found['list'] != found['above'] and found['closed'] != found['above'], 'the list is not above'
     assert found['list-lower'] == found['again-lower'], 'the list is not below again'
@@ -381,9 +386,107 @@ def buttons():
     found = run('buttons', 'touchrow', *ON, '--states=%s' % folder, **FOUR)
     log = [line for line in re.findall(r'(?:sys|play:|port) +(on the map|in a battle|end$|quick: (?:Quick|No|Not|Look).*|battle speed.*|settings: the menu opens.*)', (OUT / 'buttons.log').read_text(), re.M)]
     assert log == ['on the map', 'quick: Quick saved', 'quick: Quick loaded', 'settings: the menu opens, page Save states', 'in a battle', 'battle speed: 2 x', 'battle speed: 3 x', 'quick: Quick saved',
-                   'end'], log
-    assert part(found['fast-lower'], 0, 2) != part(found['map-lower'], 0, 2) and part(found['usual-lower'], 0, 2) == part(found['map-lower'], 0, 2), 'the speed is not shown'
+                   'quick: Quick loaded', 'end'], log
+    assert part(found['fast-lower'], 0, 14) != part(found['map-lower'], 0, 14), 'the speed is not shown'
     return 'fast forward although it was "Off", 3 x in a battle, saved, loaded, the page'
+
+
+def by_of(size):
+    w, h = map(int, size.split('x'))
+    return w, h, max(1, min(w // 310, h // 270))
+
+
+def places(w, by):
+    """the four buttons, from left to right"""
+    step = min((w // by - 54) // 4, 96)
+    return [((2 + i * step) * by, (i * step + step) * by) for i in range(4)]
+
+
+def dark_in(rows, light, w, by, title):
+    """which of the buttons are dark, by a bar that has all of them; everything else has to be the same"""
+    found, buttons_ = [], places(w, by)
+    for y, (row, like) in enumerate(zip(rows[:BAR * by], light)):
+        at = 0
+        for x0, x1 in buttons_:
+            assert row[at * 3:x0 * 3] == like[at * 3:x0 * 3], '%s: the bar is another one at %d, %d' % (title, x0, y)
+            at = x1
+        assert row[at * 3:] == like[at * 3:], '%s: the bar is another one at its end, row %d' % (title, y)
+    for i, (x0, x1) in enumerate(buttons_):
+        now, usual = (b''.join(bytes(row[x0 * 3:x1 * 3]) for row in some[:BAR * by]) for some in (rows, light))
+        if now != usual:
+            frame = [(row[x0 * 3:x1 * 3], like[x0 * 3:x1 * 3]) for row, like in zip(rows[by:(BAR - 1) * by], light[by:(BAR - 1) * by])]
+            assert all(a == b >> 2 or (a, b) == (b >> 1 & 0x7F, b) for one, other in frame for a, b in zip(one, other)), '%s: button %d is neither as it is nor dark' % (title, i)
+            found.append('speed states save load'.split()[i])
+    return ' '.join(found)
+
+
+def bar():
+    pages = 'icons', 'items', 'target', 'status', 'tools', 'ring', 'plans', 'aim'
+
+    def one(size):
+        w, h, by = by_of(size)
+        folder = OUT / ('bar-states-' + size)
+        shutil.rmtree(folder, ignore_errors=True)
+        found = run('bar-' + size, 'bar', '--second=' + size, '--second-screen', '--states=%s' % folder, '--battery=76', **FOUR)
+        light = found['map-lower']
+        dark_ = {name: dark_in(found[name + '-lower'], light, w, by, '%s, %s' % (size, name)) for name in ('new', 'pad', 'settings') + pages}
+        assert dark_ == dict(dict.fromkeys(pages, ''), new='load', pad='speed states save load', settings='speed states save load'), '%s: %s' % (size, dark_)
+        (x0, x1), armed = places(w, by)[2], found['armed-lower']
+        rest = [(row[:x0 * 3], row[x1 * 3:]) for row in armed[:BAR * by]]
+        assert rest == [(row[:x0 * 3], row[x1 * 3:]) for row in found['new-lower'][:BAR * by]] and armed[:BAR * by] != found['new-lower'][:BAR * by], size + ': the first tap does not show'
+        shutil.rmtree(folder)
+
+    every = '1240x1080', '320x320', '640x480', '480x854', '1920x1080', '2160x1920'
+    list(POOL.map(one, every))
+
+    def lean(job):
+        title_, *options = job
+        return [found['%s-lower' % name] for play, names, monsters in (('place', ('there', 'menu'), TOWN), ('battle', ('ring', 'item'), FOUR))
+                for found in (run('bar-%s-%s' % (title_, play), play, *ON, '--no-second-buttons', *options, **monsters),) for name in names]
+
+    thin, none = POOL.map(lean, (('thin', '--battery=76'), ('none',)))
+    high = 15 * 4
+    assert all(rows[:high] == thin[0][:high] for rows in thin) and len(colours(thin[0][:high])) > 4, 'the thin bar is not the same everywhere'
+    assert len({b''.join(map(bytes, rows[:high])) for rows in none}) == len(none), 'without buttons and battery there is a bar'
+    return '%d pages at %s; a thin bar without the buttons, and none without a battery' % (len(pages) + 3, ', '.join(every))
+
+
+def taps():
+    folder = OUT / 'taps-states'
+    shutil.rmtree(folder, ignore_errors=True)
+    found = run('taps', 'bartaps', *ON, '--states=%s' % folder)
+    stages, now = {}, None
+    for said in re.findall(r'(?:sys|play:|port) +(one .*|the .*|a tap .*|too .*|two .*|another .*|its .*|end$|quick: (?:Quick|No|Not|Look).*)', (OUT / 'taps.log').read_text(), re.M):
+        if said.startswith('quick'):
+            now.append(said[7:])
+        else:
+            now = stages.setdefault(said, [])
+    done = {stage: what for stage, what in stages.items() if what}
+    assert len(stages) == 15 and done == {'two taps': ['Quick saved'], 'two in the main menu': ['Quick saved'], 'two to load': ['Quick loaded']}, stages
+    look = {name[:-6]: rows[:BAR * 4] for name, rows in found.items()}
+    assert look['armed'] != look['late'] and look['load'] != look['saved'], 'a first tap does not show'
+    assert dark_in(look['late'], look['saved'], 1240, 4, 'late') == 'load' and dark_in(look['page'], look['saved'], 1240, 4, 'page') == '', 'a first tap still shows'
+    assert dark_in(look['dark'], look['saved'], 1240, 4, 'dark') == 'speed states save load', 'not dark on the page of the states'
+    shutil.rmtree(folder)
+    return 'two taps save and load, also after a pause; nothing in %d other cases' % (len(stages) - 4)
+
+
+def battery():
+    found = {name[:-6]: rows for name, rows in run('battery', 'battery', *ON).items()}
+    place = {name: [row[1040 * 3:] for row in rows[:BAR * 4]] for name, rows in found.items()}
+
+    def count(name, like):
+        return sum(like(*row[x:x + 3]) for row in place[name] for x in range(0, len(row), 3))
+
+    green, red, yellow = lambda r, g, b: (r, g, b) == (0x60, 0xC8, 0x60), lambda r, g, b: (r, g, b) == (0xF0, 0x40, 0x38), lambda r, g, b: (r, g, b) == (0xFF, 0xE0, 0x70)
+    full = [count(name, green) for name in ('b100', 'b50', 'b16')]
+    assert full[0] == 2 * full[1] and full[1] > 3 * full[2] - 100 and full[2] and not any(count(name, red) for name in ('b100', 'b50', 'b16')), 'how full it is: %s' % full
+    assert not count('b15', green) and count('b15', red) > count('b3', red) > 0, 'it is not red'
+    assert count('charging', yellow) and not count('b50', yellow), 'no sign that it is charged'
+    assert len(colours(place['off'])) == 1, 'there is something although it is not known'
+    light = {name: sum(map(sum, found[name])) for name in ('b50', 'half', 'half2', 'black')}
+    assert 0.4 < light['half'] / light['b50'] < 0.51 and 0.4 < light['half2'] / light['b50'] < 0.51 and found['half'] != found['half2'] and not light['black'], 'the light: %s' % light
+    return 'its picture, red with 15 per cent and less, the sign; it changes in the half dark, and wakes nothing'
 
 
 def gone():
@@ -459,7 +562,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, choices, sizes, touch, dead, buttons, gone, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, choices, sizes, touch, dead, buttons, bar, taps, battery, gone, title, pace, desk]
 
 
 def main():

@@ -1,8 +1,8 @@
 // lowerlist.c -- the second screen while a window of a battle's menu or of the main menu is open: a page for a finger
 //
 // The items, ARMs, Fast Draws, spells, Forces, the equipment, the plans of Auto Battle and the order of the party; outside a battle the game's Options too. The game's own windows are made for a cursor, with
-// rows of 3 mm on the AYN Thor. Here each thing to choose is a button of its own, 8 to 10 mm high there, as the user wished (2026-12-26). At the top is whose turn it
-// is, with HP and MP; at the bottom "Back", what the game has to say about the one with the cursor, and "OK" when it needs a second tap (lowertouch.c). The
+// rows of 3 mm on the AYN Thor. Here each thing to choose is a button of its own, 8 to 10 mm high there, as the user wished (2026-12-26). At the top, or beside a list of six, is
+// whose turn it is, with HP and MP; at the bottom "Back", what the game has to say about the one with the cursor, and "OK" when it needs a second tap (lowertouch.c). The
 // monsters and the rest of the party are away meanwhile, and come back when somebody is to be chosen (lowerbattle.c).
 //
 // What there is to choose and where the cursor is comes from the game each time (port/game/lowerlist.c): it has as many columns as the game's window, and its
@@ -22,6 +22,8 @@
 #define HEAD_H          18
 #define HEAD_SWITCH_H   32                      // with a button at each end, for the member before and the next one
 #define SWITCH_W        42
+#define SIDE_W          96                      // whose turn it is stands beside the equipment and the plans instead, so that all six are there at once
+#define SIDE_SWITCH_H   36
 #define FOOT_H          32
 #define BACK_W          50
 #define YES_W           40
@@ -31,7 +33,7 @@
 #define ORDER_MOST      72
 #define BAR_W           5
 #define ROW_LEAST       34                      // when that is enough for all rows to be there at once,
-#define ROW_SWITCH      33                      // or this below the higher head: then all of the equipment is
+#define ROW_BESIDE      30                      // or this beside the member
 #define ROW_USUAL       40                      // and of a longer list
 #define ROW_MOST        48
 #define CHOSEN          0xFFE070
@@ -67,9 +69,15 @@ typedef struct {
 
 static layout_t         making, layout;         // of the picture that is made: a finger may go on meanwhile; and of the one that is shown
 
+static int IsBeside( void )
+{
+    return list.kind == LIST_EQUIP || list.kind == LIST_PLANS;
+}
+
+// 0: there is none
 static int HeadH( void )
 {
-    return asked.canSwitch ? HEAD_SWITCH_H : HEAD_H;
+    return IsBeside() ? 0 : asked.canSwitch ? HEAD_SWITCH_H : HEAD_H;
 }
 
 static int HasYes( void )
@@ -96,14 +104,14 @@ static layout_t LayOut( const lowerSheet_t *to )
     int             by = to->by, used = ( list.used + list.cols - 1 ) / list.cols, row = list.chosen / list.cols + 1, most;
     int             foot = to->h - ( FOOT_H + 1 ) * by, hasNotes = list.kind == LIST_GEAR || list.kind == LIST_ORDER;
 
-    how.y = ( HeadH() + 1 + GAP ) * by;
+    how.y = ( HeadH() ? HeadH() + 1 + GAP : 1 ) * by;
     how.h = foot - GAP * by - how.y;
     how.isTrading = asked.isTrading;
     how.rows = used > row ? used : row;         // the cursor may go on into the empty places
-    how.x = ( hasNotes ? NOTES_W + 2 * GAP : GAP ) * by;
+    how.x = ( hasNotes ? NOTES_W + 2 * GAP : IsBeside() ? SIDE_W + 2 * GAP : GAP ) * by;
     how.w = to->w - how.x - GAP * by;
     how.rowH = how.h / ( used ? used : 1 );
-    how.rowH = how.rowH < ( asked.canSwitch ? ROW_SWITCH : ROW_LEAST ) * by ? ROW_USUAL * by : how.rowH > ROW_MOST * by ? ROW_MOST * by : how.rowH;
+    how.rowH = how.rowH < ( IsBeside() ? ROW_BESIDE : ROW_LEAST ) * by ? ROW_USUAL * by : how.rowH > ROW_MOST * by ? ROW_MOST * by : how.rowH;
     if ( how.rows * how.rowH > how.h ) {
         how.w -= ( BAR_W + 1 ) * by;
     }
@@ -118,7 +126,10 @@ static layout_t LayOut( const lowerSheet_t *to )
     if ( HasYes() ) {
         PutButton( &how, to, ON_YES, to->w / by - YES_W - GAP, foot, YES_W, FOOT_H );
     }
-    if ( asked.canSwitch == 1 ) {
+    if ( asked.canSwitch == 1 && IsBeside() ) {
+        PutButton( &how, to, ON_PREVIOUS, GAP, by, ( SIDE_W - GAP ) / 2, SIDE_SWITCH_H );
+        PutButton( &how, to, ON_NEXT, GAP + ( SIDE_W + GAP ) / 2, by, ( SIDE_W - GAP ) / 2, SIDE_SWITCH_H );
+    } else if ( asked.canSwitch == 1 ) {
         PutButton( &how, to, ON_PREVIOUS, GAP, by, SWITCH_W, HEAD_SWITCH_H );
         PutButton( &how, to, ON_NEXT, to->w / by - SWITCH_W - GAP, by, SWITCH_W, HEAD_SWITCH_H );
     }
@@ -237,7 +248,7 @@ static int WidthOfPart( const lowerOption_t *of, int i )
 static void DrawOption( const lowerSheet_t *to, const lowerOption_t *of, int w, int h, int areBelow )
 {
     int     by = to->by, x = 7 * by, y = ( h - MENU_LETTER_H * by ) / 2, all = 0, i;
-    int     large = ( h / by - 7 ) / 12 * by;   // of an icon
+    int     large = ( h / by - 6 ) / 12 * by;   // of an icon
 
     if ( !of->isThere ) {
         Lower_Fill( to, 0, 0, w, h, LOWER_BACK );
@@ -352,6 +363,25 @@ static unsigned BoardKey( void )
     return Lower_Sum( LOWER_SUM, sums, sizeof( sums ) ) | 1;
 }
 
+static void DrawSide( const lowerSheet_t *to )
+{
+    const lowerMember_t *who = &list.who;
+    int                 by = to->by, x = GAP * by, y = ( asked.canSwitch ? SIDE_SWITCH_H + 1 + GAP : 1 ) * by, right = x + ( SIDE_W - 6 ) * by;
+    char                text[16];
+
+    SetMenu_WriteWindow( to->dots, to->w, to->h, x, y, by, SIDE_W, to->h / by - FOOT_H - 1 - GAP - y / by );
+    SetMenu_WriteFace( to->dots, to->w, to->h, x + 7 * by, y + 8 * by, by, who->look );
+    Lower_Write( to, x + 36 * by, y + 11 * by, LETTERS_WHITE, who->name );
+    snprintf( text, sizeof( text ), "Lv %d", who->level );
+    Lower_Write( to, x + 36 * by, y + 25 * by, LETTERS_WHITE, text );
+    Lower_Write( to, x + 7 * by, y + 48 * by, LETTERS_WHITE, "HP" );
+    Lower_WriteHp( to, right, y + 48 * by, who->hp, who->maxHp );
+    Lower_Bar( to, x + 7 * by, y + 62 * by, ( SIDE_W - 13 ) * by, 5 * by, who->maxHp > 0 ? (float)who->hp / who->maxHp : 0 );
+    Lower_Write( to, x + 7 * by, y + 72 * by, LETTERS_WHITE, "MP" );
+    Lower_WriteHp( to, right, y + 72 * by, who->mp, who->maxMp );
+    Lower_States( to, x + 7 * by, y + 90 * by, who->states, 8 );
+}
+
 static void DrawHead( const lowerSheet_t *to )
 {
     const lowerMember_t *who = &list.who;
@@ -452,7 +482,11 @@ static int MakeBoard( const lowerSheet_t *to )
     }
     on.dots = board;
     Lower_Fill( &on, 0, 0, on.w, on.h, LOWER_BACK );
-    DrawHead( &on );
+    if ( IsBeside() ) {
+        DrawSide( &on );
+    } else {
+        DrawHead( &on );
+    }
     DrawNotes( &on );
     DrawHelp( &on );
     boardKey = BoardKey();
@@ -570,7 +604,7 @@ static void Join( const lowerSheet_t *to )
     for ( i = 0; i < layout.buttonCount; i++ ) {
         const lowerButton_t *b = &layout.buttons[i];
 
-        LowerTouch_DrawButton( to, b, 0 );
+        LowerTouch_DrawButton( to, b );
         if ( b->what == ON_TRADE && layout.isTrading ) {
             Lower_Edge( to, b->x, b->y, b->w, b->h, 3 * by, HELD );
         }

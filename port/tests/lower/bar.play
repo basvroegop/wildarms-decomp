@@ -1,0 +1,81 @@
+# bar.play -- the bar at the top of the second screen above page after page; $name-STEP-lower.png     slot=N name=PATH kind=N group=N, --states=FOLDER that is empty
+include port/tests/load.play
+wait 60
+random 3
+include port/tests/lower/full.play
+shot-lower $name-new-lower.png                  # there is no quick save yet
+finger-lower save
+shot-lower $name-armed-lower.png
+finger-lower save
+wait 60
+shot-lower $name-map-lower.png
+finger-lower menu
+until running & 4 max 60
+wait 30
+shot-lower $name-icons-lower.png
+finger-lower icon 0                             # Item
+wait 16
+shot-lower $name-items-lower.png
+finger-lower line 0
+wait 16
+shot-lower $name-target-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower icon 4                             # Status
+wait 16
+finger-lower card 2
+wait 16
+shot-lower $name-status-lower.png
+finger-lower back
+wait 16
+finger-lower back
+wait 16
+finger-lower icon 7                             # Options, and a page above: the pad
+wait 16
+finger-lower line 0
+wait 40
+shot-lower $name-pad-lower.png
+finger-lower key 0x2000
+until screens == 0 max 60
+wait 40
+finger-lower back
+wait 16
+finger-lower back
+until running !& 4 max 60
+wait 30
+finger-lower tools
+until running & 4 max 60
+wait 30
+shot-lower $name-tools-lower.png
+finger-lower back
+until running !& 4 max 60
+wait 30
+finger-lower states
+wait 20
+shot-lower $name-settings-lower.png
+press circle
+wait 60
+random 3
+battle kind group
+menu
+wait 8
+shot-lower $name-ring-lower.png
+finger-lower icon 3                             # Auto Battle
+wait 12
+finger-lower card 0
+wait 12
+shot-lower $name-plans-lower.png
+finger-lower back
+wait 12
+finger-lower back
+wait 12
+finger-lower icon 0                             # Fight, and Rudy attacks
+wait 12
+finger-lower icon 0
+wait 12
+shot-lower $name-aim-lower.png
+stop
