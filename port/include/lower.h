@@ -42,6 +42,7 @@ int  Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] );        // those th
 int  Lower_ReadMenu( cover_t *around, cover_t *help );
 int  Lower_IsMenus( const unsigned long *word );       // whether a primitive of the game's list belongs to those
 int  Lower_IsBattles( const unsigned long *word );     // the same with the three others and the party's names and HP
+int  Lower_IsTaken( const unsigned long *word );       // whether it is not to be above (lowerTakes)
 
 /* ===== A finger in the menu of a battle (port/game/lowermenu.c) ===== */
 
@@ -131,8 +132,9 @@ void LowerList_ReadOption( int number, lowerOption_t *to );
 void LowerList_ReadNotes( lowerNotes_t *to );
 int  LowerList_IsLast( int number );
 
-// port/sys/lower.c, for port/psyq/
-extern int  lowerTakes;                         // 1: a battle's menu is on the second screen alone, for now
+// port/sys/lower.c, for port/psyq/ and port/game/
+enum { TAKES_BATTLE = 1, TAKES_MENU = 2 };       // the menu of a battle, with the party's names and HP; the main menu
+extern int  lowerTakes;                         // which of them are on the second screen alone, for now
 void Lower_TakeList( void );                    // the game's list has just been drawn, and it is still known what belongs to which window
 int  Lower_WantsList( void );                   // whether that is to be known of the next one
 

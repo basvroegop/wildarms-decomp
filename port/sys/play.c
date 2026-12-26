@@ -811,7 +811,8 @@ static int Step( const char *text )
         return frames >= value + RELEASE_FRAMES;
     }
     if ( !strcmp( word, "row" ) ) {
-        if ( frames % ROW_FRAMES == 0 && !strncmp( SetMenu_UnderCursor(), p, strlen( p ) ) ) {
+        Expand( p, other, sizeof( other ) );
+        if ( frames % ROW_FRAMES == 0 && !strncmp( SetMenu_UnderCursor(), other, strlen( other ) ) ) {
             return 1;
         }
         playButtons = frames % ROW_FRAMES < 4 ? BUTTON_DOWN : 0;

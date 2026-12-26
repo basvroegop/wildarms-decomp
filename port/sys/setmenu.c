@@ -625,6 +625,7 @@ typedef enum {
     ROW_ACCOUNT,                                // that of who is logged in for them
     ROW_MODS,                                   // that of the mods
     ROW_FILES,                                  // the app's own page, on Android
+    ROW_SECOND,                                 // the page of the second screen, from that of the screen
     ROW_DEFAULTS,
     ROW_QUIT,
     ROW_BACK
@@ -638,6 +639,7 @@ static const struct {
 } pages[PAGES] = {
     [PAGE_ALL] = { "Settings" },
     [PAGE_SCREEN] = { "Screen", "Position", 0, { "The original's: moves the picture and", "the small windows of the field." } },
+    [PAGE_SECOND] = { "Second screen" },
     [PAGE_SOUND] = { "Sound", "Stereo or mono", 0, { "The original's: how the game mixes", "its sound." } },
     [PAGE_CONTROLLER] = { "Controller", "Controller Config.", 1, { "The original's: what the buttons do,", "those of fast forward too." } },
     [PAGE_MAP] = { "Map" },
@@ -701,7 +703,7 @@ static void MakeRows( void )
         }
     }
     for ( part = PAGE_ALL + 1; part < PAGE_STATES; part++ ) {
-        if ( page != PAGE_ALL && page != part ) {
+        if ( ( page != PAGE_ALL && page != part ) || ( part == PAGE_SECOND && !Lower_IsPossible() ) ) {
             continue;
         }
         if ( page == PAGE_ALL && !HasSubheadings( part ) ) {
@@ -713,13 +715,15 @@ static void MakeRows( void )
             const setting_t *setting = Settings_Get( i );
 
             if ( setting->page == part && !( Port_OnAndroid() && setting->value == &windowFull )
-                 && !( setting->value == &secondScreen && !Lower_IsPossible() )
                  && !( !Touch_IsPossible() && ( setting->value == &touchMode || setting->value == &touchSize || setting->value == &touchGlass ) ) ) {
                 if ( Settings_Get( i )->heading ) {
                     AddRow( ROW_SUBHEADING, i );
                 }
                 AddRow( ROW_OPTION, i );
             }
+        }
+        if ( page == PAGE_SCREEN && Lower_IsPossible() ) {
+            AddRow( ROW_SECOND, part );
         }
         if ( part == PAGE_SETTINGS ) {
             AddRow( ROW_ACCOUNT, part );
@@ -869,6 +873,8 @@ static int Press( unsigned pressed )
         OpenWithin( PAGE_ACCOUNT );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_MODS ) {
         OpenWithin( PAGE_MODS );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_SECOND ) {
+        OpenWithin( PAGE_SECOND );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_FILES ) {
         Package_ShowFiles();                    // over the game, which stands still meanwhile
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
@@ -880,20 +886,27 @@ static int Press( unsigned pressed )
     return 1;
 }
 
+// To the page before this one; 0 when there is none.
+static int GoBack( void )
+{
+    if ( !isWithin ) {
+        return 0;
+    }
+    page = pageBefore;
+    MakeRows();
+    row = rowBefore;
+    top = topBefore;
+    isWithin = 0;
+    Sound_Blip( TONE_CHANGE );
+    return 1;
+}
+
 // On a page that is no list of options.
 static int PressOwn( unsigned pressed )
 {
     int does = page == PAGE_STATES ? StateMenu_Press( pressed ) : page == PAGE_MODS ? ModMenu_Press( pressed ) : AchieveMenu_Press( pressed );
 
-    if ( does == STATES_BACK && isWithin ) {
-        page = pageBefore;
-        row = rowBefore;
-        top = topBefore;
-        isWithin = 0;
-        Sound_Blip( TONE_CHANGE );
-        return 1;
-    }
-    return does == STATES_STAY;
+    return ( does == STATES_BACK && GoBack() ) || does == STATES_STAY;
 }
 
 void SetMenu_DrawHeading( const char *title, int y )
@@ -911,7 +924,7 @@ static void DrawRow( int i, int y )
 {
     static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
                                               [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements", [ROW_ACCOUNT] = "RetroAchievements",
-                                              [ROW_MODS] = "Mods", [ROW_FILES] = "Files and saves" };
+                                              [ROW_MODS] = "Mods", [ROW_FILES] = "Files and saves", [ROW_SECOND] = "Second screen" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
@@ -965,6 +978,7 @@ static void Draw( int frame )
     static const char *const    accountHelp[2] = { "Achievements, on the internet: on or", "off, and your name there." };
     static const char *const    modsHelp[2] = { "Changes of the game that others have", "made, from the folder \"mods\"." };
     static const char *const    filesHelp[2] = { "Your saves out of this app or into it,", "the disc image, and the log." };
+    static const char *const    secondHelp[2] = { "What is on the lower screen, and which", "menus." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
     int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
@@ -1018,6 +1032,7 @@ static void Draw( int frame )
     case ROW_ACCOUNT:   help = accountHelp; break;
     case ROW_MODS:      help = modsHelp; break;
     case ROW_FILES:     help = filesHelp; break;
+    case ROW_SECOND:    help = secondHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;
     case ROW_OPTION:    help = Settings_IsGiven( rows[row].of ) ? givenHelp : s->help; break;
@@ -1030,7 +1045,7 @@ static void Draw( int frame )
 // On whichever page is open; 0 closes the menu.
 static int PressAny( unsigned pressed )
 {
-    return page >= PAGE_STATES ? PressOwn( pressed ) : Press( pressed );
+    return page >= PAGE_STATES ? PressOwn( pressed ) : Press( pressed ) || ( !original && GoBack() );
 }
 
 /* ===== A finger on the page, on a phone (touch.c) ===== */

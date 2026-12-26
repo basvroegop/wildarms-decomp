@@ -537,7 +537,7 @@ void Wide_Draw( const unsigned long *word, int length )
     if ( !onScreen && Zoomed_IsThere() ) {
         return;
     }
-    if ( lowerTakes && onScreen && Lower_IsBattles( word ) ) {
+    if ( lowerTakes && onScreen && Lower_IsTaken( word ) ) {
         return;                                     // it is on the second screen alone
     }
     if ( scene.kind == WIDE_FIELD && !onScreen ) {

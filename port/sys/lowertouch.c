@@ -323,7 +323,7 @@ static const char *NameOf( lowerOn_t what, int isSmall )
 
 unsigned LowerTouch_Key( void )
 {
-    int all[] = { LowerTouch_IsPressed( finger.on.what ) ? finger.on.what : ON_NOTHING, SpeedNow(), Bar() };
+    int all[] = { LowerTouch_IsPressed( finger.on.what ) ? finger.on.what : ON_NOTHING, SpeedNow(), Bar(), secondButtons };
 
     return Lower_Sum( LOWER_SUM, all, sizeof( all ) );
 }

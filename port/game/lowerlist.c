@@ -46,7 +46,7 @@ static const menuWindow_t *Window( lowerListKind_t *kind )
     s32 i;
 
     *kind = LIST_NONE;
-    if ( !( runFlags & RUNF_BATTLE ) || btlLoadState != -1 || !( runFlags & RUNF_MENU ) || ( runFlags & RUNF_NO_WINDOWS )
+    if ( !( lowerTakes & TAKES_BATTLE ) || !( runFlags & RUNF_BATTLE ) || btlLoadState != -1 || !( runFlags & RUNF_MENU ) || ( runFlags & RUNF_NO_WINDOWS )
          || ( battleMenuRing.state != 2 && battleMenuRing.state != 4 ) ) {
         return NULL;
     }

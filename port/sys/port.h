@@ -626,7 +626,7 @@ extern int  fieldZoom, worldZoom;                   // the settings: how near th
 extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
 extern int  stageOn;                                // the window shows the stage: one of these is in force
 extern int  windowsNoted;                           // before.S writes down which window the game draws (port/game/windows.c)
-extern int  lowerTakes;                             // a battle's windows are on the second screen alone (lower.c)
+extern int  lowerTakes;                             // whose windows are on the second screen alone (lower.c, port/include/lower.h)
 // The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
 #define ZOOM_USUAL          2
 
@@ -782,7 +782,9 @@ unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its u
 
 /* ===== The second screen (lower.c) ===== */
 
-extern int  secondScreen;                           // the setting
+extern int  secondScreen;                           // the settings: whether it is used;
+extern int  secondBattles, secondMenus;             // the menus of a battle and the main menu: 1 below, 0 above as the game has them;
+extern int  secondButtons;                          // and the row of buttons
 void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
 int  Lower_IsOn( void );                            // there is one, and it is used
 int  Lower_IsPossible( void );                      // there is one: the settings menu has its line

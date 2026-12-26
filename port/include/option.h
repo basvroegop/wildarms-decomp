@@ -7,6 +7,7 @@
 enum {
     PAGE_ALL,                           // the whole menu; an option with this one has no line in it
     PAGE_SCREEN,
+    PAGE_SECOND,                        // the second screen: only where there is one (port/sys/lower.c)
     PAGE_SOUND,
     PAGE_CONTROLLER,
     PAGE_MAP,

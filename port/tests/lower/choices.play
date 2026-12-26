@@ -1,0 +1,48 @@
+# choices.play -- "Battle menus" is changed in the settings while a list of a battle is open: to "In-game", where a finger below does nothing and the
+# buttons work, and back, where a finger chooses again; $name-STEP.png and $name-STEP-lower.png
+#     slot=N name=PATH kind=N group=N option=Battle
+include port/tests/load.play
+wait 40
+random 3
+battle kind group
+menu
+heal lasting
+wait 8
+let ring : battleMenuRing:s2
+let who : battleMenuState+2:s2
+finger-lower icon 0                             # Fight
+until ring == 3 max 20
+wait 8
+finger-lower icon 0                             # Rudy: Attack
+wait 8
+finger-lower card 0
+until who == 1 max 20
+wait 8
+finger-lower icon 2                             # Jack: Skill
+wait 12
+shot $name-list.png
+shot-lower $name-list-lower.png
+include port/tests/lower/switch.play
+shot $name-above.png
+shot-lower $name-above-lower.png
+finger-lower at 300 250                         # where the list was
+wait 8
+finger-lower at 100 1040                        # and its "Back"
+wait 8
+if who != 1
+    fail a finger chose something in a menu that is above
+end
+press circle                                    # the list closes, for it was open all the time
+wait 12
+shot $name-closed.png
+hold up 6
+press up+cross
+wait 12
+include port/tests/lower/switch.play
+shot $name-again.png
+shot-lower $name-again-lower.png
+finger-lower line 0
+wait 12
+finger-lower card 0
+until who == 2 max 20
+stop

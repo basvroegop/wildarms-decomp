@@ -9,11 +9,12 @@
 // every frame, and of such a picture only the spots are drawn that change. A complete one goes to whoever shows it, on a
 // thread of theirs: a window of its own on a desktop (window.c), Android's second display (port/wasm/outside/android.c), or a test's file.
 //
-// There is no line for it in the settings menu where there is no second screen. --second=1240x1080 says that there is one, for tests and for a look at it
-// on a desktop.
+// Its page in the settings menu is there only where there is a second screen, and only Android tells of one. So nothing of it gets into anybody else's file, and
+// one that has it does nothing there. --second=1240x1080 says that there is one, for tests and for a look at it on a desktop.
 //
-// lowerTakes: the menu of a battle and the party's names and HP are there alone and no longer above, as long as there
-// is one. That is decided here, before each picture, and done in port/psyq/wide.c; so when the screen goes, all of it is above again with the next picture.
+// lowerTakes: the menu of a battle, with the party's names and HP, is there alone and no longer above, as long as there is one and the player has it so ("Battle
+// menus"); the main menu likewise. That is decided here, before each picture, and done in port/psyq/wide.c; so when the screen goes, or the player
+// decides otherwise in the middle of a menu, all of it is above again with the next picture. The menus that stay above take no finger below either.
 //
 // Nobody looks at the same map for long, and the screen may be one that burns in: after a minute without a button and without anything new it is half as
 // light, and after ten it is black, until there is one. Tiles that move and people that walk about do not count. It is never black while a battle's menu waits there, for that is nowhere else.
@@ -24,7 +25,8 @@
 #include "port.h"
 #include "lowertouch.h"
 
-int                     secondScreen;           // the setting
+int                     secondScreen;           // the settings
+int                     secondBattles = 1, secondMenus = 1, secondButtons = 1;
 int                     lowerTakes;
 
 #define SIDE_LEAST      320                     // smaller ones cannot be read
@@ -481,7 +483,7 @@ static void Frame( void )
     unsigned            now = Clock_Microseconds();
     int                 blank = Clock_HostVBlanks();
 
-    lowerTakes = Lower_IsOn();
+    lowerTakes = !Lower_IsOn() ? 0 : ( secondBattles ? TAKES_BATTLE : 0 ) | ( secondMenus ? TAKES_MENU : 0 );
     if ( Input_IsHeld() ) {
         stirredAt = blank;
         darker = 0;

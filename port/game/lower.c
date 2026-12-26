@@ -218,7 +218,7 @@ int Lower_ReadMenu( cover_t *around, cover_t *help )
     s32 any = 0, isHelp = 0, i;
 
     memset( help, 0, sizeof( *help ) );
-    if ( !HasMenu() ) {
+    if ( !HasMenu() || !( lowerTakes & TAKES_BATTLE ) ) {
         return 0;
     }
     for ( i = 0; i < windowCount; i++ ) {
@@ -270,4 +270,9 @@ int Lower_IsMenus( const unsigned long *word )
     const menuPanel_t *panel = Windows_PanelOf( word );
 
     return Lower_IsBattles( word ) && panel != &btlStatusBox.panel && !( panel != NULL && IsOfBattle( panel ) && IsOwn( panel ) && !IsIn( word, battleMenuSpritePrims, sizeof( battleMenuSpritePrims ) ) );
+}
+
+int Lower_IsTaken( const unsigned long *word )
+{
+    return ( lowerTakes & TAKES_BATTLE ) && Lower_IsBattles( word );
 }

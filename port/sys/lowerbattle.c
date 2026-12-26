@@ -306,12 +306,14 @@ static layout_t LayOut( const lowerSheet_t *to )
     int         by = to->by, top = FoesEnd( to ), bottom = FriendsTop( to ), lower = bottom - ( KEY_H + 1 ) * by, upper = lower - ( KEY_H + 2 ) * by;
     int         middle = to->w - 2 * ( KEY_W + 2 * CARD_GAP ) * by;
 
-    PutButton( &how, to, ON_SPEED, 0, upper );
     if ( asked.canGoBack ) {
         PutButton( &how, to, ON_BACK, 0, lower );
     }
-    PutButton( &how, to, ON_STATES, 1, upper );
-    PutButton( &how, to, ON_QUICK, 1, lower );
+    if ( secondButtons ) {
+        PutButton( &how, to, ON_SPEED, 0, upper );
+        PutButton( &how, to, ON_STATES, 1, upper );
+        PutButton( &how, to, ON_QUICK, 1, lower );
+    }
     if ( asked.isAll ) {
         lowerButton_t all = { ON_YES, ( to->w - ALL_W * by ) / 2, ( upper + lower + KEY_H * by - ALL_H * by ) / 2, ALL_W * by, ALL_H * by,
                               asked.what == ASKS_MONSTER ? "All enemies" : "The whole party" };

@@ -73,7 +73,7 @@ static s32 IsRing( void )
 
 static s32 IsAsking( void )
 {
-    return ( runFlags & RUNF_BATTLE ) && btlLoadState == -1 && ( runFlags & RUNF_MENU ) && !( runFlags & RUNF_NO_WINDOWS )
+    return ( lowerTakes & TAKES_BATTLE ) && ( runFlags & RUNF_BATTLE ) && btlLoadState == -1 && ( runFlags & RUNF_MENU ) && !( runFlags & RUNF_NO_WINDOWS )
            && battleMenuRing.state >= CHOICES_FIRST && battleMenuRing.state <= CHOICES_MEMBER_WIN;
 }
 

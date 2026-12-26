@@ -411,6 +411,9 @@ static int PutButtons( const lowerSheet_t *to, lowerButton_t buttons[BUTTONS] )
     static const lowerOn_t  what[BUTTONS] = { ON_QUICK, ON_STATES, ON_SPEED };
     int                     by = to->by, right = to->w - 3 * by, needed = placeMap < 0 ? 0 : (int)strlen( MapView_PlaceName( placeMap ) ) * MENU_LETTER_STEP + 8, i, first, count = 0;
 
+    if ( !secondButtons ) {
+        return 0;
+    }
     for ( i = 0; i < counterCount; i++ ) {
         needed += (int)strlen( counters[i].text ) * MENU_LETTER_STEP + 21;
     }
@@ -437,7 +440,7 @@ static void DrawHead( const lowerSheet_t *to )
     for ( i = 0; i < count; i++ ) {
         LowerTouch_DrawButton( to, &buttons[i], 1 );
     }
-    right = buttons[count - 1].x - 6 * by;
+    right = count ? buttons[count - 1].x - 6 * by : to->w - 3 * by;
     if ( placeMap >= 0 ) {
         Lower_Write( to, 5 * by, 3 * by, LETTERS_WHITE, MapView_PlaceName( placeMap ) );
     }

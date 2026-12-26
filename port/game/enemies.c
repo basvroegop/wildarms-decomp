@@ -318,11 +318,11 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
     for ( i = 0; i < windowCount; i++ ) {
         const menuPanel_t *panel = &windowList[i]->panel;
 
-        if ( ( windowList[i]->flags & WINF_SHOWN ) && panel->state != PANEL_CLOSED && !lowerTakes ) {
+        if ( ( windowList[i]->flags & WINF_SHOWN ) && panel->state != PANEL_CLOSED && !( lowerTakes & TAKES_BATTLE ) ) {
             next = AddWindow( next, end, &panel->rect, Windows_ShiftOf( panel, -beside, PICTURE_W + beside ) );
         }
     }
-    for ( i = 0; i < spriteCount && !lowerTakes; i++ ) {       // the ring of commands
+    for ( i = 0; i < spriteCount && !( lowerTakes & TAKES_BATTLE ); i++ ) {       // the ring of commands
         const menuSprite_t *sprite = spriteList[i];
 
         if ( sprite && ( sprite->flags & SPRF_SHOWN ) && !( sprite->flags & SPRF_NO_ICON ) ) {
@@ -336,7 +336,7 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
     if ( btlMsgBox.state ) {
         next = AddWindow( next, end, &btlMsgBox.panel.rect, 0 );
     }
-    if ( btlStatusBox.state && !lowerTakes ) {
+    if ( btlStatusBox.state && !( lowerTakes & TAKES_BATTLE ) ) {
         next = AddWindow( next, end, &btlStatusBox.panel.rect, 0 );
     }
     return next - to;

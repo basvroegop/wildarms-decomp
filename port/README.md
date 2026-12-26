@@ -133,6 +133,8 @@ the opening film, the title. Options, most of them for tests:
 | `--touch-size=SIZE`, `--touch-transparency=MUCH` | `small`, `normal` or `large`; `low`, `normal` or `high` |
 | `--touch-screen=DPI[,LEFT,TOP,RIGHT,BOTTOM]` | the same on a computer, for tests: a window that takes fingers, with so many dots per inch and so many taken at its edges |
 | `--second-screen` | there is a picture on a second screen too (`--no-second-screen`, the default), see "A second screen" |
+| `--battle-menus=WHERE`, `--main-menu=WHERE` | with a second screen: these menus `ingame`, the game's own above, or `second`, the port's own below (the default) |
+| `--no-second-buttons` | with a second screen: no buttons there for the speed, the save states and the menus (`--second-buttons`, the default) |
 | `--second=1240x1080` | there is a second screen, of that size: on a desktop in a window of its own, in a test for `shot-lower` |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
@@ -635,7 +637,11 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | | Dithering | `dithering = on` or `off` | on |
 | | 60 fps | `sixty = off` or `on` | off: 30 pictures a second, as the original |
 | | *Position* | | the original's page |
-| | Second screen | `secondscreen = off` or `on` | off; the line is there only when there is one |
+| | *Second screen* | | a page of its own, there only when there is one: on some devices with Android |
+| Second screen | Second screen | `secondscreen = off` or `on` | off |
+| | Battle menus | `battlemenus = ingame` or `second` | second: the port's own, for a finger, below |
+| | Main menu | `mainmenu = ingame` or `second` | second: the same |
+| | Extra buttons | `secondbuttons = off` or `on` | on: speed, save states and menus as buttons below |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
 | Controller | *Controller Config.* | | which button does what: "The buttons, and Controller Config." |
@@ -1193,6 +1199,9 @@ Of 331 places and effects of the maps the slowest from the farthest takes 2.7 ms
 ## A second screen
 
 For a device with a smaller screen below, such as the AYN Thor. "Second screen" in the settings menu, off at first, and there only when there is one. On a desktop `--second=1240x1080 --second-screen` shows it in a window of its own.
+
+Its page in the settings has four lines (user, 2026-12-26), and is there only with a second screen; elsewhere nothing is shown of them, nothing gets into the file, and a file that has them does no harm. "Second screen" is the main switch. "Battle menus" and "Main menu" say each whether that menu is the game's own above
+("In-game", and then above everything is as without a second screen) or the port's own below ("Second screen"); what follows is about the latter. "Extra buttons" are those for the speed, the save states and the menus. Each can be changed at any time, also while such a menu is open: it goes on in the other place.
 
 | the game shows | below |
 |---|---|
