@@ -1200,7 +1200,7 @@ controllers go by the letters:
 | Xbox | A | B | X | Y | LB, RB | LT, RT | VIEW, MENU |
 | Steam Deck | A | B | X | Y | L1, R1 | L2, R2 | VIEW, MENU |
 | Nintendo, on another make's controller | B | A | Y | X | L, R | ZL, ZR | -, + |
-| Nintendo, on its own | A (right) | B (below) | X (above) | Y (left) | L, R | ZL, ZR | -, + |
+| Nintendo, on its own, and on an AYN Thor | A (right) | B (below) | X (above) | Y (left) | L, R | ZL, ZR | -, + |
 | Keyboard | Z | X | A | S | Q, W | 1, 2 | BKSP, SPACE |
 
 The buttons that only the port's rows can have (`extras` in `buttonart.c`) are not on the disc, so with the PlayStation's symbols too they are the port's. They are drawn
@@ -1229,6 +1229,13 @@ the chosen symbols, and by the same rule as "Automatic". So there are two sets w
 those a Nintendo controller has at these places. The port takes the set that fits the controller used last, so what
 the screen says is always what has to be pressed. Xbox's letters, chosen by hand, are right on a Nintendo controller too.
 SDL would go by letters or places on its own, and not the same way for every make: the port always asks it for the places (`Window_Init`).
+
+**AYN's handhelds** (the Thor and the Odins) have Nintendo's letters printed on them, and a setting of the device says what the buttons send. By its own
+style ("Odin Controller", 2020:0111) each sends the letter that is on it, so SDL's A is the right one already: the functions are those of Nintendo's controllers
+without the port turning anything (`SendsLetters` in `window.c`), and "Nintendo" and "Automatic" show the letters of Nintendo's own. By Xbox's style
+(2020:0112) the lower one sends A: it goes by the places, and both show Nintendo's letters by the places, which are the printed ones.
+The style can be changed while the game runs: Android takes the controller away and brings another. (The name is from the user's Thor; the numbers and the second style are
+read, `STUDY-ANDROID.md`.)
 
 **How it gets on the screen** (`port/sys/buttons.c`). When the game draws with a texture that holds a button's picture, known by its place and
 a sum over its dots, the port's drawing takes the picture's place in video memory. From there on it is like any other texture: palette,

@@ -12,8 +12,8 @@ NAME picks checks by the start of their names; without one, all of them.
                 picture they are there too
     change      another set from the settings menu while the symbols are on the screen, and back again
     pads        "Automatic" with a window: controllers of all makes, one after the other, while the symbols are on the screen
-    letters     Nintendo's controllers go by the letters, all others by the places, whatever symbols are chosen: what each of the
-                four buttons gives, and the symbols in "Controller Config.", the settings menu and the title that go with it
+    letters     Nintendo's controllers and an AYN Thor go by the letters, all others by the places, whatever symbols are chosen: what each of
+                the four buttons gives, and the symbols in "Controller Config.", the settings menu and the title that go with it
 
 What it writes goes to build/port/buttons/ (never into git); sheet.png has both places with every set, and the settings menu.
 """
@@ -148,7 +148,8 @@ def change():
 PADS = [('plug 054c 0ce6 DualSense', 'PlayStation 5'), ('plug 057e 2009 Nintendo Switch Pro Controller', 'Nintendo'),
         ('plug 045e 028e Xbox 360 Controller', 'Xbox'), ('plug 28de 1205 Steam Deck Controller', 'Steam Deck'),
         ('plug 28de 11ff Steam Virtual Gamepad', 'Steam Deck'), ('plug 054c 09cc DualShock 4', 'PlayStation'),
-        ('plug 1234 5678 Some controller', 'Xbox')]
+        ('plug 1234 5678 Some controller', 'Xbox'),
+        ('plug 2020 0111 Odin Controller', 'Nintendo'), ('plug 2020 0112 Odin as an X-one', 'Nintendo, by the places')]
 
 
 def pads():
@@ -180,7 +181,7 @@ def pads():
         game.end()
     finally:
         game.stop()
-    files = dict(zip(('PlayStation', 'PlayStation 5', 'Xbox', 'Steam Deck', 'Nintendo', 'keyboard'), SETS))
+    files = dict(zip(('PlayStation', 'PlayStation 5', 'Xbox', 'Steam Deck', 'Nintendo, by the places', 'keyboard'), SETS))
     for name, picture in seen:
         if name == 'Nintendo':                              # with the letters on other buttons: see letters
             continue
@@ -194,10 +195,17 @@ def pads():
 # the letters go by the places: Menu X, Tools Y, Accept B, Cancel A, Role, Dash B
 BY_LETTER = 1, 0, 3, 2, 4, 3
 PRO = 'plug 057e 2009 Nintendo Switch Pro Controller'
-LETTERS = [('pro-auto', PRO, 'auto', True), ('pro-nintendo', PRO, 'nintendo', True), ('pro-xbox', PRO, 'xbox', True),
-           ('other-nintendo', 'plug 1234 5678 Some controller', 'nintendo', False),     # as an Xbox one, with SDL's usual order
-           ('deck-nintendo', 'plug 28de 1205 Steam Deck Controller', 'nintendo', False),
-           ('sony-nintendo', 'plug 054c 0ce6 DualSense', 'nintendo', False)]
+# The controls of an AYN Thor: SDL has them with the letters that are printed, so nothing is to be turned, and only the symbols are Nintendo's own.
+# By the device's other style they are an Xbox controller, the lower one A, with the same letters printed. (Its name there is "Xbox Wireless
+# Controller", but SDL on Linux would give one of that name the buttons of a real one, by other numbers.)
+THOR, THOR_XBOX = 'plug 2020 0111 Odin Controller', 'plug 2020 0112 Odin as an X-one'
+# the name, the controller, the symbols chosen; whether the letters are shown as on Nintendo's own, whether the port turns SDL's four buttons
+LETTERS = [('pro-auto', PRO, 'auto', True, True), ('pro-nintendo', PRO, 'nintendo', True, True), ('pro-xbox', PRO, 'xbox', True, True),
+           ('other-nintendo', 'plug 1234 5678 Some controller', 'nintendo', False, False),      # as an Xbox one, with SDL's usual order
+           ('deck-nintendo', 'plug 28de 1205 Steam Deck Controller', 'nintendo', False, False),
+           ('sony-nintendo', 'plug 054c 0ce6 DualSense', 'nintendo', False, False),
+           ('thor-auto', THOR, 'auto', True, False), ('thor-nintendo', THOR, 'nintendo', True, False), ('thor-xbox', THOR, 'xbox', True, False),
+           ('thorxbox-auto', THOR_XBOX, 'auto', False, False), ('thorxbox-nintendo', THOR_XBOX, 'nintendo', False, False)]
 
 
 def white(picture, x0, y0, x1, y1):
@@ -208,7 +216,7 @@ def white(picture, x0, y0, x1, y1):
 
 def letters():
     def one(case):
-        title, plug, symbols, by_letter = case
+        title, plug, symbols, own, by_letter = case
         name = 'letters-' + title
         copy = OUT / (name + '.mcd')
         shutil.copy(BEST, copy)
@@ -255,7 +263,7 @@ def letters():
             game.stop()
         if symbols == 'nintendo' or symbols == 'auto':
             for row in range(6):
-                area, usual = CONTROLLER[row], CONTROLLER[BY_LETTER[row] if by_letter else row]
+                area, usual = CONTROLLER[row], CONTROLLER[BY_LETTER[row] if own else row]
                 assert white(config, *area) == white('place-nintendo-0.png', *usual), '%s: row %d of %s' % (title, row, config)
         else:
             wrong = [dot for dot in others(config, 'place-%s-0.png' % symbols)
@@ -285,9 +293,9 @@ def letters():
     first.result()
     place = faces['other-nintendo']                          # triangle, circle, cross, square: X A B Y
     assert all(place) and len(set(map(tuple, place))) == 4, 'the four symbols of the settings menu are not found'
-    for title, _, symbols, by_letter in LETTERS:
+    for title, _, symbols, own, _ in LETTERS:
         if symbols != 'xbox':
-            assert faces[title] == ([place[3], place[2], place[1], place[0]] if by_letter else place), title + ': the settings menu'
+            assert faces[title] == ([place[3], place[2], place[1], place[0]] if own else place), title + ': the settings menu'
     return ', '.join(title for title, *_ in LETTERS) + ' and the title'
 
 
