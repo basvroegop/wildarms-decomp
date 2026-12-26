@@ -14,7 +14,7 @@ of "make maps" (build/maps/): what the program finds in the scripts is compared 
     story       a flag of the game changes while the party stands there: the marks go and come with it, in the picture too
     seen        "visited" shows whom the party has seen, and "all" everybody; the large map shows where they are
     shapes      two sizes of the picture, three shapes and three looks: each symbol whole, on the large map and on all rooms, and once in the legend of either
-    world       the symbols under the names of the towns that are known, and none under another name
+    world       the symbols under the names of the towns that are known, and none under another name; a merchant who stands in the world only where the party has been
     off         without the option every map is what it was, dot by dot, also with all the other marks, but for the line with the buttons; the world
                 only without treasures, for their numbers come with the legend now (BEFORE=FILE: a program of before)
     same_field  with the option the game goes on as without: its memory, video memory, sound and log
@@ -596,6 +596,10 @@ def world():
     count = [Counter(one[0] for one in page) for page in found['all']]
     assert all(page['reload'] and page['inn'] for page in count) and count[0]['inn'] > 1, 'few of them: %s' % count     # smallest: one place has its name
     assert not any(page['save'] for page in count), 'places to save in the world'
+    # on the smallest one only the nearest place has its name, so what comes with the entire map are merchants who stand in the world, where the party has not been
+    run('world-whole', 'world', '--map-shops=all', '--map-rooms=whole', '--large-map=on', '--resolution=4', **names)
+    whole = [Counter(one[0] for one in symbols_in(take(OUT / ('world-whole-%s.png' % page)), 4)) for page in ('open', 'near', 'all')][2]
+    assert whole - count[2] == Counter(gear=2, items=1), 'merchants of the world: %s with the entire map, %s with explored areas' % (whole, count[2])
     return 'opened, close up and all of it: %s symbols, and with "visited" %s' % tuple(
         '/'.join(str(len(page)) for page in found[kind]) for kind in ('all', 'visited'))
 

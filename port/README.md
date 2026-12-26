@@ -2168,7 +2168,7 @@ sits in the inn, so the inn's door has the bed and the bullets side by side.
   not taken, for of 16 dots across a small map has only room for one or two, and there is none for a bed. Where two lie on each other one goes aside. The large map's
   legend names them.
 - *On the map of the world* the symbols of a town are in a row under its name, as they would be found there now, without the places to save, which nearly every town has. The maps behind the marks are read from the
-  disc for it, a few in each picture, 24 ms all together on the test PC. The merchants who stand in the world itself have theirs where they stand.
+  disc for it, a few in each picture, 24 ms all together on the test PC. The merchants who stand in the world itself have theirs where they stand, once the party has been near, also with "all" (user, 2026-12-26); with "Minimap locations" on whole all of them, as the names.
 - *What it does not know.* Whether there is money enough, or the smith's part of the story is done. In Tarjon nobody reloads: a script for it is there, but the person is never put anywhere.
 
 **What is in them** ("Chest contents", `port/sys/maplabels.c`) is written on the large map beside each closed chest and hidden item that is marked: the name of what it

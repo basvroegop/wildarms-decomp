@@ -239,12 +239,13 @@ static void ReadServices( void )
     }
 }
 
-// The merchants out in the world are people as in a town: the drawing that has their symbols on it.
+// The merchants out in the world are people as in a town: the drawing that has their symbols on it. They go by the rule of the names, also with
+// "Shops and inns" on all: only where the party has been near, or everywhere with "Minimap locations" on whole. A town has its own by being known.
 static mapDrawing_t ShopsOn( const mapDrawing_t *to )
 {
     mapDrawing_t how = *to;
 
-    how.shops = mapShops;
+    how.shops = mapShops == MAPSHOPS_ALL && !mapRooms ? MAPSHOPS_VISITED : mapShops;
     how.seen = explored->tiles;
     how.seenCols = explored->cols;
     return how;
