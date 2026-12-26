@@ -293,7 +293,7 @@ int main( int argc, char **argv )
         of = Content_Load( mod, name, text, chosen );
         if ( text && text->optionCount ) {                          // another choice, as on the page
             chosen[Random( text->optionCount )] = 0;
-            Content_LoadMusic( of, mod, text, chosen );
+            Content_LoadAtOnce( of, mod, text, chosen );
             ModText_MissingDisc( text );
         }
         if ( *of->wrong ) {

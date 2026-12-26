@@ -15,6 +15,7 @@
 #include "achieve.h"
 #include "modfiles.h"
 #include "modtext.h"
+#include "modwords.h"
 #include "music.h"
 #include "places.h"
 
@@ -433,6 +434,35 @@ static void ReadMusic( reading_t *r, char *text )
     }
 }
 
+// text "Zepet" = "Gepetto"
+static void ReadWord( reading_t *r, char *text )
+{
+    char        *equals = text, *from, *to;
+    modLine_t   *line;
+    int         quoted = 0;
+
+    for ( ; *equals && ( quoted || *equals != '=' ); equals++ ) {
+        quoted ^= *equals == '"';
+    }
+    if ( !*equals ) {
+        FAULT( 0, "this wants a word of the game's texts, \"=\", and what the game is to say in its place" );
+        return;
+    }
+    *equals = 0;
+    from = Text_Unquote( text );
+    to = Text_Unquote( equals + 1 );
+    if ( !*from || !*to ) {
+        FAULT( 0, *from ? "behind the \"=\" the new word is missing" : "the word of the game is missing" );
+    } else if ( strlen( from ) > MOST_WORD || strlen( to ) > MOST_WORD ) {
+        FAULT( 0, "this is longer than %d letters", MOST_WORD );
+    } else if ( !Words_IsLetters( from ) || !Words_IsLetters( to ) ) {
+        FAULT( 0, "the game's letters are those of English: it has no picture of one in \"%.40s\"", Words_IsLetters( from ) ? to : from );
+    } else if ( ( line = AddLine( r, MOD_WORD ) ) ) {
+        line->what = from;
+        line->with = to;
+    }
+}
+
 /* ===== The discs of other games ===== */
 
 static int ReadEcho( char *text, int *kind, int *depth )
@@ -720,6 +750,8 @@ static void ReadLine( reading_t *r, char *line )
         ReadUse( r, text );
     } else if ( !strcasecmp( line, "music" ) ) {
         ReadMusic( r, text );
+    } else if ( !strcasecmp( line, "text" ) ) {
+        ReadWord( r, text );
     } else if ( !strcasecmp( line, "heading" ) ) {
         EndOption( r );
         r->heading = text;
@@ -808,7 +840,7 @@ int ModText_NamesFile( const modText_t *of, const char *way, const char *within 
     int i;
 
     for ( i = 0; i < of->lineCount; i++ ) {
-        if ( IsWithin( way, of->lines[i].what ) && !IsWithin( within, of->lines[i].what ) ) {
+        if ( of->lines[i].kind != MOD_WORD && IsWithin( way, of->lines[i].what ) && !IsWithin( within, of->lines[i].what ) ) {
             return 1;
         }
     }

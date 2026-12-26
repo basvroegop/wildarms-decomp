@@ -424,13 +424,44 @@ static int LoadFile( content_t *to, const char *path, int file )
 
 /* ===== A folder, or a .zip ===== */
 
-static void DropMusic( content_t *of )
+static void DropAtOnce( content_t *of )
 {
     while ( of->musicCount ) {
         free( of->music[--of->musicCount].path );
     }
     free( of->music );
     of->music = NULL;
+    while ( of->wordCount ) {
+        free( of->words[--of->wordCount].from );
+        free( of->words[of->wordCount].to );
+    }
+    free( of->words );
+    of->words = NULL;
+}
+
+// The later of two lines about the same word wins.
+static void AddWord( content_t *to, const modLine_t *line )
+{
+    modWord_t   *more = realloc( to->words, ( to->wordCount + 1 ) * sizeof( *more ) );
+    int         i;
+
+    if ( !more ) {
+        return;
+    }
+    to->words = more;
+    for ( i = 0; i < to->wordCount && strcasecmp( more[i].from, line->what ); i++ ) {
+    }
+    if ( i < to->wordCount ) {
+        free( more[i].from );
+        free( more[i].to );
+    } else {
+        to->wordCount++;
+    }
+    more[i].from = strdup( line->what );
+    more[i].to = strdup( line->with );
+    if ( !more[i].from || !more[i].to ) {
+        Port_Stop( "no memory for a mod" );
+    }
 }
 
 typedef struct {
@@ -506,11 +537,11 @@ static int Counts( const modLine_t *line, const short *chosen )
     return line->option < 0 || chosen[line->option] == line->value;
 }
 
-int Content_MusicOnly( const modText_t *text, int option )
+int Content_IsAtOnce( const modText_t *text, int option )
 {
     int i;
 
-    for ( i = 0; i < text->lineCount && ( text->lines[i].option != option || text->lines[i].kind == MOD_MUSIC ); i++ ) {
+    for ( i = 0; i < text->lineCount && ( text->lines[i].option != option || text->lines[i].kind != MOD_USE ); i++ ) {
     }
     return i == text->lineCount;
 }
@@ -571,7 +602,7 @@ static int LoadFolder( content_t *to, const char *path, modText_t *text, const s
     return done || ( text && RefuseByText( to, text ) );
 }
 
-void Content_LoadMusic( content_t *of, const char *path, modText_t *text, const short *chosen )
+void Content_LoadAtOnce( content_t *of, const char *path, modText_t *text, const short *chosen )
 {
     walk_t  w = { .to = of, .text = text, .within = "" };
     char    root[PATH_MAX], found[PATH_MAX];
@@ -579,7 +610,7 @@ void Content_LoadMusic( content_t *of, const char *path, modText_t *text, const 
 
     ModPath_Root( path, root );
     w.root = root;
-    DropMusic( of );
+    DropAtOnce( of );
     of->musicSum = 0;
     *of->musicNote = 0;
     LoadSounds( &w, root, 1 );
@@ -598,6 +629,10 @@ void Content_LoadMusic( content_t *of, const char *path, modText_t *text, const 
 
         if ( line->kind == MOD_MUSIC ) {        // of those that are not chosen it only looks whether they could be
             Music_LoadLine( of, text, line, root, Counts( line, chosen ) );
+        } else if ( line->kind == MOD_WORD ) {
+            if ( Counts( line, chosen ) ) {
+                AddWord( of, line );
+            }
         } else if ( Counts( line, chosen ) && ModPath_In( root, line->what, found ) == PATH_FOLDER ) {
             w.within = found + strlen( root ) + 1;
             LoadSounds( &w, found, 1 );
@@ -791,6 +826,11 @@ int Content_ChangesDisc( const content_t *of )
     return of->changed || of->movedCount;
 }
 
+int Content_HasOthers( const content_t *of )
+{
+    return of->musicCount || of->wordCount;
+}
+
 int Content_ChangesProgram( const content_t *of )
 {
     int                 file = DiscFile( "SCUS_946.08" ), i;
@@ -832,15 +872,15 @@ content_t *Content_Load( const char *path, const char *name, modText_t *text, co
         done = LoadPatch( of, path, name );
     }
     if ( done && isFolder ) {
-        Content_LoadMusic( of, path, text, chosen );
+        Content_LoadAtOnce( of, path, text, chosen );
     }
     done = done && KeepDifferences( of );
     if ( done ) {
         SumUp( of );
         if ( Content_ChangesDisc( of ) ) {
             Content_Check( of );
-        } else if ( of->musicCount ) {
-            strcpy( of->kind, "Music" );
+        } else if ( Content_HasOthers( of ) ) {
+            strcpy( of->kind, !of->wordCount ? "Music" : of->musicCount ? "Music and texts" : "Texts" );
         } else if ( text && ( text->optionCount || text->lineCount ) ) {
             strcpy( of->kind, "Nothing chosen" );
         } else if ( *of->musicNote ) {
@@ -855,7 +895,7 @@ content_t *Content_Load( const char *path, const char *name, modText_t *text, co
         free( of->moved );
         of->moved = NULL;
         of->movedCount = 0;
-        DropMusic( of );
+        DropAtOnce( of );
     }
     return of;
 }
@@ -865,7 +905,7 @@ void Content_Drop( content_t *of )
     if ( of && !--of->users ) {
         Layer_Free( &of->layer );
         free( of->moved );
-        DropMusic( of );
+        DropAtOnce( of );
         free( of );
     }
 }
@@ -971,10 +1011,17 @@ static int MovesApart( const content_t *one, const content_t *other )
     return 0;
 }
 
-static int ShareMusic( const content_t *one, const content_t *other )
+static int ShareAtOnce( const content_t *one, const content_t *other )
 {
     int i, k;
 
+    for ( i = 0; i < one->wordCount; i++ ) {
+        for ( k = 0; k < other->wordCount; k++ ) {
+            if ( !strcasecmp( one->words[i].from, other->words[k].from ) && strcmp( one->words[i].to, other->words[k].to ) ) {
+                return 1;
+            }
+        }
+    }
     for ( i = 0; i < one->musicCount; i++ ) {
         for ( k = 0; k < other->musicCount; k++ ) {
             if ( !strcmp( one->music[i].name, other->music[k].name ) ) {
@@ -991,7 +1038,7 @@ int Content_Overlaps( const content_t *one, const content_t *other )
     unsigned        i = 0, k = 0, image = Disc_ImageSize();
     unsigned char   old[1024], first[1024], second[1024];
 
-    if ( ShareMusic( one, other ) ) {
+    if ( ShareAtOnce( one, other ) ) {
         return 1;
     }
     if ( MovesApart( one, other ) || MovesApart( other, one ) ) {

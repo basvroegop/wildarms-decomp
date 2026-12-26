@@ -1,6 +1,6 @@
 // before.S -- the port's own work in the middle of a frame of the game: for a wider picture (port/game/sides.c), a battle's ground (ground.c), a quick way into
 // a battle (quickwipe.c), the fix of a fault (itemfix.c), the map of the world (mapworld.c) and fighters who go on waiting while a
-// battle's menu is open (idle.c)
+// battle's menu is open (idle.c), and other words in the texts (words.c)
 //
 // The linker leads the game's calls of a few functions here (WRAPPED in port/Makefile), and here they go on to the function
 // itself. Nothing is put on the game's stack on the way: some functions of the game read what earlier calls have left there.
@@ -235,6 +235,32 @@ FUNCTION( __wrap_Fld_AddQuadLists )
         xorl    %edx, %edx
         NOTE( Fld_AddQuadLists )
         END( __wrap_Fld_AddQuadLists )
+
+// The functions that draw the game's texts: with a mod that has other words for them, port/game/words.c.
+#define WORDS( name, ours )                             \
+        cmpl    $0, NAME( wordsOn );                    \
+        jne     NAME( ours );                           \
+        jmp     NAME( __real_##name )
+
+FUNCTION( __wrap_Menu_TypeText )
+        WORDS( Menu_TypeText, Words_TypeText )
+        END( __wrap_Menu_TypeText )
+
+FUNCTION( __wrap_Menu_DrawText )
+        WORDS( Menu_DrawText, Words_DrawText )
+        END( __wrap_Menu_DrawText )
+
+FUNCTION( __wrap_Menu_LoadText )
+        WORDS( Menu_LoadText, Words_LoadText )
+        END( __wrap_Menu_LoadText )
+
+FUNCTION( __wrap_Menu_DrawTextLines )
+        WORDS( Menu_DrawTextLines, Words_DrawTextLines )
+        END( __wrap_Menu_DrawTextLines )
+
+FUNCTION( __wrap_Sys_VSprintf )
+        WORDS( Sys_VSprintf, Words_VSprintf )
+        END( __wrap_Sys_VSprintf )
 
         .bss
         .balign 16

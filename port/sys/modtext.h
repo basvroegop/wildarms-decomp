@@ -11,6 +11,7 @@
 #define TITLE_LETTERS       34
 #define HELP_LETTERS        76
 #define ABOUT_LETTERS       300
+#define MOST_WORD           200                 // letters of a word, or of a few in a row
 
 // All texts lie in the bytes of the file, which stay as long as this does.
 typedef struct {                                // what stands behind the ";" of a sound
@@ -24,7 +25,7 @@ typedef struct {
     const char      *name, *boot, *title;       // boot: the file that it starts, "SCUS_944.84"
     int             echoKind, echoDepth;
     int             line;
-    char            *image;                     // where the player has it, or NULL (Content_LoadMusic)
+    char            *image;                     // where the player has it, or NULL (Content_LoadAtOnce)
 } modDisc_t;
 
 typedef struct {
@@ -48,13 +49,14 @@ typedef struct {
     int             line;
 } modOption_t;
 
-typedef enum { MOD_USE, MOD_MUSIC } modLineKind_t;
+typedef enum { MOD_USE, MOD_MUSIC, MOD_WORD } modLineKind_t;
 
 typedef struct modLine_s {                      // something that is in the mod
     modLineKind_t   kind;
     int             option, value;              // it counts when that one is chosen; option -1: always
     const char      *tunes;                     // MOD_MUSIC: for which; NULL: those of its option
-    const char      *what;                      // the file or folder, or the name of a piece
+    const char      *what;                      // the file or folder, the name of a piece, or a word of the game's texts
+    const char      *with;                      // MOD_WORD: what the game says in its place
     soundWish_t     wish;
     int             line;
 } modLine_t;

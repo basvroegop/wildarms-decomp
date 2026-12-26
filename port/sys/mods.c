@@ -10,8 +10,8 @@
 //
 // The disc image itself is never written to. The ones that are on are joined to one layer, and all that is read from the disc goes through that
 // (disc.c). The game has read much of the disc before the player gets to the menu, and keeps parts of it in memory. So other mods come into
-// force only when the game's program begins anew: at the next start, or at once when the player asks for that on the page. Music is no part of the disc, and
-// is another one at once (music.c).
+// force only when the game's program begins anew: at the next start, or at once when the player asks for that on the page. Music and words are no part of the
+// disc, and others at once (music.c, modwords.c).
 //
 // Without any mod that is on there is no layer, and nothing here does anything while the game runs.
 #include <errno.h>
@@ -33,7 +33,7 @@
 #define CHOICES_FILE    "mods.txt"
 #define MOST_CHOICES    65536                   // bytes; more is no file of ours
 #define SUBFOLDERS      3                       // a patch in a folder in a folder in the folder
-#define TAKE_MUSIC      1                       // of a choice: what has to be looked at anew
+#define TAKE_AT_ONCE    1                       // of a choice: what has to be looked at anew. Music and words
 #define TAKE_ALL        3
 #define MOST_KEPT       8000                    // letters of choices, of one mod
 
@@ -52,7 +52,7 @@ static joined_t     joined;
 static int          wantsAnew;
 
 static void PathOf( int number, char *path );
-static void MusicInForce( void );
+static void AtOnceInForce( void );
 
 /* ===== The command line ===== */
 
@@ -273,7 +273,7 @@ void Mods_Choose( int number, int option, int value )
     const modOption_t   *what = &of->text->options[option];
 
     of->chosen[option] = value;
-    of->toTake |= Content_MusicOnly( of->text, option ) ? TAKE_MUSIC : TAKE_ALL;
+    of->toTake |= Content_IsAtOnce( of->text, option ) ? TAKE_AT_ONCE : TAKE_ALL;
     Keep( of, what->name, what->values[value] );
     Log_Always( "mods: %s: %s is %s", of->name, what->name, what->values[value] );
 }
@@ -287,14 +287,14 @@ void Mods_TakeChoices( int number )
         return;
     }
     PathOf( number, path );
-    if ( of->toTake == TAKE_MUSIC && of->content && !*of->content->wrong ) {
-        Content_LoadMusic( of->content, path, of->text, of->chosen );
+    if ( of->toTake == TAKE_AT_ONCE && of->content && !*of->content->wrong ) {
+        Content_LoadAtOnce( of->content, path, of->text, of->chosen );
     } else {
         Content_Drop( of->content );
         of->content = Content_Load( path, LeafOf( of ), of->text, of->chosen );
     }
     of->toTake = 0;
-    MusicInForce();
+    AtOnceInForce();
 }
 
 /* ===== What is in the folder ===== */
@@ -403,10 +403,10 @@ void Mods_Look( int number )
                 of->content->changed, of->content->layer.pieces.count, of->content->musicCount, ( Clock_Microseconds() - began ) / 1000, *of->content->wrong ? ": " : "", of->content->wrong );
 }
 
-// Music does not come in the way of a mod that brings a whole disc.
+// Music and words do not come in the way of a mod that brings a whole disc.
 static int NeedsDisc( const mod_t *of )
 {
-    return !of->content || !of->content->musicCount || Content_ChangesDisc( of->content );
+    return !of->content || !Content_HasOthers( of->content ) || Content_ChangesDisc( of->content );
 }
 
 static int WholeOne( int except )
@@ -443,7 +443,7 @@ const char *Mods_SetOn( int number, int on )
     }
     of->isOn = on;
     of->isNew = 0;
-    MusicInForce();
+    AtOnceInForce();
     return NULL;
 }
 
@@ -454,7 +454,7 @@ void Mods_Move( int number, int by )
     if ( number + by >= 0 && number + by < count ) {
         mods[number] = mods[number + by];
         mods[number + by] = was;
-        MusicInForce();
+        AtOnceInForce();
     }
 }
 
@@ -565,15 +565,15 @@ void Mods_Reset( void )
             Forget( &mods[i] );                 // it is looked at anew, with what its maker has chosen
         }
     }
-    MusicInForce();
+    AtOnceInForce();
     Mods_Save();
 }
 
 /* ===== In force ===== */
 
-static int HasOnlyMusic( const mod_t *of )
+static int IsAllAtOnce( const mod_t *of )
 {
-    return of->isOn && of->content && !*of->content->wrong && of->content->musicCount && !Content_ChangesDisc( of->content );
+    return of->isOn && of->content && !*of->content->wrong && Content_HasOthers( of->content ) && !Content_ChangesDisc( of->content );
 }
 
 void Mods_NamesInForce( char *to, unsigned size )
@@ -586,7 +586,7 @@ void Mods_NamesInForce( char *to, unsigned size )
         at += snprintf( to + at, size - at, "%s%s", at ? ", " : "", names[i] );
     }
     for ( i = 0; i < count && at < size; i++ ) {
-        at += HasOnlyMusic( &mods[i] ) ? snprintf( to + at, size - at, "%s%s", at ? ", " : "", mods[i].name ) : 0;
+        at += IsAllAtOnce( &mods[i] ) ? snprintf( to + at, size - at, "%s%s", at ? ", " : "", mods[i].name ) : 0;
     }
 }
 
@@ -601,7 +601,7 @@ unsigned Mods_Sum( void )
     return inForceCount && !sum ? 1 : sum;
 }
 
-// Of what changes the disc. Music follows the list at once.
+// Of what changes the disc. Music and words follow the list at once.
 int Mods_AreOthers( void )
 {
     int i, n = 0;
@@ -624,8 +624,8 @@ int Mods_AreOthers( void )
     return n != inForceCount;
 }
 
-// Takes the music of the ones that are on. It is heard at once when a game goes on.
-static void MusicInForce( void )
+// Takes the music and the words of the ones that are on. They count at once when a game goes on.
+static void AtOnceInForce( void )
 {
     content_t   *all[MOST_MODS];
     int         n = 0, i;
@@ -639,6 +639,7 @@ static void MusicInForce( void )
     Music_SetForce( all, n );
     Music_LookAnew();
     Sound_Unlock();
+    Words_SetForce( all, n );
 }
 
 // Takes the ones that are on. What cannot be used is left out, and told in "left".
@@ -668,7 +669,7 @@ static void PutInForce( char *left, unsigned size )
             continue;
         }
         if ( !Content_ChangesDisc( mods[i].content ) ) {
-            Log_Always( "mods: %s is on, with music for %d pieces", mods[i].name, mods[i].content->musicCount );
+            Log_Always( "mods: %s is on, with music for %d pieces and %d words", mods[i].name, mods[i].content->musicCount, mods[i].content->wordCount );
             continue;
         }
         changing = 1;
@@ -691,7 +692,7 @@ static void PutInForce( char *left, unsigned size )
     Music_Stop( MUSIC_TUNE );                   // the game that they belong to ends
     Music_Stop( MUSIC_DISC );
     Sound_Unlock();
-    MusicInForce();
+    AtOnceInForce();
     for ( i = 0; i < oldCount; i++ ) {
         Content_Drop( old[i] );
     }

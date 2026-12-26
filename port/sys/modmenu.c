@@ -278,7 +278,12 @@ static void DrawOpened( int frame )
         y += LINE_H;
     }
     if ( !*in->wrong ) {
-        if ( !Content_ChangesDisc( in ) && !in->musicCount ) {
+        if ( !Content_ChangesDisc( in ) && in->wordCount ) {
+            i = snprintf( text, sizeof( text ), "%d word%s of the texts", in->wordCount, in->wordCount == 1 ? "" : "s" );
+            if ( in->musicCount ) {
+                snprintf( text + i, sizeof( text ) - i, ", music: %d", in->musicCount );
+            }
+        } else if ( !Content_ChangesDisc( in ) && !in->musicCount ) {
             strcpy( text, "With what is chosen it changes nothing" );
         } else if ( !in->musicCount ) {
             snprintf( text, sizeof( text ), "%s, %u bytes changed", in->kind, in->changed );

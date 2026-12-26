@@ -1,7 +1,7 @@
 // modpage.c -- the page of a mod that has options (port/MODDING.md): on or off, what can be chosen, and its place in the order
 //
-// The page is made of what mod.txt says. It scrolls, and headings stand between the options as on the page of all settings. Left and right change a value. Music is
-// another one at once, also in the game that goes on behind the menu; what changes the disc works when the game begins anew, and the page says which it is.
+// The page is made of what mod.txt says. It scrolls, and headings stand between the options as on the page of all settings. Left and right change a value. Music and
+// words are others at once, also in the game that goes on behind the menu; what changes the disc works when the game begins anew, and the page says which it is.
 //
 // The player can listen: a changed value plays the music that it stands for, a press on the option plays it or stops it, and as long the game is silent (music.c).
 // Whoever holds a direction runs through the values, so nothing is loaded, played or kept before the cursor has rested for a moment.
@@ -453,9 +453,12 @@ static void HelpOfOption( char *to, int size )
     if ( *of->content->wrong && !restIn ) {
         snprintf( to, size, "With this choice it cannot be used: %s", of->content->wrong );
     } else if ( !SayMissing( rows[row].of, to, size ) ) {
+        const char *when = !Content_IsAtOnce( of->text, rows[row].of ) ? "It works when the game begins anew."
+                         : MusicOf( rows[row].of, -1 ) ? "You hear it at once." : "It counts from the next text on.";
+
         // the second line, where the maker has left it free, for when it works
         snprintf( to, size, "%s%s%s", option->help, *option->help && strlen( option->help ) <= HELP_LINE ? "\n" : "",
-                  strlen( option->help ) > HELP_LINE ? "" : MusicOf( rows[row].of, -1 ) && Content_MusicOnly( of->text, rows[row].of ) ? "You hear it at once." : "It works when the game begins anew." );
+                  strlen( option->help ) > HELP_LINE ? "" : when );
     }
 }
 

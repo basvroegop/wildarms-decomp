@@ -14,9 +14,14 @@
 #include "loudness.h"
 #include "modfiles.h"
 #include "modmade.h"
+#include "disc.h"
 #include "mods.h"
+#include "modwords.h"
 #include "../include/state.h"
 
+#define SCRIPT_TEXT     6                       // the command of a script that says something (reports/mapdata.md)
+#define BOX_LINES       3                       // that the text box of the field shows
+#define LONGEST_NAME    15                      // letters: "Pleasing Garden"
 #define NEW_TUNE        "disc-M00-0"            // the title's: one hears it at once
 
 /* ===== --check-mods ===== */
@@ -31,7 +36,7 @@ static int CheckValues( int number, const char *path )
     for ( i = 0; of->text && i < of->text->optionCount; i++ ) {
         const modOption_t *option = &of->text->options[i];
 
-        for ( k = 0; k < option->count && !Content_MusicOnly( of->text, i ); k++ ) {
+        for ( k = 0; k < option->count && !Content_IsAtOnce( of->text, i ); k++ ) {
             short       chosen[MOST_OPTIONS];
             content_t   *with;
 
@@ -49,6 +54,98 @@ static int CheckValues( int number, const char *path )
         }
     }
     return wrong;
+}
+
+// Everything on the disc that may have texts in it, with a 0 between the files. scripts: where the maps' begin and end
+static unsigned char *ReadTexts( int *size, int scripts[2] )
+{
+    const discList_t    *list = Disc_Original();
+    unsigned char       *all = NULL, *more;
+    int                 at = 0, i, k;
+
+    for ( i = 0; i < list->count; i++ ) {
+        const discFile_t    *file = &list->files[i];
+        int                 sectors = ( file->size + SECTOR_BYTES - 1 ) / SECTOR_BYTES;
+
+        if ( strstr( file->name, ".STR" ) || strstr( file->name, ".IXA" ) || !( more = realloc( all, at + sectors * SECTOR_BYTES + 1 ) ) ) {
+            continue;                           // films and speech
+        }
+        all = more;
+        for ( k = 0; k < sectors; k++ ) {
+            Disc_ReadOriginal( file->sector + k, all + at + k * SECTOR_BYTES );
+        }
+        if ( strstr( file->name, "CDSTG.BIN" ) ) {
+            scripts[0] = at;
+            scripts[1] = at + file->size;
+        }
+        at += file->size;
+        all[at++] = 0;
+    }
+    *size = at;
+    return all;
+}
+
+static int EightLetters( int code, int digit )
+{
+    return 8;                                   // the longest name that a player can give
+}
+
+// Whether the game says the words of a mod at all, and how the new ones fit.
+static void CheckWords( const mod_t *mod )
+{
+    static wordsText_t  changed;
+    STATE_OUT( "used at once", changed );
+    content_t           *of = mod->content;
+    unsigned char       *all = NULL;
+    int                 size = 0, scripts[2] = { 0, 0 }, lines = 0, broken = 0, names = 0, i, next;
+
+    for ( i = 0; i < mod->text->lineCount; i++ ) {
+        const modLine_t *line = &mod->text->lines[i];
+        int             count;
+
+        if ( line->kind != MOD_WORD ) {
+            continue;
+        }
+        all = all ? all : ReadTexts( &size, scripts );
+        count = all ? Words_Count( line->what, all, size - 1 ) : 0;
+        if ( count ) {
+            printf( "  \"%s\" becomes \"%s\": in %d place%s\n", line->what, line->with, count, count == 1 ? "" : "s" );
+        } else {
+            ModText_Fault( mod->text, line->line, 0, "the game never says \"%.60s\"", line->what );
+        }
+    }
+    if ( !all || !of->wordCount ) {
+        free( all );
+        return;
+    }
+    Words_SetForce( &of, 1 );
+    for ( i = 0; i < size; i = next + 1 ) {
+        int isScript = i >= scripts[0] && i < scripts[1];
+
+        for ( next = i; all[next] && all[next] < 0xFD; next++ ) {
+            if ( isScript && all[next] == SCRIPT_TEXT && ( all[next + 1] < '0' || all[next + 1] > '9' ) ) {
+                i = next + 1;                   // the text begins here: as a code of a text it has a digit behind it
+            }
+        }
+        if ( next - i < 2 || !Words_Change( all + i, isScript ? WORDS_ROOM : 0, BOX_LINES, EightLetters, NULL, &changed ) ) {
+            continue;
+        }
+        lines += changed.moreLines > 0;
+        broken += changed.broken;
+        names += !isScript && next - i <= LONGEST_NAME + 1 && changed.length > LONGEST_NAME + 1;
+    }
+    Words_SetForce( NULL, 0 );
+    free( all );
+    if ( lines ) {
+        printf( "  %d text%s one line more or several, and the game waits for the button there once more\n", lines, lines == 1 ? " gets" : "s get" );
+    }
+    if ( broken ) {
+        printf( "  a word is longer than a line of the text box, which has room for %d letters: it is broken in the middle\n", WORDS_ROOM );
+    }
+    if ( names ) {
+        printf( "  %d name%s longer than %d letters, the most that the game's own have: in a menu it may run into what stands beside it\n", names,
+                names == 1 ? " gets" : "s get", LONGEST_NAME );
+    }
 }
 
 static void PrintPiece( const musicPiece_t *of )
@@ -91,10 +188,13 @@ int Mods_Print( void )
         }
         snprintf( path, sizeof( path ), "%s/%s", Mods_Folder(), mod->name );
         if ( text && *of->wrong ) {
-            Content_LoadMusic( mod->content, path, mod->text, mod->chosen );        // for its mistakes, which nobody has looked for then
+            Content_LoadAtOnce( mod->content, path, mod->text, mod->chosen );        // for its mistakes, which nobody has looked for then
         }
         if ( text && !ModText_FirstFault( text, 1 ) ) {
             cannot |= CheckValues( i, path ) > 0;
+        }
+        if ( text ) {
+            CheckWords( mod );
         }
         for ( k = 0; text && k < text->faultCount; k++ ) {
             printf( "  " MOD_TEXT ", line %d: %s%s\n", text->faults[k].line, text->faults[k].text, text->faults[k].isFatal ? "" : " (the rest works)" );
