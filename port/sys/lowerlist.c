@@ -30,7 +30,8 @@
 #define VALUE_MOST      24                      // from one value there to the next, and from one member
 #define ORDER_MOST      72
 #define BAR_W           5
-#define ROW_LEAST       33                      // when that is enough for all rows to be there at once,
+#define ROW_LEAST       34                      // when that is enough for all rows to be there at once,
+#define ROW_SWITCH      33                      // or this below the higher head: then all of the equipment is
 #define ROW_USUAL       40                      // and of a longer list
 #define ROW_MOST        48
 #define CHOSEN          0xFFE070
@@ -102,7 +103,7 @@ static layout_t LayOut( const lowerSheet_t *to )
     how.x = ( hasNotes ? NOTES_W + 2 * GAP : GAP ) * by;
     how.w = to->w - how.x - GAP * by;
     how.rowH = how.h / ( used ? used : 1 );
-    how.rowH = how.rowH < ROW_LEAST * by ? ROW_USUAL * by : how.rowH > ROW_MOST * by ? ROW_MOST * by : how.rowH;
+    how.rowH = how.rowH < ( asked.canSwitch ? ROW_SWITCH : ROW_LEAST ) * by ? ROW_USUAL * by : how.rowH > ROW_MOST * by ? ROW_MOST * by : how.rowH;
     if ( how.rows * how.rowH > how.h ) {
         how.w -= ( BAR_W + 1 ) * by;
     }
