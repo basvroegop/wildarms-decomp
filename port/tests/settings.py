@@ -265,7 +265,7 @@ def file_order():
                    fieldzoom='--field-zoom=original', worldzoom='--world-zoom=original', resolution='--resolution=1',
                    smooth='--smooth', dithering='--dither', sixty='--no-sixty', buttons='--buttons=playstation', volume='--volume=9',
                    battle='--no-quick-battle', battlespeed='--battle-speed=1',
-                   enemyhp='--enemy-hp=off', itemfix='--no-item-fix', forward='--fast-forward=off',
+                   enemyhp='--enemy-hp=off', enemyweakness='--enemy-weakness=off', itemfix='--no-item-fix', forward='--fast-forward=off',
                    speedbutton='--speed-button=r3', speedbutton2='--speed-button2=tab', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
                    quicksavebutton='--quick-save-button=l3', quicksavebutton2='--quick-save-button2=f5',
                    quickloadbutton='--quick-load-button=l3', quickloadbutton2='--quick-load-button2=f9',

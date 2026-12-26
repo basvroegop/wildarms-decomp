@@ -102,7 +102,7 @@ def place_of(name):
 
 
 def enemies(ram):
-    """[{hp, most, id, x, y}] of the monsters; x and y: where the game puts the number of a hit (include/main/btl_local.h)"""
+    """[{hp, most, id, x, y, at}] of the monsters; at: its btlUnit_t; x and y: where the game puts the number of a hit (include/main/btl_local.h)"""
     ctx = word(ram, 'I', place_of('btlCtx'))[0]
     groups, found = ctx + 0x50, []
     for i in range(word(ram, 'i', groups)[0]):
@@ -112,7 +112,7 @@ def enemies(ram):
             number = word(ram, 'B', unit + 0x1D0)[0]
             x, y = word(ram, '2h', word(ram, 'I', place_of('btlObjs'))[0] + number * 0xA94 + 0x54)
             hp, most = word(ram, '2i', unit + 0xC)
-            found.append(dict(hp=hp, most=most, id=number, x=x, y=y))
+            found.append(dict(hp=hp, most=most, id=number, x=x, y=y, at=unit))
     return found
 
 
@@ -247,20 +247,20 @@ def blow():
     return '; '.join(text)
 
 
-def begin():
+def begin(encounter=GOBLINS, option=ALWAYS):
     """from the first picture of the battle to the map after it"""
     frames = {0: range(295, 1100, 14), 1: range(295, 720, 7)}   # by how it ends: won, run away
     FIGHTING = 6, 7, 8, 11, 12, 13, 14, 15, 16      # BTL_STATE_*: the enemies stand there, and nobody has won
 
     def one(job):
-        end, option, *bars = job
-        name = 'begin-%d-%s%d' % (end, option.strip('-'), len(bars))
-        paths = [OUT / ('%s-%d.%s' % (name, frame, 'png' if option == '--shot' else 'ram')) for frame in frames[end]]
-        run(name, 'end', option + '=' + ','.join('%d:%s' % pair for pair in zip(frames[end], paths)), *bars, slot=0, encounter=GOBLINS, backdrop=5,
+        end, look, *bars = job
+        name = 'begin-%d-%s%d' % (end, look.strip('-'), len(bars))
+        paths = [OUT / ('%s-%d.%s' % (name, frame, 'png' if look == '--shot' else 'ram')) for frame in frames[end]]
+        run(name, 'end', look + '=' + ','.join('%d:%s' % pair for pair in zip(frames[end], paths)), *bars, slot=0, encounter=encounter, backdrop=5,
             end=end)
         found = []
         for path in paths:
-            if path.exists() and option == '--shot':
+            if path.exists() and look == '--shot':
                 found.append(take(path))
             elif path.exists():
                 ram = take(path)
@@ -268,7 +268,7 @@ def begin():
                 found.append(isBattle and word(ram, 'h', word(ram, 'I', place_of('btlCtx'))[0] + 2)[0])
         return found
 
-    jobs = [(end, *kind) for end in (0, 1) for kind in (('--shot',), ('--shot', ALWAYS), ('--dump',))]
+    jobs = [(end, *kind) for end in (0, 1) for kind in (('--shot',), ('--shot', option), ('--dump',))]
     found, text = list(POOL.map(one, jobs)), []
     for end, what in enumerate(('won', 'run away')):
         plain, barred, states = found[end * 3:end * 3 + 3]
@@ -277,8 +277,8 @@ def begin():
         first, last = fights.index(True), len(fights) - 1 - fights[::-1].index(True)
         # what is on the screen is two pictures older than the memory
         assert any(shown) and not any(shown[:first]) and not any(shown[last + 2:]) and len(states) > last + 3 and not states[-1], (
-            '%s: states %s, bars %s' % (what, states, [int(there) for there in shown]))
-        text.append('%s: they stand there from frame %d to %d, bars from %d to %d' % (
+            '%s: states %s, shown %s' % (what, states, [int(there) for there in shown]))
+        text.append('%s: they stand there from frame %d to %d, shown from %d to %d' % (
             what, frames[end][first], frames[end][last], frames[end][shown.index(True)], frames[end][len(shown) - 1 - shown[::-1].index(True)]))
     return '; '.join(text)
 
