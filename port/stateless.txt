@@ -86,3 +86,4 @@ port/sys/statetest.c     for tests
 port/sys/twins.c         for tests
 port/sys/typing.c        while the menu is open
 port/sys/window.c        the window
+port/sys/makechip.c      of a chip that no game plays on, for music that is made

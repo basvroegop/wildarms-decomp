@@ -1,0 +1,18 @@
+# Music of Wild Arms 2 in this game. There is nothing of that game in here but the places of its music.
+#
+# The disc is your own: the first one of the American release, as an image (the .bin of a BIN/CUE). Put it beside this file, or into the folder "mods".
+
+name    Music of Wild Arms 2
+version 1.0
+about   The music of Wild Arms 2 in this game, from your own disc of it.
+
+disc    wa2 = SCUS_944.84 ; title Wild Arms 2, disc 1 ; echo 3 0x2000
+
+piece   battle = wa2:SYS/SYSSND.BIN ; bank 0x10860 ; samples 0x10F60 ; tunes 0x29AE0 ; tune 0
+
+option  Ordinary battles
+help    What plays in most battles.
+for     tune-DCE85F3C
+value   This game's
+value   Battle = battle
+default Battle
