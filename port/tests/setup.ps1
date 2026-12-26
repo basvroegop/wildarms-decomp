@@ -65,8 +65,8 @@ function Edit-List([string]$folder, [string]$version, [string]$more = '') {
 
 function Remove-Links([string]$folder) { cmd /c "if exist `"$folder`" rd /s /q `"$folder`"" }      # rd takes a link away, and not what it leads to
 
-# every file with its checksum, to compare
-function Tree([string]$folder) { (Get-ChildItem -Recurse -File $folder | ForEach-Object { $_.FullName + ' ' + (Get-FileHash $_.FullName).Hash }) -join "`n" }
+# every file with its checksum, to compare; not the log that a building leaves which has failed
+function Tree([string]$folder) { (Get-ChildItem -Recurse -File $folder | Where-Object { $_.FullName -notmatch '\\setup-work\\' } | ForEach-Object { $_.FullName + ' ' + (Get-FileHash $_.FullName).Hash }) -join "`n" }
 
 $more = @(); if ($Jobs) { $more = @("--jobs=$Jobs") }
 foreach ($test in $Tests -split ',') {
@@ -128,7 +128,8 @@ foreach ($test in $Tests -split ',') {
         $process = Start-Setup (@("--disc=$Disc", "--to=$In\stop") + $more)
         while ($process.StandardOutput.ReadLine() -notmatch ' of 58') { }
         Start-Sleep 2
-        if (@(Ours).Count -lt 2) { throw 'nothing runs' }
+        $until = (Get-Date).AddSeconds(10)                                  # each compiler runs for a third of a second, so one look may miss them
+        while (@(Ours).Count -lt 2) { if ((Get-Date) -gt $until) { throw 'nothing runs' } }
         Wants (Setup @("--disc=$Disc", "--to=$In\stop")) 'building the game in this folder already'
         $keys = Start-Process powershell -PassThru -Wait -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -StopId $($process.Id)"
         if ($keys.ExitCode) { throw 'Ctrl+C cannot be sent' }

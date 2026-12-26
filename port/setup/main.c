@@ -143,7 +143,7 @@ static int RemoveInTerminal( const char *folder, int withDisc )
         return 1;
     }
     Desktop_DataFolder( data );
-    printf( "Holmcross %s has been removed: %d files%s%s.\n", plan.version, plan.files, *plan.entry ? ", and " : "", plan.entry );
+    printf( "Holmcross %s has been removed: %d files.%s%s%s\n", plan.version, plan.files, *plan.entry ? " " : "", plan.entry, *plan.entry ? " too." : "" );
     if ( plan.others ) {
         printf( "%d other files or folders are as they were: %s%s\n", plan.others, plan.otherNames, plan.others > 4 ? ", ..." : "" );
     }
