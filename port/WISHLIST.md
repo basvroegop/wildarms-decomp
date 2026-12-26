@@ -118,7 +118,7 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 ## Dual screen
 
 For handhelds with two screens, with the Android port (`STUDY-ANDROID.md`, which says what is shown when): the game on one, and the map, the party's state or
-the menu on the other. The map is ready for it: `MapDraw` (`port/sys/mapdraw.c`) draws into a buffer
+the menu on the other. In a battle (user, 2026-12-26) the ring of commands and the HP of the party and the monsters are below, and on the maps the plan, as large as it goes. The map is ready for it: `MapDraw` (`port/sys/mapdraw.c`) draws into a buffer
 of any size and does not know where that is shown.
 
 ## Quick battle transition
