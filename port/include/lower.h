@@ -70,7 +70,7 @@ typedef struct {
     int         canGoBack;
     int         isAll;                          // the targets are chosen together
     int         canTrade, isTrading;            // two of the list can change places; and the next one that is tapped is to
-    int         canSwitch;                      // the same window for the next member
+    int         canSwitch;                      // the same window for the next member; 2: but not while one is held to change places
 } lowerAsked_t;
 
 typedef enum {

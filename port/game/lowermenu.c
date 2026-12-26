@@ -166,7 +166,10 @@ static s32 CanTrade( const menuWindow_t *win )
 
 static s32 CanSwitch( const menuWindow_t *win )
 {
-    return partySize > 1 && ( ( IsSpells( win ) && win->mode == SKILL_IS_CHOSEN ) || IsIn( win, mainMenuWindows, MENU_EQUIP ) || IsIn( win, mainMenuWindows, MAINWIN_EQUIP_LIST )
+    if ( partySize > 1 && IsSpells( win ) ) {
+        return win->mode == SKILL_IS_CHOSEN ? 1 : 2;
+    }
+    return partySize > 1 && ( IsIn( win, mainMenuWindows, MENU_EQUIP ) || IsIn( win, mainMenuWindows, MAINWIN_EQUIP_LIST )
                               || IsIn( win, mainMenuWindows, MENU_AUTO_BATTLE ) || IsIn( win, mainMenuWindows, MENU_STATUS ) );
 }
 

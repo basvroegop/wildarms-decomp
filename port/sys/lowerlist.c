@@ -30,7 +30,7 @@
 #define VALUE_MOST      24                      // from one value there to the next, and from one member
 #define ORDER_MOST      72
 #define BAR_W           5
-#define ROW_LEAST       34                      // when that is enough for all rows to be there at once,
+#define ROW_LEAST       33                      // when that is enough for all rows to be there at once,
 #define ROW_USUAL       40                      // and of a longer list
 #define ROW_MOST        48
 #define CHOSEN          0xFFE070
@@ -117,7 +117,7 @@ static layout_t LayOut( const lowerSheet_t *to )
     if ( HasYes() ) {
         PutButton( &how, to, ON_YES, to->w / by - YES_W - GAP, foot, YES_W, FOOT_H );
     }
-    if ( asked.canSwitch ) {
+    if ( asked.canSwitch == 1 ) {
         PutButton( &how, to, ON_PREVIOUS, GAP, by, SWITCH_W, HEAD_SWITCH_H );
         PutButton( &how, to, ON_NEXT, to->w / by - SWITCH_W - GAP, by, SWITCH_W, HEAD_SWITCH_H );
     }
@@ -159,17 +159,19 @@ static void RunOn( void )
     }
 }
 
-// The list goes along with the cursor: by as many rows when that goes from page to page, and at least until all of it can be seen.
+// The list goes along with the cursor when that can no longer be seen: by as many rows when it goes from page to page, and at least until all of it can be
+// seen. So it stays under a finger that has brought the cursor there.
 static void Follow( const lowerSheet_t *to )
 {
     layout_t    how = LayOut( to );
-    int         row = list.chosen / list.cols, moved = row - lastChosen / list.cols, isNew = list.which != lastWhich, top;
+    int         row = list.chosen / list.cols, moved = row - lastChosen / list.cols, isNew = list.which != lastWhich, isSeen, top;
 
     if ( isNew ) {                              // as the game's own window begins
         offset = list.top / list.cols * how.rowH;
         speed = 0;
     } else if ( list.chosen != lastChosen ) {
-        offset = how.offset + ( moved > 1 || moved < -1 ? moved * how.rowH : 0 );
+        isSeen = row * how.rowH >= how.offset && ( row + 1 ) * how.rowH - GAP * to->by <= how.offset + how.h;
+        offset = how.offset + ( isSeen || ( moved >= -1 && moved <= 1 ) ? 0 : moved * how.rowH );
         speed = 0;
     }
     if ( isNew || hasBeenAway || list.chosen != lastChosen ) {
@@ -234,7 +236,7 @@ static int WidthOfPart( const lowerOption_t *of, int i )
 static void DrawOption( const lowerSheet_t *to, const lowerOption_t *of, int w, int h, int areBelow )
 {
     int     by = to->by, x = 7 * by, y = ( h - MENU_LETTER_H * by ) / 2, all = 0, i;
-    int     large = ( h / by - 8 ) / 12 * by;   // of an icon
+    int     large = ( h / by - 7 ) / 12 * by;   // of an icon
 
     if ( !of->isThere ) {
         Lower_Fill( to, 0, 0, w, h, LOWER_BACK );

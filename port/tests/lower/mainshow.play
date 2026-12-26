@@ -1,0 +1,18 @@
+# mainshow.play -- included by mainorders.play: what the main menu can change: the party, the items, the skills and the settings, each a sum
+let i = 0
+let sum = 0
+loop 43                                         # the party and the three
+    show gameState+8+i:4
+    let i = i + 4
+end
+let i = 0
+loop 24                                         # the first items, and how many
+    show gameState+0x174+i:1 gameState+0x274+i:1
+    let i = i + 1
+end
+let i = 0
+loop 8                                          # ARMs, Fast Draws, spells
+    show gameState+0x374+i:4 gameState+0x3a4+i:4 gameState+0x3c4+i:4
+    let i = i + 4
+end
+show gameSettings:4 gameSettings+4:4 gameState+0x434:4 gameState+0x438:4 gameState+0x43c:4

@@ -115,7 +115,7 @@ static void DrawMember( const lowerSheet_t *to, const part_t *part, int x, int y
     Lower_Write( to, left, y + 5 * by, LETTERS_WHITE, of->name );
     Lower_WriteHp( to, right, y + 16 * by, of->hp, of->maxHp );
     Lower_Bar( to, left, y + 28 * by, ( part->w - 38 ) * by, 5 * by, of->maxHp > 0 ? (float)of->hp / of->maxHp : 0 );
-    Lower_Write( to, left, y + 33 * by, LETTERS_WHITE, "MP" );
+    Lower_Write( to, left - 3 * by, y + 33 * by, LETTERS_WHITE, "MP" );      // three figures and three of them fit behind it
     Lower_WriteHp( to, right, y + 33 * by, of->mp, of->maxMp );
     snprintf( text, sizeof( text ), "Lv %d", of->level );
     Lower_Write( to, left, y + 45 * by, LETTERS_WHITE, text );

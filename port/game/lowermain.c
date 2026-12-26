@@ -59,12 +59,21 @@ static s32 Focus( void )
     return -1;
 }
 
+// A whole screen that was opened from the main menu, which itself may have closed: for the buttons, the icons and the windows, the Magic Map, and "Load".
+static s32 IsScreen( void )
+{
+    if ( !( runFlags & RUNF_SCREEN ) || ( runFlags & RUNF_BATTLE ) || screenDepth < 1 ) {
+        return 0;
+    }
+    return mainMenuRing.state != 0 || screenStack[1] == MSCREEN_MAGIC_MAP || ( screenStack[1] == MSCREEN_CARD_SAVE && saveScreenMode == SAVEMODE_LOAD );
+}
+
 lowerMainKind_t LowerMain_Kind( void )
 {
     s32 which;
 
-    if ( ( lowerTakes & TAKES_MENU ) && ( runFlags & RUNF_SCREEN ) && !( runFlags & RUNF_BATTLE ) && mainMenuRing.state != 0 ) {
-        return MAIN_ABOVE;                      // the screens for the buttons, the icons and the windows
+    if ( ( lowerTakes & TAKES_MENU ) && IsScreen() ) {
+        return MAIN_ABOVE;
     }
     switch ( LowerMenu_Now() ) {
     case MENU_OF_PARTY:

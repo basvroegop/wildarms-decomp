@@ -1,0 +1,61 @@
+# mainplaces.play -- on the map of the world, by finger: the Magic Map, which is a screen above; and the spell "Teleport", whose places ask for a second tap     slot=N name=PATH and largemaps/toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+include port/tests/lower/full.play
+wait 60
+let ring : mainMenuRing:s2
+let mp : gameState+0x84:2
+let before = mp
+let wasX = leaderX
+finger-lower menu
+until ring == 1 max 60
+wait 30
+finger-lower icon 0
+wait 12
+loop 10
+    press down
+end
+finger-lower line 20                            # "Magic Map"
+wait 12
+finger-lower yes
+until screens == 1 max 100
+wait 60
+shot $name-map.png
+finger-lower key 0x2000
+until screens == 0 max 100
+wait 90
+if ring != 0
+    fail the menu has come back
+end
+finger-lower menu
+until ring == 1 max 60
+wait 30
+finger-lower icon 1
+wait 12
+finger-lower card 2
+wait 12
+loop 23
+    press down
+end
+finger-lower line 47                            # "Teleport"
+wait 20
+shot-lower $name-places-lower.png
+finger-lower line 1
+wait 20
+if changing != 0
+    fail one tap has gone to another place
+end
+if mp != before
+    fail one tap has used the spell
+end
+finger-lower line 1
+until leaderX != wasX max 1000                   # and the magic has carried them away
+wait 200
+shot-lower $name-there-lower.png
+if mp == before
+    fail the spell has cost nothing
+end
+if ring != 0
+    fail the menu is still open
+end
+stop

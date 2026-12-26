@@ -5,7 +5,8 @@
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=8 runs so many games at a time (else one).
 
-    same_...    with it, also in a shape of its own, the game is the same: memory, video memory, log and length
+    same_...    with it, also in a shape of its own, the game is the same: memory, video memory, log and length. In the field the main menu is opened, and it is on "In-game"
+                for that: below it is another picture, which has a test of its own, mainmenu.py
     above       of the pictures above only those of a battle change by it, and there the menu is gone and the party's names and HP. The arrow at a target, the numbers of
                 the hits and the messages (a skill's name, what a victory brings) are where they were. The menu is below, with the small icons, and the messages are not
     enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
@@ -99,10 +100,11 @@ def part(rows, y0, y1):
 # ===== The game above =====
 
 KINDS = {'on': ON, 'on, upright': ('--second=480x854', '--second-screen')}
+INGAME = '--main-menu=ingame'
 
 
 def same_field():
-    return resolution.same('field', KINDS)
+    return resolution.same('field', {name: (*options, INGAME) for name, options in KINDS.items()})
 
 
 def same_menus():
@@ -122,7 +124,7 @@ def same_title():
 
 
 def above():
-    jobs = [(scene, name, options) for scene in ('field', 'menus', 'title') for name, options in (('off', ()), ('on', ON))]
+    jobs = [(scene, name, options) for scene in ('field', 'menus', 'title') for name, options in (('off', ()), ('on', (*ON, INGAME)))]
 
     def one(job):
         scene, name, options = job
