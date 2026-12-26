@@ -64,6 +64,14 @@ int Record_IsOn( void )
     return film != NULL;
 }
 
+// A film does not show who touches the second screen: whoever edits it can put a mark there (port/media/make.py).
+void Record_Finger( int isDown, int x, int y )
+{
+    if ( lower ) {
+        Log_Always( "record: finger %s at %d %d in picture %d", isDown ? "down" : "up", x, y, pictures );
+    }
+}
+
 int Record_HasLower( void )
 {
     return lower != NULL;

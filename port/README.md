@@ -2400,7 +2400,7 @@ script that differ only in what is on the screen can be laid side by side.
 - A picture is a PPM of 4 x 4 dots for one of the console's (3 x 3 at 3 x), with all that the player sees: pages, signs, bars, the pictures between of "60 fps". The first one says how large all of them are.
 - That is 300 MB a second at 16:9, so `FILE` should be a pipe: `mkfifo f; ffmpeg -framerate 60000/1001 -f image2pipe -c:v ppm -i f ... & build/port/wildarms --headless --fast --record=f ...`
 - Fast forward and the speed of battles are in the film as the player sees them: the pictures in between are left out and the music keeps its pace.
-- With a second screen (`--second=1240x1080 --second-screen`) its pictures go to `FILE.lower`, as many of them and each complete.
+- With a second screen (`--second=1240x1080 --second-screen`) its pictures go to `FILE.lower`, as many of them and each complete. The log says where a finger touches it and in which picture; `make.py` puts a light spot there.
 - `along right 100 up 60` in a script walks as somebody with a pad does: each direction held without a gap, the next one pressed just before the last is let go. `walk` and `go` steer by single dots and look like it.
 - `port/tests/record.py` looks whether all of that is so.
 

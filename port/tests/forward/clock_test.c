@@ -77,6 +77,11 @@ static void Frame( int blanks, int late, int to )
     Expect( i >= ( blanks - 1 ) * LINES_PER_FRAME && i <= ( blanks + passed + 1 ) * LINES_PER_FRAME, "wrong lines" );
 }
 
+// no film is made here (record.c)
+void Record_VBlank( void )
+{
+}
+
 int main( void )
 {
     static const long long starts[] = {     // seconds: now, before 2^31 and 2^32 lines and 2^32 microseconds, days, months

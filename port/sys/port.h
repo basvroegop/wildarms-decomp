@@ -711,6 +711,7 @@ int  Record_Start( const char *path );              // record.c: a film of what 
 void Record_Stop( void );
 int  Record_IsOn( void );
 int  Record_HasLower( void );                       // and one of the second screen
+void Record_Finger( int isDown, int x, int y );     // for the log, while there is one
 void Record_VBlank( void );                         // before the next one
 
 extern int  windowOpen, windowFull, windowWhole, windowKeyboard;

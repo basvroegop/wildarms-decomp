@@ -1,7 +1,10 @@
 """scenes.py -- what make.py makes: for each heading of the text the films and pictures, how they are played and what they show"""
 import shutil
 import sys
+import time
 from pathlib import Path
+
+from PIL import Image
 
 from pictures import FONT, both, enlarged, rows
 
@@ -354,12 +357,40 @@ def two_world(job):
     on_two(job, base, (330, '06/world', 'The world above, its map below'))
 
 
-@scene('06/battle', 'A battle on two screens: the figures above, menu, party and enemies below', 'second_battle', options=BOTH + ' --idle-in-menus',
-       names=dict(slot=0, encounter=77, backdrop=1, seed=7))
+@scene('06/battle', 'A battle with a finger on the lower screen: the ring, a target, a list of spells that is drawn along, and the speed; the light spot is where the finger is', 'second_battle',
+       options=BOTH + ' --idle-in-menus', names=dict(slot=0, encounter=77, backdrop=1, seed=7))
 def two_battle(job):
     base = job.run()
     job.both(base, master=1)
-    on_two(job, base, (40, '06/battle', 'The menu of a battle on the lower screen'), (330, '06/battle-skill', 'A skill is chosen'), (600, '06/battle-action', 'Everybody acts'))
+    on_two(job, base, (640, '06/list', 'Spells, large enough for a finger'), (20, '06/battle', 'The menu of a battle on the lower screen'), (680, '06/target', 'Who is it for: a tap on a card'),
+           (1040, '06/action', 'Everybody acts'))
+
+
+@scene('06/phone', 'A phone without a controller, 20:9: buttons on the screen')
+def phone(job):
+    import touch
+    import make
+    if make.LOOK:
+        return
+    touch.OUT.mkdir(parents=True, exist_ok=True)
+    touch.deck.build_shim()
+    for name, what, card, names, aspect, finger in (
+            ('field', 'over a picture as wide as the screen, with a thumb on the directions', CARD2, CENTOUR | dict(fights=0), 'screen', 1),
+            ('battle', 'beside the picture of a battle in the original\'s shape', BEST, place() | dict(fights=1, encounter=77, backdrop=1, seed=7), '4:3', 0)):
+        file = touch.OUT / ('media-%s.mcd' % name)
+        shutil.copy(make.CARDS / (card + '.mcd'), file)
+        game = touch.Phone('media-' + name, '--touch=always', '--aspect=' + aspect, '--resolution=4', '--fill-strips', '--sixty', *SEEN.split(), card=file,
+                           play=','.join(['port/media/phone.play', *('%s=%s' % pair for pair in names.items())]))
+        try:
+            game.wait('it stands', limit=90)
+            if finger:
+                x, y = game.places()['pad']
+                game.finger('down', x + 70, y)
+                time.sleep(0.4)
+            job.picture(Image.open(game.shot('media-' + name)).convert('RGB'), '06/phone-' + name, 'A phone without a controller, 20:9: buttons on the screen, ' + what)
+            game.end()
+        finally:
+            game.stop()
 
 
 # ===== 11: achievements =====
