@@ -17,7 +17,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
-| Dual screen | user, 2026-12-23 | only once there is an Android port |
+| Dual screen | user, 2026-12-23 | with the Android port, its third lane: `STUDY-ANDROID.md` |
 
 ## Settings menu in the game
 
@@ -117,7 +117,7 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 
 ## Dual screen
 
-For handhelds with two screens, once there is an Android port (not planned yet): the game on one, and the map, the party's state or
+For handhelds with two screens, with the Android port (`STUDY-ANDROID.md`, which says what is shown when): the game on one, and the map, the party's state or
 the menu on the other. The map is ready for it: `MapDraw` (`port/sys/mapdraw.c`) draws into a buffer
 of any size and does not know where that is shown.
 
@@ -180,7 +180,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 |---|---|---|
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | **done** (2026-12-26): "Shops and inns", off at first; see below |
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
-| port 6 | Android, with two screens | needs the 64-bit program, which is there |
+| port 6 | Android, with two screens, first of all on an AYN Thor | studied (2026-12-26): `STUDY-ANDROID.md`, with six lanes. The game itself plays the same there, without a window |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
 | installer | It builds the game on the player's machine, from their own disc | **done** (2026-12-26), but for a try on a Deck and Apple's warning: `STUDY-INSTALLER.md`. Whether and where the downloads are published is the user's decision |
 

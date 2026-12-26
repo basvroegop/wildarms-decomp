@@ -26,7 +26,7 @@ def since(tags):
     for tag in tags:
         name, _, number = tag.partition('=')
         if name in ('introduced', 'introduced-arm64'):
-            level = int(number)
+            level = int(number) if number.isdigit() else 34             # a new one under its name: U and later
     ours = not NOT_FOR_APPS & set(tags) or 'arm64' in tags
     return level, ours
 
@@ -34,12 +34,13 @@ def since(tags):
 def names(text):
     """[(version, the one before it, [(name, whether a variable)])] of a list of bionic's"""
     versions, version, kept = [], None, False
+    text = re.sub(r'extern "C\+\+" \{.*?\};', '', text, flags=re.S)
     for line in text.splitlines():
         code, _, comment = line.partition('#')
         code, tags = code.strip(), comment.split()
         if code.endswith('{'):
             version, (level, ours) = code[:-1].strip(), since(tags)
-            kept = ours and level <= api and version not in ('LIBC_PRIVATE', 'LIBC_PLATFORM', 'LIBC_DEPRECATED')
+            kept = ours and level <= api and not version.endswith(('_PRIVATE', '_PLATFORM', '_DEPRECATED'))
             found = []
         elif code.startswith('}'):
             if kept:

@@ -30,11 +30,18 @@
 // so no file of ours ever gets that number.
 static int  root = ROOT;
 
+// An app on Android may go through "/" and not read it (read in Android's rules, not tried on a device), and to begin a path there no more is needed.
+#ifdef __ANDROID__
+#define ROOT_HOW    ( O_PATH | O_DIRECTORY | O_CLOEXEC )
+#else
+#define ROOT_HOW    ( O_RDONLY | O_DIRECTORY | O_CLOEXEC )
+#endif
+
 #define Folder( number )    ( (number) == ROOT ? root : (int)( number ) )
 
 __attribute__(( constructor )) static void OpenRoot( void )
 {
-    root = open( "/", O_RDONLY | O_DIRECTORY | O_CLOEXEC );
+    root = open( "/", ROOT_HOW );
 }
 
 extern char **environ;

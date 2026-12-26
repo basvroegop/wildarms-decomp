@@ -258,7 +258,7 @@ controllers, settings, save states, mods, maps, achievements. A package for Linu
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/Holmcross-linux64.tar.gz
 
-**With zig alone**, on a player's machine: "Setup" below.
+**With zig alone**, on a player's machine: "Setup" below. **For Android** the program compiles too, and plays the same without a window; there is no app yet: `STUDY-ANDROID.md`.
 
 ### The program for Windows
 
@@ -2150,7 +2150,8 @@ Ideas for after that, all optional: `WISHLIST.md`.
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
   desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs,
-  `Dockerfile.zig` zig, for the one for Windows, `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac.
+  `Dockerfile.zig` zig, for the one for Windows, `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac, `Dockerfile.android` one that knows Android.
+- `port/android/`: what zig lacks for Android, made of Android's open source; see `STUDY-ANDROID.md`.
 - `port/names.txt`: where everything of the game lies in the console's memory ("Build and run").
 - `port/layout.ld`: where the variables lie (decision 3).
 - `port/include/psyq/`: the port's own headers in place of Sony's; its `README.md` says how to compare the two.
