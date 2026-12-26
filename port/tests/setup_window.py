@@ -198,7 +198,14 @@ def comes_and_goes():
     setup.tell('plug 054c 0ce6 DualSense Wireless Controller')
     setup.press(UP)
     shot('pad-6-sony')
-    setup.press(B)
+    # as on a Steam Deck's desktop, where each button comes as a key too: one step up from the first of the two choices is the folder, two are the disc image
+    setup.tell('button %d 1' % UP)
+    do('xdotool', 'key', 'Up')
+    setup.tell('button %d 0' % UP)
+    time.sleep(0.3)
+    setup.press(A)
+    wait('Where the game goes')
+    setup.press(B, B)
     setup.tell('button %d 1' % A)                       # Quit, at once
     setup.ends()
 

@@ -1,6 +1,7 @@
 Holmcross, a native port of Wild Arms (USA, SCUS-94608) for Linux: test version, the whole game from the logos on
 
 1. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into this folder.
+   Holmcross Setup has seen to that already: the game knows from it where the image is.
 2. Start "Holmcross": it is the program itself and starts full screen.
 3. To have it in Steam: run add-to-steam.sh once (in the file manager: double-click, Execute). Or right-click the
    file "Holmcross" and choose "Add to Steam".

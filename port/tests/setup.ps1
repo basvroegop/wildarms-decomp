@@ -3,7 +3,7 @@
 #     powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1 -Download FOLDER -Disc FILE -In FOLDER [-Jobs 6] [-Tests plain,again,...]
 #
 # Everything it writes is in the folder -In, which has to be a new one; only plain leaves something there, the game.
-param([string]$Download, [string]$Disc, [string]$In, [int]$Jobs = 0, [string]$Tests = 'plain,words,stop,again,held,long', [int]$StopId = 0)
+param([string]$Download, [string]$Disc, [string]$In, [int]$Jobs = 0, [string]$Tests = 'plain,words,place,window,stop,again,held,long', [int]$StopId = 0)
 $ErrorActionPreference = 'Stop'
 if ($StopId) {      # started by the test stop below, for this gives up its own console: Ctrl+C in that of another program
     Add-Type -Namespace Console -Name Keys -MemberDefinition @'
@@ -70,6 +70,32 @@ foreach ($test in $Tests -split ',') {
         icacls "$In\closed" /remove:d '*S-1-1-0' | Out-Null
         Wants $text 'the system does not allow it'
         if (Test-Path "$In\x") { throw 'it has made a folder' }
+    }
+    'place' {           # the game reads the disc image from where it lies, and says so when it is gone
+        $file = "$game\disc.txt"; $kept = [IO.File]::ReadAllText($file)
+        if (-not $kept.Contains($Disc.Replace('\', '/'))) { throw $kept }
+        $check = { $said = & "$game\Holmcross.exe" --headless --fast --frames=2 --card1=none --card2=none --settings=none --no-mods 2>&1 | Out-String; $script:code = $LASTEXITCODE; $said }
+        $ErrorActionPreference = 'Continue'
+        $said = & $check; if ($script:code) { throw $said }
+        [IO.File]::WriteAllText($file, $kept.Replace([IO.Path]::GetFileName($Disc), 'gone.bin'))
+        $said = & $check
+        [IO.File]::WriteAllText($file, $kept)
+        $ErrorActionPreference = 'Stop'
+        if ($script:code -eq 0 -or -not $said.Contains('is not where it was')) { throw $said }
+    }
+    'window' {          # the pages, drawn into memory; no window is opened (port/setup/rehearse.c)
+        $script = "$In\script.txt"; $shots = "$In\shots"; New-Item -ItemType Directory -Force $shots, "$In\fonts", "$In\pages" | Out-Null
+        # A system folder, for an administrator too. Should Setup not refuse it, it still could not build anything: that download has only the letters.
+        Copy-Item "$Download\files\font.ttf", "$Download\files\letters.xz" "$In\fonts"
+        [IO.File]::WriteAllText($script, "press accept`nuntil message 0`nshot $shots\1-system.ppm`npress accept`nuntil home 0`n")
+        foreach ($folder in 'C:\Windows\holmcross-test', 'C:\Windows\System32\holmcross-test', 'c:/windows/temp/../holmcross-test', 'C:\') {
+            $text = Setup @("--script=$script", "--from=$In\fonts", "--disc=$Disc", "--to=$($folder.Replace('\', '/'))")
+            Wants $text 'at its end' 0
+        }
+        [IO.File]::WriteAllText($script, "press up`npress up`npress up`npress accept`nuntil browse 0`nshot $shots\2-folder.ppm`npress extra`nuntil home 0`npress accept`nuntil work 5`nuntil done 400`nshot $shots\3-done.ppm`n")
+        $text = Setup (@("--script=$script", "--disc=$Disc", "--to=$In\pages\x\Holmcross") + $more)
+        Wants $text 'at its end' 0
+        if (-not (Test-Path "$In\pages\Holmcross\Holmcross.exe")) { throw 'it went somewhere else' }
     }
     'long' {            # as long as Windows allows, and one letter more
         $longest = [int]((Get-Content "$Download\files\parts.txt" | Where-Object { $_ -match '^longest' }) -split "`t")[1]

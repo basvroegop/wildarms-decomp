@@ -3,6 +3,7 @@ logos on
 
 1. Unpack the whole zip into a folder of its own, for example "Holmcross" in your Documents.
 2. Copy your own disc image "Wild Arms (USA).bin" (637163856 bytes) into that folder, beside Holmcross.exe.
+   Holmcross Setup has seen to that already: the game knows from it where the image is.
 3. Start Holmcross.exe. It starts full screen; F11 gives a window, Alt+F4 closes the game.
 
 Windows does not know this program. When it says "Windows protected your PC", choose "More info" and "Run anyway".

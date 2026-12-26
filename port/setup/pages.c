@@ -40,6 +40,7 @@ static struct {
     char        folderWrong[1000];              // why the game cannot go there; empty: it can
     int         hasGame;
     long long   freeBytes;
+    char        failed[2000];                   // why the building has
     char        message[2000];                  // lies over the page until the player has read it
     int         focusAfter;
     int         w, h;
@@ -72,6 +73,7 @@ static struct {                                 // PAGE_WORK and after it
 static void Message( const char *text, int focusAfter )
 {
     snprintf( now.message, sizeof( now.message ), "%s", text );
+    Desktop_ShowPaths( now.message );
     now.focusAfter = focusAfter;
     Ui_Focus( ID_OK );
 }
@@ -96,6 +98,15 @@ static void Title( const char *title, const char *below )
 {
     Draw_Text( Left(), 24, 30, INK, title );
     Draw_Text( Left(), 68, 16, INK_PALE, below );
+}
+
+static void DrawPath( float x, float y, float w, float size, int colour, const char *path )
+{
+    char shown[PATH_MOST];
+
+    snprintf( shown, sizeof( shown ), "%s", path );
+    Desktop_ShowPaths( shown );
+    Draw_Path( x, y, w, size, colour, shown );
 }
 
 // Buttons from the right edge at the foot of the page; each call goes further left.
@@ -239,7 +250,7 @@ static int DrawHome( void )
         }
     }
     if ( now.hasDisc ) {
-        Draw_Path( left + 20, 104 + 32, room, 18, INK, now.disc );
+        DrawPath( left + 20, 104 + 32, room, 18, INK, now.disc );
         Draw_Text( left + 20, 104 + 64, 14, INK_PALE, now.isFound ? "Found by itself. It has the right size; the rest is checked before anything is built."
                                                                   : "It has the right size; the rest is checked before anything is built." );
     }
@@ -248,13 +259,13 @@ static int DrawHome( void )
     }
 
     Card( 228, "Folder for the game" );
-    Draw_Path( left + 20, 228 + 32, room, 18, *now.folderWrong ? INK_RED : INK, now.game );
+    DrawPath( left + 20, 228 + 32, room, 18, *now.folderWrong ? INK_RED : INK, now.game );
     if ( *now.folderWrong ) {
         Draw_Text( left + 20, 228 + 64, 14, INK_RED, "This folder belongs to the system. Please choose one of your own." );
     } else if ( now.hasGame ) {
         Draw_Lines( left + 20, 228 + 62, room, 14, INK_PALE, "Holmcross is there already. It is replaced when the new one is ready. Saves, settings and what else is in the folder stay as they are." );
     } else {
-        snprintf( text, sizeof( text ), "It takes 1 GB for some minutes, and 60 MB afterwards%s.", now.copyDisc ? ", and 608 MB for the disc image" : "" );
+        snprintf( text, sizeof( text ), "It takes 1 GB for some minutes, and 10 MB afterwards%s.", now.copyDisc ? ", and 608 MB for the disc image" : "" );
         if ( now.freeBytes >= 0 ) {
             snprintf( text + strlen( text ), sizeof( text ) - strlen( text ), " %.0f GB are free there.", now.freeBytes / 1e9 );
         }
@@ -447,7 +458,7 @@ static void DrawEntry( int i, float x, float y, float w, int isOn )
         Draw_Line( x + 16, y + 20, x + 23, y + 13, 2.5f, INK_PALE );
         Draw_Line( x + 30, y + 20, x + 23, y + 13, 2.5f, INK_PALE );
         snprintf( text, sizeof( text ), "Up to %.80s", IsTop( above ) ? above : strrchr( above, '/' ) + 1 );
-        Draw_Path( x + 46, y + 10, w - 60, 17, INK_PALE, text );
+        DrawPath( x + 46, y + 10, w - 60, 17, INK_PALE, text );
         return;
     }
     if ( entry->isFolder ) {
@@ -474,7 +485,7 @@ static int DrawBrowse( void )
     int     i, got;
 
     Title( browse.forFolder ? "Where the game goes" : "Choose the disc image", "" );
-    Draw_Path( left, 66, wide, 16, INK_PALE, browse.folder );
+    DrawPath( left, 66, wide, 16, INK_PALE, browse.folder );
 
     for ( i = 0; i < browse.placeCount && ( i + 1 ) * 40 <= high; i++ ) {
         int isHere = !strcmp( browse.places[i].path, browse.folder );
@@ -516,7 +527,7 @@ static int DrawBrowse( void )
         GameFolderIn( browse.folder, path );
         isChosen = FootButton( ID_USE, "Put it here", BUTTON_MAIN ) || Ui_Extra();
         Draw_Text( left, now.h - 88, 14, INK_PALE, "The game's own folder will be:" );
-        Draw_Path( left, now.h - 67, footRight - left - 134, 17, INK, path );
+        DrawPath( left, now.h - 67, footRight - left - 134, 17, INK, path );
         if ( isChosen ) {
             char message[1000];
 
@@ -581,6 +592,8 @@ static int DrawWork( void )
         } else if ( at->result == BUILD_STOPPED ) {
             GoTo( PAGE_HOME, ID_BUILD );
         } else {
+            snprintf( now.failed, sizeof( now.failed ), "%s", at->message );
+            Desktop_ShowPaths( now.failed );
             GoTo( PAGE_FAILED, ID_BACK );
         }
         return 1;
@@ -656,13 +669,13 @@ static int DrawDone( void )
     }
     Title( "Holmcross is ready", text );
     Draw_Text( left, y, 14, INK_PALE, "The game is in" );
-    Draw_Path( left, y + 20, wide, 18, INK, now.game );
+    DrawPath( left, y + 20, wide, 18, INK, now.game );
     y += 62;
     Draw_Text( left, y, 14, INK_PALE, "It reads the disc image from" );
     if ( work.order.copyDisc ) {
         y += Draw_Lines( left, y + 20, wide, 18, INK, "its own folder, where the copy is." ) + 34;
     } else {
-        Draw_Path( left, y + 20, wide, 18, INK, now.disc );
+        DrawPath( left, y + 20, wide, 18, INK, now.disc );
         Draw_Text( left, y + 46, 14, INK_PALE, "Leave it there. When you move it, start Setup again and choose it at its new place." );
         y += 84;
     }
@@ -707,10 +720,10 @@ static int DrawFailed( void )
     char    folder[PATH_MOST];
 
     Title( "That did not work", now.hasGame ? "The older game is as it was." : "Nothing of the game has been put in its folder." );
-    y += Draw_Lines( left, y, wide, 17, INK, work.progress.message ) + 24;
+    y += Draw_Lines( left, y, wide, 17, INK, now.failed ) + 24;
     if ( *work.progress.log && !strstr( work.progress.message, work.progress.log ) ) {
         Draw_Text( left, y, 14, INK_PALE, "What was done is in this file. The names of your folders are not in it, so you can send it when you ask for help:" );
-        Draw_Path( left, y + 22, wide, 16, INK, work.progress.log );
+        DrawPath( left, y + 22, wide, 16, INK, work.progress.log );
     }
     footRight = left + wide;
     if ( FootButton( ID_BACK, "Back", BUTTON_MAIN ) || Ui_Back() ) {

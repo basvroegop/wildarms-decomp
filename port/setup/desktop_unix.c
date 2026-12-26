@@ -176,6 +176,10 @@ int Desktop_IsHidden( const char *folder, const char *name )
     return *name == '.';
 }
 
+void Desktop_ShowPaths( char *text )
+{
+}
+
 /* ===== Other programs ===== */
 
 // With the variables of the player's desktop, but without what Steam puts there for games. output: a file descriptor, or -1

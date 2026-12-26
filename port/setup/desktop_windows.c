@@ -121,6 +121,19 @@ int Desktop_IsHidden( const char *folder, const char *name )
     return kind != INVALID_FILE_ATTRIBUTES && ( kind & FILE_ATTRIBUTE_HIDDEN );
 }
 
+// From "C:/" to the end of the line, or of the name in quotes.
+void Desktop_ShowPaths( char *text )
+{
+    int isPath = 0;
+
+    for ( ; *text; text++ ) {
+        isPath = isPath ? *text != '\n' && *text != '"' : text[1] == ':' && text[2] == '/';
+        if ( isPath && *text == '/' ) {
+            *text = '\\';
+        }
+    }
+}
+
 /* ===== Other programs ===== */
 
 int Desktop_Play( const char *game )

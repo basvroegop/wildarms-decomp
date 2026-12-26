@@ -2,10 +2,12 @@
 #include <math.h>
 #include <string.h>
 #include "draw.h"
+#include "system.h"
 #include "ui.h"
 
 #define MOST_SPOTS      100
 #define DRAG            10                      // so far a finger may slip and still mean what is under it
+#define SAME_PRESS      0.2                     // seconds
 
 typedef struct {
     int     id;
@@ -153,8 +155,14 @@ static void GoOn( int by )
 
 void Ui_Press( press_t press, device_t with )
 {
-    int page = rows.count ? rows.h / ROW_HIGH - 1 : 0;
+    static double   last;
+    int             page = rows.count ? rows.h / ROW_HIGH - 1 : 0;
 
+    // On its desktop a Steam Deck sends keys along with the buttons of its controller, Enter with A: that is one press, and the first of the two counts.
+    if ( device != DEVICE_POINTER && ( with == DEVICE_KEYS ) != ( device == DEVICE_KEYS ) && System_Now() - last < SAME_PRESS ) {
+        return;
+    }
+    last = System_Now();
     device = with;
     switch ( press ) {
     case PRESS_ACCEPT:

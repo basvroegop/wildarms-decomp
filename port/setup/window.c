@@ -86,9 +86,11 @@ static int Open( void )
         return 0;
     }
     sdl.SetWindowMinimumSize( window, 640, 400 );
-    renderer = sdl.CreateRenderer( window, -1, 0 );
+#ifndef __APPLE__
+    renderer = sdl.CreateRenderer( window, -1, SDL_RENDERER_SOFTWARE );     // it is one still picture: nothing that needs a driver of a graphics card
+#endif
     if ( !renderer ) {
-        renderer = sdl.CreateRenderer( window, -1, SDL_RENDERER_SOFTWARE );
+        renderer = sdl.CreateRenderer( window, -1, 0 );
     }
     return renderer != NULL;
 }

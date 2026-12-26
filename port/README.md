@@ -408,17 +408,19 @@ disc image in `disc` in its own folder, and makes that.
 ## Setup
 
 A player has a disc image and no compiler. A **download** for their system has one, our source and nothing of the game; **Setup** builds the 64-bit program out of it on their own machine, tries it out, and puts it
-in a folder. No make, no shell, no Python, no network, nothing installed. Why it is done this way is in `STUDY-INSTALLER.md`. Setup is a program for a terminal now; its window is the next step.
+in a folder. No make, no shell, no Python, no network, nothing installed. Why it is done this way is in `STUDY-INSTALLER.md`. Setup has a window, for a controller, touch, a mouse and the keyboard, and does the same in a terminal.
 
     docker build -t wildarms-setup -f port/package/Dockerfile.setup port/package          # after wildarms-zig and wildarms-package64
     WILDARMS_IMAGE=wildarms-setup port/pk port/setup/make-setup.sh [SYSTEM...]            # linux, windows, mac, mac-intel -> build/port/setup/Holmcross-setup-SYSTEM.*
 
-    ./holmcross-setup --disc="Wild Arms (USA).bin" --to=~/Games/Holmcross --copy-disc     # what a player does with it, until there is a window
+    ./holmcross-setup                                                                     # the window; on Windows "Holmcross Setup.exe", on a Mac "Holmcross Setup.app"
+    ./holmcross-setup --disc="Wild Arms (USA).bin" --to=~/Games/Holmcross [--copy-disc]   # in a terminal; on Windows files\holmcross-setup.exe
 
-**What is in a download** (`make-setup.sh`): Setup itself; `source.tar.xz` (1.4 MB: `src/`, `include/`, `port/`, the list of steps, the checksums of pictures, texts and licences), which is all that a new version of the
+**What is in a download** (`make-setup.sh`): Setup itself, and beside it in `files/`, or within the app on a Mac: SDL2, a font and `letters.xz` for the window; `source.tar.xz` (1.4 MB: `src/`, `include/`, `port/`, the list of steps, the checksums of pictures, texts and licences), which is all that a new version of the
 port changes; `tools.tar.xz`: zig cut to one system, WASI's C library, SIMDe and SDL2's headers, SDL2, WABT's three programs, `wasmtool`; and `parts.txt` with their sizes and checksums. `wasmtool` and
 WABT's come ready made, compiled by the same zig: Setup itself has to be, so compiling them on the player's machine would save nobody any trust and be one more thing that can fail. Their source is in
-`port/tools/` and at WABT's makers. `resource.res` (icon and manifest of the Windows program) too: zig would need 27 seconds to be able to make it.
+`port/tools/` and at WABT's makers. `resource.res` (icon and manifest of the Windows program) too: zig would need 27 seconds to be able to make it. SDL2 is in a download twice, for the window has to be there before anything is unpacked: that
+costs 1 to 1.5 MB, and the letters 1 MB. The Mac's app is signed when the download is made, by `rcodesign` and in no one's name: it has to be whole for macOS to say "not checked" and not "damaged".
 
 **The list of steps** is written by the makefiles, never by hand. With `STEPS=FILE` `make` runs `note.sh` in place of a shell, which only notes what each recipe would run, reads and writes; `steps.py` makes the list of
 that, and refuses what a machine without a shell could not do. So recipes of `port/wasm.mk` and `port/wasm/host.mk` have plain commands only, and what `sed` and `grep` did there is done by `wasmtool`. Every step (some 580)
@@ -433,7 +435,15 @@ has what it reads and writes, and waits for the steps that make what it reads, a
 | `unpack.c` | tar and xz, with `port/sys/unxz.c`, which the game has for mods |
 | `trial.c`, `trial.play`, `pictures.txt` | the new game plays without a window; 300 checksums of pictures |
 | `system.h`, `system_unix.c`, `system_windows.c` | files, programs, memory, threads: all that differs between systems |
-| `main.c` | prints. Nothing else does |
+| `main.c` | the options, and the terminal: nothing else prints |
+| `window.c` | SDL2: the window, keys, mouse, touch, controllers |
+| `pages.h`, `pages.c` | the pages: what is on them, and what follows from it |
+| `ui.h`, `ui.c` | buttons, a list, and which of them has the focus |
+| `draw.h`, `draw.c`, `letters.py` | letters and boxes into plain memory: Noto Sans by stb_truetype, and GNU Unifont for file names in other scripts |
+| `find.h`, `find.c` | looks for the disc image |
+| `desktop.h`, `desktop_unix.c`, `desktop_windows.c` | the player's folders and drives, starting the game, Steam, the start menu |
+| `rehearse.c` | the pages without a window, by a script, for the tests |
+| `windows/`, `mac/` | the program's manifest and icon, the app's `Info.plist` |
 | `make-setup.sh`, `note.sh`, `steps.py`, `room.txt`, `licences.sh`, `README.txt` | for us: they make the downloads |
 
 **The interface** is `build.h`, for whoever shows it, a terminal or a window. Setup asks nothing and prints nothing by itself:
@@ -450,6 +460,26 @@ has what it reads and writes, and waits for the steps that make what it reads, a
   and `{download}` where the player's own folders stood.
 - `Build_DiscLooksRight` says at once whether a file that was chosen can be the disc (name and size), in the same kind of words. The checksum comes with the building.
 - Everything is UTF-8, with strokes as on Linux, also on Windows; `System_Words` gives the command line so.
+
+### The window
+
+It is an ordinary, light window with nothing of the game's, for there is nothing of the game before the disc is there. All of it is on one page: the disc image, the folder for the game, where the game reads the disc image from
+afterwards, and "Build the game". Setup has filled in what it can, so with the image in a usual place that button is all there is to press. Then come the stages with a bar, and at the end "Play", "Add to Steam" (Linux) or "Add to
+the start menu" (Windows), and "Show the folder".
+
+- **The disc image** is looked for by itself (`find.c`): where an older game reads it, beside Setup, in the player's folders, on cards and drives; seven folders deep, 8 seconds, 20,000 folders at most. Only names and sizes are looked
+  at. On a Mac only Downloads and drives, since macOS asks the player for every other folder. What it does not find is chosen in the window's own list, or dropped on the window. A `.cue` leads to its `.bin`.
+- **The folder for the game** is `Games/Holmcross` in the player's own folder, on a Mac `Applications/Holmcross` there. In the list the game gets a folder `Holmcross` of its own in the one that is chosen. A folder of the system is
+  refused, in a terminal too, whoever runs Setup: Windows' own, `/usr`, `/etc`, a Mac's `/System` and so on, also by way of a link (`System_IsSystems`).
+- **The disc image read where it lies**: Setup writes its place into `disc.txt` beside the program, on a Mac into the app. The game looks beside itself and in `disc/` first, then there (`Package_FindDisc`). When it is gone, the game says where
+  it was and what to do: connect the drive, run Setup once more, or copy it to the game's folder. With `--copy-disc`, or when it lies in the game's folder already, there is no such file.
+- **Controls:** the d-pad or left stick, A, B, X for "Put it here", L1 and R1; the arrows, Tab, Enter, Esc, F2, Page Up and Page Down; a finger or a mouse. The lower edge shows the buttons of what was used last. B on the first and the
+  last page only goes to "Quit" or "Close", for one press too many is not to end it.
+  A Steam Deck's desktop sends keys along with its buttons: what comes from both within a fifth of a second is one press.
+- **Everything is as large as the window lets it be**: a page is 960 x 600 units at least, 1.33 dots each on a Deck's screen.
+- **Closing it while it builds** asks first. A building that is stopped or fails leaves an older game as it was, and the page says what to do and shows the file with the log.
+- **Add to Steam** runs the `add-to-steam.sh` of the game's folder. On SteamOS that tells Steam, running or not; elsewhere it makes an entry in the application menu, which Steam lists under "Add a Non-Steam Game".
+- **No window possible** (a terminal over ssh, no screen): it says how it is used. When SDL2 cannot be loaded, a box of the system's says so.
 
 ### What it does
 
@@ -470,11 +500,11 @@ has what it reads and writes, and waits for the steps that make what it reads, a
 
 | 2026-12-25 | the download | in all | of that the build | memory of all programs at most | disk at most |
 |---|---|---|---|---|---|
-| Linux, bare container, 6 processors of a Ryzen 7 7800X3D | 49 MB | 42 to 49 s | 33 s | 1.06 GB | 640 MB |
-| Windows 11 on the same PC, 6 at a time, its virus scanner on | 54 MB | 66 to 84 s | 46 to 65 s | 1.65 GB | 710 MB |
-| Mac, Apple's processor / Intel | 45 / 50 MB | built on Linux only, not run | | | |
+| Linux, bare container, 6 processors of a Ryzen 7 7800X3D | 51 MB | 42 to 49 s | 33 s | 1.06 GB | 640 MB |
+| Windows 11 on the same PC, 6 at a time, its virus scanner on | 55 MB | 66 to 84 s | 46 to 65 s | 1.65 GB | 710 MB |
+| Mac, Apple's processor (M2) / Intel | 47 / 52 MB | 54 s / not run | | | |
 
-The game itself takes 5 to 6 MB with SDL2 beside it, and the disc image if it is copied. `room.txt` asks for 900 MB while it builds. A Steam Deck and a Mac have not been measured.
+The game itself takes 5 to 6 MB with SDL2 beside it, and the disc image if it is copied. `room.txt` asks for 900 MB while it builds. A Steam Deck has not been measured.
 
 **The same game?** Setup's program for Linux against the 32-bit one, `wasm.py`: 5 of 5 the same. The one that Setup built on the real Windows, played there with `windows.py 64`: 19 of 19 the same as Setup's one for Linux. Against
 the 64-bit one that `make` builds 16 of 19, and in the other three one or two words of memory: addresses in the program itself (`attackFrames`, which points at a local variable, and the tags of two primitives),
@@ -485,8 +515,11 @@ for zig's clang lays out the wasm in another way than wasi-sdk's.
     port/tests/setup.sh "disc/Wild Arms (USA).bin"                                        # Linux: a bare container, no network, no program of the system's
     WILDARMS_IMAGE=wildarms-setup port/pk port/tests/setup.py contents                    # what is in the downloads
 
+    WILDARMS_IMAGE=wildarms-test64 port/pk port/tests/setup_window.py "disc/Wild Arms (USA).bin"      # the real window, on a virtual screen
+
 `setup.sh` builds the game where there is nothing but Setup, in a folder with a space and Chinese letters, and then everything that can go wrong: no such disc, a CUE, another size, another checksum, a folder that is closed, too long, on a disk with too little
-room or that lets no program start, a damaged download, Ctrl+C, a second Setup, Setup killed, an older game, a disk that becomes full while it builds, a picture that differs, a file that does not compile. `setup.ps1` does the same on
+room or that lets no program start, a damaged download, Ctrl+C, a second Setup, Setup killed, an older game, a disk that becomes full while it builds, a picture that differs, a file that does not compile; the disc image that is not where it was; and the pages by a script (`--script`, `rehearse.c`), drawn into memory. `SHOTS=FOLDER` keeps pictures of them. `setup_window.py` has a player with only a
+controller, from the first page to the game that runs, one with only the keyboard and one with only a mouse. `setup.ps1` does the same on
 a real Windows, without what would need a disk of its own (too little room and a disk that becomes full were tried by hand with the Windows Setup in Wine).
 `contents` opens every archive and looks at all 32,000 files: none has a piece of the disc (one of 32 bytes out of every sector) or lines of Sony's headers in it, and none is called like a disc image, a card, or the matching build's `asm/`.
 
@@ -1900,7 +1933,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `wasm.py` | the 64-bit program against the 32-bit one, to the last bit: the start, films, a walk, 3 x and 16:9 in half a minute; with `map_`, `save_` and `battle_` every entrance, every save and all battles (image `wildarms-wasm`, after `make -C port zeroes`); see "64 bits" |
 | `sound.py` | the sound, measured, in half a minute; its scripts are `commonsound`, `mapsound`, `tune`, `xa`, `loop`, `listen`, `menusound` |
 | `windows.py` | the program for Windows against the one for Linux, to the last bit: films, maps, menus, a save, battles, and what the port puts into the game's pictures (the quick way into a battle, "Controller Config.", the map of the world). It says what to copy to a PC; `windows.py wine DIR` does it all here, with Wine, in a minute and a half: run that one after every change of the layout. `windows.py 64` does it with the 64-bit programs |
-| `setup.sh`, `setup.py`, `setup.ps1` | Setup: a build in a bare container and on a real Windows, all that can go wrong, the checksums of its pictures, and what is in the downloads ("Setup") |
+| `setup.sh`, `setup.py`, `setup_window.py`, `setup.ps1` | Setup: its window, a build in a bare container and on a real Windows, all that can go wrong, the checksums of its pictures, and what is in the downloads ("Setup") |
 | `battles.py` | every action of a battle, every state, every group of monsters; see below |
 | `rudy.play` | a new game with Rudy along the story: the mayor, the scene in his house, the world map, Berry Cave |
 

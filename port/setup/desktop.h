@@ -17,6 +17,8 @@ void        Desktop_GameFolder( char *to );                                 // w
 int         Desktop_IsFolder( const char *path );                           // or leads to one
 int         Desktop_IsHidden( const char *folder, const char *name );       // a file or folder that the system does not show either
 
+void        Desktop_ShowPaths( char *text );                                // the paths in a text for the player as this system writes them
+
 /* ===== Other programs ===== */
 
 int         Desktop_Play( const char *game );                               // starts the game, which goes on when Setup ends
