@@ -9,7 +9,9 @@ logos on
 Windows does not know this program. When it says "Windows protected your PC", choose "More info" and "Run anyway".
 Nothing is installed: to remove the game, delete the folder.
 
-A newer version: unpack it over this folder. The disc image can stay, and your saves are somewhere else: in
+When Holmcross Setup has made this folder: start Setup again for a newer version, to repair the game or to remove it.
+
+A newer version of the zip: unpack it over this folder. The disc image can stay, and your saves are somewhere else: in
 "Saved Games\Wild Arms" in your own user folder (type %USERPROFILE%\Saved Games\Wild Arms in the address bar of
 Explorer). card1.mcd and card2.mcd are the 128 KB format that most emulators use, and the port for Linux: copy such a
 card there under that name to go on with its saves. A file that is no such card is left alone, and the game says so

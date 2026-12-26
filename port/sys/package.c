@@ -234,6 +234,7 @@ void Package_Start( void )
         logPath[0] = 0;
     }
     setvbuf( stderr, NULL, _IOLBF, 0 );
+    Log_Always( GAME_TITLE " " GAME_VERSION );
 }
 
 #ifdef SayInBox

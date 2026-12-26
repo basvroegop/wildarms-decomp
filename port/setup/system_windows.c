@@ -212,6 +212,17 @@ int System_RemoveTree( const char *path )
     return good;
 }
 
+int System_RemoveFile( const char *path )
+{
+    there_t there = System_Look( path, NULL );
+
+    if ( there == THERE_FOLDER ) {
+        SetLastError( ERROR_ACCESS_DENIED );
+        return Failed();
+    }
+    return there == THERE_NOT ? System_WhyKind() == WHY_MISSING : System_RemoveTree( path );
+}
+
 int System_RemoveFolder( const char *path )
 {
     wchar_t *wide = WidePath( path );
@@ -714,6 +725,24 @@ void System_End( process_t *process )
     CloseHandle( process->handle );
     CloseHandle( process->job );
     free( process );
+}
+
+// Nobody may write to a program that runs, nor to one that another program holds; one that looks at it for a moment is waited for.
+int System_IsRunning( const char *program )
+{
+    wchar_t *wide = WidePath( program );
+    HANDLE  file;
+    int     try = 0;
+
+    do {
+        file = CreateFileW( wide, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL );
+    } while ( file == INVALID_HANDLE_VALUE && GetLastError() == ERROR_SHARING_VIOLATION && IsHeld( try++ ) );
+    free( wide );
+    if ( file != INVALID_HANDLE_VALUE ) {
+        CloseHandle( file );
+        return 0;
+    }
+    return GetLastError() == ERROR_SHARING_VIOLATION;
 }
 
 void System_Wait( process_t *const *processes, int count, int most )

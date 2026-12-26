@@ -182,7 +182,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
 | port 6 | Android, with two screens | needs the 64-bit program, which is there |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
-| installer | It builds the game on the player's machine, from their own disc | the build needs nothing any more that a player lacks but a compiler; next come the lanes of `STUDY-INSTALLER.md` |
+| installer | It builds the game on the player's machine, from their own disc | **done** (2026-12-26), but for a try on a Deck and Apple's warning: `STUDY-INSTALLER.md`. Whether and where the downloads are published is the user's decision |
 
 **The maps, second round.**
 - *All rooms of a dungeon*: done, see `README.md`. They cannot be put together as they join (above: it fits in 4 of 49 maps). So: beside each other, each as far as possible on the side where its door is,

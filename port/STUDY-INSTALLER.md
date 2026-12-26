@@ -99,22 +99,19 @@ programs made by zig, for Linux and (in Wine) for Windows: field, menus, battles
 2. It builds, with a bar that is true (the number of files is known: some 570), in a folder of its own. A failure leaves the old game as it was and a log to send.
 3. It plays 300 pictures without a window and compares them with a checksum that we ship: the game works, or it says so before the player finds out.
 4. It puts the program where it belongs, asks whether the disc image is to be moved, copied or left, and makes the entry: Steam and the desktop on Linux, the start menu on Windows, an app on a Mac.
-5. Started again it offers *Update* (1.5 MB of source, then step 2), *Repair* and *Remove*. Saves, states, settings and mods lie in another folder already and are never touched.
+5. Started again it offers *Update* (with a newer download, then step 2), *Repair* and *Remove*. Saves, states, settings and mods lie in another folder already and are never touched.
 
 Make, a shell, `sed`, `awk` and Python are not on a player's machine: Setup runs the compiler itself, by a list that our makefile writes when the download is made.
 
 ## Lanes
 
 1. **Done (2026-12-25). Windows, 64 bits, finished:** the window, sound, boxes, WinHTTP, file names in any language, the clock in sleep, reports of faults; `windows.py` on the real Windows. Most of it lies in `port/sys/windows/`.
-2. **Done (2026-12-25), but for a run on a real Mac and a Deck. The build without make:** the list of steps, written by our makefiles, the program that runs them, the test after the build, a download per system. It is a program for a terminal: "Setup" in `README.md` has how it works, its interface for the window, and the figures: 42 to 49 s on a bare Linux, 66 to 84 s on Windows, 6 processors, about 1 to 1.7 GB of memory, 640 to 710 MB of disk while it builds.
-3. **Done (2026-12-26), but for a Deck and the Mac's window. Setup's window**, on `port/setup/build.h`: "Setup" in `README.md`, "The window". The disc is read where it lies, or copied; the disc image is found by itself; Steam and the start menu; a folder of the system is refused; on a Mac Setup is an app, signed in no one's name.
-4. **Update, repair, remove**, and the download page with its texts. The Deck in both modes, measured there. To know beforehand:
-   - The first page knows when there is a game in the folder ("Build it again", `Build_HasGame`), and has room beside "Build" and "Quit" for more buttons. To build it again *is* the update and the repair now; saves and settings are not touched.
-   - Setup does not remember where a game was put: it looks at the usual folder. A game elsewhere could say so in a small file in the player's settings, or by the entry for Steam or the start menu.
-   - To remove it: what is ours in the folder is what the archives had in `game/`, the program, `disc.txt` and `setup-log.txt`. The entries are `holmcross.desktop` and `Holmcross.lnk`. The entry in Steam's library is Steam's, and only the player can take it away. The copy of the disc image is the player's: ask.
-   - An update of 1.5 MB (`source.tar.xz` alone) wants the tools of the older download. They are gone after the building now.
+2. **Done (2026-12-25), but for a Deck. The build without make:** the list of steps, written by our makefiles, the program that runs them, the test after the build, a download per system. It is a program for a terminal: "Setup" in `README.md` has how it works, its interface for the window, and the figures: 42 to 49 s on a bare Linux, 66 to 84 s on Windows, 6 processors, about 1 to 1.7 GB of memory, 640 to 710 MB of disk while it builds.
+3. **Done (2026-12-26), but for a Deck. Setup's window**, on `port/setup/build.h`: "Setup" in `README.md`, "The window". The disc is read where it lies, or copied; the disc image is found by itself; Steam and the start menu; a folder of the system is refused; on a Mac Setup is an app, signed in no one's name.
+4. **Done (2026-12-26), but for a Deck. Update, repair, remove**, and the page with the downloads: "A game that is there already" in `README.md`, and `port/setup/PAGE.md`. An update is the whole download, for the tools are
+   gone after the building. A small one, `source.tar.xz` alone, would want the tools of the older download, and Setup does not go online: decided against for now.
 
-Lanes 1 and 2 can go side by side.
+Left: the Deck in both modes, measured there; Apple's warning on a Mac with Gatekeeper on; whether and where the downloads are published, and under which number.
 
 ## Decided (user, 2026-12-25)
 

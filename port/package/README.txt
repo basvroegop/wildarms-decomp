@@ -6,7 +6,9 @@ Holmcross, a native port of Wild Arms (USA, SCUS-94608) for Linux: test version,
 3. To have it in Steam: run add-to-steam.sh once (in the file manager: double-click, Execute). Or right-click the
    file "Holmcross" and choose "Add to Steam".
 
-A newer version: unpack it over this folder. The disc image can stay, and your saves are somewhere else:
+When Holmcross Setup has made this folder: start Setup again for a newer version, to repair the game or to remove it.
+
+A newer version of the archive: unpack it over this folder. The disc image can stay, and your saves are somewhere else:
 ~/.local/share/wildarms/card1.mcd and card2.mcd, the 128 KB format that most emulators use. A file that is no such
 card is left alone, and the game says so when it starts.
 

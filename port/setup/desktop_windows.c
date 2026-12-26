@@ -98,6 +98,22 @@ void Desktop_GameFolder( char *to )
     strcat( to, "/Games/Holmcross" );
 }
 
+void Desktop_DataFolder( char *to )
+{
+    const wchar_t *chosen = _wgetenv( L"WILDARMS_DATA" );                   // as the game does
+
+    if ( chosen && *chosen ) {
+        Narrow( chosen, to );
+    } else if ( KnownFolder( &FOLDERID_SavedGames, to ) ) {
+        strcat( to, "/Wild Arms" );
+    }
+}
+
+int Desktop_Asks( const char *path )
+{
+    return 0;
+}
+
 int Desktop_IsFolder( const char *path )
 {
     there_t there = System_Look( path, NULL );
@@ -200,6 +216,62 @@ int Desktop_MakeEntry( const char *game, char *said, int size )
     free( folder );
     free( link );
     return good;
+}
+
+// The entry in the start menu, when it starts the game in this folder.
+static int EntryOf( const char *game, char *to )
+{
+    char            menu[PATH_MOST], path[PATH_MOST], program[PATH_MOST];
+    wchar_t         *link, *wanted, leadsTo[MAX_PATH * 4] = L"";
+    IShellLinkW     *entry = NULL;
+    IPersistFile    *file = NULL;
+    int             begun, good;
+
+    if ( !KnownFolder( &FOLDERID_Programs, menu ) ) {
+        return 0;
+    }
+    snprintf( path, sizeof( path ), "%.4000s/Holmcross.lnk", menu );
+    snprintf( program, sizeof( program ), "%.4000s/Holmcross.exe", game );
+    if ( System_Look( path, NULL ) != THERE_FILE ) {
+        return 0;
+    }
+    link = WidePath( path );
+    wanted = WidePath( program );
+    begun = SUCCEEDED( CoInitializeEx( NULL, COINIT_APARTMENTTHREADED ) );
+    good = SUCCEEDED( CoCreateInstance( &CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&entry ) )
+           && SUCCEEDED( IShellLinkW_QueryInterface( entry, &IID_IPersistFile, (void **)&file ) ) && SUCCEEDED( IPersistFile_Load( file, link, STGM_READ ) )
+           && SUCCEEDED( IShellLinkW_GetPath( entry, leadsTo, MAX_PATH * 4, NULL, SLGP_RAWPATH ) )
+           && CompareStringOrdinal( leadsTo, -1, wanted, -1, TRUE ) == CSTR_EQUAL;
+    if ( file ) {
+        IPersistFile_Release( file );
+    }
+    if ( entry ) {
+        IShellLinkW_Release( entry );
+    }
+    if ( begun ) {
+        CoUninitialize();
+    }
+    free( link );
+    free( wanted );
+    strcpy( to, path );
+    return good;
+}
+
+int Desktop_FindEntry( const char *game, char *name, int size )
+{
+    char path[PATH_MOST];
+
+    *name = 0;
+    return EntryOf( game, path ) && snprintf( name, size, "The entry in the start menu" );
+}
+
+void Desktop_RemoveEntry( const char *game )
+{
+    char path[PATH_MOST];
+
+    if ( EntryOf( game, path ) ) {
+        System_RemoveFile( path );
+    }
 }
 
 /* ===== Without a window ===== */

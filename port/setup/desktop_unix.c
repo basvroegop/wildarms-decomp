@@ -27,6 +27,15 @@ static const char *Home( void )
     return home && *home == '/' ? home : "/";
 }
 
+#ifndef __APPLE__
+static void DataHome( char *to )
+{
+    const char *data = getenv( "XDG_DATA_HOME" );
+
+    data && *data == '/' ? snprintf( to, PATH_MOST - 200, "%s", data ) : snprintf( to, PATH_MOST - 200, "%s/.local/share", Home() );
+}
+#endif
+
 static void Add( places_t *places, const char *name, const char *path, int search )
 {
     place_t     *to = places->to + places->count;
@@ -164,6 +173,37 @@ void Desktop_GameFolder( char *to )
 }
 #endif
 
+void Desktop_DataFolder( char *to )
+{
+#ifdef __APPLE__
+    snprintf( to, PATH_MOST, "%s/Library/Application Support/Wild Arms", Home() );
+#else
+    DataHome( to );
+    strcat( to, "/wildarms" );
+#endif
+}
+
+// A Mac does so for these; where a test wants to see what follows from it, so does Linux.
+int Desktop_Asks( const char *path )
+{
+    static const char *const    names[] = { "Downloads", "Desktop", "Documents" };
+    char                        folder[PATH_MOST];
+    int                         i, length;
+
+#ifndef __APPLE__
+    if ( !getenv( "SETUP_LIKE_MAC" ) ) {
+        return 0;
+    }
+#endif
+    for ( i = 0; i < 3; i++ ) {
+        length = snprintf( folder, sizeof( folder ), "%s/%s", Home(), names[i] );
+        if ( !strncmp( path, folder, length ) && ( !path[length] || path[length] == '/' ) ) {
+            return 1;
+        }
+    }
+    return !strncmp( path, "/Volumes/", 9 );
+}
+
 int Desktop_IsFolder( const char *path )
 {
     struct stat st;
@@ -248,6 +288,15 @@ int Desktop_MakeEntry( const char *game, char *said, int size )
 {
     return 0;
 }
+
+int Desktop_FindEntry( const char *game, char *name, int size )
+{
+    return 0;
+}
+
+void Desktop_RemoveEntry( const char *game )
+{
+}
 #else
 const char *Desktop_EntryName( void )
 {
@@ -282,6 +331,57 @@ int Desktop_MakeEntry( const char *game, char *said, int size )
         said[--length] = 0;
     }
     return child > 0 && waitpid( child, &status, 0 ) == child && WIFEXITED( status ) && !WEXITSTATUS( status );
+}
+#endif
+
+#ifndef __APPLE__
+// The entry that add-to-steam.sh has made for the game in this folder: its line "Path=" says which it is, with every backslash twice.
+static int EntryOf( const char *game, char *to )
+{
+    static const char *const    names[] = { "holmcross.desktop", "wildarms.desktop" };
+    char                        line[2 * PATH_MOST], data[PATH_MOST], *whole = realpath( game, NULL );     // the script has written it without links
+    int                         i, found = 0;
+
+    DataHome( data );
+    for ( i = 0; i < 2 && !found; i++ ) {
+        FILE *file;
+
+        snprintf( to, PATH_MOST, "%s/applications/%s", data, names[i] );
+        file = System_Look( to, NULL ) == THERE_FILE ? fopen( to, "r" ) : NULL;
+        while ( file && !found && fgets( line, sizeof( line ), file ) ) {
+            const char *from = line + 5, *path = whole ? whole : game;
+
+            if ( strncmp( line, "Path=", 5 ) ) {
+                continue;
+            }
+            for ( ; *path && *from == *path; from++, path++ ) {
+                from += *from == '\\' && from[1] == '\\';
+            }
+            found = !*path && ( *from == '\n' || !*from );
+        }
+        if ( file ) {
+            fclose( file );
+        }
+    }
+    free( whole );
+    return found;
+}
+
+int Desktop_FindEntry( const char *game, char *name, int size )
+{
+    char path[PATH_MOST];
+
+    *name = 0;
+    return EntryOf( game, path ) && snprintf( name, size, "The entry in the application menu" );
+}
+
+void Desktop_RemoveEntry( const char *game )
+{
+    char path[PATH_MOST];
+
+    if ( EntryOf( game, path ) ) {
+        System_RemoveFile( path );
+    }
 }
 #endif
 

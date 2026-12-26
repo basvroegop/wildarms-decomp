@@ -6,6 +6,7 @@
 //     tap X Y                  a finger; drag X Y X Y        and one that moves
 //     drop PATH                a file that is let go over the window
 //     until PAGE SECONDS       waits until that page is there (Pages_Name)
+//     wait SECONDS             and draws meanwhile
 //     shot FILE                writes the picture, as PPM
 //     say                      prints the page's name
 #include <stdio.h>
@@ -121,6 +122,13 @@ static int Do( const char *line )
     }
     if ( !strcmp( word, "until" ) ) {
         return Until( rest );
+    }
+    if ( !strcmp( word, "wait" ) ) {
+        for ( i = atoi( rest ) * 10; i > 0; i-- ) {
+            System_Sleep( 100 );
+            Draw();
+        }
+        return 1;
     }
     if ( !strcmp( word, "shot" ) ) {
         return Shot( rest );

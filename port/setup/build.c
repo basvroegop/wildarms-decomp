@@ -9,13 +9,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "installed.h"
 #include "parts.h"
 #include "../sys/places.h"
 #include "../rcheevos/src/rhash/md5.h"
 
-#define DISC_NAME       "Wild Arms (USA).bin"
 #define DISC_SUM        "19f6de83eb8b7525d7bf8eb27566ce30"
-#define MARK            "setup-lock.txt"        // in the folder where it is built: whoever has it open builds, and what lies beside it is Setup's own
+#define MARK            "setup-lock.txt"        // in the folder where it is built: whoever has it open builds, and what lies beside it is Setup's own (installed.c knows it too)
 #define MB              1048576
 #define PIECE           ( 4 * MB )              // read at once
 #define MOST_LOGGED     ( 256 * 1024 )          // of what one program says
@@ -31,6 +31,7 @@ typedef struct {
     int         archiveCount;
     int         diskMB, gameMB;                 // what the work needs, and what the game takes
     int         longest;                        // name of a file in the folder where it is built
+    const char  *version;                       // of the game, "0.1.0"
     const char  *program, *programTo;           // what the steps make, and where it goes in the game's folder
     char        *finishes[MOST_FINISHES];       // programs of the system that do something to the finished game
     int         finishCount;
@@ -253,6 +254,8 @@ static int ReadParts( build_t *build )
         } else if ( !strcmp( line, "disk" ) && count == 3 ) {
             parts->diskMB = atoi( words[1] );
             parts->gameMB = atoi( words[2] );
+        } else if ( !strcmp( line, "version" ) && count == 2 ) {
+            parts->version = words[1];
         } else if ( !strcmp( line, "longest" ) && count == 2 ) {
             parts->longest = atoi( words[1] );
         } else if ( !strcmp( line, "program" ) && count == 3 ) {
@@ -260,7 +263,7 @@ static int ReadParts( build_t *build )
             parts->programTo = words[2];
         }
     }
-    return parts->text && ( ( parts->archiveCount && parts->program ) || Build_Fail( build, "The download is damaged (parts.txt). Please load it once more." ) );
+    return parts->text && ( ( parts->archiveCount && parts->program && parts->version ) || Build_Fail( build, "The download is damaged (parts.txt). Please load it once more." ) );
 }
 
 // The checksum of a file; "to" gets 32 digits. The stage counts MB: "before" of the files that came earlier, of "whole" in all.
@@ -429,20 +432,22 @@ int Build_FolderLooksRight( const char *path, char *message, int size )
     return 1;
 }
 
-// The program itself, for a folder of its name in the player's "Games" is something else.
-int Build_HasGame( const char *folder )
+int Build_ReadVersion( const char *download, char *to, int size )
 {
-    static const char *const    programs[] = { "Holmcross", "Holmcross.exe", "Holmcross.app/Contents/MacOS/Holmcross" };
-    char                        path[PATH_MOST];
-    unsigned                    i;
+    char        path[PATH_MOST], text[4096], *at;
+    file_t      *file;
+    int         length;
 
-    for ( i = 0; i < sizeof( programs ) / sizeof( programs[0] ); i++ ) {
-        snprintf( path, sizeof( path ), "%s/%s", folder, programs[i] );
-        if ( System_Look( path, NULL ) == THERE_FILE ) {
-            return 1;
-        }
+    snprintf( path, sizeof( path ), "%.4000s/parts.txt", download );
+    file = System_Open( path, 0, 0 );
+    length = file ? System_Read( file, text, sizeof( text ) - 1 ) : 0;
+    if ( file ) {
+        System_Close( file );
     }
-    return 0;
+    text[length > 0 ? length : 0] = 0;
+    at = strstr( text, "version\t" );
+    snprintf( to, size, "%.*s", at ? (int)strcspn( at + 8, "\r\n" ) : 0, at ? at + 8 : "" );
+    return *to != 0;
 }
 
 typedef struct {
@@ -485,6 +490,33 @@ static void EmptyWork( build_t *build, const char *except )
         }
     } while ( again );
     free( names );
+}
+
+// What is in the folder already: a game that runs, or a newer one, or a disc image that is not ours to replace.
+static int CheckGame( build_t *build )
+{
+    const char  *game = build->order.game;
+    char        path[PATH_MOST];
+    long long   size = 0;
+    version_t   version;
+
+    Installed_Version( game, &version );
+    if ( version.isThere ) {
+        Build_Log( build, "there is a game already, version %s\n", *version.version ? version.version : "unknown" );
+    }
+    if ( Installed_Program( game, path ) && System_IsRunning( path ) ) {
+        return Build_Fail( build, "The game in this folder is running. Please close the game first, and try again.\n%s", game );
+    }
+    if ( !build->order.overNewer && Installed_Compare( version.version, build->parts.version ) > 0 ) {
+        return Build_Fail( build, "The game in this folder is newer (%s) than what this Setup builds (%s). Its save states and settings may be more than the older one can read. "
+                           "Please load a newer Setup, or choose another folder.\n%s", version.version, build->parts.version, game );
+    }
+    snprintf( path, sizeof( path ), "%.4000s/" DISC_NAME, game );
+    if ( build->order.copyDisc && System_Look( path, &size ) != THERE_NOT && ( System_Look( path, NULL ) != THERE_FILE || size != DISC_BYTES ) ) {
+        return Build_Fail( build, "The disc image would be copied to this file, but there is another one already, and it is not the right one. Please move it away, or let the game "
+                           "read the image from where it lies.\n%s", path );
+    }
+    return 1;
 }
 
 static int MakeWork( build_t *build )
@@ -669,7 +701,11 @@ static int MoveIn( build_t *build, const char *from, const char *to, const char 
 // A folder with a game in it may have names of ours, which are replaced. In any other they are somebody's files. "names" gets what the new game has at its top.
 static int CheckNames( build_t *build, names_t *names )
 {
-    int i, isOurs = Build_HasGame( build->order.game );
+    version_t   version;
+    int         i, isOurs;
+
+    Installed_Version( build->order.game, &version );
+    isOurs = version.isThere;
 
     names->count = 0;
     System_List( build->fresh, AddName, names );
@@ -695,26 +731,28 @@ static int Place( build_t *build )
 {
     const char  *game = build->order.game;
     names_t     *names = calloc( 1, sizeof( *names ) );
+    filelist_t  *list = Installed_ReadList( game, NULL, 0 );                // of the older one
     char        disc[PATH_MOST];
     long long   size = 0;
-    int         i, good = 1;
+    int         i, good = 1, isOurs = 0;                                    // the disc image there
 
     if ( build->order.copyDisc ) {                                          // first what takes long
         snprintf( disc, sizeof( disc ), "%s/" DISC_NAME, game );
         System_Look( disc, &size );
         snprintf( disc, sizeof( disc ), "%s/" DISC_NAME, build->fresh );
-        if ( size != DISC_BYTES && !CopyFile( build, build->order.disc, disc, 0, DISC_BYTES / MB ) ) {
-            free( names );
-            return 0;
-        }
+        isOurs = size != DISC_BYTES;
+        good = !isOurs || CopyFile( build, build->order.disc, disc, 0, DISC_BYTES / MB );
     }
-    if ( !CheckNames( build, names ) ) {
+    snprintf( disc, sizeof( disc ), "%s/" DISC_NAME, game );
+    isOurs |= Installed_ListHasDisc( list ) && System_Look( disc, NULL ) == THERE_FILE;
+    if ( good && !Installed_WriteList( build->fresh, build->parts.version, isOurs ) ) {
+        good = Build_FailFile( build, "cannot be written", build->fresh );
+    }
+    good = good && CheckNames( build, names ) && ( System_MakeFolders( build->old ) || Build_FailFile( build, "folder cannot be made", build->old ) );
+    if ( !good ) {
+        Installed_FreeList( list );
         free( names );
         return 0;
-    }
-    if ( !System_MakeFolders( build->old ) ) {
-        free( names );
-        return Build_FailFile( build, "folder cannot be made", build->old );
     }
     for ( i = 0; good && i < names->count; i++ ) {
         int had = Has( game, names->names[i] );
@@ -747,6 +785,13 @@ static int Place( build_t *build )
         System_RemoveTree( disc );
     }
     free( names );
+    if ( good && list ) {
+        Installed_CleanUp( list, game, build->old );
+    }
+    if ( good ) {
+        Installed_Remember( game );
+    }
+    Installed_FreeList( list );
     if ( good && !System_RemoveTree( build->old ) ) {
         Build_Log( build, "the older game cannot be removed (%s): it is running still. The next Setup does it.\n", System_Why() );
     }
@@ -775,7 +820,8 @@ static int RunAll( build_t *build )
     }
     strftime( path, sizeof( path ), "%Y-%m-%d %H:%M", localtime( &now ) );
     Build_Log( build, "Setup, %s, %s\n", path, System_Name() );
-    if ( !CheckRoom( build ) || !CheckArchives( build ) ) {
+    Build_Log( build, "this is version %s\n", build->parts.version );
+    if ( !CheckGame( build ) || !CheckRoom( build ) || !CheckArchives( build ) ) {
         return 0;
     }
     if ( build->order.disc ) {

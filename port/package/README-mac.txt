@@ -14,6 +14,8 @@ Making the app
    Settings, Privacy & Security, Open Anyway. Started like that it may not see what lies beside it: then the disc image has to be in the folder above.
    macOS may also ask whether the app may read the folder where the disc image is (Downloads, Desktop, Documents): say yes, or use the folder above.
 
+When Holmcross Setup has made the app: start Setup again for a newer version, to repair the game or to remove it.
+
 What there is
 It starts on the full screen. Everything of the 32-bit version for the Steam Deck is there, also what its settings menu has: resolution, picture shape, save
 states, mods, maps, achievements, fast forward, faster battles. Saves, settings, states and log.txt lie in

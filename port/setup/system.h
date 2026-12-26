@@ -18,6 +18,7 @@ typedef struct file file_t;
 there_t     System_Look( const char *path, long long *size );               // size may be NULL
 int         System_MakeFolders( const char *path );                         // it and those above it
 int         System_RemoveTree( const char *path );                          // a file, or a folder with all there is in it; good as well when there is none
+int         System_RemoveFile( const char *path );                          // a file or a link, never a folder or what a link leads to; good as well when there is none
 int         System_RemoveFolder( const char *path );                        // only when it is empty
 int         System_Move( const char *from, const char *to );                // on the same disk; what is at "to" goes
 int         System_MakeLink( const char *path, const char *to );            // on a Mac and Linux
@@ -56,6 +57,7 @@ typedef struct process process_t;
 process_t   *System_Start( const char *const *words, const char *folder, const char *const *variables, const char *output );
 int         System_Ended( process_t *process, int *code );                  // whether it has; only once, for then "process" is gone
 void        System_End( process_t *process );                               // it and all that it has started
+int         System_IsRunning( const char *program );                        // whether a program of this user runs that was started from this file
 void        System_Wait( process_t *const *processes, int count, int most );    // until one of them ends, or for so many milliseconds; it may be earlier
 
 /* ===== Threads and time ===== */
