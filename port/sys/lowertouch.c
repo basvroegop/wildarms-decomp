@@ -125,7 +125,7 @@ static void Down( const lowerSheet_t *to, const lowerPage_t *page, const event_t
     LowerMenu_Read( &asked );
     finger.which = asked.which;
     finger.line = finger.on.what == ON_LINE ? LowerList_Sum( finger.on.number ) : 0;
-    finger.hasStopped = LowerList_Stop();
+    finger.hasStopped = LowerList_Stop() && finger.on.what == ON_LINE;
     finger.isDead = isBlack || finger.on.what == ON_NOTHING || Clock_Microseconds() - e->at > OLD || e->x < rim || e->y < rim || e->x >= to->w - rim || e->y >= to->h - rim;
 }
 

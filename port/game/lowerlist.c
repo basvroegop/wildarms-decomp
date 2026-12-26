@@ -31,6 +31,8 @@
 #define WORDS_PAGE      896
 #define WORDS_COLOURS   960, 263
 
+extern int snprintf( char *text, unsigned size, const char *format, ... );
+
 static const u8 kinds[11] = {
     [MENU_ITEM] = LIST_ITEMS, [MENU_SKILL] = LIST_SKILLS, [MENU_EQUIP] = LIST_EQUIP, [BTLWIN_EQUIP_LIST] = LIST_GEAR, [MENU_AUTO_BATTLE] = LIST_PLANS, [MENU_UNIT] = LIST_ORDER,
     [MENU_FORCE] = LIST_FORCES
@@ -123,7 +125,7 @@ static void PutListed( s32 number, lowerOption_t *to )
     }
     PutItem( to, id );
     to->isGrey = Btl_GetItemCountLeft( number ) == 0 || Menu_CanUseItem( id ) == 0;
-    sprintf( to->parts[0].text, "%d", (int)Btl_GetItemCountLeft( number ) );
+    snprintf( to->parts[0].text, sizeof( to->parts[0].text ), "%d", (int)Btl_GetItemCountLeft( number ) );
 }
 
 static s32 CanUseSkill( const menuWindow_t *win, s32 number )
@@ -149,13 +151,13 @@ static void PutSkill( const menuWindow_t *win, s32 number, lowerOption_t *to )
         const armDef_t  *def = &armDefs[arm->id];
 
         to->parts[0].label = Word( 144, 0, 24 );
-        sprintf( to->parts[0].text, "%3d", def->attack + armAttackUps[arm->id][arm->levels[0]] );        // as Game_GetArmAttack and the two after it have them
+        snprintf( to->parts[0].text, sizeof( to->parts[0].text ), "%3d", def->attack + armAttackUps[arm->id][arm->levels[0]] );        // as Game_GetArmAttack and the two after it have them
         to->parts[1].label = Word( 112, 48, 24 );
-        sprintf( to->parts[1].text, "%3d%%", def->hit + arm->levels[1] * 2 );
-        sprintf( to->parts[2].text, "%2d/%2d", arm->bullets, def->bullets + arm->levels[2] );
+        snprintf( to->parts[1].text, sizeof( to->parts[1].text ), "%3d%%", def->hit + arm->levels[1] * 2 );
+        snprintf( to->parts[2].text, sizeof( to->parts[2].text ), "%2d/%2d", arm->bullets, def->bullets + arm->levels[2] );
     } else {
         to->parts[0].label = Word( 40, 8, 16 );
-        sprintf( to->parts[0].text, "%d", menuListCounts[number] );
+        snprintf( to->parts[0].text, sizeof( to->parts[0].text ), "%d", menuListCounts[number] );
     }
 }
 
@@ -206,7 +208,7 @@ static void PutGear( s32 number, lowerOption_t *to )
         return;
     }
     PutItem( to, gameState.items[menuListIds[number]] );
-    sprintf( to->parts[0].text, "%d", menuListCounts[number] );
+    snprintf( to->parts[0].text, sizeof( to->parts[0].text ), "%d", menuListCounts[number] );
 }
 
 static void PutPlan( s32 number, lowerOption_t *to )
@@ -420,9 +422,9 @@ static void ReadValues( lowerNotes_t *to )
             strncpy( to->notes[n].text, conditionNames[now], 7 );
             strncpy( to->notes[n].next, next != now ? conditionNames[next] : "", 7 );
         } else {
-            sprintf( to->notes[n].text, i == STAT_PARRY ? "%d%%" : "%d", (int)now );
+            snprintf( to->notes[n].text, sizeof( to->notes[n].text ), i == STAT_PARRY ? "%d%%" : "%d", (int)now );
             if ( next != now ) {
-                sprintf( to->notes[n].next, i == STAT_PARRY ? "%d%%" : "%d", (int)next );
+                snprintf( to->notes[n].next, sizeof( to->notes[n].next ), i == STAT_PARRY ? "%d%%" : "%d", (int)next );
             }
         }
     }
@@ -441,7 +443,7 @@ void LowerList_ReadNotes( lowerNotes_t *to )
         for ( i = 0; i < partySize && i < PARTY_MOST; i++ ) {
             s32 id = formationNew[i];
 
-            sprintf( to->notes[i].next, "%d", (int)i + 1 );
+            snprintf( to->notes[i].next, sizeof( to->notes[i].next ), "%d", (int)i + 1 );
             to->notes[i].look = id < 0 ? -1 : Game_GetCharLook( id );
             strncpy( to->notes[i].text, id < 0 ? "" : charNames[id], LOWER_NAME - 1 );
         }

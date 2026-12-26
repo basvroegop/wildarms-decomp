@@ -28,9 +28,9 @@ if cursor != 24
     fail the buttons do not move the cursor
 end
 finger-lower line 24 40                         # stays on it: nothing is chosen
-finger-lower line 27 40                         # the cursor goes there, and no more
+finger-lower line 23 40                         # the cursor goes there, and no more
 wait 8
-if cursor != 27
+if cursor != 23
     fail a finger that stays on a line does not bring the cursor there
 end
 if mode != 100
