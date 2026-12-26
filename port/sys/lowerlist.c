@@ -44,6 +44,8 @@ static lowerNotes_t     notes;
 static int              offset;                 // how far it has been moved up, in the screen's dots
 static float            speed, rest;            // of one that runs on, and what is left of a dot
 static int              ranAt;
+static int              lastWhich, lastChosen;  // of the list, when it was last looked at
+static int              hasBeenAway;
 
 /* ===== Where all of it is ===== */
 
@@ -125,24 +127,24 @@ static void RunOn( void )
 // The list goes along with the cursor: by as many rows when that goes from page to page, and at least until all of it can be seen.
 static void Follow( const lowerSheet_t *to )
 {
-    static int  which, chosen;
     layout_t    how = LayOut( to );
-    int         row = list.chosen / list.cols, moved = row - chosen / list.cols, isNew = list.which != which, top;
+    int         row = list.chosen / list.cols, moved = row - lastChosen / list.cols, isNew = list.which != lastWhich, top;
 
     if ( isNew ) {                              // as the game's own window begins
         offset = list.top / list.cols * how.rowH;
         speed = 0;
-    } else if ( list.chosen != chosen ) {
+    } else if ( list.chosen != lastChosen ) {
         offset = how.offset + ( moved > 1 || moved < -1 ? moved * how.rowH : 0 );
         speed = 0;
     }
-    if ( isNew || list.chosen != chosen ) {
+    if ( isNew || hasBeenAway || list.chosen != lastChosen ) {
         top = row * how.rowH;
         offset = offset > top ? top : offset;
         offset = offset < top + how.rowH - GAP * to->by - how.h ? top + how.rowH - GAP * to->by - how.h : offset;
     }
-    which = list.which;
-    chosen = list.chosen;
+    lastWhich = list.which;
+    lastChosen = list.chosen;
+    hasBeenAway = 0;
     how = LayOut( to );
     speed = how.offset != offset ? 0 : speed;   // the end of it
     offset = how.offset;
@@ -416,6 +418,13 @@ static int MakeBoard( const lowerSheet_t *to )
 
 /* ===== The page ===== */
 
+// It is there again, perhaps after a target was asked for: as it was, as far as the cursor can be seen then.
+void LowerList_Return( void )
+{
+    hasBeenAway = 1;
+    speed = 0;
+}
+
 int LowerList_IsShown( void )
 {
     return LowerList_Kind() != LIST_NONE;
@@ -577,5 +586,5 @@ void LowerList_Forget( void )
     board = NULL;
     memset( cells, 0, sizeof( cells ) );
     memset( &layout, 0, sizeof( layout ) );
-    offset = speed = 0;
+    offset = speed = lastWhich = 0;              // it begins where the game's window is
 }

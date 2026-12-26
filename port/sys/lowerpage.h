@@ -82,6 +82,7 @@ void LowerBattle_DrawForce( const lowerSheet_t *to, const lowerMember_t *who, in
 // lowerlist.c
 int  LowerList_IsShown( void );                 // a window of the battle's menu asks that has a page of its own
 void LowerList_Forget( void );
+void LowerList_Return( void );                  // it is the page again, after another one
 void LowerList_Drag( int by );                  // a finger draws the list so many dots down
 void LowerList_LetGo( float speed );            // and has let go: so many dots in a vertical blank
 int  LowerList_Stop( void );                    // 1: it was still going on by itself

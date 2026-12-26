@@ -512,6 +512,9 @@ static void Frame( void )
     if ( wanted != page ) {
         page = wanted;
         isMaking = isShown = 0;
+        if ( page == &lowerListPage ) {
+            LowerList_Return();
+        }
     }
     sheet = to;
     if ( LowerTouch_Frame( &to, page, darker == 2 ) ) {

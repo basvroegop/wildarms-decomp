@@ -137,6 +137,22 @@ if who != 0
     fail a finger has done something in a window that was closed
 end
 
+# moved away and closed: when it opens again the cursor can be seen
+finger-lower icon 3
+wait 12
+let where = cursor
+loop 3
+    finger-lower at 500 800 500 300 10
+    wait 10
+end
+finger-lower back
+wait 12
+finger-lower icon 3
+wait 12
+finger-lower line where 40
+finger-lower back
+wait 12
+
 # a save state brings the window back, and the screen goes and comes
 finger-lower icon 3
 wait 12
@@ -149,6 +165,7 @@ wait 20
 if ring != 4
     fail the save state is without the window
 end
+finger-lower line cursor 40
 display 0 0
 wait 20
 press down
