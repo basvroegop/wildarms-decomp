@@ -1,0 +1,40 @@
+# party.play -- a battle and the party's HP in it:  slot encounter backdrop p0 p1 p2 (HP of Rudy, Jack and Cecilia; -1: as it is)
+#     turned=0|1 (they change places first, by "Formation") name
+# $name-pick.png and .ram: an enemy is being chosen, so nothing lies over the party
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+if p0 >= 0
+    try health 0 p0
+end
+if p1 >= 0
+    try health 1 p1
+end
+if p2 >= 0
+    try health 2 p2
+end
+wait 50
+if turned == 1
+    hold down 6
+    press down+cross                                # the hand: "Formation"
+    wait 20
+    press down
+    wait 8
+    press cross                                     # the second of them goes first,
+    wait 10
+    press cross                                     # then the two others,
+    wait 10
+    press cross
+    wait 10
+    press cross                                     # "OK?"
+    wait 60
+end
+press cross                                         # "Fight"
+wait 10
+press cross                                         # "Attack": the arrow at the enemy
+wait 10
+shot $name-pick.png
+dump $name-pick.ram
+stop

@@ -192,7 +192,7 @@ const char *Package_FindDisc( void )
         if ( FindDiscIn( folder, path, other ) ) {
             return path;
         }
-        Port_Stop( "No disc image found. The .bin file of your own disc (Wild Arms, American release, %d bytes) has to be in:\n%s%s", DISC_BYTES, folder, other );
+        Port_Stop( "No disc image found. Choose \"Disc image\" below: the game needs the .bin file of your own disc (Wild Arms, American release, %d bytes).%s", DISC_BYTES, other );
     }
     if ( Package_IsPackaged() ) {
         if ( Port_OnMac() ) {
@@ -252,6 +252,14 @@ static void SayMessage( char *message )
     SayInBox( message, 0 );
 }
 
+// Android's Java sees only that the program is gone. No words: that was meant (port/wasm/outside/android.c).
+void Package_End( void )
+{
+    if ( boxes && Port_OnAndroid() && !Leave_IsAway() ) {
+        SayInBox( "", 0 );
+    }
+}
+
 void Package_Warn( const char *format, ... )
 {
     char    text[PATH_MAX + 512];
@@ -266,6 +274,10 @@ void Package_Warn( const char *format, ... )
     }
 }
 #else
+void Package_End( void )
+{
+}
+
 static void SayMessage( char *message )
 {
     char *const args[] = { "wildarms", "--message", message, NULL };
@@ -309,7 +321,16 @@ void Package_SayStop( const char *text )
 
         snprintf( message, room, "%s", text );
         Mods_SayStop( message, room );
-        strcat( strcat( message, logPath[0] ? "\n\nThe log: " : "" ), logPath );
+        if ( logPath[0] && !Port_OnAndroid() ) {            // there the app has a button for it
+            strcat( strcat( message, "\n\nThe log: " ), logPath );
+        }
         SayMessage( message );
     }
+}
+
+void Package_ShowFiles( void )
+{
+#ifdef __wasm__
+    Host_ShowFiles();
+#endif
 }

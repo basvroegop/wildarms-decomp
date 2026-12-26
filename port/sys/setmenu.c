@@ -555,6 +555,7 @@ typedef enum {
     ROW_ACHIEVEMENTS,                           // that of the achievements
     ROW_ACCOUNT,                                // that of who is logged in for them
     ROW_MODS,                                   // that of the mods
+    ROW_FILES,                                  // the app's own page, on Android
     ROW_DEFAULTS,
     ROW_QUIT,
     ROW_BACK
@@ -640,7 +641,7 @@ static void MakeRows( void )
             AddRow( ROW_ORIGINAL, part );
         }
         for ( i = 0; i < Settings_Count(); i++ ) {
-            if ( Settings_Get( i )->page == part ) {
+            if ( Settings_Get( i )->page == part && !( Port_OnAndroid() && Settings_Get( i )->value == &windowFull ) ) {
                 if ( Settings_Get( i )->heading ) {
                     AddRow( ROW_SUBHEADING, i );
                 }
@@ -650,6 +651,9 @@ static void MakeRows( void )
         if ( part == PAGE_SETTINGS ) {
             AddRow( ROW_ACCOUNT, part );
             AddRow( ROW_MODS, part );
+            if ( Port_OnAndroid() ) {
+                AddRow( ROW_FILES, part );
+            }
         }
         if ( page != PAGE_ALL && pages[part].original && !pages[part].first ) {
             AddRow( ROW_ORIGINAL, part );
@@ -792,6 +796,8 @@ static int Press( unsigned pressed )
         OpenWithin( PAGE_ACCOUNT );
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_MODS ) {
         OpenWithin( PAGE_MODS );
+    } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_FILES ) {
+        Package_ShowFiles();                    // over the game, which stands still meanwhile
     } else if ( pressed & BUTTON_CROSS && rows[row].kind == ROW_ORIGINAL ) {
         original = page;
         return 0;
@@ -832,7 +838,7 @@ static void DrawRow( int i, int y )
 {
     static const char *const    names[] = { [ROW_DEFAULTS] = "All defaults", [ROW_QUIT] = "Quit game", [ROW_BACK] = "Back",
                                               [ROW_STATES] = "Save states", [ROW_ACHIEVEMENTS] = "Achievements", [ROW_ACCOUNT] = "RetroAchievements",
-                                              [ROW_MODS] = "Mods" };
+                                              [ROW_MODS] = "Mods", [ROW_FILES] = "Files and saves" };
     const setting_t             *s = OptionOn( i );
     char                        number[] = "10";
 
@@ -885,6 +891,7 @@ static void Draw( int frame )
     static const char *const    achievementsHelp[2] = { "What there is to earn, and what you", "have earned." };
     static const char *const    accountHelp[2] = { "Achievements, on the internet: on or", "off, and your name there." };
     static const char *const    modsHelp[2] = { "Changes of the game that others have", "made, from the folder \"mods\"." };
+    static const char *const    filesHelp[2] = { "Your saves out of this app or into it,", "the disc image, and the log." };
     const char *const           *help;
     const setting_t             *s = OptionOn( row );
     int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
@@ -935,6 +942,7 @@ static void Draw( int frame )
     case ROW_ACHIEVEMENTS: help = achievementsHelp; break;
     case ROW_ACCOUNT:   help = accountHelp; break;
     case ROW_MODS:      help = modsHelp; break;
+    case ROW_FILES:     help = filesHelp; break;
     case ROW_DEFAULTS:  help = defaultsHelp; break;
     case ROW_QUIT:      help = quitHelp; break;
     case ROW_OPTION:    help = Settings_IsGiven( rows[row].of ) ? givenHelp : s->help; break;
@@ -960,6 +968,7 @@ static void Run( void )
         Clock_WaitVBlank();
         Sound_VBlank();
         Achievements_Idle();
+        Leave_Frame();
 
         held = Input_Buttons( 0 );
         pressed = held & ~last;

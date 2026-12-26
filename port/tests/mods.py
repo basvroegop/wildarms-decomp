@@ -42,7 +42,7 @@ POOL = ThreadPoolExecutor(8)
 EXE = 'EXE/WILDARMS.EXE'
 MAPS = 'BIN/CDSTG.BIN'
 BEGIN = 'include port/tests/load.play\nwait 60\n'
-# to the last part of the settings menu: seven options, the achievements, and it
+# to the last part of the settings menu, and there to the mods
 PAGE = 'press l3+r3\nwait 10\npress l1\nrow Mods\npress cross\nwait 30\n'
 disc = None
 

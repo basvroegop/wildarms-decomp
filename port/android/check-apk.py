@@ -46,7 +46,8 @@ def check_form(package, zipped):
     say(bool(first), 'the manifest is read', ' '.join(first.groups()) if first else badging[:300])
     say("minSdkVersion:'30'" in badging and "targetSdkVersion:'35'" in badging, 'from API 30, for API 35')
     asked = re.findall(r"^uses-permission.*", badging, re.M)
-    say(not asked, 'asks for no permission', ' '.join(asked))
+    wanted = [] if 'zigtest' in APK.name else ["uses-permission: name='android.permission.INTERNET'"]
+    say(asked == wanted, 'asks for %s' % ('the internet and nothing else' if wanted else 'no permission'), ' '.join(asked) if asked != wanted else '')
     say("native-code: 'arm64-v8a'" in badging, 'arm64 only')
     say(bool(re.search(r"^launchable-activity: name='app\.holmcross", badging, re.M)), 'can be started from the list of apps')
     code, text = run('zipalign', '-c', '-v', '4', APK)

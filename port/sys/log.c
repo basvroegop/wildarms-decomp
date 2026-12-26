@@ -130,6 +130,7 @@ void Port_Exit( int code )
     Window_LogPictures();
     QuickSave_Finish();
     Made_Stop();
+    Leave_Finish();
     Settings_Save();
     Achievements_End();
     Sound_Finish();
@@ -138,6 +139,7 @@ void Port_Exit( int code )
     Twins_Report();
     SoundTwins_Report();
     Cover_Write();
+    Package_End();
     fflush( stderr );       // and no other file: a thread that waits for the disc holds that one
     _exit( code );
 }

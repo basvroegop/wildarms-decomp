@@ -1,7 +1,7 @@
 // statefile.c -- save states as files (what is in one: state.c)
 //
 // They lie in the folder "states" beside the memory cards, or where --states says: state-01.wastate to state-40.wastate, and
-// quick.wastate, which a button writes (quicksave.c). Like the player's settings they are only for a run with a window, unless
+// quick.wastate, which a button writes (quicksave.c), and resume.wastate, for who goes away without ending the game (leave.c). Like the player's settings they are only for a run with a window, unless
 // --states names a folder. Each is written beside its place and then takes the name (files.c), so there is never half a state, and
 // one that is written over is there until the new one is.
 //
@@ -89,8 +89,8 @@ static const char *PathOf( int number )
 {
     static char path[PATH_MAX];
 
-    if ( number == STATE_QUICK ) {
-        snprintf( path, sizeof( path ), "%s/quick.wastate", folder );
+    if ( number > STATE_FILES ) {
+        snprintf( path, sizeof( path ), "%s/%s.wastate", folder, number == STATE_QUICK ? "quick" : number == STATE_RESUME ? "resume" : "resumed" );
     } else {
         snprintf( path, sizeof( path ), "%s/state-%02d.wastate", folder, number );
     }
@@ -362,4 +362,12 @@ const char *StateFile_Remove( int number )
 
     Log_Always( "state: %s %s%s", PathOf( number ), failed ? "cannot be deleted: " : "deleted", failed ? strerror( errno ) : "" );
     return failed ? strerror( errno ) : NULL;
+}
+
+const char *StateFile_Move( int from, int to )
+{
+    char path[PATH_MAX];
+
+    strcpy( path, PathOf( from ) );
+    return rename( path, PathOf( to ) ) ? strerror( errno ) : NULL;
 }

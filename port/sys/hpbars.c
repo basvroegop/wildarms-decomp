@@ -1,14 +1,16 @@
-// hpbars.c -- a small bar at each enemy in a battle, with the HP it has left, and a small mark for the element it is weak against. Two
-// options, off at first (enemyBars, enemyWeakness)
+// hpbars.c -- a small bar at each enemy in a battle, with the HP it has left, the same for the party, and a small mark for the element an
+// enemy is weak against. Three options, off at first (enemyBars, partyBars, enemyWeakness)
 //
-// Both are drawn over the picture on its way to the screen, like the small map (minimap.c): the game does not know of them, and neither
-// the console's memory nor its video memory has them. Where the enemies are and what lies over them comes from port/game/enemies.c.
+// All are drawn over the picture on its way to the screen, like the small map (minimap.c): the game does not know of them, and neither
+// the console's memory nor its video memory has them. Where the fighters are and what lies over them comes from port/game/enemies.c.
 //
 // The game is one picture ahead of the screen, so what is read waits for its picture. A picture between two of the game's
 // (port/psyq/middle.c) has them between their places in those two.
 //
 // The bar must not tell a blow before the game does. The game takes the HP off one picture after its number appears, and the number then
 // still grows for some pictures. So the bar goes by the HP of a few pictures ago, and glides there.
+//
+// Somebody of the party who has fallen has no bar while they lie there. When they are revived it comes back empty and fills.
 //
 // "After Analyze": the monsters whose HP that spell has told the player once, in this game. seen.c keeps them, beside the save. It is noted
 // whatever the options are set to. Of a boss the spell only says "?????", so a boss has no bar and no mark then.
@@ -25,7 +27,8 @@
 #include "../psyq/middle.h"
 
 int                 enemyBars;                  // BARS_OFF, BARS_ANALYZED or BARS_ALWAYS
-int                 enemyWeakness;              // the same for the marks
+int                 partyBars;                  // on or off: the player knows the party's HP
+int                 enemyWeakness;              // the same as enemyBars for the marks
 int                 weaknessAsks;               // no setting yet: with BARS_ANALYZED a "?" at those with a weakness that the spell could still tell
 
 enum { BARS_OFF, BARS_ANALYZED, BARS_ALWAYS };
@@ -35,7 +38,8 @@ enum { BARS_OFF, BARS_ANALYZED, BARS_ALWAYS };
 #define GLIDE_LEAST     0.01f                   // and at least so much of the whole bar
 
 #define BAR_H           4                       // of the console's dots: a dark edge, two rows, a dark edge
-#define BAR_ABOVE       2                       // free dots between it and the enemy's head
+#define PARTY_W         26                      // the length of the party's bars
+#define BAR_ABOVE       2                       // free dots between it and the fighter's head
 #define TOP_LEAST       18                      // the rows of the picture between which it stays. Most televisions hid what is beyond,
 #define BOTTOM_MOST     222                     // and the game leaves some of it black
 
@@ -54,15 +58,15 @@ typedef struct {
 } bar_t;
 
 typedef struct {
-    int     which;                              // a bit for each element, as in enemy_t; ASKS: "?"; 0: there is none
+    int     which;                              // a bit for each element, as in fighter_t; ASKS: "?"; 0: there is none
     float   x, y;                               // the upper left corner of the first; the others follow to the right
 } marks_t;
 
 #define ASKS            ( 1 << MARK_ASKS )
 
 typedef struct {
-    bar_t   bars[ENEMIES_MOST];
-    marks_t marks[ENEMIES_MOST];
+    bar_t   bars[FIGHTERS_MOST];
+    marks_t marks[FIGHTERS_MOST];
     cover_t covers[COVERS_MOST];
     int     coverCount;
     fade_t  fade;
@@ -80,25 +84,26 @@ typedef struct {
     float   part;                               // that the bar shows
 } left_t;
 
-static left_t       lefts[ENEMIES_MOST];
+static left_t       lefts[FIGHTERS_MOST];
 
-static float Follow( left_t *left, const enemy_t *enemy )
+// Also when it is not shown: a bar that comes back has to know where it was.
+static float Follow( left_t *left, const fighter_t *fighter )
 {
     float   to, step;
     int     i;
 
-    if ( !left->isThere || left->kind != enemy->kind || left->maxHp != enemy->maxHp ) {     // another one stands there now
+    if ( !left->isThere || left->kind != fighter->kind || left->maxHp != fighter->maxHp ) {     // another one stands there now
         left->isThere = 1;
-        left->kind = enemy->kind;
-        left->maxHp = enemy->maxHp;
+        left->kind = fighter->kind;
+        left->maxHp = fighter->maxHp;
         for ( i = 0; i < BEHIND; i++ ) {
-            left->hp[i] = enemy->hp;
+            left->hp[i] = fighter->hp;
         }
-        left->part = enemy->maxHp > 0 ? (float)enemy->hp / enemy->maxHp : 0;
+        left->part = fighter->maxHp > 0 ? (float)fighter->hp / fighter->maxHp : 0;
     }
     to = left->maxHp > 0 ? (float)left->hp[BEHIND - 1] / left->maxHp : 0;
     memmove( &left->hp[1], &left->hp[0], ( BEHIND - 1 ) * sizeof( left->hp[0] ) );
-    left->hp[0] = enemy->hp;
+    left->hp[0] = fighter->hp;
     step = ( to > left->part ? to - left->part : left->part - to ) / GLIDE;
     step = step > GLIDE_LEAST ? step : GLIDE_LEAST;
     if ( to > left->part ) {
@@ -111,26 +116,26 @@ static float Follow( left_t *left, const enemy_t *enemy )
 
 /* ===== At each picture of the game ===== */
 
-// Three lengths, and the same one for a monster all through the battle, near or far.
-static int WidthOf( const enemy_t *enemy )
+// Three lengths, and the same one for a fighter all through the battle, near or far. The party's are all of one.
+static int WidthOf( const fighter_t *fighter )
 {
-    return enemy->isBoss || enemy->size > 700 ? 50 : enemy->size > 350 ? 38 : 26;
+    return fighter->isParty ? PARTY_W : fighter->isBoss || fighter->size > 700 ? 50 : fighter->size > 350 ? 38 : 26;
 }
 
 // Where its bar is, or would be.
-static void PlaceBar( bar_t *bar, const enemy_t *enemy, int beside )
+static void PlaceBar( bar_t *bar, const fighter_t *fighter, int beside )
 {
     float   half;
 
-    if ( !enemy->isSeen || enemy->x < -beside || enemy->x > 320 + beside || enemy->bodyY < TOP_LEAST || enemy->y > BOTTOM_MOST ) {
+    if ( !fighter->isSeen || fighter->x < -beside || fighter->x > 320 + beside || fighter->bodyY < TOP_LEAST || fighter->y > BOTTOM_MOST ) {
         return;                                 // it stands beside the picture
     }
-    bar->w = WidthOf( enemy );
+    bar->w = WidthOf( fighter );
     half = bar->w / 2.0f;
-    bar->x = enemy->x - half;
+    bar->x = fighter->x - half;
     bar->x = bar->x > 4 - beside ? bar->x : 4 - beside;
     bar->x = bar->x < 316 + beside - bar->w ? bar->x : 316 + beside - bar->w;
-    bar->y = enemy->y - BAR_ABOVE - BAR_H;
+    bar->y = fighter->y - BAR_ABOVE - BAR_H;
     bar->y = bar->y > TOP_LEAST ? bar->y : TOP_LEAST;
 }
 
@@ -145,7 +150,7 @@ static int CountOf( int which )
 }
 
 // Always on the left, so that nobody has to look which of two bars a mark between them belongs to. At the edge of the picture the bar makes room.
-static void PlaceMarks( marks_t *marks, const enemy_t *enemy, bar_t *bar, int hasBar, int beside )
+static void PlaceMarks( marks_t *marks, const fighter_t *fighter, bar_t *bar, int hasBar, int beside )
 {
     float w = CountOf( marks->which ) * MARK_SIDE, least = 4 - beside;
 
@@ -161,7 +166,7 @@ static void PlaceMarks( marks_t *marks, const enemy_t *enemy, bar_t *bar, int ha
         bar->x = bar->x > least + w + MARK_BESIDE ? bar->x : least + w + MARK_BESIDE;
         marks->x = bar->x - MARK_BESIDE - w;
     } else {
-        marks->x = enemy->x - ARROW_HALF - MARK_BESIDE - w;
+        marks->x = fighter->x - ARROW_HALF - MARK_BESIDE - w;
         marks->x = marks->x > least ? marks->x : least;
         marks->x = marks->x < 316 + beside - w ? marks->x : 316 + beside - w;
     }
@@ -170,20 +175,33 @@ static void PlaceMarks( marks_t *marks, const enemy_t *enemy, bar_t *bar, int ha
 static int          justTold = -1;              // a kind of which Analyze has told the HP and not yet the weakness, for the first time
 
 // What is known of its weaknesses, or shown anyway.
-static int WeaknessOf( const enemy_t *enemy )
+static int WeaknessOf( const fighter_t *fighter )
 {
-    if ( enemyWeakness == BARS_OFF || !enemy->weak ) {
+    if ( enemyWeakness == BARS_OFF || !fighter->weak ) {
         return 0;
     }
-    if ( enemyWeakness == BARS_ALWAYS || ( Seen_HasAnalyzed( enemy->kind ) && enemy->kind != justTold ) ) {
-        return enemy->weak;
+    if ( enemyWeakness == BARS_ALWAYS || ( Seen_HasAnalyzed( fighter->kind ) && fighter->kind != justTold ) ) {
+        return fighter->weak;
     }
-    return weaknessAsks && !enemy->isBoss ? ASKS : 0;
+    return weaknessAsks && !fighter->isBoss ? ASKS : 0;
+}
+
+static int HasBar( const fighter_t *fighter )
+{
+    if ( fighter->isParty ) {
+        return partyBars && !fighter->hasFallen;
+    }
+    return enemyBars == BARS_ALWAYS || ( enemyBars == BARS_ANALYZED && Seen_HasAnalyzed( fighter->kind ) );
+}
+
+static int IsAnyOn( void )
+{
+    return enemyBars != BARS_OFF || partyBars || enemyWeakness != BARS_OFF;
 }
 
 static void Frame( void )
 {
-    enemy_t     enemies[ENEMIES_MOST];
+    fighter_t   fighters[FIGHTERS_MOST];
     picture_t   *old = ready;
     int         kind, i;
 
@@ -203,22 +221,22 @@ static void Frame( void )
         Log_Print( LOG_SYS, "bars: enemy %d is analyzed", kind );
     }
     justTold = kind >= 0 ? justTold : -1;
-    if ( ( enemyBars == BARS_OFF && enemyWeakness == BARS_OFF ) || !Enemies_Read( enemies ) ) {
+    if ( !IsAnyOn() || !Enemies_Read( fighters ) ) {
         memset( lefts, 0, sizeof( lefts ) );
         return;
     }
-    for ( i = 0; i < ENEMIES_MOST; i++ ) {
+    for ( i = 0; i < FIGHTERS_MOST; i++ ) {
         bar_t   *bar = &next->bars[i];
-        int     hasBar = enemyBars == BARS_ALWAYS || ( enemyBars == BARS_ANALYZED && Seen_HasAnalyzed( enemies[i].kind ) );
+        int     hasBar = HasBar( &fighters[i] );
 
-        if ( !enemies[i].isThere ) {
+        if ( !fighters[i].isThere ) {
             lefts[i].isThere = 0;
             continue;
         }
-        bar->part = Follow( &lefts[i], &enemies[i] );
-        PlaceBar( bar, &enemies[i], wideBy );
-        next->marks[i].which = WeaknessOf( &enemies[i] );
-        PlaceMarks( &next->marks[i], &enemies[i], bar, hasBar, wideBy );
+        bar->part = Follow( &lefts[i], &fighters[i] );
+        PlaceBar( bar, &fighters[i], wideBy );
+        next->marks[i].which = WeaknessOf( &fighters[i] );
+        PlaceMarks( &next->marks[i], &fighters[i], bar, hasBar, wideBy );
         bar->w = hasBar ? bar->w : 0;
     }
     next->coverCount = Enemies_Covers( next->covers, wideBy );
@@ -332,15 +350,15 @@ static void DrawMarks( const picture_t *in, const marks_t *marks, unsigned *dots
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween )
 {
     const picture_t *other = !isBetween ? shown : middleLate ? gone : ready;
-    int             i;
+    int             i, n;
 
-    if ( ( enemyBars == BARS_OFF && enemyWeakness == BARS_OFF ) || w - more != 320 || h > 256 ) {
+    if ( !IsAnyOn() || w - more != 320 || h > 256 ) {
         return;
     }
-    for ( i = 0; i < ENEMIES_MOST; i++ ) {
+    for ( n = 0; n < FIGHTERS_MOST; n++ ) {         // the party's, which are the first, over the enemies'
+        int         y, i = ( n + PARTY_MOST ) % FIGHTERS_MOST;
         bar_t       bar = shown->bars[i];
         const bar_t *to = &other->bars[i];
-        int         y;
 
         if ( isBetween && bar.w && to->w == bar.w ) {
             bar.x = ( bar.x + to->x ) / 2;
@@ -352,7 +370,7 @@ void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int i
             DrawRow( shown, &bar, dots, row, y, w * by, more / 2, by );
         }
     }
-    for ( i = 0; i < ENEMIES_MOST; i++ ) {          // over the bars of all: a mark that is cut off tells nothing
+    for ( i = 0; i < FIGHTERS_MOST; i++ ) {          // over the bars of all: a mark that is cut off tells nothing
         marks_t         marks = shown->marks[i];
         const marks_t   *to = &other->marks[i];
         int             y;
@@ -379,7 +397,7 @@ void HpBars_TakenUp( void )
     Enemies_Forget();
 }
 
-STATE_OUT( "settings", enemyBars, enemyWeakness, weaknessAsks );
+STATE_OUT( "settings", enemyBars, partyBars, enemyWeakness, weaknessAsks );
 STATE_OUT( "made again for each picture", pictures, next, ready, shown, gone );
 STATE_OUT( "the bars begin with the HP of that moment (HpBars_TakenUp)", lefts );
 STATE_OUT( "for a second or two of a spell", justTold );

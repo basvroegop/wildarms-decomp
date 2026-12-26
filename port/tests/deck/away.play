@@ -1,0 +1,4 @@
+# away.play -- save.play, and then nothing more: the player has gone away in the middle of it (deck.py window_leave):  slot=N,to=M
+include port/tests/load.play
+include port/tests/seal.play
+wait 100000

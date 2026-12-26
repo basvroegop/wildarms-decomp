@@ -180,10 +180,12 @@ static void SleepUntil( long long at )
 static pthread_mutex_t  standing = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t   goesOn = PTHREAD_COND_INITIALIZER;
 static volatile int     standsStill;
+static volatile int     stillFrom;              // Clock_HostVBlanks
 
-void Clock_StandStill( int on )
+void Clock_StandStill( int on, int blanks )
 {
     pthread_mutex_lock( &standing );
+    stillFrom = Clock_HostVBlanks() + blanks;
     standsStill = on;
     pthread_cond_broadcast( &goesOn );
     pthread_mutex_unlock( &standing );
@@ -207,7 +209,7 @@ static void WaitWhileUnseen( void )
 
 void Clock_WaitVBlank( void )
 {
-    if ( standsStill ) {
+    if ( standsStill && Clock_HostVBlanks() - stillFrom >= 0 ) {
         WaitWhileUnseen();
     }
     if ( clockFast ) {

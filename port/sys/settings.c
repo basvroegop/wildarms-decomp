@@ -75,6 +75,9 @@ static const choice_t wipes[] = {
 static const choice_t hpBars[] = {
     { "off", "Off", "--enemy-hp=off" }, { "analyzed", "After Analyze", "--enemy-hp=analyzed" }, { "always", "Always", "--enemy-hp=always" }, {}
 };
+static const choice_t partyHpBars[] = {
+    { "off", "Off", "--no-party-hp" }, { "on", "On", "--party-hp" }, {}
+};
 static const choice_t weaknesses[] = {
     { "off", "Off", "--enemy-weakness=off" }, { "analyzed", "After Analyze", "--enemy-weakness=analyzed" },
     { "always", "Always", "--enemy-weakness=always" }, {}
@@ -214,6 +217,8 @@ static const setting_t settings[] = {
       .help = { "Fights go faster, menus and messages", "do not. R3 in a battle changes it." } },
     { .name = "enemyhp", .page = PAGE_SETTINGS, .label = "Enemy HP bars", .value = &enemyBars, .choices = hpBars,
       .help = { "A bar at each enemy with what is left.", "Or only once Analyze has told its HP." } },
+    { .name = "partyhp", .page = PAGE_SETTINGS, .label = "Party HP bars", .value = &partyBars, .choices = partyHpBars,
+      .help = { "The same bar at each of your own.", "" } },
     { .name = "enemyweakness", .page = PAGE_SETTINGS, .label = "Enemy weakness", .value = &enemyWeakness, .choices = weaknesses,
       .help = { "The element that hits an enemy double.", "Or only once Analyze has told it." } },
     { .name = "idleinmenus", .page = PAGE_SETTINGS, .label = "Idle in menus", .value = &idleInMenus, .choices = idles,
