@@ -33,7 +33,7 @@ shot $name-all.png
 press right
 wait 6
 shot $name-chosen.png
-press cross
+press triangle
 wait 6
 shot $name-close.png
 press circle

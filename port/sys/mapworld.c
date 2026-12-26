@@ -9,9 +9,9 @@
 // The names are those that the game shows when the leader stands in a place. A place is known when the game's own map would show it,
 // or when the party has been on a map of that name (seen.c). The others are there only with "Minimap locations" on whole, in grey.
 //
-// Beside a name is how many of the treasures of that place the party has, by the rules of the counter on the other maps, when those are
-// marked at all. Cross shows and hides that. What the maps of the places have comes off the disc while the page is open, some of them in
-// each frame (port/game/mapplaces.c); so the first time the numbers come a moment after the names. Places with treasures that have no
+// Cross opens the legend (maplegend.c), and with it comes how many of the treasures of each place the party has, beside its name, by the rules of
+// the counter on the other maps and when those are marked at all. What the maps of the places have comes off the disc while the page is open, some of them in
+// each frame (port/game/mapplaces.c); so the first time legend and numbers come a moment after the names. Places with treasures that have no
 // mark on any world are on a line of their own at the bottom, and so is what lies about in the world itself.
 //
 // The land is all there, or with "Locations on map" on explored only what the party has been near (seen.c keeps it, as for the rooms). That is
@@ -24,6 +24,7 @@
 #include "port.h"
 #include "largemap.h"
 #include "maplabels.h"
+#include "maplegend.h"
 #include "mappage.h"
 #include "mapshops.h"
 #include "seen.h"
@@ -185,9 +186,26 @@ static void ExploreKnownPlaces( seenMap_t *to )
 
 /* ===== The treasures ===== */
 
-static int ShowsCounts( void )
+static int IsReading( void )
+{
+    return !isCounted && ( mapChests != MAPCHESTS_OFF || mapShops != MAPSHOPS_OFF );
+}
+
+// Not before it is known what the legend has to say: it would grow a moment after it has come.
+static int IsLegendShown( void )
+{
+    return MapLegend_IsOpen() && !IsReading();
+}
+
+// The names leave room for the numbers also while those are not shown: so none of them moves when the legend opens.
+static int HasCounts( void )
 {
     return mapChests != MAPCHESTS_OFF && mapPlaces && isCounted;
+}
+
+static int ShowsCounts( void )
+{
+    return HasCounts() && IsLegendShown();
 }
 
 // What is marked on the maps, in one number.
@@ -232,15 +250,25 @@ static mapDrawing_t ShopsOn( const mapDrawing_t *to )
     return how;
 }
 
-static unsigned AllServices( const mapView_t *view )
+// What the legend has to say. At each size the same, or it would have another height at one of them.
+static unsigned Signs( const mapView_t *view )
 {
     static const mapDrawing_t   none;
     mapDrawing_t                how = ShopsOn( &none );
-    unsigned                    all = MapShops_In( &how, view, world );
+    unsigned                    all = 1u << SIGN_PARTY | 1u << SIGN_MORE | MapShops_In( &how, view, world ) << SIGN_SHOPS;
     int                         i;
 
-    for ( i = 0; i < townCount && isCounted; i++ ) {
-        all |= services[i];
+    if ( mapTrail && Trail_Get()->count ) {
+        all |= 1u << SIGN_TRAIL;
+    }
+    if ( ShowsCounts() && loose.all ) {
+        all |= 1u << SIGN_LOOSE;
+    }
+    for ( i = 0; i < townCount; i++ ) {
+        all |= 1u << ( towns[i].isKnown ? SIGN_KNOWN : SIGN_UNKNOWN ) | ( isCounted ? services[i] : 0 ) << SIGN_SHOPS;
+        if ( ShowsCounts() && counts[i].all && counts[i].found == counts[i].all ) {
+            all |= 1u << SIGN_DONE;
+        }
     }
     return all;
 }
@@ -255,7 +283,7 @@ static int Count( void )
     char            part[8];
     viewCount_t     chests, hidden;
 
-    if ( isCounted || ( mapChests == MAPCHESTS_OFF && mapShops == MAPSHOPS_OFF ) ) {
+    if ( !IsReading() ) {
         return 0;
     }
     do {
@@ -293,10 +321,10 @@ static int Count( void )
     return 1;
 }
 
-// A place's name, with its count when that is shown and there is anything; the colour for it.
+// A place's name, with its count when there is anything; the colour for that.
 static int NameOf( int map, viewCount_t count, char *text )
 {
-    if ( !ShowsCounts() || !count.all ) {
+    if ( !HasCounts() || !count.all ) {
         snprintf( text, NAME_BYTES, "%s", MapView_PlaceName( map ) );
         return LETTERS_WHITE;
     }
@@ -322,20 +350,24 @@ static markKind_t KindOf( const viewTown_t *town )
 }
 
 // The picture's first dot on one side of the world, all dots long. It stops at the world's edges, where the middle can be nearer to them:
-// so the party is still in the middle after a look at the whole of it.
-static int FirstDot( int middle, int shown, int all )
+// so the party is still in the middle after a look at the whole of it. The legend takes taken of the dots that are shown; the world stays where
+// it is when that opens, and only what lies under it is no longer there. It can be moved so much further instead.
+static int FirstDot( int middle, int shown, int taken, int all )
 {
-    int first = DotOf( middle ) - shown / 2;
+    int first = DotOf( middle ) - shown / 2, least = all < shown ? ( all - shown ) / 2 : 0, most = all - shown + taken;
 
-    return all <= shown ? ( all - shown ) / 2 : first < 0 ? 0 : first > all - shown ? all - shown : first;
+    if ( all <= shown - taken ) {               // all of it is there, in the middle if the legend lets it
+        return least < most ? most : least;
+    }
+    return first > most ? most : first < least ? least : first;
 }
 
 // The middle a step further, but not past the last place that shows more of the world.
-static int MoveMiddle( int middle, int step, int shown, int all )
+static int MoveMiddle( int middle, int step, int shown, int taken, int all )
 {
-    int first = shown / 2 * TILE / sizes[at], last = ( all - shown + shown / 2 ) * TILE / sizes[at];
+    int first = shown / 2 * TILE / sizes[at], last = ( all - shown + taken + shown / 2 ) * TILE / sizes[at];
 
-    if ( !step || all <= shown ) {
+    if ( !step || all <= shown - taken ) {
         return middle;
     }
     middle += step;
@@ -356,6 +388,7 @@ static void PlaceNames( const mapView_t *view, int by )
     for ( i = 0; i < townCount; i++ ) {
         letters = NameOf( towns[i].map, counts[i], text );
         MapLabels_AddIn( text, DotOf( towns[i].x ), DotOf( towns[i].z ), KindOf( &towns[i] ), letters );
+        MapLabels_Name( strlen( MapView_PlaceName( towns[i].map ) ) );
         MapLabels_Services( isCounted ? services[i] : 0 );
     }
     MapLabels_Arrange( &space );
@@ -388,7 +421,9 @@ static void DrawNearestName( const mapView_t *view, const mapDrawing_t *to, int 
         letters = NameOf( towns[nearest].map, counts[nearest], text );
         MapLabels_AddIn( text, DotOf( towns[nearest].x ) - to->left, DotOf( towns[nearest].z ) - to->top, KindOf( &towns[nearest] ),
                          letters );
+        MapLabels_Name( strlen( MapView_PlaceName( towns[nearest].map ) ) );
         MapLabels_Services( isCounted ? services[nearest] : 0 );
+        MapLabels_ShowNumbers( ShowsCounts() );
         MapLabels_Arrange( &all );
         MapLabels_Draw( to->dots, to->w, to->h, 0, 0, &all );
     }
@@ -422,6 +457,7 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
     shops = ShopsOn( to );
     MapShops_Draw( &shops, view, world );
     if ( HasRoomForAll() ) {
+        MapLabels_ShowNumbers( ShowsCounts() );
         MapLabels_Draw( to->dots, to->w, to->h, -to->left, -to->top, &all );
     } else {
         DrawNearestName( view, to, by );
@@ -429,10 +465,20 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
     MapDraw_Leader( to, DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, view->direction );
 }
 
-// The dots at the bottom that the map does not have.
-static int LinesH( const mapPage_t *page )
+// The dots that the map has when the legend is closed, and how many of them that takes with the line above the buttons.
+static int MostH( const mapPage_t *page )
 {
-    return ( HasCountLine() ? 2 : 1 ) * PAGE_LINE * page->by + page->below;
+    return page->h - PAGE_LINE * page->by;
+}
+
+static int Taken( const mapPage_t *page )
+{
+    return page->below + ( HasCountLine() ? PAGE_LINE * page->by : 0 );
+}
+
+static int IsCovered( int x0, int y0, int x1, int y1 )
+{
+    return MapLabels_Covers( x0, y0, x1, y1 ) || MapShops_Covers( x0, y0, x1, y1 );
 }
 
 static void WriteCountLine( mapPage_t *page )
@@ -465,10 +511,7 @@ static void WriteLine( mapPage_t *page )
     x = MapPage_Write( page, x, y, "Zoom" ) + 6 * by;
     x = MapPage_Button( page, x, y, SYMBOL_TRIANGLE );
     x = MapPage_Write( page, x, y, "Party" ) + 6 * by;
-    if ( mapChests != MAPCHESTS_OFF ) {
-        x = MapPage_Button( page, x, y, SYMBOL_CROSS );
-        x = MapPage_Write( page, x, y, "Chests" ) + 6 * by;
-    }
+    x = MapLegend_Button( page, x, y ) + 6 * by;
     MapPage_CloseButton( page, x, y );
 }
 
@@ -499,32 +542,32 @@ static void Move( const mapView_t *view, const mapPage_t *page )
     if ( page->pressed & BUTTON_L1 && at > 0 ) {
         at--;
     }
-    middleX = MoveMiddle( middleX, x * step, page->w, cols * sizes[at] );
-    middleZ = MoveMiddle( middleZ, z * step, page->h - LinesH( page ), rows * sizes[at] );
+    middleX = MoveMiddle( middleX, x * step, page->w, 0, cols * sizes[at] );
+    middleZ = MoveMiddle( middleZ, z * step, MostH( page ), Taken( page ), rows * sizes[at] );
     if ( page->pressed & BUTTON_TRIANGLE ) {
         middleX = view->leaderX;
         middleZ = view->leaderZ;
     }
 }
 
-// The picture of now, when it is not the one that is shown already. isNew: the names have other numbers beside them.
-static void Update( const mapView_t *view, mapPage_t *page, int isNew )
+// The picture of now, when it is not the one that is shown already. isNew: the legend has opened or closed; isCountNew: the names have numbers now.
+static void Update( const mapView_t *view, mapPage_t *page, int isNew, int isCountNew )
 {
     static mapDrawing_t shown;
     mapDrawing_t        to = { .look = LOOK_TILES, .plain = 1, .dots = page->dots, .size = sizes[at], .line = page->by, .symbol = page->by,
                                 .seen = mapWorldSeen ? explored->tiles : NULL, .seenCols = explored->cols };
-    unsigned            began = Clock_Microseconds(), all = AllServices( view );
+    unsigned            began = Clock_Microseconds(), signs = Signs( view );
 
-    page->below = MapShops_LegendLines( page, all ) * PAGE_LINE * page->by;
+    page->below = IsLegendShown() ? MapLegend_Height( page, signs ) : 0;
     to.w = page->w;
-    to.h = page->h - LinesH( page );
-    to.left = FirstDot( middleX, to.w, cols * to.size );
-    to.top = FirstDot( middleZ, to.h, rows * to.size );
-    if ( page->frames && !isNew && to.size == shown.size && to.left == shown.left && to.top == shown.top ) {
+    to.h = MostH( page ) - Taken( page );
+    to.left = FirstDot( middleX, to.w, 0, cols * to.size );
+    to.top = FirstDot( middleZ, MostH( page ), Taken( page ), rows * to.size );
+    if ( page->frames && !isNew && !isCountNew && to.size == shown.size && to.left == shown.left && to.top == shown.top ) {
         return;
     }
     MapPage_Clear( page );
-    if ( ( !page->frames || isNew || to.size != shown.size ) && HasRoomForAll() ) {
+    if ( ( !page->frames || isCountNew || to.size != shown.size ) && HasRoomForAll() ) {
         PlaceNames( view, page->by );
     }
     shown = to;
@@ -534,10 +577,10 @@ static void Update( const mapView_t *view, mapPage_t *page, int isNew )
         WriteCountLine( page );
     }
     if ( page->below ) {
-        MapShops_Legend( page, all, page->h - LinesH( page ) + page->below );
+        MapLegend_Draw( page, signs, to.h + page->below );
     }
     MapPage_Arrows( page, to.h, to.left > 0, to.left + to.w < cols * to.size, to.top > 0, to.top + to.h < rows * to.size,
-                    MapLabels_Covers );
+                    IsCovered );
     Log_Print( LOG_SYS, "map: the world at %d dots, from %d %d, in %d us", to.size, to.left, to.top, (int)( Clock_Microseconds() - began ) );
 }
 
@@ -545,8 +588,7 @@ void MapWorld_Run( const mapView_t *view, seenMap_t *to )
 {
     mapPage_t   page;
     pageEnd_t   end;
-    unsigned    closing = BUTTON_CIRCLE | ( mapChests == MAPCHESTS_OFF ? BUTTON_CROSS : 0 );
-    int         isNew;
+    int         isNew = 0, isCountNew;
 
     world = &view->bounds;
     explored = to;
@@ -565,18 +607,14 @@ void MapWorld_Run( const mapView_t *view, seenMap_t *to )
     middleZ = view->leaderZ;
     page.uses = BUTTON_CIRCLE | BUTTON_CROSS | BUTTON_TRIANGLE | BUTTON_L1 | BUTTON_R1;
     do {
-        isNew = Count();
-        if ( page.frames && page.pressed & BUTTON_CROSS ) {
-            mapPlaces = !mapPlaces;             // kept in the settings file, as if it had been changed in the menu
-            isNew = 1;
-        }
-        Update( view, &page, isNew );
+        isCountNew = Count();
+        Update( view, &page, isNew, isCountNew );
         end = MapPage_Show( &page );
-        if ( page.pressed & closing && end == PAGE_STAYS ) {
+        if ( page.pressed & BUTTON_CIRCLE && end == PAGE_STAYS ) {
             end = PAGE_CLOSES;
         }
+        isNew = MapLegend_Look( &page );
         Move( view, &page );
     } while ( end == PAGE_STAYS );
     MapPage_Close( end );
-    Settings_Save();                            // if Cross has changed anything
 }

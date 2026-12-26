@@ -1,0 +1,38 @@
+# legendboth.play -- the legend opened on the map of the world, then a town, and the world again
+#     slot=N name=PATH and toworld.play's; townMap townX townZ townDir: the town
+include port/tests/load.play
+let worldX = toX
+let worldZ = toZ
+include port/tests/largemaps/toworld.play
+press select
+wait 60
+press cross
+wait 6
+shot $name-world.png
+press circle
+wait 30
+let toMap = townMap
+let toX = townX
+let toZ = townZ
+let toDir = townDir
+include port/tests/goto.play
+wait 90
+press select
+wait 20
+shot $name-town.png
+press cross
+wait 6
+press circle
+wait 30
+let toMap = 0
+let toX = worldX
+let toZ = worldZ
+let toDir = 0
+include port/tests/goto.play
+wait 90
+press select
+wait 60
+shot $name-after.png
+press circle
+wait 20
+stop

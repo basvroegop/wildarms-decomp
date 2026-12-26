@@ -35,6 +35,13 @@ unsigned MapPage_Over( unsigned dot, unsigned behind )
     return covers >= MAP_COVERS ? dot & 0xFFFFFF : covers == MAP_UNSEEN ? Half( dot, behind ) : behind;
 }
 
+// Among all rooms: a little darker and bluer. On the map of one room such ground is see-through, but so small and with nothing behind it hardly
+// anything would be left of it.
+unsigned MapPage_Unseen( unsigned dot )
+{
+    return ( dot >> 1 & 0x7F7F7F ) + ( dot >> 2 & 0x3F3F3F ) + 0x080820;
+}
+
 /* ===== What is written on it ===== */
 
 int MapPage_Write( mapPage_t *page, int x, int y, const char *text )
@@ -75,6 +82,15 @@ void MapPage_Line( mapPage_t *page )
     }
 }
 
+void MapPage_Strip( mapPage_t *page, int from, int end )
+{
+    int at;
+
+    for ( at = from * page->w; at < end * page->w; at++ ) {
+        page->dots[at] = behind[at] >> 2 & 0x3F3F3F;
+    }
+}
+
 void MapPage_PutDot( mapPage_t *page, int x, int y, unsigned colour )
 {
     if ( x >= 0 && y >= 0 && x < page->w && y < page->h ) {
@@ -82,12 +98,23 @@ void MapPage_PutDot( mapPage_t *page, int x, int y, unsigned colour )
     }
 }
 
-// A small triangle at an edge of the upper h dots, that points to toX, toY: one of them is 0, the other 1 or -1. It is in the middle of the
-// edge, or as near to it as nothing lies that is to be read; if something lies everywhere there is none.
+// A small triangle that points to toX, toY: one of them is 0, the other 1 or -1.
+void MapPage_Arrow( mapPage_t *page, int x, int y, int toX, int toY )
+{
+    int j, k;
+
+    for ( j = 0; j < ARROW * page->by; j++ ) {
+        for ( k = -j; k <= j; k++ ) {
+            MapPage_PutDot( page, x - toX * j + ( toX ? 0 : k ), y - toY * j + ( toX ? k : 0 ), 0xF8F8F8 );
+        }
+    }
+}
+
+// One at an edge of the upper h dots. It is in the middle of the edge, or as near to it as nothing lies that is to be read; if something lies everywhere there is none.
 static void PutArrow( mapPage_t *page, int h, int toX, int toY, covers_t *covers )
 {
     int by = page->by, edge = 5 * by, near = 2 * by, length = toX ? h : page->w, tip = toX > 0 ? page->w - 1 - edge : toY > 0 ? h - 1 - edge : edge;
-    int i, j, k;
+    int i;
 
     for ( i = 0; i * ARROW_STEP * by < length - 4 * edge; i++ ) {
         int at = length / 2 + ( i % 2 ? -1 : 1 ) * ( ( i + 1 ) / 2 ) * ARROW_STEP * by;
@@ -98,11 +125,7 @@ static void PutArrow( mapPage_t *page, int h, int toX, int toY, covers_t *covers
                                ( x > backX ? x : backX ) + wideX, ( y > backY ? y : backY ) + wideY ) ) {
             continue;
         }
-        for ( j = 0; j < ARROW * by; j++ ) {
-            for ( k = -j; k <= j; k++ ) {
-                MapPage_PutDot( page, x - toX * j + ( toX ? 0 : k ), y - toY * j + ( toX ? k : 0 ), 0xF8F8F8 );
-            }
-        }
+        MapPage_Arrow( page, x, y, toX, toY );
         return;
     }
 }

@@ -13,10 +13,10 @@ of "make maps" (build/maps/): what the program finds in the scripts is compared 
     milama      the inn there has the bed and the bullets, the other doors what is behind them
     story       a flag of the game changes while the party stands there: the marks go and come with it, in the picture too
     seen        "visited" shows whom the party has seen, and "all" everybody; the large map shows where they are
-    shapes      two sizes of the picture, three shapes and three looks: each symbol whole, on the large map and on all rooms, and its name below
+    shapes      two sizes of the picture, three shapes and three looks: each symbol whole, on the large map and on all rooms, and once in the legend of either
     world       the symbols under the names of the towns that are known, and none under another name
-    off         without the option every map is what it was, dot by dot, also with all the other marks; and the menu's page has one more row
-                (BEFORE=FILE: a program of before)
+    off         without the option every map is what it was, dot by dot, also with all the other marks, but for the line with the buttons; the world
+                only without treasures, for their numbers come with the legend now (BEFORE=FILE: a program of before)
     same_field  with the option the game goes on as without: its memory, video memory, sound and log
     same_walk   the same through some doors
     select      with the large map and all rooms opened in a town: afterwards the same game
@@ -448,10 +448,19 @@ def reload():
     return 'map and doors on the way: ' + ', '.join('%d %d' % pair for pair in found.items()) + '; each symbol at its door, and on the person'
 
 
-def in_legend(rows, found, by):
-    """the symbols of a large map: the kinds in the legend, and those on the map"""
-    low = [one for one in found if one[2] > len(rows) - 45 * by]
-    return {one[0] for one in low}, [one for one in found if one not in low]
+NAMES = dict(zip(SERVICES, ('Inn', 'Items', 'Weapons', 'Magic Guild', 'ARM smith', 'Reload', 'Healer', 'Save')))
+
+
+def in_legend(title, page, by):
+    """the services that the legend of a large map has, by its symbols and by its words: page is "legend" or "rooms-legend\""""
+    log = (OUT / (title + '.log')).read_text('latin1')
+    lines = log[:log.index('%s-%s.png' % (title, page))].split('map: shows room' if page == 'legend' else 'chosen, at')[-2]
+    words = Counter(name for name, _ in re.findall(r'legend: (.*) at \d+ (\d+)', lines))
+    top = min(int(z) for z in re.findall(r'legend: .* at \d+ (\d+)', lines))
+    symbols = Counter(one[0] for one in symbols_in(take(OUT / ('%s-%s.png' % (title, page))), by) if one[2] > top)
+    assert symbols == Counter(service for service in SERVICES if NAMES[service] in words), '%s: %s beside %s' % (title, symbols, words)
+    assert max(symbols.values(), default=1) == 1, '%s: one is there twice: %s' % (title, symbols)
+    return set(symbols)
 
 
 def fit(found, wanted, by):
@@ -487,7 +496,7 @@ def milama():
             'the doors have %s' % dict(at_doors))
         rows = take(OUT / (title + '-large.png'))
         found, wanted = symbols_in(rows, by), on_large(marks, rooms, 0)
-        legend, on_map = in_legend(rows, found, by)
+        legend, on_map = in_legend(title, 'legend', by), found
         assert legend == {one[0] for one in wanted}, 'the legend has %s' % legend
         assert Counter(one[0] for one in on_map) <= Counter(one[0] for one in wanted) and len(on_map) >= 7, (
             'on the map %s, and there should be %s' % (on_map, wanted))        # the smith's house is farther away than the map shows
@@ -540,7 +549,7 @@ def seen():
     log = {}
     for kind in 'visited', 'all':
         small, large, *_ = entered(7, inn, '--map-shops=' + kind, title='seen-' + kind)
-        log[kind] = [Counter(one[0] for one in in_legend(rows, symbols_in(rows, 1), 1)[1]) for rows in large]
+        log[kind] = [Counter(one[0] for one in symbols_in(rows, 1)) for rows in large]
     first, inside, after = log['visited']
     assert not first['inn'] and not first['reload'] and not first['guild'], 'before anybody went in: %s' % first
     assert inside['inn'] == inside['reload'] == 1, 'in the inn: %s' % inside
@@ -562,17 +571,19 @@ def shapes():
         every = Counter(one[0] for one in symbols_in(take(OUT / (title + '-rooms.png')), by))
         take(OUT / (title + '-0.png'))
         wanted = Counter(name for name, *_ in on_large(marks, rooms, 0))
-        legend, on_map = in_legend(large, symbols_in(large, by), by)
+        legend, on_map = in_legend(title, 'legend', by), symbols_in(large, by)
         assert legend == set(wanted), '%s: the legend has %s' % (title, legend)
         there = Counter(one[0] for one in on_map)
         assert there and there <= wanted, '%s: %s on the large map, of %s' % (title, there, wanted)
         assert every and set(every) <= {mark[0] for mark in marks}, '%s: %s on all rooms' % (title, every)
+        legend = in_legend(title, 'rooms-legend', by)
+        assert legend == {mark[0] for mark in marks}, '%s: the legend of all rooms has %s' % (title, legend)
         names[kind, by] = sum(there.values())
         return sum(every.values())
 
     found = list(POOL.map(one, jobs))
     return '%d pictures; %d to %d symbols on the large map, %d to %d on all rooms' % (
-        len(jobs) * 2, min(names.values()), max(names.values()), min(found), max(found))
+        len(jobs) * 4, min(names.values()), max(names.values()), min(found), max(found))
 
 
 def world():
@@ -604,15 +615,18 @@ def off():
         x, z, way = entrances()[number][0]
         run(title, 'pages', '--small-map=upperright', '--large-map=on', '--resolution=%d' % by, *(every if i else ()), program=program, pages=3,
             toMap=number, toX=x, toZ=z, toDir=way)
-        found = [take(OUT / ('%s-%s.png' % (title, page))) for page in ('0', 'large', 'rooms')]
+        line = largemaps.LINE * by
+        found = [take(OUT / (title + '-0.png'))] + [take(OUT / ('%s-%s.png' % (title, page)))[:-line] for page in ('large', 'rooms')]
+        if i:
+            return found
         run(title, 'world', '--large-map=on', '--resolution=%d' % by, *(every if i else ()), program=program, known=largemaps.KNOWN,
             **largemaps.WORLDS[0])
-        return found + [take(OUT / ('%s-%s.png' % (title, page))) for page in ('open', 'near', 'all')]
+        return found + [take(OUT / ('%s-%s.png' % (title, page)))[:-line] for page in ('open', 'near', 'all')]
 
     found = dict(zip(jobs, POOL.map(one, jobs)))
     for number, by, i, program in jobs[::2]:
         assert found[number, by, i, old] == found[number, by, i, PROGRAM], 'map %d at %d x: another picture' % (number, by)
-    return '%d pictures the same as before' % (len(jobs) * 3)
+    return '%d pictures the same as before' % sum(map(len, found.values()))
 
 
 def same(scene):

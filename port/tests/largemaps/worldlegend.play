@@ -1,24 +1,35 @@
-# switch.play -- Cross on the map of the world: with treasures on it shows and hides the numbers, and the page stays; without, it closes it
-#     slot=N name=PATH and toworld.play's; closes=0|1: what Cross does
+# worldlegend.play -- the legend of the map of the world: closed, open with the numbers beside the names, and as it was left
+#     slot=N name=PATH and toworld.play's
 include port/tests/load.play
 include port/tests/largemaps/toworld.play
 let at = vsyncs
 press select
 wait 200                                             # by then a slow machine has read all of the maps as well
-shot $name-0.png
+shot $name-closed.png
 press cross
 wait 6
-if closes == 1
-    wait 20
-    if vsyncs < at + 20
-        fail Cross does not close the page
-    end
-    stop
+shot $name-open.png
+press r1
+wait 6
+shot $name-near.png
+loop 3
+    press l1
 end
-shot $name-1.png
+wait 6
+shot $name-all.png
+hold down
+wait 400
+hold none
+wait 2
+shot $name-end.png                                   # the last tiles of the world, above the legend
+press triangle
+loop 1
+    press r1
+end
+wait 6
 press cross
 wait 6
-shot $name-2.png
+shot $name-shut.png
 press cross
 wait 6
 if vsyncs > at + 14
@@ -31,7 +42,7 @@ if vsyncs < at + 20
 end
 press select                                         # it is as it was left
 wait 60
-shot $name-3.png
+shot $name-kept.png
 press select
 wait 20
 stop

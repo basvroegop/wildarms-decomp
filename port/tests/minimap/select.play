@@ -23,6 +23,7 @@ loop opens
     if vsyncs > at + 14
         fail the game goes on behind the map
     end
+    press cross                                      # the legend, which stays open for all that follows
     hold right
     wait 20
     hold none
@@ -32,6 +33,8 @@ loop opens
         wait 20
         press right
         press cross
+        wait 5
+        press triangle
         wait 5
         press circle
         wait 5

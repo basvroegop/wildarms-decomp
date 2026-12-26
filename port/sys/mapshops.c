@@ -13,6 +13,7 @@
 #include <string.h>
 #include "port.h"
 #include "mapshops.h"
+#include "../include/state.h"
 
 #define TILE            16
 #define GLYPH           7
@@ -56,6 +57,11 @@ void MapShops_Symbol( unsigned *dots, int w, int h, service_t service, int x, in
             dots[( z + j ) * w + x + i] = dot;
         }
     }
+}
+
+const char *MapShops_Name( service_t service )
+{
+    return kinds[service].name;
 }
 
 /* ===== On the map of a room ===== */
@@ -139,6 +145,15 @@ typedef struct {
     int x, z, w, h;
 } box_t;
 
+static box_t    drawnBoxes[PLACES];             // on the page, or on the last drawing
+static int      drawnCount;
+STATE_OUT( "of the last drawing", drawnBoxes, drawnCount );
+
+void MapShops_Forget( void )
+{
+    drawnCount = 0;
+}
+
 // How many dots of a box lie on others. Two may share an edge.
 static int Covered( const box_t *box, const box_t *others, int count, int edge )
 {
@@ -154,6 +169,13 @@ static int Covered( const box_t *box, const box_t *others, int count, int edge )
         }
     }
     return covered;
+}
+
+int MapShops_Covers( int x0, int y0, int x1, int y1 )
+{
+    box_t box = { x0, y0, x1 - x0, y1 - y0 };
+
+    return Covered( &box, drawnBoxes, drawnCount, 0 ) > 0;
 }
 
 static int Within( int first, int size, int all )
@@ -208,6 +230,9 @@ void MapShops_DrawOnto( mapPage_t *page, int left, int top, const mapDrawing_t *
         box->x = x - box->w / 2;
         box->z = places[i].isDoor ? z - box->h - ABOVE * by : z - box->h / 2;
         *box = FindRoom( to, *box, boxes, drawn );
+        if ( drawnCount < PLACES ) {
+            drawnBoxes[drawnCount++] = (box_t){ left + box->x, top + box->z, box->w, box->h };
+        }
         x = box->x;
         for ( k = 0; k < SERVICES; k++ ) {
             if ( places[i].services >> k & 1 ) {
@@ -223,55 +248,6 @@ void MapShops_Draw( const mapDrawing_t *to, const mapView_t *view, const viewRoo
 {
     mapPage_t only = { .dots = to->dots, .w = to->w, .h = to->h };
 
+    MapShops_Forget();
     MapShops_DrawOnto( &only, 0, 0, to, view, part );
-}
-
-/* ===== What they mean ===== */
-
-#define LEGEND_LEFT     8                       // of the console's dots, at both sides
-#define LEGEND_GAP      7                       // between two
-
-// Goes through the legend; each entry on the line where it still fits. y: of the first line. Draws when it is told to.
-static int GoThrough( mapPage_t *page, unsigned services, int y, int isDrawn )
-{
-    int by = page->by, x = LEGEND_LEFT * by, lines = 1, k;
-
-    for ( k = 0; k < SERVICES; k++ ) {
-        int w = ( SHOP_SYMBOL + 2 + (int)strlen( kinds[k].name ) * MENU_LETTER_STEP ) * by;
-
-        if ( !( services >> k & 1 ) ) {
-            continue;
-        }
-        if ( x + w > page->w - LEGEND_LEFT * by ) {
-            x = LEGEND_LEFT * by;
-            lines++;
-        }
-        if ( isDrawn ) {
-            int top = y + ( lines - 1 ) * PAGE_LINE * by;
-
-            MapShops_Symbol( page->dots, page->w, page->h, k, x, top + by, by );
-            MapPage_Write( page, x + ( SHOP_SYMBOL + 2 ) * by, top + by, kinds[k].name );
-        }
-        x += w + LEGEND_GAP * by;
-    }
-    return lines;
-}
-
-int MapShops_LegendLines( const mapPage_t *page, unsigned services )
-{
-    mapPage_t only = *page;
-
-    return services ? GoThrough( &only, services, 0, 0 ) : 0;
-}
-
-void MapShops_Legend( mapPage_t *page, unsigned services, int bottom )
-{
-    int top = bottom - MapShops_LegendLines( page, services ) * PAGE_LINE * page->by, at;
-
-    for ( at = top * page->w; at < bottom * page->w; at++ ) {
-        page->dots[at] = page->dots[at] >> 2 & 0x3F3F3F;
-    }
-    if ( services ) {
-        GoThrough( page, services, top, 1 );
-    }
 }
