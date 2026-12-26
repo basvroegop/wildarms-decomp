@@ -1,5 +1,5 @@
-// startscreens.c -- which of the two screens before the game is there, the title or the choice of a save, while triangle and square are free
-// for the port's settings (port/sys/startline.c). It only reads
+// startscreens.c -- which screen is there on which a button is free for the port's pages (port/sys/startline.c): the title, the choice of a
+// save before the game, or the main menu. It only reads
 #include "common.h"
 #include "main/main.h"
 #include "../include/startscreens.h"
@@ -26,4 +26,24 @@ int StartScreens_IsSaves( void )
     return startState == 2 && runFlags & RUNF_SCREEN && screenStack[screenDepth] == MSCREEN_CARD_SAVE
            && saveScreenMode == SAVEMODE_START
            && SAVES_STATE > 0 && SAVES_STATE <= SAVES_CHARACTER && SAVES_STATE != SAVES_LOADING;
+}
+
+// The main menu, as long as the cursor goes over its icons. The game has no use for square there, unless the player has put something else on it
+// with "Controller Config.": the menu's own four actions and the directions go first. The help line is where the port's line would be.
+#define PAD_SQUARE      0x80                        // as the game has the buttons (libetc.h's PADRleft)
+
+int StartScreens_IsMainMenu( void )
+{
+    static const u8 used[] = { 4, 5, 6, 12, 13, 14, 15 };
+    s32             i;
+
+    if ( !( runFlags & RUNF_MENU ) || runFlags & ( RUNF_SCREEN | RUNF_BATTLE | RUNF_NO_WINDOWS ) || mainMenuRing.state != 1 || menuHelp->shown > 0 ) {
+        return 0;
+    }
+    for ( i = 0; i < sizeof( used ); i++ ) {
+        if ( PAD_IN( PAD_SQUARE, used[i] ) ) {
+            return 0;
+        }
+    }
+    return 1;
 }

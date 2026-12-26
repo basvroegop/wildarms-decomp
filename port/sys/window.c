@@ -418,9 +418,10 @@ static void OpenLower( int w, int h )
 static void DrawLower( void )
 {
     const unsigned  *dots;
-    int             w, h;
+    int             w, h, part[4];
+    SDL_Rect        changed;
 
-    if ( !lowerRenderer || !( dots = Lower_Take( &w, &h ) ) ) {
+    if ( !lowerRenderer || !( dots = Lower_Take( &w, &h, part ) ) ) {
         return;
     }
     if ( w != lowerW || h != lowerH ) {
@@ -430,9 +431,16 @@ static void DrawLower( void )
         lowerTexture = sdl.CreateTexture( lowerRenderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h );
         lowerW = w;
         lowerH = h;
+        part[0] = part[1] = 0;
+        part[2] = w;
+        part[3] = h;
     }
-    if ( lowerTexture ) {
-        sdl.UpdateTexture( lowerTexture, NULL, dots, w * sizeof( *dots ) );
+    if ( lowerTexture && part[2] > 0 && part[3] > 0 ) {
+        changed.x = part[0];
+        changed.y = part[1];
+        changed.w = part[2];
+        changed.h = part[3];
+        sdl.UpdateTexture( lowerTexture, &changed, &dots[part[1] * w + part[0]], w * sizeof( *dots ) );
         sdl.RenderCopy( lowerRenderer, lowerTexture, NULL, NULL );
         sdl.RenderPresent( lowerRenderer );
     }
@@ -446,15 +454,15 @@ static void DrawLower( void )
 static void *RunLower( void *unused )
 {
     const unsigned  *dots;
-    int             w, h;
+    int             w, h, part[4];
 
     (void)unused;
     for ( ;; ) {
         Host_SecondSize( secondScreen, &w, &h );
         Lower_SetSize( w, h );
-        dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h ) : NULL;
+        dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h, part ) : NULL;
         if ( dots ) {
-            Host_ShowSecond( dots, w, h );
+            Host_ShowSecond( dots, w, h, part );
         }
     }
     return NULL;
@@ -485,7 +493,7 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
 
 // By place, as on the console: the lowest of the four buttons is the cross. SDL's names are the letters of an Xbox
 // controller, and Window_Init tells it to keep to their places on every other one. (By itself it does so on most, but not on all.)
-// Nintendo's own controllers are the exception, see ByLetter. buttonart.c has the letters for both.
+// Nintendo's own controllers are the exception, see ByLetter, and AYN's handhelds, see SendsLetters. buttonart.c has the letters for both.
 static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_A] = BUTTON_CROSS,
     [SDL_CONTROLLER_BUTTON_B] = BUTTON_CIRCLE,
@@ -577,6 +585,7 @@ static struct {
     unsigned            pushed;         // BUTTON_RSTICK
     int                 symbols;        // those that suit it
     int                 plays;          // it has what a player needs, or has shown it: some remote controls and keyboards look like a controller too
+    int                 byLetter;       // SDL names its buttons by their places, but the letters count: see ByLetter
 } pads[MAX_PADS];
 static int          playing;            // the controller that was used last
 
@@ -636,9 +645,32 @@ static int HasNintendoLetters( SDL_GameController *pad )
     return has;
 }
 
+// The controls in AYN's handhelds, the Thor and the Odins: Nintendo's letters are printed on them, and a setting of the device says which
+// buttons they send. By its own style each button sends its letter, the right one A, so padButtons has it as on Nintendo's console already.
+// By Xbox's style the lower one sends A, whatever is printed on it. The names and numbers of both are from others who had the device in hand
+// (STUDY-ANDROID.md); the first name is the one that the user's Thor gave.
+#define AYN             0x2020
+#define AYN_OWN_STYLE   0x0111
+#define AYN_XBOX_STYLE  0x0112
+
+static int SendsLetters( SDL_GameController *pad )
+{
+    const char *name = sdl.GameControllerName( pad );
+
+    return ( sdl.GameControllerGetVendor( pad ) == AYN && sdl.GameControllerGetProduct( pad ) == AYN_OWN_STYLE )
+           || ( name && !strcmp( name, "Odin Controller" ) );
+}
+
 static int SymbolsOf( SDL_GameController *pad )
 {
     const char *onDeck = getenv( "SteamDeck" );         // Steam sets it there; its own controls come as Steam's virtual controller
+
+    if ( SendsLetters( pad ) ) {
+        return SYMBOLS_NINTENDO_OWN;
+    }
+    if ( sdl.GameControllerGetVendor( pad ) == AYN && sdl.GameControllerGetProduct( pad ) == AYN_XBOX_STYLE ) {
+        return SYMBOLS_NINTENDO;
+    }
 
     switch ( sdl.GameControllerGetType( pad ) ) {
     case SDL_CONTROLLER_TYPE_PS3:
@@ -742,7 +774,9 @@ static void AddPad( int device )
     pads[i].symbols = SymbolsOf( handle );
     pads[i].plays = sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_A ) && sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_B )
                  && sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_X ) && sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_Y );
-    Log_Print( LOG_PAD, "controller: %s", sdl.GameControllerName( handle ) );
+    pads[i].byLetter = pads[i].symbols == SYMBOLS_NINTENDO_OWN && !SendsLetters( handle );
+    Log_Print( LOG_PAD, "controller: %s, %04x:%04x%s", sdl.GameControllerName( handle ), sdl.GameControllerGetVendor( handle ),
+               sdl.GameControllerGetProduct( handle ), pads[i].byLetter ? ", by its letters" : "" );
     playing = i;
     TellSymbols();
 }
@@ -766,7 +800,7 @@ static void OnPadButton( const SDL_ControllerButtonEvent *event )
     unsigned    button;
 
     if ( i >= 0 && event->button < SDL_CONTROLLER_BUTTON_MAX ) {
-        button = pads[i].symbols == SYMBOLS_NINTENDO_OWN ? ByLetter( event->button ) : padButtons[event->button];
+        button = pads[i].byLetter ? ByLetter( event->button ) : padButtons[event->button];
         if ( event->state == SDL_PRESSED ) {
             pads[i].buttons |= button;
             pads[i].plays |= !( button & ( BUTTON_CROSS | BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT ) );     // those a remote control has too

@@ -7,6 +7,7 @@
 // What the party has not seen yet is left out, or see-through: the program that shows the map mixes such dots with what is behind it.
 //
 // The ground is found by walking: from the doors, the chests, the people, the leader, and where he has come down before.
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -875,6 +876,61 @@ void MapDraw_Leader( const mapDrawing_t *to, int x, int z, int direction )
     }
 }
 
+// The same two for the second screen, where they may stand between two dots: their edges are smooth, so that they glide.
+
+static void Cover( unsigned *dot, unsigned colour, float part )
+{
+    int covers = part <= 0 ? 0 : part >= 1 ? 256 : (int)( part * 256 ), i;
+    unsigned result = 0;
+
+    for ( i = 0; i < 24 && covers; i += 8 ) {
+        result |= ( ( colour >> i & 0xFF ) * covers + ( *dot >> i & 0xFF ) * ( 256 - covers ) ) >> 8 << i;
+    }
+    *dot = covers ? result : *dot;
+}
+
+static float Least( float a, float b )
+{
+    return a < b ? a : b;
+}
+
+void MapDraw_LeaderAt( const mapDrawing_t *to, float x, float z, int direction )
+{
+    static const float  sine[8] = { 0, 0.7071f, 1, 0.7071f, 0, -0.7071f, -1, -0.7071f };
+    float               sin = sine[direction & 7], cos = sine[( direction + 2 ) & 7], tip = to->mark * 1.25f, back = to->mark * 0.75f, line = to->line;
+    int                 reach = to->mark * 2, i, j;
+
+    for ( j = (int)z - reach; j <= (int)z + reach; j++ ) {
+        for ( i = (int)x - reach; i <= (int)x + reach; i++ ) {
+            if ( i >= 0 && j >= 0 && i < to->w && j < to->h ) {
+                float dx = i + 0.5f - x, dz = j + 0.5f - z, ahead = dx * sin - dz * cos, side = dx * cos + dz * sin;
+                float slant = ( ( tip - ahead ) / 2 - ( side < 0 ? -side : side ) ) * 0.8944f;        // how far inside the two long edges
+                float inside = Least( ahead + back, slant ), near = Least( Least( ahead + back, tip - ahead ), slant + line * 0.118f ) + line;
+
+                Cover( &to->dots[j * to->w + i], EDGE_COLOUR, near + 0.5f );
+                Cover( &to->dots[j * to->w + i], LEADER_COLOUR, inside + 0.5f );
+            }
+        }
+    }
+}
+
+void MapDraw_PersonAt( const mapDrawing_t *to, float x, float z )
+{
+    float   half = to->mark / 2.0f;
+    int     reach = to->mark / 2 + to->line + 2, i, j;
+
+    for ( j = (int)z - reach; j <= (int)z + reach; j++ ) {
+        for ( i = (int)x - reach; i <= (int)x + reach; i++ ) {
+            if ( i >= 0 && j >= 0 && i < to->w && j < to->h ) {
+                float dx = i + 0.5f - x, dz = j + 0.5f - z, far = sqrtf( dx * dx + dz * dz );
+
+                Cover( &to->dots[j * to->w + i], DARK, half + to->line - far + 0.5f );
+                Cover( &to->dots[j * to->w + i], PERSON_COLOUR, half - far + 0.5f );
+            }
+        }
+    }
+}
+
 static int CanDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
     return part->x0 >= 0 && part->z0 >= 0 && part->x1 > part->x0 && part->z1 > part->z0 && part->x1 - part->x0 <= MOST
@@ -914,12 +970,14 @@ void MapDraw_Signs( const mapDrawing_t *to, const mapView_t *view, const viewRoo
         }
     }
     for ( i = 0; i < view->markCount; i++ ) {
-        DrawMark( to, part, &view->marks[i] );
+        if ( !to->apart || view->marks[i].kind != MARK_PERSON ) {
+            DrawMark( to, part, &view->marks[i] );
+        }
     }
     if ( to->shops != MAPSHOPS_OFF ) {
         MapShops_Draw( to, view, part );
     }
-    if ( IsInside( part, view->leaderX, view->leaderZ ) ) {
+    if ( !to->apart && IsInside( part, view->leaderX, view->leaderZ ) ) {
         MapDraw_Leader( to, ( view->leaderX - part->x0 * TILE ) * to->size / TILE - to->left,
                         ( view->leaderZ - part->z0 * TILE ) * to->size / TILE - to->top, view->direction );
     }

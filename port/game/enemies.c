@@ -336,7 +336,7 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
     if ( btlMsgBox.state ) {
         next = AddWindow( next, end, &btlMsgBox.panel.rect, 0 );
     }
-    if ( btlStatusBox.state ) {
+    if ( btlStatusBox.state && !lowerTakes ) {
         next = AddWindow( next, end, &btlStatusBox.panel.rect, 0 );
     }
     return next - to;

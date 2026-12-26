@@ -124,11 +124,12 @@ the opening film, the title. Options, most of them for tests:
 | `--mod=NAME`, `--no-mods` | this one is on in this run, or none; what the player has chosen is left alone |
 | `--check-mods` | says of every mod in the folder what it is and whether it can be used, and ends |
 | `--list-music`, `--list-music=FOLDER` | names every piece of music on the disc, with its length, where it repeats and where it is heard, and ends; with a folder it writes each there as a WAV file, see "Music of your own" |
-| `--make-music=IMAGE`, `--make-music-all=IMAGE` | makes a mod with music of another game, from your own disc of that one, and ends: see "Music of Wild Arms 2". The disc of this game is not needed |
+| `--new-mod=NAME` | makes a mod to begin with in the folder, and ends: `MODDING.md` |
+| `--disc-files=FOLDER` | writes the files of the disc there, but for films and speech, with `places.txt`: where the numbers of items, monsters and chests are, for who makes a patch; and ends |
+| `--mod-music=MOD:FOLDER` | writes all music that a mod takes from the disc of another game as WAV files to the folder, with `list.txt`, and ends: see "Music of Wild Arms 2" |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--second-screen` | there is a picture on a second screen too (`--no-second-screen`, the default), see "A second screen" |
 | `--second=1240x1080` | there is a second screen, of that size: on a desktop in a window of its own, in a test for `shot-lower` |
-| `--second-takes` | in a battle the ring of commands and its windows are on the second screen only |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -152,6 +153,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | quick save and quick load ("Save states") | F5, F9 | the left stick (L3): pressed it saves, held for a second it loads; others: "Controller Config." |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
 | the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
+| the save states, there and in the main menu | A (square) | X (square): the same line; in the main menu it is below the icons |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
@@ -657,7 +659,7 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button works in battles only |
 | | Boot | `start = intro` or `saves` | intro |
 | | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
-| | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
+| | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | a new one on |
 | | All defaults | | of all parts, the achievements off too, and every mod off; press it twice |
 | | Quit game | | ends the program; press it twice |
 
@@ -675,7 +677,9 @@ a card then, for the menu does not open while one is. In the full screen, and on
 **"Settings" and "Save states" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle opens the menu, there without its line "Save states"; square opens that page at once
 (user, 2026-12-26), and leaving it leads back to the screen. Both buttons are free on both screens. The choice of a save
 knows yes, no and the directions only. The title knows Start, and the way to the console's start with all six; every other button but Start is in its
-secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. The line is put over the picture on its way
+secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. In the main menu (user, 2026-12-26) square
+opens the save states from any icon, beside the icon that does it too, and its line stands below the icons; not while a window or the line of help is open, nor when "Controller
+Config." gives square something that the menu needs. The line is put over the picture on its way
 to the screen, as fast forward's sign is. It is gone while cards are read or a save loads, and is not on the game's own screens for saving, for loading from Options, and for the memory card.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
@@ -1177,18 +1181,22 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
 
 | the game shows | below |
 |---|---|
-| a town, a dungeon, the world | the map, as large as it fits, its name above it and the party's HP below. A room that is larger moves along when the party comes near the edge |
-| a battle | the monsters, the ring of commands with the windows that open from it, enlarged, and the party: HP, MP, states, Force. Who chooses has a light frame |
+| a town, a dungeon, the world | the map, as large as it fits, its name above it and the party's HP below. A room that is larger goes along when the party is too far from the middle |
+| a battle | the monsters, the ring of commands with the windows that open from it, enlarged, and the party: HP, MP, states, Force. Who chooses has a light frame. The cards stand as the figures do above while the player chooses, so left and right move the mark to the same side on both. |
 | a menu, a shop | the last map, darker; in a talk as it is |
 | the logos, a film, the title | the name |
 
 - **It tells no more than the settings do for the picture above**: the explored part only, chests, hidden items, people and shops when they are switched on, a dark room not at all, of a monster the name, and HP and weakness always, never or after Analyze. Two things are its own:
   of the world without the Magic Map it shows what the party has been near, and the party's HP is always there, for the game's own window has it too.
-- **The ring stays above as well.** With `--second-takes` it and its windows are below only. That is one place in the code, `port/psyq/wide.c`, by `lowerTakes`; the windows of the monsters, the party and whoever chooses go with it, for they are below as cards.
-- **The game does not wait for it** (`port/sys/lower.c`). A picture is made only when something on it is new, a map at most 10 times a second and a battle 30 times, and in small steps, one while the game waits for the screen: 0.3 ms each on the Ryzen, 1 ms the longest. The picture above came as evenly with it as without (35 seconds
+- **In a battle the menu and what it tells of the party and the monsters are below only** (user, 2026-12-26): the ring, its windows and their help lines, the names of the monsters, the party's names and HP. Above are the figures and what belongs to them: their HP bars and marks if they are switched on, the arrow at a target,
+  the numbers of the hits; and the messages, where the player looks then: the name of a skill, what it does, what a victory brings. When there is no second screen any more, all of it is above again with the next picture. That is one place in the code, `port/psyq/wide.c`, by `lowerTakes`; `Lower_IsBattles` (`port/game/lower.c`) says what goes.
+- **The game does not wait for it** (`port/sys/lower.c`). A picture is made only when something on it is new, a map at most 10 times a second and a battle 30 times, and in small steps, one while the game waits for the screen: 0.3 ms each on the Ryzen, 2 ms the longest. The picture above came as evenly with it as without (35 seconds
   each in the field and in battles: none skipped). Another thread shows it.
+- **Whoever walks glides** (user, 2026-12-26). The leader's arrow and the people are not part of that map: they are put on it in every frame of the game, at the place they have then, with smooth edges and between two dots if need be, for the game counts parts of a step (`Place` and `Put` in `lowermap.c`). Only the spots where they
+  were and are get drawn and go to the screen, 0.1 ms. A map that does not fit goes along under the arrow, dot by dot, as soon as that is more than an eighth of the screen from its middle; then all of the picture is copied. There is more of such a map ready than is shown, and another part is made in time. In a scene the leader goes on
+  gliding and the people wait. So do they in a talk and a menu.
 - **The menu of a battle** is the game's own: its primitives are drawn once more, without the field behind them, into memory of their own (`List_DrawInto`), and that is enlarged a whole number of times.
-- **It rests.** After a minute without anything new it has half the light, after ten it is black, until something changes: the Thor's is an AMOLED.
+- **It rests.** After a minute without a button and without anything new it has half the light, after ten it is black, until there is one: the Thor's is an AMOLED. Tiles that move and people that walk about do not count. Not black while a battle's menu waits there, for that is nowhere else.
 - **On Android** (`Second.java`) it is a `Presentation` on the first display marked for one, without the focus: else a touch below would take the controller away from the game. It goes when the setting is switched off, the game is not seen or the display goes, and then everything is above as before.
 
 `port/tests/lower.py` tries it, without a device.
@@ -1222,7 +1230,7 @@ controllers go by the letters:
 | Xbox | A | B | X | Y | LB, RB | LT, RT | VIEW, MENU |
 | Steam Deck | A | B | X | Y | L1, R1 | L2, R2 | VIEW, MENU |
 | Nintendo, on another make's controller | B | A | Y | X | L, R | ZL, ZR | -, + |
-| Nintendo, on its own | A (right) | B (below) | X (above) | Y (left) | L, R | ZL, ZR | -, + |
+| Nintendo, on its own, and on an AYN Thor | A (right) | B (below) | X (above) | Y (left) | L, R | ZL, ZR | -, + |
 | Keyboard | Z | X | A | S | Q, W | 1, 2 | BKSP, SPACE |
 
 The buttons that only the port's rows can have (`extras` in `buttonart.c`) are not on the disc, so with the PlayStation's symbols too they are the port's. They are drawn
@@ -1251,6 +1259,13 @@ the chosen symbols, and by the same rule as "Automatic". So there are two sets w
 those a Nintendo controller has at these places. The port takes the set that fits the controller used last, so what
 the screen says is always what has to be pressed. Xbox's letters, chosen by hand, are right on a Nintendo controller too.
 SDL would go by letters or places on its own, and not the same way for every make: the port always asks it for the places (`Window_Init`).
+
+**AYN's handhelds** (the Thor and the Odins) have Nintendo's letters printed on them, and a setting of the device says what the buttons send. By its own
+style ("Odin Controller", 2020:0111) each sends the letter that is on it, so SDL's A is the right one already: the functions are those of Nintendo's controllers
+without the port turning anything (`SendsLetters` in `window.c`), and "Nintendo" and "Automatic" show the letters of Nintendo's own. By Xbox's style
+(2020:0112) the lower one sends A: it goes by the places, and both show Nintendo's letters by the places, which are the printed ones.
+The style can be changed while the game runs: Android takes the controller away and brings another. (The name is from the user's Thor; the numbers and the second style are
+read, `STUDY-ANDROID.md`.)
 
 **How it gets on the screen** (`port/sys/buttons.c`). When the game draws with a texture that holds a button's picture, known by its place and
 a sum over its dots, the port's drawing takes the picture's place in video memory. From there on it is like any other texture: palette,
@@ -1784,15 +1799,21 @@ somebody with an account.
 
 ## Mods
 
-Changes of the game that somebody has made, a romhack or a translation, put over the player's disc while it is read. The disc image itself is never written to. None come with the port, and every one is off until
-the player switches it on. Without one that is on, nothing is between the game and its disc.
+Changes of the game that somebody has made: other words, other music, a romhack, a translation. They are put over the player's disc while it is read; the disc image itself is never written to. The packages bring four to try, in their folder `modding`, and
+none is in its place there. Without one that is on, nothing is between the game and its disc.
 
-**What a player does.** Put a mod's file or folder into the folder `mods` beside the memory cards (the page "Mods" makes that folder and says where it is), and switch it on there: F1, "Settings", "Mods".
+**Making one: [`MODDING.md`](MODDING.md)**, from the first mod in five minutes to all that a `mod.txt` can say. Here is what a player does, and how it works.
 
-- The list shows each with on or off. One that is opened says its kind, how much it changes, and what it says of itself; there it is switched on, and moved up or down when there are more.
-- Where two change the same bytes **the one further down wins**, and the page names the other one.
-- A choice works **when the game begins anew**: at the next start, or at once by the line "Begin anew with this choice", pressed twice. It goes to the choice of a save. The game keeps what it has loaded in its memory
-  (its program, the tables, the place of every file), so a change in the middle would be half of the old and half of the new.
+**What a player does.** Put the mod, one `.zip`, one file or one folder, into the folder `mods` beside the memory cards. That is all: the next time the game starts it is on, and a line at the top says so. The page "Mods" (F1, "Settings", "Mods")
+makes that folder, says where it is, and lists the mods.
+
+- One that is opened says what it is, by whom, and how much it changes. There it is switched off and on, and moved up or down when there are more.
+- Below that stand **its own settings**, if its maker has given it any: which of the battles get other music, how strong a monster is. A sound can be listened to right there.
+- Music and words change **at once**. What changes the disc counts **when the game begins anew**: at the next start, or at once by the line "Begin anew with this choice", pressed twice. It goes to the choice of a save. The game keeps what it
+  has loaded in its memory (its program, the tables, the place of every file), so a change in the middle would be half of the old and half of the new.
+- Some want **a disc of the player's own** from another game, for its music. The page names the one that is missing. Its image goes beside the mod, or into it.
+- Where two change the same **the one further down wins**, and the page names the other one.
+- A new one is not switched on by itself, and the line says why, when it changes the same as one that is on, when it brings a whole disc, or when there would be no more achievements with it. What the player has switched off stays off, also in a new version.
 - One that cannot be used cannot be switched on, and the page says why. One that is on and is gone or changed for the worse at the next start is left out, and a box says so.
 
 **What can be a mod**
@@ -1808,7 +1829,7 @@ the player switches it on. Without one that is on, nothing is between the game a
 | a folder `music` in it | sound files that play in place of the game's music: "Music of your own" | nothing on the disc changes |
 
 A patch for the whole disc is for the raw image (2352 bytes a sector), as all emulators have it. In a folder of its own it may lie beside its maker's notes; several in one folder are several mods. A folder with files of
-the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still packed.
+the disc is one mod, and so is one with a `mod.txt`, whatever is in it. A `.zip` is what a folder is ("A mod in one file" below); a `.7z` or `.rar` is said to be packed in a way that cannot be read.
 
 - *IPS* has places of three bytes, so it reaches the first 16 MB: of a disc that is every program and `SYS` file, and the first sixth of the maps (`CDSTG.BIN`), but none of the battles; of
   a file nearly every one whole, and the first fifth of `CDSTG.BIN`. So it is best as a patch for one file, named after it.
@@ -1854,36 +1875,43 @@ the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still pa
 - *The formats* are written from descriptions: RFC 3284 for VCDIFF, that of the xz format, `PPF3.txt` of PPF's makers, UniPatcher's page on IPS. No code of others is in it. For PPF 1 and 2 no such text was found, only
   what is commonly known of them, so those two want a try with a real patch first. xdelta was tried with what `xdelta3` itself writes.
 
-**The choice** is in `mods.txt` beside the settings, a line for each, in the order: `on NAME` or `off NAME`. "All defaults" switches all of them off. `--mods=FOLDER` takes another folder, `--mod=NAME` (more than once: in that order) and
+**The choice** is in `mods.txt` beside the settings, a line for each, in the order: `on NAME` or `off NAME`, and below it a line for each choice within it. "All defaults" switches all of them off. `--mods=FOLDER` takes another folder, `--mod=NAME` (more than once: in that order) and
 `--no-mods` count for one run and leave the file alone, and `--check-mods` prints of every mod what it is and why it cannot be used.
 
 **What mods there are** (looked for on the web on 2026-12-25): no finished one for the US disc was found. The Spanish patch (number 2040 at romhacking.net) corrects the Spanish PAL disc. There is a tool that takes the texts out of the game's files and puts them back, with the
-original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no real mod has been tried yet: the tests make their own.
+original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no mod of others has been tried yet: the tests make their own.
+
+### A mod in one file
+
+A `.zip` in the folder `mods` is read where it is (`zipfile.c`, `inflate.c`, both our own) and never unpacked as a whole. A folder around everything in it may be there or not. Everything that reads a mod goes through `modfiles.c`, which leads into a zip as
+into a folder.
+
+- *Patches and texts* are unpacked in memory when the mod is looked at.
+- *Sounds that are only stored* are read from the zip as they play. *A packed one* is unpacked in memory first, so it may have 64 MB at most; an `.ogg` gets no smaller by packing anyway.
+- *A disc image* of another game in it, packed or not, is gone through once for the files that the mod names; those are kept in `mods-cache` beside the folder `mods`. A packed one of 516 MB took 11 s on a PC. The page shows how far it is.
+- *Refused*, each with a plain word: more than 2 GB or 10,000 files, a way that leads out of the zip, two files of one name, other packing than "deflate", a password, parts of a larger zip, and one whose list or sums are wrong.
+
+### What a mod lets the player choose
+
+`mod.txt` (`modtext.c`) says it, and `modpage.c` makes a page of it. `mods.txt` keeps each choice by the names of option and value, so a new version of a mod finds it again. What a choice does to the disc is part of the sum by which save states know their mods; music and words are not, for a state goes on well without them.
+A word that a port does not know is passed over, so that a mod for a newer one still works; `needs` is there for when it does not.
+
+### Other words in the texts
+
+The line `text "Zepet" = "Gepetto"` of a `mod.txt` (`port/sys/modwords.c`, `port/game/words.c`). The rules for makers are in `MODDING.md`.
+
+- *Nothing in the game's memory is changed.* The five functions of the game that draw a text get a changed copy of it for as long as the call lasts (`before.S`; without such a mod the game calls them directly). The text box types a letter a frame and keeps its place in the
+  text of the script: that place is led over to the copy and back in every frame. So a save, a state and all that the game compares are as without the mod. A state from the middle of a word goes on with it or without it, wherever it was made; only the word that was half there
+  is then half the one and half the other.
+- *A name is the player's* when it is one of the characters', or stands in the game's tables other than on the disc: an ARM, a Fast Draw or a spell that was given a name.
+- *Lines are broken anew* only where a word has changed, and only as far as needed. The box holds 32 letters in a line, which is also its room in the video memory. If a page gets more lines than the box shows, a wait for a button comes in.
+- *Room.* A changed text may have 6000 letters; a longer one stays the game's. A printed line that would need more sprites than the frame has left stays as it is, too.
+
+`translation-fixed` in `port/mods/` is such a mod: the game says "Holmcross" eight times and "Zepet" 42 times, all on the maps, and with the new words none of these places needs another line.
 
 ### Music of your own
 
-A mod may bring sound files that play in place of pieces of the game's music. Those it has nothing for stay the original's.
-
-    mods/My arrangements/music/tune-DCE85F3C the battle.ogg
-    mods/My arrangements/music/town.wav
-    mods/My arrangements/music/music.txt
-
-**The pieces.** `wildarms --list-music` lists them from your own disc: 69 tunes (`tune-` and eight digits), 17 tracks and 61 voices (`disc-M00-1`: the file on the disc and the channel in it), each with its length, where it repeats
-and the maps or the moment where it is heard. `--list-music=FOLDER` also writes each to a WAV file there, once through and a little further when it repeats: half a minute, 820 MB. They are the game's music: do not pass them on.
-One tune is in up to dozens of maps and has one name.
-
-**The files** are Ogg Vorbis (`.ogg`, best at 44100 Hz) or WAV (8 to 32 bits), with one side or two. A file with the name of a piece plays for it; after a space anything may follow. For all else there is `music.txt`, a line for each:
-
-    # the whole mod a little softer
-    loudness 80
-    tune-0E31051A, tune-4958D3BD = town.wav ; from 12.5 ; to 95.25
-    disc-M00-0 = title.ogg ; loudness 120
-
-- *Repeating.* A tune's file repeats for ever: all of it, or what the tags `LOOPSTART` and `LOOPLENGTH` (or `LOOPEND`, in samples) or a WAV's own loop say, or from `from` to `to`, in seconds. `once` plays it once.
-  A track of the disc plays once, unless one of these is given, and always ends when the original's does, for scenes wait for that. A shorter file is followed by silence.
-- *Loudness* is in percent, up to 400, for the whole mod or for one line. The original's music is soft, about -20 dB on average, so a file mastered as loud as usual wants 40 to 60. The list says how loud each piece is.
-- *What is wrong* stands on the page "Mods" and in `--check-mods`: a line that is not understood, a file that is missing or broken, one of a kind that cannot be played (MP3, FLAC, Opus). The game's own piece plays there.
-- Where two mods have a file for one piece, the one further down wins.
+A mod may bring sound files that play in place of pieces of the game's music: `MODDING.md`, "Music and sounds". Those it has nothing for stay the original's.
 
 **What it does in the game.** It begins, stops, fades and pauses with the original's piece and is as loud as the game and the player want that one, in "Mono" too. Voices and effects go on over it. In fast forward and in fast
 battles it keeps its pace, as the music always does. After a battle a map's tune begins again from its start, as the original's does.
@@ -1899,29 +1927,38 @@ with the compiler's guards. FLAC was left out: a reader for it is 12 000 lines, 
 
 ### Music of Wild Arms 2
 
-The battles of this game can have the battle music of Wild Arms 2. That music is on the disc of that game, so whoever wants it makes the mod from an own one: the first disc of the American release (`SCUS_944.84`), as the `.bin` of a BIN/CUE.
+`port/mods/wild-arms-2-music/mod.txt` is an ordinary mod (`port/MODDING.md`): a list of the places where the music lies on the disc of Wild Arms 2, and of what the player can choose. There is nothing of that game in it. The music comes
+from the player's own disc: the first one of the American release (`SCUS_944.84`), as the `.bin` of a BIN/CUE, beside the mod or in it. The port makes a piece from it when it is first wanted. We give away the list only: do not pass on
+what is made with it.
 
-    wildarms --make-music="Wild Arms 2 - Disc 1.bin"
+The mod names 110 pieces: all music that was found on that disc. Its page has 25 lines to choose from: six for battles, four for the world map, five for towns, nine for dungeons, and the title. At first the ordinary battles and the two tunes of
+bosses are the other game's, and the rest is "Original". A tune that is not named there stays this game's too: scenes, single battles, "all fallen", running away. Another choice is one line more in `mod.txt`, for all pieces have a name there.
 
-That takes some seconds and writes the mod "Battles of Wild Arms 2" to the folder `mods` (or that of `--mods=FOLDER`), 50 MB. The page "Mods" switches it on. We give away the tool and the list of pairs, nothing else: do not pass the files on.
+    wildarms --mod-music="Music of Wild Arms 2:FOLDER"
 
-| in this game | from the other | how sure |
+writes them all as WAV files, 1.7 GB, to listen to.
+
+**How it is known what plays where.** From that game's data, not from the ear. Its maps have scripts, as this game's have. One instruction loads a set of tunes, one starts a tune of it, and one before a battle says which set that battle has. The names
+of the places are in a table, and what the people say stands beside the instructions. So for nearly every piece it is plain in which place or scene it is heard; where it is not, `mod.txt` says "fairly sure" or "a guess".
+Which piece takes the place of which here is another matter: that is a matter of taste, and the reason why there is a choice. What the data say of it:
+
+| in this game | from the other | |
 |---|---|---|
-| the usual battle, `tune-DCE85F3C` | its usual battle | very: both programs start it for every battle by chance |
-| the bosses, `tune-B6F6509A` (23 battles) | its bosses: 42 of the battles that its scripts start | very: the most by far on both sides |
-| the second tune for bosses, `tune-88FA5BEF` (14 battles) | the second one there: 11 battles | by its rank only: another may fit better to the ear |
+| the usual battle, `tune-DCE85F3C` | its usual battle | both programs start it for every battle by chance |
+| the bosses, `tune-B6F6509A` (23 battles) | its bosses: 42 of the battles that its scripts start | the most by far on both sides |
+| the second tune for bosses, `tune-88FA5BEF` (14 battles) | the battles with the four of Cocytus | by its rank only |
+| on foot, on the ship, in the air | on foot, in the Hovercraft, on Lombardia | the same use there |
 
-Eleven bosses have a tune of their own here, which stays. For another choice `--make-music-all=IMAGE` also writes the 17 other pieces for battles of that disc, to `music/others/` in the mod, with a line for each in `list.txt` there: move the file one folder up, copy its
-line to `music.txt`, and write the name of a piece in front. The three that are there already can go to other places too: each line of `music.txt` takes any names.
+The second disc of that game was not there to look at. Every set that a script asks for is on the first one, up to the names of the makers, so nothing seems to be missing.
 
-**How that disc has its music.** As notes and instruments, in formats of a later library of Sony's; `port/sys/wa2disc.c` says where, `wa2play.c` how. The tune that every battle by chance has is in memory all the time (`SYS/SYSSND.BIN`), fourteen sets for other
-battles are in `BTL/BATLSND.BIN`. A script that starts a battle says which set, and the scripts were counted.
+**How that disc has its music.** As notes and instruments, in the formats of a later library of Sony's: 90 tunes in 177 sets for maps (`STG/STGMAP.BIN`), 13 sets for battles (`BTL/BATLSND.BIN`), three tunes that are always in memory
+(`SYS/SYSSND.BIN`), the title, and one recorded track that nothing seems to ask for. Other recorded sound on it is voices and effects of battles. Films were left out.
 
-**How it is made into sound.** The port's own sound chip plays it (`port/sys/spu.c`), with the echo that game has, and a sequencer written after reading that game's: it counts and rounds as that one does. Every voice is half as loud as there, since the sum is cut off now
-and then with all of it, and `loudness` makes up for that: each piece is as loud to the ear (ITU-R BS.1770) as the one it stands for.
-The repeat is the tunes' own. A round begins with the echo of what came before, which is not the same the first time. So three rounds are played, and the part that repeats runs from where the second and the third have become the same.
+**How it is made into sound** (`port/sys/othermusic.c`, `seqplay.c`). The port's own sound chip plays it (`port/sys/spu.c`), with the echo that game has, and a sequencer written after reading that game's: it counts and rounds as that one does. Every voice is
+half as loud as there, since the sum is cut off now and then with all of it, and `loudness` makes up for that: each piece is as loud to the ear (ITU-R BS.1770) as the one it stands for.
+The repeat is the tunes' own. A round begins with the echo of what came before, which is not the same the first time. So the part that repeats runs from where a round and the next have become the same.
 
-**Another disc** is a file like `wa2disc.c`, with its table of pieces and what makes one into sound, and a line in `makemusic.c`. `port/tests/makemusic.py` tests all this with tiny discs of its own, and with the real one where there is one.
+`port/tests/othermusic.py` tests all this with tiny discs of a game that does not exist, and with the real one where there is one.
 
 ## Maps for the player
 
@@ -2178,8 +2215,8 @@ writes those of the map the party is on, `services FILE` what the people of all 
 | `port/sys/sound.c` | the clock: who asks for the next samples, the device, `--wav` |
 | `port/sys/stream.c` | the disc's sound: finds the track's sectors and unpacks them (XA) |
 | `port/sys/music.c`, `musicfeed.c`, `soundfile.c`, `modmusic.c` | a mod's sound files in place of the music, see "Music of your own"; the thread that decodes, the readers of WAV and Ogg Vorbis, and which file plays for which piece |
-| `port/sys/musiclist.c`, `port/game/musiclist.c`, `port/psyq/tune.c` | `--list-music`, and the names of the tunes |
-| `port/sys/makemusic.c`, `otherimage.c`, `wa2disc.c`, `wa2play.c` | `--make-music`: the mod it writes and how loud (`loudness.h`), the reader of another game's disc, the pieces of Wild Arms 2, and what plays them |
+| `port/sys/musiclist.c`, `port/game/musiclist.c`, `port/psyq/tune.c`, `port/sys/musiclevels.c` | `--list-music`, the names of the tunes, and how loud each is |
+| `port/sys/othermusic.c`, `seqplay.c`, `otherxa.c`, `makechip.c`, `otherimage.c` | music from the disc of another game, for a mod: finds a piece where its `mod.txt` says, plays its notes on a sound chip of its own, takes recorded sound out of a file; and the reader of such a disc |
 | `port/psyq/libsnd.c`, `sequence.c` | the library: banks, tones, the choice of a voice, volumes; the player of sequences |
 
 **The clocks.** The music's clock is the number of samples made, not the vertical blank. A tick of the sequencer comes every
@@ -2280,7 +2317,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; the party's bars in the same ways, for three, two and one of them, in a leap, on a knee, after "Formation", fallen and revived, and with a state from before the blow; `sheet-party.png` for those; two minutes with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
 | `idle.py` | fighters that breathe in the menu: 27 battles, all windows and any buttons, off and on, the same to the byte at 420 moments, in the menus too; off, the same as an older program (`BEFORE=FILE`); in every eighth group of monsters (`ALL=1`: in all) they move; for every state of a unit who moves in the menu and whom the game moves outside of it; no jump when the menu closes; bars and marks stand still; save states; "60 fps"; other shapes; what it costs; `sheet.png` to look at; some ten minutes with `JOBS=6`; its scripts are in `idle/` |
-| `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
+| `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; that the arrow goes on in every frame of a walk by even steps, also where the map goes along; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
@@ -2294,7 +2331,11 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", the icons in the main menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
+| `modoptions.py` | what a mod lets the player choose: the page, each choice at once or at the next start, kept by name in a new version, a new mod on by itself, a `.zip` like a folder, the mistakes in `mod.txt` with their lines, the four mods of `port/mods/` |
+| `words.py` | other words in the texts: the rules with 20 000 texts, the box and the menus in pictures, save states with and without the mod in all four ways, every place where the game says the two words of `translation-fixed`; `windows` and `wasm` for the other two programs |
+| `modding.py` | `MODDING.md`: every example, line, command and message on the page as it stands there; two minutes |
 | `music.py` | a mod's own music, with sound files made by the test: sample for sample over the seams, fades, tracks, a battle, the game's course the same with it and without, states either way, lists with faults, damaged files by the thousand, the page, the device; `windows` and `wasm` for the other two programs. Needs the image `wildarms-test` |
+| `othermusic.py` | music from another game's disc, with tiny discs made by the test: pitch, length, seams, packed tunes, recorded sound, images in a `.zip`, damaged discs by the thousand; with the real disc (`WA2=FILE`) every piece of the mod. `windows` and `wasm` for the other two programs |
 | `quicksave.py` | quick save and quick load: pressed, held and let go in between, buttons of their own and shared, held over the load; where they say "Not now"; replaced, not to be written, damaged, with other mods; in the middle of a turn at every speed; the page, the rows in "Controller Config.", the bar and the words in every shape; and by the clock that no picture comes later; a minute with JOBS=6; its scripts are in `quicksave/` |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
@@ -2375,7 +2416,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`, quick save and quick load `quicksave.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP and the marks of their weaknesses (`hpbars.c`, the drawings in `weakmarks.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `maplegend.c`, the legend; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, the page of all `modmenu.c` and that of one `modpage.c`, `mod.txt` in `modtext.c`, what is in one `modcontent.c`, its folder or `.zip` `modfiles.c` with `zipfile.c` and `inflate.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, `layer.c`, which `disc.c` reads through, what is made from another disc `modmade.c`, other words in `modwords.c`, and for makers `modmaker.c` with `--new-mod` and `discfiles.c` with `--disc-files`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP and the marks of their weaknesses (`hpbars.c`, the drawings in `weakmarks.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `maplegend.c`, the legend; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
@@ -2384,7 +2425,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.
 - `port/tools/`: `modtool`, which makes the names, the addresses and the function table; `wasmtool`, the same for the 64-bit program (`symbols.c`: how both read `port/names.txt`; `makenames.c` writes that list); `compare.py`, for pictures and
-  memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files.
+  memory dumps, and sheets of pictures; `stateparts.py`, which looks after `port/stateparts.txt`; `cards.py`, which lists, checks and compares memory cards; `wavcheck.c`, which measures sound files; `musiclevels.py`, which measures with it how loud each piece of the music is, for `port/sys/musiclevels.c`.
 - `port/package/`: the packages for Linux and Windows (32 and 64 bits): SDL2, the script that brings it into Steam, the texts for the player, the licences; `mac/` and `make-mac.sh`: what a Mac makes its app with.
 - `port/setup/`: Setup, which builds the game on a player's machine, and what makes its downloads ("Setup"); its image is `port/package/Dockerfile.setup`.
 - `port/Makefile`: `port/pk make -C port`; output in `build/port/`.

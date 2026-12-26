@@ -177,8 +177,9 @@ static void Usage( void )
         "  --check-mods     only says of every mod in the folder what it is and whether it can be used\n"
         "  --list-music     only names the pieces of the game's music, for a mod with other music: how long they are, where they\n"
         "                   repeat, and where they are heard; --list-music=FOLDER also writes each to a WAV file there\n"
-        "  --make-music=IMAGE   only makes a mod with music of another game, from your own disc of that: Wild Arms 2, disc 1, for the\n"
-        "                   battles; --make-music-all=IMAGE also writes its other music for battles, to choose from\n"
+        "  --new-mod=NAME   only makes a new mod in the folder, which works and says how it goes on (MODDING.md)\n"
+        "  --disc-files=FOLDER   only writes the files of the disc there, but for films and speech, to make a patch for one\n"
+        "  --mod-music=MOD:FOLDER   only writes the music that a mod takes from another disc to WAV files, to listen to\n"
         "These win over the file of the settings:\n"
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
         "  --scale=fit, --scale=whole      as high as the screen, or a whole multiple of the original (F10)\n"
@@ -233,7 +234,6 @@ static void Usage( void )
         "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
         "  --weakness-asks  with --enemy-weakness=analyzed: a \"?\" at an enemy whose weakness Analyze has not told yet\n"
         "  --second=WxH     there is a second screen of so many dots; with a window it is one more\n"
-        "  --second-takes   and the menu of a battle is only on it\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --cores=N        N threads draw together, whatever the machine has: 1 to 6\n"
         "  --frames=N       stop after N frames\n"
@@ -316,8 +316,9 @@ int main( int argc, char **argv )
             wantWindow = 0;
         } else if ( !strncmp( a, "--list-music=", 13 ) && a[13] && MusicList_Choose( a + 13 ) ) {
             wantWindow = 0;
-        } else if ( !strncmp( a, "--make-music=", 13 ) && MakeMusic_Choose( a + 13, 0 ) ) {
-        } else if ( !strncmp( a, "--make-music-all=", 17 ) && MakeMusic_Choose( a + 17, 1 ) ) {
+        } else if ( !strncmp( a, "--new-mod=", 10 ) && ModMaker_ChooseNew( a + 10 ) ) {
+        } else if ( !strncmp( a, "--disc-files=", 13 ) && DiscFiles_Choose( a + 13 ) ) {
+        } else if ( !strncmp( a, "--mod-music=", 12 ) && ModMusic_Choose( a + 12 ) ) {
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
         } else if ( !strcmp( a, "--sound-twins" ) && SoundTwins_Start() ) {
@@ -330,8 +331,6 @@ int main( int argc, char **argv )
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
         } else if ( !strncmp( a, "--second=", 9 ) && Lower_ParseSize( a + 9 ) ) {
-        } else if ( !strcmp( a, "--second-takes" ) ) {
-            secondTakes = 1;
         } else if ( !strncmp( a, "--touch-screen=", 15 ) && Touch_ChooseScreen( a + 15 ) ) {
         } else if ( !strncmp( a, "--cores=", 8 ) && atoi( a + 8 ) > 0 ) {
             rowsThreads = atoi( a + 8 );
@@ -363,9 +362,16 @@ int main( int argc, char **argv )
     }
 
     Crash_Init();
-    if ( MakeMusic_On() ) {
+    if ( ModMaker_WantsNew() || ModMusic_On() ) {
         Mods_Init( 1 );
-        return MakeMusic_Run();
+        if ( ModMusic_On() ) {
+            Disc_Open( disc ? disc : Package_FindDisc() );
+        }
+        return ModMusic_On() ? ModMusic_Run() : ModMaker_WriteNew();
+    }
+    if ( DiscFiles_On() ) {
+        Disc_Open( disc ? disc : Package_FindDisc() );
+        return DiscFiles_Run();
     }
     if ( checkMods ) {
         Mods_Init( 1 );
@@ -390,6 +396,7 @@ int main( int argc, char **argv )
     }
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );
+    Clock_Init();               // for what is measured from here on; the game's time begins below
     Mods_Start();
     Module_Init();
     Card_Open();

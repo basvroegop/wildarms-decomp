@@ -17,9 +17,11 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
-| Dual screen | user, 2026-12-23 | **built** (2026-12-26), off at first: `README.md`, "A second screen". Not tried on the Thor yet; open: whether the ring of commands leaves the upper screen |
+| Dual screen | user, 2026-12-23 | **built** (2026-12-26), off at first: `README.md`, "A second screen". In a battle the menu, the party and the monsters are below only, the messages above; whoever walks glides on the map (user, 2026-12-26). Works on the Thor, the user plays with it. Next: a larger ring, touch on it, and buttons for the speed and the save states |
 | Buttons on the screen, on Android without a controller | user, 2026-12-26 | after the second screen: below |
-| The battle music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): `--make-music` makes it from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
+| Mods as a platform: a mod is one file, has settings of its own, and anybody can make one | user, 2026-12-26 | **done** (2026-12-26): a `.zip` in the folder is a mod and is on at once; `mod.txt` says what can be chosen: `README.md`, "Mods". For makers: `MODDING.md`, `--new-mod`, `--check-mods`, `--disc-files` |
+| "Translation fixed": Homunculus for Holmcross, Gepetto for Zepett | user, 2026-12-26 | **done** (2026-12-26): `mods/translation-fixed/`, with the line `text`, which any mod can use |
+| The music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): an ordinary mod with 25 lines to choose from; the music comes from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
 
 ## Settings menu in the game
 
@@ -276,11 +278,12 @@ What could still be done: a button that keeps or takes up at once, without the m
 - Playing with an account: whether each achievement comes when it should. Which addresses they look at only somebody who is logged in can see.
 - What was earned without a connection is lost when the game is closed before the connection is back: the library keeps it only while the program runs. Keeping it in a file is possible, but not something that library does.
 
-**Mods** (user, 2026-12-24). Done (2026-12-25): `README.md`, "Mods": patches (PPF, IPS, xdelta) and files, on a page of their own, each off until the player switches it on. Left, and what was found out:
+**Mods** (user, 2026-12-24). Done (2026-12-25): `README.md`, "Mods": patches (PPF, IPS, xdelta) and files, on a page of their own; since 2026-12-26 a mod may be one `.zip` with settings of its own, and is on when it is new. Left, and what was found out:
 - *A real mod.* None for the US disc was found on the web. The first one that a player has should be tried, PPF 1 and 2 above all: no description of those two by their makers was found.
-- *A list of texts of a translator's own*, a plain file that is far easier to make than a patch. WA1Tools (https://github.com/cebix/wa1tools) can take the texts out of `CDSTG.BIN`, `WILDARMS.EXE`, `OPENING.EXE`, `CDFLR.BIN` and the
+- *A list of texts of a translator's own*, a plain file that is far easier to make than a patch: **done** (2026-12-26) as the line `text` of a `mod.txt`, by the words and not by their place, and a text may be longer than the original's. A whole
+  translation that way has not been tried: a list of all texts to begin with would help (but it is the game's, so it has to be written from the player's disc, as `--disc-files` does). The other way: WA1Tools (https://github.com/cebix/wa1tools) can take the texts out of `CDSTG.BIN`, `WILDARMS.EXE`, `OPENING.EXE`, `CDFLR.BIN` and the
   `SYS` files and put them back, and what comes out works here as a folder of files. But each text has to fit where the original's was: names have 8 letters, spells 10, a window of dialogue 3 rows of 32. The texts of the maps lie
-  within each map's block, with the scripts that point to them by their place. Longer ones need a place that the original does not have: the port could keep them itself and lead a script's text there, which is a lane of its own.
+  within each map's block, with the scripts that point to them by their place.
 - *Texts from another disc that the player has.* `CDSTG.BIN` of the English PAL disc has the same size as the US one, and 0.9 of its 76 MB are different. As a mod it is refused: 50 KB of that lie where the US disc
   has machine code, from map 3 on. So whole files cannot be taken over, only texts, map by map, and there where both have the same script. The Spanish, French, German and Italian discs were not looked at (only the English one is here).
 - *Accents.* The US disc's letters are the 96 of ASCII and nothing else; the discs of the other languages have more. The letters are a picture on the disc, so a mod can put others in the place of signs that a language does
@@ -343,8 +346,8 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
   that one. FLAC was left out.
 - *The music itself* is a mod, on and off by "Mods" as any other. It cannot come with the port or stand on its page: it is others' music, as the disc is. So the player makes it from an own disc of the remake, at best with a small tool that reads
   that disc and writes the mod's folder. What we would make and may give away is that tool and the list of which piece belongs to which.
-- *The frame of the tool* is there since the battle music of Wild Arms 2 (2026-12-26): `--make-music` looks which disc it was given and writes the folder. A second disc is a file of its own like `port/sys/wa2disc.c`, which knows the disc, its
-  pieces and the pairs; how loud each becomes and the writing are done already. What reads the image knows only a disc of the first PlayStation so far.
+- *The frame* is there since the music of Wild Arms 2 (2026-12-26): a `mod.txt` names pieces on another disc and the port makes them (`MODDING.md`). A disc whose music is in the same formats needs nothing but such a list. One with others needs a
+  reader beside `port/sys/seqplay.c`. What reads the image knows only discs of the first PlayStation so far.
 - *What is left for that disc* (not begun): read the disc, find its pieces, and write `music/` with a file each, and `music.txt` with the names, where each repeats, and one `loudness`. What is known for that:
   - The original has 69 tunes and 17 tracks. `--list-music=FOLDER` writes them all as WAV files with their level, so one can hear or measure which belongs to which. The list of pairs is ours and may be given away.
   - Those without a counterpart stay the original's by themselves, and a tune can stand for several pieces in one line.

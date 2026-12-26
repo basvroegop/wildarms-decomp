@@ -191,7 +191,7 @@ static store_t *NewStore( layer_t *to )
     return &more[to->storeCount];
 }
 
-int Layer_AddFile( layer_t *to, const char *path )
+int Layer_AddFile( layer_t *to, const char *path, unsigned from, unsigned size )
 {
     store_t     *store = NewStore( to );
     struct stat st;
@@ -204,13 +204,14 @@ int Layer_AddFile( layer_t *to, const char *path )
     if ( store->fd < 0 ) {
         return -1;
     }
-    if ( fstat( store->fd, &st ) || !S_ISREG( st.st_mode ) || st.st_size >= 0x7FFFFFFF || !( store->path = strdup( path ) ) ) {
+    if ( fstat( store->fd, &st ) || !S_ISREG( st.st_mode ) || st.st_size >= 0x7FFFFFFF || from + size > st.st_size || !( store->path = strdup( path ) ) ) {
         wrong = errno;
         close( store->fd );
         errno = wrong ? wrong : EFBIG;
         return -1;
     }
-    store->size = st.st_size;
+    store->from = from;
+    store->size = size ? size : st.st_size - from;
     return to->storeCount++;
 }
 
@@ -237,7 +238,7 @@ int Store_Read( const store_t *from, unsigned at, void *to, unsigned size )
         return 1;
     }
     while ( size ) {
-        ssize_t n = pread( from->fd, to, size, at );
+        ssize_t n = pread( from->fd, to, size, from->from + at );
 
         if ( n < 0 && errno == EINTR ) {
             continue;

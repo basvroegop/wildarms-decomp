@@ -1,0 +1,18 @@
+# rests.play -- a minute and more than ten without a button, on a map and in the menu of a battle; $name-STEP-lower.png
+#     slot=N name=PATH
+include port/tests/load.play
+wait 40
+random 3
+wait 60
+shot-lower $name-map-lower.png
+wait 3800
+shot-lower $name-map1-lower.png
+wait 36500
+shot-lower $name-map11-lower.png
+battle 43 5
+menu
+wait 30
+shot-lower $name-menu-lower.png
+wait 40300
+shot-lower $name-menu11-lower.png
+stop

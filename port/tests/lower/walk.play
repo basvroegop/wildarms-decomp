@@ -1,0 +1,26 @@
+# walk.play -- the leader walks straight on, and the second screen is written down in each frame as it goes there; $name-STEP-lower.png
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D way=0..3 before=N frames=N
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 120
+shot-lower $name-first-lower.png                      # so that this map is there: with --fast the frames are quicker than its pages
+if way == 0
+    hold left
+end
+if way == 1
+    hold right
+end
+if way == 2
+    hold up+left
+end
+if way == 3
+    hold down+right+square                # with a dash
+end
+wait before
+let i = 100
+loop frames
+    shot-lower-now $name-$i-lower.png
+    let i = i + 1
+end
+stop

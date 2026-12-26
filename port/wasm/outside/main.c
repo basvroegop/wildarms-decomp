@@ -90,7 +90,7 @@ void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
     Word( w ) = Word( h ) = 0;
 }
 
-void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h )
+void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h, u32 part )
 {
 }
 

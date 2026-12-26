@@ -49,6 +49,19 @@ wait 16
 if running !& 4
     fail the main menu is closed
 end
+press square                                        # the same by its own button, from any icon
+wait 16
+shot $name-square.png
+press circle
+wait 16
+if running !& 4
+    fail the main menu is closed after square
+end
+let yes = padActionMasks+40:4
+poke padActionMasks+40:4 = 0x80                     # square is "yes" as well now, so it is no longer free: it opens the window of the icon
+wait 2
+shot $name-square-taken.png
+poke padActionMasks+40:4 = yes
 press down
 wait 6
 press cross                                         # "Options"

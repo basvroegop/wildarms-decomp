@@ -27,8 +27,13 @@ REAL( Fld_AddQuadLists );
 REAL( Btl_AnimateObjs );
 REAL( Btl_DrawObjs );
 REAL( Btl_DrawLineSets );
+REAL( Menu_TypeText );
+REAL( Menu_DrawText );
+REAL( Menu_LoadText );
+REAL( Menu_DrawTextLines );
+REAL( Sys_VSprintf );
 
-extern int      stageOn, windowsNoted, sidesRunning, wipeRunning, wipeQuick, itemFix, largeMap, mapAsked, idleInMenus, idleMoving, idleDrawing;
+extern int      stageOn, windowsNoted, sidesRunning, wipeRunning, wipeQuick, itemFix, largeMap, mapAsked, idleInMenus, idleMoving, idleDrawing, wordsOn;
 extern s32      *const windowFrames;
 
 void Sides_Frame( u_long **ot, s32 buf );
@@ -39,6 +44,11 @@ s32  ItemFix_UseItem( btlCtx_t *ctx, btlUnit_t *unit );
 void Idle_Step( btlCtx_t *ctx );
 void Idle_BeforeFigures( u_long **ot, s32 buf );
 void Idle_AfterFigures( void );
+void Words_TypeText( void );
+s32  Words_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
+s32  Words_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags );
+s32  Words_DrawTextLines( s32 flags );
+char *Words_VSprintf( char *dst, char *fmt, va_list args );
 
 windowMark_t    windowMarks[MARKS];
 int             windowMarkCount;
@@ -176,4 +186,35 @@ void __wrap_Fld_AddQuadLists( u_long **ot, s32 buf )
         Note( windowMarks[windowMarkCount - 1].ot, NULL );
     }
     __real_Fld_AddQuadLists( ot, buf );
+}
+
+/* ===== Other words in the texts (port/game/words.c) ===== */
+
+void __wrap_Menu_TypeText( void )
+{
+    if ( wordsOn ) {
+        Words_TypeText();
+    } else {
+        __real_Menu_TypeText();
+    }
+}
+
+s32 __wrap_Menu_DrawText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
+{
+    return wordsOn ? Words_DrawText( str, x, y, max, stop, flags ) : __real_Menu_DrawText( str, x, y, max, stop, flags );
+}
+
+s32 __wrap_Menu_LoadText( u8 *str, s32 x, s32 y, s32 max, s32 stop, s32 flags )
+{
+    return wordsOn ? Words_LoadText( str, x, y, max, stop, flags ) : __real_Menu_LoadText( str, x, y, max, stop, flags );
+}
+
+s32 __wrap_Menu_DrawTextLines( s32 flags )
+{
+    return wordsOn ? Words_DrawTextLines( flags ) : __real_Menu_DrawTextLines( flags );
+}
+
+char *__wrap_Sys_VSprintf( char *dst, char *fmt, va_list args )
+{
+    return wordsOn ? Words_VSprintf( dst, fmt, args ) : __real_Sys_VSprintf( dst, fmt, args );
 }

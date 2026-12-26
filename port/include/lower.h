@@ -19,7 +19,7 @@ typedef struct {
     int     who;                                // 0 Rudy, 1 Jack, 2 Cecilia; in a battle the number of the figure as well
     int     look;                               // of the save screen's faces
     int     hp, maxHp, mp, maxMp;
-    int     states;                             // the eight of the game's small symbols, from bit 7 down
+    int     states;                             // the nine of the game's small symbols, from bit 8 down; the last only in a battle
     int     force, forceLevel;                  // 0 to 100, and 0 to 4; only in a battle
     int     isChoosing;                         // the menu of a battle asks for this one's command
     int     isPointedAt;
@@ -32,13 +32,13 @@ typedef struct {
 } lowerMonster_t;
 
 lowerScene_t Lower_Scene( void );
-int  Lower_ReadParty( lowerMember_t to[PARTY_MOST] );         // in the party's order; how many
-int  Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] );        // those that stand, in the order of the game's lists; how many
-// The rectangle around the ring of commands and the windows that open from it, as they are when they have opened, in the console's dots from the corner of
-// its picture; 0 when none is there. The windows of the monsters, the party and whoever chooses are not among them: the second screen has its own.
+int  Lower_ReadParty( lowerMember_t to[PARTY_MOST] );         // in the party's order, in a battle as they stand from left to right; how many
+int  Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] );        // those that are left, as they stand from left to right while the player chooses; how many
+// The rectangle around the ring of commands and the windows that open from it, as they are when they have opened, in the console's dots from the corner
+// of its picture; 0 when none is there. The windows of the monsters, the party and whoever chooses are not among them: the second screen has its own.
 int  Lower_ReadMenu( cover_t *around );
 int  Lower_IsMenus( const unsigned long *word );       // whether a primitive of the game's list belongs to those
-int  Lower_IsBattles( const unsigned long *word );     // the same with the three others
+int  Lower_IsBattles( const unsigned long *word );     // the same with the three others and the party's names and HP
 
 // port/sys/lower.c, for port/psyq/
 extern int  lowerTakes;                         // 1: a battle's menu is on the second screen alone, for now

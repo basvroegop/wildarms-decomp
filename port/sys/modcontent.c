@@ -7,22 +7,21 @@
 // can be used together as long as they change other parts of it. What a patch does to a sector's first 16 bytes and to its check bytes at the end is
 // left out: nothing here reads them. But they say something: a patch that writes check bytes that do not belong to the data was not made for this disc.
 #define _GNU_SOURCE
-#include <dirent.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
 #include "achieve.h"
 #include "disc.h"
+#include "modfiles.h"
+#include "modimage.h"
 #include "mods.h"
 
 #define MOST_COMPARED       200000000           // bytes that a mod brings: more are taken as they are
 #define MANY_PIECES         ( MOST_PIECES / 2 ) // from then on a sector's bytes are not told apart any more
-#define FILES_MOST          512                 // in a folder
 #define DEEPEST             3                   // folders in a folder that is a mod
 #define FORM_AT             18                  // in a raw sector: what kind it is
 #define FORM_2              0x20                // with more data, and no check bytes but four
@@ -50,7 +49,19 @@ static int NoRoom( content_t *of )
 
 static int NoRead( content_t *of )
 {
-    return Content_Refuse( of, "It cannot be read: %s", errno ? strerror( errno ) : "the file ends too early" );
+    return Content_Refuse( of, "It cannot be read: %s", *ModFile_Why() ? ModFile_Why() : errno ? strerror( errno ) : "the file ends too early" );
+}
+
+// How much more of it may be in memory.
+static unsigned RoomLeft( const content_t *of )
+{
+    unsigned    used = 0;
+    int         i;
+
+    for ( i = 0; i < of->layer.storeCount; i++ ) {
+        used += of->layer.stores[i].fd < 0 ? of->layer.stores[i].size : 0;
+    }
+    return used < MOST_UNPACKED ? MOST_UNPACKED - used : 0;
 }
 
 /* ===== What a file is ===== */
@@ -127,77 +138,20 @@ static int PatchedFile( const store_t *file, fileKind_t kind, const char *name )
 
 /* ===== Folders ===== */
 
-static int Small( int letter )
-{
-    return letter >= 'A' && letter <= 'Z' ? letter + 'a' - 'A' : letter;
-}
-
-static int CompareFound( const void *a, const void *b )
-{
-    const unsigned char *one = (const unsigned char *)( (const found_t *)a )->name, *other = (const unsigned char *)( (const found_t *)b )->name;
-
-    // the same on every system, whatever that one thinks of letters that are not English
-    while ( *one && Small( *one ) == Small( *other ) ) {
-        one++;
-        other++;
-    }
-    return Small( *one ) - Small( *other );
-}
-
-int Folder_List( const char *path, found_t **list )
-{
-    DIR             *dir = opendir( path );
-    struct dirent   *entry;
-    int             count = 0;
-
-    *list = NULL;
-    if ( !dir ) {
-        return -1;
-    }
-    while ( count < FILES_MOST && ( entry = readdir( dir ) ) ) {
-        found_t     *more, *to;
-        struct stat st;
-
-        if ( *entry->d_name == '.' || !strcmp( entry->d_name, "__MACOSX" ) ) {
-            continue;
-        }
-        more = count % 16 ? *list : realloc( *list, ( count + 16 ) * sizeof( *more ) );
-        if ( !more ) {
-            break;
-        }
-        *list = more;
-        to = &more[count];
-        if ( snprintf( to->path, sizeof( to->path ), "%s/%s", path, entry->d_name ) >= (int)sizeof( to->path )
-             || snprintf( to->name, sizeof( to->name ), "%s", entry->d_name ) >= (int)sizeof( to->name ) || stat( to->path, &st )
-             || ( !S_ISDIR( st.st_mode ) && !S_ISREG( st.st_mode ) ) ) {
-            continue;
-        }
-        to->isFolder = S_ISDIR( st.st_mode );
-        count++;
-    }
-    closedir( dir );
-    if ( count ) {
-        qsort( *list, count, sizeof( **list ), CompareFound );
-    }
-    return count;
-}
-
+// By its name and its first bytes: a packed one is not unpacked for this.
 static int KindOfFile( const char *path, const char *name )
 {
-    layer_t     one = {};
-    int         kind = NO_MOD;
-    fileKind_t  is;
+    unsigned char   head[4096];
+    store_t         start = { .fd = -1, .bytes = head };
+    fileKind_t      is;
 
     if ( DiscFile( name ) >= 0 ) {
         return MOD_FILE;
     }
-    if ( Layer_AddFile( &one, path ) >= 0 ) {
-        is = FileKind( one.stores, name );
-        kind = is == FILE_OTHER ? NO_MOD : is == FILE_PACKED || is == FILE_UNKNOWN_PATCH ? MOD_UNREADABLE
-               : PatchedFile( one.stores, is, name ) >= 0 ? MOD_FOR_FILE : MOD_FOR_DISC;
-    }
-    Layer_Free( &one );
-    return kind;
+    start.size = ModFile_Head( path, head, sizeof( head ) );
+    is = FileKind( &start, name );
+    return is == FILE_OTHER ? NO_MOD : is == FILE_PACKED || is == FILE_UNKNOWN_PATCH ? MOD_UNREADABLE
+           : PatchedFile( &start, is, name ) >= 0 ? MOD_FOR_FILE : MOD_FOR_DISC;
 }
 
 static int FolderHasParts( const char *path, int depth )
@@ -220,12 +174,22 @@ static int FolderHasParts( const char *path, int depth )
 
 int Content_KindOf( const char *path, const char *name )
 {
-    struct stat st;
+    char    root[PATH_MAX], text[PATH_MAX + 16];
+    int     is = ModPath_Is( path );
 
-    if ( stat( path, &st ) ) {
+    if ( is == PATH_FILE ) {
+        return KindOfFile( path, name );
+    }
+    if ( is == PATH_NOTHING ) {
         return NO_MOD;
     }
-    return !S_ISDIR( st.st_mode ) ? KindOfFile( path, name ) : FolderHasParts( path, 1 ) ? MOD_FOLDER : NO_MOD;
+    ModPath_Root( path, root );
+    snprintf( text, sizeof( text ), "%s/" MOD_TEXT, root );
+    if ( ModPath_Is( text ) == PATH_FILE || FolderHasParts( root, 1 ) ) {
+        return MOD_FOLDER;
+    }
+    // a zip is listed whatever is in it, or the player would look for it in vain; but not the image of a disc that another one wants
+    return is == PATH_ZIP && !ModImage_IsIn( path ) ? MOD_FOLDER : NO_MOD;
 }
 
 /* ===== From a part to the whole ===== */
@@ -338,7 +302,7 @@ static int OnDisc( content_t *of, int file, layer_t *part, unsigned size )
 
 static void Tidy( char *to, int size, const char *text )
 {
-    char    letters[200], *from = letters, *end = to;
+    char    letters[400], *from = letters, *end = to;
 
     Achieve_Letters( letters, sizeof( letters ), text );
     for ( ; *from && end - to < size - 1; from++ ) {
@@ -361,7 +325,7 @@ static int LoadPatch( content_t *to, const char *path, const char *name )
     if ( !patch ) {
         return NoRoom( to );
     }
-    patch->store = Layer_AddFile( &patch->layer, path );
+    patch->store = ModFile_AddTo( &patch->layer, path, RoomLeft( to ) );
     if ( patch->store < 0 ) {
         NoRead( to );
         free( patch );
@@ -369,7 +333,7 @@ static int LoadPatch( content_t *to, const char *path, const char *name )
     }
     kind = FileKind( patch->layer.stores, name );
     if ( kind == FILE_PACKED ) {
-        Content_Refuse( to, "It is still packed. Unpack it here, and look at this page again." );
+        Content_Refuse( to, "It is packed in a way that cannot be read here. Unpack it, or pack it as a .zip." );
     } else if ( kind == FILE_UNKNOWN_PATCH || kind == FILE_OTHER ) {
         Content_Refuse( to, "This kind of patch cannot be read here. PPF, IPS and xdelta (version 3) can." );
     } else {
@@ -423,7 +387,7 @@ static int LoadFile( content_t *to, const char *path, int file )
     unsigned            size, count, i;
     int                 sector, done = 0;
 
-    if ( Layer_AddFile( &part, path ) < 0 ) {
+    if ( ModFile_AddTo( &part, path, RoomLeft( to ) ) < 0 ) {
         return NoRead( to );
     }
     size = part.stores->size;
@@ -458,27 +422,228 @@ static int LoadFile( content_t *to, const char *path, int file )
     return done;
 }
 
-static int LoadFolder( content_t *to, const char *path, int depth )
+/* ===== A folder, or a .zip ===== */
+
+static void DropAtOnce( content_t *of )
+{
+    while ( of->musicCount ) {
+        free( of->music[--of->musicCount].path );
+    }
+    free( of->music );
+    of->music = NULL;
+    while ( of->wordCount ) {
+        free( of->words[--of->wordCount].from );
+        free( of->words[of->wordCount].to );
+    }
+    free( of->words );
+    of->words = NULL;
+}
+
+// The later of two lines about the same word wins.
+static void AddWord( content_t *to, const modLine_t *line )
+{
+    modWord_t   *more = realloc( to->words, ( to->wordCount + 1 ) * sizeof( *more ) );
+    int         i;
+
+    if ( !more ) {
+        return;
+    }
+    to->words = more;
+    for ( i = 0; i < to->wordCount && strcasecmp( more[i].from, line->what ); i++ ) {
+    }
+    if ( i < to->wordCount ) {
+        free( more[i].from );
+        free( more[i].to );
+    } else {
+        to->wordCount++;
+    }
+    more[i].from = strdup( line->what );
+    more[i].to = strdup( line->with );
+    if ( !more[i].from || !more[i].to ) {
+        Port_Stop( "no memory for a mod" );
+    }
+}
+
+typedef struct {
+    content_t       *to;
+    const char      *root;                      // where the mod begins
+    const modText_t *text;                      // or NULL
+    const char      *within;                    // the folder of a "use", from the root
+    int             wholeCount;                 // patches for the whole disc that lie about
+    char            whole[PATH_MAX];            // the first of them
+} walk_t;
+
+// What mod.txt names counts only where it does so.
+static int IsNamed( const walk_t *w, const char *path )
+{
+    size_t length = strlen( w->root );
+
+    return w->text && strlen( path ) > length && ModText_NamesFile( w->text, path + length + 1, w->within );
+}
+
+static int LoadParts( walk_t *w, const char *path, int depth )
 {
     found_t *list;
-    int     count = Folder_List( path, &list ), i, done = count >= 0 || NoRead( to );
+    int     count = Folder_List( path, &list ), i, done = count >= 0 || NoRead( w->to );
 
-    if ( done && Music_IsFolder( strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path ) ) {
-        Music_LoadFolder( to, path );
-    }
     for ( i = 0; i < count && done; i++ ) {
         int kind = list[i].isFolder ? MOD_FOLDER : KindOfFile( list[i].path, list[i].name );
 
+        if ( IsNamed( w, list[i].path ) ) {
+            continue;
+        }
         if ( kind == MOD_FOLDER && depth < DEEPEST ) {
-            done = LoadFolder( to, list[i].path, depth + 1 );
+            done = LoadParts( w, list[i].path, depth + 1 );
         } else if ( kind == MOD_FILE ) {
-            done = LoadFile( to, list[i].path, DiscFile( list[i].name ) );
+            done = LoadFile( w->to, list[i].path, DiscFile( list[i].name ) );
         } else if ( kind == MOD_FOR_FILE ) {
-            done = LoadPatch( to, list[i].path, list[i].name );
+            done = LoadPatch( w->to, list[i].path, list[i].name );
+        } else if ( kind == MOD_FOR_DISC && !w->wholeCount++ ) {
+            strcpy( w->whole, list[i].path );
         }
     }
     free( list );
     return done;
+}
+
+static void LoadSounds( walk_t *w, const char *path, int depth )
+{
+    found_t *list;
+    int     count, i;
+
+    if ( Music_IsFolder( strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path ) ) {
+        Music_LoadFolder( w->to, path, w->text, w->root, w->within );
+        return;
+    }
+    count = depth < DEEPEST ? Folder_List( path, &list ) : -1;
+    for ( i = 0; i < count; i++ ) {
+        if ( list[i].isFolder && !IsNamed( w, list[i].path ) ) {
+            LoadSounds( w, list[i].path, depth + 1 );
+        }
+    }
+    if ( count >= 0 ) {
+        free( list );
+    }
+}
+
+static const char *LeafOfPath( const char *path )
+{
+    return strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path;
+}
+
+// Whether a line of mod.txt counts now.
+static int Counts( const modLine_t *line, const short *chosen )
+{
+    return line->option < 0 || chosen[line->option] == line->value;
+}
+
+int Content_IsAtOnce( const modText_t *text, int option )
+{
+    int i;
+
+    for ( i = 0; i < text->lineCount && ( text->lines[i].option != option || text->lines[i].kind != MOD_USE ); i++ ) {
+    }
+    return i == text->lineCount;
+}
+
+static int LoadUsed( walk_t *w, modText_t *text, const modLine_t *line )
+{
+    char    path[PATH_MAX];
+    int     is = ModPath_In( w->root, line->what, path ), kind;
+
+    if ( is == PATH_FOLDER ) {
+        w->within = path + strlen( w->root ) + 1;
+        return LoadParts( w, path, 1 );
+    }
+    kind = is == PATH_FILE ? KindOfFile( path, LeafOfPath( path ) ) : NO_MOD;
+    if ( kind == MOD_FILE ) {
+        return LoadFile( w->to, path, DiscFile( LeafOfPath( path ) ) );
+    }
+    if ( kind == MOD_FOR_FILE || kind == MOD_FOR_DISC || kind == MOD_UNREADABLE ) {
+        return LoadPatch( w->to, path, LeafOfPath( path ) );
+    }
+    ModText_Fault( text, line->line, 1, "\"%.40s\" is neither a folder nor a patch, and the disc has no file of this name", line->what );
+    return 0;
+}
+
+static int RefuseByText( content_t *of, const modText_t *text )
+{
+    const modFault_t *fault = ModText_FirstFault( text, 1 );
+
+    return fault ? Content_Refuse( of, MOD_TEXT ", line %d: %s", fault->line, fault->text ) : 1;
+}
+
+static int LoadFolder( content_t *to, const char *path, modText_t *text, const short *chosen )
+{
+    walk_t  w = { .to = to, .root = path, .text = text, .within = "" };
+    char    found[PATH_MAX];
+    int     i, done;
+
+    for ( i = 0; text && i < text->lineCount; i++ ) {       // of the ones that are not chosen as well: a mistake there is one too
+        if ( text->lines[i].kind == MOD_USE && !ModPath_In( path, text->lines[i].what, found ) ) {
+            ModText_Fault( text, text->lines[i].line, 1, "there is no \"%.60s\" in the mod", text->lines[i].what );
+        }
+    }
+    if ( text && !RefuseByText( to, text ) ) {
+        return 0;
+    }
+    done = LoadParts( &w, path, 1 );
+    if ( done && w.wholeCount == 1 ) {
+        done = LoadPatch( to, w.whole, LeafOfPath( w.whole ) );
+    } else if ( done && w.wholeCount ) {
+        done = Content_Refuse( to, "There are %d patches for the whole disc in it, and nothing says which one is meant. Unpack them here: then each is a mod of its own.",
+                               w.wholeCount );
+    }
+    for ( i = 0; text && i < text->lineCount && done; i++ ) {
+        if ( text->lines[i].kind == MOD_USE && Counts( &text->lines[i], chosen ) ) {
+            done = LoadUsed( &w, text, &text->lines[i] );
+        }
+    }
+    return done || ( text && RefuseByText( to, text ) );
+}
+
+void Content_LoadAtOnce( content_t *of, const char *path, modText_t *text, const short *chosen )
+{
+    walk_t  w = { .to = of, .text = text, .within = "" };
+    char    root[PATH_MAX], found[PATH_MAX];
+    int     i;
+
+    ModPath_Root( path, root );
+    w.root = root;
+    DropAtOnce( of );
+    of->musicSum = 0;
+    *of->musicNote = 0;
+    LoadSounds( &w, root, 1 );
+    for ( i = 0; text && i < text->discCount; i++ ) {
+        modDisc_t *disc = &text->discs[i];
+
+        free( disc->image );
+        disc->image = ModImage_Find( disc->boot, path, found ) ? strdup( found ) : NULL;
+        if ( !disc->image ) {
+            snprintf( of->musicNote, sizeof( of->musicNote ), "It needs your own disc of another game: %.60s (%.20s). Put its image beside it, into the folder of the mods. "
+                      "Until then the game's own music plays.", disc->title, disc->boot );
+        }
+    }
+    for ( i = 0; text && i < text->lineCount; i++ ) {
+        const modLine_t *line = &text->lines[i];
+
+        if ( line->kind == MOD_MUSIC ) {        // of those that are not chosen it only looks whether they could be
+            Music_LoadLine( of, text, line, root, Counts( line, chosen ) );
+        } else if ( line->kind == MOD_WORD ) {
+            if ( Counts( line, chosen ) ) {
+                AddWord( of, line );
+            }
+        } else if ( Counts( line, chosen ) && ModPath_In( root, line->what, found ) == PATH_FOLDER ) {
+            w.within = found + strlen( root ) + 1;
+            LoadSounds( &w, found, 1 );
+        }
+    }
+    for ( i = 0; i < of->musicCount; i++ ) {
+        of->musicSum = Port_Sum( of->musicSum, &of->music[i].sum, sizeof( of->music[i].sum ) );
+    }
+    if ( text && !*of->musicNote && ModText_FirstFault( text, 0 ) ) {
+        snprintf( of->musicNote, sizeof( of->musicNote ), MOD_TEXT ", line %d: %s", ModText_FirstFault( text, 0 )->line, ModText_FirstFault( text, 0 )->text );
+    }
 }
 
 /* ===== What is really another byte ===== */
@@ -661,48 +826,68 @@ int Content_ChangesDisc( const content_t *of )
     return of->changed || of->movedCount;
 }
 
-static void DropMusic( content_t *of )
+int Content_HasOthers( const content_t *of )
 {
-    while ( of->musicCount ) {
-        free( of->music[--of->musicCount].path );
-    }
-    free( of->music );
-    of->music = NULL;
+    return of->musicCount || of->wordCount;
 }
 
-content_t *Content_Load( const char *path, const char *name )
+int Content_ChangesProgram( const content_t *of )
+{
+    int                 file = DiscFile( "SCUS_946.08" ), i;
+    const discFile_t    *disc = file < 0 ? NULL : &Disc_Original()->files[file];
+    unsigned            at = disc ? disc->sector * RAW_BYTES : 0, n;
+
+    for ( i = 0; i < of->movedCount; i++ ) {
+        if ( of->moved[i].file == file ) {
+            return 1;
+        }
+    }
+    n = Pieces_Find( &of->layer.pieces, at );
+    return disc && n < of->layer.pieces.count && of->layer.pieces.list[n].at < at + Sectors( disc->size ) * RAW_BYTES;
+}
+
+content_t *Content_Load( const char *path, const char *name, modText_t *text, const short *chosen )
 {
     content_t   *of = calloc( 1, sizeof( *of ) );
-    struct stat st;
-    int         done, file;
+    char        root[PATH_MAX];
+    int         done, file, is = ModPath_Is( path ), isFolder = is == PATH_FOLDER || is == PATH_ZIP;
 
     if ( !of ) {
         Port_Stop( "no memory for a mod" );
     }
     of->users = 1;
-    if ( stat( path, &st ) ) {
-        done = NoRead( of );
-    } else if ( S_ISDIR( st.st_mode ) ) {
-        strcpy( of->kind, "Folder" );
-        done = LoadFolder( of, path, 1 );
+    if ( ModPath_Wrong( path ) ) {
+        done = Content_Refuse( of, "%s", ModPath_Wrong( path ) );
+    } else if ( isFolder ) {
+        strcpy( of->kind, is == PATH_ZIP ? "Zip" : "Folder" );
+        ModPath_Root( path, root );
+        if ( text && *text->about ) {
+            Tidy( of->about, sizeof( of->about ), text->about );
+        }
+        done = LoadFolder( of, root, text, chosen );
     } else if ( ( file = DiscFile( name ) ) >= 0 ) {
         strcpy( of->kind, "File" );
         done = LoadFile( of, path, file );
     } else {
         done = LoadPatch( of, path, name );
     }
+    if ( done && isFolder ) {
+        Content_LoadAtOnce( of, path, text, chosen );
+    }
     done = done && KeepDifferences( of );
     if ( done ) {
         SumUp( of );
-        if ( !Content_ChangesDisc( of ) && of->musicCount ) {
-            strcpy( of->kind, "Music" );
-        } else if ( !Content_ChangesDisc( of ) && *of->musicNote ) {
-            Content_Refuse( of, "%s", of->musicNote );
-        } else if ( !Content_ChangesDisc( of ) ) {
-            Content_Refuse( of, S_ISDIR( st.st_mode ) ? "Nothing in this folder is different from the disc. Files go by their names on it, as CDSTG.BIN."
-                                                      : "It changes nothing of this disc." );
-        } else {
+        if ( Content_ChangesDisc( of ) ) {
             Content_Check( of );
+        } else if ( Content_HasOthers( of ) ) {
+            strcpy( of->kind, !of->wordCount ? "Music" : of->musicCount ? "Music and texts" : "Texts" );
+        } else if ( text && ( text->optionCount || text->lineCount ) ) {
+            strcpy( of->kind, "Nothing chosen" );
+        } else if ( *of->musicNote ) {
+            Content_Refuse( of, "%s", of->musicNote );
+        } else {
+            Content_Refuse( of, isFolder ? "Nothing in it is different from the disc. Files go by their names on it, as CDSTG.BIN."
+                                         : "It changes nothing of this disc." );
         }
     }
     if ( *of->wrong ) {
@@ -710,7 +895,7 @@ content_t *Content_Load( const char *path, const char *name )
         free( of->moved );
         of->moved = NULL;
         of->movedCount = 0;
-        DropMusic( of );
+        DropAtOnce( of );
     }
     return of;
 }
@@ -720,7 +905,7 @@ void Content_Drop( content_t *of )
     if ( of && !--of->users ) {
         Layer_Free( &of->layer );
         free( of->moved );
-        DropMusic( of );
+        DropAtOnce( of );
         free( of );
     }
 }
@@ -826,10 +1011,17 @@ static int MovesApart( const content_t *one, const content_t *other )
     return 0;
 }
 
-static int ShareMusic( const content_t *one, const content_t *other )
+static int ShareAtOnce( const content_t *one, const content_t *other )
 {
     int i, k;
 
+    for ( i = 0; i < one->wordCount; i++ ) {
+        for ( k = 0; k < other->wordCount; k++ ) {
+            if ( !strcasecmp( one->words[i].from, other->words[k].from ) && strcmp( one->words[i].to, other->words[k].to ) ) {
+                return 1;
+            }
+        }
+    }
     for ( i = 0; i < one->musicCount; i++ ) {
         for ( k = 0; k < other->musicCount; k++ ) {
             if ( !strcmp( one->music[i].name, other->music[k].name ) ) {
@@ -846,7 +1038,7 @@ int Content_Overlaps( const content_t *one, const content_t *other )
     unsigned        i = 0, k = 0, image = Disc_ImageSize();
     unsigned char   old[1024], first[1024], second[1024];
 
-    if ( ShareMusic( one, other ) ) {
+    if ( ShareAtOnce( one, other ) ) {
         return 1;
     }
     if ( MovesApart( one, other ) || MovesApart( other, one ) ) {

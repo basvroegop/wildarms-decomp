@@ -1,0 +1,45 @@
+# sides.play -- the cursor goes to the left over the enemies of a battle, and over the party; $name-foe0.png .., $name-friend0.png .. and -lower.png
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+battle kind group
+menu
+let i = 0
+loop 3                      # so that there is somebody to heal
+    health i 500
+    let i = i + 1
+end
+wait 8
+press cross                 # Fight
+wait 8
+press cross                 # Rudy: Attack
+wait 10
+let i = 0
+loop 3
+    shot-lower $name-foe$i-lower.png
+    shot $name-foe$i.png
+    press left
+    wait 10
+    let i = i + 1
+end
+mash circle 12 until battleMenuRing:s2 == 1 max 300
+wait 8
+press cross
+wait 8
+hold left 6
+press left+cross            # Item
+wait 30
+press cross                 # a berry
+wait 12
+press cross                 # for whom
+wait 30
+let i = 0
+loop 3
+    shot-lower $name-friend$i-lower.png
+    shot $name-friend$i.png
+    press left
+    wait 10
+    let i = i + 1
+end
+stop

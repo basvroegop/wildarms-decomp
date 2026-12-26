@@ -1,0 +1,42 @@
+# won.play -- messages of a battle: somebody's skill, and what a victory brings (experience and gella); $name-STEP.png and $name-STEP-lower.png
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 40
+random 3
+battle kind group
+menu
+let i = 3
+loop 6
+    try health i 1
+    let i = i + 1
+end
+wait 8
+order 2 3 0                                         # Cecilia: a spell
+try turn alone max 1
+until btlMsgBox:s2 != 0 max 900
+wait 12
+shot-lower $name-message-lower.png
+shot $name-message.png
+loop 300                                            # the others attack until nobody is left
+    if bstate < 17                                  # BTL_STATE_WON_NO_EXP
+        if bstate == 7
+            menu
+            try turn alone max 1
+        end
+        wait 10
+    end
+end
+until bstate == 19 max 900                          # BTL_STATE_REWARDS
+let i = 1
+loop 2
+    if running & 0x40000000
+        until btlMsgBox:s2 != 0 max 300
+        wait 12
+        shot-lower $name-won$i-lower.png
+        shot $name-won$i.png
+        press cross
+        wait 4
+    end
+    let i = i + 1
+end
+stop

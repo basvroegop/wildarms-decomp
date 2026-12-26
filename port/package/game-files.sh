@@ -13,12 +13,15 @@ case "$system" in
 linux)
     mkdir -p "$out/lib"
     cp /opt/package/linux/libSDL2-2.0.so.0 "$out/lib/"
+    sh port/package/modding.sh "$out/modding"
     sed 's/32-bit C library/64-bit C library/' port/package/add-to-steam.sh > "$out/add-to-steam.sh"
     chmod +x "$out/add-to-steam.sh"
     sed -e '1s/$/. 64-bit program/' -e 's/ It needs the 32-bit libraries that Steam needs\.//' port/package/README.txt > "$out/README.txt"
     ;;
 windows)
     cp /opt/package/windows/SDL2.dll "$out/"
+    sh port/package/modding.sh "$out/modding"
+    sed -i 's/$/\r/' "$out/modding/MODDING.txt"
     cp /opt/package/windows/zig.txt /opt/package/windows/mingw-w64.txt "$licences/"
     cat >> "$licences/README.txt" <<'END'
 mingw-w64.txt       mingw-w64: the program's start and its way to Windows' own libraries, in the program
@@ -35,6 +38,7 @@ mac)
     printf 'APPL????' > "$app/PkgInfo"
     sed '/^Making the app/,/^$/d' port/package/README-mac.txt > "$out/README.txt"
     cp "$out/README.txt" "$app/Resources/"
+    sh port/package/modding.sh "$app/Resources/modding"
     ;;
 *)  echo "which system?" >&2; exit 2 ;;
 esac

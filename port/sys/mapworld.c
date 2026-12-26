@@ -456,7 +456,9 @@ static void DrawSigns( const mapView_t *view, mapDrawing_t *to, int by )
     } else {
         DrawNearestName( view, to, by );
     }
-    MapDraw_Leader( to, DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, view->direction );
+    if ( !to->apart ) {
+        MapDraw_Leader( to, DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, view->direction );
+    }
 }
 
 static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
@@ -525,7 +527,7 @@ static void WriteLine( mapPage_t *page )
 /* ===== On the second screen (lower.c) ===== */
 
 // The names of the places and what else is marked, over a picture that has the ground: only names, without the counts and the symbols that the page
-// reads off the disc. isNew: the party has just come here, or to is of another size.
+// reads off the disc, and without the leader. isNew: the party has just come here, or to is of another size.
 void MapWorld_Signs( const mapView_t *view, seenMap_t *seen, const mapDrawing_t *to, int by, int isNew )
 {
     static int      number = -1;                // of the labels: a page may have placed others since

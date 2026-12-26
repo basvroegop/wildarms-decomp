@@ -69,6 +69,7 @@ fi
 echo "SDL2 from $sdl, for: $(lipo -archs "$framework/Versions/A/SDL2" 2> /dev/null)"
 cp -R licences "$app/Contents/Resources/"
 cp README.txt "$app/Contents/Resources/"
+cp -R modding "$app/Contents/Resources/"
 cp port/package/mac/Info.plist "$app/Contents/"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 plutil -lint "$app/Contents/Info.plist" || stop "a wrong Info.plist"

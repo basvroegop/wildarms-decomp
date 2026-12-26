@@ -19,6 +19,7 @@ void SetMenu_DrawSymbol( int x, int y, int symbol );       // of a button, as th
 void SetMenu_DrawWindow( int x, int y, int w, int h );
 void SetMenu_DrawCursor( int x, int y, int w, int frame );
 void SetMenu_DrawArrow( int x, int y, int up );             // there is more above (up) or below
+void SetMenu_DrawHeading( const char *title, int y );       // in a list, with a line behind it
 void SetMenu_ReadPicture( unsigned char *to, int w, int h );
 void SetMenu_Shrink( unsigned char *to, int w, int h, const unsigned *from, int stride, int fullW, int fullH );
 void SetMenu_DrawPicture( int x, int y, int wide, int high, const unsigned char *from, int w, int h );
@@ -54,6 +55,8 @@ void AchieveMenu_Close( void );                             // the menu is close
 
 void ModMenu_Open( void );
 void ModMenu_Draw( int frame );
+const char *ModMenu_Title( void );                          // the open mod's name, when that has a page of its own
 int  ModMenu_Press( unsigned pressed );                     // every frame, also when nothing is pressed
+void ModMenu_Close( void );                                 // the menu is closed, whatever the page was doing
 
 #endif

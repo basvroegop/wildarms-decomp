@@ -14,7 +14,8 @@ NAME picks checks by the start of their names; without one, all of them.
     closing         the button that closes the menu, or was held when it opened, does not reach the game
     quit            "Quit game", over the title, at the saves, in the field and in a battle: asked twice, and then as the window's close box:
                     exit code 0, what was changed in the settings file, the card as it was
-    ring            the two icons of the port in the game's main menu: with the cursor on each, each opens its page, and back to the icon
+    ring            the two icons of the port in the game's main menu: with the cursor on each, each opens its page, and back to the icon; and square, which
+                    opens the save states from any icon
     entry           the way in from the game's own Options window
     pages           the pages behind its other entries, and the way on from them to the game's own page and back
     frame           the menu has the windows that the player has drawn in the game's own editor
@@ -386,7 +387,7 @@ def ring():
         name, options = shape
         log = run('ring-' + name, *options, play='ring.play,slot=%d,name=%s/ring-%s' % (SLOT, OUT, name), card=True)
         opened = re.findall(r'the menu opens(?:, page (.*))?', log)
-        assert opened == ['Achievements', 'Save states', 'Settings', 'Save states'], 'opened: %s' % opened
+        assert opened == ['Achievements', 'Save states', 'Save states', 'Settings', 'Save states'], 'opened: %s' % opened
 
     list(POOL.map(one, RINGS.items()))
     for name in RINGS:

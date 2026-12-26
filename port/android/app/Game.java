@@ -181,8 +181,8 @@ public class Game extends SDLActivity {
         return second.size( wanted );
     }
 
-    public void showSecond( ByteBuffer dots, int w, int h ) {
-        second.show( dots, w, h );
+    public boolean showSecond( ByteBuffer dots, int w, int h, int left, int top, int across, int down ) {
+        return second.show( dots, w, h, left, top, across, down );
     }
 
     // How fine the screen is, and what the camera takes at the left, above, at the right and below. Between top and bottom a thumb lies at the sides:

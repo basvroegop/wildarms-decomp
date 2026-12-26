@@ -17,6 +17,7 @@
 #include "mapplaces.h"
 #include "services.h"
 #include "treasure.h"
+#include "../sys/modwords.h"
 #include "state.h"
 
 #define MIN( a, b )     ( ( a ) < ( b ) ? ( a ) : ( b ) )
@@ -620,6 +621,20 @@ int MapView_ReadPlace( viewPlace_t *place )
     return 1;
 }
 
+// What the game keeps of a step that is no whole dot (Fld_MoveActor, Fld_MoveLeader); z the other way round.
+void MapView_ReadPart( int actor, int *x, int *z )
+{
+    const fldBody_t *body = actor < 0 ? &gameState.leader->body : &fldActors[actor].body;
+
+    *x = body->fracX % 4096;
+    *z = -( body->fracZ % 4096 );
+}
+
+int MapView_LeaderDirection( void )
+{
+    return gameState.player->dir / 3 & 7;
+}
+
 // The tiles in the picture. In the dark: the lit ones, as Gfx_AddDrawArea places its window.
 static viewRoom_t TilesInPicture( s32 homeX, s32 homeZ )
 {
@@ -655,7 +670,7 @@ void MapView_Read( mapView_t *view )
     view->leaderZ = body->z + body->centreZ + homeZ;
     view->dark = MapView_IsDark();
     view->seen = TilesInPicture( homeX, homeZ );
-    view->direction = gameState.player->dir / 3 & 7;
+    view->direction = MapView_LeaderDirection();
     view->height = worldMode ? 0 : body->layer;
     view->leaderStands = body->y == 0 && !( body->flags & BODYF_FALLING );
     MapView_ReadLayers( view, view->room );
@@ -809,7 +824,7 @@ int MapView_HasMagicMap( void )
 
 const char *MapView_PlaceName( int map )
 {
-    return map >= 0 && map < NAMED_MAPS && placeNames[map] != NULL ? placeNames[map] : "";
+    return map >= 0 && map < NAMED_MAPS && placeNames[map] != NULL ? Words_Of( placeNames[map] ) : "";
 }
 
 // The towns the party has been in: the spell Teleport can bring it there, and the Magic Map has a dot for each.

@@ -1,5 +1,5 @@
 // lower.c -- what the second screen shows of the game (port/sys/lower.c), read out of the console's memory: who is in the party and in the battle,
-// whom the player points at, and where the menu of a battle has its windows
+// whom the player points at, and where a battle has its menu
 //
 // Everything here only reads.
 #include "common.h"
@@ -13,6 +13,7 @@
 #include "../include/lower.h"
 #include "../psyq/wide.h"
 
+#define NUMBERS         50              // sprites for them in one picture
 #define ONE_GROUP       0x800           // a flag of the window with the monsters: the cursor goes from group to group
 #define PICKS_TARGET    802             // its modes, and those of the party's (btl_monsterwin.c, btl_partywin.c)
 #define PICKS_MEMBER    900
@@ -42,6 +43,22 @@ static s32 HasMenu( void )
     return IsInBattle() && ( runFlags & RUNF_MENU ) && !( runFlags & RUNF_NO_WINDOWS );
 }
 
+// The game's lists of a battle begin with who stands furthest to the right while the player chooses, and a cursor over the figures goes on in the list with the
+// left button (Menu_MoveCursor, RUNF_TARGET_KEYS). So the cards stand in the other order: the mark on them goes to the same side as the arrow above.
+static void TurnRound( void *list, s32 count, s32 size )
+{
+    u8  *first = list, *last = first + ( count - 1 ) * size, t;
+    s32 i;
+
+    for ( ; first < last; first += size, last -= size ) {
+        for ( i = 0; i < size; i++ ) {
+            t = first[i];
+            first[i] = last[i];
+            last[i] = t;
+        }
+    }
+}
+
 /* ===== The party ===== */
 
 static s32 IsMemberPointedAt( s32 place )
@@ -56,7 +73,7 @@ static s32 IsMemberPointedAt( s32 place )
 
 int Lower_ReadParty( lowerMember_t to[PARTY_MOST] )
 {
-    s32 i;
+    s32 isAny = 0, count, i;
 
     memset( to, 0, PARTY_MOST * sizeof( *to ) );
     for ( i = 0; i < partySize && i < PARTY_MOST; i++ ) {
@@ -73,18 +90,26 @@ int Lower_ReadParty( lowerMember_t to[PARTY_MOST] )
         to[i].maxHp = ch->maxHp;
         to[i].mp = ch->mp;
         to[i].maxMp = ch->maxMp;
-        to[i].states = ch->states;
+        to[i].states = ch->states << 1;
         if ( IsInBattle() ) {
             const btlUnit_t *unit = &btlCtx->groups.group[GROUP_PARTY].unit[id];
 
             to[i].force = unit->gauge;
             to[i].forceLevel = unit->forceLevel;
-            to[i].states = unit->stateBits[0];
+            to[i].states = unit->stateBits[0] << 1 | unit->stateBits[1] >> 7;       // as Btl_DrawPartyStatus has them
             to[i].isChoosing = HasMenu() && ShownWindow( MENU_STATUS ) && menuState != NULL && menuState->slot == i;
             to[i].isPointedAt = IsMemberPointedAt( i );
+            isAny |= to[i].isPointedAt;
         }
     }
-    return i;
+    count = i;
+    if ( IsInBattle() ) {
+        TurnRound( to, count, sizeof( *to ) );
+    }
+    for ( i = 0; i < count && isAny; i++ ) {
+        to[i].isChoosing = 0;           // one mark among them
+    }
+    return count;
 }
 
 /* ===== The monsters ===== */
@@ -130,6 +155,7 @@ int Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] )
             to[count++].isPointedAt = IsMonsterPointedAt( i, j );
         }
     }
+    TurnRound( to, count, sizeof( *to ) );
     return count;
 }
 
@@ -195,20 +221,30 @@ int Lower_ReadMenu( cover_t *around )
     return any;
 }
 
+// The numbers of the hits come behind the two boxes in the same entry of the list, without a note of their own (Btl_DrawNums): they stay at the figures.
+static s32 IsNumber( const unsigned long *word )
+{
+    return IsIn( word, btlNumPrims[0], NUMBERS * sizeof( POLY_FT4 ) ) || IsIn( word, btlNumPrims[1], NUMBERS * sizeof( POLY_FT4 ) );
+}
+
 int Lower_IsBattles( const unsigned long *word )
 {
     const menuPanel_t *panel;
 
+    if ( !IsInBattle() || ( runFlags & RUNF_WIPE ) ) {
+        return 0;
+    }
     if ( IsIn( word, battleMenuSpritePrims, sizeof( battleMenuSpritePrims ) ) ) {
         return 1;
     }
     panel = Windows_PanelOf( word );
-    return panel != NULL && ( IsOfBattle( panel ) || Windows_IsHelp( panel ) );
+    return panel != NULL && ( IsOfBattle( panel ) || Windows_IsHelp( panel )
+                              || ( panel == &btlStatusBox.panel && !IsNumber( word ) ) );
 }
 
 int Lower_IsMenus( const unsigned long *word )
 {
     const menuPanel_t *panel = Windows_PanelOf( word );
 
-    return Lower_IsBattles( word ) && !( panel != NULL && IsOfBattle( panel ) && IsOwn( panel ) && !IsIn( word, battleMenuSpritePrims, sizeof( battleMenuSpritePrims ) ) );
+    return Lower_IsBattles( word ) && panel != &btlStatusBox.panel && !( panel != NULL && IsOfBattle( panel ) && IsOwn( panel ) && !IsIn( word, battleMenuSpritePrims, sizeof( battleMenuSpritePrims ) ) );
 }

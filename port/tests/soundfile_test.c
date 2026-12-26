@@ -9,7 +9,24 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "../sys/layer.h"
 #include "../sys/soundfile.h"
+
+// What modfiles.c has beside the files that are read here.
+unsigned Port_Sum( unsigned before, const void *data, unsigned size )
+{
+    return before;
+}
+
+int Layer_AddFile( layer_t *to, const char *path, unsigned from, unsigned size )
+{
+    return -1;
+}
+
+int Layer_AddMemory( layer_t *to, unsigned char *bytes, unsigned size )
+{
+    return -1;
+}
 
 static unsigned state;
 

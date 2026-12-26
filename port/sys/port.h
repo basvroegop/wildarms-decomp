@@ -142,6 +142,7 @@ void SetMenu_AskWithoutStates( void );              // the same, without the lin
 void SetMenu_ForgetArt( void );                      // the disc has other files now
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can, or the game its own page for it
+const char *SetMenu_UnderCursor( void );            // the first words on the cursor's row, "" when no page is open (play.c)
 void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
 // Writes a text in the game's letters into a picture of w x h dots, by x by of them for one of a letter's. Without the disc's: none.
 #define MENU_LETTER_H   12
@@ -204,11 +205,18 @@ void FilmTwins_Run( void ) __attribute__(( noreturn ));
 int  MusicList_Choose( const char *path );          // --list-music, and with a folder also their sound (musiclist.c); path: "" for none
 int  MusicList_On( void );
 void MusicList_Run( void );                         // ends the program
+double MusicLevel_Of( const char *name );           // how loud "tune-DCE85F3C" is, in LUFS; LOUDNESS_NONE (loudness.h): no such piece (musiclevels.c)
 
-// makemusic.c
-int  MakeMusic_Choose( const char *path, int all ); // --make-music and --make-music-all: a mod with music from another game's disc
-int  MakeMusic_On( void );
-int  MakeMusic_Run( void );                         // for the program's exit
+// modmaker.c; DiscFiles_: discfiles.c
+int  ModMaker_ChooseNew( const char *name );         // --new-mod=NAME: a folder with a mod that works, to begin with
+int  ModMaker_WantsNew( void );
+int  ModMaker_WriteNew( void );                     // for the program's exit
+int  DiscFiles_Choose( const char *path );          // --disc-files=FOLDER: the files of the disc, for who wants to change one
+int  DiscFiles_On( void );
+int  DiscFiles_Run( void );                         // for the program's exit
+int  ModMusic_Choose( const char *text );           // --mod-music=MOD:FOLDER: all music that a mod brings, as WAV files
+int  ModMusic_On( void );
+int  ModMusic_Run( void );                          // for the program's exit
 
 /* ===== The game's functions (modules.c) ===== */
 
@@ -381,6 +389,7 @@ void Leave_Finish( void );                          // waits until that state is
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
+int  Input_IsHeld( void );                          // any button of the window's, now
 unsigned Input_Buttons( int port );
 void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
 void Input_HeedHeld( void );                        // and this takes it back
@@ -516,6 +525,7 @@ enum { MUSIC_TUNE, MUSIC_DISC, MUSIC_PLAYERS };             // the two that can 
 
 int  Music_HasAny( void );                          // whether a mod has any
 int  Music_Start( int player, const char *name, long long played );     // 0: there is no file for this piece. played: samples since its beginning
+int  Music_Plays( int player, const char *name );    // whether that is on, with the file that is to play for it now
 int  Music_GoOn( int player, const char *name, long long guess );       // the same in a game that is taken up, from where the state says
 void Music_Stop( int player );
 void Music_Hold( int player, int on );              // it waits where it is, silent
@@ -523,6 +533,11 @@ void Music_SetGain( int player, float left, float right, int isMono );  // 1: as
 int  Music_IsHeard( int player );
 int  Music_HasFailed( int player );                 // its file cannot be read any more: the game's own is to be heard
 void Music_Render( int player, int *to, int count );    // adds the next samples, left and right in turn; none when it is silent
+int  Music_PreviewIsHeard( void );
+void Music_RenderPreview( short *samples, int count );  // of the page of the mods, in the place of what is there
+void Music_Frame( void );
+void Sequence_FilesChanged( void );                 // sequence.c, stream.c: other files play for the pieces now, or none
+void Stream_FilesChanged( void );
 int  Music_Keep( void *to );                        // for a save state: how far they are; 0 bytes when none plays. to NULL: how many bytes
 void Music_GiveKept( const void *from, unsigned size );     // before Music_TakenUp (libsnd.c). NULL: the state has none
 
@@ -597,7 +612,7 @@ extern int  fieldZoom, worldZoom;                   // the settings: how near th
 extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
 extern int  stageOn;                                // the window shows the stage: one of these is in force
 extern int  windowsNoted;                           // before.S writes down which window the game draws (port/game/windows.c)
-extern int  lowerTakes;                             // a battle's menu is on the second screen alone (lower.c)
+extern int  lowerTakes;                             // a battle's windows are on the second screen alone (lower.c)
 // The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
 #define ZOOM_USUAL          2
 
@@ -747,17 +762,17 @@ unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its u
 /* ===== The second screen (lower.c) ===== */
 
 extern int  secondScreen;                           // the setting
-extern int  secondTakes;                            // --second-takes: then a battle's menu is only there
 void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
 int  Lower_IsOn( void );                            // there is one, and it is used
 int  Lower_IsPossible( void );                      // there is one: the settings menu has its line
 int  Lower_ParseSize( const char *text );           // --second=1240x1080: there is one of that size; 0 when it is wrong
-void Lower_WriteShot( const char *path );           // for tests: the picture of the next frame it is complete in,
+void Lower_WriteShot( const char *path, int isNow );        // for tests: the picture of the next frame, with all that is new on it; isNow: as it goes to the screen,
 int  Lower_HasShot( void );                         // and whether that has been written
 void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
 void Lower_GetSize( int *w, int *h );
-const unsigned *Lower_Take( int *w, int *h );       // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call
+// window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
+const unsigned *Lower_Take( int *w, int *h, int part[4] );
 int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long
 
 /* ===== "Settings" and "Save states" on the title and where a save is chosen (startline.c) ===== */
