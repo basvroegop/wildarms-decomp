@@ -174,8 +174,8 @@ public class Game extends SDLActivity {
         return second.size( wanted );
     }
 
-    public void showSecond( ByteBuffer dots, int w, int h ) {
-        second.show( dots, w, h );
+    public boolean showSecond( ByteBuffer dots, int w, int h, int left, int top, int across, int down ) {
+        return second.show( dots, w, h, left, top, across, down );
     }
 
     public byte[] ask( String agent, String url, byte[] post, String type, int[] status ) {

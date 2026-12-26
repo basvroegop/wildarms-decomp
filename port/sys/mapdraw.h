@@ -37,7 +37,8 @@ typedef struct {
     const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them
     int                 startCount;
-    int                 apart;                  // 1: for the second screen. Its tiles have another size, and are kept beside the others
+    int                 apart;                  // 1: for the second screen. Its tiles have another size, and are kept beside the others. Whoever walks about, the
+                                                // leader and the people, is not among the signs then: lowermap.c puts them on it itself
 } mapDrawing_t;
 
 // part: the room or the house that is drawn, view->bounds or another one of the same map
@@ -52,6 +53,8 @@ int  MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const m
 void MapDraw_Mark( unsigned *dots, int w, int h, markKind_t kind, int x, int z, int size, int line );
 // The leader's arrow, a dot of the trail (steps ago) and a door of w x h dots, their middle at x, z of the drawing.
 void MapDraw_Leader( const mapDrawing_t *to, int x, int z, int direction );
+void MapDraw_LeaderAt( const mapDrawing_t *to, float x, float z, int direction );    // of the second screen: a place between two dots counts
+void MapDraw_PersonAt( const mapDrawing_t *to, float x, float z );
 void MapDraw_Step( const mapDrawing_t *to, int x, int z, int size, int ago );
 void MapDraw_Door( const mapDrawing_t *to, int x, int z, int w, int h );
 // Where in the drawing the middle of one of the map's marks is; 0 when it is not drawn.

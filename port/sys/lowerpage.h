@@ -14,17 +14,38 @@ typedef struct {
     int         w, h, by;
 } lowerSheet_t;
 
+// A part of a picture, the last dots not included.
+typedef struct {
+    int x0, y0, x1, y1;
+} lowerPart_t;
+
+#define LOWER_MOVERS    40
+
+// What one of the pictures that go to the screen has, so that only what is other has to be drawn on it.
+typedef struct {
+    unsigned    number;                         // of what the page has made; 0: it is to be drawn anew
+    int         left, top;                      // which part of the page's map
+    int         down;                           // the row where that begins
+    int         count;
+    lowerPart_t spots[LOWER_MOVERS];            // of the map's place: where somebody stands on it
+} lowerHas_t;
+
 typedef enum { STEP_MORE, STEP_DONE, STEP_GIVEN_UP } lowerStep_t;
 
 // What a page shows is made in small steps, one in each frame of the game, so that none of them is long. Key tells whether there is something new:
 // a number for all that it shows now. Stir is one for what the player does or has to see: the screen stays light as long as that changes. Begin takes
 // up what Key has seen, and Step is called until it is done; it may give up when the game has gone on.
+//
+// Most pages draw on the picture that goes to the screen. One on which somebody moves in every frame keeps what it has made to itself: then Place finds out
+// where they are now, a number for that, and Put makes the picture of it.
 typedef struct {
     unsigned    (*Key)( const lowerSheet_t *to );
     unsigned    (*Stir)( void );                // after Key; NULL: the same as that
     void        (*Begin)( const lowerSheet_t *to );
     lowerStep_t (*Step)( const lowerSheet_t *to );
-    unsigned    pause;                          // microseconds from one picture to the next, at least
+    unsigned    pause;                          // microseconds from one page to the next, at least
+    unsigned    (*Place)( const lowerSheet_t *to );         // NULL for most
+    void        (*Put)( const lowerSheet_t *to, lowerHas_t *has );
 } lowerPage_t;
 
 extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage;
@@ -44,7 +65,7 @@ void LowerMap_EndFrame( void );                 // of the game: what it had for 
 void LowerMap_Forget( void );
 // lowerbattle.c
 void LowerBattle_Forget( void );
-int  LowerBattle_HasMenu( void );                // the menu of a battle is there, or a message
+int  LowerBattle_HasMenu( void );                // the menu of a battle is there
 void LowerBattle_Take( void );                  // of the list that has just been drawn
 
 #endif

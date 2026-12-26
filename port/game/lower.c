@@ -1,5 +1,5 @@
 // lower.c -- what the second screen shows of the game (port/sys/lower.c), read out of the console's memory: who is in the party and in the battle,
-// whom the player points at, and where a battle has its menu and its messages
+// whom the player points at, and where a battle has its menu
 //
 // Everything here only reads.
 #include "common.h"
@@ -195,13 +195,8 @@ int Lower_ReadMenu( cover_t *around )
 {
     s32 any = 0, i;
 
-    if ( IsInBattle() && btlMsgBox.state ) {
-        const RECT *box = &btlMsgBox.panel.rect;
-
-        Widen( around, &any, gameSettings.screenX + box->x, gameSettings.screenY + box->y, box->w, box->h );
-    }
     if ( !HasMenu() ) {
-        return any;
+        return 0;
     }
     for ( i = 0; i < windowCount; i++ ) {
         const menuPanel_t *panel = &windowList[i]->panel;
@@ -244,7 +239,7 @@ int Lower_IsBattles( const unsigned long *word )
     }
     panel = Windows_PanelOf( word );
     return panel != NULL && ( IsOfBattle( panel ) || Windows_IsHelp( panel )
-                              || ( ( panel == &btlMsgBox.panel || panel == &btlStatusBox.panel ) && !IsNumber( word ) ) );
+                              || ( panel == &btlStatusBox.panel && !IsNumber( word ) ) );
 }
 
 int Lower_IsMenus( const unsigned long *word )

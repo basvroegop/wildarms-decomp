@@ -121,6 +121,9 @@ int  MapView_IsDark( void );                // but only a part around the leader
 // Whether a new game or a loaded save is on its way; the data of that save, at the first moment of it, or NULL
 const unsigned char *MapView_StartedWith( int *isStarting );
 int  MapView_IsSaveOfNow( const unsigned char *data );      // a save as on the card, without its header: is it of this moment?
+// Where between two dots somebody is who walks, an actor of the map or, -1, the leader: in 4096ths, less than one dot to either side
+void MapView_ReadPart( int actor, int *x, int *z );
+int  MapView_LeaderDirection( void );       // as in mapView_t, also in a scene
 int  MapView_ReadPlace( viewPlace_t *place );   // also in a talk or a menu; 0 in a battle and between two maps
 void MapView_Read( mapView_t *view );       // only while it does
 void MapView_ReadServices( mapView_t *view );       // then what the people here have to offer, and the doors to them

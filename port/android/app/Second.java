@@ -49,6 +49,8 @@ final class Second implements DisplayManager.DisplayListener {
     private volatile int        size;               // w << 16 | h
 
     private Bitmap              picture;            // with this
+    private boolean             isWhole;            // it has a picture
+    private Bitmap              piece;              // of it, the last one that was new
     private SurfaceHolder       surface;            // the same; null: there is none now
 
     Second( Game game ) {
@@ -167,7 +169,7 @@ final class Second implements DisplayManager.DisplayListener {
         public void surfaceChanged( SurfaceHolder holder, int form, int w, int h ) {
             synchronized ( Second.this ) {
                 surface = holder;
-                draw();
+                draw( null );
             }
         }
 
@@ -215,19 +217,39 @@ final class Second implements DisplayManager.DisplayListener {
         return size;
     }
 
-    // dots: four bytes for each, red first. Theirs only until this returns.
-    synchronized void show( ByteBuffer dots, int w, int h ) {
+    // What is new of a picture of w x h dots: four bytes for each, red first. Theirs only until this returns. While the leader walks over the map that is a small part
+    // in every frame, and Android draws no more than that. True: this is
+    // the first of these pictures here, and all of it has to come.
+    synchronized boolean show( ByteBuffer dots, int w, int h, int left, int top, int across, int down ) {
         if ( picture == null || picture.getWidth() != w || picture.getHeight() != h ) {
             picture = Bitmap.createBitmap( w, h, Bitmap.Config.ARGB_8888 );
             picture.setHasAlpha( false );
+            isWhole = false;
         }
-        picture.copyPixelsFromBuffer( dots );
-        draw();
+        if ( across == w && down == h ) {
+            picture.copyPixelsFromBuffer( dots );
+            isWhole = true;
+            draw( null );
+            return false;
+        }
+        if ( !isWhole ) {
+            return true;
+        }
+        if ( piece == null || piece.getWidth() != across || piece.getHeight() != down ) {
+            piece = Bitmap.createBitmap( across, down, Bitmap.Config.ARGB_8888 );
+            piece.setHasAlpha( false );
+        }
+        piece.copyPixelsFromBuffer( dots );
+        new Canvas( picture ).drawBitmap( piece, left, top, null );
+        draw( new Rect( left, top, left + across, top + down ) );
+        return false;
     }
 
-    // With the lock.
-    private void draw() {
-        Canvas to = surface == null || picture == null ? null : surface.lockCanvas();
+    // With the lock. What: the part that is new, null for all of it. Android makes it larger when it has to, for a surface that has nothing yet.
+    private void draw( Rect what ) {
+        Rect    size = surface == null ? null : surface.getSurfaceFrame();
+        boolean isSame = size != null && picture != null && size.width() == picture.getWidth() && size.height() == picture.getHeight();
+        Canvas  to = surface == null || picture == null ? null : surface.lockCanvas( isSame ? what : null );
 
         if ( to != null ) {
             to.drawBitmap( picture, null, new Rect( 0, 0, to.getWidth(), to.getHeight() ), null );

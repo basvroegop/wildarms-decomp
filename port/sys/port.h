@@ -752,12 +752,13 @@ void Lower_Frame( void );                           // the game waits for the sc
 int  Lower_IsOn( void );                            // there is one, and it is used
 int  Lower_IsPossible( void );                      // there is one: the settings menu has its line
 int  Lower_ParseSize( const char *text );           // --second=1240x1080: there is one of that size; 0 when it is wrong
-void Lower_WriteShot( const char *path );           // for tests: the picture of the next frame it is complete in,
+void Lower_WriteShot( const char *path, int isNow );        // for tests: the picture of the next frame, with all that is new on it; isNow: as it goes to the screen,
 int  Lower_HasShot( void );                         // and whether that has been written
 void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
 void Lower_GetSize( int *w, int *h );
-const unsigned *Lower_Take( int *w, int *h );       // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call
+// window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
+const unsigned *Lower_Take( int *w, int *h, int part[4] );
 int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long
 
 /* ===== "Settings" and "Save states" on the title and where a save is chosen (startline.c) ===== */

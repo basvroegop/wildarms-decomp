@@ -1,0 +1,13 @@
+# walkworld.play -- as walk.play, on the map of the world, to the right; $name-STEP-lower.png     slot=N name=PATH frames=N and largemaps/toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+wait 60
+shot-lower $name-first-lower.png
+hold right
+wait 20
+let i = 100
+loop frames
+    shot-lower-now $name-$i-lower.png
+    let i = i + 1
+end
+stop

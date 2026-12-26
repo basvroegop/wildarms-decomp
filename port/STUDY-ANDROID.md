@@ -136,7 +136,8 @@ has to be parted from the page. They cost 1 to 5 ms for a picture on the test PC
 
 The game's memory may be read only between two frames, by the game's own thread. So that one takes a small copy (place, party, what is seen), and the second thread draws from it.
 
-**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below, and only there: above are only the figures and, if switched on, their HP bars; in the field and on the world the map, as large as it goes.
+**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below, and only there: above are only the figures and, if switched on, their HP bars; in the field and on the world the map, as large as it goes. After playing with it: the messages of a battle (a skill's name, what a victory brings) are above, below is only what tells of
+the party and the monsters, and the menu; the ring larger and for a finger; the arrow on the map glides; and below also buttons for the speed and the save states.
 
 | the game shows | the lower screen |
 |---|---|
@@ -155,8 +156,8 @@ The game's memory may be read only between two frames, by the game's own thread.
 
 Not tried: a real finger, another app on that screen, that screen alone off and on, the warmth after half an hour, and how light it is beside the upper one.
 
-- **Touch**, as a second step: a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
-- It redraws only on a change, at most 10 times a second (guess: enough), is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
+- **Touch**, as a second step: first the menu of a battle, the speed and the save states (user, 2026-12-26); later perhaps a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
+- It redraws only on a change, the map at most 10 times a second and whoever walks on it in every frame, is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
 - **One screen**: nothing changes, the maps are where they are now. If the second goes away while playing, they come back.
 
 ## 5. Speed

@@ -352,9 +352,10 @@ static void OpenLower( int w, int h )
 static void DrawLower( void )
 {
     const unsigned  *dots;
-    int             w, h;
+    int             w, h, part[4];
+    SDL_Rect        changed;
 
-    if ( !lowerRenderer || !( dots = Lower_Take( &w, &h ) ) ) {
+    if ( !lowerRenderer || !( dots = Lower_Take( &w, &h, part ) ) ) {
         return;
     }
     if ( w != lowerW || h != lowerH ) {
@@ -364,9 +365,16 @@ static void DrawLower( void )
         lowerTexture = sdl.CreateTexture( lowerRenderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h );
         lowerW = w;
         lowerH = h;
+        part[0] = part[1] = 0;
+        part[2] = w;
+        part[3] = h;
     }
-    if ( lowerTexture ) {
-        sdl.UpdateTexture( lowerTexture, NULL, dots, w * sizeof( *dots ) );
+    if ( lowerTexture && part[2] > 0 && part[3] > 0 ) {
+        changed.x = part[0];
+        changed.y = part[1];
+        changed.w = part[2];
+        changed.h = part[3];
+        sdl.UpdateTexture( lowerTexture, &changed, &dots[part[1] * w + part[0]], w * sizeof( *dots ) );
         sdl.RenderCopy( lowerRenderer, lowerTexture, NULL, NULL );
         sdl.RenderPresent( lowerRenderer );
     }
@@ -380,15 +388,15 @@ static void DrawLower( void )
 static void *RunLower( void *unused )
 {
     const unsigned  *dots;
-    int             w, h;
+    int             w, h, part[4];
 
     (void)unused;
     for ( ;; ) {
         Host_SecondSize( secondScreen, &w, &h );
         Lower_SetSize( w, h );
-        dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h ) : NULL;
+        dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h, part ) : NULL;
         if ( dots ) {
-            Host_ShowSecond( dots, w, h );
+            Host_ShowSecond( dots, w, h, part );
         }
     }
     return NULL;

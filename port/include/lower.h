@@ -34,14 +34,14 @@ typedef struct {
 lowerScene_t Lower_Scene( void );
 int  Lower_ReadParty( lowerMember_t to[PARTY_MOST] );         // in the party's order, in a battle as they stand from left to right; how many
 int  Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] );        // those that are left, as they stand from left to right while the player chooses; how many
-// The rectangle around the ring of commands, the windows that open from it and the message, as they are when they have opened, in the console's dots from the
-// corner of its picture; 0 when none is there. The windows of the monsters, the party and whoever chooses are not among them: the second screen has its own.
+// The rectangle around the ring of commands and the windows that open from it, as they are when they have opened, in the console's dots from the corner
+// of its picture; 0 when none is there. The windows of the monsters, the party and whoever chooses are not among them: the second screen has its own.
 int  Lower_ReadMenu( cover_t *around );
 int  Lower_IsMenus( const unsigned long *word );       // whether a primitive of the game's list belongs to those
 int  Lower_IsBattles( const unsigned long *word );     // the same with the three others and the party's names and HP
 
 // port/sys/lower.c, for port/psyq/
-extern int  lowerTakes;                         // 1: a battle's windows are on the second screen alone, for now
+extern int  lowerTakes;                         // 1: a battle's menu is on the second screen alone, for now
 void Lower_TakeList( void );                    // the game's list has just been drawn, and it is still known what belongs to which window
 int  Lower_WantsList( void );                   // whether that is to be known of the next one
 

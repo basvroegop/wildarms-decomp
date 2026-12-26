@@ -6,11 +6,13 @@
 NAME picks checks by the start of their names; without one, all of them. JOBS=8 runs so many games at a time (else one).
 
     same_...    with it, also in a shape of its own, the game is the same: memory, video memory, log and length
-    above       of the pictures above only those of a battle change by it, and there what has a frame is gone: the menu, a skill's name, the party's names and HP,
-                what a victory brings. The arrow at a target and the numbers of the hits are where they were. The menu and the messages are below, with the small icons
+    above       of the pictures above only those of a battle change by it, and there the menu is gone and the party's names and HP. The arrow at a target, the numbers of
+                the hits and the messages (a skill's name, what a victory brings) are where they were. The menu is below, with the small icons, and the messages are not
     enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
                 With a save state from before the spell it is as before it
     map         the map below follows the settings too: what has not been explored, chests, hidden items, people
+    walk        somebody who walks: in every single frame the arrow below is so far on as the leader is above, and by even steps; straight on, slanting and on the map of
+                the world. On a map that does not fit it stops at last, and the map goes on under it by the same steps
     sides       the cards of a battle stand as the figures above: with the left button the arrow above and the mark below both go to the left, over the enemies and over the party
     rests       after a minute without anything new it has half the light, after ten it is black, but not while a battle's menu waits
     dark        a dark room: only its name, and the party
@@ -76,8 +78,8 @@ def colours(rows):
 
 
 def outside(rows):
-    """without the places of a battle's two boxes: the message and, at the foot, the party's names and HP"""
-    return [row for y, row in enumerate(rows) if not 24 <= y < 56 and not 200 <= y < 232]
+    """without the place of the box at the foot, with the party's names and HP"""
+    return [row for y, row in enumerate(rows) if not 200 <= y < 232]
 
 
 def part(rows, y0, y1):
@@ -135,16 +137,17 @@ def above():
     off, on = both('battle', FOUR)
     for name in 'ring', 'fight', 'aim', 'skill', 'item', 'action', 'action2':
         assert off[name] != on[name], name + ': the windows are still above'
-    assert outside(off['action2']) == outside(on['action2']), 'more has gone than the names and the HP'     # there are numbers in it
+    for name in 'action', 'action2':            # there is a skill's name in it, and numbers
+        assert outside(off[name]) == outside(on[name]), name + ': more has gone than the names and the HP'
     arrow = sum(row[x] < 60 and row[x + 1] > 170 and 90 < row[x + 2] < 200 for row in on['aim'] for x in range(0, len(row), 3))
     assert arrow > 20, 'no arrow at the target: %d of its dots' % arrow
     red = sum(row[x] > 150 and row[x + 1] < 60 and row[x + 2] < 60 for row in part(on['item-lower'], 30, 74) for x in range(0, len(row), 3))
     assert red > 100, 'the window of the items has no icons: %d red dots' % red
     off, on = both('won', WEAK)
     for name in 'message', 'won1', 'won2':
-        assert off[name] != on[name] and outside(off[name]) == outside(on[name]), name + ': not only the boxes have gone'
-        assert len(colours(part(on[name + '-lower'], 30, 74))) > 8, name + ': no message below'
-    return '%d pictures are the same with it; in a battle the windows are gone and the arrow and the numbers are not; menu, messages and spoils are below' % count
+        assert outside(off[name]) == outside(on[name]), name + ': not only the party\'s box has gone'
+        assert len(colours(part(on[name + '-lower'], 40, 74))) == 1, name + ': there is something between the cards'
+    return '%d pictures are the same with it; in a battle the menu is below and gone above; the arrow, the numbers, messages and spoils are above' % count
 
 
 # ===== What the player may know =====
@@ -196,6 +199,49 @@ def dark():
     middle = colours(part(found, 15, 80))
     assert len(middle) == 1, 'there is something on the map: %d colours' % len(middle)
     return 'no map, but the name and the party'
+
+
+LEFT, SLANT = 0, 3              # ways of walk.play
+
+
+def walk():
+    def arrow(rows, by, title):
+        """the middle of what is red, of the map's place; a dot that is half red, at its edge, counts half"""
+        rows = rows[17 * by:-34 * by]
+        found = [(x // 3, y) for y, row in enumerate(rows) for x in range(0, len(row), 3) if row[x] > 0xD0 and row[x + 1] < 0x60 and row[x + 2] < 0x50]
+        assert found, 'no arrow: ' + title
+        (x0, y0), (x1, y1) = map(min, zip(*found)), map(max, zip(*found))
+        red = [(rows[y][x * 3] - rows[y][x * 3 + 1], x, y) for y in range(y0 - 1, y1 + 2) for x in range(x0 - 1, x1 + 2)]
+        red = [(much, x, y) for much, x, y in red if much > 20 and rows[y][x * 3] > 0xD0]
+        return [sum(dot[0] * dot[i] for dot in red) / sum(dot[0] for dot in red) for i in (1, 2)]
+
+    def moved(old, new):
+        """how far to the right the map lies in the newer picture"""
+        def same(by):
+            return sum(old[y][x * 3:x * 3 + 3] == new[y][(x + by) * 3:(x + by) * 3 + 3] for y in range(40, len(old) - 50, 7) for x in range(20, len(old[0]) // 3 - 20, 3))
+        return max(range(-6, 7), key=lambda by: (same(by), -abs(by)))
+
+    def steps(job):
+        title, by, options, names = job
+        found = run('walk-' + title, 'walk' if title != 'world' else 'walkworld', *options, **names)
+        rows = [found['%d-lower' % (100 + i)] for i in range(names['frames'])]
+        places = [arrow(row, by, title) for row in rows]
+        return rows, [(new[0] - old[0], new[1] - old[1]) for old, new in zip(places, places[1:])]
+
+    small = '--second=480x480', '--second-screen', '--map-look=flat'
+    straight, slant, world, along = POOL.map(steps, (
+        ('straight', 4, ON, dict(CAVE, way=LEFT, before=10, frames=40)), ('slant', 4, ON, dict(SHOP, way=SLANT, before=10, frames=16)),
+        ('world', 4, ON, dict(toMap=0, toX=2800, toZ=1500, known=32767, frames=40)), ('along', 1, small, dict(SHOP, way=LEFT, before=4, frames=110))))
+    by = straight[1][0][0]
+    assert by < -1 and all(abs(x - by) < 0.1 and abs(z) < 0.1 for x, z in straight[1]), 'straight on: %s' % straight[1]
+    assert all(0.9 < x < 1.7 and abs(x - z) < 0.3 for x, z in slant[1]), 'slanting: %s' % slant[1]
+    mean = sum(x for x, _ in world[1]) / len(world[1])
+    assert mean > 0.2 and all(abs(x - mean) < 0.3 for x, _ in world[1]), 'on the world: %s' % world[1]
+    rows, by_arrow = along
+    by_map = [moved(old, new) for old, new in zip(rows[75:], rows[76:])]
+    both = [round(x - m, 1) for (x, _), m in zip(by_arrow[75:], by_map)]
+    assert any(by_map) and all(abs(step + 2) < 0.2 for step in both), 'a map that goes along: %s, of that the map %s' % (both, by_map)
+    return 'a step in every frame: %.1f dots straight on, 1.0 to 1.5 each way slanting, %.2f on the world; a map that goes along does it by the same' % (-by, mean)
 
 
 def sides():
@@ -336,7 +382,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, sides, rests, dark, row, sizes, gone, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, sizes, gone, title, pace, desk]
 
 
 def main():

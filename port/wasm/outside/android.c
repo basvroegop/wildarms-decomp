@@ -116,34 +116,49 @@ void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
     Word( h ) = size & 0xFFFF;
 }
 
-// Java's pictures have red first and are not to be seen through.
-void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h )
+// Java's pictures have red first and are not to be seen through. 1: it wants all of the picture.
+static int ShowPart( const u32 *from, u32 w, u32 h, u32 left, u32 top, u32 across, u32 down )
 {
     static u32  *turned;
     static u32  room;
-    const u32   *from = At( dots );
     app_t       app;
     jmethodID   show;
     jobject     bytes;
-    u32         i;
+    int         wantsAll = 0;
+    u32         i, k;
 
-    if ( room < w * h ) {
+    if ( room < across * down ) {
         free( turned );
-        turned = malloc( w * h * sizeof( *turned ) );
-        room = turned ? w * h : 0;
+        turned = malloc( across * down * sizeof( *turned ) );
+        room = turned ? across * down : 0;
     }
     if ( !room || !App_Enter( &app ) ) {
-        return;
+        return 0;
     }
-    for ( i = 0; i < w * h; i++ ) {
-        turned[i] = 0xFF000000 | ( from[i] & 0xFF ) << 16 | ( from[i] & 0xFF00 ) | ( from[i] >> 16 & 0xFF );
+    for ( k = 0; k < down; k++ ) {
+        const u32   *line = &from[( top + k ) * w + left];
+        u32         *to = &turned[k * across];
+
+        for ( i = 0; i < across; i++ ) {
+            to[i] = 0xFF000000 | ( line[i] & 0xFF ) << 16 | ( line[i] & 0xFF00 ) | ( line[i] >> 16 & 0xFF );
+        }
     }
-    show = Method( &app, "showSecond", "(Ljava/nio/ByteBuffer;II)V" );
-    bytes = ( *app.java )->NewDirectByteBuffer( app.java, turned, (jlong)w * h * sizeof( *turned ) );
+    show = Method( &app, "showSecond", "(Ljava/nio/ByteBuffer;IIIIII)Z" );
+    bytes = ( *app.java )->NewDirectByteBuffer( app.java, turned, (jlong)across * down * sizeof( *turned ) );
     if ( show && bytes ) {
-        ( *app.java )->CallVoidMethod( app.java, app.activity, show, bytes, (jint)w, (jint)h );
+        wantsAll = ( *app.java )->CallBooleanMethod( app.java, app.activity, show, bytes, (jint)w, (jint)h, (jint)left, (jint)top, (jint)across, (jint)down );
     }
     App_Leave( &app );
+    return wantsAll;
+}
+
+void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h, u32 part )
+{
+    const u32   *of = At( part );
+
+    if ( of[2] && of[3] && ShowPart( At( dots ), w, h, of[0], of[1], of[2], of[3] ) ) {
+        ShowPart( At( dots ), w, h, 0, 0, w, h );
+    }
 }
 
 /* ===== A question to a server ===== */
