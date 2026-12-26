@@ -790,7 +790,9 @@ int Content_Join( content_t *const *all, int count, joined_t *to )
         Pieces_Overlay( &to->layer.pieces, &own );
         Pieces_Free( &own );
         Pieces_Free( &of2 );
-        memcpy( &to->layer.stores[to->layer.storeCount], of->layer.stores, of->layer.storeCount * sizeof( store_t ) );
+        if ( of->layer.storeCount ) {               // one with music only has none
+            memcpy( &to->layer.stores[to->layer.storeCount], of->layer.stores, of->layer.storeCount * sizeof( store_t ) );
+        }
         to->layer.storeCount += of->layer.storeCount;
         added += of->added;
     }

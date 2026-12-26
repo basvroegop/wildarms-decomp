@@ -393,10 +393,12 @@ def order():
 
 
 def hostile():
+    import music
     program = '/tmp/mods_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-D_FILE_OFFSET_BITS=64', '-O1', '-g', '-Wall', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                     '-fno-sanitize=alignment', '-o', program, 'port/tests/mods_test.c',
-                    *('port/sys/%s.c' % name for name in ('disc', 'layer', 'modppf', 'modips', 'modvcdiff', 'unxz', 'modcontent', 'modcheck'))], check=True)
+                    *('port/sys/%s.c' % name for name in ('disc', 'layer', 'modppf', 'modips', 'modvcdiff', 'unxz', 'modcontent', 'modcheck', 'modmusic', 'music', 'musicfeed',
+                                                                  'soundfile')), *music.STB, '-w', 'port/stb/stb_vorbis.c', '-lm', '-pthread'], check=True)
     folder = fresh('hostile')
     raw = disc.raw_changes(EXE, [item_name(), (0x1500, b'abcdefgh' * 40), (0x3000, bytes(500))])
     exe = disc.read(EXE)
@@ -416,11 +418,16 @@ def hostile():
             path = folder / (name + '.xdelta')
             subprocess.run(['xdelta3', '-e', '-f', '-S', 'lzma', *options, '-s', old, folder / 'work/new', path], check=True)
             kinds.append([path])
+    pieces = ', '.join(('tune-0E31051A', 'tune-DCE85F3C', 'disc-M00-3'))
+    kinds.append([put(folder, 'list/music.txt', ('# music\nloudness 80\n%s = one.wav ; from 0.1 ; to 0.4\r\ntune-A44EDC6B = "one.wav" ; once ; loudness 200\n' % pieces).encode())])
+    music.wav(folder / 'one.wav', music.noise(0.5))
     count = int(os.environ.get('COUNT', 20000))
 
     def one(job):
         kind, seed = job
         temp = fresh('hostile/temp-%d-%d' % (kind, seed))
+        (temp / 'music').mkdir()
+        shutil.copy(folder / 'one.wav', temp / 'music')
         done = subprocess.run(['timeout', '1200', program, str(disc.path), str(seed), str(count), str(temp), *map(str, kinds[kind])],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, ASAN_OPTIONS='max_allocation_size_mb=600:detect_leaks=1'))
         text = done.stdout.decode('latin1')
