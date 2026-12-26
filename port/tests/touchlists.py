@@ -69,6 +69,10 @@ def pictures():
             tall = (marked[-1] - marked[0] + 1) / by
             assert 32 <= tall <= 46 and marked[0] >= 19 * by and marked[-1] < h - 33 * by, '%s, %s: a line of %.1f dots at %d' % (size, name, tall, marked[0])
 
+        if size == '1240x1080':                     # "Nullify ~Poison^.": the bracket that opens is the high one, as in the game's own help
+            high, low = (sum(found['gear-lower'][y][x * 3] > 140 for y in ys for x in range(474, 502)) for ys in (range(990, 1012), range(1012, 1040)))
+            assert high > low, 'the brackets of the help are exchanged: %d dots above, %d below' % (high, low)
+
     list(POOL.map(one, SIZES))
     return '%d windows at %s; a line is 8 mm high on an AYN Thor, or more' % (len(LISTS), ', '.join(SIZES))
 

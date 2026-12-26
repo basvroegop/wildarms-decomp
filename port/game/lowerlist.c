@@ -306,6 +306,8 @@ void LowerList_ReadOption( int number, lowerOption_t *to )
 /* ===== The list ===== */
 
 // The help of the game is one line. In that of a plan code 1 puts in what the member's skills are called; code 0x11 is another colour.
+// '~' and '^' are brackets round a name. The game draws its help with the letters of the program (fontGlyphs), where '~' is the one that opens; the page has those
+// of the font page, where it is the one that closes. So the two change places here.
 static void Copy( char to[LOWER_HELP], const char *text )
 {
     s32 at = 0;
@@ -319,7 +321,7 @@ static void Copy( char to[LOWER_HELP], const char *text )
             }
             text++;
         } else {
-            to[at++] = *text;
+            to[at++] = *text == '~' ? '^' : *text == '^' ? '~' : *text;
         }
     }
 }
