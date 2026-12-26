@@ -293,7 +293,7 @@ def party_place():
     parties.update({name: dict(encounter=1, slot=slot, card=card) for name, slot, card in (
         ('Rudy', 0, SMALL_PARTIES), ('Jack', 3, SMALL_PARTIES), ('Cecilia', 4, SMALL_PARTIES), ('RudyJack', 8, SMALL_PARTIES), ('JackCecilia', 9, TWO))})
     jobs = [(name, shape, bars) for name in parties for shape in shapes for bars in ((), (PARTY,), (PARTY, ALWAYS), (ALWAYS,))
-            if shape == '4x3' or len(bars) < 2 and bars != (ALWAYS,)]
+            if shape == '4x3' or bars in ((), (PARTY,))]
 
     def one(job):
         name, shape, bars = job
@@ -318,7 +318,7 @@ def party_place():
     return '%d bars over %d parties in %d shapes; nothing else in the pictures differs' % (count, len(parties), len(shapes))
 
 
-def party_film(title, play, frames, encounter=None):
+def party_film(title, play, frames):
     """the pictures and memories of some frames, without bars and with the party's"""
     def one(job):
         name, option, *bars = job
@@ -652,7 +652,8 @@ def before():
     return 'pictures and card are the same, and it takes the maps from the file with the new record as from its own'
 
 
-CHECKS = [alone, place, blow, party_place, party_leap, party_blow, party_begin, begin, analyze, kept, states, same_battle, same_guardian, same_analyze, same_wipe, same_menus, same_save, sound, sheet, before]
+CHECKS = [alone, place, blow, party_place, party_leap, party_blow, party_begin, begin, analyze, kept, states,
+          same_battle, same_guardian, same_analyze, same_wipe, same_menus, same_save, sound, sheet, before]
 
 
 def main():
