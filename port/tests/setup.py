@@ -384,7 +384,7 @@ def build(system, disc, *names):
         assert process.returncode == 3 and 'Stopped' in text, text
         print('stopped after %.1f s' % (time.time() - begun))
         same()
-        assert not list(AT.glob('setup-[!l]*'))
+        assert {path.name for path in AT.glob('setup-*')} == {'setup-files.txt', 'setup-log.txt'}
         process = start(download, good, '--to=%s' % (here / 'new'))
         until(process, 'Unpacking')
         process.send_signal(signal.SIGTERM)
