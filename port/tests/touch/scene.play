@@ -13,6 +13,8 @@ if scene == name                                    # a new game goes to its fir
     wait 20
     press cross
     until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+    mash cross 30 until screens > 0 max 9000
+    wait 60
 end
 if scene == saves
     include port/tests/names.play

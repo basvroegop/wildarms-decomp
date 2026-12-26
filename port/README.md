@@ -1209,7 +1209,7 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
   gliding and the people wait. So do they in a talk and a menu.
 - **The menu of a battle** is the game's own: its primitives are drawn once more, without the field behind them, into memory of their own (`List_DrawInto`), and that is enlarged a whole number of times. The ring has the free middle of the screen, up to three times as large as the windows: an icon is 9 to 12 mm on
   the Thor. A long list that has no room beside the monsters' cards takes their place while it is open.
-- **It takes a finger** (user, 2026-12-26), beside the controller, which goes on working. A touch goes through the game's own cursor and buttons (`port/game/lowermenu.c` around `Btl_RunMenu` and `Menu_MoveCursor`), so nothing can be chosen that the controller could not:
+- **It takes a finger** (user, 2026-12-26), beside the controller, which goes on working. A touch goes through the game's own cursor and buttons (`port/game/lowermenu.c` around `Btl_RunMenu` and `Menu_MoveCursor`), so nothing can be chosen that the controller could not, and it does not matter which buttons the player has given the actions:
 
   | touch | does |
   |---|---|
@@ -1232,7 +1232,7 @@ For a device with a smaller screen below, such as the AYN Thor. "Second screen" 
 On Android, for who has no controller (user, 2026-12-26). `port/sys/touch.c`: where they are, what the fingers do and their picture; `window.c` tells it of the screen and the fingers and lays the picture over the game's. The game, the port's menus and the maps get buttons as from a controller and know nothing of it.
 
 - **What there is**: the four directions, the four faces, L1, L2, R1, R2, SELECT and START; and three small ones at the top for the port's own things: the settings (L3 and R3 together on a controller), the speed (fast forward on and off, in a battle the next speed; where fast forward is "Off" it begins with 2x) and the quick
-  save (a tap saves, held it loads, as with its button; the player can take that button away, and then this one is gone too).
+  save (a tap saves, held it loads, as with its button; the player can take that button away, and then this one is gone too). What is drawn on one is the button that it is, not what it does: who has given "Accept" to circle in "Controller Config." presses circle here too, and the pages say so with the same symbol.
 - **When**: "Touch buttons" on the page "Controller": "No controller" (the default), "Always", "Never". By itself they are there as long as no controller is connected, go as soon as one is, and come back with the last one. Controls that are part of a handheld count as a controller, so on a Thor they are never seen by themselves.
   A remote control with a cross and one button does not count, for nobody can play with it, nor do volume keys; a keyboard counts from the first key that means something in the game until the next finger. Two more lines: how large, and how much of the game shows through.
 - **Where**: counted in half millimetres by the screen's own dots per inch, so they are as large on every screen: a face 11 mm, the directions 28, a shoulder 14 x 8; "Small" and "Large" are 0.85 and 1.2 times that, and on a screen too low for them they shrink. In the black sides of a 4:3 picture where these are wide enough (a phone
