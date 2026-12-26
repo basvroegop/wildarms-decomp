@@ -12,5 +12,6 @@ exec docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" wildarms-package sh 
     cp LICENSE $out/LICENSE.txt
     strip -g $out/wildarms; chmod +x $out/wildarms $out/add-to-steam.sh   # the names stay, for the log of a fault
     cp /opt/sdl/* $out/lib/
+    sh port/package/modding.sh $out/modding
     tar czf build/port/wildarms-linux.tar.gz -C /tmp wildarms-linux
     tar tvzf build/port/wildarms-linux.tar.gz'

@@ -1,0 +1,14 @@
+# Two names of the English translation as they were meant. You may do with this file what you like; what every line means is in MODDING.md.
+
+name    Translation fixed
+author  Holmcross
+version 1.0
+about   Two names that the English translation got wrong: the homunculus, and Gepetto, who raised one as his own child.
+
+switch  Homunculus
+help    For "Holmcross", as the game calls it.
+  text  "Holmcross" = "Homunculus"
+
+switch  Gepetto
+help    For "Zepet", as the game calls him.
+  text  "Zepet" = "Gepetto"

@@ -299,7 +299,7 @@ def build(system, disc, *names):
         assert code == 0, text + (AT / 'setup-work/log.txt').read_text()[-3000:]
         print('built in %.0f s; at most %d MB of memory and %d MB on the disk' % (time.time() - begun, watch.memory, watch.disk))
         there = sorted(path.name for path in AT.iterdir())
-        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'disc.txt', 'lib', 'licences', 'setup-files.txt', 'setup-log.txt'], there
+        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'disc.txt', 'lib', 'licences', 'modding', 'setup-files.txt', 'setup-log.txt'], there
         assert (AT / 'lib/libSDL2-2.0.so.0').stat().st_size > 1000000 and 'Wïld' not in (AT / 'setup-log.txt').read_text()
         assert (AT / 'disc.txt').read_text().splitlines()[1:] == [disc]
         code, text = check()

@@ -5,7 +5,8 @@
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=6 runs so many games at a time (else four).
 
-    list        --list-music: 69 tunes and 17 tracks, each once; a tune and a track it writes down are what the game plays
+    list        --list-music: 69 tunes and 17 tracks, each once; a tune and a track it writes down are what the game plays; the table of how
+                loud they are (musiclevels.c) holds
     exact       a WAV of 44100 samples a second comes out sample for sample, over the places where it repeats: by itself, by music.txt and by what
                 the file says
     kinds       other rates, one side, 24 bits, Ogg Vorbis with tags: a tone and its phase through the seam, against the pure one
@@ -54,6 +55,7 @@ from pathlib import Path
 sys.path[:0] = ['port/tests', 'port/tools']
 import compare                                      # noqa: E402
 import mods                                         # noqa: E402
+import musiclevels                                  # noqa: E402
 import patches                                      # noqa: E402
 import quickbattle                                  # noqa: E402
 import states as statetests                         # noqa: E402
@@ -214,6 +216,7 @@ def list_():
     assert all((folder / (name + '.wav')).stat().st_size > 40000 for name in names), 'a piece without sound'
     silent = re.findall(r'(?m)^(\S+)\n.*level -(?:[4-9]\d|1\d\d)', text)
     assert all(name.startswith('disc-E90') for name in silent), 'silent: %s' % silent          # four of those are empty on the disc
+    levels = musiclevels.check(text, folder)
     # the town's tune in the game, beside the one that was written
     log, sound = run('list', 'wait 500\n')
     at = round(int(re.search(r'\[ *(\d+)\] snd +SsSeqPlay', log)[1]) * BLANK)
@@ -223,7 +226,8 @@ def list_():
     b = sound[(at + best[1]) * 2 + RATE * 4:][:8000]
     alike = sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
     assert alike > 0.98, 'the town sounds otherwise in the game: %.3f' % alike
-    return '%d tunes, %d tracks, %d voices; the town\'s is the game\'s (%.4f)' % (len(tunes), len(tracks), len(names) - len(tunes) - len(tracks), alike)
+    return '%d tunes, %d tracks, %d voices; the town\'s is the game\'s (%.4f); %d are at most %.2f LUFS from the table' % (
+        len(tunes), len(tracks), len(names) - len(tunes) - len(tracks), alike, *levels)
 
 
 # ===== The sound =====
@@ -594,11 +598,14 @@ def broken(program=(PROGRAM,), more=''):
 STB = '-DSTB_VORBIS_NO_PUSHDATA_API -DSTB_VORBIS_NO_INTEGER_CONVERSION -DSTB_VORBIS_NO_COMMENTS -DSTB_VORBIS_MAX_CHANNELS=2 -DNDEBUG'.split()
 
 
+READER = 'port/tests/soundfile_test.c', *('port/sys/%s.c' % name for name in ('soundfile', 'modfiles', 'zipfile', 'inflate'))
+
+
 def hostile():
     assert ' '.join(STB) in Path('port/Makefile').read_text(), 'other flags than the Makefile\'s'
     program = '/tmp/soundfile_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', *STB, '-o', program,
-                    'port/tests/soundfile_test.c', 'port/sys/soundfile.c', 'port/stb/stb_vorbis.c', '-lm'], check=True)
+                    *READER, 'port/stb/stb_vorbis.c', '-lm'], check=True)
     folder = fresh('hostile')
     data = noise(4)
     files = [ogg(folder / 'usual.ogg', data, tags=('LOOPSTART=44100', 'LOOPLENGTH=100000')), ogg(folder / 'best.ogg', data, quality=10), ogg(folder / 'least.ogg', data, quality=-1),
@@ -752,7 +759,7 @@ def page():
 
 def cost():
     program = '/tmp/soundfile_fast'
-    subprocess.run(['gcc', '-m32', '-msse2', '-mfpmath=sse', '-std=gnu11', '-O2', '-w', *STB, '-o', program, 'port/tests/soundfile_test.c', 'port/sys/soundfile.c',
+    subprocess.run(['gcc', '-m32', '-msse2', '-mfpmath=sse', '-std=gnu11', '-O2', '-w', *STB, '-o', program, *READER,
                     'port/stb/stb_vorbis.c', '-lm'], check=True)
     folder = fresh('cost')
     path = ogg(folder / 'long.ogg', noise(60), quality=7)

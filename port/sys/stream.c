@@ -4,26 +4,13 @@
 // clock (sound.c). A file holds up to eight tracks, one sector of each in turn; the drive hands on only those of the
 // file and channel it is told, and each holds exactly the sound of the eight sectors that pass until the next one.
 //
-// The sectors have 37800 or 18900 samples a second. The drive brings them to 44100 with a table of its own; here a
-// sinc with a window does that, of the same length or so.
-#include <math.h>
+// How the sectors are unpacked and brought to 44100 samples a second is in xaunit.h.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "xaunit.h"
 #include "../include/state.h"
-
-#define SUBHEADER           16              // in a raw sector: file, channel, kind, coding
-#define SOUND_DATA          24
-#define GROUPS              18              // of 128 bytes in a sector: 16 of headers and 28 words of samples
-#define GROUP_BYTES         128
-#define UNITS               8               // in a group, each with its own scale and filter
-#define UNIT_SAMPLES        28
-
-#define KIND_SOUND          0x04
-#define CODING_STEREO       0x01
-#define CODING_HALF_RATE    0x04            // 18900
-#define CODING_8_BITS       0x10
 
 #define NEARLY_NONE         32              // sectors: a channel's first one is one of the first few of a file
 #define AHEAD               256             // sectors the system is asked to read ahead: under two seconds
@@ -39,8 +26,6 @@ static int      untilSector;
 
 /* ===== To 44100 samples a second ===== */
 
-#define PHASES              7               // 44100 / 37800 is 7 / 6, 44100 / 18900 is 7 / 3
-#define TAPS                16
 #define WAITING             16384           // samples decoded and not played yet, at most
 
 static short    weights[PHASES][TAPS];
@@ -49,40 +34,9 @@ static int      phase;
 static short    waiting[WAITING][2];
 static unsigned waitingFirst, waitingCount;
 
-static void MakeWeights( void )
-{
-    int i, k;
-
-    for ( i = 0; i < PHASES; i++ ) {
-        double  weight[TAPS], sum = 0;
-
-        for ( k = 0; k < TAPS; k++ ) {
-            double t = k - ( TAPS / 2 - 1 ) - (double)i / PHASES;           // the place is between the two in the middle
-            double window = cos( M_PI * t / ( TAPS + 1 ) );
-
-            weight[k] = ( t == 0 ? 1 : sin( M_PI * t ) / ( M_PI * t ) ) * window * window;
-            sum += weight[k];
-        }
-        for ( k = 0; k < TAPS; k++ ) {
-            weights[i][k] = lrint( 32767 * weight[k] / sum );
-        }
-    }
-}
-
-static int Mixed( const short *samples, const short *weight )
-{
-    int i, sum = 0;
-
-    for ( i = 0; i < TAPS; i++ ) {
-        sum += samples[i] * weight[i];
-    }
-    sum >>= 15;
-    return sum > 32767 ? 32767 : sum < -32768 ? -32768 : sum;
-}
-
 void Stream_Init( void )
 {
-    MakeWeights();
+    Xa_MakeWeights( weights );
 }
 
 static void AddSample( int left, int right, int step )
@@ -95,8 +49,8 @@ static void AddSample( int left, int right, int step )
         if ( waitingCount < WAITING ) {
             short *to = waiting[( waitingFirst + waitingCount++ ) % WAITING];
 
-            to[0] = Mixed( past[0], weights[phase] );
-            to[1] = Mixed( past[1], weights[phase] );
+            to[0] = Xa_Mixed( past[0], weights[phase] );
+            to[1] = Xa_Mixed( past[1], weights[phase] );
         }
     }
     phase -= PHASES;
@@ -105,26 +59,6 @@ static void AddSample( int left, int right, int step )
 /* ===== The sectors ===== */
 
 static int      last[2][2];                 // the last two samples of each side, for the packing
-
-static void UnpackUnit( const unsigned char *group, int unit, int *history, short *samples )
-{
-    static const int    fromLast[4] = { 0, 60, 115, 98 }, fromOlder[4] = { 0, 0, -52, -55 };
-    int                 header = group[4 + unit], i;
-    int                 shift = header & 0xF, filter = header >> 4 & 3;
-
-    if ( shift > 12 ) {
-        shift = 9;
-    }
-    for ( i = 0; i < UNIT_SAMPLES; i++ ) {
-        int bits = group[16 + i * 4 + unit / 2] >> unit % 2 * 4;
-        int sample = ( (short)( bits << 12 ) >> shift )
-            + ( ( history[0] * fromLast[filter] + history[1] * fromOlder[filter] + 32 ) >> 6 );
-
-        sample = sample > 32767 ? 32767 : sample < -32768 ? -32768 : sample;
-        history[1] = history[0];
-        samples[i] = history[0] = sample;
-    }
-}
 
 static void UnpackSector( const unsigned char *data, int coding )
 {
@@ -139,9 +73,9 @@ static void UnpackSector( const unsigned char *data, int coding )
         for ( unit = 0; unit < UNITS; unit += sides ) {
             short samples[2][UNIT_SAMPLES];
 
-            UnpackUnit( data, unit, last[0], samples[0] );
+            Xa_UnpackUnit( data, unit, last[0], samples[0] );
             if ( sides == 2 ) {
-                UnpackUnit( data, unit + 1, last[1], samples[1] );
+                Xa_UnpackUnit( data, unit + 1, last[1], samples[1] );
             }
             for ( i = 0; i < UNIT_SAMPLES; i++ ) {
                 AddSample( samples[0][i], samples[sides - 1][i], step );
@@ -193,6 +127,19 @@ static void BeginPiece( int file, int channel )
         }
     }
     isTakenUp = 0;
+}
+
+// Other files play for the pieces now. Called locked.
+void Stream_FilesChanged( void )
+{
+    char    name[80];
+    int     first;
+
+    if ( pieceFile >= 0 && !( isReplaced && NameOf( position - 1, pieceChannel, name, sizeof( name ), &first ) && Music_Plays( MUSIC_DISC, name ) ) ) {
+        Music_Stop( MUSIC_DISC );
+        isReplaced = 0;
+        pieceFile = -1;                         // the next sector looks
+    }
 }
 
 static void PassSector( void )

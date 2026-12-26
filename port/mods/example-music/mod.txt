@@ -1,0 +1,39 @@
+# An example of a mod with music of its own: a few notes that were worked out by a small program (port/tools/examplemods.py).
+# You may do with it what you like. What every line means is in MODDING.md.
+
+name    Example: music
+author  Holmcross
+version 1.0
+about   A few notes in place of some of the game's music, to show how a mod does that.
+
+# A sound that is used more than once is told only here where it repeats: after its first bar.
+piece   organ = music/organ.ogg ; from 1.6
+
+heading Battles
+
+option  Ordinary battles
+help    What plays in most battles.
+for     tune-DCE85F3C
+value   This game's
+value   Drums = music/drums.ogg ; loudness auto
+value   Bells = music/bells.ogg ; loudness auto
+default Drums
+
+option  A battle is won
+for     tune-A44EDC6B
+value   This game's
+value   Bells, once = music/bells.ogg ; once ; loudness auto
+value   Bells, softly = music/bells.ogg ; loudness auto 50
+
+heading Elsewhere
+
+option  Title
+for     disc-M00-0
+value   This game's
+value   Organ = organ ; loudness auto
+default Organ
+
+switch  Organ on the world map
+help    The three tunes of the map of Filgaia.
+  music tune-1BD3B0CA, tune-6CDBFE9C, tune-3C660A93 = organ ; loudness auto
+default Off

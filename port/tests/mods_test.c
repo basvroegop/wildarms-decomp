@@ -2,7 +2,8 @@
 //
 //     mods_test DISC SEED COUNT TEMP PATCH...
 //
-// A "patch" with the name music.txt is the list of a mod with music. It is damaged in the folder that it is in, TEMP/music, with the sound files there.
+// A "patch" with the name music.txt or mod.txt is of a mod in a folder. It is damaged in the folder that it is in, TEMP/music, with the other files there;
+// and of what a mod.txt lets one choose something is chosen, any.
 //
 // Takes one of the patches, changes some of its bytes, cuts it off, puts parts of it elsewhere or makes its numbers huge, and has it read as the page of
 // the menu would. What still can be used is joined with the one before and read through. It has to come to its end: a guard stops the program at
@@ -14,7 +15,11 @@
 #include <unistd.h>
 #include "../sys/port.h"
 #include "../sys/disc.h"
+#include "../sys/modfiles.h"
+#include "../sys/modimage.h"
+#include "../sys/modmade.h"
 #include "../sys/mods.h"
+#include "../sys/modwords.h"
 #include "../sys/modules.h"
 #include "../sys/music.h"
 
@@ -88,6 +93,63 @@ const char *Module_FunctionNear( int number, unsigned addr )
     return "one";
 }
 
+const char *Mods_Folder( void )
+{
+    return "";
+}
+
+// Nothing is made here (that is othermusic.py's), but whatever is asked for it has to be there.
+made_t *Made_Piece( const modText_t *text, const modPiece_t *piece )
+{
+    const char *image = text->discs[piece->disc].image;
+
+    return image && strlen( image ) + strlen( piece->file ) + strlen( piece->name ) > 100000 ? (made_t *)text : NULL;
+}
+
+made_t *Made_Measure( const char *path, unsigned sum )
+{
+    return strlen( path ) > 100000 ? (made_t *)path : NULL;
+}
+
+unsigned Made_Sum( const made_t *of )
+{
+    return 0;
+}
+
+int Made_Finish( musicPiece_t *of )
+{
+    return MADE_FAILED;
+}
+
+void Made_Want( made_t *of, int isUrgent )
+{
+}
+
+void Made_WantNone( void )
+{
+}
+
+void Made_Await( made_t *of )
+{
+}
+
+int Made_HasNews( void )
+{
+    return 0;
+}
+
+void Sequence_FilesChanged( void )
+{
+}
+
+void Stream_FilesChanged( void )
+{
+}
+
+void Package_MakeFolders( const char *path )
+{
+}
+
 /* ===== Damage ===== */
 
 static unsigned state;
@@ -147,7 +209,7 @@ static void Damage( void )
 // Where the damaged one goes, and what the mod is then called.
 static const char *Place( const char *temp, const char *name, char *path, char *mod )
 {
-    if ( strcmp( name, "music.txt" ) ) {
+    if ( strcmp( name, "music.txt" ) && strcmp( name, "mod.txt" ) ) {
         snprintf( path, 4096, "%s/%s", temp, name );
         strcpy( mod, path );
         return name;
@@ -174,6 +236,45 @@ static void Listen( content_t *of )
     }
 }
 
+// Its mod.txt, if it has one, with any choice.
+static modText_t *ReadText( const char *mod, short *chosen )
+{
+    char        root[PATH_MAX], path[PATH_MAX];
+    modText_t   *text;
+    int         i, k, to;
+
+    ModPath_Root( mod, root );
+    if ( ModPath_In( root, MOD_TEXT, path ) != PATH_FILE || !( text = ModText_Read( path ) ) ) {
+        return NULL;
+    }
+    for ( i = 0; i < text->optionCount; i++ ) {
+        to = text->options[i].count;
+        for ( k = 0; k < to; k++ ) {
+            size += strlen( text->options[i].values[k] );           // each text has to be there and to end
+        }
+        chosen[i] = to ? Random( to ) : 0;
+    }
+    for ( i = 0; i < text->faultCount; i++ ) {
+        size += strlen( text->faults[i].text );
+    }
+    return text;
+}
+
+static int Five( int code, int digit )
+{
+    return 5;
+}
+
+// Its words, in a text of the kind that the game has.
+static void Say( content_t *of )
+{
+    static wordsText_t to;
+
+    Words_SetForce( &of, 1 );
+    Words_Change( (const unsigned char *)"\005\060:\r@This is what a Heal Berry is for, and\r another Heal\r Berry's friend.\020\r@No.", 32, 3, Five, NULL, &to );
+    Words_SetForce( &of, 0 );
+}
+
 int main( int argc, char **argv )
 {
     int         count, i, good = 0, left = 0;
@@ -192,6 +293,8 @@ int main( int argc, char **argv )
         char        path[4096], mod[4096];
         FILE        *file = fopen( from, "rb" );
         content_t   *of, *both[2];
+        modText_t   *text;
+        short       chosen[MOST_OPTIONS] = { 0 };
 
         alarm( 30 );                                                // one that never ends is a fault too
         size = fread( bytes, 1, room, file );
@@ -202,14 +305,23 @@ int main( int argc, char **argv )
         fwrite( bytes, 1, size, file );
         fclose( file );
         Content_KindOf( mod, name );
-        of = Content_Load( mod, name );
+        text = ReadText( mod, chosen );
+        of = Content_Load( mod, name, text, chosen );
+        if ( text && text->optionCount ) {                          // another choice, as on the page
+            chosen[Random( text->optionCount )] = 0;
+            Content_LoadAtOnce( of, mod, text, chosen );
+            ModText_MissingDisc( text );
+        }
         if ( *of->wrong ) {
             left++;
+            ModText_Free( text );
             Content_Drop( of );
             continue;
         }
         good++;
         Listen( of );
+        Say( of );
+        ModText_Free( text );
         both[0] = before ? before : of;
         both[1] = of;
         {

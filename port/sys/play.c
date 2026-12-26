@@ -4,6 +4,7 @@
 //
 //     wait N                       N frames
 //     press BUTTONS [N]            holds them N frames (default 4), then lets go for 4
+//     row TEXT                     in a page of the settings menu: down, until the cursor's row begins with these words
 //     hold BUTTONS [N]             from now on (or N frames); hold none lets go
 //     until COND [max N]           waits until it is true; after N frames (default 3600) the run fails
 //     program NAME [max N]         waits until a program of the disc runs: boot, opening or main
@@ -66,6 +67,7 @@
 #define MAX_DEPTH       16
 #define DEFAULT_MAX     3600
 #define RELEASE_FRAMES  4
+#define ROW_FRAMES      8                       // for one row of the settings menu
 
 // where the game keeps the leader's place (include/main/game_state.h): gameState.leader->body.x and .z
 #define LEADER_POINTER  0x408
@@ -700,6 +702,13 @@ static int Step( const char *text )
         }
         playButtons = frames < value ? buttons : 0;
         return frames >= value + RELEASE_FRAMES;
+    }
+    if ( !strcmp( word, "row" ) ) {
+        if ( frames % ROW_FRAMES == 0 && !strncmp( SetMenu_UnderCursor(), p, strlen( p ) ) ) {
+            return 1;
+        }
+        playButtons = frames % ROW_FRAMES < 4 ? BUTTON_DOWN : 0;
+        return frames < 100 * ROW_FRAMES ? 0 : GiveUp( frames, 0 );
     }
     if ( !strcmp( word, "hold" ) ) {
         p = TakeButtons( p, &playButtons );

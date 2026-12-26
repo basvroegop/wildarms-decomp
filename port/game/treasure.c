@@ -24,6 +24,7 @@
 #include "mapplaces.h"
 #include "mapscript.h"
 #include "treasure.h"
+#include "../sys/modwords.h"
 
 extern int snprintf( char *text, unsigned size, const char *format, ... );
 
@@ -353,7 +354,7 @@ void MapView_ReadContents( const viewMark_t *mark, char *text, int size )
 
     text[0] = 0;
     if ( mark->kind == MARK_FASTDRAW ) {
-        snprintf( text, size, "%s", fastDrawNames[DrawPlaceOf( def )->draw] + 1 );
+        snprintf( text, size, "%s", Words_Of( fastDrawNames[DrawPlaceOf( def )->draw] + 1 ) );
         return;
     }
     if ( mark->kind != MARK_CHEST && mark->kind != MARK_HIDDEN ) {
@@ -377,6 +378,6 @@ void MapView_ReadContents( const viewMark_t *mark, char *text, int size )
         name = toolNames[gift.id];
     }
     if ( name ) {
-        snprintf( text, size, "%s", name );
+        snprintf( text, size, "%s", Words_Of( name ) );
     }
 }
