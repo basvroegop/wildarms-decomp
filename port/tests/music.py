@@ -598,11 +598,14 @@ def broken(program=(PROGRAM,), more=''):
 STB = '-DSTB_VORBIS_NO_PUSHDATA_API -DSTB_VORBIS_NO_INTEGER_CONVERSION -DSTB_VORBIS_NO_COMMENTS -DSTB_VORBIS_MAX_CHANNELS=2 -DNDEBUG'.split()
 
 
+READER = 'port/tests/soundfile_test.c', *('port/sys/%s.c' % name for name in ('soundfile', 'modfiles', 'zipfile', 'inflate'))
+
+
 def hostile():
     assert ' '.join(STB) in Path('port/Makefile').read_text(), 'other flags than the Makefile\'s'
     program = '/tmp/soundfile_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', *STB, '-o', program,
-                    'port/tests/soundfile_test.c', *('port/sys/%s.c' % name for name in ('soundfile', 'modfiles', 'zipfile', 'inflate')), 'port/stb/stb_vorbis.c', '-lm'], check=True)
+                    *READER, 'port/stb/stb_vorbis.c', '-lm'], check=True)
     folder = fresh('hostile')
     data = noise(4)
     files = [ogg(folder / 'usual.ogg', data, tags=('LOOPSTART=44100', 'LOOPLENGTH=100000')), ogg(folder / 'best.ogg', data, quality=10), ogg(folder / 'least.ogg', data, quality=-1),
@@ -756,7 +759,7 @@ def page():
 
 def cost():
     program = '/tmp/soundfile_fast'
-    subprocess.run(['gcc', '-m32', '-msse2', '-mfpmath=sse', '-std=gnu11', '-O2', '-w', *STB, '-o', program, 'port/tests/soundfile_test.c', 'port/sys/soundfile.c',
+    subprocess.run(['gcc', '-m32', '-msse2', '-mfpmath=sse', '-std=gnu11', '-O2', '-w', *STB, '-o', program, *READER,
                     'port/stb/stb_vorbis.c', '-lm'], check=True)
     folder = fresh('cost')
     path = ogg(folder / 'long.ogg', noise(60), quality=7)

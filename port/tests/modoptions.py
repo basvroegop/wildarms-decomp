@@ -34,10 +34,7 @@ from pathlib import Path
 
 sys.path[:0] = ['port/tests', 'port/tools']
 import compare                                      # noqa: E402
-try:
-    import othermusic as others                     # noqa: E402
-except ImportError:
-    import makemusic as others                      # noqa: E402
+import othermusic as others                         # noqa: E402
 import music                                        # noqa: E402
 import patches                                      # noqa: E402
 from deck import PROGRAM                            # noqa: E402
@@ -375,7 +372,7 @@ def new():
 BOOT = 'TEST_000.01'
 DISC_TEXT = """name Another disc
 disc it = TEST_000.01 ; title Our own test
-piece first = it:SYS/SYSSND.BIN ; bank 0x10860 ; samples 0x10F60 ; tunes 0x29AE0 ; tune 0
+piece first = it:SYS/SOUND.BIN ; set 0 ; tune 0
 option Town
 for %s
 value None
@@ -386,17 +383,9 @@ default First
 
 
 def disc_image(path):
-    """a disc with a SYSTEM.CNF, and large enough to be taken for one"""
-    others.image(path, others.tune(others.PLAIN), boot='SYSTEM.CNF')
-    data, text = bytearray(path.read_bytes()), b'BOOT = cdrom:\\' + BOOT.encode() + b';1\r\n'
-    entry = data.index(b'SYSTEM.CNF;1') - 33
-    sector, = struct.unpack_from('<I', data, entry + 2)
-    struct.pack_into('<I', data, entry + 10, len(text))
-    data[sector * 2352 + 24:sector * 2352 + 24 + len(text)] = text
-    while len(data) < 600 * 2352:
-        data += b'\0' + b'\xFF' * 10 + b'\0' + bytes(2340)
-    path.write_bytes(data)
-    return path
+    """large enough to be taken for a disc"""
+    tune = others.packed(others.tune(others.PLAIN))
+    return others.image(path, {'SYS/SOUND.BIN': others.pack([tune, tune]), 'FILL.BIN': bytes(1200000)}, boot=BOOT)
 
 
 def otherdisc(program=(PROGRAM,), more=''):
@@ -455,7 +444,7 @@ def page():
     shot = lambda k: 'shot $name-%d.png\n' % k      # noqa: E731
     script = 'wait 30\n' + PAGE + shot(1) + 'row Everything\npress cross\nwait 4\n' + shot(2) + 'row Choice number 2\npress right\nwait 20\n' + shot(3)
     script += 'press r1\nwait 4\n' + shot(4) + 'row Choice number 30\n' + shot(5) + 'row About\npress cross\nwait 4\n' + shot(6) + 'press circle\nwait 4\npress circle\nwait 4\n'
-    script += 'row Music of\npress cross\nwait 4\n' + shot(7) + 'row Ordinary\npress cross\nwait 4\n' + shot(8) + 'press circle\nwait 4\nrow Small\npress cross\nwait 4\n' + shot(9)
+    script += 'row Music of\npress cross\nwait 4\n' + shot(7) + 'row Bosses\npress cross\nwait 4\n' + shot(8) + 'press circle\nwait 4\nrow Small\npress cross\nwait 4\n' + shot(9)
     play('page', script, folder)
     compare.sheet(OUT / 'sheet-page.png', 3, *(OUT / ('page-%d.png' % k) for k in range(1, 10)))
     return 'look at sheet-page.png'
