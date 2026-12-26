@@ -435,7 +435,7 @@ in a folder. No make, no shell, no Python, no network, nothing installed. Why it
     ./holmcross-setup --disc="Wild Arms (USA).bin" --to=~/Games/Holmcross [--copy-disc]   # in a terminal; on Windows files\holmcross-setup.exe
     ./holmcross-setup --remove=~/Games/Holmcross [--with-disc-copy]
 
-**What is in a download** (`make-setup.sh`): Setup itself, and beside it in `files/`, or within the app on a Mac: SDL2, a font and `letters.xz` for the window; `source.tar.xz` (1.4 MB: `src/`, `include/`, `port/`, the list of steps, the checksums of pictures, texts and licences), which is all that a new version of the
+**What is in a download** (`make-setup.sh`): Setup itself, and beside it in `files/`, or within the app on a Mac: SDL2, a font and `letters.xz` for the window; `source.tar.xz` (1.6 MB: `src/`, `include/`, `port/`, the list of steps, the checksums of pictures, texts and licences), which is all that a new version of the
 port changes, though an update is the whole download; `tools.tar.xz`: zig cut to one system, WASI's C library, SIMDe and SDL2's headers, SDL2, WABT's three programs, `wasmtool`; and `parts.txt` with the version, their sizes and checksums. `wasmtool` and
 WABT's come ready made, compiled by the same zig: Setup itself has to be, so compiling them on the player's machine would save nobody any trust and be one more thing that can fail. Their source is in
 `port/tools/` and at WABT's makers. `resource.res` (icon and manifest of the Windows program) too: zig would need 27 seconds to be able to make it. SDL2 is in a download twice, for the window has to be there before anything is unpacked: that
@@ -1800,6 +1800,7 @@ One tune is in up to dozens of maps and has one name.
 
 **What it does in the game.** It begins, stops, fades and pauses with the original's piece and is as loud as the game and the player want that one, in "Mono" too. Voices and effects go on over it. In fast forward and in fast
 battles it keeps its pace, as the music always does. After a battle a map's tune begins again from its start, as the original's does.
+A file gets none of the console's echo.
 
 **How it works** (`port/sys/music.c`). The original's piece plays on, only nobody hears it: its voices are left out where the chip adds them up, and the disc's samples are put aside. So nothing in the course of the game can depend on a file: what it asks, waits for
 and saves is the same to the last bit. `port/psyq/tune.c` makes a tune's name from its notes. A thread of its own (`musicfeed.c`) decodes 1.5 seconds ahead, so a slow disk or a busy machine makes no
