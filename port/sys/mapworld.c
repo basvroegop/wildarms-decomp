@@ -40,6 +40,7 @@
 #define BEYOND          0x101018                // the world's edge
 #define UNMARKED        8
 #define READING         4000                    // microseconds in a frame for the maps of the disc: the sound is waiting
+#define READING_FIRST   8000                    // before the first picture: enough for what has to be read again each time, so that is complete
 #define NAME_BYTES      32
 #define NEAR_COLS       10                      // tiles from the party to the sides of the console's picture,
 #define NEAR_ROWS       8                       // and to its top and bottom
@@ -59,6 +60,7 @@ static viewTreasure_t   unmarked[UNMARKED];
 static int              unmarkedCount;
 static viewCount_t      loose;                          // what lies about in the world itself, not in a place of it
 static int              isCounted;                      // all of the maps have been read
+static int              isWaiting;                      // the page has no names yet: with the numbers and symbols they would get other places
 static unsigned         services[TOWNS];                // what the towns have to offer, a bit for each service_t
 
 /* ===== The places ===== */
@@ -173,6 +175,25 @@ void MapWorld_Explore( const mapView_t *view, seenMap_t *to )
     ExploreAround( to, view->leaderX, view->leaderZ, wideBy / TILE );
 }
 
+// The maps of the disc, one in a frame while the party walks in the world: the page then has all it needs when it opens. Once in a program, for what is
+// read is kept; some of it hangs on the story and is read again by the page, which takes a few milliseconds.
+void MapWorld_ReadAhead( void )
+{
+    static int  isDone, withShops = -1;
+
+    if ( !largeMap || mapSlow || ( mapChests == MAPCHESTS_OFF && mapShops == MAPSHOPS_OFF ) ) {
+        return;
+    }
+    if ( withShops != ( mapShops != MAPSHOPS_OFF ) ) {
+        withShops = mapShops != MAPSHOPS_OFF;
+        MapView_BeginPlaces( withShops );
+        isDone = 0;
+    }
+    if ( !isDone ) {
+        isDone = MapView_ReadPlaces();
+    }
+}
+
 static void ExploreKnownPlaces( seenMap_t *to )
 {
     int i;
@@ -275,7 +296,7 @@ static unsigned Signs( const mapView_t *view )
 }
 
 // Reads some more of the maps; 1 at the moment when all of them are there and have been counted.
-static int Count( void )
+static int Count( unsigned atMost )
 {
     static unsigned took, frames;
     unsigned        began = Clock_Microseconds();
@@ -289,7 +310,7 @@ static int Count( void )
     }
     do {
         isCounted = MapView_ReadPlaces();
-    } while ( !isCounted && Clock_Microseconds() - began < READING );
+    } while ( !isCounted && !mapSlow && Clock_Microseconds() - began < atMost );
     took += Clock_Microseconds() - began;
     frames++;
     if ( !isCounted ) {
@@ -452,7 +473,9 @@ static void DrawSigns( const mapView_t *view, mapDrawing_t *to, int by )
     }
     shops = ShopsOn( to );
     MapShops_Draw( &shops, view, world );
-    if ( HasRoomForAll() ) {
+    if ( isWaiting ) {
+        // no names yet
+    } else if ( HasRoomForAll() ) {
         MapLabels_ShowNumbers( ShowsCounts() );
         MapLabels_Draw( to->dots, to->w, to->h, -to->left, -to->top, &all );
     } else {
@@ -540,6 +563,7 @@ void MapWorld_Signs( const mapView_t *view, seenMap_t *seen, const mapDrawing_t 
     cols = world->x1 - world->x0;
     rows = world->z1 - world->z0;
     at = sizeCount = 1;                         // there is room for all names
+    isWaiting = 0;
     sizes[0] = sizes[1] = to->size;
     if ( isNew || number != MapLabels_Number() ) {
         isCounted = 0;
@@ -607,6 +631,7 @@ static void Update( const mapView_t *view, mapPage_t *page, int isNew, int isCou
         PlaceNames( view, page->by );
     }
     shown = to;
+    isWaiting = IsReading();
     Draw( view, &to, page->by );
     WriteLine( page );
     if ( HasCountLine() ) {
@@ -643,7 +668,7 @@ void MapWorld_Run( const mapView_t *view, seenMap_t *to )
     middleZ = view->leaderZ;
     page.uses = BUTTON_CIRCLE | BUTTON_CROSS | BUTTON_TRIANGLE | BUTTON_L1 | BUTTON_R1;
     do {
-        isCountNew = Count();
+        isCountNew = Count( page.frames ? READING : READING_FIRST );
         Update( view, &page, isNew, isCountNew );
         end = MapPage_Show( &page );
         if ( page.pressed & BUTTON_CIRCLE && end == PAGE_STAYS ) {

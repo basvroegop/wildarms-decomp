@@ -2278,7 +2278,8 @@ treasures has only its name. The numbers are there while the legend is open (use
 on maps" off there are none. It does not hang on "Chest counter": it has a switch of its own, and a player may well want only one of them.
 
 - *Where it comes from.* The other maps are not in memory. They are read off the player's disc while the map is open, as many in a frame as go into 4 ms, and kept: all of them take
-  10 ms on the test PC, over three frames, and 2 ms at each later opening, for some depend on the story (below). Until then the names stand alone. No list of treasures is in the
+  10 ms on the test PC (90 on the Steam Deck), and 2 (6) at each later opening, for some depend on the story (below). Nearly always it is done before the page opens: while the party walks in the
+  world one map is read in a frame. When it is not, the page shows its places without a name until then, for the names would move when the symbols come (user, 2026-12-26). No list of treasures is in the
   port, but for the places with a Fast Draw. How many the party has is looked up in the game's flags each time, so it is right for any save.
 - *What belongs to a place:* what is behind its mark. That is the map its door leads to, and from there each map that a door, a shelf or a person leads on to, up to one that has a
   mark of its own. So Adlehyde has its castle and the Secret Passage, Curan Abbey the Sealed Library and De Le Metalica, Port Timney its
@@ -2306,7 +2307,7 @@ The ground of the style "flat" was slow, for each dot asked all dots around it w
 moves. Now a quarter of a tile is asked once, only the dots beside a wall look around themselves, and the rows are shared out over the cores: 0.3 to 1.1 ms. 5700 drawings of 60 maps were compared, dot for dot the same.
 
 **To look at it**: `port/pk port/tests/mapsheet.py` draws the rooms of every map in all looks (150 MB in `build/port/minimap/`); in a play `map SIZE NAME`
-writes those of the map the party is on, `services FILE` what the people of all maps offer with the flags as they are, and `maplook LOOK ALL` shows the maps in the game with all of the room.
+writes those of the map the party is on, `services FILE` what the people of all maps offer with the flags as they are, `maplook LOOK ALL` shows the maps in the game with all of the room, and `slowmaps 1` reads as slowly as a small machine.
 
 ## Sound
 
