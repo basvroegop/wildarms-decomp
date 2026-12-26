@@ -26,7 +26,7 @@
 
 /* ===== The options ===== */
 
-int                     quickWipe, itemFix, sixty;
+int                     quickWipe, itemFix, sixty, idleInMenus;
 
 // Each list of choices is in the order of the variable's values: 0, 1, ...
 static const choice_t screens[] = {
@@ -78,6 +78,9 @@ static const choice_t hpBars[] = {
 static const choice_t weaknesses[] = {
     { "off", "Off", "--enemy-weakness=off" }, { "analyzed", "After Analyze", "--enemy-weakness=analyzed" },
     { "always", "Always", "--enemy-weakness=always" }, {}
+};
+static const choice_t idles[] = {
+    { "off", "Off", "--no-idle-in-menus" }, { "on", "On", "--idle-in-menus" }, {}
 };
 static const choice_t itemFixes[] = {
     { "off", "Off", "--no-item-fix" }, { "on", "On", "--item-fix" }, {}
@@ -213,6 +216,8 @@ static const setting_t settings[] = {
       .help = { "A bar at each enemy with what is left.", "Or only once Analyze has told its HP." } },
     { .name = "enemyweakness", .page = PAGE_SETTINGS, .label = "Enemy weakness", .value = &enemyWeakness, .choices = weaknesses,
       .help = { "The element that hits an enemy double.", "Or only once Analyze has told it." } },
+    { .name = "idleinmenus", .page = PAGE_SETTINGS, .label = "Idle in menus", .value = &idleInMenus, .choices = idles,
+      .help = { "In a battle, those who stand and wait", "keep moving while a menu is open." } },
     { .name = "itemfix", .page = PAGE_SETTINGS, .label = "255 item fix", .value = &itemFix, .choices = itemFixes,
       .help = { "On: swapping items in a battle no", "longer turns one item into 255." } },
     { .name = "forward", .page = PAGE_SETTINGS, .label = "Fast forward", .value = &forwardSpeed, .choices = speeds,

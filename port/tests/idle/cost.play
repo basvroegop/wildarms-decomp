@@ -1,0 +1,8 @@
+# cost.play -- a menu that stays open for so many frames:  slot encounter backdrop frames
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+wait frames
+stop

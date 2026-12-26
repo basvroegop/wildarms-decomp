@@ -17,12 +17,19 @@
 #include "corners.h"
 #include "middle.h"
 #include "zoomed.h"
+#include "../game/idle.h"
 
 unsigned short  vram[VRAM_ALL][VRAM_W];
 drawState_t     draw;
 int             noDither, clockFast = 1;
 
 static int      speed = 1, threads = 1;
+
+const void *Idle_Home( const void *at )
+{
+    return at;                              // no battle, no copies
+}
+
 unsigned short  (*keptVram)[VRAM_W];
 volatile int    screenW, screenH;
 

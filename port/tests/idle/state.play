@@ -1,0 +1,23 @@
+# state.play -- a save state while a menu is open, taken up later; memory in that menu and at the end of the turn:  slot encounter backdrop late name
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+heal lasting
+order 0 1 0
+order 1 1 0
+order 2 3 26
+wait 37
+state keep 0
+if late == 1
+    wait 61
+end
+state take 0
+wait 20
+dump $name-1.dump
+shot $name.png
+mash cross 16 until running !& 4 max 300
+wait 400
+dump $name-2.dump
+stop

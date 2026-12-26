@@ -1,0 +1,51 @@
+# still.play -- who waits and who stands still, in the menu and then, by the game itself, outside of it: Jack and the first monster are in a
+# state (UST_*), or Jack has fallen (bit -1).  slot encounter backdrop bit name
+include port/tests/load.play
+wait 40
+random 3
+battle encounter backdrop
+menu
+heal lasting
+if bit == -1
+    health 1 1
+    loop 30                                         # the monster picks whom it attacks itself (as in port/tests/battle/revive.play)
+        if gameState+20+52+4:2 != 0
+            health 0 9999
+            health 1 1
+            health 2 9999
+            state 1 8 3
+            order 3 1 0
+            turn alone max 2000
+        end
+    end
+    if gameState+20+52+4:2 != 0
+        fail Jack still stands
+    end
+end
+if bit >= 0
+    if bit == 40                                    # Dummy Doll: the value is the HP it had
+        state 1 bit 5 5800
+        state 3 bit 5 30000
+    else
+        state 1 bit 20
+        if bit != 23                                # a monster under Reflect would stop the battle for good
+            state 3 bit 20
+        end
+    end
+end
+order 0 2 0
+turn alone max 3000
+menu
+say the menu
+wait 30
+shot $name-1.png
+wait 21
+shot $name-2.png
+say the turn
+order 2 3 24                                        # only Cecilia does something
+mash cross 16 until running !& 4 max 300
+loop 14
+    show btlObjs@+0xA40:4 btlObjs@+0x14D4:4 btlObjs@+0x1F68:4 btlObjs@+0x29FC:4 btlObjs@+0x3490:4 btlObjs@+0x3F24:4
+    wait 3
+end
+stop

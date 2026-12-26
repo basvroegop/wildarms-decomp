@@ -27,6 +27,7 @@
 #include "state.h"
 #include "../include/moment.h"
 #include "../include/state.h"
+#include "../game/idle.h"
 
 #define PATIENCE        600                     // pictures that a request waits for a good moment
 #define OWN_LOOP        8                       // the same, for the end of a loop that is not the game's main one
@@ -393,6 +394,7 @@ const char *State_TakeFrom( const stateBody_t *from )
     Wide_TakenUp();
     MiniMap_TakenUp();
     HpBars_TakenUp();
+    Idle_Forget();
     CardFiles_Forget();
     Display_TakenUp();
     State_ForgetLeftovers();

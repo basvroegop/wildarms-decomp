@@ -18,6 +18,7 @@
 #include "between.h"
 #include "middle.h"
 #include "state.h"
+#include "../game/idle.h"
 
 #define TAG_END         0xFFFFFF
 
@@ -602,6 +603,7 @@ static void DrawList( void )
 static void DrawFrame( void )
 {
     unsigned start = Clock_Microseconds() - sidesTook, worked = Clock_Worked() - sidesTook, took, added;     // the sides are part of the drawing
+    int      waiting;
 
     sidesTook = 0;
     Buttons_BeginFrame();
@@ -610,10 +612,15 @@ static void DrawFrame( void )
         ShowDisplay();
     }
     Corner_NextFrame();
+    waiting = Idle_PutIn();
+    if ( waiting ) {
+        Log_Print( LOG_MID, "idle: fighters 0x%03X", waiting );
+    }
     Between_NextList( list );
     Wide_BeginFrame();
     Middle_BeginList();
     DrawList();
+    Idle_TakeOut();
     Laid_EndList();
     added = Clock_Drag( worked );
     worked = Clock_Worked();

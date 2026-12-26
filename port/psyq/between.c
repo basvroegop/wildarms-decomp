@@ -18,6 +18,7 @@
 #include "between.h"
 #include "corners.h"
 #include "../game/scene.h"
+#include "../game/idle.h"
 
 #define CORNERS         ( 1 << 15 )
 #define STORED          ( RAM_SIZE / 4 )        // every word a place can be stored in
@@ -59,6 +60,9 @@ void Between_NoteThing( const void *turn )
 {
     unsigned at;
 
+    if ( !Mem_IsRam( turn, 8 ) ) {
+        turn = Idle_Home( turn );
+    }
     if ( !Mem_IsRam( turn, 8 ) || ( thing && thing->turn == turn && thing->picture == picture ) ) {
         return;
     }
@@ -164,7 +168,7 @@ vertex_t *Between_NoteCorner( int vectorNumber )
     const short *v = gte.v[vectorNumber];
     unsigned    at;
     vertex_t    *c;
-    int         onStack = !Mem_IsRam( vector, 8 ), i;
+    int         onStack, i;
 
     if ( !thing ) {
         return 0;
@@ -172,6 +176,10 @@ vertex_t *Between_NoteCorner( int vectorNumber )
     if ( thing->kind < 0 ) {
         BeginThing();
     }
+    if ( !Mem_IsRam( vector, 8 ) ) {
+        vector = Idle_Home( vector );
+    }
+    onStack = !Mem_IsRam( vector, 8 );
     if ( onStack ) {
         vector = (const void *)++vectors;
     }
@@ -215,9 +223,17 @@ vertex_t *Between_NoteCorner( int vectorNumber )
     return c;
 }
 
-void Between_NoteStore( const void *word, vertex_t *corner )
+// Which word of the console's memory it is: of a fighter that moves on in a menu the primitive is a copy.
+static unsigned AtHome( const void *word )
 {
     unsigned at = (unsigned)word - RAM_BASE;
+
+    return at < RAM_SIZE ? at : (unsigned)Idle_Home( word ) - RAM_BASE;
+}
+
+void Between_NoteStore( const void *word, vertex_t *corner )
+{
+    unsigned at = AtHome( word );
 
     if ( at < RAM_SIZE ) {
         stored[at / 4] = corner ? corner - corners + 1 : 0;
@@ -227,7 +243,7 @@ void Between_NoteStore( const void *word, vertex_t *corner )
 // The corner in a word, if it is one of this picture and the game has not moved it since.
 static vertex_t *CornerIn( const unsigned long *word )
 {
-    unsigned at = (unsigned)word - RAM_BASE;
+    unsigned at = AtHome( word );
     vertex_t *c = at < RAM_SIZE && stored[at / 4] ? &corners[stored[at / 4] - 1] : 0;
 
     return c && c->picture == picture && *(const unsigned *)c->place == *word ? c : 0;
@@ -395,7 +411,7 @@ int Between_Middle( const unsigned long *word, middle_t *to )
     if ( count == 0 ) {
         return 0;
     }
-    if ( (unsigned)word - RAM_BASE >= RAM_SIZE ) {
+    if ( AtHome( word ) >= RAM_SIZE ) {
         return count == 3 ? PieceMiddle( word, count, at, to ) : 0;
     }
     for ( i = 0; i < count; i++ ) {
