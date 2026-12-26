@@ -179,7 +179,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | | wish | state |
 |---|---|---|
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
-| port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
+| port 5 | What an enemy is weak against, as a small mark at each, off by default | **done** (2026-12-26): "Enemy weakness" in the settings menu; whether with a "?" is to be decided; see below |
 | port 6 | Android, with two screens | needs the 64-bit program, which is there |
 | port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
 | installer | It builds the game on the player's machine, from their own disc | **done** (2026-12-26), but for a try on a Deck and Apple's warning: `STUDY-INSTALLER.md`. Whether and where the downloads are published is the user's decision |
@@ -294,11 +294,11 @@ newer version without touching saves and settings.
 - The original does tell the HP, once: the spell Analyze does, but not of bosses. So "After Analyze" has none for those.
 - No boss hides anything behind its HP: another shape is another battle. Only Boomerang and Luceid leave with the one beside them, with what they have left.
 
-**What an enemy is weak against** (user, 2026-12-25, after the way Octopath Traveler does it). A row of small marks at each enemy, one for each element it is weak against. An own setting with the same choices as the bars'
-("Off", "After Analyze", "Always"), and each may be on without the other: only the bar, only the marks, or both. So the marks need a place of their own that is right in all three, for monsters of every size.
-- The game knows it: `weakElements` of each unit (`btlUnit_t`; earth, water, fire, wind, thunder, holy, evil), which hit it double (`Btl_ElementFactor`). It can change in a battle by a state; the marks show what holds now.
-- The marks are drawn by us, small and clear at one time the dots as well as at four. Octopath shows a "?" for a weakness that has not been found yet; whether that is good here ("After Analyze", before the spell) is to be asked with a picture.
-- To find out: what Analyze tells of a boss, and with it whether "After Analyze" has marks for those; and how many weaknesses one monster has at most.
+**What an enemy is weak against** (user, 2026-12-25, after the way Octopath Traveler does it). Done: "Enemy weakness" with "Off", "After Analyze" and "Always", with the bars or without them; see `README.md`. What was found out:
+- No monster has more than one weakness: 152 of the 222 kinds have one, 70 none. So it is one mark and never a row, but there is room for one.
+- Analyze tells nothing of a boss, so "After Analyze" has no mark for those either; "Always" has, for the 14 of 46 that have a weakness.
+- In a battle only the spell Eraser changes it: the mark goes.
+- To be decided by the user: a "?" at enemies that Analyze has not told of yet. It is made and off (`--weakness-asks`). As nobody has more than one, it would tell only which enemies have a weakness, which the original does not tell before the spell.
 
 **Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
 of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
