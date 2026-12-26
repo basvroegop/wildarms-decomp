@@ -17,7 +17,14 @@ final class Folders {
     }
 
     static File data( Context app ) {
-        return new File( of( app ), "wildarms" );
+        return new File( own( app ), "wildarms" );
+    }
+
+    // Tests on a player's own device have to leave the player's saves alone: port/android/thor.sh makes the file test-now, and for half an hour after that everything is in test/ instead.
+    static File own( Context app ) {
+        long since = System.currentTimeMillis() - new File( of( app ), "test-now" ).lastModified();
+
+        return since >= 0 && since < 1800000 ? new File( of( app ), "test" ) : of( app );
     }
 
     // How the game ended, from android.c: a text for the player, or nothing when the player has ended it. No file: it is running, or Android has ended it.

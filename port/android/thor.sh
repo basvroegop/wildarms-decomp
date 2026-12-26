@@ -5,22 +5,28 @@
 #
 # On the device: Settings, About, tap the build number seven times; then Developer options, "Wireless debugging" on.
 #
-#     pair ADDRESS:PORT CODE    once: "Pair device with pairing code" shows the three. This port is only for pairing
-#     connect ADDRESS:PORT      the address and port that "Wireless debugging" itself shows; another port after each time that it is switched on. It is remembered
+#     pair ADDRESS:PORT CODE    once. Tap "Pair device with pairing code": a small window opens with a code of six figures and an address with a port. These two are meant, and only
+#                               while that window is open. The page "Wireless debugging" behind it shows the same address with ANOTHER port, which does not work here
+#     connect ADDRESS:PORT      now that other one: the address and port on the page "Wireless debugging" itself. Another port after each time that it is switched on; remembered
+#     busy                      whether somebody is using the device, or has a game open that would be lost
 #     look                      what the device is: Android, processors, memory, displays, controllers, warmth
 #     install                   build/android/holmcross.apk, over an older one with the same key; the saves stay
 #     disc [FILE]               sends the disc image to the app's folder (637 MB); without FILE the .bin in disc/
 #     disc-inside [FILE]        the same to the app's inner folder, when the app says that it cannot read the first one
-#     start [OPTION...]         starts the game, with options of the program ("--resolution=2") for this time
+#     start [OPTION...]         starts the game, with options of the program ("--resolution=2") for this time; with options it begins anew, but for RESUME=1
 #     pictures [NAME]           what each of the displays shows, now: build/android/device/NAME-1.png, ...
 #     away [SECONDS]            to the start screen and back after that time (10): the game has to go on where it was
 #     log                       the logs of the app and what Android says of how it ended: build/android/device/, and the last lines here
 #     saves                     fetches the memory cards, save states and settings
 #     speed [FACTORS] [SCENES]  port/tests/speed.sh without a window, such as: speed "2 3" "field battle flight"
 #     zigtest                   installs the little app that tries zig, starts it, and says how it ended
-#     stop                      ends the game
+#     end                       ends the game's process the way Android does it with an app that nobody sees: first "away", or press the start button
+#     stop                      ends the app
+#     adb ARGUMENT...           adb itself, for what is missing here
 #     remove                    fetches the saves, then takes away both of our apps and our folder for tests, with all that is in them
 #     all                       install, disc, start, and after 20 seconds pictures and log
+#
+# What would disturb somebody who is using the device asks first whether that is so ("busy"), and then does nothing: MINE=1 in front of the command when the device is yours now.
 #
 # Only our two apps (app.holmcross, app.holmcross.zigtest) and /data/local/tmp/holmcross are touched. The address, adb's key, the pictures and logs stay below build/, which is
 # never committed. To take back what "pair" has given: Wireless debugging, the name of this computer, "Forget".
@@ -48,7 +54,30 @@ put() {     # APK: an older one with another key is not taken away, for the save
     LIMIT=300 a install -r "$1" || fail "not installed. INSTALL_FAILED_UPDATE_INCOMPATIBLE: the app there has another key; \"thor.sh remove\" fetches the saves and takes it away"
 }
 
-started() { sh_ am start -W -n "$APP/.Holmcross" | grep -i "status\|error\|TotalTime"; }
+# As the start screen does it: the same task comes to the front again when there is one.
+started() { sh_ am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$APP/.Holmcross" | grep -i "status\|error\|TotalTime"; sleep 2; ours; }
+
+# When we pressed or started something last: that counts as use for Android, too. The game that we have started is ours to stop.
+ours() { date +%s > $own/ours; games > $own/ours-game; }
+
+games() { sh_ "for p in \$(pidof $APP $APP:game); do ps -T -p \$p -o CMD | grep -q SDLThread && echo \$p; done"; }     # (of every version of the app: where SDL runs a game)
+
+busy() {    # says why, when the device is in use
+    game=$(games)
+    now=$(sh_ 'dumpsys power | grep -E "mWakefulness=|lastUserActivityTime="; dumpsys activity activities | grep -E "ResumedActivity|topDisplayFocused" | grep -o "u0 [^ }]*"') || return 1
+    if [ "$game" ] && [ "$game" != "$(cat $own/ours-game 2>/dev/null)" ]; then echo "a game is open that is not ours"; return 0; fi
+    case $now in *Wakefulness=Awake*) ;; *) return 1;; esac
+    idle=$(echo "$now" | sed -n 's/.*lastUserActivityTime=[0-9]* (\([0-9]*\) ms ago).*/\1/p' | sort -n | head -1)
+    since=$(($(date +%s) - $(cat $own/ours 2>/dev/null || echo 0)))
+    [ "${idle:-0}" -lt 600000 ] && [ $((${idle:-0} / 1000 + 3)) -lt $since ] || return 1
+    echo "it was used $((${idle:-0} / 1000)) seconds ago: $(echo "$now" | sed -n 's/^u0 //p' | sort -u | tr '\n' ' ')"
+}
+
+free() {    # before all that starts, stops, installs or presses
+    reach
+    [ "$MINE" ] && return
+    why=$(busy) && fail "left alone: $why (MINE=1 when it is yours now)"
+}
 
 disc_file() {
     file=${1:-$(ls disc/*.bin 2>/dev/null | head -1)}
@@ -80,9 +109,9 @@ look)
         | tee $own/look.txt
     ;;
 install)
-    reach; put build/android/holmcross.apk
+    free; put build/android/holmcross.apk
     # the app itself makes its folder, so that it is its own
-    started; sleep 3; sh_ am force-stop $APP
+    started > /dev/null; sleep 3; sh_ am force-stop $APP
     sh_ ls -ld "$THERE/disc" || fail "the app has not made its folder: thor.sh log"
     ;;
 disc)
@@ -97,10 +126,12 @@ disc-inside)
     sh_ "run-as $APP ls -l files/disc.bin"
     ;;
 start)
-    reach; is_there $APP || fail "first: thor.sh install"
+    free; is_there $APP || fail "first: thor.sh install"
     sh_ am force-stop $APP
     inside=$(sh_ "run-as $APP ls files/disc.bin" 2>/dev/null)
     [ "$inside" ] && set -- "$@" "--disc=/data/user/0/$APP/files/disc.bin"
+    # a start for tests, not one that goes on where the player was
+    [ $# != 0 ] && [ -z "$RESUME" ] && set -- "$@" --no-resume
     if [ $# != 0 ]; then
         printf '%s\n' "$@" > $own/arguments.txt
         a push $own/arguments.txt "$THERE/arguments.txt" > /dev/null || exit 1
@@ -117,10 +148,10 @@ pictures)
     [ $n != 0 ] || fail "no display found"
     ;;
 away)
-    reach; before=$(sh_ pidof $APP)
+    free; before=$(sh_ pidof $APP:game)
     [ "$before" ] || fail "the game does not run"
-    sh_ input keyevent KEYCODE_HOME; sleep "${1:-10}"; started; sleep 3
-    [ "$(sh_ pidof $APP)" = "$before" ] && echo "the same process goes on" || echo "WRONG: it is another process, or none"
+    sh_ input keyevent KEYCODE_HOME; ours; sleep "${1:-10}"; started; sleep 3
+    [ "$(sh_ pidof $APP:game)" = "$before" ] && echo "the same process goes on" || echo "WRONG: it is another process, or none"
     a exec-out cat "$THERE/wildarms/log.txt" | grep "seen\|stood still\|made anew" | tail -8
     ;;
 log)
@@ -135,7 +166,7 @@ saves)
     reach; fetch wildarms "$own/saves-$(date +%Y%m%d-%H%M%S)"
     ;;
 speed)
-    reach; work=$own/speed
+    free; work=$own/speed
     rm -rf $work; mkdir -p $work/build/port/cards $work/port
     cp build/port/wasm/android/wildarms $work/build/port/ || exit 1
     cp build/port/cards/SCEVMC0-SCUS94608.mcd build/port/cards/wild-arms.14496.mcd build/port/cards/wild-arms.14504.mcd $work/build/port/cards/
@@ -149,7 +180,7 @@ speed)
     rm -rf $work
     ;;
 zigtest)
-    reach; put build/android/zigtest.apk
+    free; put build/android/zigtest.apk
     sh_ "am force-stop $ZIGTEST; rm -f /sdcard/Android/data/$ZIGTEST/files/result.txt; am start -W -n $ZIGTEST/.ZigTest" | grep -i "status\|error"
     for i in $(seq 60); do
         sleep 5
@@ -162,11 +193,22 @@ zigtest)
     a logcat -d -v time | grep "avc: *denied.*$ZIGTEST\|avc: *denied.*libzig" | tail -20 | tee -a $own/zigtest.txt
     case $said in *PASS*) ;; *) exit 1;; esac
     ;;
+busy)
+    reach; busy || { echo "free"; exit 1; }
+    ;;
+end)
+    free; sh_ am kill $APP; sleep 1        # (kills nothing that is in front)
+    [ "$(sh_ pidof $APP:game)" ] && fail "the game is still there: is it in front?"
+    echo "ended"
+    ;;
+adb)
+    reach; a "$@"
+    ;;
 stop)
-    reach; sh_ am force-stop $APP
+    free; sh_ am force-stop $APP
     ;;
 remove)
-    reach
+    free
     if is_there $APP; then
         fetch wildarms "$own/saves-$(date +%Y%m%d-%H%M%S)"
         a uninstall $APP

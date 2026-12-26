@@ -33,8 +33,9 @@ public class Game extends SDLActivity {
 
         try {
             Folders.disc( this ).mkdirs();
+            Folders.data( this ).mkdirs();
             Os.setenv( "HOME", folder.getPath(), true );
-            Os.setenv( "XDG_DATA_HOME", folder.getPath(), true );
+            Os.setenv( "XDG_DATA_HOME", Folders.own( this ).getPath(), true );
             Os.setenv( "TMPDIR", getCacheDir().getPath(), true );
             Os.setenv( "HOLMCROSS_SAYS", new File( folder, "start.txt" ).getPath(), true );
             Os.setenv( "HOLMCROSS_ENDED", Folders.ended( this ).getPath(), true );
@@ -107,6 +108,9 @@ public class Game extends SDLActivity {
         File                file = new File( Folders.of( this ), "arguments.txt" );
 
         options.add( "--window" );
+        if ( !Folders.own( this ).equals( Folders.of( this ) ) && Disc.isThere( Folders.disc( this ) ) ) {
+            options.add( "--disc=" + new File( Folders.disc( this ), Disc.NAME ) );
+        }
         if ( file.exists() ) {
             try ( BufferedReader from = new BufferedReader( new FileReader( file ) ) ) {
                 String line;

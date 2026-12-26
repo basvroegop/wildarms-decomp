@@ -1,4 +1,4 @@
-// Saves.java -- the player's saves out of the app and into it: single memory cards, or everything in a ZIP. Nothing of Android's in here (port/tests/android_app.sh)
+// Saves.java -- the player's saves out of the app and into it: single memory cards, or everything in a ZIP. Nothing of Android's in here (port/tests/android_app.py)
 //
 // They are the same files as on a PC and a Steam Deck, so a ZIP of the folder of saves there can be taken in as it is: only the names count, not the folders in it.
 // - Out: the cards with their old ones, the settings, the save states. Not what goes with this device: the log, the state of who has gone away (port/sys/leave.c), and never
@@ -70,7 +70,7 @@ final class Saves {
                 entry.setTime( file.lastModified() );
                 zip.putNextEntry( entry );
                 try ( FileInputStream from = new FileInputStream( file ) ) {
-                    copy( from, zip, Long.MAX_VALUE );
+                    copy( from, zip, MOST_STATE );
                 }
                 zip.closeEntry();
             }

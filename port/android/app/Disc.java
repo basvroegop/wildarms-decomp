@@ -1,4 +1,4 @@
-// Disc.java -- the player's disc image: looked at, and copied into the app's folder. Nothing of Android's in here, so that port/tests/android_app.sh can try it without a device
+// Disc.java -- the player's disc image: looked at, and copied into the app's folder. Nothing of Android's in here, so that port/tests/android_app.py can try it without a device
 //
 // It is copied, not read where it lies. Android's picker gives an open file and no path, and that file may be in a cloud or on a card that is taken out: the game would stand still in the
 // middle of a fight. The sum is taken on the way, as Setup does (port/setup/build.c, which has the same words for what is wrong).
