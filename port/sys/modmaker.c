@@ -143,7 +143,7 @@ static const char newText[] =
     "about   What this mod does, in a line or two.\n"
     "\n"
     "# Something to choose on the page of the mod: music for one piece of the game. wildarms --list-music tells the names of all pieces.\n"
-    "option  Music at the choice of a save\n"
+    "option  The title\n"
     "help    A few notes, made by a small program.\n"
     "for     " NEW_TUNE "\n"
     "value   This game's\n"

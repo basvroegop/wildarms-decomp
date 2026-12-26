@@ -440,11 +440,12 @@ char *ModFile_Text( const char *path, unsigned most )
 
 unsigned ModFile_Stamp( const char *path, unsigned sum, int depth )
 {
+    char        zipPath[PATH_MAX];
     struct stat st;
     found_t     *list;
     int         found, i;
 
-    if ( stat( path, &st ) ) {
+    if ( stat( path, &st ) && ( !Split( path, zipPath ) || stat( zipPath, &st ) ) ) {       // of a file in a .zip: that of the zip
         return sum;
     }
     if ( !S_ISDIR( st.st_mode ) ) {

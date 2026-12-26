@@ -87,22 +87,6 @@ int Music_FolderHasAny( const char *path )
 
 /* ===== Files ===== */
 
-// The stamp of a file in a .zip is that of the zip.
-static unsigned StampOf( const char *path )
-{
-    char    outer[PATH_MAX];
-    size_t  i;
-
-    snprintf( outer, sizeof( outer ), "%s", path );
-    for ( i = strlen( outer ); i > 0 && ModPath_Is( outer ) != PATH_ZIP; i-- ) {
-        while ( i > 0 && outer[i] != '/' ) {
-            i--;
-        }
-        outer[i] = 0;
-    }
-    return ModFile_Stamp( i ? outer : path, 0, 0 );
-}
-
 static void Look( known_t *to )
 {
     soundFile_t     *file = SoundFile_Open( to->path, to->why, sizeof( to->why ) );
@@ -128,7 +112,7 @@ static void Look( known_t *to )
 
 static void Open( look_t *l, const char *path )
 {
-    unsigned    stamp = StampOf( path );
+    unsigned    stamp = ModFile_Stamp( path, 0, 0 );
     known_t     *of;
     int         i;
 
