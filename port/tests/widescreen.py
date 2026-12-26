@@ -14,6 +14,8 @@ NAME picks checks by the start of their names; without one, all of them.
     effects     the same with every effect of the maps' own programs, and every script that starts some
     seams       on the way over both worlds, on foot and in the vehicles, and with the maps' effects: no cloud, snow or light ends where
                 the console's picture ends
+    flight      in the plane, along at both heights, up and down and in a turn, at several shapes and resolutions with the strips above and
+                below: no line between the bands of the sky, no cloud cut off at the old edge, and no other light beside it
     doors       into the places of both worlds and out again: no black bar beside the old edge while the view comes nearer, the
                 picture fades and the new map appears
     pan         a scene in which the view goes over the world without the leader and shakes: no figure is cut at the old edge
@@ -452,6 +454,76 @@ def seams():
     assert not wrong, '%d of %d stop at the old edge: %s' % (len(wrong), len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in wrong[:40]))
     return '%d ways, most: %s; did not run: %s' % (len(ran), ', '.join('%s %.2f' % pair[::-1] for pair in sorted(ran, reverse=True)[:6]),
                                                    ' '.join(title for title, value in found if value is None) or 'none')
+
+
+# ===== In the plane =====
+
+def dark_lines(rows, by):
+    """The rows of the picture, "by" times as fine, that are darker than the ones above and below them for most of the old picture's width,
+    in its upper quarter. The bands of the sky go over into each other without such a one."""
+    start = (len(rows[0]) // 3 - 320 * by) // 2
+    light = [[sum(row[x:x + 3]) for x in range(3 * start, 3 * (start + 320 * by), 3 * by)] for row in rows[:60 * by]]
+    return [y for y in range(1, len(light) - 1) if sum(a - 60 > b < c - 60 for a, b, c in zip(*light[y - 1:y + 2])) > 250]
+
+
+def cut(rows, side, by):
+    """in how many more rows there is a step at the old edge than at any other column near it, where clouds are far away"""
+    wide = len(rows[0]) // 3
+    edge = (wide - 320 * by) // 2 + side * by
+
+    def steps(x):
+        return sum(abs(sum(row[3 * x:3 * x + 3]) - sum(row[3 * x - 3:3 * x])) >= 24 for row in rows[25 * by:110 * by])
+
+    return steps(edge) - max(steps(edge + n * by) for n in range(-20, 21) if n and 0 < edge + n * by < wide)
+
+
+def tints(shots, side, by):
+    """How much lighter or darker the 20 rows below the horizon are on one side of the old edge than on the other, on the average of the pictures; and
+    the most of that at other columns near it"""
+    steps = {}
+    for rows in shots:
+        wide, white = len(rows[0]) // 3, [y for y in range(60 * by) if min(rows[y]) >= 248]
+        for n in range(-12, 13) if white else ():                   # without white the view is too steep for a horizon
+            x = (wide - 320 * by) // 2 + (side + 4 * n) * by
+            if 4 * by <= x <= wide - 4 * by:
+                parts = [row[3 * (x - 4 * by):3 * (x + 4 * by)] for row in rows[white[-1] + 1:white[-1] + 1 + 20 * by]]
+                steps.setdefault(n, []).append(sum(sum(part[12 * by:]) - sum(part[:12 * by]) for part in parts) / len(parts) / (12 * by))
+    means = {n: abs(sum(found) / len(found)) for n, found in steps.items()}
+    return means.pop(0), max(means.values())
+
+
+def flight():
+    """At a finer resolution a corner of the sky lies between two of the console's dots, and all that touches it has to know that. And in the plane
+    the clouds go farther to the sides than on foot."""
+    def one(job):
+        shape, by = job
+        base = OUT / ('flight_%s-%d' % (shape.replace(':', ''), by))
+        copy = base.with_suffix('.mcd')
+        shutil.copy(WORLD, copy)
+        done = subprocess.run(['timeout', '100', PROGRAM, '--skip-intro', '--headless', '--fast', '--log=sys', '--card2=none', '--card1=%s' % copy,
+                               '--play=port/tests/widescreen/flight.play,name=%s' % base, '--resolution=%d' % by, *FILLED[shape]],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        copy.unlink()
+        assert done.returncode == 0, '%s did not run' % base.name
+        shots, wrong = [], []
+        for path, rows, _ in pictures_of(done.stdout.decode('latin1')):
+            shots.append(rows)
+            faults = ['a line at %s' % ' '.join('%.2f' % (y / by) for y in found) for found in (dark_lines(rows, by),) if found]
+            faults += ['cut at %d' % side for side in (0, 320) if shape != '4:3' and cut(rows, side, by) > 10]
+            if faults:
+                wrong.append('%s: %s' % (path.stem, ', '.join(faults)))         # it stays, to look at
+            else:
+                path.unlink()
+        assert len(shots) > 40, '%s: only %d pictures' % (base.name, len(shots))
+        light = [tints(shots, side, by) for side in (0, 320)] if shape != '4:3' else []
+        wrong += ['%s: another light at the old edge, %.1f (elsewhere %.1f)' % (base.name, *pair) for pair in light if pair[0] > pair[1] + 1]
+        return len(shots), wrong, max([there for there, _ in light], default=0)
+
+    found = list(POOL.map(one, (('4:3', 3), ('4:3', 4), ('16:10', 2), ('16:9', 1), ('16:9', 4), ('21:9', 3))))
+    wrong = [fault for _, faults, _ in found for fault in faults]
+    assert not wrong, '%d faults: %s' % (len(wrong), '; '.join(wrong[:3] + wrong[-9:]))
+    return '%d pictures, no line in the sky and no cloud cut off; the light at the old edge changes by %.1f of 255 at most' % (
+        sum(count for count, *_ in found), max(light for *_, light in found))
 
 
 # ===== In at a door and out again =====
@@ -1080,7 +1152,7 @@ def sheet():
 
 
 CHECKS = (same_field, same_walk, same_menus, same_battle, same_wipe, same_guardian, same_spell, same_flight, same_save, same_title,
-          saves, maps, menu, effects, seams, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
+          saves, maps, menu, effects, seams, flight, doors, pan, fights, filled_maps, filled_effects, filled_seams, filled_doors,
           filled_fights, windows, centred, cover, inn, figures, sheet)
 ALONE = (slow, speed, desk_shape)                   # these measure time
 

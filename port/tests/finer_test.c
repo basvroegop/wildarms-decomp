@@ -52,6 +52,7 @@ void *Program_Memory( unsigned size )
 }
 
 int middleTakes;                            // there is no picture between two of the game's
+int lowerTakes;                             // there is no second screen
 
 void Middle_Take( const unsigned long *word, int length )
 {
