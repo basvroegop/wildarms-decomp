@@ -15,20 +15,22 @@ NAME picks checks by the start of their names; without one, all of them.
     new         a new mod is on at once and the player is told; one that is wrong, in the way of another, or a whole disc is off; switched off it stays so
     otherdisc   music of another disc: its image in the zip, packed or not, beside it, or not there; the cache, and a piece that is wanted while it is made
     page        a mod with thirty options; look at sheet-page.png
-    hostile     thousands of damaged zips, mod.txt files and images, in a program with the compiler's guards (mods_test.c)
+    unpack      the port's own unpacking against zlib, whole and damaged, with the compiler's guards (inflate_test.c)
     windows     (image wildarms-wine) zip, choices, listen and otherdisc with the program for Windows
     wasm        (image wildarms-wasm) the same with the 64-bit program
 
-What it writes goes to build/port/modoptions/ (never into git).
+Thousands of damaged zips, mod.txt files and images are in mods.py hostile. What it writes goes to build/port/modoptions/ (never into git).
 """
 import math
 import os
+import random
 import re
 import shutil
 import struct
 import subprocess
 import sys
 import zipfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -450,8 +452,31 @@ def page():
     return 'look at sheet-page.png'
 
 
-def hostile():
-    return 'see mods.py hostile'
+def unpack():
+    dice, path = random.Random(7), fresh('unpack') / 'pieces'
+    with path.open('wb') as out:
+        for k in range(600):
+            size, kind = dice.randrange(200000) if k > 5 else k, k % 5
+            if kind == 0:
+                raw = dice.randbytes(size)
+            elif kind == 1:
+                raw = bytes(dice.choices(b'abcde ', k=size))
+            elif kind == 2:                         # repetitions from far back
+                part = dice.randbytes(32768 - dice.randrange(3))
+                raw = (part * (size // len(part) + 1))[:size]
+            elif kind == 3:
+                raw = bytes(dice.choices(range(256), [1.1 ** -i for i in range(256)], k=size))      # codes of up to 15 bits
+            else:
+                raw = bytes(size)
+            packing = zlib.compressobj(dice.randrange(10), zlib.DEFLATED, -15, dice.randrange(1, 10), dice.randrange(5))
+            packed = packing.compress(raw) + packing.flush()
+            out.write(struct.pack('<II', len(packed), len(raw)) + packed + raw)
+    subprocess.run(['gcc', '-m32', '-std=gnu11', '-O1', '-g', '-Wall', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-o', '/tmp/inflate_test',
+                    'port/tests/inflate_test.c', 'port/sys/inflate.c'], check=True)
+    done = subprocess.run(['/tmp/inflate_test', path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    path.unlink()
+    assert done.returncode == 0, done.stdout.decode()[-2000:]
+    return done.stdout.decode().strip()
 
 
 def other_program(name, program):
@@ -471,7 +496,7 @@ def wasm():
 
 
 def main(names):
-    checks = [examples, zip_, zipwrong, mistakes, choices, atonce, listen, new, otherdisc, page, hostile]
+    checks = [examples, zip_, zipwrong, mistakes, choices, atonce, listen, new, otherdisc, page, unpack]
     wanted = [one for one in checks if not names or any(one.__name__.strip('_').startswith(name) for name in names)]
     wanted += [one for one in (windows, wasm) if one.__name__ in names]
     OUT.mkdir(parents=True, exist_ok=True)

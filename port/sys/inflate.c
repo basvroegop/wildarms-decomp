@@ -1,6 +1,6 @@
 // inflate.c -- unpacks what a .zip has packed: "deflate", as RFC 1951 describes it
 //
-// It is asked for bytes and fetches packed ones as it needs them, so a file of any size goes through it with 40 KB of memory. Nothing in the
+// It is asked for bytes and fetches packed ones as it needs them, so a file of any size goes through it with 45 KB of memory. Nothing in the
 // packed bytes is believed: a code that does not exist, a place before the beginning or an end that comes too early is damage. How much may
 // come out is for the caller to say, by what it asks for.
 #include <stdlib.h>
@@ -9,6 +9,7 @@
 
 #define WINDOW          32768                   // so far back a repetition reaches
 #define MOST_BITS       15                      // of a code
+#define SHORT_BITS      10                      // of one that is found at a glance
 #define LETTERS         288
 #define PLACES          32
 #define END_OF_BLOCK    256
@@ -16,6 +17,7 @@
 typedef struct {
     unsigned short  count[MOST_BITS + 1];       // codes with so many bits
     unsigned short  symbol[LETTERS];            // in the order of their codes
+    unsigned short  at[1 << SHORT_BITS];        // for the next bits: the symbol * 16 + how many of them are its own; 0: more than there are here
 } codes_t;
 
 struct inflate_s {
@@ -50,27 +52,35 @@ void Inflate_Close( inflate_t *of )
     free( of );
 }
 
-static int NextByte( inflate_t *z )
+// So many bits as there is room for. At the end of what is packed there are fewer, which is only wrong for who wants them.
+static void Fill( inflate_t *z )
 {
-    if ( z->at == z->count ) {
-        z->at = 0;
-        z->count = z->isWrong ? 0 : z->more( z->from, z->packed, sizeof( z->packed ) );
-        if ( z->count <= 0 ) {
-            z->count = 0;
-            z->isWrong = 1;
-            return 0;
+    while ( z->bitCount <= 24 ) {
+        if ( z->at == z->count ) {
+            z->at = 0;
+            z->count = z->isWrong ? 0 : z->more( z->from, z->packed, sizeof( z->packed ) );
+            if ( z->count <= 0 ) {
+                z->count = 0;
+                return;
+            }
         }
+        z->bits |= (unsigned)z->packed[z->at++] << z->bitCount;
+        z->bitCount += 8;
     }
-    return z->packed[z->at++];
 }
 
+// Up to 16.
 static unsigned Bits( inflate_t *z, int count )
 {
     unsigned value;
 
-    while ( z->bitCount < count ) {
-        z->bits |= (unsigned)NextByte( z ) << z->bitCount;
-        z->bitCount += 8;
+    if ( z->bitCount < count ) {
+        Fill( z );
+        if ( z->bitCount < count ) {
+            z->isWrong = 1;
+            z->bits = z->bitCount = 0;
+            return 0;
+        }
     }
     value = z->bits & ( ( 1u << count ) - 1 );
     z->bits >>= count;
@@ -79,7 +89,7 @@ static unsigned Bits( inflate_t *z, int count )
 }
 
 // The codes with the same number of bits are numbers in a row, so counting is enough to find one.
-static int Symbol( inflate_t *z, const codes_t *of )
+static int LongSymbol( inflate_t *z, const codes_t *of )
 {
     int code = 0, first = 0, before = 0, bits;
 
@@ -96,6 +106,42 @@ static int Symbol( inflate_t *z, const codes_t *of )
     }
     z->isWrong = 1;
     return 0;
+}
+
+static int Symbol( inflate_t *z, const codes_t *of )
+{
+    unsigned found;
+
+    if ( z->bitCount < MOST_BITS ) {
+        Fill( z );
+    }
+    found = of->at[z->bits & ( ( 1 << SHORT_BITS ) - 1 )];
+    if ( !found || (int)( found & 15 ) > z->bitCount ) {
+        return LongSymbol( z, of );
+    }
+    z->bits >>= found & 15;
+    z->bitCount -= found & 15;
+    return found >> 4;
+}
+
+// The short codes in the table for a glance. A code comes with its highest bit first, and the next bit is the lowest of those that are there.
+static void MakeShort( codes_t *to )
+{
+    int code = 0, number = 0, bits, i, k;
+
+    for ( bits = 1; bits <= SHORT_BITS; bits++ ) {
+        for ( i = 0; i < to->count[bits]; i++, code++, number++ ) {
+            int turned = 0;
+
+            for ( k = 0; k < bits; k++ ) {
+                turned |= ( code >> k & 1 ) << ( bits - 1 - k );
+            }
+            for ( ; turned < 1 << SHORT_BITS; turned += 1 << bits ) {
+                to->at[turned] = to->symbol[number] << 4 | bits;
+            }
+        }
+        code <<= 1;
+    }
 }
 
 // 0: there are more codes than so many bits have room for, or fewer. Fewer is allowed for a single code only.
@@ -122,6 +168,7 @@ static int MakeCodes( codes_t *to, const unsigned char *bits, int count )
             to->symbol[at[bits[i]]++] = i;
         }
     }
+    MakeShort( to );
     return !left || at[MOST_BITS + 1] <= 1;
 }
 
@@ -194,11 +241,9 @@ static void NextBlock( inflate_t *z )
     if ( kind == 0 ) {
         unsigned size;
 
-        z->bits = z->bitCount = 0;              // the rest of the byte is nothing
-        size = NextByte( z );
-        size |= NextByte( z ) << 8;
-        z->left = NextByte( z );
-        z->left |= NextByte( z ) << 8;
+        Bits( z, z->bitCount % 8 );             // the rest of the byte is nothing
+        size = Bits( z, 16 );
+        z->left = Bits( z, 16 );
         z->isWrong |= z->left != ( size ^ 0xFFFF );
         z->left = size;
         z->block = PLAIN;
@@ -245,13 +290,17 @@ int Inflate_Read( inflate_t *z, unsigned char *to, int size )
 
     while ( to < end && !z->isWrong && !z->isOver ) {
         if ( z->repeat ) {
-            Put( z, &to, z->window[( z->done - z->back ) % WINDOW] );
-            z->repeat--;
+            int n = z->repeat < end - to ? z->repeat : end - to;
+
+            z->repeat -= n;
+            while ( n-- ) {
+                Put( z, &to, z->window[( z->done - z->back ) % WINDOW] );
+            }
         } else if ( z->block == BETWEEN ) {
             NextBlock( z );
         } else if ( z->block == PLAIN ) {
             if ( z->left ) {
-                int byte = NextByte( z );
+                int byte = Bits( z, 8 );
 
                 if ( !z->isWrong ) {
                     Put( z, &to, byte );
