@@ -1,0 +1,31 @@
+# hurt.play -- a boss hits all three, Cecilia falls, and Rudy revives her; the same HP again from a save state:  slot name
+# The pictures and dumps of the blow and of the item are those that hpbars.py asks for at frames.
+include port/tests/load.play
+wait 40
+random 7
+battle 216 15                                       # Angol Moa
+menu
+heal lasting
+health 0 6000
+health 1 3000
+health 2 300
+wait 50
+state keep 0
+wait 4
+order 3 3 33                                        # hits everybody
+turn alone max 2400
+menu
+wait 40
+shot $name-fallen.png
+dump $name-fallen.ram
+order 0 4 4 4 2                                     # Revive Fruit
+turn alone max 2400
+menu
+wait 40
+shot $name-revived.png
+dump $name-revived.ram
+state take 0
+wait 10
+shot $name-taken.png
+dump $name-taken.ram
+stop

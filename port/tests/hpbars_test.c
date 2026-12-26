@@ -1,5 +1,5 @@
-// hpbars_test.c -- the drawing of the bars and of the marks of weaknesses without the game (port/tests/hpbars.py builds it): one enemy is where
-// this test says
+// hpbars_test.c -- the drawing of the bars and of the marks of weaknesses without the game (port/tests/hpbars.py builds it): one enemy,
+// and at the end one of the party, is where this test says
 //
 // The pictures come as they do in the program: HpBars_Frame when the game has put one together, HpBars_NextPicture when the one before goes on
 // the screen. Each check draws a whole picture and looks where it has dots.
@@ -15,7 +15,7 @@
 #define NOTHING 0x123456
 
 int                 wideBy, middleLate;
-static fighter_t      enemy;
+static fighter_t    enemy, member;
 static cover_t      cover;
 static fade_t       fade;
 static int          coverCount, isFighting = 1, analyzedNow = -1, hasTold;
@@ -40,6 +40,7 @@ void Log_Print( logKind_t kind, const char *format, ... )
 int Enemies_Read( fighter_t to[FIGHTERS_MOST] )
 {
     memset( to, 0, FIGHTERS_MOST * sizeof( *to ) );
+    to[0] = member;
     to[3] = enemy;
     return isFighting;
 }
@@ -425,10 +426,61 @@ static void Marks( void )
     enemyBars = BARS_ALWAYS;
 }
 
+/* ===== The party ===== */
+
+static void Party( void )
+{
+    look_t  look;
+    int     i, starts = -1;
+
+    member = (fighter_t){ .isThere = 1, .isSeen = 1, .isParty = 1, .kind = 0x102, .hp = 500, .maxHp = 1000, .x = 250, .y = 150, .bodyY = 170, .size = 900 };
+    Settle();
+    look = Look( 1, 0, 0 );
+    CHECK( look.x1 < 200, "it has one with the option off" );
+    partyBars = 1;
+    enemyBars = BARS_OFF;
+    Settle();
+    look = Look( 1, 0, 0 );
+    CHECK( look.x0 == 237 && look.x1 == 262 && look.y0 == 144 && look.y1 == 147 && look.filled == 12, "alone: %d, %d to %d, %d, %d filled", look.x0,
+           look.y0, look.x1, look.y1, look.filled );
+    enemyWeakness = BARS_ALWAYS;                // these are of the enemies alone
+    Settle();
+    look = Look( 1, 0, 0 );
+    CHECK( look.x0 == 237 && look.y0 == 144, "the marks change it" );
+    enemyWeakness = BARS_OFF;
+    // where two meet, the party's lies over the enemy's
+    enemyBars = BARS_ALWAYS;
+    member.x = enemy.x + 13;
+    member.y = enemy.y;
+    Settle();
+    look = Look( 1, 0, 0 );
+    CHECK( look.x0 == 147 && look.x1 == 185 && dots[look.y0 + 1][160] == EDGE && dots[look.y0 + 1][161] == 0xF8E060, "at the enemy's: %06X, %06X",
+           dots[look.y0 + 1][160], dots[look.y0 + 1][161] );
+    enemyBars = BARS_OFF;
+    // fallen: none. Revived: an empty one at once, and it fills when the number stands there
+    member.hp = 0;
+    member.hasFallen = 1;
+    Settle();
+    CHECK( Look( 1, 0, 0 ).x1 < 0, "who has fallen has a bar" );
+    member.hp = 1000;
+    member.hasFallen = 0;
+    for ( i = 0; i < 60; i++ ) {
+        Picture();                              // i - 2 is on the screen
+        look = Look( 4, 0, 0 );
+        CHECK( ( look.x1 >= 0 ) == ( i >= 2 ), "picture %d after it", i - 2 );
+        if ( look.filled && starts < 0 ) {
+            starts = i - 2;
+        }
+    }
+    CHECK( starts == 8 && look.filled == 96, "revived it begins at picture %d and ends at %d of 96", starts, look.filled );
+    member.isThere = partyBars = 0;
+    enemyBars = BARS_ALWAYS;
+}
+
 int main( void )
 {
     enemyBars = BARS_ALWAYS;
-    enemy = (enemy_t){ .isThere = 1, .isSeen = 1, .kind = 7, .hp = 1000, .maxHp = 1000, .x = 160, .y = 100, .bodyY = 130, .size = 200 };
+    enemy = (fighter_t){ .isThere = 1, .isSeen = 1, .kind = 7, .hp = 1000, .maxHp = 1000, .x = 160, .y = 100, .bodyY = 130, .size = 200 };
     Places();
     Parts();
     Blow( 1000, 600 );
@@ -439,7 +491,8 @@ int main( void )
     When();
     isFighting = 1;
     Marks();
+    Party();
     printf( failed ? "%d wrong\n" : "place and size at 1 to 4 x in three widths, seven parts, three blows, between two pictures, windows, fades, settings; "
-            "the marks in the same ways\n", failed );
+            "the marks in the same ways; the party's\n", failed );
     return failed > 0;
 }
