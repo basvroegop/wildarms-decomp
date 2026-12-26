@@ -43,6 +43,7 @@ sys.path.insert(0, 'port/tests')
 import battles
 
 PROGRAM = os.environ.get('PROGRAM', 'build/port/wasm/x86-64/wildarms')
+os.environ.setdefault('WILDARMS_DISC', 'disc/Wild Arms (USA).bin')     # the program for Android looks in its app's folder only
 KEY = 'build/port/wildarms'                         # the answer key ...
 ZEROES = 'build/port/zeroes/wildarms'               # ... and the one for maps, saves and battles: make -C port zeroes
 OUT = Path('build/port/wasm-test')
