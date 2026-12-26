@@ -16,6 +16,7 @@
 #define SYSTEM_SDL      "libSDL2-2.0.so.0"
 #define MAC_SDL         "../Frameworks/SDL2.framework/Versions/A/SDL2"      // in "Holmcross.app" the program is in Contents/MacOS
 #define WINDOWS_SDL     "SDL2.dll"
+#define ANDROID_SDL     "libSDL2.so"
 
 // Where the disc image is that the player does not want beside the game: a text of one path, which Setup writes (port/setup/build.c)
 #define DISC_FILE       "disc.txt"

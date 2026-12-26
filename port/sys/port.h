@@ -45,7 +45,7 @@ void Port_MissingFunction( const char *name ) __attribute__(( noreturn ));
 void Port_Stub( const char *name, const char *what );
 void Port_Exit( int code ) __attribute__(( noreturn ));     // the normal end: prints the totals
 
-typedef enum { SYSTEM_LINUX, SYSTEM_MAC, SYSTEM_WINDOWS } system_t;     // the 64-bit program's outside knows these numbers (Host_System)
+typedef enum { SYSTEM_LINUX, SYSTEM_MAC, SYSTEM_WINDOWS, SYSTEM_ANDROID } system_t;     // the 64-bit program's outside knows these numbers (Host_System)
 
 #ifdef __wasm__
 system_t Port_System( void );                               // the 64-bit program learns there where it runs: port/wasm/inside/posix.c
@@ -60,6 +60,7 @@ system_t Port_System( void );                               // the 64-bit progra
 #endif
 #define Port_OnMac()    ( Port_System() == SYSTEM_MAC )
 #define Port_OnWindows() ( Port_System() == SYSTEM_WINDOWS )
+#define Port_OnAndroid() ( Port_System() == SYSTEM_ANDROID )
 
 /* ===== Started by a player (package.c) ===== */
 
@@ -267,6 +268,7 @@ int  Clock_Until( int vblank );                     // the microseconds until th
 unsigned Clock_BlankTime( int hostVBlank );         // in microseconds
 void Clock_SetSpeed( int to );                      // so many vertical blanks for each real one (at most 150); more than 1: fast forward
 int  Clock_Speed( void );
+void Clock_StandStill( int on );                    // nobody sees the game: it stops where it next waits for a vertical blank, and misses nothing
 void Clock_Pause( void );                           // sleeps for a millisecond
 unsigned Clock_Microseconds( void );                // the host's time, to measure with
 unsigned Clock_Worked( void );                      // microseconds of this thread's own work

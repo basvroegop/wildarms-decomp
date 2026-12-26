@@ -24,6 +24,17 @@ user's own Thor with a library built here and sent there by hand. zig compiles f
 
 So the riskiest part, the game itself, is not one. **Nothing here has shown a picture on Android yet**: window, sound, controller, speed and the second screen want a device (lanes 1 and 3).
 
+**Since then (lane 1, as far as it goes without a device):**
+
+| | |
+|---|---|
+| The package without Google's SDK | made, signed and looked through in 13 s: 3 MB. Debian's JDK, `apksigner`, `zipalign`, `dexdump` and `adb`, `d8` and `aapt2` from Google's Maven, Android 15's names from Robolectric; none wanted terms accepted |
+| Looked through by `dex2oat` of Android 13 itself, under `qemu`, against its own framework, as a device does when it installs | all 51 classes, SDL2's too, without a complaint; one with a method that is not there it does complain about |
+| The game's library in a thread with the small stack that Java's have (`port/tests/android_load.c`) | 33 of 33 runs of `wasm.py` the same |
+| In the background, picture lost | the game stands still and goes on; tried on Linux with SDL's messages played to it (`deck.py window_away`) |
+| zig for arm64, with the 52 MB of files that it needs and the test app's own command | compiles and links a library, 27 s the first time and 1.8 s after that, under `qemu`; the library loads and answers. In an app: not tried |
+| `port/android/thor.sh`, all of its commands | played against a stand-in for `adb` with Android 13's own shell behind it |
+
 ## 1. How the player gets it
 
 | | the app builds the game | Setup on a PC makes an app | our app, a library from the PC |
@@ -55,10 +66,9 @@ with a day's wait, once. Known one becomes with a full account ($25 and an ident
 | Android's C library, headers and lists of names (`android-17.0.0_r2`) | instead of the NDK | 8 MB | BSD and the like |
 | lists and headers of `libandroid`, `liblog`, OpenGL ES, OpenSL ES, EGL | SDL2 | 2 MB | Apache 2.0 |
 | SDL 2.30.9, source | window, sound, controllers; 9 Java files | comes to 1.4 MB | zlib |
-| a JDK, `d8`, `aapt2`, `apksig`, and Android's Java names (`android-all` of Robolectric) | Java, the package, the signature | guess: 0.5 GB, only here | GPL with an exception; BSD, Apache 2.0 |
+| a JDK, `d8`, `aapt2`, `apksig`, and Android's Java names (`android-all` of Robolectric) | Java, the package, the signature | 1 GB, only here | GPL with an exception; BSD, Apache 2.0 |
 
-- **Google's SDK and NDK are not needed**, as far as tried. The last line was not tried: found on Debian, Maven Central and Google's Maven, which ask for no consent. Should it fail, the SDK's `build-tools` and `platform` would do it, and *those* want
-  the *Android SDK License Agreement* (https://developer.android.com/studio/terms) accepted, by the user and not by me.
+- **Google's SDK and NDK are not needed**: the package is made without them (`port/docker/Dockerfile.apk`).
 - **SDL2, not SDL3**: our loader (`port/sys/sdl.h`) is written for it, and SDL3 has only one window on Android too (read in 3.4.22). SDL2's `SDLActivity` takes the path of the game's library from a function that ours overrides, so SDL stays unchanged.
 - **From API 30 (Android 11)**: `memfd_create` is there since then. **For API 35**; 37 later, for it brings rules of its own. Only arm64. Pages of 16 KB are fine: all of ours is cut at 16 KB, and the game's block goes by 64 KB.
 - **The Thor has Android 13 (API 33)**, arm64 only, with Google Play (read).
@@ -133,11 +143,11 @@ Then installing, starting, pictures of both screens (`screencap -d`), logs and b
 
 A lane of the port took an agent like me one to three hours so far, and these should be no longer, but for the time in which the user has to have the Thor at hand.
 
-1. **A picture on the Thor.** The package without Google's SDK, SDL2 with its Java, the game's library inside, *for the user's own device only and never passed on*. Window, sound, controller, disc sent by adb; `speed.sh` there. *Can go wrong:* the package's tools; sound that comes late; the letters of the buttons.
+1. **A picture on the Thor.** *(All but the device is there: `port/android/make-apk.sh`, `thor.sh`.)* The package without Google's SDK, SDL2 with its Java, the game's library inside, *for the user's own device only and never passed on*. Window, sound, controller, disc sent by adb; `speed.sh` there. *Can go wrong:* the package's tools; sound that comes late; the letters of the buttons.
 2. **An app and not a program.** Background and return, a state when it is ended, Back, message boxes, log, achievements, the picker for the disc image, saves out and in. *Can go wrong:* the picture after a return; the picker on a card.
 3. **The second screen.** First a picture that stands still, on the real one; then the maps parted from their pages; then the party; the setting. *Can go wrong:* the focus; sleep and waking up; the firmware's own ideas about the lower screen.
 4. **Touch on it**, and what playing has shown.
-5. **The app builds the game.** zig and the rest in the app, Setup's list with a target more, the bar, the test in a second process, the update of the app with a new building. *Can go wrong:* most of all this one: zig in an app's sandbox, memory. So **one hour of it comes with lane 1**: starting `libzig.so` in the app and compiling one file.
+5. **The app builds the game.** zig and the rest in the app, Setup's list with a target more, the bar, the test in a second process, the update of the app with a new building. *Can go wrong:* most of all this one: zig in an app's sandbox, memory. So **one hour of it comes with lane 1**: starting `libzig.so` in the app and compiling one file (`port/android/zigtest/`, `thor.sh zigtest`).
 6. **For others.** The key and where it is kept, the registration, the page, other devices: one screen, a phone with a controller.
 
 Not in it: buttons drawn on the screen for playing without a controller; Android TV; x86.
@@ -147,7 +157,7 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 1. **The app builds the game itself**, or a PC does? *Advice: the app; lanes 1 to 4 are the same for both.*
 2. **Which Thor is it**, a Lite or another one, and which Android does it show? It decides about speed only.
 3. **Wireless debugging on the Thor**, when lane 1 begins. *Advice: yes; there is no other good test.*
-4. **Google's SDK terms**: *advice: do not accept them now; I ask again only if the package cannot be made without.* The emulator is not worth them, nor a change of the PC's kernel.
+4. **Google's SDK terms**: not needed for the package. The emulator is not worth them, nor a change of the PC's kernel.
 5. **The lower screen**: is the table above what is wanted: map and party in the field, the party in a battle?
 6. **A name for the package**, which can never change afterwards: *advice: one that names neither the game nor a person, such as `app.holmcross`.*
 7. **Registering with Google**: only when others are to get it. *Advice: wait until lane 6; the free account ends at 50 devices, the full one wants money and an identity document.*
@@ -155,7 +165,6 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 ## Not known
 
 - Everything that needs a device: picture, sound, delay, speed, heat, both screens at once, zig inside an app.
-- Whether the package can be made without Google's SDK. Each tool is there; nobody here has put them together.
 - Whether the Thor's lower screen really refuses nothing: what is said of it here is from others' code and notes, some made with the device in hand, some not.
 - The lists of what an app may call were compared for Android 13 only.
 

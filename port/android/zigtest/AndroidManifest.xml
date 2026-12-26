@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small app for one question: does zig work inside an app (port/STUDY-ANDROID.md, lane 5)? port/android/make-apk.sh makes it; it is only for our own device. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.holmcross.zigtest">
+    <application android:label="Holmcross zig test" android:extractNativeLibs="true" android:allowBackup="false" android:debuggable="true" android:theme="@android:style/Theme.DeviceDefault">
+        <activity android:name=".ZigTest" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

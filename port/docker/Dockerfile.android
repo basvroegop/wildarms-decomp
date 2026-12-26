@@ -1,14 +1,20 @@
-# The image for the first tries on Android (port/STUDY-ANDROID.md): zig, with the headers and names of Android's C library, and that library itself for qemu.
+# The image that compiles for Android (port/STUDY-ANDROID.md): zig, with the headers and names of Android's libraries, SDL2 for Android made with them, and Android's C library itself for qemu.
 #     docker build -t wildarms-android -f port/docker/Dockerfile.android port            (after wildarms-zig)
 # All of it is open source, and nothing of it wants terms accepted: neither Google's SDK nor its NDK is in it.
 FROM --platform=linux/arm64 redroid/redroid:13.0.0_64only-latest AS system
 
 FROM wildarms-zig
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates file && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl file && rm -rf /var/lib/apt/lists/*
 RUN git clone -q --depth 1 --filter=blob:none --sparse -b android-17.0.0_r2 https://android.googlesource.com/platform/bionic /tmp/bionic \
     && cd /tmp/bionic && git sparse-checkout set libc/include libc/kernel/uapi libc/kernel/android libm libdl
+COPY android/fetch.sh /opt/android/
+RUN bash /opt/android/fetch.sh /opt/android/more
 COPY android/kit.py android/crt.c /opt/android/
-RUN python3 /opt/android/kit.py /tmp/bionic 30 /opt/android && rm -r /tmp/bionic
+RUN python3 /opt/android/kit.py /tmp/bionic 30 /opt/android /opt/android/more && rm -r /tmp/bionic
+# SDL2: its library goes to /opt/android/sdl2/, with the Java that belongs to it and its licence
+ADD --checksum=sha256:24b574f71c87a763f50704bbb630cbe38298d544a1f890f099a4696b1d6beba4 https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-2.30.9.tar.gz /tmp/sdl.tar.gz
+COPY android/sdl2.sh /opt/android/
+RUN bash /opt/android/sdl2.sh /tmp/sdl.tar.gz /opt/android/sdl2 && rm /tmp/sdl.tar.gz
 # the parts of Android 13 that a program without a window needs, from the redroid project's build of Google's open source: the linker, the C library, the time zones
 COPY --from=system /system/apex/com.android.runtime /apex/com.android.runtime
 COPY --from=system /system/lib64/ld-android.so /system/lib64/libc++.so /system/lib64/liblog.so /system/lib64/

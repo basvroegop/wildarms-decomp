@@ -9,7 +9,7 @@
 
 #define SDL_MOST_FUNCTIONS( F )                                                                                     \
     F( Init ) F( GetError ) F( SetHint ) F( CreateWindow ) F( SetWindowFullscreen ) F( ShowCursor )                 \
-    F( CreateRenderer ) F( GetRendererInfo ) F( GetRendererOutputSize ) F( CreateTexture ) F( DestroyTexture )      \
+    F( CreateRenderer ) F( DestroyRenderer ) F( GetRendererInfo ) F( GetRendererOutputSize ) F( CreateTexture ) F( DestroyTexture )      \
     F( UpdateTexture ) F( SetTextureScaleMode ) F( SetRenderTarget ) F( SetRenderDrawColor ) F( RenderClear )       \
     F( RenderCopy ) F( RenderPresent ) F( PollEvent ) F( GameControllerOpen ) F( QuitSubSystem )                    \
     F( GameControllerClose ) F( GameControllerName ) F( GameControllerGetJoystick ) F( JoystickInstanceID )      \

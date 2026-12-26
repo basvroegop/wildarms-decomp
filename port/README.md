@@ -260,7 +260,19 @@ controllers, settings, save states, mods, maps, achievements. A package for Linu
     docker build -t wildarms-package64 -f port/package/Dockerfile64 port/package
     WILDARMS_IMAGE=wildarms-package64 port/pk port/package/make-linux64.sh         # build/port/Holmcross-linux64.tar.gz
 
-**With zig alone**, on a player's machine: "Setup" below. **For Android** the program compiles too, and plays the same without a window; there is no app yet: `STUDY-ANDROID.md`.
+**With zig alone**, on a player's machine: "Setup" below. **For Android**: below.
+
+### The app for Android
+
+A first one, for a device of one's own: the game is compiled in it, so **it is never passed on**. The plan, with what others would get in its place: `STUDY-ANDROID.md`. No device has run it yet.
+
+    IMAGE=wildarms-wasm    make -C port WASM=1
+    IMAGE=wildarms-android make -f port/wasm/host.mk HOST=android WASMTOOL=build/port/wasm/tools/wasmtool -j6
+    IMAGE=wildarms-apk     port/android/make-apk.sh           # build/android/holmcross.apk, looked through by check-apk.py; with "zigtest" the small app that tries zig on the device
+    IMAGE=wildarms-apk     port/android/thor.sh               # says its commands: pair, connect, install, disc, start, pictures, log, speed, zigtest ...
+
+SDL2's own activity starts the game as a library (`port/android/app/`). Everything of the player's lies in the app's folder, `Android/data/app.holmcross/files`: `disc/` for the disc image, `wildarms/` for saves, settings and log. While something else is on the screen the game and
+its sound stand still, and the picture is made anew if Android has thrown it away (`window.c`, `Clock_StandStill`; `deck.py window_away` plays that on Linux). The Back button opens the settings, as F1.
 
 ### The program for Windows
 
@@ -2203,8 +2215,8 @@ Ideas for after that, all optional: `WISHLIST.md`.
 
 - `port/docker/`: the build image `wildarms-port` (GCC 12, 32-bit SDL2, and for `achieve.py` curl and openssl); `port/pk` runs a command in it. `Dockerfile.test` adds a
   desktop for `deck.py`, `Dockerfile.windows` the compiler for Windows, `Dockerfile.wine` Wine for `windows.py`, `Dockerfile.wasm` what the 64-bit program needs,
-  `Dockerfile.zig` zig, for the one for Windows, `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac, `Dockerfile.android` one that knows Android.
-- `port/android/`: what zig lacks for Android, made of Android's open source; see `STUDY-ANDROID.md`.
+  `Dockerfile.zig` zig, for the one for Windows, `Dockerfile.test64` its desktop, `Dockerfile.mac` a compiler that knows a Mac, `Dockerfile.android` one that knows Android, `Dockerfile.apk` what makes and looks at an app, without Google's SDK.
+- `port/android/`: what zig lacks for Android, made of Android's open source, SDL2 for it, the app (`app/`), the test of zig in an app (`zigtest/`), and what makes, checks and sends them; see "The app for Android".
 - `port/names.txt`: where everything of the game lies in the console's memory ("Build and run").
 - `port/layout.ld`: where the variables lie (decision 3).
 - `port/include/psyq/`: the port's own headers in place of Sony's; its `README.md` says how to compare the two.

@@ -9,7 +9,7 @@
 //     SHIM_DRAW=none         drawing costs nothing, as with a graphics card, to see what the program itself needs
 //     SHIM_PICTURES=FILE     a line for each picture that the window gets: when, its size, its brightness
 //     SHIM_CONTROL=FIFO      takes lines while the program runs: plug [VENDOR PRODUCT NAME, the two numbers in hex],
-//                            unplug, button N 0|1, axis N VALUE
+//                            unplug, button N 0|1, axis N VALUE; away SECONDS 0|1: a phone shows something else for so long, and 1: the graphics are lost meanwhile
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
@@ -161,6 +161,35 @@ static void Present( SDL_Renderer *renderer )
     }
 }
 
+// As SDL2 has it on Android: the program is told, the sound stops, and the next look for events lasts until the game is shown again.
+static volatile int awayStep;
+static double       awaySeconds;
+static int          awayLost;
+
+static int Poll( SDL_Event *event )
+{
+    struct timespec until = { awaySeconds, ( awaySeconds - (int)awaySeconds ) * 1e9 };
+
+    switch ( awayStep ) {
+    case 1:
+        event->type = SDL_APP_DIDENTERBACKGROUND;
+        awayStep = 2;
+        return 1;
+    case 2:
+        SDL( PauseAudioDevice )( 2, 1 );                    // the first one that a program opens
+        nanosleep( &until, NULL );
+        SDL( PauseAudioDevice )( 2, 0 );
+        event->type = SDL_APP_DIDENTERFOREGROUND;
+        awayStep = awayLost ? 3 : 0;
+        return 1;
+    case 3:
+        event->type = SDL_RENDER_DEVICE_RESET;
+        awayStep = 0;
+        return 1;
+    }
+    return SDL( PollEvent )( event );
+}
+
 static int Update( SDL_Texture *texture, const SDL_Rect *rect, const void *dots, int pitch )
 {
     const unsigned char *p = dots;
@@ -208,6 +237,10 @@ static void *Control( void *path )
     unsigned        vendor, product;
 
     while ( fifo && fgets( line, sizeof( line ), fifo ) ) {
+        if ( sscanf( line, "away %lf %d", &awaySeconds, &awayLost ) == 2 ) {
+            awayStep = 1;
+            continue;
+        }
         SDL( LockJoysticks )();
         if ( !strcmp( line, "plug\n" ) ) {
             device = SDL( JoystickAttachVirtual )( SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 20, 0 );
@@ -255,6 +288,9 @@ void *dlsym( void *handle, const char *name )
     }
     if ( !strcmp( name, "SDL_RenderPresent" ) ) {
         return Present;
+    }
+    if ( !strcmp( name, "SDL_PollEvent" ) ) {
+        return Poll;
     }
     if ( !strcmp( name, "SDL_UpdateTexture" ) ) {
         return Update;

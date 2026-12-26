@@ -14,6 +14,8 @@ NAME picks checks by the start of their names; without one, all of them (about t
     window_buttons  how long a press takes at 40 Hz; a controller that comes late, goes with buttons held, comes back
     window_load     processor time and wake-ups per second in the field, a battle and a film
     window_sleep    stopped for some seconds, as the Deck stops a game: it goes on where it was, with its sound
+    window_away     a phone shows something else for some seconds: the game stands still, also in a film, a menu and fast forward, and
+                    goes on; also when the graphics are lost meanwhile
     window_end      told to end at any moment, also inside a save: at once, and the card is whole
 
 These need a desktop, which the image of port/docker/Dockerfile.test has (Dockerfile.test64 for the 64-bit program). Without it they are left out:
@@ -436,6 +438,49 @@ def window_sleep():
 
     runs = [('field', 6), ('field', 0.7), ('film', 6), ('film', 0.7)]
     return '; '.join(ThreadPoolExecutor(4).map(lambda r: one(*r), runs))
+
+
+def window_away():
+    """as Android tells it (port/sys/window.c, Seen)"""
+    def one(scene, pause, lost):
+        title = 'window_away-%s-%d%d' % (scene, pause, lost)
+        pictures = OUT / (title + '.pictures')
+        options = dict(hz=60, draw='none', pictures=pictures)
+        if scene == 'film':
+            game = Game(title, '--log=cd,sys', **options)
+            game.wait('film: picture 30 ', limit=60)
+        else:
+            game = walk(title, *(['--fast-forward=3'] if scene == 'fast' else []), **options)
+            time.sleep(8)
+            if scene == 'menu':
+                game.tell('plug')
+                time.sleep(1)
+                for value in 1, 0:                  # both sticks pressed
+                    game.tell('button 7 %d' % value)
+                    game.tell('button 8 %d' % value)
+                    time.sleep(0.3)
+                time.sleep(2)
+        start = game.tell('away %d %d' % (pause, lost))
+        back = game.wait('is seen again', start)
+        time.sleep(5)
+        _, log = game.end()
+        shown = [float(line.split()[0]) for line in pictures.read_text().splitlines()]
+        stood = [int(n) for n in re.findall(r'stood still for (\d+) vertical', log)]
+        assert len(stood) == 1 and abs(stood[0] - pause * 59.94) < 8, '%s: it stood still for %s' % (title, stood)
+        # the edges are when this test wrote and read, which other work on the machine puts off
+        assert not [when for when in shown if start + 0.3 < when < back - 0.2], title + ': pictures while nobody looks'
+        assert ('made anew' in log) == bool(lost), title + ': the graphics'
+        inside = sum(back < when < back + 1 for when in shown)
+        usual = 15 if scene == 'film' else 60
+        assert 0.85 * usual <= inside <= 1.1 * usual + 2, '%s: %d pictures in the first second' % (title, inside)
+        if scene == 'film':
+            behind = [int(at) - int(sector) for sector, at in
+                      re.findall(r'film: picture \d+ of sector (\d+) shown, the disc at (\d+)', log)]
+            assert len(behind) > 60 and max(behind) - min(behind) < 20, title + ': the film leaves its sound'
+        return '%s %d s: %d blanks left out, %d pictures in the second after' % (scene, pause, stood[0], inside)
+
+    runs = [('field', 4, 0), ('field', 1, 1), ('film', 4, 0), ('menu', 3, 1), ('fast', 3, 0)]
+    return '; '.join(ThreadPoolExecutor(5).map(lambda r: one(*r), runs))
 
 
 def window_end():
