@@ -332,7 +332,8 @@ def idle(job):
 
 # ===== 06: two screens =====
 
-BOTH = WIDE + ' --second=1240x1080 --second-screen --large-map=on --map-rooms=seen --map-chests=hidden --map-people --map-shops=all --map-count'
+BOTH = WIDE + ' --second=1240x1080 --second-screen --large-map=on --map-rooms=seen --map-chests=hidden --map-people --map-shops=all --map-count' \
+       ' --battery=76 --states=%s' % (WORK / 'two-states')
 
 
 def on_two(job, base, *moments):
