@@ -205,10 +205,13 @@ int  MusicList_On( void );
 void MusicList_Run( void );                         // ends the program
 double MusicLevel_Of( const char *name );           // how loud "tune-DCE85F3C" is, in LUFS; LOUDNESS_NONE (loudness.h): no such piece (musiclevels.c)
 
-// modmaker.c
+// modmaker.c; DiscFiles_: discfiles.c
 int  ModMaker_ChooseNew( const char *name );         // --new-mod=NAME: a folder with a mod that works, to begin with
 int  ModMaker_WantsNew( void );
 int  ModMaker_WriteNew( void );                     // for the program's exit
+int  DiscFiles_Choose( const char *path );          // --disc-files=FOLDER: the files of the disc, for who wants to change one
+int  DiscFiles_On( void );
+int  DiscFiles_Run( void );                         // for the program's exit
 int  ModMusic_Choose( const char *text );           // --mod-music=MOD:FOLDER: all music that a mod brings, as WAV files
 int  ModMusic_On( void );
 int  ModMusic_Run( void );                          // for the program's exit

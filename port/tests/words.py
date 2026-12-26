@@ -38,6 +38,7 @@ WASM = music.WASM
 WINDOWS = os.environ.get('WINDOWS', 'build/port/windows/wildarms.exe')
 POOL = ThreadPoolExecutor(int(os.environ.get('JOBS', 5)))
 SCRIPT = 0x80110630                                 # workBuffer: free while the party is on a map
+IN_FILE = 0x80011420 - 0x800                       # what an address of WILDARMS.EXE is more than the place in the file
 WAIT, CLEAR, LINE = b'\x10', b'\x0c', b'\r'
 
 
@@ -59,6 +60,15 @@ def mod(title, *pairs):
 def pokes(at, data):
     data += bytes(-len(data) % 4)
     return ''.join('poke 0x%08x:4 = 0x%x\n' % (at + i, int.from_bytes(data[i:i + 4], 'little')) for i in range(0, len(data), 4))
+
+
+def pokes_of(at, new, data):
+    """the same for a place in the program that is not at a whole word"""
+    first = at & ~3
+    size = (at + len(new) + 3 & ~3) - first
+    old = bytearray(data[first - IN_FILE:][:size])
+    old[at - first:at - first + len(new)] = new
+    return pokes(first, bytes(old))
 
 
 def says(text):
@@ -162,13 +172,24 @@ def called():
     jobs = [('called-with', call + pages(b'\x050 and Zepet: \x050', 1), '--mods=%s' % folder, '--mod=words'), ('called-wanted', call + pages(b'\x050 and Gepetto: \x050', 1))]
     jobs += [('called-%s-%s' % (name, one), script, *more) for name, script in (('fight', fight), ('status', status))
              for one, more in (('with', ('--mods=%s' % folder, '--mod=words')), ('wanted', ()))]
+    # an ARM as the game calls it, and one that the player has given a name
+    data = mods.disc.read(mods.EXE)
+    arm = int.from_bytes(data[0x80015dd0 - IN_FILE:][:4], 'little') + 1        # armNames[0], behind its first byte
+    old = data[arm - IN_FILE:].split(b'\0')[0].decode()
+    renamed, page = fresh('arms-mods'), 'wait 60\npress triangle\nuntil running & 4\nwait 40\npress down\npress cross\nwait 40\npress cross\nwait 40\nshot $name.png\n'
+    (renamed / 'words').mkdir()
+    (renamed / 'words/mod.txt').write_text('text "%s" = "Fist"\ntext Zepet = Gepetto\n' % old)
+    ours, new = ('--mods=%s' % renamed, '--mod=words'), lambda name: pokes_of(arm, name + bytes(len(old) + 1 - len(name)), data)
+    jobs += [('called-arm-with', page, *ours), ('called-arm-wanted', new(b'Fist') + page), ('called-own-with', new(b'Zepet') + page, *ours), ('called-own-wanted', new(b'Zepet') + page)]
     list(POOL.map(lambda job: play(*job), jobs))
+    compare.sheet(OUT / 'sheet-called.png', 4, *(OUT / ('called-%s.png' % name) for name in ('arm-with', 'own-with', 'fight-with-one', 'status-with-party')))
+    assert (OUT / 'called-arm-with.png').read_bytes() != (OUT / 'called-own-with.png').read_bytes()
     count = 0
     for one in sorted(OUT.glob('called-*with*.png')):
         same(one, OUT / one.name.replace('with', 'wanted'))
         count += 1
-    assert count == 6, count
-    return 'a player who calls somebody Zepet: %d pictures of the box, the menu and a battle show that name' % count
+    assert count == 8, count
+    return 'a player who calls somebody Zepet: %d pictures of the box, the menu and a battle show that name, and an ARM has the word only as long as nobody has named it' % count
 
 
 # ===== States, and nothing of the mod in the game's memory =====

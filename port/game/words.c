@@ -8,12 +8,14 @@
 // - Menu_DrawText and Menu_LoadText draw a line at once, and the queue for the video memory keeps the game's own address of it;
 // - Menu_Printf puts names and numbers together: here behind its Sys_VSprintf, in a buffer that every call fills anew.
 //
-// The names that the player has given stay as they are, also when one of them is such a word.
+// The names that the player has given stay as they are, also when one of them is such a word: those of the characters, and of an ARM, a Fast Draw or a spell
+// that is no longer called as on the disc.
 #include "common.h"
 #include <memory.h>
 #include <strings.h>
 #include "main/main.h"
 #include "../sys/modwords.h"
+#include "mapview.h"
 #include "state.h"
 
 #define BOXES           4                       // of the list of text boxes; the game never has more than two
@@ -22,6 +24,10 @@
 #define PRINT_ROOM      0x140                   // printfText
 #define SPRITES         500                     // letters of one picture (textSprtPool), and how many of them stay for the game's own texts
 #define SPRITES_LEFT    100
+#define PROGRAM         "\\EXE\\WILDARMS.EXE;1"
+#define TABLES          0x80011420              // the game's names and tables: from the program's first byte in memory,
+#define TABLES_BYTES    0xD100
+#define TABLES_AT       0x800                   // and in the file
 #define FIRST_OF_MENU   0x801B0000              // UT0.OVR: what it prints with %s are the names in saves and of files
 
 extern __typeof__( Menu_TypeText )      __real_Menu_TypeText;
@@ -36,11 +42,28 @@ STATE_OUT( "used within one call", copies, line, arguments );
 
 static const char *const    party[] = { charNames[0], charNames[1], charNames[2], charNames[3], NULL };
 
+// Whether a name in the game's tables is another than the disc has there: the player has given it, or it comes from the save.
+static int IsRenamed( const char *at )
+{
+    static char tables[TABLES_BYTES + 1];
+    static int  isRead;
+    STATE_OUT( "of the disc", tables, isRead );
+    u32         place = (u32)at - TABLES;
+
+    if ( place >= TABLES_BYTES ) {
+        return 0;
+    }
+    if ( !isRead ) {
+        isRead = Disc_ReadPart( PROGRAM, TABLES_AT, tables, TABLES_BYTES ) ? 1 : -1;
+    }
+    return isRead > 0 && memcmp( at, tables + place, strlen( at ) + 1 ) != 0;
+}
+
 static int IsPlayers( const void *text )
 {
     const char *at = text;
 
-    return ( at >= charNames[0] && at < charNames[4] ) || ( at >= nameText && at < nameText + sizeof( nameText ) );
+    return IsRenamed( at ) || ( at >= charNames[0] && at < charNames[4] ) || ( at >= nameText && at < nameText + sizeof( nameText ) );
 }
 
 static int IsOurs( const void *text )

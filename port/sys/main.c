@@ -176,6 +176,7 @@ static void Usage( void )
         "  --list-music     only names the pieces of the game's music, for a mod with other music: how long they are, where they\n"
         "                   repeat, and where they are heard; --list-music=FOLDER also writes each to a WAV file there\n"
         "  --new-mod=NAME   only makes a new mod in the folder, which works and says how it goes on (MODDING.md)\n"
+        "  --disc-files=FOLDER   only writes the files of the disc there, but for films and speech, to make a patch for one\n"
         "  --mod-music=MOD:FOLDER   only writes the music that a mod takes from another disc to WAV files, to listen to\n"
         "These win over the file of the settings:\n"
         "  --fullscreen, --no-fullscreen   the full screen (the default in a package) or a window (F11)\n"
@@ -310,6 +311,7 @@ int main( int argc, char **argv )
         } else if ( !strncmp( a, "--list-music=", 13 ) && a[13] && MusicList_Choose( a + 13 ) ) {
             wantWindow = 0;
         } else if ( !strncmp( a, "--new-mod=", 10 ) && ModMaker_ChooseNew( a + 10 ) ) {
+        } else if ( !strncmp( a, "--disc-files=", 13 ) && DiscFiles_Choose( a + 13 ) ) {
         } else if ( !strncmp( a, "--mod-music=", 12 ) && ModMusic_Choose( a + 12 ) ) {
         } else if ( !strcmp( a, "--no-sound" ) ) {
             soundOff = 1;
@@ -358,6 +360,10 @@ int main( int argc, char **argv )
             Disc_Open( disc ? disc : Package_FindDisc() );
         }
         return ModMusic_On() ? ModMusic_Run() : ModMaker_WriteNew();
+    }
+    if ( DiscFiles_On() ) {
+        Disc_Open( disc ? disc : Package_FindDisc() );
+        return DiscFiles_Run();
     }
     if ( checkMods ) {
         Mods_Init( 1 );
