@@ -127,6 +127,11 @@ void SsSetStereo( void )
     mono = 0;
 }
 
+int Voice_IsMono( void )
+{
+    return mono;
+}
+
 // The first "serial" input of the chip is the disc.
 void SsSetSerialAttr( char serial, char attribute, char mode )
 {
@@ -464,6 +469,24 @@ static int              silentAt;
 static u_short          pitches[192];               // an octave in steps of a sixteenth of a semitone
 static int              holdPedal;                  // added to a release: slower
 
+// The voices of a tune that a file of a mod plays instead of (port/sys/music.c). A voice becomes one of them, or stops being one, at the moment
+// when the chip begins the new note.
+static u_long           leftOut;
+
+STATE_OUT( "which tunes have such a file: found again with the first tick", leftOut );
+
+static void LeaveOut( u_long which )
+{
+    int i;
+
+    for ( i = 0; i < SPU_VOICES; i++ ) {
+        if ( which >> i & 1 ) {
+            leftOut = Sequence_IsLeft( voices[i].sequence ) ? leftOut | 1 << i : leftOut & ~( 1 << i );
+        }
+    }
+    Spu_Leave( leftOut );
+}
+
 static void WriteBoth( int reg, u_long bits )
 {
     Spu_Set( reg, bits & 0xFFFF );
@@ -510,6 +533,7 @@ static void Flush( void )
     keyOn &= ~keyOff;
     WriteBoth( SPU_KEY_OFF, keyOff );
     WriteBoth( SPU_KEY_ON, keyOn );
+    LeaveOut( keyOn );
     WriteBoth( SPU_ECHO_VOICES, echoes );
     keyOff = keyOn = 0;
 }
@@ -926,6 +950,8 @@ void SsStart( void )
 void Music_TakenUp( void )
 {
     Sound_SetTick( isTicking ? SsSeqCalledTbyT : 0 );
+    Sequence_TakenUp();
+    LeaveOut( ~keyOn );
 }
 
 /* ===== Save states (state.h) ===== */

@@ -103,6 +103,7 @@ static void *AreaAt( int area )
 /* ===== The parts ===== */
 
 #define JUMPS       "jumps"                         // jump_t
+#define MUSIC       "music"                         // the files of a mod that play (music.c); only in states that were made while one did
 #define PROGRESS    "achievements"                  // the library's own (achieve.c); only in states that were made with it on
 
 // Parts that were laid out in another way before: what makes today's out of such a one, so that the states of then can still be taken up. When
@@ -248,6 +249,7 @@ void State_KeepIn( stateBody_t *to )
     const statePart_t   *part;
     unsigned            began = Clock_Microseconds(), count;
     unsigned char       *memory, *maps;
+    int                 music;
     when_t              *when;
     int                 i;
 
@@ -265,6 +267,10 @@ void State_KeepIn( stateBody_t *to )
         if ( part->kind != STATE_IS_OUT ) {
             memcpy( AddChunk( to, PartName( part ), part->kind, part->version, part->size ), PartAt( part ), part->size );
         }
+    }
+    music = Music_Keep( NULL );
+    if ( music ) {
+        Music_Keep( AddChunk( to, MUSIC, STATE_IS_PART, 1, music ) );
     }
     Sound_Unlock();
     count = Seen_Keep( &maps );
@@ -375,7 +381,10 @@ const char *State_TakeFrom( const stateBody_t *from )
     Module_GiveJumps( (unsigned char *)RAM_BASE, (const jump_t *)( chunk + 1 ), chunk->size / sizeof( jump_t ) );
     TakeParts( from );
     Clock_GoOnFrom( when->blank );
+    chunk = State_FindChunk( from, MUSIC );
+    Music_GiveKept( chunk && chunk->version == 1 ? chunk + 1 : NULL, chunk ? chunk->size : 0 );
     Music_TakenUp();
+    Stream_TakenUp();
     Sound_TakenUp();
     Sound_Unlock();
     chunk = State_FindChunk( from, "seen maps" );

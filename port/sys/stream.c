@@ -7,6 +7,7 @@
 // The sectors have 37800 or 18900 samples a second. The drive brings them to 44100 with a table of its own; here a
 // sinc with a window does that, of the same length or so.
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -24,11 +25,15 @@
 #define CODING_HALF_RATE    0x04            // 18900
 #define CODING_8_BITS       0x10
 
+#define NEARLY_NONE         32              // sectors: a channel's first one is one of the first few of a file
 #define AHEAD               256             // sectors the system is asked to read ahead: under two seconds
 
 static int      playing, position;          // the next sector to pass
 static int      held;                       // Stream_Hold
 static int      wantFilter, wantFile, wantChannel;
+static int      pieceFile, pieceChannel;    // which one of them sounds, -1: not known yet
+static int      isReplaced;                 // by a file of a mod (music.c): the disc plays on without being heard
+static int      isTakenUp;                  // it goes on in the middle, from a save state
 static int      sectorSamples;              // of sound between two sectors
 static int      untilSector;
 
@@ -145,6 +150,35 @@ static void UnpackSector( const unsigned char *data, int coding )
     }
 }
 
+// A piece begins, or it is known now which one: "disc-M00-1" is channel 1 of M00.IXA.
+static void BeginPiece( int file, int channel )
+{
+    char        name[80];
+    const char  *path;
+    int         first = 0, i, played;
+
+    pieceFile = file;
+    pieceChannel = channel;
+    isReplaced = 0;
+    path = Music_HasAny() ? Disc_FileAt( position - 1, &first ) : NULL;
+    if ( path ) {
+        path = strrchr( path, '\\' ) ? strrchr( path, '\\' ) + 1 : path;
+        snprintf( name, sizeof( name ), "disc-%.*s", (int)strcspn( path, "." ), path );
+        for ( i = 0; name[i]; i++ ) {
+            name[i] = i < 5 || ( name[i] >= '0' && name[i] <= '9' ) || ( name[i] >= 'A' && name[i] <= 'Z' ) ? name[i] : '_';
+        }
+        snprintf( name + i, sizeof( name ) - i, "-%d", channel );
+        played = ( position - 1 - first ) * sectorSamples;
+        Music_SetGain( MUSIC_DISC, 1, 1, 0 );   // the game's volume comes behind this
+        if ( isTakenUp ) {
+            isReplaced = Music_GoOn( MUSIC_DISC, name, played );
+        } else {
+            isReplaced = Music_Start( MUSIC_DISC, name, played < NEARLY_NONE * sectorSamples ? 0 : played );
+        }
+    }
+    isTakenUp = 0;
+}
+
 static void PassSector( void )
 {
     unsigned char       raw[RAW_SECTOR_BYTES];
@@ -155,6 +189,9 @@ static void PassSector( void )
     }
     if ( Disc_ReadRaw( position++, raw ) && head[2] & KIND_SOUND
          && ( !wantFilter || ( head[0] == wantFile && head[1] == wantChannel ) ) ) {
+        if ( pieceFile < 0 || ( wantFilter && ( head[0] != pieceFile || head[1] != pieceChannel ) ) ) {
+            BeginPiece( head[0], head[1] );
+        }
         UnpackSector( &raw[SOUND_DATA], head[3] );
     }
 }
@@ -178,6 +215,8 @@ void Stream_Start( int sector, int sectorsPerSecond )
     position = sector;
     sectorSamples = SOUND_RATE / sectorsPerSecond;
     untilSector = 0;
+    pieceFile = -1;
+    isTakenUp = 0;
     waitingCount = 0;
     phase = 0;
     memset( past, 0, sizeof( past ) );
@@ -190,6 +229,7 @@ void Stream_Stop( void )
     Sound_Lock();
     playing = 0;
     waitingCount = 0;
+    Music_Stop( MUSIC_DISC );
     Sound_Unlock();
 }
 
@@ -197,6 +237,7 @@ void Stream_Hold( int on )
 {
     Sound_Lock();
     held = on;
+    Music_Hold( MUSIC_DISC, on );
     Sound_Unlock();
 }
 
@@ -210,8 +251,37 @@ int Stream_Sector( void )
     return at;
 }
 
+// Another game is taken up. Called locked.
+void Stream_TakenUp( void )
+{
+    pieceFile = -1;
+    isReplaced = 0;
+    isTakenUp = 1;
+}
+
+// The file's samples in the place of the disc's.
+static void Replace( short *out, int count )
+{
+    int sum[256], n, i;
+
+    for ( ; count > 0; count -= n, out += n * 2 ) {
+        n = count < 128 ? count : 128;
+        memset( sum, 0, n * 2 * sizeof( sum[0] ) );
+        Music_Render( MUSIC_DISC, sum, n );
+        for ( i = 0; i < n * 2; i++ ) {
+            out[i] = sum[i] > 32767 ? 32767 : sum[i] < -32768 ? -32768 : sum[i];
+        }
+    }
+    if ( Music_HasFailed( MUSIC_DISC ) ) {
+        Music_Stop( MUSIC_DISC );
+        isReplaced = 0;
+    }
+}
+
 void Stream_Render( short *out, int count )
 {
+    short       *start = out;
+    int         all = count;
     static int  end[2];                     // the last sample, 256 times as fine
     STATE_PART( 1, end );
 
@@ -234,10 +304,14 @@ void Stream_Render( short *out, int count )
             out[1] = end[1] / 256;
         }
     }
+    if ( isReplaced ) {
+        Replace( start, all );
+    }
 }
 
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, playing, position, wantFilter, wantFile, wantChannel, sectorSamples, untilSector, past, phase, waiting, waitingFirst, waitingCount, last );
 STATE_OUT( "a table, made at the start", weights );
+STATE_OUT( "which piece it is; found again with the next sector (Stream_TakenUp)", pieceFile, pieceChannel, isReplaced, isTakenUp );
 STATE_OUT( "of the port's own screens: a state can be made while one is open", held );

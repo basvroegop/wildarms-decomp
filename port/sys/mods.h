@@ -3,6 +3,7 @@
 #define SYS_MODS_H
 
 #include "layer.h"
+#include "music.h"
 
 /* ===== What is in a mod (modcontent.c, modcheck.c) ===== */
 
@@ -12,19 +13,23 @@ typedef struct {                                // a file that the disc has at a
     unsigned        size;
 } moved_t;
 
-typedef struct {
+typedef struct content_s {
     layer_t         layer;                      // of the raw image: only bytes that are really others, sectors' check bytes left out
     moved_t         *moved;
     int             movedCount;
     unsigned        added;                      // sectors behind the disc
     unsigned        changed;                    // bytes
-    unsigned        sum;                        // the same for the same mod, wherever it lies and whatever it is called
+    unsigned        sum;                        // the same for the same mod, wherever it lies and whatever it is called; 0: it changes nothing of the disc
+    musicPiece_t    *music;                     // the pieces that it has a sound file for (modmusic.c)
+    int             musicCount;
+    unsigned        musicSum;
     int             isWhole;                    // it puts the files of the disc in other places: it works only alone
     int             users;
     char            kind[24];                   // "PPF 3"
     char            about[200];                 // what it says of itself, in the letters of the game's font
     char            wrong[160];                 // why it cannot be used, or ""
     char            note[160];                  // what the player should know of it all the same, or ""
+    char            musicNote[260];             // the same of its music
 } content_t;
 
 typedef struct {
@@ -38,7 +43,8 @@ void Content_Drop( content_t *of );                                     // its l
 
 enum { NO_MOD, MOD_FOR_DISC, MOD_FOR_FILE, MOD_FILE, MOD_FOLDER, MOD_UNREADABLE };
 int  Content_KindOf( const char *path, const char *name );              // what a file or a folder is, as far as a short look tells
-int  Content_Overlaps( const content_t *one, const content_t *other );  // whether they want different bytes at one place
+int  Content_ChangesDisc( const content_t *of );                        // 0: it only has music
+int  Content_Overlaps( const content_t *one, const content_t *other );  // whether they want different bytes at one place, or one piece of music
 int  Content_Join( content_t *const *all, int count, joined_t *to );    // in this order, the last one wins; 0: no memory. The contents have to stay
 void Joined_Free( joined_t *of );
 int  Content_Refuse( content_t *of, const char *format, ... ) __attribute__(( format( printf, 2, 3 ) ));    // 0; only the first reason counts
@@ -79,7 +85,7 @@ int  Mods_OverlapsWith( int number );           // another one that is on, or -1
 /* ===== The ones in force ===== */
 
 void Mods_NamesInForce( char *to, unsigned size );      // "" when there are none
-unsigned Mods_Sum( void );                      // of what they are, in their order; 0: there are none
+unsigned Mods_Sum( void );                      // of what they do to the disc, in their order; 0: nothing. Music is no part of it: a state goes on without
 void Mods_AskAnew( void );                      // the game begins anew with those that are on
 void Mods_Frame( void );                        // of the game's, at a moment when a program may start: does so. May not return
 void Mods_SayStop( char *text, unsigned size ); // adds to the text of a stop which mods were on

@@ -225,7 +225,13 @@ static void DrawOpened( int frame )
     SetMenu_DrawText( LIST_X + 14, y, HEADING_COLOUR, name );
     y += LINE_H;
     if ( !*in->wrong ) {
-        snprintf( text, sizeof( text ), "%s, %u bytes changed", in->kind, in->changed );
+        if ( !in->musicCount ) {
+            snprintf( text, sizeof( text ), "%s, %u bytes changed", in->kind, in->changed );
+        } else if ( Content_ChangesDisc( in ) ) {
+            snprintf( text, sizeof( text ), "%s, %u bytes, music: %d", in->kind, in->changed, in->musicCount );
+        } else {
+            snprintf( text, sizeof( text ), "Music for %d piece%s of the game", in->musicCount, in->musicCount == 1 ? "" : "s" );
+        }
         SetMenu_DrawText( LIST_X + 14, y, WHITE, text );
         y += LINE_H;
     }
@@ -245,6 +251,8 @@ static void DrawOpened( int frame )
             y += LINE_H * SetMenu_DrawLines( LIST_X + 14, y, ROOM, LETTERS - 1, "It brings a whole disc of its own, so it only works alone." );
         }
         y += LINE_H * SetMenu_DrawLines( LIST_X + 14, y, ROOM, LETTERS - 1, in->note );
+        Achieve_Letters( text, sizeof( text ), in->musicNote );
+        y += LINE_H * SetMenu_DrawLines( LIST_X + 14, y, ROOM, LETTERS - 1, text );
     }
     if ( *in->about ) {
         y += 4;

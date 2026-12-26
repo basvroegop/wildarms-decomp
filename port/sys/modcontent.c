@@ -203,8 +203,12 @@ static int KindOfFile( const char *path, const char *name )
 static int FolderHasParts( const char *path, int depth )
 {
     found_t *list;
-    int     count = Folder_List( path, &list ), i, has = 0;
+    int     count, i, has = Music_IsFolder( strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path ) && Music_FolderHasAny( path );
 
+    if ( has ) {
+        return 1;
+    }
+    count = Folder_List( path, &list );
     for ( i = 0; i < count && !has; i++ ) {
         int kind = list[i].isFolder ? NO_MOD : KindOfFile( list[i].path, list[i].name );
 
@@ -459,6 +463,9 @@ static int LoadFolder( content_t *to, const char *path, int depth )
     found_t *list;
     int     count = Folder_List( path, &list ), i, done = count >= 0 || NoRead( to );
 
+    if ( done && Music_IsFolder( strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path ) ) {
+        Music_LoadFolder( to, path );
+    }
     for ( i = 0; i < count && done; i++ ) {
         int kind = list[i].isFolder ? MOD_FOLDER : KindOfFile( list[i].path, list[i].name );
 
@@ -649,6 +656,20 @@ static void SumUp( content_t *of )
     }
 }
 
+int Content_ChangesDisc( const content_t *of )
+{
+    return of->changed || of->movedCount;
+}
+
+static void DropMusic( content_t *of )
+{
+    while ( of->musicCount ) {
+        free( of->music[--of->musicCount].path );
+    }
+    free( of->music );
+    of->music = NULL;
+}
+
 content_t *Content_Load( const char *path, const char *name )
 {
     content_t   *of = calloc( 1, sizeof( *of ) );
@@ -673,7 +694,11 @@ content_t *Content_Load( const char *path, const char *name )
     done = done && KeepDifferences( of );
     if ( done ) {
         SumUp( of );
-        if ( !of->changed && !of->movedCount ) {
+        if ( !Content_ChangesDisc( of ) && of->musicCount ) {
+            strcpy( of->kind, "Music" );
+        } else if ( !Content_ChangesDisc( of ) && *of->musicNote ) {
+            Content_Refuse( of, "%s", of->musicNote );
+        } else if ( !Content_ChangesDisc( of ) ) {
             Content_Refuse( of, S_ISDIR( st.st_mode ) ? "Nothing in this folder is different from the disc. Files go by their names on it, as CDSTG.BIN."
                                                       : "It changes nothing of this disc." );
         } else {
@@ -685,6 +710,7 @@ content_t *Content_Load( const char *path, const char *name )
         free( of->moved );
         of->moved = NULL;
         of->movedCount = 0;
+        DropMusic( of );
     }
     return of;
 }
@@ -694,6 +720,7 @@ void Content_Drop( content_t *of )
     if ( of && !--of->users ) {
         Layer_Free( &of->layer );
         free( of->moved );
+        DropMusic( of );
         free( of );
     }
 }
@@ -797,12 +824,29 @@ static int MovesApart( const content_t *one, const content_t *other )
     return 0;
 }
 
+static int ShareMusic( const content_t *one, const content_t *other )
+{
+    int i, k;
+
+    for ( i = 0; i < one->musicCount; i++ ) {
+        for ( k = 0; k < other->musicCount; k++ ) {
+            if ( !strcmp( one->music[i].name, other->music[k].name ) ) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 int Content_Overlaps( const content_t *one, const content_t *other )
 {
     const pieces_t  *a = &one->layer.pieces, *b = &other->layer.pieces;
     unsigned        i = 0, k = 0, image = Disc_ImageSize();
     unsigned char   old[1024], first[1024], second[1024];
 
+    if ( ShareMusic( one, other ) ) {
+        return 1;
+    }
     if ( MovesApart( one, other ) || MovesApart( other, one ) ) {
         return 1;
     }

@@ -42,6 +42,9 @@ ifdef WINDOWS
 include port/windows.mk
 endif
 
+# stb_vorbis, which reads Ogg Vorbis: without what is not used, and without its checks of itself, as a broken file is no reason to stop
+STB_FLAGS := -DSTB_VORBIS_NO_PUSHDATA_API -DSTB_VORBIS_NO_INTEGER_CONVERSION -DSTB_VORBIS_NO_COMMENTS -DSTB_VORBIS_MAX_CHANNELS=2 -DNDEBUG
+
 MODULES := boot opening main ut0 $(shell seq -f 'cdef%02g' 0 12) $(shell seq -f 'cdgd%02g' 0 20) \
            $(shell printf 'cdstg%03d ' $$(seq 0 24) $$(seq 26 127))
 LIST    := port/names.txt
@@ -87,6 +90,11 @@ SYS_O    := $(patsubst port/%.c,$(OUT)/%.o,$(HOST_C)) \
 RC_CFLAGS := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g -w -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer \
     -DRC_DISABLE_LUA -DRC_HASH_NO_ROM -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -Iport/rcheevos/include -Iport/rcheevos/src
 RC_O      := $(patsubst port/%.c,$(OUT)/%.o,$(wildcard port/rcheevos/src/*.c port/rcheevos/src/*/*.c))
+
+# stb_vorbis (port/stb/PORT.txt), for port/sys/soundfile.c
+STB_CFLAGS := -std=gnu11 -D_FILE_OFFSET_BITS=64 -O2 -g -w -fwrapv -fno-strict-aliasing -fno-pic -fno-pie -fno-omit-frame-pointer \
+    -msse2 -mfpmath=sse -mstackrealign $(STB_FLAGS)
+STB_O      := $(OUT)/stb/stb_vorbis.o
 
 all: $(PROGRAM) $(OUT)/tools/wavcheck
 
@@ -156,6 +164,15 @@ $(OUT)/rcheevos/%.o: port/rcheevos/%.c $(wildcard port/rcheevos/include/*.h port
 	@echo "CC $<"
 	@$(CC) $(RC_CFLAGS) -c -o $@ $<
 
+$(OUT)/stb/%.o: port/stb/%.c port/Makefile
+	@mkdir -p $(@D)
+	@echo "CC $<"
+	@$(CC) $(STB_CFLAGS) -c -o $@ $<
+
+$(OUT)/sys/soundfile.o: SYS_CFLAGS += $(STB_FLAGS)
+$(OUT)/sys/soundfile.o: port/stb/stb_vorbis.c
+$(OUT)/sys/musicfeed.o: SYS_CFLAGS += -msse2 -mfpmath=sse -mstackrealign
+
 $(OUT)/sys/%.o: port/sys/%.S port/Makefile
 	@mkdir -p $(@D)
 	@$(CC) -c -o $@ $<
@@ -198,14 +215,14 @@ CHECK_LAYOUT = $(NM) -n $@ | awk -v lead='$(LEAD)' -v end=$(LOW_END) '\
 LDFLAGS := -no-pie -Wl,-z,now -T port/layout.ld -Wl,-Ttext-segment=0x400000 -Wl,--gc-sections -Wl,-Map=$(OUT)/wildarms.map -Wl,-z,noexecstack \
     $(WRAPPED:%=-Wl,--wrap=%)
 
-$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(RC_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/stateless.txt port/stateparts.txt port/Makefile
+$(OUT)/wildarms: $(GAME_O) $(PORTGAME_O) $(PSYQ_O) $(SYS_O) $(RC_O) $(STB_O) $(OUT)/modules.o $(OUT)/missing.o port/layout.ld port/stateless.txt port/stateparts.txt port/Makefile
 	@objdump -ht $(GAME_O) $(PORTGAME_O) $(PSYQ_O) | awk '/file format/ { file = $$1 } \
 	    ( $$2 ~ /^\.(data|bss)($$|\.)/ && $$2 !~ /rel\.ro/ && $$3 !~ /^0*$$/ ) || / \*COM\*/ { print file, $$0; bad = 1 } \
 	    END { if ( bad ) print "variables that no program start makes new (RENAME_DATA)"; exit bad }'
 	@printf '%s\n' $(filter %.o,$^) > $(OUT)/objects.txt
 	$(CC) $(LDFLAGS) -o $@ @$(OUT)/objects.txt -lm -ldl -pthread
 	@$(CHECK_LAYOUT)
-	@$(if $(ZEROES),:,$(MODTOOL) states) port/stateless.txt $(filter-out $(RC_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
+	@$(if $(ZEROES),:,$(MODTOOL) states) port/stateless.txt $(filter-out $(RC_O) $(STB_O) $(OUT)/modules.o $(OUT)/missing.o,$(filter %.o,$^))
 	@$@ --state-parts | port/tools/stateparts.py port/stateparts.txt $(ADD_PARTS)
 	@cat $(OUT)/*/src/*/*.sizes 2>/dev/null | sort -u > $(OUT)/sizes.txt; if [ -s $(OUT)/sizes.txt ]; then echo "types laid out differently:"; cat $(OUT)/sizes.txt; fi
 
