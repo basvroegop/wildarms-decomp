@@ -20,6 +20,11 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
     gone        it goes away while the game runs, and comes back with other sizes: when it is gone everything is above
     title       the logos, the film and the title have the name only
+    touch       a finger gives the orders of a turn on the menu below: the commands are the same as with the buttons
+    windows     and goes through the windows of the first ring: the formation, Equip, Auto Battle
+    dead        one that lies at the rim, stays too long, slides away or comes where nothing is asked does nothing, and the buttons work beside it. In between the
+                port's own menu opens and closes
+    buttons     the speed, the save states, quick save and quick load below, on a map and in a battle
     pace        by the real clock, one game after the other: how even the pictures above come without it and with it, and how long the game's thread is kept.
                 It says how it is, for that hangs on the machine
     desk        on a desktop (the image wildarms-test, port/tests/deck.py): a window of its own with the picture in it. The game's own window has the keyboard, and
@@ -146,7 +151,8 @@ def above():
     off, on = both('won', WEAK)
     for name in 'message', 'won1', 'won2':
         assert outside(off[name]) == outside(on[name]), name + ': not only the party\'s box has gone'
-        assert len(colours(part(on[name + '-lower'], 40, 74))) == 1, name + ': there is something between the cards'
+        between = [row[len(row) // 12 * 3:len(row) // 12 * 9] for row in part(on[name + '-lower'], 40, 74)]
+        assert len(colours(between)) == 1, name + ': there is something between the cards and the buttons'
     return '%d pictures are the same with it; in a battle the menu is below and gone above; the arrow, the numbers, messages and spoils are above' % count
 
 
@@ -309,6 +315,39 @@ def sizes():
     return 'a map and a battle at ' + ', '.join(every)
 
 
+# ===== A finger on it =====
+
+def touch():
+    def one(fingers):
+        run('touch%d' % fingers, 'touch', *ON, fingers=fingers, **FOUR)
+        return re.findall(r'play: (btlCtx.*)', (OUT / ('touch%d.log' % fingers)).read_text())
+
+    given, wanted = POOL.map(one, (1, 0))
+    assert given == wanted and len(given) == 1, 'by the finger %s, by the buttons %s' % (given, wanted)
+    return 'the same three commands as with the buttons'
+
+
+def windows():
+    found = run('windows', 'touchwins', *ON, **FOUR)
+    return '%d pictures, a new order of the party, and the way back out of each' % len(found)
+
+
+def dead():
+    run('dead', 'touchdead', *ON, **FOUR)
+    return 'nothing chosen by eight that should not, and the buttons work'
+
+
+def buttons():
+    folder = OUT / 'buttons-states'
+    shutil.rmtree(folder, ignore_errors=True)
+    found = run('buttons', 'touchrow', *ON, '--states=%s' % folder, **FOUR)
+    log = [line for line in re.findall(r'(?:sys|play:|port) +(on the map|in a battle|end$|quick: (?:Quick|No|Not|Look).*|battle speed.*|settings: the menu opens.*)', (OUT / 'buttons.log').read_text(), re.M)]
+    assert log == ['on the map', 'quick: Quick saved', 'quick: Quick loaded', 'settings: the menu opens, page Save states', 'in a battle', 'battle speed: 2 x', 'battle speed: 3 x', 'quick: Quick saved',
+                   'end'], log
+    assert part(found['fast-lower'], 0, 2) != part(found['map-lower'], 0, 2) and part(found['usual-lower'], 0, 2) == part(found['map-lower'], 0, 2), 'the speed is not shown'
+    return 'fast forward although it was "Off", 3 x in a battle, saved, loaded, the page'
+
+
 def gone():
     sizes_ = {}
     for title_, options in ('gone', ON), ('gone-off', (THOR,)):
@@ -382,7 +421,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, sizes, gone, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, walk, sides, rests, dark, row, sizes, touch, windows, dead, buttons, gone, title, pace, desk]
 
 
 def main():

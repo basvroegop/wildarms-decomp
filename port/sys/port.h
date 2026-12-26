@@ -311,6 +311,7 @@ int  Press_Counts( press_t *press, unsigned held, unsigned own );
 int  Forward_FoundButton( void );                   // while "Controller Config." is open: a button the game does not know, or 0
 int  Forward_Speed( void );                         // the speed for the next vertical blank: 1 to 4
 int  Forward_IsOn( void );
+void Forward_Toggle( void );                        // on or off, whatever the buttons are; when the setting is "Off" it becomes twice as fast
 void Forward_End( void );                           // from any thread: a press that had turned it on no longer counts
 void Forward_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
 
@@ -329,6 +330,7 @@ extern int  battleSpeed;                            // a setting: one less than 
 unsigned BattleSpeed_Look( unsigned held );         // the buttons now, on the game's thread; without those it keeps from the game
 int  BattleSpeed_Now( void );                       // the speed for the next vertical blank: 1 to 4
 int  BattleSpeed_InBattle( void );                  // at the last vertical blank
+void BattleSpeed_Next( void );                      // to the next speed
 void BattleSpeed_Frame( void );                     // the game waits for the screen: looks whether a window is in the sign's place
 void BattleSpeed_NextPicture( void );               // the screen gets the picture of the frame before
 void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int by );
@@ -338,6 +340,7 @@ void BattleSpeed_DrawSign( unsigned *dots, int row, int w, int h, int more, int 
 extern int  quickSaveButtons[2], quickLoadButtons[2];       // settings (Input_ButtonOf). One that is in both saves, or held for a moment loads
 
 unsigned QuickSave_Look( unsigned held );           // the buttons now, on the game's thread; those that it keeps from the game, held or not
+void QuickSave_Ask( int isLoad );                   // saves, or loads, as its buttons do
 void QuickSave_Frame( int isFilm );                 // the game waits for the screen: does what was asked for
 void QuickSave_Say( const char *line, const char *second );     // in its corner for a moment; 30 letters each
 void QuickSave_Finish( void );                      // waits until none is being written any more
@@ -771,6 +774,9 @@ int  Lower_HasShot( void );                         // and whether that has been
 void Lower_TakenUp( void );                         // another game is taken up
 void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
 void Lower_GetSize( int *w, int *h );
+typedef enum { LOWER_DOWN, LOWER_MOVE, LOWER_UP, LOWER_AWAY } lowerFinger_t;       // away: it has become something else, as a gesture of the system
+void Lower_Finger( lowerFinger_t what, int id, int x, int y );         // from any thread, in the dots of the last picture (lowertouch.c)
+int  Lower_FindSpot( const char *what, int number, int *x, int *y );   // for tests: the middle of "icon", "line", "card", "back", "yes", "speed", "states" or "quick"; 0: there is none
 // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
 const unsigned *Lower_Take( int *w, int *h, int part[4] );
 int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long

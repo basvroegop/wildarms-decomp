@@ -181,6 +181,9 @@ public class Game extends SDLActivity {
         return second.size( wanted );
     }
 
+    // The program's (android.c), there as soon as it has asked for the size: a finger on the second display. what: down, move, up, away.
+    static native void touchedSecond( int what, int id, int x, int y );
+
     public boolean showSecond( ByteBuffer dots, int w, int h, int left, int top, int across, int down ) {
         return second.show( dots, w, h, left, top, across, down );
     }

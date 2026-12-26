@@ -116,14 +116,21 @@ unsigned Forward_Look( unsigned held )
         Try( held );
     } else if ( forwardSpeed && Program_IsPlayed() && !BattleSpeed_InBattle() ) {
         taken = Speed_Buttons();
-        if ( !taken ) {
-            switched = 0;                               // nothing could end it
+        if ( !taken && !Lower_IsOn() ) {
+            switched = 0;                               // nothing could end it; the second screen has a button of its own
         }
     }
     if ( Press_Counts( &press, held, isOthers ? 0 : taken ) ) {
         switched = !switched;
     }
     return isOthers ? held : held & ~taken;
+}
+
+// The button on the second screen. It has to do something when fast forward is "Off" too.
+void Forward_Toggle( void )
+{
+    switched = !switched || !forwardSpeed;
+    forwardSpeed = forwardSpeed ? forwardSpeed : 1;
 }
 
 unsigned Forward_Taken( void )

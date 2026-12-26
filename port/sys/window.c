@@ -415,6 +415,24 @@ static void OpenLower( int w, int h )
     }
 }
 
+static int IsOnLower( unsigned windowId )
+{
+    return lowerWindow && windowId == sdl.GetWindowID( lowerWindow );
+}
+
+#define MOUSE       -1                  // the finger that the mouse is there
+
+// The mouse, on a desktop. What SDL makes of a real finger for programs that know only mice comes a second time as that finger.
+static void OnMouse( lowerFinger_t what, unsigned windowId, unsigned mouse, int x, int y )
+{
+    int w, h;
+
+    if ( IsOnLower( windowId ) && mouse != SDL_TOUCH_MOUSEID && lowerW ) {
+        sdl.GetWindowSize( lowerWindow, &w, &h );
+        Lower_Finger( what, MOUSE, x * lowerW / ( w ? w : 1 ), y * lowerH / ( h ? h : 1 ) );
+    }
+}
+
 static void DrawLower( void )
 {
     const unsigned  *dots;
@@ -1021,7 +1039,11 @@ static void OnFinger( const SDL_TouchFingerEvent *event )
 {
     touchEvent_t what = event->type == SDL_FINGERDOWN ? TOUCH_DOWN : event->type == SDL_FINGERMOTION ? TOUCH_MOVE : TOUCH_UP;
 
-    if ( !Touch_IsPossible() || ( lowerWindow && event->windowID == sdl.GetWindowID( lowerWindow ) ) ) {
+    if ( IsOnLower( event->windowID ) ) {
+        Lower_Finger( what == TOUCH_DOWN ? LOWER_DOWN : what == TOUCH_MOVE ? LOWER_MOVE : LOWER_UP, event->fingerId & 0x7FFFFFFF, event->x * lowerW, event->y * lowerH );
+        return;
+    }
+    if ( !Touch_IsPossible() ) {
         return;
     }
     if ( what == TOUCH_DOWN ) {
@@ -1301,6 +1323,15 @@ static void OnEvent( const SDL_Event *event )
     case SDL_FINGERMOTION:
     case SDL_FINGERUP:
         OnFinger( &event->tfinger );
+        break;
+    case SDL_MOUSEBUTTONDOWN:
+    case SDL_MOUSEBUTTONUP:
+        if ( event->button.button == SDL_BUTTON_LEFT ) {
+            OnMouse( event->type == SDL_MOUSEBUTTONDOWN ? LOWER_DOWN : LOWER_UP, event->button.windowID, event->button.which, event->button.x, event->button.y );
+        }
+        break;
+    case SDL_MOUSEMOTION:
+        OnMouse( LOWER_MOVE, event->motion.windowID, event->motion.which, event->motion.x, event->motion.y );
         break;
     case SDL_TEXTINPUT:
         PutText( event->text.text );
