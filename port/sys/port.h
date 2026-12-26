@@ -596,6 +596,8 @@ extern int  tallBy;                                 // STRIP with it, in force; 
 extern int  fieldZoom, worldZoom;                   // the settings: how near the field's view is, and the world map's (ZOOM_*, port/game/zoom.c)
 extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
 extern int  stageOn;                                // the window shows the stage: one of these is in force
+extern int  windowsNoted;                           // before.S writes down which window the game draws (port/game/windows.c)
+extern int  lowerTakes;                             // a battle's menu is on the second screen alone (lower.c)
 // The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
 #define ZOOM_USUAL          2
 
@@ -729,6 +731,33 @@ void HpBars_Frame( void );                          // the game waits for the sc
 void HpBars_NextPicture( void );                    // the screen gets the picture of the frame before
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
 void HpBars_TakenUp( void );                        // another game is taken up
+
+// What the bars tell of a fighter, for the second screen: the number of the figure as in port/include/enemies.h. The HP are as late as the bar.
+typedef struct {
+    int     isThere, hasFallen;                     // it takes part in the battle; one of the party who lies there
+    int     hasBar, hasNumber;                      // as the settings are, the player may see how much is left, and in numbers. The party's always
+    int     hp, maxHp;
+    float   part;                                   // that the bar shows
+    int     weak;                                   // a bit for each mark (weakmarks.h)
+} hpTold_t;
+
+const hpTold_t *HpBars_Told( int figure );
+unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its upper half or its lower one
+
+/* ===== The second screen (lower.c) ===== */
+
+extern int  secondScreen;                           // the setting
+extern int  secondTakes;                            // --second-takes: then a battle's menu is only there
+void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
+int  Lower_IsOn( void );                            // there is one, and it is used
+int  Lower_IsPossible( void );                      // there is one: the settings menu has its line
+int  Lower_ParseSize( const char *text );           // --second=1240x1080: there is one of that size; 0 when it is wrong
+void Lower_WriteShot( const char *path );           // for tests: the picture of the next frame it is complete in,
+int  Lower_HasShot( void );                         // and whether that has been written
+void Lower_TakenUp( void );                         // another game is taken up
+void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
+const unsigned *Lower_Take( int *w, int *h );       // window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call
+int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long
 
 /* ===== "Settings" and "Save states" on the title and where a save is chosen (startline.c) ===== */
 

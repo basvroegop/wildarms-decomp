@@ -23,6 +23,7 @@
 #include "wide.h"
 #include "zoomed.h"
 #include "state.h"
+#include "../include/lower.h"
 
 #define PICTURE_W       320
 #define PICTURE_H       240
@@ -520,6 +521,9 @@ void Wide_Draw( const unsigned long *word, int length )
     }
     if ( !onScreen && Zoomed_IsThere() ) {
         return;
+    }
+    if ( lowerTakes && onScreen && Lower_IsBattles( word ) ) {
+        return;                                     // it is on the second screen alone
     }
     if ( scene.kind == WIDE_FIELD && !onScreen ) {
         by -= scene.shift;

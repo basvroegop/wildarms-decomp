@@ -25,6 +25,9 @@ void SetMenu_DrawPicture( int x, int y, int wide, int high, const unsigned char 
 
 #define FACE_W          24                      // the pictures of the game's save screen: Rudy, Jack, Cecilia and Cecilia in her other clothes
 #define FACE_H          32
+// The same two into a picture of w x h dots, by x by of them for each of the console's. wide and high are the console's.
+void SetMenu_WriteFace( unsigned *dots, int w, int h, int x, int y, int by, int look );
+void SetMenu_WriteWindow( unsigned *dots, int w, int h, int x, int y, int by, int wide, int high );
 void SetMenu_DrawFace( int x, int y, int look, int lines );         // so many lines of it, from the top
 int  SetMenu_PageJump( int at, int by, int rows, int page );        // where a list's cursor comes to, a page further (1) or back (-1)
 

@@ -1,0 +1,55 @@
+# battle.play -- a battle as both screens have it: with the menu and its windows, while everybody acts, and afterwards; $name-STEP.png and
+# $name-STEP-lower.png
+#     slot=N name=PATH kind=N group=N analyzed=0|1      (kind, group: of "battle")
+include port/tests/load.play
+wait 40
+random 3
+shot-lower $name-before-lower.png
+shot $name-before.png
+battle kind group
+menu
+heal lasting
+wait 8
+shot-lower $name-ring-lower.png
+shot $name-ring.png
+press cross                 # Fight
+wait 8
+shot-lower $name-fight-lower.png
+shot $name-fight.png
+press cross                 # Rudy: Attack
+wait 8
+shot-lower $name-aim-lower.png
+shot $name-aim.png
+press cross                 # the first monster
+wait 8
+hold up 6
+press up+cross              # Jack: Skill
+wait 8
+shot-lower $name-skill-lower.png
+shot $name-skill.png
+press cross
+wait 8
+press cross                 # its target
+wait 8
+hold left 6
+press left+cross            # Cecilia: Item
+wait 8
+shot-lower $name-item-lower.png
+shot $name-item.png
+mash circle 12 until battleMenuRing:s2 == 1 max 300
+wait 8
+press cross
+wait 8
+loop 3                      # all attack
+    press cross
+    wait 8
+    press cross
+    wait 8
+end
+wait 60
+shot-lower $name-action-lower.png
+shot $name-action.png
+wait 60
+shot-lower $name-action2-lower.png
+shot $name-action2.png
+stop

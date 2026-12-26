@@ -33,6 +33,7 @@
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
+//     shot-lower FILE              the picture of the second screen (--second=1240x1080)
 //     random SEED                  sets the game's rand
 //     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
@@ -979,6 +980,16 @@ static int Step( const char *text )
         TakeValue( p, &value );
         randomSeed = value;
         return 1;
+    }
+    if ( !strcmp( word, "shot" ) && !strncmp( p, "-lower ", 7 ) ) {        // it takes the port a moment to make one
+        static char lower[512];
+
+        if ( startFrame == frameCount ) {
+            Expand( p + 6, lower, sizeof( lower ) );
+            Lower_WriteShot( lower );
+            return 0;
+        }
+        return Lower_HasShot();
     }
     if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
         Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );

@@ -429,19 +429,13 @@ static void DrawNearestName( const mapView_t *view, const mapDrawing_t *to, int 
     }
 }
 
-static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
+static void DrawSigns( const mapView_t *view, mapDrawing_t *to, int by )
 {
     const trail_t   *trail = Trail_Get();
     labelSpace_t    all = { 0, 0, cols * to->size, rows * to->size };
     mapDrawing_t    shops;
     int             i;
 
-    MapDraw( to, view, world );                 // its mark is 0: the leader comes last, over the names
-    for ( i = 0; i < to->w * to->h; i++ ) {
-        if ( !( to->dots[i] >> 24 ) ) {
-            to->dots[i] = BEYOND;
-        }
-    }
     to->mark = MARK * by;
     for ( i = 0; i < trail->count && mapTrail; i++ ) {
         const trailStep_t *step = &trail->steps[i];
@@ -463,6 +457,19 @@ static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
         DrawNearestName( view, to, by );
     }
     MapDraw_Leader( to, DotOf( view->leaderX ) - to->left, DotOf( view->leaderZ ) - to->top, view->direction );
+}
+
+static void Draw( const mapView_t *view, mapDrawing_t *to, int by )
+{
+    int i;
+
+    MapDraw( to, view, world );                 // its mark is 0: the leader comes last, over the names
+    for ( i = 0; i < to->w * to->h; i++ ) {
+        if ( !( to->dots[i] >> 24 ) ) {
+            to->dots[i] = BEYOND;
+        }
+    }
+    DrawSigns( view, to, by );
 }
 
 // The dots that the map has when the legend is closed, and how many of them that takes with the line above the buttons.
@@ -513,6 +520,31 @@ static void WriteLine( mapPage_t *page )
     x = MapPage_Write( page, x, y, "Party" ) + 6 * by;
     x = MapLegend_Button( page, x, y ) + 6 * by;
     MapPage_CloseButton( page, x, y );
+}
+
+/* ===== On the second screen (lower.c) ===== */
+
+// The names of the places and what else is marked, over a picture that has the ground: only names, without the counts and the symbols that the page
+// reads off the disc. isNew: the party has just come here, or to is of another size.
+void MapWorld_Signs( const mapView_t *view, seenMap_t *seen, const mapDrawing_t *to, int by, int isNew )
+{
+    static int      number = -1;                // of the labels: a page may have placed others since
+    mapDrawing_t    on = *to;
+
+    world = &view->bounds;
+    explored = seen;
+    cols = world->x1 - world->x0;
+    rows = world->z1 - world->z0;
+    at = sizeCount = 1;                         // there is room for all names
+    sizes[0] = sizes[1] = to->size;
+    if ( isNew || number != MapLabels_Number() ) {
+        isCounted = 0;
+        ReadTowns();
+        ExploreKnownPlaces( seen );
+        PlaceNames( view, by );
+        number = MapLabels_Number();
+    }
+    DrawSigns( view, &on, by );
 }
 
 /* ===== The page ===== */

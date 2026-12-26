@@ -344,6 +344,7 @@ static void Frame( void )
     if ( isStarting && !wasStarting ) {
         Seen_Forget();
         Trail_Forget();
+        Lower_TakenUp();
         if ( save ) {
             Seen_Load( save );
         }
@@ -353,7 +354,7 @@ static void Frame( void )
         isHidden = 0;
     }
     lastSmallMap = smallMap;
-    if ( !( smallMap || largeMap ) ) {
+    if ( !( smallMap || largeMap || Lower_IsOn() ) ) {
         return;
     }
     if ( !mapTrail ) {
@@ -388,6 +389,11 @@ static void Frame( void )
             DrawSmall();
         }
         mapAsked = 0;
+    }
+    if ( Lower_IsOn() ) {
+        mapDrawing_t how = Drawing();
+
+        Lower_SeeMap( &view, seen, &how );
     }
     if ( ( ( isWanted && opens ) || mapAsked ) && !Card_IsBusy() && !Screen_ShowsFilm() ) {
         RunLarge();

@@ -35,6 +35,9 @@ static const choice_t screens[] = {
 static const choice_t sizes[] = {
     { "fill", "Fill the screen", "--scale=fit" }, { "whole", "Integer scale", "--scale=whole" }, {}
 };
+static const choice_t seconds[] = {
+    { "off", "Off", "--no-second-screen" }, { "on", "On", "--second-screen" }, {}
+};
 static const choice_t aspects[] = {
     { "4:3", "4:3", "--aspect=4:3" }, { "16:10", "16:10", "--aspect=16:10" }, { "16:9", "16:9", "--aspect=16:9" },
     { "screen", "Screen Size", "--aspect=screen" }, {}
@@ -177,6 +180,8 @@ static const setting_t settings[] = {
       .help = { "The console's fine dot pattern in", "smooth colours, as in battles." } },
     { .name = "sixty", .page = PAGE_SCREEN, .label = "60 fps", .value = &sixty, .choices = rates,
       .help = { "Renders battles at 60 fps, using", "interpolation." } },
+    { .name = "secondscreen", .page = PAGE_SCREEN, .label = "Second screen", .value = &secondScreen, .choices = seconds,
+      .help = { "The map on the lower screen, and in a", "battle the enemies, menu and party." } },
     { .name = "volume", .page = PAGE_SOUND, .label = "Volume", .value = &soundVolume, .most = VOLUME_FULL, .option = "--volume=",
       .help = { "The loudness of everything together.", "" } },
     { .name = "buttons", .page = PAGE_CONTROLLER, .label = "Button symbols", .value = &buttonSymbols, .choices = symbols,

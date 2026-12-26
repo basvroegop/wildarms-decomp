@@ -297,6 +297,57 @@ void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int le
     }
 }
 
+// Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.
+static int FramePlace( int at, int size )
+{
+    return at < 8 ? at : at >= size - 8 ? at - size + FRAME_SIDE : 8 + ( at - 8 ) % 16;
+}
+
+static void PutBlock( unsigned *dots, int w, int h, int x, int y, int by, unsigned colour )
+{
+    int i, j;
+
+    for ( j = y < 0 ? -y : 0; j < by && y + j < h; j++ ) {
+        for ( i = x < 0 ? -x : 0; i < by && x + i < w; i++ ) {
+            dots[( y + j ) * w + x + i] = colour;
+        }
+    }
+}
+
+void SetMenu_WriteFace( unsigned *dots, int w, int h, int x, int y, int by, int look )
+{
+    int i, j;
+
+    for ( j = 0; j < FACE_H && LoadArt(); j++ ) {
+        for ( i = 0; i < FACE_W; i++ ) {
+            unsigned colour = faceColours[look][faces[look / 2 * FACE_H + j][look % 2 * 3 * FACE_W + i]];
+
+            if ( colour ) {
+                PutBlock( dots, w, h, x + i * by, y + j * by, by, Colour24( colour ) );
+            }
+        }
+    }
+}
+
+void SetMenu_WriteWindow( unsigned *dots, int w, int h, int x, int y, int by, int wide, int high )
+{
+    int i, j;
+
+    if ( !LoadArt() ) {
+        return;
+    }
+    ChooseFrame();
+    for ( j = 0; j < high; j++ ) {
+        for ( i = 0; i < wide; i++ ) {
+            unsigned colour = frameColours[frameDots[FramePlace( j, high )][FramePlace( i, wide )]];
+
+            if ( colour ) {
+                PutBlock( dots, w, h, x + i * by, y + j * by, by, Colour24( colour ) );
+            }
+        }
+    }
+}
+
 void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text )
 {
     SetMenu_WriteIn( dots, w, h, x, y, by, LETTERS_WHITE, text );
@@ -384,12 +435,6 @@ int SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int
         }
     }
     return width * by;
-}
-
-// Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.
-static int FramePlace( int at, int size )
-{
-    return at < 8 ? at : at >= size - 8 ? at - size + FRAME_SIDE : 8 + ( at - 8 ) % 16;
 }
 
 #define SHADOW          8
@@ -627,7 +672,10 @@ static void MakeRows( void )
             AddRow( ROW_ORIGINAL, part );
         }
         for ( i = 0; i < Settings_Count(); i++ ) {
-            if ( Settings_Get( i )->page == part && !( Port_OnAndroid() && Settings_Get( i )->value == &windowFull ) ) {
+            const setting_t *setting = Settings_Get( i );
+
+            if ( setting->page == part && !( Port_OnAndroid() && setting->value == &windowFull )
+                 && !( setting->value == &secondScreen && !Lower_IsPossible() ) ) {
                 if ( Settings_Get( i )->heading ) {
                     AddRow( ROW_SUBHEADING, i );
                 }

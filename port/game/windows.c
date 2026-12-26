@@ -97,7 +97,8 @@ void Windows_Packet( const unsigned long *packet )
     }
 }
 
-static const menuPanel_t *PanelOf( const unsigned long *word )
+// The window, or one of the two marks, that a primitive of the list belongs to, while that is gone through; or NULL.
+const menuPanel_t *Windows_PanelOf( const unsigned long *word )
 {
     s32 buf, number, i;
 
@@ -112,6 +113,11 @@ static const menuPanel_t *PanelOf( const unsigned long *word )
     return current >= 0 ? windowMarks[current].panel : NULL;
 }
 
+s32 Windows_IsHelp( const menuPanel_t *panel )
+{
+    return panel == &helpMark;
+}
+
 // How many columns further to the right this primitive of the screen is drawn, in a picture from left to right. *isFree: it belongs
 // to a figure, which may stand beside the original picture.
 int Windows_Shift( const unsigned long *word, int left, int right, int *isFree )
@@ -123,7 +129,7 @@ int Windows_Shift( const unsigned long *word, int left, int right, int *isFree )
     if ( IsIn( word, mainMenuSpritePrims, 6 * sizeof( menuSpritePrims_t ) ) || MainMenu_HasDrawn( word ) ) {     // the icons of the main menu
         side = RIGHT;
     } else {
-        panel = PanelOf( word );
+        panel = Windows_PanelOf( word );
         *isFree = panel == &figureMark;
         side = panel == NULL || *isFree ? MIDDLE : SideOf( panel );
     }

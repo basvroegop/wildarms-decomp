@@ -37,10 +37,14 @@ typedef struct {
     const trail_t       *trail;                 // NULL: none is drawn
     const mapStart_t    *starts;                // startCount of them
     int                 startCount;
+    int                 apart;                  // 1: for the second screen. Its tiles have another size, and are kept beside the others
 } mapDrawing_t;
 
 // part: the room or the house that is drawn, view->bounds or another one of the same map
 void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
+// In two steps: only the ground, and what is marked on it over a picture that has the ground.
+void MapDraw_Ground( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
+void MapDraw_Signs( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part );
 // For LOOK_FLAT: whether the leader stands on ground that one gets to neither from a door nor from the starts.
 int  MapDraw_IsNewGround( const mapView_t *view, const viewRoom_t *part, const mapStart_t *starts, int startCount );
 

@@ -28,7 +28,7 @@ REAL( Btl_AnimateObjs );
 REAL( Btl_DrawObjs );
 REAL( Btl_DrawLineSets );
 
-extern int      stageOn, sidesRunning, wipeRunning, wipeQuick, itemFix, largeMap, mapAsked, idleInMenus, idleMoving, idleDrawing;
+extern int      stageOn, windowsNoted, sidesRunning, wipeRunning, wipeQuick, itemFix, largeMap, mapAsked, idleInMenus, idleMoving, idleDrawing;
 extern s32      *const windowFrames;
 
 void Sides_Frame( u_long **ot, s32 buf );
@@ -136,7 +136,7 @@ static void Note( u_long *ot, menuPanel_t *panel )
 {
     windowMark_t *mark;
 
-    if ( stageOn && windowMarkCount < MARKS ) {
+    if ( windowsNoted && windowMarkCount < MARKS ) {
         mark = &windowMarks[windowMarkCount++];
         mark->ot = ot;
         mark->front = *ot;

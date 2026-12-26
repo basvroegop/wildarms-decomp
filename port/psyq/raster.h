@@ -34,6 +34,7 @@ extern struct drawScale_s {
 void Raster_Draw( const unsigned long *word, int length );
 
 // The same by the console's rules alone, with another video memory in the place of vram; the state stays as it was.
+void Raster_DrawApart( unsigned short (*memory)[VRAM_W], const unsigned long *word, int length );
 void Raster_DrawIn( unsigned short (*memory)[VRAM_W], const unsigned long *word, int length );
 
 #endif

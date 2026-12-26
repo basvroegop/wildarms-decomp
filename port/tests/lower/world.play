@@ -1,0 +1,10 @@
+# world.play -- the map of the world on both screens     slot=N name=PATH and largemaps/toworld.play's
+include port/tests/load.play
+include port/tests/largemaps/toworld.play
+shot-lower $name-there-lower.png
+shot $name-there.png
+hold right 200
+wait 30
+shot-lower $name-walked-lower.png
+shot $name-walked.png
+stop

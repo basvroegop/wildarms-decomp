@@ -1,0 +1,25 @@
+# visit.play -- into a house and to somebody in it: the talk and the window that opens then, on both screens
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D atX=X atZ=Z
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+try go atX atZ max 900
+show map leaderX leaderZ running screens
+if running !& 0x60000107
+    press cross
+end
+wait 60
+shot-lower $name-talk-lower.png
+shot $name-talk.png
+loop 12
+    if screens == 0
+        press cross
+        wait 30
+    end
+end
+wait 60
+shot-lower $name-shop-lower.png
+shot $name-shop.png
+show running screens
+stop

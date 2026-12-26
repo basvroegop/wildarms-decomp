@@ -199,6 +199,27 @@ static int IsAnyOn( void )
     return enemyBars != BARS_OFF || partyBars || enemyWeakness != BARS_OFF;
 }
 
+static hpTold_t     told[FIGHTERS_MOST];        // for the second screen
+
+const hpTold_t *HpBars_Told( int figure )
+{
+    return &told[figure];
+}
+
+static void Tell( int i, const fighter_t *fighter )
+{
+    hpTold_t *to = &told[i];
+
+    to->isThere = 1;
+    to->hp = lefts[i].hp[BEHIND - 1];
+    to->maxHp = fighter->maxHp;
+    to->part = lefts[i].part;
+    to->hasFallen = fighter->hasFallen;
+    to->hasBar = fighter->isParty || HasBar( fighter );
+    to->hasNumber = fighter->isParty || ( enemyBars != BARS_OFF && !fighter->isBoss && Seen_HasAnalyzed( fighter->kind ) );
+    to->weak = fighter->isParty ? 0 : WeaknessOf( fighter );
+}
+
 static void Frame( void )
 {
     fighter_t   fighters[FIGHTERS_MOST];
@@ -208,6 +229,7 @@ static void Frame( void )
     ready = next;
     next = old;
     memset( next, 0, sizeof( *next ) );
+    memset( told, 0, sizeof( told ) );
     if ( enemyWeakness != BARS_OFF ) {
         WeakMarks_Make();                       // at the start or when the menu closes: it takes longer than one picture of a battle may
     }
@@ -221,7 +243,7 @@ static void Frame( void )
         Log_Print( LOG_SYS, "bars: enemy %d is analyzed", kind );
     }
     justTold = kind >= 0 ? justTold : -1;
-    if ( !IsAnyOn() || !Enemies_Read( fighters ) ) {
+    if ( !( IsAnyOn() || Lower_IsOn() ) || !Enemies_Read( fighters ) ) {
         memset( lefts, 0, sizeof( lefts ) );
         return;
     }
@@ -235,6 +257,7 @@ static void Frame( void )
         }
         bar->part = Follow( &lefts[i], &fighters[i] );
         PlaceBar( bar, &fighters[i], wideBy );
+        Tell( i, &fighters[i] );
         next->marks[i].which = WeaknessOf( &fighters[i] );
         PlaceMarks( &next->marks[i], &fighters[i], bar, hasBar, wideBy );
         bar->w = hasBar ? bar->w : 0;
@@ -260,12 +283,12 @@ void HpBars_NextPicture( void )
 
 /* ===== On the screen ===== */
 
-static unsigned ColourOf( const bar_t *bar, int isUpper )
+unsigned HpBars_Colour( float part, int isUpper )
 {
-    if ( bar->part > 0.5f ) {
+    if ( part > 0.5f ) {
         return isUpper ? 0x60E868 : 0x20A840;
     }
-    if ( bar->part > 0.25f ) {
+    if ( part > 0.25f ) {
         return isUpper ? 0xF8E060 : 0xD0A020;
     }
     return isUpper ? 0xF87858 : 0xC83020;
@@ -317,7 +340,7 @@ static void DrawRow( const picture_t *in, const bar_t *bar, unsigned *dots, int 
         if ( left + x < 0 || left + x >= w || IsCovered( in, (float)( left + x ) / by - beside, (float)row / by ) ) {
             continue;
         }
-        dots[left + x] = Faded( &in->fade, isEdge ? EDGE : x - by < filled ? ColourOf( bar, y < 2 * by ) : EMPTY );
+        dots[left + x] = Faded( &in->fade, isEdge ? EDGE : x - by < filled ? HpBars_Colour( bar->part, y < 2 * by ) : EMPTY );
     }
 }
 
@@ -398,6 +421,6 @@ void HpBars_TakenUp( void )
 }
 
 STATE_OUT( "settings", enemyBars, partyBars, enemyWeakness, weaknessAsks );
-STATE_OUT( "made again for each picture", pictures, next, ready, shown, gone );
+STATE_OUT( "made again for each picture", pictures, next, ready, shown, gone, told );
 STATE_OUT( "the bars begin with the HP of that moment (HpBars_TakenUp)", lefts );
 STATE_OUT( "for a second or two of a spell", justTold );

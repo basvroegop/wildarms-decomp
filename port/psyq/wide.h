@@ -51,6 +51,8 @@ int  Windows_Lift( const unsigned long *word );
 void Windows_EndFrame( void );
 
 void List_Copy( const unsigned long *tag, void (*take)( const unsigned long *word, int length ) );      // libgpu.c
+void List_DrawInto( unsigned short (*memory)[1024], int (*wanted)( const unsigned long *word ) );       // for port/sys/lowerbattle.c
+void List_Origin( int *x, int *y );            // where in video memory the picture is that the list was drawn into
 void List_CopyPacket( const unsigned long *tag, void (*take)( const unsigned long *word, int length ) );
 
 #endif

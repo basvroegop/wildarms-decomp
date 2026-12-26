@@ -477,16 +477,18 @@ static void DrawGround( const mapDrawing_t *to, const viewRoom_t *part )
 // like hangs on its two cells and on what the room makes of the layers.
 #define KEPT_DOTS       ( 1 << 20 )
 
-static struct {
+typedef struct {
     const void  *cells;                         // whose they are, what follows too
     int         map, room, size;
     int         light;                          // so much lighter, in 256ths
     int         count;                          // of the places
-} kept;
+    unsigned    *dots;                          // made when a map is wanted for the first time
+    unsigned    *cellsOf;                       // of each place, 0: nothing is there yet
+    unsigned    *usedFor;                       // the number of the last picture that needed it
+} kept_t;
 
-static unsigned         *keptDots;              // made when a map is wanted for the first time
-static unsigned         *keptCells;             // of each place, 0: nothing is there yet
-static unsigned         *keptFor;               // the number of the last picture that needed it
+static kept_t           keeps[2];               // the second one for the second screen
+static kept_t           *kept = &keeps[0];      // of the picture that is drawn now
 
 static unsigned CellsAt( const mapView_t *view, int x, int z )
 {
@@ -540,53 +542,54 @@ static unsigned Lighter( unsigned colour, int by )
 // Whether there is room to keep them.
 static int KeepFor( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
-    if ( !keptDots ) {
-        keptDots = malloc( KEPT_DOTS * sizeof( *keptDots ) );
+    kept = &keeps[to->apart];
+    if ( !kept->dots ) {
+        kept->dots = malloc( KEPT_DOTS * sizeof( *kept->dots ) );
     }
-    if ( !keptCells ) {
-        keptCells = malloc( KEPT_DOTS * sizeof( *keptCells ) );
+    if ( !kept->cellsOf ) {
+        kept->cellsOf = malloc( KEPT_DOTS * sizeof( *kept->cellsOf ) );
     }
-    if ( !keptFor ) {
-        keptFor = calloc( KEPT_DOTS, sizeof( *keptFor ) );
+    if ( !kept->usedFor ) {
+        kept->usedFor = calloc( KEPT_DOTS, sizeof( *kept->usedFor ) );
     }
-    if ( !keptDots || !keptCells || !keptFor ) {
+    if ( !kept->dots || !kept->cellsOf || !kept->usedFor ) {
         return 0;
     }
-    if ( kept.cells == view->layers[0].cells && kept.map == view->map && kept.room == view->room && kept.size == to->size ) {
+    if ( kept->cells == view->layers[0].cells && kept->map == view->map && kept->room == view->room && kept->size == to->size ) {
         return 1;
     }
-    kept.cells = view->layers[0].cells;
-    kept.map = view->map;
-    kept.room = view->room;
-    kept.size = to->size;
-    kept.light = to->plain ? 256 : FindLight( view, part );
-    kept.count = KEPT_DOTS / ( to->size * to->size );
-    memset( keptCells, 0, kept.count * sizeof( *keptCells ) );
+    kept->cells = view->layers[0].cells;
+    kept->map = view->map;
+    kept->room = view->room;
+    kept->size = to->size;
+    kept->light = to->plain ? 256 : FindLight( view, part );
+    kept->count = KEPT_DOTS / ( to->size * to->size );
+    memset( kept->cellsOf, 0, kept->count * sizeof( *kept->cellsOf ) );
     return 1;
 }
 
 void MapDraw_Forget( void )
 {
-    kept.cells = NULL;
+    keeps[0].cells = keeps[1].cells = NULL;
 }
 
 static int PlaceOf( unsigned cells )
 {
-    return ( cells * 2654435761u >> 8 ) % kept.count;
+    return ( cells * 2654435761u >> 8 ) % kept->count;
 }
 
 // The tile's size x size dots.
 static void MakeDots( const mapView_t *view, int x, int z, unsigned *to )
 {
     unsigned    dots[TILE][TILE];
-    int         size = kept.size, i, j;
+    int         size = kept->size, i, j;
 
     PaintTile( view, x, z, dots );
     for ( j = 0; j < size; j++ ) {
         for ( i = 0; i < size; i++ ) {
             int x0 = i * TILE / size, z0 = j * TILE / size, x1 = ( i + 1 ) * TILE / size, z1 = ( j + 1 ) * TILE / size;
 
-            to[j * size + i] = Lighter( Middle( dots, x0, z0, x1 > x0 ? x1 : x0 + 1, z1 > z0 ? z1 : z0 + 1 ), kept.light );
+            to[j * size + i] = Lighter( Middle( dots, x0, z0, x1 > x0 ? x1 : x0 + 1, z1 > z0 ? z1 : z0 + 1 ), kept->light );
         }
     }
 }
@@ -614,7 +617,7 @@ static void MakeSome( const void *on, int who, int from, int to )
 
     for ( ; from < to; from++ ) {
         MakeDots( view, newTiles[from].x, newTiles[from].z,
-                  &keptDots[PlaceOf( CellsAt( view, newTiles[from].x, newTiles[from].z ) ) * kept.size * kept.size] );
+                  &kept->dots[PlaceOf( CellsAt( view, newTiles[from].x, newTiles[from].z ) ) * kept->size * kept->size] );
     }
 }
 
@@ -644,8 +647,8 @@ static void PutSome( const void *on, int who, int from, int end )
             }
             isSeen = IsSeen( to, tileX, tileZ );
             cells = CellsAt( tiles->view, tileX, tileZ );
-            dots = &keptDots[PlaceOf( cells ) * size * size];
-            if ( keptCells[PlaceOf( cells )] != cells ) {
+            dots = &kept->dots[PlaceOf( cells ) * size * size];
+            if ( kept->cellsOf[PlaceOf( cells )] != cells ) {
                 MakeDots( tiles->view, tileX, tileZ, own );
                 dots = own;
             }
@@ -682,13 +685,13 @@ static void DrawTiles( const mapDrawing_t *to, const mapView_t *view, const view
             }
             cells = CellsAt( view, part->x0 + x, part->z0 + z );
             place = PlaceOf( cells );
-            if ( keptCells[place] != cells && keptFor[place] != number && count < NEW_MOST ) {
-                keptCells[place] = cells;
+            if ( kept->cellsOf[place] != cells && kept->usedFor[place] != number && count < NEW_MOST ) {
+                kept->cellsOf[place] = cells;
                 newTiles[count].x = part->x0 + x;
                 newTiles[count++].z = part->z0 + z;
             }
-            if ( keptCells[place] == cells ) {
-                keptFor[place] = number;
+            if ( kept->cellsOf[place] == cells ) {
+                kept->usedFor[place] = number;
             }
         }
     }
@@ -872,13 +875,16 @@ void MapDraw_Leader( const mapDrawing_t *to, int x, int z, int direction )
     }
 }
 
-void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+static int CanDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
 {
-    int i;
+    return part->x0 >= 0 && part->z0 >= 0 && part->x1 > part->x0 && part->z1 > part->z0 && part->x1 - part->x0 <= MOST
+           && part->z1 - part->z0 <= MOST && to->size >= 1 && to->size <= MAP_SIZE_MOST && view->layers[0].cells != NULL;
+}
 
+void MapDraw_Ground( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
     memset( to->dots, 0, to->w * to->h * sizeof( *to->dots ) );
-    if ( part->x0 < 0 || part->z0 < 0 || part->x1 <= part->x0 || part->z1 <= part->z0 || part->x1 - part->x0 > MOST
-         || part->z1 - part->z0 > MOST || to->size < 1 || to->size > MAP_SIZE_MOST || view->layers[0].cells == NULL ) {
+    if ( !CanDraw( to, view, part ) ) {
         return;
     }
     if ( to->look == LOOK_FLAT ) {
@@ -887,10 +893,19 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
     } else {
         DrawTiles( to, view, part );
     }
-    if ( to->trail && to->mark ) {
+}
+
+void MapDraw_Signs( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
+    int i;
+
+    if ( !to->mark || !CanDraw( to, view, part ) ) {
+        return;
+    }
+    if ( to->trail ) {
         DrawTrail( to, part );
     }
-    for ( i = 0; i < view->doorCount && to->mark; i++ ) {
+    for ( i = 0; i < view->doorCount; i++ ) {
         const viewDoor_t *door = &view->doors[i];
 
         if ( IsDoorShown( to, part, door ) ) {
@@ -898,16 +913,22 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
                           door->w * to->size / TILE, door->h * to->size / TILE );
         }
     }
-    for ( i = 0; i < view->markCount && to->mark; i++ ) {
+    for ( i = 0; i < view->markCount; i++ ) {
         DrawMark( to, part, &view->marks[i] );
     }
-    if ( to->shops != MAPSHOPS_OFF && to->mark ) {
+    if ( to->shops != MAPSHOPS_OFF ) {
         MapShops_Draw( to, view, part );
     }
-    if ( to->mark && IsInside( part, view->leaderX, view->leaderZ ) ) {
+    if ( IsInside( part, view->leaderX, view->leaderZ ) ) {
         MapDraw_Leader( to, ( view->leaderX - part->x0 * TILE ) * to->size / TILE - to->left,
                         ( view->leaderZ - part->z0 * TILE ) * to->size / TILE - to->top, view->direction );
     }
+}
+
+void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
+    MapDraw_Ground( to, view, part );
+    MapDraw_Signs( to, view, part );
 }
 
 /* ===== What a map has ===== */

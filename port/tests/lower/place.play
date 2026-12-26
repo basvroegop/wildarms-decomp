@@ -1,0 +1,30 @@
+# place.play -- a place of a map as both screens have it, after some steps, and in the main menu; $name-STEP.png and $name-STEP-lower.png
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D dark=0|1
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+if dark == 1                                         # as the game's scripts have it in a dark room, minimap/dark.play
+    poke viewClip:2 = 2
+    poke viewClip+4:2 = 40
+    poke viewClip+6:2 = 40
+    poke viewClip+8:2 = 40
+    poke viewClip+10:2 = 40
+end
+wait 120
+shot-lower $name-there-lower.png
+shot $name-there.png
+hold left 60
+wait 20
+hold up 60
+wait 20
+shot-lower $name-walked-lower.png
+shot $name-walked.png
+if dark == 1
+    stop
+end
+press triangle
+try until running & 4 max 60
+wait 24
+shot-lower $name-menu-lower.png
+shot $name-menu.png
+stop

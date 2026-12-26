@@ -152,6 +152,7 @@ int VSync( int mode )
     State_Look( __builtin_frame_address( 0 ) );
     MiniMap_Frame( !running && !Film_IsPlaying() );
     HpBars_Frame();
+    Lower_Frame();
     BattleSpeed_Frame();
     SetMenu_Look( !running && !Film_IsPlaying() );
     Mods_Frame();

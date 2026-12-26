@@ -189,7 +189,7 @@ note:   movl    NAME( windowMarkCount ), %eax
 
 #define NOTE( name )                                    \
         leal    NAME( __real_##name ), %eax;            \
-        cmpl    $0, NAME( stageOn );                    \
+        cmpl    $0, NAME( windowsNoted );               \
         je      NAME( __real_##name );                  \
         movl    %eax, goOn;                             \
         jmp     note
