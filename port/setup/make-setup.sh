@@ -110,7 +110,7 @@ for system; do
     sh port/package/game-files.sh "$kind" "$tools/game"
     # the texts of the game's folder change with the source; SDL2 does not
     mkdir "$tree/game"
-    ( cd "$tools/game" && for file in README.txt add-to-steam.sh licences; do [ ! -e $file ] || mv $file "$tree/game/"; done )
+    ( cd "$tools/game" && for file in README.txt add-to-steam.sh licences modding; do [ ! -e $file ] || mv $file "$tree/game/"; done )
     find "$tools" -name '*.pdb' -delete
 
     say "$system: Setup"

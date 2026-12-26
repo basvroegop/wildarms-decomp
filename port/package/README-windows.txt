@@ -111,14 +111,17 @@ password is not kept; what is kept instead is a key of theirs, in achievements.t
 out" removes it. Without a connection the game plays as ever; what you earn meanwhile is sent later, but only if you do
 not close the game before. With the option off the game never uses the network. Something wrong with an achievement?
 Tell the maker of this port, not them.
-Mods: changes of the game that others have made, such as a translation. None come with this port: you get them from their
-makers, made for the US disc (SCUS-94608). Put the file (.ppf, .ips, .xdelta), unpacked, or a folder with changed files of
-the disc, into "mods" beside your saves ("Saved Games\Wild Arms\mods"), and switch it on in Settings, "Mods". It works
-when the game begins anew; the page can do that at once. Your disc image is not changed. A mod with new program code cannot
-work here, nor one for another disc: the page then says so. Of two that change the same, the one further down wins. Saves on
-the memory card know nothing of mods; a save state from before a change says that it was made with others.
-A mod may also bring other music: a folder in "mods" with a folder "music" in it, and in that sound files (.ogg, .wav) with
-the names of the game's pieces. "Holmcross.exe --list-music" in a command prompt lists those; how to make one is in the README of the source.
+Mods: changes of the game that others have made, such as other words or other music. A mod is one file, a .zip or a patch (.ppf, .ips,
+.xdelta), or a folder. Put it into "mods" beside your saves ("Saved Games\Wild Arms\mods"), as it is. It is on from the
+next start, and the game says so. Settings, "Mods" has them all: there you switch them on and off, and choose what a mod lets you
+choose: a page of its own for each. Music and words change at once, the rest when the game begins anew, which the page can do.
+Your disc image is not changed. A mod has to be made for the US disc (SCUS-94608), and one with new program code cannot work here: the
+page says so. Of two that change the same, the one further down wins. Saves on the memory card know nothing of mods; a save state
+says when it was made with others.
+To make one yourself you need no more than a text editor: modding\MODDING.txt in the game's folder shows how, step by step.
+The folder mods in there has four to try. "Music of Wild Arms 2" is one of them: copy its folder wild-arms-2-music into your
+folder of mods, and put the image of your own disc of that game (the first one, American, .bin) into it, or pack both as a .zip.
+Its music plays in this game then, and you choose where.
 Start skips the film and the demonstration. On the title it goes on to the game: the first press completes PUSH START
 BUTTON, the second one goes on. Start, Select, L1, L2, R1 and R2 together for half a second lead from the game back to
 the title. To go straight to your saves: Settings, "Boot".

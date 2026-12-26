@@ -41,7 +41,7 @@ typedef struct {
     int             fd;                         // -1: it is in memory
     char            *path;
     unsigned char   *bytes;
-    unsigned        size;
+    unsigned        from, size;                 // the first byte in the file: it may be a part of a .zip
 } store_t;
 
 typedef struct {
@@ -50,7 +50,7 @@ typedef struct {
     int             storeCount;
 } layer_t;
 
-int  Layer_AddFile( layer_t *to, const char *path );        // the number of the store, or -1 and errno
+int  Layer_AddFile( layer_t *to, const char *path, unsigned from, unsigned size );       // the number of the store, or -1 and errno. size 0: the whole file
 int  Layer_AddMemory( layer_t *to, unsigned char *bytes, unsigned size );       // the layer frees them
 int  Layer_Read( const layer_t *of, unsigned at, void *to, unsigned size );     // through it; 0 when something cannot be read. From any thread
 void Layer_OpenAgain( const layer_t *of );      // a card or a drive was away for a moment

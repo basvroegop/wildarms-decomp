@@ -198,6 +198,9 @@ static void Make( short *out, int count )
             Music_Render( MUSIC_TUNE, tune, n );
         }
         Spu_Render( to, stream, hasTune ? tune : NULL, n );
+        if ( to && Music_PreviewIsHeard() ) {
+            Music_RenderPreview( to, n );
+        }
         ApplyVolume( to, n );
         if ( wav ) {
             wavBytes += fwrite( to, 1, n * 4, wav );
@@ -237,6 +240,7 @@ void Sound_VBlank( void )
     unsigned now;
 
     Sound_Lock();
+    Music_Frame();
     now = Clock_Microseconds();                         // not before the lock: the device may ask in between
     if ( clockFast ) {
         parts += 12 / Clock_Speed();

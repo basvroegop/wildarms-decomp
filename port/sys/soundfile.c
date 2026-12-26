@@ -11,23 +11,55 @@
 #include <string.h>
 #define STB_VORBIS_HEADER_ONLY
 #include "../stb/stb_vorbis.c"
+#include "modfiles.h"
 #include "soundfile.h"
 
 #define VORBIS_BYTES    ( 1 << 20 )             // an ordinary file takes a fifth of it
+#define MOST_IN_MEMORY  ( 64 << 20 )            // of a file that is packed in a .zip. Three of them can be open at a time
 #define MOST_FRAMES     0x40000000              // six hours of the usual kind
 #define LOWEST_RATE     4000
 #define HIGHEST_RATE    192000
 #define FRAMES_AT_ONCE  1024
 
+// Where the bytes come from: a file, a part of one (a .zip that has not packed it), or memory (what was packed in one).
+typedef struct {
+    modFile_t       of;
+    long            at;                         // the next byte
+} input_t;
+
 struct soundFile_s {
     soundInfo_t     info;
-    FILE            *file;
+    input_t         in;
     stb_vorbis      *vorbis;                    // NULL: a WAV file
     char            *block;
     int             next;                       // the frame that comes next without looking for it
     long            data;                       // WAV: where the samples begin
     int             bytes, isFloat;             // a sample's
 };
+
+static size_t Read( input_t *from, void *to, size_t size )
+{
+    size_t left = from->at < (long)from->of.size ? from->of.size - from->at : 0;
+
+    size = size < left ? size : left;
+    if ( from->of.bytes ) {
+        memcpy( to, from->of.bytes + from->at, size );
+    } else {
+        size = fread( to, 1, size, from->of.file );
+    }
+    from->at += size;
+    return size;
+}
+
+// 0: it is there.
+static int GoTo( input_t *in, long at )
+{
+    if ( at < 0 || at > (long)in->of.size || ( in->of.file && fseek( in->of.file, in->of.from + at, SEEK_SET ) ) ) {
+        return -1;
+    }
+    in->at = at;
+    return 0;
+}
 
 static soundFile_t *Refuse( soundFile_t *of, char *wrong, unsigned size, const char *format, ... )
 {
@@ -70,7 +102,7 @@ static void SetLoop( soundInfo_t *of, unsigned from, unsigned to )
 
 // The bytes of a file's packets one after another, without the heads of the pages that they lie in.
 typedef struct {
-    FILE            *file;
+    input_t         *file;
     unsigned char   sizes[255];                 // of the page's segments
     int             count, at;
     int             left;                       // of the segment
@@ -83,8 +115,8 @@ static void NextSegment( packets_t *p )
     unsigned char head[PAGE_HEAD];
 
     while ( p->at == p->count ) {
-        if ( fread( head, 1, sizeof( head ), p->file ) != sizeof( head ) || memcmp( head, "OggS", 4 )
-             || fread( p->sizes, 1, head[26], p->file ) != head[26] ) {
+        if ( Read( p->file, head, sizeof( head ) ) != sizeof( head ) || memcmp( head, "OggS", 4 )
+             || Read( p->file, p->sizes, head[26] ) != head[26] ) {
             p->isOver = 1;
             return;
         }
@@ -113,12 +145,12 @@ static int Take( packets_t *p, unsigned count, char *to, unsigned room )
         n = count < (unsigned)p->left ? count : (unsigned)p->left;
         if ( room ) {
             n = n < room ? n : room;
-            if ( fread( to, 1, n, p->file ) != n ) {
+            if ( Read( p->file, to, n ) != n ) {
                 return 0;
             }
             to += n;
             room -= n;
-        } else if ( fseek( p->file, n, SEEK_CUR ) ) {
+        } else if ( GoTo( p->file, p->file->at + n ) ) {
             return 0;
         }
         p->left -= n;
@@ -160,18 +192,18 @@ static int IsTag( const char *text, const char *name, unsigned *to )
 // LOOPSTART and LOOPLENGTH (or LOOPEND), in frames: what the tools of many games write.
 static void ReadTags( soundFile_t *of )
 {
-    packets_t   p = { .file = of->file };
+    packets_t   p = { .file = &of->in };
     char        text[TAG_LETTERS + 1];
     unsigned    length, count = 0, start = 0, size = 0, end = 0, i;
 
-    rewind( of->file );
+    GoTo( &of->in, 0 );
     // the first packet says what the file is, the second has the tags
     NextSegment( &p );
     while ( !p.isOver && !p.ends ) {
-        fseek( of->file, p.left, SEEK_CUR );
+        GoTo( &of->in, of->in.at + p.left );
         NextSegment( &p );
     }
-    if ( p.isOver || fseek( of->file, p.left, SEEK_CUR ) ) {
+    if ( p.isOver || GoTo( &of->in, of->in.at + p.left ) ) {
         return;
     }
     p.left = p.ends = 0;
@@ -219,15 +251,19 @@ static soundFile_t *OpenVorbis( soundFile_t *of, char *wrong, unsigned size )
     unsigned            frames;
     int                 error = 0;
 
-    if ( fread( head, 1, sizeof( head ), of->file ) >= 36 && !memcmp( head + 28, "OpusHead", 8 ) ) {
+    if ( Read( &of->in, head, sizeof( head ) ) >= 36 && !memcmp( head + 28, "OpusHead", 8 ) ) {
         return Refuse( of, wrong, size, "it is Opus, and only Vorbis can be played" );
     }
-    rewind( of->file );
+    GoTo( &of->in, 0 );
     of->block = malloc( VORBIS_BYTES );
     if ( !of->block ) {
         return Refuse( of, wrong, size, "there is no memory" );
     }
-    of->vorbis = stb_vorbis_open_file( of->file, 0, &error, &(stb_vorbis_alloc){ of->block, VORBIS_BYTES } );
+    if ( of->in.of.bytes ) {
+        of->vorbis = stb_vorbis_open_memory( of->in.of.bytes, of->in.of.size, &error, &(stb_vorbis_alloc){ of->block, VORBIS_BYTES } );
+    } else {
+        of->vorbis = stb_vorbis_open_file_section( of->in.of.file, 0, &error, &(stb_vorbis_alloc){ of->block, VORBIS_BYTES }, of->in.of.size );
+    }
     if ( !of->vorbis ) {
         return Refuse( of, wrong, size, "%s", WrongWith( error ) );
     }
@@ -319,19 +355,18 @@ static soundFile_t *OpenWav( soundFile_t *of, char *wrong, unsigned size )
     long            fileBytes, at = 12;
     int             i;
 
-    fseek( of->file, 0, SEEK_END );
-    fileBytes = ftell( of->file );
+    fileBytes = of->in.of.size;
     for ( i = 0; i < MOST_CHUNKS && at >= 12 && at < fileBytes; i++ ) {
-        if ( fseek( of->file, at, SEEK_SET ) || fread( chunk, 1, 8, of->file ) != 8 ) {
+        if ( GoTo( &of->in, at ) || Read( &of->in, chunk, 8 ) != 8 ) {
             break;
         }
         length = Number( chunk + 4, 4 );
         at += 8;
         if ( !memcmp( chunk, "fmt ", 4 ) ) {
-            n = fread( format, 1, length < sizeof( format ) ? length : sizeof( format ), of->file );
+            n = Read( &of->in, format, length < sizeof( format ) ? length : sizeof( format ) );
             kind = n >= 16 ? Number( format, 2 ) : 0;
             kind = kind == WAVE_EXTENDED && n >= 26 ? Number( format + 24, 2 ) : kind;
-        } else if ( !memcmp( chunk, "smpl", 4 ) && length >= sizeof( loop ) && fread( loop, 1, sizeof( loop ), of->file ) == sizeof( loop )
+        } else if ( !memcmp( chunk, "smpl", 4 ) && length >= sizeof( loop ) && Read( &of->in, loop, sizeof( loop ) ) == sizeof( loop )
                     && Number( loop + 28, 4 ) ) {
             from = Number( loop + 44, 4 );
             to = Number( loop + 48, 4 );        // the last one itself
@@ -388,10 +423,10 @@ static int ReadWav( soundFile_t *of, int at, short *to, int count )
     unsigned char   data[FRAMES_AT_ONCE * 8];
     int             frame = of->bytes * of->info.sides, got, i;
 
-    if ( at != of->next && fseek( of->file, of->data + (long)at * frame, SEEK_SET ) ) {
+    if ( at != of->next && GoTo( &of->in, of->data + (long)at * frame ) ) {
         return 0;
     }
-    got = fread( data, frame, count, of->file );
+    got = Read( &of->in, data, count * frame ) / frame;
     for ( i = 0; i < got; i++ ) {
         *to++ = WavSample( of, data + i * frame );
         *to++ = WavSample( of, data + ( i + 1 ) * frame - of->bytes );
@@ -409,14 +444,14 @@ soundFile_t *SoundFile_Open( const char *path, char *wrong, unsigned size )
     if ( !of ) {
         return Refuse( of, wrong, size, "there is no memory" );
     }
-    of->file = fopen( path, "rb" );
-    if ( !of->file ) {
-        return Refuse( of, wrong, size, "it cannot be opened" );
+    if ( !ModFile_Open( path, MOST_IN_MEMORY, &of->in.of ) ) {
+        return Refuse( of, wrong, size, "%s", of->in.of.why );
     }
-    if ( fread( head, 1, sizeof( head ), of->file ) != sizeof( head ) ) {
+    GoTo( &of->in, 0 );
+    if ( Read( &of->in, head, sizeof( head ) ) != sizeof( head ) ) {
         return Refuse( of, wrong, size, "there is nothing in it" );
     }
-    rewind( of->file );
+    GoTo( &of->in, 0 );
     if ( !memcmp( head, "OggS", 4 ) ) {
         of = OpenVorbis( of, wrong, size );
     } else if ( !memcmp( head, "RIFF", 4 ) && !memcmp( head + 8, "WAVE", 4 ) ) {
@@ -465,9 +500,7 @@ void SoundFile_Close( soundFile_t *of )
     if ( of->vorbis ) {
         stb_vorbis_close( of->vorbis );
     }
-    if ( of->file ) {
-        fclose( of->file );
-    }
+    ModFile_Close( &of->in.of );
     free( of->block );
     free( of );
 }

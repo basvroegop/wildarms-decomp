@@ -1,0 +1,21 @@
+# An example of a mod that changes numbers of the game, with a patch for each choice. The patches are eleven to sixteen bytes long.
+# You may do with it what you like. What every line means is in MODDING.md, and how such a patch is made too.
+
+name    Example: choices
+author  Holmcross
+version 1.0
+about   Another price for the Heal Berry, and a stronger one, to show how a mod lets you choose.
+
+option  Price of a Heal Berry
+value   20 Gella
+value   1 Gella
+  use   one gella
+value   100 Gella
+  use   hundred gella
+default 1 Gella
+
+switch  Stronger Heal Berry
+help    It gives back 400 HP and not 200.
+  use   stronger
+  text  "Recover 200HP" = "Recover 400HP"
+default Off

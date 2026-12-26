@@ -299,7 +299,7 @@ void MusicList_Run( void )
     if ( *folder ) {
         RecordTracks();
     }
-    printf( "The music of this disc. A mod has other music for a piece in a file music/NAME.ogg (port/README.md, \"Mods\").\n" );
+    printf( "The music of this disc. A mod has other music for a piece in a file music/NAME.ogg (MODDING.md).\n" );
     PrintAll( "Tunes, which the console's sound chip plays. With the maps that have them:", 0, 0 );
     PrintAll( "Tracks of the disc. With the maps whose scripts ask for them:", 1, 0 );
     PrintAll( "Voices and sounds of the disc, most of them for the battles:", 1, 1 );

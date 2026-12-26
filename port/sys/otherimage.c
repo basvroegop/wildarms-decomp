@@ -1,49 +1,90 @@
-// otherimage.c -- reads files from the disc image of another game, for --make-music (makemusic.c)
+// otherimage.c -- reads the disc image of another game, for music that is on it (othermusic.c)
 //
-// disc.c is for the one disc that the port plays, and stops the program at any other. This is the little that is wanted of another: a raw image (the .bin of
-// a BIN/CUE, 2352 bytes a sector), its directory (ISO 9660), and whole files. Nothing the image says is taken for true before it has been compared
-// with how much there is.
-#include <errno.h>
+// disc.c is for the one disc that the port plays, and stops the program at any other. This is the little that is wanted of another: an image, raw (the .bin of
+// a BIN/CUE, 2352 bytes a sector) or an .iso (2048 bytes), its directory (ISO 9660), and bytes or raw sectors of its files. Nothing the image says is
+// taken for true before it has been compared with how much there is.
+//
+// The image may lie in a .zip. Is it stored there as it is, then it is read at its place. Is it packed, it can only be read from its beginning on: then
+// every step back begins anew, and modimage.c takes care that there are few.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include "port.h"
-#include "makemusic.h"
-#include "../include/state.h"
+#include "modfiles.h"
+#include "othermusic.h"
+#include "zipfile.h"
 
-#define RAW_BYTES       2352                    // of a sector, of which...
-#define DATA_AT         24                      // ...from here on...
-#define DATA_BYTES      2048                    // ...so many are a file's
+#define RAW_DATA_AT     24                      // of a raw sector's RAW_SECTOR_BYTES: from here on...
+#define PLAIN_BYTES     2048                    // ...so many are a file's
+#define SKIPPED         0x10000                 // bytes at once
 #define VOLUME_SECTOR   16
 #define ROOT_ENTRY      156                     // in it, the entry of the first folder
 #define ENTRY_BYTES     33                      // without the name
 #define MOST_FOLDER     0x40000                 // bytes
-#define MOST_FILE       0x8000000
 #define FOLDER_FLAG     2
 
-static FILE     *image;
-static int      rootSector, rootSize;
-
-STATE_OUT( "no game runs with --make-music", image, rootSector, rootSize );
+typedef struct {
+    otherDisc_t disc;                           // first: who has the address of this has the image's
+    modFile_t   file;                           // or...
+    zip_t       *zip;                           // ...packed in this one:
+    const zipEntry_t *entry;
+    zipStream_t *stream;
+    unsigned    at;                             // so far that has been unpacked
+    unsigned    size;
+    unsigned    sectorBytes, dataAt;
+    int         rootSector, rootSize;
+} image_t;
 
 static unsigned Word( const unsigned char *at )
 {
     return at[0] | at[1] << 8 | at[2] << 16 | (unsigned)at[3] << 24;
 }
 
-int OtherImage_Read( int sector, unsigned at, void *to, unsigned size )
+static int ReadPacked( image_t *of, unsigned at, unsigned char *to, unsigned size )
 {
-    char *next = to;
+    unsigned char   *skipped;
+    int             n = 0;
 
-    if ( sector < 0 ) {
+    if ( !of->stream || at < of->at ) {
+        Zip_End( of->stream );
+        of->stream = Zip_Begin( of->zip, of->entry );
+        of->at = 0;
+    }
+    skipped = of->stream && at > of->at ? malloc( SKIPPED ) : NULL;
+    while ( skipped && at > of->at && ( n = Zip_More( of->stream, skipped, at - of->at < SKIPPED ? at - of->at : SKIPPED ) ) > 0 ) {
+        of->at += n;
+    }
+    free( skipped );
+    n = of->stream && at == of->at ? Zip_More( of->stream, to, size ) : -1;
+    if ( n > 0 ) {
+        of->at += n;
+        return n == (int)size;
+    }
+    Zip_End( of->stream );
+    of->stream = NULL;
+    return 0;
+}
+
+// Bytes of the image.
+static int ReadAt( image_t *of, long long at, void *to, unsigned size )
+{
+    if ( at < 0 || at > of->size || size > of->size - at ) {
         return 0;
     }
-    while ( size ) {
-        unsigned    in = at % DATA_BYTES, part = DATA_BYTES - in < size ? DATA_BYTES - in : size;
-        long long   place = ( (long long)sector + at / DATA_BYTES ) * RAW_BYTES + DATA_AT + in;
+    return of->zip ? ReadPacked( of, at, to, size ) : !fseek( of->file.file, (long)( of->file.from + at ), SEEK_SET ) && fread( to, 1, size, of->file.file ) == size;
+}
 
-        if ( !image || place > 0x7FFFFFFF || fseek( image, (long)place, SEEK_SET ) || fread( next, 1, part, image ) != part ) {
+// file: its first sector.
+static int Read( otherDisc_t *disc, int file, unsigned at, void *to, unsigned size )
+{
+    image_t *of = (image_t *)disc;
+    char    *next = to;
+
+    while ( size ) {
+        unsigned in = at % PLAIN_BYTES, part = PLAIN_BYTES - in < size ? PLAIN_BYTES - in : size;
+
+        if ( file < 0 || !ReadAt( of, ( (long long)file + at / PLAIN_BYTES ) * of->sectorBytes + of->dataAt + in, next, part ) ) {
             return 0;
         }
         next += part;
@@ -53,31 +94,16 @@ int OtherImage_Read( int sector, unsigned at, void *to, unsigned size )
     return 1;
 }
 
-int OtherImage_Open( const char *path, char *why, int size )
+static int ReadRaw( otherDisc_t *disc, int file, int sector, void *to, int count )
 {
-    static const unsigned char  mark[12] = { 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0 };
-    unsigned char               start[12], volume[DATA_BYTES];
+    image_t *of = (image_t *)disc;
 
-    if ( image ) {
-        fclose( image );
-    }
-    image = fopen( path, "rb" );
-    if ( !image ) {
-        snprintf( why, size, "it cannot be opened: %s", strerror( errno ) );
-        return 0;
-    }
-    if ( fread( start, 1, sizeof( start ), image ) != sizeof( start ) || memcmp( start, mark, sizeof( mark ) )
-         || !OtherImage_Read( VOLUME_SECTOR, 0, volume, sizeof( volume ) ) || memcmp( volume + 1, "CD001", 5 ) ) {
-        snprintf( why, size, "it is no raw disc image: the .bin of a BIN/CUE is wanted, with 2352 bytes a sector" );
-        return 0;
-    }
-    rootSector = Word( volume + ROOT_ENTRY + 2 ) & 0x7FFFFFFF;
-    rootSize = Word( volume + ROOT_ENTRY + 10 ) & 0x7FFFFFFF;
-    return 1;
+    return file >= 0 && sector >= 0 && of->sectorBytes == RAW_SECTOR_BYTES
+           && ReadAt( of, ( (long long)file + sector ) * RAW_SECTOR_BYTES, to, count * RAW_SECTOR_BYTES );
 }
 
 // One name in one folder.
-static int FindIn( int folder, int folderSize, const char *name, int length, int isFolder, int *sector, int *size )
+static int FindIn( otherDisc_t *disc, int folder, int folderSize, const char *name, int length, int isFolder, int *sector, int *size )
 {
     unsigned char   *list;
     int             at = 0, found = 0;
@@ -85,13 +111,13 @@ static int FindIn( int folder, int folderSize, const char *name, int length, int
     if ( folderSize <= 0 || folderSize > MOST_FOLDER || !( list = malloc( folderSize ) ) ) {
         return 0;
     }
-    if ( OtherImage_Read( folder, 0, list, folderSize ) ) {
+    if ( Read( disc, folder, 0, list, folderSize ) ) {
         while ( !found && at < folderSize ) {
             const unsigned char *entry = &list[at];
             int                 bytes = entry[0], letters;
 
             if ( bytes < ENTRY_BYTES ) {                // no entry goes over the end of a sector
-                at = ( at / DATA_BYTES + 1 ) * DATA_BYTES;
+                at = ( at / PLAIN_BYTES + 1 ) * PLAIN_BYTES;
                 continue;
             }
             if ( at + bytes > folderSize || ENTRY_BYTES + entry[32] > bytes ) {
@@ -111,14 +137,14 @@ static int FindIn( int folder, int folderSize, const char *name, int length, int
     return found;
 }
 
-int OtherImage_Find( const char *name, int *sector, int *size )
+static int Find( otherDisc_t *disc, const char *name, int *sector, int *size )
 {
-    int folder = rootSector, folderSize = rootSize;
+    int folder = ( (image_t *)disc )->rootSector, folderSize = ( (image_t *)disc )->rootSize;
 
     for ( ;; ) {
         int length = strcspn( name, "/" ), isFolder = name[length] == '/';
 
-        if ( !FindIn( folder, folderSize, name, length, isFolder, sector, size ) ) {
+        if ( !FindIn( disc, folder, folderSize, name, length, isFolder, sector, size ) ) {
             return 0;
         }
         if ( !isFolder ) {
@@ -130,20 +156,102 @@ int OtherImage_Find( const char *name, int *sector, int *size )
     }
 }
 
-void *OtherImage_Load( const char *name, int *size, char *why, int whySize )
-{
-    void    *file;
-    int     sector;
+/* ===== Opening ===== */
 
-    if ( !OtherImage_Find( name, &sector, size ) || *size <= 0 || *size > MOST_FILE ) {
-        snprintf( why, whySize, "there is no %s on it", name );
+void OtherImage_Close( otherDisc_t *disc )
+{
+    image_t *of = (image_t *)disc;
+
+    if ( of ) {
+        ModFile_Close( &of->file );
+        Zip_End( of->stream );
+        Zip_Close( of->zip );
+        free( of );
+    }
+}
+
+int OtherImage_IsPacked( const otherDisc_t *disc )
+{
+    return ( (const image_t *)disc )->zip != NULL;
+}
+
+unsigned OtherImage_Progress( const otherDisc_t *disc )
+{
+    const image_t *of = (const image_t *)disc;
+
+    return of->size ? (long long)of->at * 100 / of->size : 0;
+}
+
+// The two kinds, by where the disc's own name is.
+static int FindVolume( image_t *of, unsigned char *volume )
+{
+    static const struct { unsigned bytes, dataAt; } kinds[2] = { { RAW_SECTOR_BYTES, RAW_DATA_AT }, { PLAIN_BYTES, 0 } };
+    int                                             i;
+
+    for ( i = 1; i >= 0; i-- ) {                // in the order of their places
+        of->sectorBytes = kinds[i].bytes;
+        of->dataAt = kinds[i].dataAt;
+        if ( Read( &of->disc, VOLUME_SECTOR, 0, volume, PLAIN_BYTES ) && !memcmp( volume + 1, "CD001", 5 ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+otherDisc_t *OtherImage_Open( const char *path, char *why, int size )
+{
+    unsigned char   volume[PLAIN_BYTES];
+    image_t         *of = calloc( 1, sizeof( *of ) );
+
+    if ( !of ) {
+        snprintf( why, size, "there is no memory" );
         return NULL;
     }
-    file = malloc( *size );
-    if ( file && OtherImage_Read( sector, 0, file, *size ) ) {
-        return file;
+    of->disc = (otherDisc_t){ Find, Read, ReadRaw };
+    if ( ModFile_Open( path, 0, &of->file ) ) {
+        of->size = of->file.size;
+    } else if ( ( of->zip = ModFile_OpenZip( path, &of->entry ) ) ) {
+        of->size = of->entry->size;
+    } else {
+        snprintf( why, size, "%s", of->file.why );
+        OtherImage_Close( &of->disc );
+        return NULL;
     }
-    snprintf( why, whySize, "%s cannot be read from it: is the image whole?", name );
-    free( file );
-    return NULL;
+    if ( !FindVolume( of, volume ) ) {
+        snprintf( why, size, "it is no image of a disc: the .bin of a BIN/CUE is wanted, or an .iso" );
+        OtherImage_Close( &of->disc );
+        return NULL;
+    }
+    of->rootSector = Word( volume + ROOT_ENTRY + 2 ) & 0x7FFFFFFF;
+    of->rootSize = Word( volume + ROOT_ENTRY + 10 ) & 0x7FFFFFFF;
+    return &of->disc;
+}
+
+// "BOOT = cdrom:\SCUS_944.84;1" in SYSTEM.CNF
+int OtherDisc_Boot( otherDisc_t *disc, char *to, int size )
+{
+    char    text[PLAIN_BYTES + 1], *line, *name;
+    int     file, bytes, length;
+
+    if ( !disc->find( disc, "SYSTEM.CNF", &file, &bytes ) || bytes <= 0 ) {
+        return 0;
+    }
+    bytes = bytes < PLAIN_BYTES ? bytes : PLAIN_BYTES;
+    if ( !disc->read( disc, file, 0, text, bytes ) ) {
+        return 0;
+    }
+    text[bytes] = 0;
+    for ( line = text; line; line = strpbrk( line, "\r\n" ) ) {
+        line += strspn( line, " \t\r\n" );
+        if ( !strncasecmp( line, "BOOT", 4 ) && strchr( " \t=", line[4] ) && ( name = strchr( line, ':' ) ) ) {
+            name += 1 + strspn( name + 1, "\\/" );
+            length = strcspn( name, "; \t\r\n" );
+            if ( length > 0 && length < size ) {
+                memcpy( to, name, length );
+                to[length] = 0;
+                return 1;
+            }
+        }
+    }
+    return 0;
 }

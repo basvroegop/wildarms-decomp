@@ -1,7 +1,7 @@
 // musicfeed.c -- sound files, decoded ahead of time on a thread of their own
 //
 // The sound device wants its samples at once, and a disk or a slow processor may take its time. So a thread of this file reads and decodes: it keeps
-// a second and a half ready for each of the two files that can play at the same time, and whoever makes the sound only copies. When the thread
+// a second and a half ready for each of the files that can play at the same time, and whoever makes the sound only copies. When the thread
 // is late all the same there is silence, and the piece goes on where it was; nothing of the game waits. Only with --fast, where a run has to
 // give the same sound every time, the samples are waited for.
 //
@@ -16,7 +16,7 @@
 #include "soundfile.h"
 #include "../include/state.h"
 
-#define FEEDS           2
+#define FEEDS           ( MUSIC_PLAYERS + 1 )   // and one for the page of the mods
 #define ROOM            65536                   // samples ready, at most: 1.5 seconds
 #define AT_ONCE         2048
 #define TAPS            48

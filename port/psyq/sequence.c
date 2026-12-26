@@ -349,6 +349,33 @@ static void FollowTune( void )
     }
 }
 
+// Other files play for the pieces now. What is still right goes on. Called locked.
+void Sequence_FilesChanged( void )
+{
+    const u_char    *header;
+    tune_t          tune;
+    int             i;
+
+    for ( i = 0; i < count; i++ ) {
+        sequence_t *s = &sequences[i];
+
+        if ( !s->open || !s->playing || ( heard >= 0 && heard != i ) ) {
+            continue;
+        }
+        if ( heard == i ) {
+            header = Header( s );
+            if ( header ) {
+                Tune_Read( header, 0, &tune );
+                if ( Music_Plays( MUSIC_TUNE, tune.name ) ) {
+                    return;
+                }
+            }
+            EndFile();
+        }
+        BeginFile( s, 0 );                          // from its beginning, wherever the tune is
+    }
+}
+
 void Sequence_TakenUp( void )
 {
     int i;

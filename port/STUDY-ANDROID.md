@@ -110,7 +110,7 @@ begins at the beginning. A state with which the program ended at once is not tak
 
 **Only by a cable**: the folder for mods, and what "before-DATE.zip" keeps, for other apps cannot look into the app's folder. A row "Take a mod in" would be the same work as for the saves.
 
-**The controller** of the Thor calls itself "Odin Controller" and has a switch in Android's quick settings between Nintendo's and Xbox's letters (read). With Xbox's the symbols are right; the other way has not been looked at.
+**The controller** of the Thor calls itself "Odin Controller" and has a switch in Android's quick settings between Nintendo's and Xbox's letters (read). By its own style each button sends the letter printed on it, by Xbox's the lower one sends A (2020:0111 and 2020:0112; read, tshop's pull request 82 and Severed Chains' 3). The port knows both since the user's report: `README.md`, "Button symbols".
 
 **First settings on Android: proposed, not done.** Now all is off and the picture the original's, as everywhere.
 
@@ -227,4 +227,5 @@ All on 2026-12-26, but where a page has a date of its own.
 - SDK terms, 27 July 2021: https://developer.android.com/studio/terms
 - SDL: `src/video/android/SDL_androidwindow.c` in 2.30.9 and 3.4.22: "Android only supports one window". https://github.com/libsdl-org/SDL
 - The Thor: https://www.ayntec.com/products/ayn-thor; https://retrogamecorps.com/2025/10/27/dual-screen-android-handheld-guide (3 Apr 2026); notes made with the device: https://github.com/hazm8/heimdall (`research/ayn-thor`, 29 Nov 2026) and https://github.com/stormpanda/better-dual-screen-assistant (`docs/devices/AYN_THOR.md`). The last one gives the lower screen 120 Hz as well.
+- The controller's two styles: https://github.com/anaisbetts/tshop/pull/82 (from a Thor's own software), https://github.com/zepherith/Severed-Chains-Android/pull/3 (tried on an Odin 3).
 - The second screen as others use it, read for what the system does, nothing taken: DroidDeck, pull request 1901 (Nov 2026, on a Thor); GSRecomp, pull request 47 (Dec 2026, on a Thor); Azahar, `SecondaryDisplay.kt`; daggerfall-unity-android, issue 1 (the focus).

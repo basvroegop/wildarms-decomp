@@ -1,0 +1,487 @@
+# Music of Wild Arms 2 in this game. There is nothing of that game in here but the places of its music.
+#
+# The disc is your own: the first one of the American release, as an image (the .bin of a BIN/CUE). Put it beside this file, or into the folder "mods".
+#
+# All pieces that were found on that disc stand below, each with what it plays there: that was read from the scripts and tables of the game itself. Where
+# they do not quite tell it, the line says "fairly sure" or "a guess". A piece that no option uses costs nothing: it is there for whoever wants
+# another choice. To hear them all: wildarms --mod-music="Music of Wild Arms 2:FOLDER" (port/README.md).
+
+name    Music of Wild Arms 2
+version 2.0
+about   The music of Wild Arms 2 in this game, from your own disc of it. At first in battles only: the rest is yours to choose.
+
+disc    wa2 = SCUS_944.84 ; title Wild Arms 2, disc 1 ; echo 3 0x2000
+
+# ===== What there is to choose =====
+# The first value is always the tune of this game. The others go from what fits best to what is most unlike.
+
+heading Battles
+
+option  Ordinary battles
+help    What plays in most battles.
+for     tune-DCE85F3C
+value   Original
+value   Battle = battle
+value   Access = access
+value   Liz and Ard = liz and ard
+value   Kanon = kanon
+value   Boss = boss
+value   Cocytus = cocytus
+default Battle
+
+option  Bosses
+help    What plays with most bosses.
+for     tune-B6F6509A
+value   Original
+value   Boss = boss
+value   Cocytus = cocytus
+value   Kanon = kanon
+value   Liz and Ard = liz and ard
+value   Aguel Mine = aguel boss
+value   Access = access
+value   Vinsfeld = vinsfeld
+default Boss
+
+option  Bosses, second tune
+help    The other tune of bosses, of the stronger ones.
+for     tune-88FA5BEF
+value   Original
+value   Cocytus = cocytus
+value   Boss = boss
+value   Vinsfeld = vinsfeld
+value   Kanon = kanon
+value   Kuiper Belt = kuiper belt
+value   Access = access
+default Cocytus
+
+option  Duels with Zed
+help    Zed, and a few battles and scenes beside.
+for     tune-3DB771F7
+value   Original
+value   Kanon = kanon
+value   Liz and Ard = liz and ard
+value   Vinsfeld = vinsfeld
+value   Boss = boss
+
+option  Last battles
+help    The last battles of the story.
+for     tune-2F238DA0, tune-43EC3CF9
+value   Original
+value   Last battle = last
+value   Last but one = last but one
+value   Vinsfeld = vinsfeld
+value   Kuiper Belt = kuiper belt
+value   Recorded = recorded
+
+option  Battle won
+help    After a battle.
+for     tune-A44EDC6B
+value   Original
+value   Battle won = won
+value   Quiet one = won quiet
+
+heading World map
+
+option  On foot
+help    The world map on foot.
+for     tune-3C660A93
+value   Original
+value   World map = world 1
+value   World map, later = world 2
+value   World map, at the end = world 3
+
+option  On the ship
+help    The world map on the ship.
+for     tune-1BD3B0CA
+value   Original
+value   Hovercraft = hovercraft
+value   World map, later = world 2
+value   World map, at the end = world 3
+
+option  In the air
+help    The world map from the air.
+for     tune-6CDBFE9C
+value   Original
+value   Lombardia = lombardia
+value   Flying castle = chateau flies
+value   Hovercraft = hovercraft
+
+option  Elw World
+help    The map of the Elw World.
+for     tune-4B28AF62
+value   Original
+value   World map, at the end = world 3
+value   World map, later = world 2
+value   Live Reflector = live reflector
+
+heading Towns
+
+option  Adlehyde
+help    Adlehyde, Saint Centour and Rosetta.
+for     tune-C66845F8
+value   Original
+value   Town of Meria = meria
+value   Damzen City = damzen
+value   Guild Galad = guild galad
+value   T'Bok Village = tbok
+
+option  Milama, Port Timney
+help    Also Timney Harbor and Sweet Candy.
+for     tune-4AE92771
+value   Original
+value   Damzen City = damzen
+value   Guild Galad = guild galad
+value   Town of Meria = meria
+
+option  Baskar, Tarjon
+help    Also the Isolated Guild.
+for     tune-6F3648CB
+value   Original
+value   T'Bok, Baskar = tbok
+value   T'Bok, later = tbok later
+value   Town of Meria = meria
+value   Damzen City = damzen
+
+option  Surf Village
+help    Also Court Seim and the Ship Graveyard.
+for     tune-0E31051A
+value   Original
+value   T'Bok, Baskar = tbok
+value   T'Bok, later = tbok later
+value   Damzen City = damzen
+value   Town of Meria = meria
+
+option  Adlehyde Castle
+help    The castle.
+for     tune-7235F5AE
+value   Original
+value   Meria Castle = castles
+value   Valeria Chateau = chateau
+
+heading Dungeons
+
+option  Caves and mountains
+help    Berry Cave, Mountain Pass, Mount Zenom, Sand River and others.
+for     tune-358C5799
+value   Original
+value   Greenhell = greenhell
+value   Chug-Chug = chug-chug
+value   Ruins = withered ruins
+value   Trial Arena = trial arena
+value   Illsveil = illsveil
+value   Slayheim = slayheim
+
+option  Library, Ghost Ship
+help    Sealed Library, Secret Passage, Maze of Death, De Le Metalica.
+for     tune-5443AEEB
+value   Original
+value   Ruins = withered ruins
+value   Slayheim = slayheim
+value   Trial Arena = trial arena
+value   Archheim = archheim
+value   Memory Maze = memory maze
+
+option  Temples and towers
+help    The tune of most temples and towers.
+for     tune-B3E929E1
+value   Original
+value   Raypoints = raypoints
+value   Pillars = diablo pillars
+value   Ruins = withered ruins
+value   Slayheim = slayheim
+value   Trial Arena = trial arena
+value   Illsveil = illsveil
+
+option  Shrines
+help    The shrines of the Guardians.
+for     tune-2E76710B
+value   Original
+value   Sword Cathedral = sword cathedral
+value   Live Reflector = live reflector
+value   Memory Maze = memory maze
+value   Lourdes = lourdes
+
+option  Epitaph Sea
+help    Also the Dead Sanctuary.
+for     tune-FCEEB9CD
+value   Original
+value   Alchemic Plant = varukisas
+value   Illsveil = illsveil
+value   Archheim = archheim
+value   Pillars = diablo pillars
+
+option  Demon's Lab
+help    Also Pandemonium.
+for     tune-35146A4A
+value   Original
+value   Alchemic Plant = varukisas
+value   Raypoints = raypoints
+value   Pillars = diablo pillars
+value   Emulator Zone = alarm
+
+option  Gate Generator
+help    The Gate Generator.
+for     tune-E220A358
+value   Original
+value   Raypoints = raypoints
+value   Emulator Zone = alarm
+value   Greenhell = greenhell
+
+option  Photosphere
+help    The Photosphere.
+for     tune-A66D7471
+value   Original
+value   Spiral Tower = spiral tower
+value   Raypoints = raypoints
+value   Lourdes = lourdes
+value   Heimdal Gazzo = gazzo
+
+option  Malduke
+help    Malduke.
+for     tune-2726A22B
+value   Original
+value   Spiral Tower = spiral tower
+value   Heimdal Gazzo = gazzo
+value   Glaive Le Gable = le gable
+value   Pillars = diablo pillars
+
+heading Other
+
+option  Title
+help    The title of the game.
+for     disc-M00-0
+value   Original
+value   Title = title
+
+# ===== Battles =====
+
+# the usual battle
+piece   battle = wa2:SYS/SYSSND.BIN ; bank 0x10860 ; samples 0x10F60 ; tunes 0x29AE0
+# a battle is won
+piece   won = wa2:SYS/SYSSND.BIN ; bank 0x10860 ; samples 0x10F60 ; tunes 0x29AE0 ; tune 1
+# the same after some of the harder battles
+piece   won quiet = wa2:BTL/BATLSND.BIN ; set 0x96000 ; tune 1
+# a boss is beaten; it ends
+piece   boss won = wa2:STG/STGMAP.BIN ; set 0x58B000
+# most bosses
+piece   boss = wa2:BTL/BATLSND.BIN ; set 0x2D000
+# the four of Cocytus
+piece   cocytus = wa2:BTL/BATLSND.BIN ; set 0x96000
+# battles that Ashley fights changed
+piece   access = wa2:SYS/SYSSND.BIN ; bank 0x10860 ; samples 0x10F60 ; tunes 0x29AE0 ; tune 2
+# Liz and Ard
+piece   liz and ard = wa2:BTL/BATLSND.BIN ; set 0xB6800
+# duels with Kanon
+piece   kanon = wa2:BTL/BATLSND.BIN ; set 0x107000
+# Vinsfeld, and the wreckage with the same sword
+piece   vinsfeld = wa2:BTL/BATLSND.BIN ; set 0xCF000
+# after that one
+piece   vinsfeld won = wa2:BTL/BATLSND.BIN ; set 0xCF000 ; tune 1
+# the Kuiper Belt: Glaive Le Gable, Trapezohedron
+piece   kuiper belt = wa2:BTL/BATLSND.BIN ; set 0x127800
+# after that one
+piece   kuiper belt won = wa2:BTL/BATLSND.BIN ; set 0x127800 ; tune 1
+# the hidden boss of the Aguel Mine Shaft
+piece   aguel boss = wa2:BTL/BATLSND.BIN ; set 0x18B800
+# after that one
+piece   aguel boss won = wa2:BTL/BATLSND.BIN ; set 0x18B800 ; tune 1
+# the battle before the last
+piece   last but one = wa2:BTL/BATLSND.BIN ; set 0x148800
+# after that one
+piece   last but one won = wa2:BTL/BATLSND.BIN ; set 0x148800 ; tune 1
+# the last battle
+piece   last = wa2:BTL/BATLSND.BIN ; set 0x168800
+# after that one
+piece   last won = wa2:BTL/BATLSND.BIN ; set 0x168800 ; tune 1
+
+# ===== The world map =====
+
+# on foot, in the first part of the story
+piece   world 1 = wa2:STG/STGMAP.BIN ; set 0x7F000 ; tune 2
+# on foot, later
+piece   world 2 = wa2:STG/STGMAP.BIN ; set 0xAF000 ; tune 2
+# on foot, at the end
+piece   world 3 = wa2:STG/STGMAP.BIN ; set 0xDF000 ; tune 2
+# in the Hovercraft
+piece   hovercraft = wa2:STG/STGMAP.BIN ; set 0x7F000
+# in the Valeria Chateau when it flies
+piece   chateau flies = wa2:STG/STGMAP.BIN ; set 0x7F000 ; tune 1
+# on Lombardia
+piece   lombardia = wa2:STG/STGMAP.BIN ; set 0xAF000 ; tune 3
+
+# ===== Towns, castles and houses =====
+
+# Town of Meria, Palace Village, Halmetz, Sielje Region
+piece   meria = wa2:STG/STGMAP.BIN ; set 0x18D2000
+# Damzen City, Holst, Quartly, Urartu Station
+piece   damzen = wa2:STG/STGMAP.BIN ; set 0xE0A000
+# T'Bok Village, Baskar
+piece   tbok = wa2:STG/STGMAP.BIN ; set 0xAF6000
+# T'Bok Village and Baskar in some scenes
+piece   tbok later = wa2:STG/STGMAP.BIN ; set 0xB1E000
+# Guild Galad
+piece   guild galad = wa2:STG/STGMAP.BIN ; set 0x5305000
+# Meria Boule Castle, Sylvaland Castle
+piece   castles = wa2:STG/STGMAP.BIN ; set 0x23B6000
+# Valeria Chateau
+piece   chateau = wa2:STG/STGMAP.BIN ; set 0x44EB000
+
+# ===== Dungeons =====
+
+# Withered Ruins, Telepath Tower, Gate Bridge, Raline Observatory, Pirate's Warren, Good Luck Zone
+piece   withered ruins = wa2:STG/STGMAP.BIN ; set 0x1C7000
+# Greenhell, Under Traffic, Closed Mine Shaft, Sleeping Volcano, Meteorite Crater, Abandoned Icebox, Wind Tiger's Den
+piece   greenhell = wa2:STG/STGMAP.BIN ; set 0x8BB000
+# Slayheim Castle, Crimson Castle, Millennium Puzzle, Promised Catacombs
+piece   slayheim = wa2:STG/STGMAP.BIN ; set 0x4CDA000
+# Illsveil Prison, Golgotha Prison, Lost Garden
+piece   illsveil = wa2:STG/STGMAP.BIN ; set 0x2FCE000
+# Mt. Chug-Chug, Aguel Mine Shaft
+piece   chug-chug = wa2:STG/STGMAP.BIN ; set 0x1CD5000
+# Hidden Trial Arena, Sacrificial Altar, Werewolf's Den
+piece   trial arena = wa2:STG/STGMAP.BIN ; set 0x4164000
+# Warwing Varukisas, Alchemic Plant, Coffin of 100 Eyes, Fiery Wreckage
+piece   varukisas = wa2:STG/STGMAP.BIN ; set 0x4AB9000
+# the four Diablo Pillars
+piece   diablo pillars = wa2:STG/STGMAP.BIN ; set 0x5C7D000
+# the four Raypoints
+piece   raypoints = wa2:STG/STGMAP.BIN ; set 0x7EE5000
+# Grotto of Lourdes, Shining Garden, Dark Reason, Thunder Lion Cage
+piece   lourdes = wa2:STG/STGMAP.BIN ; set 0x76DE000
+# the Live Reflector
+piece   live reflector = wa2:STG/STGMAP.BIN ; set 0x2B89000
+# Sword Cathedral
+piece   sword cathedral = wa2:STG/STGMAP.BIN ; set 0x1040000
+# Lost City Archheim, and scenes of danger
+piece   archheim = wa2:STG/STGMAP.BIN ; set 0x6E14000
+# Memory Maze
+piece   memory maze = wa2:STG/STGMAP.BIN ; set 0x7147000
+# Spiral Tower
+piece   spiral tower = wa2:STG/STGMAP.BIN ; set 0x8DCD000
+# Heimdal Gazzo
+piece   gazzo = wa2:STG/STGMAP.BIN ; set 0x66BA000
+# Glaive Le Gable
+piece   le gable = wa2:STG/STGMAP.BIN ; set 0x998F000
+# Glaive Le Gable, another part of it (fairly sure)
+piece   le gable later = wa2:STG/STGMAP.BIN ; set 0x99AD000
+# Trapezohedron; also when the Chateau is attacked, and when the Gate Bridge opens
+piece   trapezohedron = wa2:STG/STGMAP.BIN ; set 0x8B79000
+# Fab Science Lab, and the kidnappers in the Withered Ruins
+piece   fab lab = wa2:STG/STGMAP.BIN ; set 0xA41E000
+# the Withered Ruins at the very start; the door of the Fab Science Lab
+piece   ruins start = wa2:STG/STGMAP.BIN ; set 0x20C5000
+# the rooms where a Guardian speaks: Raypoints and others (fairly sure)
+piece   after the boss = wa2:STG/STGMAP.BIN ; set 0x7EE5000 ; tune 1
+
+# ===== Scenes =====
+
+# the title; it ends
+piece   title = wa2:SYS/TIT.BIN ; bank 0x20 ; samples 0x468 ; sequence 0x25F98 ; echo 2 0x1000
+# danger: Emulator Zone, Varukisas, Grauswein
+piece   alarm = wa2:STG/STGMAP.BIN ; set 0x59E4000
+# bad news: Sylvaland Castle, Telepath Tower, Emulator Zone
+piece   emergency = wa2:STG/STGMAP.BIN ; set 0x1F02000 ; tune 1
+# Odessa plans or strikes: Alchemic Plant, Heimdal Gazzo
+piece   odessa = wa2:STG/STGMAP.BIN ; set 0x58BD000
+# meetings with Odessa
+piece   odessa speaks = wa2:STG/STGMAP.BIN ; set 0x27E2000 ; tune 1
+# Liz and Ard appear
+piece   liz and ard talk = wa2:STG/STGMAP.BIN ; set 0x32D0000 ; tune 1
+# the Chateau and its weapons make ready
+piece   launch = wa2:STG/STGMAP.BIN ; set 0x5656000
+# meetings before a great battle: Valeria Chateau, Golgotha Prison (fairly sure)
+piece   meeting = wa2:STG/STGMAP.BIN ; set 0x92D9000
+# monsters attack Palace Village; a theft
+piece   monsters come = wa2:STG/STGMAP.BIN ; set 0x532000 ; tune 1
+# Palace Village, before its trouble (fairly sure)
+piece   mysterious girl = wa2:STG/STGMAP.BIN ; set 0x50F000 ; tune 1
+# a scene in Palace Village (a guess)
+piece   palace village scene = wa2:STG/STGMAP.BIN ; set 0x556000
+# talks in the evening: Meria, Sielje Region
+piece   quiet talk = wa2:STG/STGMAP.BIN ; set 0x18D2000 ; tune 1
+# something is wrong: Valeria Chateau, T'Bok Village (fairly sure)
+piece   worry = wa2:STG/STGMAP.BIN ; set 0x44EB000 ; tune 1
+# memories: Grotto of Lourdes, Sacrificial Altar
+piece   memory = wa2:STG/STGMAP.BIN ; set 0x76DE000 ; tune 1
+# Meria and Baskar by night; Glaive Le Gable (fairly sure)
+piece   baskar night = wa2:STG/STGMAP.BIN ; set 0x18EF000
+# Millennium Puzzle: Lilka's sister; the Memory Maze (fairly sure)
+piece   sister = wa2:STG/STGMAP.BIN ; set 0xC5E000 ; tune 1
+# another world: Sword Cathedral, before the end
+piece   elsewhere = wa2:STG/STGMAP.BIN ; set 0x1098000
+# a man at the Sword Cathedral; the flight from Illsveil Prison (fairly sure)
+piece   stranger = wa2:STG/STGMAP.BIN ; set 0x1098000 ; tune 1
+# after a defeat, or before a storm: Golgotha Prison, Alchemic Plant (fairly sure)
+piece   waiting = wa2:STG/STGMAP.BIN ; set 0x27E2000
+# Slayheim Castle in the war; Baskar (fairly sure)
+piece   silence = wa2:STG/STGMAP.BIN ; set 0x8BB000 ; tune 1
+# the Demon wakes: Valeria Chateau, Lost Garden; evenings with Colette
+piece   sorrow = wa2:STG/STGMAP.BIN ; set 0x4602000 ; tune 1
+# the same scene goes on (fairly sure)
+piece   demon = wa2:STG/STGMAP.BIN ; set 0x4659000 ; tune 1
+# Sword Cathedral, the Demon is called (fairly sure)
+piece   sword cathedral falls = wa2:STG/STGMAP.BIN ; set 0x4580000 ; tune 1
+# Lost Garden, before Caina
+piece   lost garden = wa2:STG/STGMAP.BIN ; set 0x79CD000 ; tune 1
+# Heimdal Gazzo, before Vinsfeld
+piece   vinsfeld speaks = wa2:STG/STGMAP.BIN ; set 0x674E000 ; tune 1
+# Guild Galad's secret; the Chateau at full speed (fairly sure)
+piece   emma motor = wa2:STG/STGMAP.BIN ; set 0x4541000 ; tune 1
+# Glaive Le Gable, between two battles (fairly sure)
+piece   grauswein = wa2:STG/STGMAP.BIN ; set 0x9506000
+# Glaive Le Gable, a voice (a guess)
+piece   before the parallel = wa2:STG/STGMAP.BIN ; set 0x99AD000 ; tune 1
+# a voice in the Werewolf's Den; Millennium Puzzle
+piece   lucied = wa2:STG/STGMAP.BIN ; set 0x719B000 ; tune 1
+# the trial is over; Colette
+piece   trial over = wa2:STG/STGMAP.BIN ; set 0x4164000 ; tune 1
+# each finds an answer; the evenings with a friend
+piece   courage = wa2:STG/STGMAP.BIN ; set 0x93B0000 ; tune 1
+# Live Reflector, when it works (a guess)
+piece   reflector starts = wa2:STG/STGMAP.BIN ; set 0x2B89000 ; tune 1
+# a short one; it ends (a guess)
+piece   gate opens = wa2:STG/STGMAP.BIN ; set 0x573000
+# Palace Village says thank you
+piece   festival = wa2:STG/STGMAP.BIN ; set 0x21EF000
+# somebody is safe again
+piece   peace = wa2:STG/STGMAP.BIN ; set 0x20C5000 ; tune 1
+# the way to the last battle (fairly sure)
+piece   sea of light = wa2:STG/STGMAP.BIN ; set 0x94C7000
+# somebody is late; it ends
+piece   late = wa2:STG/STGMAP.BIN ; set 0x73D2000
+# before the last battle everybody has something to say (fairly sure)
+piece   last evening = wa2:STG/STGMAP.BIN ; set 0x8CD2000
+# a scene in Meria that runs by itself; it ends (fairly sure)
+piece   meria anime = wa2:STG/STGMAP.BIN ; set 0x3CF4000
+# Meria and Heimdal Gazzo; it ends (a guess)
+piece   meria scene = wa2:STG/STGMAP.BIN ; set 0x5865000
+# Meria; it ends (a guess)
+piece   meria scene 2 = wa2:STG/STGMAP.BIN ; set 0x984F000
+# no script asks for it: 5:43 long, it ends
+piece   unused 1 = wa2:STG/STGMAP.BIN ; set 0x36B6000
+# the tune after the battle before the last, by itself
+piece   unused 2 = wa2:STG/STGMAP.BIN ; set 0x9694000
+# the story told in letters, or the names of the makers; it ends (fairly sure)
+piece   credits = wa2:STG/STGMAP.BIN ; set 0x2276000
+
+# ===== After the last battle, each once =====
+
+# One set each, one after the other, up to the names of the makers. They end.
+
+piece   ending 1 = wa2:STG/STGMAP.BIN ; set 0x3C02000
+piece   ending 2 = wa2:STG/STGMAP.BIN ; set 0x3C10000
+piece   ending 3 = wa2:STG/STGMAP.BIN ; set 0x3C32000
+piece   ending 4 = wa2:STG/STGMAP.BIN ; set 0x3C5B000
+piece   ending 5 = wa2:STG/STGMAP.BIN ; set 0x3C89000
+piece   ending 6 = wa2:STG/STGMAP.BIN ; set 0x3CAB000
+piece   ending 7 = wa2:STG/STGMAP.BIN ; set 0x3CC7000
+# the Extra File
+piece   extra 1 = wa2:STG/STGMAP.BIN ; set 0x3D1F000
+piece   extra 2 = wa2:STG/STGMAP.BIN ; set 0x3D47000
+piece   extra 3 = wa2:STG/STGMAP.BIN ; set 0x3D76000
+piece   extra 4 = wa2:STG/STGMAP.BIN ; set 0x3DC4000
+
+# ===== Recorded =====
+
+# recorded sound, 2:11 long; nothing on this disc was found to ask for it
+piece   recorded = wa2:IXA/E15.IXA ; sectors 0-19701 ; xa 1 0

@@ -42,8 +42,8 @@ POOL = ThreadPoolExecutor(8)
 EXE = 'EXE/WILDARMS.EXE'
 MAPS = 'BIN/CDSTG.BIN'
 BEGIN = 'include port/tests/load.play\nwait 60\n'
-# to the last part of the settings menu: seven options, the achievements, and it
-PAGE = 'press l3+r3\nwait 10\npress l1\n' + 'press down\n' * 10 + 'press cross\nwait 30\n'
+# to the last part of the settings menu, and there to the mods
+PAGE = 'press l3+r3\nwait 10\npress l1\nrow Mods\npress cross\nwait 30\n'
 disc = None
 
 
@@ -319,7 +319,7 @@ def other():
     found = look(folder)
     words = {'block2.ppf': 'another disc', 'block3.ppf': 'another disc', 'undo.ppf': 'another disc', 'sum.xdelta': 'another disc',
              'file.xdelta': 'another file', 'smaller sectors.ppf': 'another kind of disc image', 'check bytes.ppf': 'another disc',
-             'packed.zip': 'still packed', 'unknown.bps': 'cannot be read here', 'nothing.ppf': 'changes nothing', 'cut.ppf': 'damaged',
+             'packed.zip': 'no whole zip', 'unknown.bps': 'cannot be read here', 'nothing.ppf': 'changes nothing', 'cut.ppf': 'damaged',
              'empty.ppf': ''}
     for name, word in words.items():
         assert name in found, '%s is not in the list' % name
@@ -381,8 +381,8 @@ def order():
     assert first('order-ab', '--mod=a.ppf', '--mod=b.ppf') == 'B', 'the first one wins'
     assert first('order-ba', '--mod=b.ppf', '--mod=a.ppf') == 'A', 'the first one wins'
     settings = '--settings=%s' % (home / 'settings.txt')
-    # by the page: both on, then the first one down, then anew
-    log = run('order-page', PAGE + 'press right\npress down\npress right\nwait 4\npress up\npress cross\nwait 4\nshot $name-1.png\npress down\npress cross\nwait 4\n'
+    # by the page: a is new and on at once, b beside it, as it wants the same, is not; both on, then the first one down, then anew
+    log = run('order-page', PAGE + 'press down\npress right\nwait 4\npress up\npress cross\nwait 4\nshot $name-1.png\npress down\npress cross\nwait 4\n'
               'shot $name-2.png\npress circle\nwait 2\npress circle\nwait 2\npress circle\nwait 20\n' + script, settings, '--mods=%s' % folder)
     assert (home / 'mods.txt').read_text().splitlines()[1:] == ['on b.ppf', 'on a.ppf'], (home / 'mods.txt').read_text()
     assert first('order-kept', settings) == 'A', 'the choice is not kept'
@@ -392,13 +392,46 @@ def order():
     return 'the later one wins, on the command line and by the page, and at the next start'
 
 
+MOD_TEXT = '''name One of everything
+author Somebody ; and another
+version 1.0
+about A text that is
+about longer
+needs 0.0.1
+disc wa2 = SCUS_944.84 ; title Wild Arms 2, disc 1 ; echo 3 0x2000
+piece battle = wa2:SYS/SYSSND.BIN ; bank 0x10860 ; samples 0x10F60 ; tunes 0x29AE0 ; tune 0
+piece xa = wa2:IXA/E15.IXA ; sectors 0-19701 ; xa 1 0 ; from 3.2 ; to 60
+piece "a b" = music/a.wav ; from 0.1 ; to 0.4 ; loudness auto 80
+use more
+music tune-A44EDC6B = "a b"
+heading Battles
+option Ordinary battles
+help What plays in most battles.
+for tune-DCE85F3C, tune-B6F6509A
+value This game's
+value Battle = battle
+value Sound = music/a.wav ; once ; loudness 40
+default Sound
+option Strength
+value As ever
+value More
+  use other
+  music tune-0E31051A = a b
+switch Other
+  use WILDARMS.EXE
+  text "Heal Berry" = "A berry with a long name"
+text "is what" = 'was'
+default Off
+'''
+
+
 def hostile():
     import music
     program = '/tmp/mods_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-D_FILE_OFFSET_BITS=64', '-O1', '-g', '-Wall', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                     '-fno-sanitize=alignment', '-o', program, 'port/tests/mods_test.c',
                     *('port/sys/%s.c' % name for name in ('disc', 'layer', 'modppf', 'modips', 'modvcdiff', 'unxz', 'modcontent', 'modcheck', 'modmusic', 'music', 'musicfeed',
-                                                                  'soundfile')), *music.STB, '-w', 'port/stb/stb_vorbis.c', '-lm', '-pthread'], check=True)
+                                                                  'soundfile', 'inflate', 'zipfile', 'modfiles', 'modtext', 'modimage', 'otherimage', 'modwords')), *music.STB, '-w', 'port/stb/stb_vorbis.c', '-lm', '-pthread'], check=True)
     folder = fresh('hostile')
     raw = disc.raw_changes(EXE, [item_name(), (0x1500, b'abcdefgh' * 40), (0x3000, bytes(500))])
     exe = disc.read(EXE)
@@ -421,6 +454,18 @@ def hostile():
     pieces = ', '.join(('tune-0E31051A', 'tune-DCE85F3C', 'disc-M00-3'))
     kinds.append([put(folder, 'list/music.txt', ('# music\nloudness 80\n%s = one.wav ; from 0.1 ; to 0.4\r\ntune-A44EDC6B = "one.wav" ; once ; loudness 200\n' % pieces).encode())])
     music.wav(folder / 'one.wav', music.noise(0.5))
+    # mod.txt, a zip with a mod in it, and one with a disc image
+    import modoptions
+    work = folder / 'mod'
+    modoptions.make_mod(work)
+    (work / 'mod.txt').write_text(MOD_TEXT)
+    for name in 'more', 'other':
+        put(work, name + '/WILDARMS.EXE.ips', patches.ips([(0x3000, b'12')]))
+    kinds.append([work / 'mod.txt'])
+    kinds += [[modoptions.zipped(folder / name, work, packed=packed)] for name, packed in (('packed.zip', True), ('stored.zip', False))]
+    put(folder, 'disc/mod.txt', modoptions.DISC_TEXT.encode())
+    modoptions.disc_image(folder / 'disc/any.bin')
+    kinds.append([modoptions.zipped(folder / 'disc.zip', folder / 'disc')])
     count = int(os.environ.get('COUNT', 20000))
 
     def one(job):
@@ -428,6 +473,8 @@ def hostile():
         temp = fresh('hostile/temp-%d-%d' % (kind, seed))
         (temp / 'music').mkdir()
         shutil.copy(folder / 'one.wav', temp / 'music')
+        if kinds[kind][0].name == 'mod.txt':
+            shutil.copytree(work, temp / 'music', dirs_exist_ok=True)
         done = subprocess.run(['timeout', '1200', program, str(disc.path), str(seed), str(count), str(temp), *map(str, kinds[kind])],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, ASAN_OPTIONS='max_allocation_size_mb=600:detect_leaks=1'))
         text = done.stdout.decode('latin1')
