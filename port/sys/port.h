@@ -203,6 +203,11 @@ int  MusicList_Choose( const char *path );          // --list-music, and with a 
 int  MusicList_On( void );
 void MusicList_Run( void );                         // ends the program
 
+// makemusic.c
+int  MakeMusic_Choose( const char *path, int all ); // --make-music and --make-music-all: a mod with music from another game's disc
+int  MakeMusic_On( void );
+int  MakeMusic_Run( void );                         // for the program's exit
+
 /* ===== The game's functions (modules.c) ===== */
 
 // Writes jumps to the native functions over the MIPS functions in a sector just read.
