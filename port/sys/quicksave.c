@@ -120,6 +120,9 @@ static void TellHowItWent( void )
 {
     int isNew;
 
+    if ( clockFast ) {
+        QuickSave_Finish();                             // (--fast: no real time passes, and a run has to be the same each time)
+    }
     pthread_mutex_lock( &lock );
     isNew = isWritten;
     isWritten = 0;

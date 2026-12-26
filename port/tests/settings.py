@@ -69,7 +69,7 @@ def line_of(name):
 
 # numbers of buttons; these have no line there
 DEFAULTS.update(achievements=0, mapbutton=9, mapbutton2=0,
-                speedbutton=11, speedbutton2=20)
+                speedbutton=11, speedbutton2=20, quicksavebutton=10, quicksavebutton2=23, quickloadbutton=10, quickloadbutton2=24)
 OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), fieldzoom=('4/3', 3), worldzoom=('2', 5),
              resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
@@ -78,7 +78,8 @@ OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=
              mappeople=('on', 1), maptrail=('on', 1), mapdark=('on', 1),
              battle=('quick', 1), battlespeed=('3', 2), enemyhp=('always', 2), itemfix=('on', 1), forward=('2', 1), start=('saves', 1),
              achievements=('on', 1), mapbutton=('touchpad', 19), mapbutton2=('r1', 4),
-             speedbutton=('back2', 15), speedbutton2=('f', 21))
+             speedbutton=('back2', 15), speedbutton2=('f', 21),
+             quicksavebutton=('back1', 14), quicksavebutton2=('f9', 24), quickloadbutton=('back3', 16), quickloadbutton2=('f5', 23))
 # each: a word of the file and its value
 POOL = ThreadPoolExecutor(8)
 deck.OUT = OUT
@@ -266,6 +267,8 @@ def file_order():
                    battle='--no-quick-battle', battlespeed='--battle-speed=1',
                    enemyhp='--enemy-hp=off', itemfix='--no-item-fix', forward='--fast-forward=off',
                    speedbutton='--speed-button=r3', speedbutton2='--speed-button2=tab', mapbutton='--map-button=select', mapbutton2='--map-button2=none',
+                   quicksavebutton='--quick-save-button=l3', quicksavebutton2='--quick-save-button2=f5',
+                   quickloadbutton='--quick-load-button=l3', quickloadbutton2='--quick-load-button2=f9',
                    smallmap='--small-map=off', largemap='--large-map=off', earlyworldmap='--no-early-world-map', worldonmap='--world-on-map=whole', maplook='--map-look=tiles',
                    maprooms='--map-rooms=seen', mapchests='--no-map-chests', mapcount='--no-map-count', mapplaces='--map-places',
                    mapcontents='--no-map-contents', mappeople='--no-map-people', maptrail='--no-map-trail', mapdark='--no-map-dark', keyboard='--no-keyboard',

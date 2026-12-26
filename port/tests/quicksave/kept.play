@@ -1,0 +1,16 @@
+# kept.play -- two quick saves in the menu of a battle; the picture of the last is looked at:  slot=N,late=0|1 (0: the word of the first is on the screen)
+include port/tests/load.play
+wait 40
+random 7
+battle 40 3
+menu max 2500
+wait 20
+press f5
+wait 40
+shot $name.png                                      # it is there from now on
+if late == 1
+    wait 100
+end
+press f5
+wait 40
+stop

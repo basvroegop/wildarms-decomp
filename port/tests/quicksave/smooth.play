@@ -1,0 +1,24 @@
+# smooth.play -- a battle, with a quick save now and then:  slot=N,press=0|1
+include port/tests/load.play
+wait 40
+random 7
+battle 40 3
+menu max 2500
+heal lasting
+order 0 1 0
+order 1 1 0
+order 2 3 26
+wait 4
+mash cross 16 until running !& 4 max 300
+say begin
+loop 5
+    wait 20
+    if press == 1
+        press f5
+    else
+        wait 8
+    end
+    wait 10
+end
+say over
+stop

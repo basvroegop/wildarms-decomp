@@ -2,7 +2,7 @@
 include port/tests/buttons/open.play
 let menu : padActionMasks+0x20:4
 let vsyncs : frameTimer:4
-loop 2                                               # from "Exit" to "Map"
+loop 4                                               # from "Exit" to "Map"
     press up
 end
 press right
@@ -18,7 +18,7 @@ end
 press select                                         # and the map has only the stick now
 wait 10
 shot $name-2.png
-loop 8
+loop 10
     press down
 end
 press cross

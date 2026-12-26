@@ -555,7 +555,8 @@ def rows():
     file.write_text('forward = 2\nforwardhold = r2\nforwardswitch = none\n')      # as a player's from before has it
     log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
     assert 'settings: line' not in log, 'a complaint about the old lines'
-    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl']
+    want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl',
+            'quicksavebutton = misc', 'quickloadbutton = misc']        # both had the stick, which the speed got for it
     assert lines(file) == want, 'the file: %s' % lines(file)
     speeds = re.findall(r'speed: (\d) x', log)
     assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)

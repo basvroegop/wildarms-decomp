@@ -14,7 +14,7 @@ wait 40
 state keep 0
 if late == 1
     wait 60
-    press l3                                        # another speed meanwhile
+    press r3                                        # another speed meanwhile
     wait 30
 end
 state take 0
