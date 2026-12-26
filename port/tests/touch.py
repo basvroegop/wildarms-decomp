@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""touch.py -- the buttons on the screen, for a phone or a tablet without a controller (port/sys/touch.c); a minute and a half
+"""touch.py -- the buttons on the screen, for a phone or a tablet without a controller (port/sys/touch.c); three minutes
 
     port/pk port/tests/touch.py [NAME...]
 
