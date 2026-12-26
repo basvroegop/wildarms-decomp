@@ -18,6 +18,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
 | Dual screen | user, 2026-12-23 | with the Android port, its third lane: `STUDY-ANDROID.md` |
+| Buttons on the screen, on Android without a controller | user, 2026-12-26 | after the second screen: below |
 | The battle music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): `--make-music` makes it from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
 
 ## Settings menu in the game
@@ -121,6 +122,19 @@ tiles with the rest darker have the same fault, only less visible. In 19 rooms m
 For handhelds with two screens, with the Android port (`STUDY-ANDROID.md`, which says what is shown when): the game on one, and the map, the party's state or
 the menu on the other. In a battle (user, 2026-12-26) the ring of commands and the HP of the party and the monsters are below, and on the maps the plan, as large as it goes. The map is ready for it: `MapDraw` (`port/sys/mapdraw.c`) draws into a buffer
 of any size and does not know where that is shown.
+
+## Buttons on the screen
+
+The user, 2026-12-26: "Android must also have virtual controls when no gamepad is detected." After the second screen, as a lane of its own:
+- The directions, the four symbols, L1, R1, L2, R2, Start and Select, and a way to the settings, the quick save and the speed (L3, R3 and
+  both). Drawn by the port in the style of its button symbols, light over the picture and in the black borders where there are any.
+- Only while no controller is there: gone the moment one is connected or pressed, back when the last is gone. Never by themselves on a
+  handheld with controls of its own. Volume keys, a stylus and a keyboard are no controllers.
+- A setting, on Android only: "When there is no controller" (the default), always, never. At most two more: how large, how see-through.
+- Sizes in millimetres, clear of notches and of the edges the system uses. Thumbs slide, several fingers at once, diagonals; a
+  finger that went down on the picture does nothing.
+- The app's own page, the settings menu and the entry of a name have to be good to use with a finger.
+- Off, or with a controller: the same to the byte. The tests tell the program of fingers on Linux; pictures of 20:9, 16:9 and 4:3.
 
 ## Quick battle transition
 
