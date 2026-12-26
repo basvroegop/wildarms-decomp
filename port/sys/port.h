@@ -619,9 +619,9 @@ int  Screen_ShowsFilm( void );
 // A picture is w x h of the console's dots, and by times as many across and down: at most PICTURE_DOTS, 0xRRGGBB.
 // more: as in displayArea_t.
 int  Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by );     // the game's; 0 when there is none
-#define SMALL_W             PICTURE_MAX_W
-#define SMALL_H             PICTURE_MAX_H
-void Screen_ReadSmall( unsigned to[SMALL_H][SMALL_W], int *w, int *h );     // the same without the finer dots and the sides
+#define ROUGH_W             PICTURE_MAX_W
+#define ROUGH_H             480
+void Screen_ReadRough( unsigned to[ROUGH_H][ROUGH_W], int *w, int *h );     // the same without the finer dots and the sides
 void Screen_ShowInstead( const unsigned *dots, int w, int h, int more, int by );    // the port's own; NULL: the game's again
 
 typedef enum { SHOT_SCREEN, SHOT_VRAM, SHOT_RAM } shot_t;

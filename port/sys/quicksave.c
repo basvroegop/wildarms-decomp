@@ -205,28 +205,19 @@ unsigned QuickSave_Look( unsigned held )
 #define PATIENCE        90                              // vertical blanks that a save waits for a good moment
 #define PICTURE_W       196                             // as the page makes them
 #define PICTURE_H       146
-#define ROWS            240                             // of a television, or twice as many
 
 static stateBody_t      body;                           // the writer's while there is an order; then that of a state to be taken up
 
 static void Save( void )
 {
-    static unsigned         dots[SMALL_H][SMALL_W], whole[2 * ROWS][SMALL_W];
+    static unsigned         dots[ROUGH_H][ROUGH_W];
     static unsigned char    picture[PICTURE_W * PICTURE_H * 3];
     unsigned                began = Clock_Microseconds();
-    int                     w, h, rows, top, row;
+    int                     w, h;
 
     State_KeepIn( &body );
-    Screen_ReadSmall( dots, &w, &h );
-    rows = h > 256 ? 2 * ROWS : ROWS;
-    top = ( rows - h ) / 2;
-    memset( whole, 0, sizeof( whole ) );
-    for ( row = 0; row < rows; row++ ) {
-        if ( row >= top && row < top + h ) {
-            memcpy( whole[row], dots[row - top], w * sizeof( **dots ) );
-        }
-    }
-    SetMenu_Shrink( picture, PICTURE_W, PICTURE_H, whole[0], SMALL_W, w, rows );
+    Screen_ReadRough( dots, &w, &h );
+    SetMenu_Shrink( picture, PICTURE_W, PICTURE_H, dots[0], ROUGH_W, w, h );
     Write( StateFile_Order( STATE_QUICK, &body, picture, PICTURE_W, PICTURE_H ) );
     Log_Print( LOG_SYS, "quick: kept, %u us", Clock_Microseconds() - began );
 }

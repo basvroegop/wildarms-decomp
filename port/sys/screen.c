@@ -381,19 +381,24 @@ int Screen_Read( unsigned *dots, int *w, int *h, int *more, int *by )
     return area.w > 0 && area.h > 0;
 }
 
-// The same in the console's dots, whatever the resolution, and so in a fraction of the time: into SMALL_W x SMALL_H, without what a wider
-// one has at its sides.
-void Screen_ReadSmall( unsigned to[SMALL_H][SMALL_W], int *w, int *h )
+// The same in the console's dots, whatever the resolution, and so in a fraction of the time: into ROUGH_W x ROUGH_H, without what a wider
+// one has at its sides, but with the black above and below it: a television's 240 rows, or 480.
+void Screen_ReadRough( unsigned to[ROUGH_H][ROUGH_W], int *w, int *h )
 {
     static unsigned line[STAGE_W * FINE_MOST];
-    int             by, row, i;
+    int             by, row, i, from;
 
     Ready( &area );
     by = Detail( &area );
     *w = area.w - area.more;
-    *h = area.h < SMALL_H ? area.h : SMALL_H;
+    *h = area.h > 256 ? ROUGH_H : ROUGH_H / 2;
     for ( row = 0; row < *h; row++ ) {
-        ReadRow( &area, by, row * by, line );
+        from = row - ( *h - area.h ) / 2;
+        if ( from < 0 || from >= area.h ) {
+            memset( to[row], 0, *w * sizeof( **to ) );
+            continue;
+        }
+        ReadRow( &area, by, from * by, line );
         for ( i = 0; i < *w; i++ ) {
             to[row][i] = line[( area.more / 2 + i ) * by];
         }
