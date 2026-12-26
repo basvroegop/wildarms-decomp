@@ -151,6 +151,7 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | quick save and quick load ("Save states") | F5, F9 | the left stick (L3): pressed it saves, held for a second it loads; others: "Controller Config." |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
 | the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
+| the save states, there and in the main menu | A (square) | X (square): the same line; in the main menu it is below the icons |
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
@@ -672,7 +673,9 @@ a card then, for the menu does not open while one is. In the full screen, and on
 **"Settings" and "Save states" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle opens the menu, there without its line "Save states"; square opens that page at once
 (user, 2026-12-26), and leaving it leads back to the screen. Both buttons are free on both screens. The choice of a save
 knows yes, no and the directions only. The title knows Start, and the way to the console's start with all six; every other button but Start is in its
-secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. The line is put over the picture on its way
+secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. In the main menu (user, 2026-12-26) square
+opens the save states from any icon, beside the icon that does it too, and its line stands below the icons; not while a window or the line of help is open, nor when "Controller
+Config." gives square something that the menu needs. The line is put over the picture on its way
 to the screen, as fast forward's sign is. It is gone while cards are read or a save loads, and is not on the game's own screens for saving, for loading from Options, and for the memory card.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
