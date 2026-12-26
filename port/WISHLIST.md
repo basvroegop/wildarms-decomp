@@ -181,7 +181,7 @@ What is still to come, in this order (user, 2026-12-25). Two lanes run side by s
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | **done** (2026-12-26): "Shops and inns", off at first; see below |
 | port 5 | What an enemy is weak against, as a small mark at each, off by default | **done** (2026-12-26): "Enemy weakness" in the settings menu; whether with a "?" is to be decided; see below |
 | port 6 | Android, with two screens, first of all on an AYN Thor | studied (2026-12-26): `STUDY-ANDROID.md`, with six lanes. The game itself plays the same there, without a window |
-| port, last | Fighters that move on while a menu of the battle is open, off by default | put at the end by the user, for it takes long; see below |
+| port, last | Fighters that move on while a menu of the battle is open, off by default | **done** (2026-12-26): "Idle in menus" in the settings menu; see below |
 | installer | It builds the game on the player's machine, from their own disc | **done** (2026-12-26), but for a try on a Deck and Apple's warning: `STUDY-INSTALLER.md`. Whether and where the downloads are published is the user's decision |
 
 **The maps, second round.**
@@ -300,13 +300,10 @@ newer version without touching saves and settings.
 - In a battle only the spell Eraser changes it: the mark goes.
 - To be decided by the user: a "?" at enemies that Analyze has not told of yet. It is made and off (`--weakness-asks`). As nobody has more than one, it would tell only which enemies have a weakness, which the original does not tell before the spell.
 
-**Fighters that move on while a menu is open** (user, 2026-12-25). A setting, off by default. The original stands still there: while the battle's menu is open (`RUNF_MENU`) the game runs `Btl_RunMenu` in place
-of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the drawing goes on. With the setting those who stand and wait go on with that animation. To find out:
-- Only what is seen may move. When an animation has gone on, it may end elsewhere, and what waits for its end comes at another moment. So the port should move it for the picture alone and put the game's own
-  back before the battle goes on, without a jump that one sees. Then the course of the battle and the save states stay the same.
-- Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
-- With "60 fps" the pictures between need the same: a thing that moves in the menu as well.
-- Only in battles (user, 2026-12-25). The menu on the field, in towns and dungeons, goes on standing still, as in the original.
+**Fighters that move on while a menu is open** (user, 2026-12-25). Done: "Idle in menus", off by default and only in battles; see `README.md`. What was found out:
+- The game does not stop for the menu of a battle: `Btl_Frame` runs beside `Btl_RunMenu`, with camera, lights and effects. Only `Btl_AnimateObjs` waits. So there was less to hold back than was thought.
+- The game's memory never has the moved fighters, not even while the menu is open: they are drawn a second time from copies. So there is nothing to put back before the battle goes on, and a state from an open menu is the same too.
+- After the menu they go on from where they stand, until they do something. No jump.
 
 **Shops and inns marked on the map** (user, 2026-12-25). A setting on the page "Map", off by default: a mark of its own for inns, weapon shops, item shops and the other kinds of building (Magic Guild, ARM smith, a place to
 save), and for the one who reloads ARMs: often not the smith, but somebody who stands elsewhere, in Milama in the inn, and a player looks for that one in vain. To find out:

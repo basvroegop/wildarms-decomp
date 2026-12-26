@@ -1,0 +1,12 @@
+# close.play -- a menu that stays open for a while and closes for a turn in which only Cecilia does something:  slot encounter backdrop
+include port/tests/load.play
+wait 40
+random 7
+battle encounter backdrop
+menu
+heal lasting
+wait 45
+say closing
+order 2 3 24
+turn alone max 3000
+stop

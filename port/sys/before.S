@@ -1,5 +1,6 @@
 // before.S -- the port's own work in the middle of a frame of the game: for a wider picture (port/game/sides.c), a battle's ground (ground.c), a quick way into
-// a battle (quickwipe.c), the fix of a fault (itemfix.c) and the map of the world (mapworld.c)
+// a battle (quickwipe.c), the fix of a fault (itemfix.c), the map of the world (mapworld.c) and fighters who go on waiting while a
+// battle's menu is open (idle.c)
 //
 // The linker leads the game's calls of a few functions here (WRAPPED in port/Makefile), and here they go on to the function
 // itself. Nothing is put on the game's stack on the way: some functions of the game read what earlier calls have left there.
@@ -102,6 +103,55 @@ FUNCTION( __wrap_Btl_UseItem )
         jne     NAME( ItemFix_UseItem )
         jmp     NAME( __real_Btl_UseItem )
         END( __wrap_Btl_UseItem )
+
+// In every picture of a battle Btl_AnimateObjs( ctx ) moves the fighters, and Btl_DrawObjs( ot, buf, .. ) and Btl_DrawLineSets( .. ) are the first two
+// that draw. Before each comes port/game/idle.c, on the stack above. The first two arguments go along.
+#define IDLE( function )                                \
+        movl    %esp, gameEsp;                          \
+        movl    $stackEnd - 16, %esp;                   \
+        SAVE_LIMITS                                     \
+        movl    gameEsp, %eax;                          \
+        pushl   8( %eax );                              \
+        pushl   4( %eax );                              \
+        call    NAME( function );                       \
+        addl    $8, %esp;                               \
+        RESTORE_LIMITS                                  \
+        movl    gameEsp, %esp
+
+#ifdef _WIN32
+#define SAVE_LIMITS                                     \
+        pushl   %fs:4;                                  \
+        pushl   %fs:8;                                  \
+        movl    $stackEnd, %fs:4;                       \
+        movl    $___ImageBase, %fs:8;
+#define RESTORE_LIMITS                                  \
+        popl    %fs:8;                                  \
+        popl    %fs:4;
+#else
+#define SAVE_LIMITS
+#define RESTORE_LIMITS
+#endif
+
+FUNCTION( __wrap_Btl_AnimateObjs )
+        cmpl    $0, NAME( idleInMenus )
+        je      NAME( __real_Btl_AnimateObjs )
+        IDLE( Idle_Step )
+        jmp     NAME( __real_Btl_AnimateObjs )
+        END( __wrap_Btl_AnimateObjs )
+
+FUNCTION( __wrap_Btl_DrawObjs )
+        cmpl    $0, NAME( idleMoving )
+        je      NAME( __real_Btl_DrawObjs )
+        IDLE( Idle_BeforeFigures )
+        jmp     NAME( __real_Btl_DrawObjs )
+        END( __wrap_Btl_DrawObjs )
+
+FUNCTION( __wrap_Btl_DrawLineSets )
+        cmpl    $0, NAME( idleDrawing )
+        je      NAME( __real_Btl_DrawLineSets )
+        IDLE( Idle_AfterFigures )
+        jmp     NAME( __real_Btl_DrawLineSets )
+        END( __wrap_Btl_DrawLineSets )
 
 // Menu_EnterScreen( id, .. ): the game's Magic Map, from the item in the menu or by its two buttons on the world map. With the port's
 // large map on, that comes instead as soon as the menu has closed (minimap.c); for that the wish is kept so many frames.

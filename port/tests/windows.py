@@ -23,6 +23,7 @@ is not to be passed on, and belongs below build/port/.
                      first in a wider picture with more dots
     controller       "Controller Config.", with our rows and buttons
     speed            a battle that goes faster, and its sign
+    idle             fighters who breathe while the menu of a battle is open
     world            the large map: the map of the world, with the treasures of all places read off the disc
     sixty            a battle with 60 pictures a second, and the pictures between
     fight_...        battles with one action each: an ARM, spells, a Guardian, monsters' skills, whole Auto Battles
@@ -59,7 +60,7 @@ WORLD = 1640, 1180, 0x4FF000                        # largemaps.py: a place on F
 # in some runs only: the map's effects keep vectors and colours of which nobody sets the fourth part; and so does the battle at the
 # end, in the block of Btl_StateLoadParty, from 40 frames after the last look on (with --quick-battle it is that far by then)
 UNSET_IN = {'title': {*range(0x8016B580, 0x8016BDA0), 0x80176134}}
-UNSET_IN['quick'] = UNSET_IN['special'] = UNSET_IN['title']
+UNSET_IN['quick'] = UNSET_IN['special'] = UNSET_IN['idle'] = UNSET_IN['title']
 
 # While the title loads WILDARMS.EXE over its own data, it goes on with the glow of its letters and takes the times of the colours
 # from what now lies there. That is the game's own doing, but in the port jumps with addresses in the program lie there as well
@@ -96,6 +97,8 @@ for plan in (1, 4):
 RUNS['sixty'] = (*RUNS['fight_arm'][:3], ('--skip-intro', '--sixty', '--aspect=16:10', '--resolution=2',
                                           '--shot-middle=380-560:out/sixty-between'))
 RUNS['speed'] = (BEST, RUNS['fight_arm'][1].replace('fight_arm', 'speed'), RUNS['fight_arm'][2], ('--skip-intro', '--battle-speed=2'))
+
+RUNS['idle'] = (BEST, 'port/tests/idle/look.play,slot=0,encounter=60,backdrop=5,name=out/idle', (330, 350, 380), ('--skip-intro', '--idle-in-menus'))
 
 
 def options(name):

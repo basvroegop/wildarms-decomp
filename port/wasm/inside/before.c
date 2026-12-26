@@ -24,8 +24,11 @@ REAL( Menu_WinDrawPanels );
 REAL( Menu_DrawHelp );
 REAL( Btl_DrawTargetCursor );
 REAL( Fld_AddQuadLists );
+REAL( Btl_AnimateObjs );
+REAL( Btl_DrawObjs );
+REAL( Btl_DrawLineSets );
 
-extern int      stageOn, sidesRunning, wipeRunning, wipeQuick, itemFix, largeMap, mapAsked;
+extern int      stageOn, sidesRunning, wipeRunning, wipeQuick, itemFix, largeMap, mapAsked, idleInMenus, idleMoving, idleDrawing;
 extern s32      *const windowFrames;
 
 void Sides_Frame( u_long **ot, s32 buf );
@@ -33,6 +36,9 @@ void Sides_FirstPicture( fldAnim_t *anim );
 void Ground_Add( void );
 void QuickWipe_Draw( u_long *ot, s32 buf );
 s32  ItemFix_UseItem( btlCtx_t *ctx, btlUnit_t *unit );
+void Idle_Step( btlCtx_t *ctx );
+void Idle_BeforeFigures( u_long **ot, s32 buf );
+void Idle_AfterFigures( void );
 
 windowMark_t    windowMarks[MARKS];
 int             windowMarkCount;
@@ -96,6 +102,32 @@ void __wrap_Menu_EnterScreen( s16 id, u8 arg1, u8 arg2 )
     } else {
         __real_Menu_EnterScreen( id, arg1, arg2 );
     }
+}
+
+/* ===== The fighters of a battle (port/game/idle.c) ===== */
+
+s32 __wrap_Btl_AnimateObjs( btlCtx_t *ctx )
+{
+    if ( idleInMenus ) {
+        Idle_Step( ctx );
+    }
+    return __real_Btl_AnimateObjs( ctx );
+}
+
+void __wrap_Btl_DrawObjs( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    if ( idleMoving ) {
+        Idle_BeforeFigures( ot, buf );
+    }
+    __real_Btl_DrawObjs( ot, buf, v, out );
+}
+
+void __wrap_Btl_DrawLineSets( u_long **ot, s32 buf, SVECTOR *v, VECTOR *out )
+{
+    if ( idleDrawing ) {
+        Idle_AfterFigures();
+    }
+    __real_Btl_DrawLineSets( ot, buf, v, out );
 }
 
 /* ===== Which window the game draws now (port/game/windows.c) ===== */
