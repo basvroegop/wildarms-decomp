@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""idle.py -- the option "Idle in menus": in a battle those who wait go on breathing while a menu is open; six minutes with JOBS=6
+"""idle.py -- the option "Idle in menus": in a battle those who wait go on breathing while a menu is open; some ten minutes with JOBS=6
 
     port/pk env JOBS=6 port/tests/idle.py [NAME...]
 
@@ -7,7 +7,7 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=6 
 
     course      battles of battles.py, off and on: the console's memory at many moments, in the menus and between them, its video memory but for the
                 picture, every step of every unit, the sounds and the length are the same. ALL=1: every tenth of them
-    buttons     the same while any buttons are pressed: windows open and close at once, every page, every target
+    buttons     the same while any buttons are pressed: windows open and close at once, every page, every target; also at 3 x, wide and with "60 fps"
     before      only with BEFORE=FILE, the program as it was before this option: with it off memory, pictures and log are the same as there
     moves       in every eighth group of monsters (ALL=1: all 420) the picture moves in the menu; off it does not. All models have room
     still       for each state of a unit, for one who has fallen and in 38 groups of monsters: in the menu move those whom the game moves outside of it, and no others
@@ -86,22 +86,23 @@ def textures(png):
 
 
 def steady(off, on):
-    """the addresses of the words that are the same in all memories of a kind, but another in the other kind"""
+    """the addresses of the words that are the same in all memories of a kind, and never that in the other kind"""
     found, block = [], 4096
     for at in range(0, len(off[0]), block):
         if any(one[at:at + block] != off[0][at:at + block] for one in off[1:] + on):
             views = [memoryview(one[at:at + block]).cast('I') for one in off + on]
             for i in range(block // 4):
                 kinds = [{view[i] for view in part} for part in (views[:len(off)], views[len(off):])]
-                if kinds[0] != kinds[1] and len(kinds[0]) == len(kinds[1]) == 1:
+                if not kinds[0] & kinds[1] and min(map(len, kinds)) == 1:
                     found.append(at + i * 4)
     return found
 
 
-def same(battle, count):
-    """a battle four times off and four times on, looked at at so many moments; how many frames, and how many of them had fighters of ours"""
+def same(battle, count, *more):
+    """a battle four times off and four times on, looked at at so many moments; how many frames, and how many of them had fighters of ours.
+    more: options for both; then nobody counts, for with "60 fps" that log takes long"""
     title = 'course-' + battle[0]
-    length = battlespeed.length_of(title, battle)
+    length = int(re.search(r'end after (\d+)', battlespeed.look(title, battle, (), *more)[3])[1])
     moments = sorted({length * i // count for i in range(count // 6, count)} | {length - 2})
     _, _, script, given, (card, slot) = battle
     differ, logs = {moment: None for moment in moments}, []
@@ -110,12 +111,12 @@ def same(battle, count):
         for i in range(8):
             name = OUT / ('%s-%02d' % (title, number * 8 + i))
             left = [moment for moment in moments if differ[moment] is None or differ[moment]]
-            log = run(name.name, 'port/tests/battle/%s.play' % script, (OFF, ON)[i & 1], log='sys,mid', card=battles.CARDS / (card + '.mcd'),
+            log = run(name.name, 'port/tests/battle/%s.play' % script, (OFF, ON)[i & 1], *more, log='sys' if more else 'sys,mid', card=battles.CARDS / (card + '.mcd'),
                       *['--%s=%s' % (kind, ','.join('%d:%s-%d.%s' % (at, name, at, end) for at in left)) for kind, end in
                         (('dump', 'ram'), ('shot-vram', 'vram.png'))],
                       picture=name, **{key: value for key, value in given.items() if key != 'slot'}, slot=slot)
             logs.append([re.sub('0x[0-9a-f]{5,}', '', line).replace(name.name, '') for line in log.splitlines()
-                         if not re.search(r'drawing: |picture[: ]|memory |disc/|settings: | mid ', line)])
+                         if not re.search(r'drawing: |between: |middle: |picture[: ]|memory |disc/|settings: | mid ', line)])
             some.append(name)
             shown = masks(log)
         for log in logs:
@@ -137,7 +138,7 @@ def same(battle, count):
 
 def told(found):
     frames, moments, moving = (sum(one[i] for one in found) for i in range(3))
-    assert moving > frames / 4, 'fighters move in %d of %d frames' % (moving, frames)
+    assert moving > frames / 6, 'fighters move in %d of %d frames' % (moving, frames)
     return '%d battles the same at %d moments; fighters move in %d of %d frames' % (len(found), moments, moving, frames)
 
 
@@ -151,7 +152,7 @@ def buttons():
     def one(seed):
         encounter = seed * 37 % 420
         return same(('buttons-%d' % seed, '', '../idle/buttons', dict(encounter=encounter, backdrop=encounter % 67, seed=seed, frames=900),
-                     battles.BEST), 24)
+                     battles.BEST), 24, *(() if seed & 1 else ('--battle-speed=3', '--sixty', '--aspect=16:10', '--resolution=2')))
 
     found = list(POOL.map(one, range(1, 9)))
     return told(found)
