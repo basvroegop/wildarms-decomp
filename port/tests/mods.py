@@ -319,7 +319,7 @@ def other():
     found = look(folder)
     words = {'block2.ppf': 'another disc', 'block3.ppf': 'another disc', 'undo.ppf': 'another disc', 'sum.xdelta': 'another disc',
              'file.xdelta': 'another file', 'smaller sectors.ppf': 'another kind of disc image', 'check bytes.ppf': 'another disc',
-             'packed.zip': 'still packed', 'unknown.bps': 'cannot be read here', 'nothing.ppf': 'changes nothing', 'cut.ppf': 'damaged',
+             'packed.zip': 'no whole zip', 'unknown.bps': 'cannot be read here', 'nothing.ppf': 'changes nothing', 'cut.ppf': 'damaged',
              'empty.ppf': ''}
     for name, word in words.items():
         assert name in found, '%s is not in the list' % name
@@ -381,8 +381,8 @@ def order():
     assert first('order-ab', '--mod=a.ppf', '--mod=b.ppf') == 'B', 'the first one wins'
     assert first('order-ba', '--mod=b.ppf', '--mod=a.ppf') == 'A', 'the first one wins'
     settings = '--settings=%s' % (home / 'settings.txt')
-    # by the page: both on, then the first one down, then anew
-    log = run('order-page', PAGE + 'press right\npress down\npress right\nwait 4\npress up\npress cross\nwait 4\nshot $name-1.png\npress down\npress cross\nwait 4\n'
+    # by the page: a is new and on at once, b beside it, as it wants the same, is not; both on, then the first one down, then anew
+    log = run('order-page', PAGE + 'press down\npress right\nwait 4\npress up\npress cross\nwait 4\nshot $name-1.png\npress down\npress cross\nwait 4\n'
               'shot $name-2.png\npress circle\nwait 2\npress circle\nwait 2\npress circle\nwait 20\n' + script, settings, '--mods=%s' % folder)
     assert (home / 'mods.txt').read_text().splitlines()[1:] == ['on b.ppf', 'on a.ppf'], (home / 'mods.txt').read_text()
     assert first('order-kept', settings) == 'A', 'the choice is not kept'

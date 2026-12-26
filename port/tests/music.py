@@ -602,7 +602,7 @@ def hostile():
     assert ' '.join(STB) in Path('port/Makefile').read_text(), 'other flags than the Makefile\'s'
     program = '/tmp/soundfile_test'
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', *STB, '-o', program,
-                    'port/tests/soundfile_test.c', 'port/sys/soundfile.c', 'port/stb/stb_vorbis.c', '-lm'], check=True)
+                    'port/tests/soundfile_test.c', *('port/sys/%s.c' % name for name in ('soundfile', 'modfiles', 'zipfile', 'inflate')), 'port/stb/stb_vorbis.c', '-lm'], check=True)
     folder = fresh('hostile')
     data = noise(4)
     files = [ogg(folder / 'usual.ogg', data, tags=('LOOPSTART=44100', 'LOOPLENGTH=100000')), ogg(folder / 'best.ogg', data, quality=10), ogg(folder / 'least.ogg', data, quality=-1),
