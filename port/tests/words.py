@@ -9,6 +9,7 @@ NAME picks checks by the start of their names; without one, all of them.
                 compiler's guards (words_test.c)
     box         what the text box shows with a mod is to the dot what it shows without one of a text that has the new words in it
     menus       the same of names in menus, a question's answers, and a battle's messages
+    many        a mod with 9000 lines, as a translation would have: how often each word is on the disc, by a second count, and how long all takes
     called      what the player has called somebody stays
     states      a state kept in the middle of a changed word: taken up with the mod, without it, and the other way round. Nothing of the mod is in it
     off         with a mod that is off, or has only words that the game never says, the memory is to the byte what it is without
@@ -20,9 +21,11 @@ The texts are ours, but for "places", which reads the player's disc. What it wri
 """
 import os
 import re
+import random
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -162,6 +165,36 @@ def menus():
     compare.sheet(OUT / 'sheet-menus.png', 5, *sorted(OUT.glob('names-*.png')))
     assert count > 18 and other > 8, '%d pictures, %d of them other than without' % (count, other)
     return '%d pictures of menus, a question and a battle to the dot as with the names in the program; %d of them are others without a mod' % (count, other)
+
+
+COMMON = 'the', 'you', 'a', 'I', 'monster', 'in the', 'castle', 'what', 'is', 'guardian', 'O', 'heal berry', 'this is'
+
+
+def many():
+    rng = random.Random(9)
+    made = {''.join(rng.choice('bcdfgklmnprstvw') + rng.choice('aeiou') for _ in range(rng.randint(1, 3))) + 'q' + rng.choice('aeio') for _ in range(20000)}
+    pairs = [(word, word[::-1]) for word in sorted(made)[:9000 - len(COMMON)]]
+    folder = mod('many', *pairs[:4000], *((word, word) for word in COMMON), *pairs[4000:])
+    begun = time.time()
+    said = subprocess.run([PROGRAM, '--check-mods', '--mods=%s' % folder], stdout=subprocess.PIPE, check=True).stdout.decode()
+    took = time.time() - begun
+    disc, files = patches.Disc(), []
+    for name in disc.files:
+        if not name.endswith(('.STR', '.IXA')):
+            files.append(disc.read(name))
+    for word in COMMON:
+        pattern = (r'(?<![A-Za-z0-9])' + word.replace(' ', r'[ \r]+') + r'(?![A-Za-z0-9])').encode()
+        count = sum(len(re.findall(pattern, data, re.I)) for data in files)
+        assert '"%s" becomes "%s": in %d place' % (word, word, count) in said, (word, count, re.findall('.*"%s" becomes.*' % word, said))
+    folder = mod('manymore', *pairs, *PAIRS)
+    times = []
+    for name, options in ('many-with', ('--mods=%s' % folder, '--mod=words')), ('many-wanted', ()):
+        begun = time.time()
+        play(name, pages(SHOWN if options == () else SAID, 6), *options)
+        times.append(time.time() - begun)
+    for k in range(6):
+        same(OUT / ('many-with-%d.png' % k), OUT / ('many-wanted-%d.png' % k))
+    return '9000 lines looked through in %.1f s; a play of six pages takes %.1f s with them and %.1f s without' % (took, *times)
 
 
 def called():
@@ -313,7 +346,7 @@ def wasm():
 def main(names):
     OUT.mkdir(parents=True, exist_ok=True)
     mods.disc = patches.Disc()
-    checks = {one.__name__: one for one in (rules, box, menus, called, states, off, places, windows, wasm)}
+    checks = {one.__name__: one for one in (rules, box, menus, many, called, states, off, places, windows, wasm)}
     bad = 0
     for name, what in checks.items():
         if names and not any(name.startswith(n) for n in names):

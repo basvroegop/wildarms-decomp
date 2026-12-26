@@ -118,7 +118,7 @@ On the left the game's words, on the right yours. That counts everywhere: in wha
 
 Where two lines fit the same place, the longer one wins, and of two mods the one further down on the page. What was changed once is not looked through again, so `"Rudy" = "Jack"` and `"Jack" = "Rudy"` change places.
 
-A whole translation can be made this way, sentence by sentence, as long as English letters are enough for it.
+A whole translation can be made this way, sentence by sentence, as long as English letters are enough for it and 10,000 lines. Nobody has done one yet.
 
 ## Music and sounds
 
@@ -379,7 +379,7 @@ If the mod is fine and yet nothing changes:
 - **The port's own texts.** Its settings, and some 160 short texts that were compiled in, such as "OK?" and "MISS!".
 - **Longer files, mostly.** A file may be longer than the disc's, but the game reads most of them by sizes it knows and never looks behind the old end.
 
-Limits that you may meet: 64 mods; in one 64 options with 32 values each; a `.zip` of 2 GB and 10,000 files; 64 MB for a sound file that is packed in a zip. A sound in a folder, or one that the zip has unpacked ("store"), may be longer.
+Limits that you may meet: 64 mods; in one 64 options with 32 values each, 10,000 lines of music, words and files, and a `mod.txt` of 1 MB; a `.zip` of 2 GB and 10,000 files; 64 MB for a sound file that is packed in a zip. A sound in a folder, or one that the zip has unpacked ("store"), may be longer.
 
 ## All that mod.txt can say
 

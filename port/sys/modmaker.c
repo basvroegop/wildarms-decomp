@@ -90,6 +90,28 @@ static int EightLetters( int code, int digit )
     return 8;                                   // the longest name that a player can give
 }
 
+// How often the game says the words of a mod, also those of what is not chosen: a number for each, for Words_CountOf. NULL: it has none.
+static int *CountWords( const modText_t *of, unsigned char **all, int *size, int scripts[2] )
+{
+    content_t   every = { .words = calloc( of->lineCount + 1, sizeof( modWord_t ) ) }, *list = &every;
+    int         *counts = NULL, i;
+
+    for ( i = 0; every.words && i < of->lineCount; i++ ) {
+        if ( of->lines[i].kind == MOD_WORD ) {
+            every.words[every.wordCount++] = (modWord_t){ .from = (char *)of->lines[i].what, .to = (char *)of->lines[i].with };
+        }
+    }
+    if ( every.wordCount && ( *all = ReadTexts( size, scripts ) ) ) {
+        Words_SetForce( &list, 1 );
+        counts = malloc( every.wordCount * sizeof( *counts ) );
+        if ( counts ) {
+            Words_Count( *all, *size - 1, counts );
+        }
+    }
+    free( every.words );
+    return counts;
+}
+
 // Whether the game says the words of a mod at all, and how the new ones fit.
 static void CheckWords( const mod_t *mod )
 {
@@ -98,23 +120,25 @@ static void CheckWords( const mod_t *mod )
     content_t           *of = mod->content;
     unsigned char       *all = NULL;
     int                 size = 0, scripts[2] = { 0, 0 }, lines = 0, broken = 0, names = 0, i, next;
+    int                 *counts = CountWords( mod->text, &all, &size, scripts );
 
     for ( i = 0; i < mod->text->lineCount; i++ ) {
         const modLine_t *line = &mod->text->lines[i];
         int             count;
 
-        if ( line->kind != MOD_WORD ) {
+        if ( line->kind != MOD_WORD || !counts ) {
             continue;
         }
-        all = all ? all : ReadTexts( &size, scripts );
-        count = all ? Words_Count( line->what, all, size - 1 ) : 0;
+        count = Words_CountOf( line->what, counts );
         if ( count ) {
             printf( "  \"%s\" becomes \"%s\": in %d place%s\n", line->what, line->with, count, count == 1 ? "" : "s" );
         } else {
             ModText_Fault( mod->text, line->line, 0, "the game never says \"%.60s\"", line->what );
         }
     }
+    free( counts );
     if ( !all || !of->wordCount ) {
+        Words_SetForce( NULL, 0 );
         free( all );
         return;
     }

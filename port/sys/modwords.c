@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include "port.h"
 #include "mods.h"
 #include "modwords.h"
@@ -28,14 +29,24 @@ typedef struct {
     char    *from, *to;
     int     length;                             // of "from"
     int     mod;
-    int     next;                               // another one that begins with the same letter, or -1
+    int     next;                               // another one that begins with the same two letters, or -1
 } word_t;
 
 int             wordsOn;
 unsigned        wordsSum;
 static word_t   *words;
-static int      first[256];                     // by the first letter, a small one
-STATE_OUT( "the mods' that are on", wordsOn, wordsSum, words, first );
+static int      first[65536], single[256];      // by the first two letters, small ones, and those of one letter or with a space in front, for which there may be several
+STATE_OUT( "the mods' that are on", wordsOn, wordsSum, words, first, single );
+
+static int Key( const unsigned char *at )
+{
+    return tolower( *at ) << 8 | ( at[1] == CODE_LINE ? ' ' : tolower( at[1] ) );
+}
+
+static int *ListOf( const char *word )
+{
+    return word[1] && *word != ' ' ? &first[Key( (const unsigned char *)word )] : &single[tolower( (unsigned char)*word )];
+}
 
 /* ===== What is in force ===== */
 
@@ -55,6 +66,7 @@ void Words_SetForce( content_t *const *mods, int modCount )
     }
     wordsOn = wordsSum = 0;
     memset( first, -1, sizeof( first ) );
+    memset( single, -1, sizeof( single ) );
     for ( i = 0; i < modCount; i++ ) {
         count += mods[i]->wordCount;
     }
@@ -73,7 +85,7 @@ void Words_SetForce( content_t *const *mods, int modCount )
             }
             new->length = strlen( new->from );
             new->mod = i;
-            for ( at = &first[tolower( (unsigned char)*new->from )]; *at >= 0 && !Before( new, &words[*at] ); at = &words[*at].next ) {
+            for ( at = ListOf( new->from ); *at >= 0 && !Before( new, &words[*at] ); at = &words[*at].next ) {
             }
             new->next = *at;
             *at = wordsOn++;
@@ -171,18 +183,48 @@ static void Follow( const word_t *of, const unsigned char *at, int length, char 
     }
 }
 
-int Words_Count( const char *word, const unsigned char *bytes, int size )
+// The first of a list that stands here, or -1.
+static int FirstThere( int which, const unsigned char *at, int afterLetter, const char *const *keep, int *length, int *hasLine )
 {
-    const word_t    of = { .from = (char *)word };
-    int             small = tolower( (unsigned char)*word ), count = 0, at, hasLine;
-
-    for ( at = 0; at < size; at++ ) {
-        if ( tolower( bytes[at] ) == small && LengthThere( &of, bytes + at, &hasLine )
-             && !( at && isalnum( (unsigned char)*word ) && bytes[at - 1] < 128 && isalnum( bytes[at - 1] ) ) ) {
-            count++;
+    for ( ; which >= 0; which = words[which].next ) {
+        if ( afterLetter && isalnum( (unsigned char)*words[which].from ) ) {
+            continue;
+        }
+        *length = LengthThere( &words[which], at, hasLine );
+        if ( *length && !IsKept( keep, at, *length ) ) {
+            return which;
         }
     }
-    return count;
+    return -1;
+}
+
+void Words_Count( const unsigned char *bytes, int size, int *counts )
+{
+    int at, k, length, hasLine;
+
+    memset( counts, 0, wordsOn * sizeof( *counts ) );
+    for ( at = 0; wordsOn && at < size; at++ ) {
+        int afterLetter = at && bytes[at - 1] < 128 && isalnum( bytes[at - 1] );
+
+        for ( k = 0; k < 2; k++ ) {
+            int which = k ? single[tolower( bytes[at] )] : first[Key( bytes + at )];
+
+            while ( ( which = FirstThere( which, bytes + at, afterLetter, NULL, &length, &hasLine ) ) >= 0 ) {
+                counts[which]++;
+                which = words[which].next;
+            }
+        }
+    }
+}
+
+int Words_CountOf( const char *word, const int *counts )
+{
+    int which = wordsOn ? *ListOf( word ) : -1;
+
+    while ( which >= 0 && strcasecmp( words[which].from, word ) ) {
+        which = words[which].next;
+    }
+    return which < 0 ? 0 : counts[which];
 }
 
 /* ===== The new text ===== */
@@ -212,16 +254,14 @@ static int PutWords( const unsigned char *text, const char *const *keep, draft_t
 
     to->length = to->isFull = 0;
     while ( !IsEnd( text[at] ) && at < 0x7000 ) {
-        int which = first[tolower( text[at] )], length = 0;
+        int length = 0, oneLength, oneLine;
+        int which = FirstThere( first[Key( text + at )], text + at, afterLetter, keep, &length, &hasLine );
+        int one = FirstThere( single[tolower( text[at] )], text + at, afterLetter, keep, &oneLength, &oneLine );
 
-        for ( ; which >= 0; which = words[which].next ) {
-            if ( afterLetter && isalnum( (unsigned char)*words[which].from ) ) {
-                continue;
-            }
-            length = LengthThere( &words[which], text + at, &hasLine );
-            if ( length && !IsKept( keep, text + at, length ) ) {
-                break;
-            }
+        if ( one >= 0 && ( which < 0 || Before( &words[one], &words[which] ) ) ) {
+            which = one;
+            length = oneLength;
+            hasLine = oneLine;
         }
         if ( which >= 0 ) {
             char new[MOST_WORD + 1];

@@ -26,7 +26,8 @@ int Words_Place( const wordsText_t *in, int old );      // where a place of the 
 
 const char *Words_Of( const char *text );       // for what the port draws itself: the text, or a changed one that stays for the next few calls
 
-int Words_Count( const char *word, const unsigned char *bytes, int size );      // how often it is in there. There has to be a 0 behind them
+void Words_Count( const unsigned char *bytes, int size, int *counts );         // how often each word in force is in there. There has to be a 0 behind them
+int Words_CountOf( const char *word, const int *counts );                       // of that, one word's
 int Words_IsLetters( const char *text );        // whether the game has a picture of every letter in it
 
 #endif

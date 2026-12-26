@@ -19,10 +19,10 @@
 #include "music.h"
 #include "places.h"
 
-#define MOST_TEXT           262144              // bytes of the file
+#define MOST_TEXT           1048576             // bytes of the file
 #define MOST_DISCS          8
 #define MOST_PIECES_NAMED   512
-#define MOST_LINES          4096                // with something in it
+#define MOST_LINES          10000               // with something in it
 #define MOST_FAULTS         100
 #define MOST_LOUDNESS       400
 
