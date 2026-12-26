@@ -1,0 +1,15 @@
+# phone.play -- a place, or a battle with its menu open, that stands there until somebody ends it (scenes.py, 06/phone):  place.play's; fights encounter backdrop seed
+if fights == 0
+    include port/media/place.play
+end
+if fights == 1
+    include port/tests/load.play
+    wait 40
+    random seed
+    battle encounter backdrop
+    menu
+    heal lasting
+end
+wait 60
+say it stands
+wait 1000000

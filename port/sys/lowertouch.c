@@ -56,6 +56,7 @@ void Lower_Finger( lowerFinger_t what, int id, int x, int y )
 {
     const event_t e = { what, id, x, y, Clock_Microseconds() };
 
+    Record_Finger( what == LOWER_DOWN || what == LOWER_MOVE, x, y );
     pthread_mutex_lock( &lock );
     if ( given - taken < EVENTS ) {
         events[given++ % EVENTS] = e;

@@ -1,4 +1,4 @@
-# second_battle.play -- a battle fought with the buttons, for the second screen: the ring, a target, a skill, and what comes of it:  slot encounter backdrop seed name
+# second_battle.play -- a battle with a finger on the second screen: the ring, a target, a list, and the speed's button:  slot encounter backdrop seed name
 include port/tests/load.play
 wait 40
 random seed
@@ -6,36 +6,34 @@ battle encounter backdrop
 menu
 heal lasting
 wait 30
+let who : battleMenuState+2:s2
 record $name.film
-wait 25                                              # 30 of these are a second here
-press cross                                          # Fight
+wait 25                                             # 30 of these are a second here
+finger-lower icon 0 6                               # Fight
 wait 20
-press cross                                          # the first one attacks
-wait 14
-press left
-wait 12
-press cross
-wait 14
-press cross                                          # and the second
-wait 12
-press left
-wait 8
-press left
-wait 12
-press cross
-wait 14
-hold up 6
-press up+cross                                       # a spell of the third
-wait 24
-press down
-wait 10
-press down
-wait 10
-press right
+finger-lower icon 0 6                               # the first one attacks
 wait 16
-press cross
+finger-lower card 1 6
+until who == 1 max 30
+wait 18
+finger-lower icon 2 6                               # a skill of the second
 wait 20
-press cross
-wait 218
+finger-lower line 1 6
+wait 14
+finger-lower card 0 6
+until who == 2 max 30
+wait 18
+finger-lower icon 2 6                               # and a spell of the third: further down the list
+wait 24
+finger-lower at 620 830 620 330 18
+wait 16
+finger-lower at 620 830 620 380 18
+wait 22
+finger-lower at 900 480 900 480 6
+wait 16
+finger-lower card 0 6
+wait 50
+finger-lower speed 0 6                              # 2x
+wait 340
 record
 stop
