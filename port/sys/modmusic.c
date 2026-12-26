@@ -2,7 +2,7 @@
 //
 // A folder "music" in a mod, or by itself in the folder of the mods. A file in it that has the name of a piece plays for that one:
 // "tune-4958D3BD.ogg", or "tune-4958D3BD the battle.ogg", as whatever follows a space is for people. A file music.txt in the same folder
-// gives files with other names to pieces, and says more of one (README.md, "Music of your own"):
+// gives files with other names to pieces, and says more of one (port/MODDING.md):
 //
 //     loudness 80
 //     tune-4958D3BD = battle.ogg ; from 12.5 ; to 95.25

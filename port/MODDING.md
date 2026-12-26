@@ -78,7 +78,7 @@ When you make a new version, give it another `version` and keep its `name`, and 
 
 ### Examples to look into
 
-They come with the source, in [`port/mods/`](mods/). You may do with them what you like.
+They lie beside this page, in the folder [`mods`](mods/): with the game that is its folder `modding`, in the source `port`. You may do with them what you like. Copy one into your own folder `mods` to try it.
 
 | | shows |
 |---|---|
@@ -161,7 +161,7 @@ music   tune-0E31051A, tune-4958D3BD = music/town.ogg ; loudness 60
 - `once`: it does not repeat.
 - `loudness auto`: as loud as the piece that it stands for. That is nearly always what you want. `loudness 60` is 60 percent of what is in the file. The game's music is soft; a finished song wants 40 to 60.
 
-Files that a program for game music has made may have the tags `LOOPSTART` and `LOOPLENGTH`, and a WAV its own loop: those count without a word in `mod.txt`.
+An Ogg Vorbis file may have the tags `LOOPSTART` and `LOOPLENGTH`, counted in samples, and a WAV its own loop, as programs for game music write them. Those count where neither `from` nor `to` is given.
 
 **Which pieces there are.** *Tunes* (`tune-` and eight digits) repeat. *Tracks* and *voices* (`disc-M00-0` and the like) are recorded on the disc, play once, and always end when the game's own does, for scenes wait for them. The sounds of
 steps, blows and menus have no names, so no mod can change them yet.
@@ -507,6 +507,18 @@ Where in the file it is, in bytes from its start; numbers are decimal, or `0x` a
 - The notes are read in the later format of Sony's own library ("SShd", "SSsq"), of which some games of 1999 and 2000 made use. Which game has it where is for you to find out.
 - A tune repeats as its notes say. It is as loud as the piece it stands for (`loudness auto`), unless a `loudness` is given: that one is then percent of this.
 - The port makes a piece when it is first wanted, one or two seconds long, and keeps it. The game's own plays until then.
+
+### Music without a mod.txt
+
+A mod that is only music needs no `mod.txt`: the files' names are enough, as above. For files with other names, and for what repeats, there may be a `music.txt` beside them, in the folder `music`:
+
+```music.txt
+loudness 60
+tune-DCE85F3C = battle.ogg ; from 4.5 ; to 61.25
+disc-M00-1, disc-M00-2 = "slow; and long.wav" ; once ; loudness 90
+```
+
+It has no choices. `loudness` in a line of its own counts for all files of the folder. In a new mod take `mod.txt`, which can say all of this and more.
 
 ### What is wrong
 

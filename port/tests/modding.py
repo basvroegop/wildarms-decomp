@@ -6,6 +6,7 @@
 NAME picks checks by the start of their names; without one, all of them.
 
     examples    each mod.txt on the page (the blocks "ini"), with sounds and patches of the names that it uses
+    tunes       the music.txt on the page
     lines       each line that stands in a table of the reference
     trees       each folder drawn on the page (the blocks "text")
     commands    each command (the blocks "sh"), in the order of the page and in one folder, as somebody would who follows it
@@ -42,7 +43,7 @@ NUMBER = iter(range(1, 60000))
 
 
 def blocks(kind):
-    return [body for name, body in re.findall(r'^```(\w+)\n(.*?)^```$', PAGE, re.M | re.S) if name == kind]
+    return [body for name, body in re.findall(r'^```([\w.]+)\n(.*?)^```$', PAGE, re.M | re.S) if name == kind]
 
 
 def fresh(name):
@@ -99,6 +100,18 @@ def examples():
         said = fine(folder / ('%02d' % number), text)
         assert said.count(' becomes ') == len(re.findall(r'^ *text ', text, re.M)), '%s\n%s' % (text, said)
     assert len(all_) >= 9, len(all_)
+    return '%d of them' % len(all_)
+
+
+def tunes():
+    folder, all_ = fresh('tunes'), blocks('music.txt')
+    for text in all_:
+        (folder / 'mod/music').mkdir(parents=True)
+        for name in re.findall(r'= "?([^";]*?\.(?:ogg|wav))', text.replace('slow; and', 'slow and')):
+            fill(folder / 'mod/music' / name.replace('slow and', 'slow; and'))
+        (folder / 'mod/music/music.txt').write_text(text)
+        said = modoptions.check(folder, code=0)
+        assert 'line' not in said and len(re.findall(r'^  (?:tune|disc)-.*, loudness', said, re.M)) == 3, said
     return '%d of them' % len(all_)
 
 
@@ -227,7 +240,7 @@ def links():
     return '%d of them' % len(found)
 
 
-CHECKS = examples, lines, trees, commands, numbers, first, messages, links
+CHECKS = examples, tunes, lines, trees, commands, numbers, first, messages, links
 
 
 def main(names):

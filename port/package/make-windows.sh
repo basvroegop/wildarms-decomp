@@ -13,6 +13,8 @@ cp port/rcheevos/LICENSE "$out/rcheevos-LICENSE.txt"
 cp port/stb/LICENSE "$out/stb_vorbis-LICENSE.txt"
 cp LICENSE "$out/LICENSE.txt"
 sed 's/$/\r/' port/package/README-windows.txt > "$out/README.txt"
+sh port/package/modding.sh "$out/modding"
+sed -i 's/$/\r/' "$out/modding/MODDING.txt"
 rm -f build/port/wildarms-windows.zip
 (cd "$folder" && zip -q -X -r - Holmcross) > build/port/wildarms-windows.zip
 rm -r "$folder"
