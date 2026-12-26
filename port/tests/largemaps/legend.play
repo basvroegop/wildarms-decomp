@@ -1,0 +1,55 @@
+# legend.play -- the legend of the large map of a room and of all rooms: closed, open, and as it was left
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=D rooms=0|1 (whether there are others)
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+map 0 $name
+let vsyncs : frameTimer:4
+let at = vsyncs
+press select
+wait 30
+shot $name-closed.png
+press cross
+wait 6
+shot $name-open.png
+press cross
+wait 6
+shot $name-shut.png
+press cross
+wait 6
+press down
+wait 2
+if rooms == 1
+    press triangle
+    wait 40
+    shot $name-rooms-open.png
+    press cross
+    wait 40
+    shot $name-rooms-closed.png
+    press cross
+    wait 40
+    shot $name-rooms-again.png
+    press triangle                                   # the party's room, as it is the chosen one
+    wait 10
+    shot $name-back.png
+    press circle
+    wait 10
+end
+if vsyncs > at + 14
+    fail the game goes on behind the map
+end
+press select
+wait 20
+if vsyncs < at + 20
+    fail the game does not go on
+end
+press select                                         # open, as it was left
+wait 30
+shot $name-kept.png
+press cross
+wait 6
+shot $name-end.png
+press circle
+wait 20
+stop

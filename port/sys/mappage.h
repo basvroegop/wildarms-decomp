@@ -10,7 +10,7 @@ typedef struct {
     unsigned    *dots;                          // what is drawn on, w x h
     int         w, h;                           // dots, of which by make one of the console's
     int         by;
-    int         below;                          // dots that a legend takes at the bottom, above the line with the buttons
+    int         below;                          // dots that the legend takes at the bottom, above the lines (maplegend.h)
     unsigned    held, pressed;                  // the buttons: now, and those that were not held a frame ago
     int         frames;                         // that the page has been open
     unsigned    uses;                           // the buttons that do something on it; one of the map's among them does not close it
@@ -33,14 +33,17 @@ int  MapPage_Write( mapPage_t *page, int x, int y, const char *text );
 int  MapPage_Button( mapPage_t *page, int x, int y, int symbol );
 void MapPage_CloseButton( mapPage_t *page, int x, int y );  // the last on the line: the one that closes it, and "Close"
 void MapPage_Line( mapPage_t *page );           // a dark strip at the bottom to write on, from MapPage_LineTop on
+void MapPage_Strip( mapPage_t *page, int from, int end );   // rows of the page with nothing on them any more, darker than its background
 int  MapPage_LineTop( const mapPage_t *page );
 // At the edges of its upper h dots: there is more. covers: whether something to be read lies in a rectangle, which no arrow is put on; or NULL.
 typedef int covers_t( int x0, int y0, int x1, int y1 );
 void MapPage_Arrows( mapPage_t *page, int h, int left, int right, int up, int down, covers_t *covers );
+void MapPage_Arrow( mapPage_t *page, int x, int y, int toX, int toY );       // one of those by itself, its point at x, y
 void MapPage_PutDot( mapPage_t *page, int x, int y, unsigned colour );
 int  MapPage_Counters( mapPage_t *page, int x );            // of the chests, at the top; where they end
 
 unsigned MapPage_Over( unsigned dot, unsigned behind );     // a dot of a map over what is behind it
+unsigned MapPage_Unseen( unsigned dot );                    // of ground that nobody has seen, where nothing is behind it
 
 // The counters that are to be there, of two at most: the chests, and what is hidden when that is marked too.
 typedef struct {

@@ -580,6 +580,7 @@ static int          sure;                       // "All defaults" or "Quit game"
 static const char   *problem;                   // why the settings could not be kept
 static int          wanted, wantedAt;           // SetMenu_Ask
 static int          wantedPage;
+static int          withoutStates;              // SetMenu_AskWithoutStates
 static int          original;                   // for SetMenu_TakeOriginal
 static int          atOnce;                     // SetMenu_AskNow
 
@@ -611,7 +612,9 @@ static void MakeRows( void )
     rowCount = 0;
     if ( page == PAGE_ALL ) {                   // what a player looks for on the title too: before all options, under no heading
         AddRow( ROW_ACHIEVEMENTS, 0 );
-        AddRow( ROW_STATES, 0 );
+        if ( !withoutStates ) {
+            AddRow( ROW_STATES, 0 );
+        }
     }
     for ( part = PAGE_ALL + 1; part < PAGE_STATES; part++ ) {
         if ( page != PAGE_ALL && page != part ) {
@@ -971,12 +974,19 @@ void SetMenu_AskPage( int which )
     wanted = 1;
     wantedAt = Clock_VBlanks();
     wantedPage = which;
+    withoutStates = 0;
     original = 0;
 }
 
 void SetMenu_Ask( void )
 {
     SetMenu_AskPage( PAGE_ALL );
+}
+
+void SetMenu_AskWithoutStates( void )
+{
+    SetMenu_Ask();
+    withoutStates = 1;
 }
 
 int SetMenu_TakeOriginal( void )

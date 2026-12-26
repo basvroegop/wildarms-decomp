@@ -1,4 +1,4 @@
-# startcode.play -- the title's secret sequence of buttons, as the disc has it: triangle is two of them, and the game's by then
+# startcode.play -- the title's secret sequence of buttons, as the disc has it: triangle and square are two of them each, and the game's by then
 include port/tests/start/title.play
 let i = 0
 loop 24

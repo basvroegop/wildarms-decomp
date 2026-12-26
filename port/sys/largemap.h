@@ -17,6 +17,12 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
 pageEnd_t MapRooms_Show( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how );
 int  MapRooms_HasMore( const mapView_t *view, const mapDrawing_t *how );        // there is another room to show than the party's
 
+// Around the rooms among all of them, and the lines from door to door; the legend has them as well.
+#define FRAME_CHOSEN    0xF8F8F8
+#define FRAME_PARTY     0xF83020
+#define WAY             0x9090A0
+#define WAY_CHOSEN      0xFFE070
+
 // The part of a room that is shown: all of it, or what has been seen; that can be nothing, x1 <= x0.
 viewRoom_t LargeMap_PartOf( const viewRoom_t *room, const mapDrawing_t *how );
 // Where a map of size dots begins that shows so many of all: the middle in its middle, but never beyond the edges.

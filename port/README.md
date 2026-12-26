@@ -114,7 +114,7 @@ the opening film, the title. Options, most of them for tests:
 | `--map-dark` | both maps also in dark rooms, where a light shows only what is around the party (`--no-map-dark`, the default). What counts as seen there is what the light has shown |
 | `--map-chests=hidden` | chests, and also the items in pots, crates and on shelves and the places with a Fast Draw |
 | `--map-count` | on both maps how many of the place's chests are open, "13/18" (`--no-map-count`, the default) |
-| `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there, and Cross changes it (`--map-places`, the default) |
+| `--no-map-places` | not how many each place has, on the map of the world; with marks for chests that is there while the legend is open (`--map-places`, the default) |
 | `--map-contents` | on the large map what is in each chest that is marked (`--no-map-contents`, the default) |
 | `--no-dither` | leaves out the dot pattern in smooth colours, for comparing with pictures that have none (`--dither`) |
 | `--achievements` | RetroAchievements, for who is logged in there (`--no-achievements`, the default), see there |
@@ -591,7 +591,7 @@ the screen after Setup has ended; it has to be answered there.
 ## The settings menu
 
 All settings are in one menu, in five parts; before them are the list of achievements and the save states, a page each. F1 or both sticks pressed (L3 + R3) open all of it, at any moment, also over the logos, the title and the choice
-of a save. On the last two a line at the bottom, "Settings" with a button's picture, says that triangle does so too. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
+of a save. On the last two a line at the bottom, "Settings" and "Save states" with a button's picture each, says that triangle does so too, and that square opens the page of the states. The game's own main menu has two icons more, above "Options": "Achievements" and "Save states", each with its page. In the game's Options window each part is a page behind the entry it belongs to; "Map" and, at the end, "Settings" are entries more.
 
 | part, and entry | line | in `settings.txt` | default |
 |---|---|---|---|
@@ -625,7 +625,7 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | Map, under "World Map" | Better World Map | `largemap = off` or `on` | off: its button is the game's, and Select does nothing in the field, as in the original |
 | | Early World Map | `earlyworldmap = off` or `on` | off: only for a party that has the Magic Map |
 | | Locations on map | `worldonmap = whole` or `explored` | whole |
-| | Items on world map | `mapplaces = off` or `on`; Cross on the map of the world changes it too | on, but there only with "Chests on maps" |
+| | Items on world map | `mapplaces = off` or `on` | on, but there only with "Chests on maps", and while the legend is open |
 | Settings | Battle transition | `battle = original` or `quick` | original |
 | | Battle Speed | `battlespeed = 1`, `2`, `3` or `4`; its button in a battle changes it too | 1 |
 | | Enemy HP bars | `enemyhp = off`, `analyzed` or `always` | off |
@@ -650,9 +650,10 @@ Without a line here: the buttons of the speed, of the maps and of quick save and
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
 
-**"Settings" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle is free on both. The choice of a save
+**"Settings" and "Save states" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle opens the menu, there without its line "Save states"; square opens that page at once
+(user, 2026-12-26), and leaving it leads back to the screen. Both buttons are free on both screens. The choice of a save
 knows yes, no and the directions only. The title knows Start, and the way to the console's start with all six; every other button but Start is in its
-secret sequence of 24, but triangle is not the first of them: once a sequence has been begun the button is the game's, and it works as ever. The line is put over the picture on its way
+secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. The line is put over the picture on its way
 to the screen, as fast forward's sign is. It is gone while cards are read or a save loads, and is not on the game's own screens for saving, for loading from Options, and for the memory card.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
@@ -1581,8 +1582,8 @@ A save state from the middle of a turn can be kept at one speed and taken up at 
 
 ## Save states
 
-The game saved at any moment, also in a battle, and loaded again there. The page "Save states" has an icon in the game's main menu, and the second line of the menu behind F1, so it is
-there on the title too. "Save new state" saves one. Of those that are there, the newest first, it shows a picture, the party as the game's own save screen does (each with a picture, the name the player gave,
+The game saved at any moment, also in a battle, and loaded again there. The page "Save states" has an icon in the game's main menu, and is the second line of the menu behind F1. On the title and
+where a save is chosen square opens it (see "The settings menu"). "Save new state" saves one. Of those that are there, the newest first, it shows a picture, the party as the game's own save screen does (each with a picture, the name the player gave,
 and the level), the time played, the gella (or "In a battle") and the date. Cross on one offers "Load", "Overwrite" and "Delete"; the last two ask once more. Where no state can be saved, as on the title, the
 cursor begins on the newest. There is room for 40.
 
@@ -1936,8 +1937,8 @@ sits in the inn, so the inn's door has the bed and the bullets side by side.
 - *Visited and all.* "Visited" follows what has been seen (`seen.c`): the person has to have been in the picture, so an inn's door gets its bed once the party has been inside. "All" shows them on ground that is still
   dark as well, and the large map then shows so much more of the room that they are on it.
 - *How they look.* 11 dots across, white in a coloured square, on every map and at every size of it, one dot of the console each: nothing else on the maps is a coloured square. The icons of the game's items were
-  not taken, for of 16 dots across a small map has only room for one or two, and there is none for a bed. Where two lie on each other one goes aside. The large map has a legend at the bottom with
-  those that the room has.
+  not taken, for of 16 dots across a small map has only room for one or two, and there is none for a bed. Where two lie on each other one goes aside. The large map's
+  legend names them.
 - *On the map of the world* the symbols of a town are in a row under its name, as they would be found there now, without the places to save, which nearly every town has. The maps behind the marks are read from the
   disc for it, a few in each picture, 24 ms all together on the test PC. The merchants who stand in the world itself have theirs where they stand.
 - *What it does not know.* Whether there is money enough, or the smith's part of the story is done. In Tarjon nobody reloads: a script for it is there, but the person is never put anywhere.
@@ -1992,17 +1993,27 @@ Magic Map (below).
 Both open when the leader stands (`port/sys/pause.c`): who dashes or slides then gets no buttons for the third of a second it takes, which is
 the stop of a dash button let go, and not a run that goes on by itself when the screen closes. On ice they wait for 45 frames at most.
 
-While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; its button, Select, cross or circle
-closes it (on the world cross can have another use, see below), and the game does not see that press. Triangle leads to all rooms.
+While the large map is open the game stands still, as behind the settings menu; the direction pad moves a map that does not fit; its button, Select or circle
+closes it, and the game does not see that press. Triangle leads to all rooms, cross opens the legend.
+
+**The legend** (`port/sys/maplegend.c`; user, 2026-12-26) says what the signs on the large map mean: of the room, of all rooms and of the world. Cross opens and closes it on each of them.
+
+- *What is in it.* Only what this map has now, each sign once and drawn by the same code as on the map: the party, doors, chests and what counts as one, people, the trail, ground not seen yet, places known and unknown,
+  shops and inns, the green of a finished count, and "More map" when arrows at the edges say that it goes on. What the settings leave out is not in it.
+- *It is closed at first* and stays as it was left, on every map, until the program ends. It is in no settings file and no save state (`STATE_OUT`).
+- *It covers nothing.* The lines are below the map, which gets less height: a room is drawn smaller when it would not fit, the world keeps its place and size and loses its lower end. At 4:3 and 1 x the longest
+  takes about a third of the picture.
+- *On the world* the numbers of treasures come and go with it. Their room beside the names is always kept, so no name moves. It opens once the maps of all places have been read, some frames after the first opening.
+- Before, cross closed the map of a room, chose a room among all of them (now triangle, as on the way there) and switched the numbers on the world on and off.
 
 **All rooms** (`port/sys/maprooms.c`; `roomplan.c` says where each goes). The rooms of a dungeon do not fit together as they join, so this is a plan and
 no map: the rooms beside each other, each where the ways to its neighbours are the shortest without covering another one, and lines from door to door. A door in
 the upper wall has its room above it wherever that can be, but not always.
 
 - The button shows the room first, and triangle all of them; a line at the bottom says so. Where to go in this room is what one asks most often, and for that nothing
-  should come in between: it is one press to open and one to close, as before. With only one room to show there is no line and nothing more.
-- The direction pad or the left stick goes from room to room. The chosen one has a white frame and bright ways, the one the party is in a red one. Cross shows
-  the chosen room close up, circle or triangle goes back, the map's button or Start closes everything.
+  should come in between: it is one press to open and one to close, as before. With only one room to show the line has only the legend and the way out.
+- The direction pad or the left stick goes from room to room. The chosen one has a white frame and bright ways, the one the party is in a red one. Triangle shows
+  the chosen room close up, circle goes back, the map's button or Start closes everything.
 - L1 and R1 change the size, up to four steps. It opens with all rooms in the picture; where that would be too small to see anything, larger and at the party's room.
 - "Minimap locations" holds here too. Seen: only rooms the party has been in, each as far as it has been seen; a way to another room is not told. Whole: every room
   that a door leads to; those that are new to the player are darker and bluish.
@@ -2035,8 +2046,8 @@ all of the world's land and sea is there from the start, also where nobody can g
 
 **The treasures of each place** ("Items on world map", `port/game/mapplaces.c`). Beside a name on the map of the world is "3/12": as many as the counter of the maps would count there,
 by the same rules and with the same code, in one number; hidden items and Fast Draws are in it only when those are marked. With everything found the name is green. A place without
-treasures has only its name. Cross hides the numbers and shows them again, and that is kept in the settings file; Circle and the button that opened the map close it. With "Chests
-on maps" off there are none, and Cross closes the map as well. It does not hang on "Chest counter": it has a switch of its own, and a player may well want only one of them.
+treasures has only its name. The numbers are there while the legend is open (user, 2026-12-26). With "Chests
+on maps" off there are none. It does not hang on "Chest counter": it has a switch of its own, and a player may well want only one of them.
 
 - *Where it comes from.* The other maps are not in memory. They are read off the player's disc while the map is open, as many in a frame as go into 4 ms, and kept: all of them take
   10 ms on the test PC, over three frames, and 2 ms at each later opening, for some depend on the story (below). Until then the names stand alone. No list of treasures is in the
@@ -2060,7 +2071,7 @@ on maps" off there are none, and Cross closes the map as well. It does not hang 
 same: `Fld_MapPtr` notes which data were asked for last. The port works that address out by itself now.) The memory card is the same as well.
 
 **What it costs**: about 0.5 ms a frame at 1 x and 1.5 ms at 4 x, measured on the server. "Shops and inns" adds 0.03 ms in a town. The world, on the test PC at 16:10: 3 ms for each picture that moves at 3 x and 5 ms at
-4 x, and 10 to 20 ms once, when it opens with the names and numbers of all 47 places, which look for room beside each other then, and when Cross changes them. All rooms, there too: up to 8 ms at 3 x and
+4 x, and 10 to 20 ms once, when it opens with the names and numbers of all 47 places, which look for room beside each other then; the legend takes 1 to 8 ms when it opens. All rooms, there too: up to 8 ms at 3 x and
 10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
 "Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
 The ground of the style "flat" was slow, for each dot asked all dots around it whether an edge is near: 9 to 38 ms for a large room at 3 x and 4 x on the test PC, at every step of the way when the map
@@ -2183,8 +2194,8 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |
 | `battlespeed.py` | the speed of battles: 26 battles of every kind, the same at 1, 2, 3 and 4 x to the byte (`ALL=1`: every tenth of the 1108), the button, in a battle and outside, its row in "Controller Config.", the sign in every shape, beside fast forward and "60 fps", save states, one from before this option, and by the real clock which parts go at which pace; `sheet.png` to look at; five minutes with `JOBS=6` (needs the image with a desktop for the last two); its scripts are in `battlespeed/` |
 | `minimap.py` | the maps for the player: the arrow is where the leader is, the map shows what the picture shows (also after a door), nothing that has not been seen, or that see-through, the three looks, chests, people and the trail, on 116 maps every chest, hidden item and place with a Fast Draw with its contents and their number against the game's memory and scripts (needs `make maps`), the counter as it is drawn, the labels, what is kept with a save and what a damaged file does, every shape at 1 x and 4 x, gone where it should be, the same game with it as without, its buttons, with a large map and without, their row in "Controller Config."; a minute with `JOBS=8` (`port/pk env JOBS=8 ...`), else five; its scripts are in `minimap/` |
-| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened, and Cross; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
-| `shops.py` | the symbols for inns and shops: who offers what on all 127 maps, with five sets of flags, against a second reader of the scripts (needs `make maps`), the doors of every town, the one who reloads in each town that has one, three towns before and after something happens there, "visited" and "all", sizes, shapes and looks, the world, the same pictures as before without the option (`BEFORE=FILE`), the same game and the same save state with it; under a minute with `JOBS=8`; its scripts are in `shops/` |
+| `largemaps.py` | all rooms: each with a door has its place and covers no other, only those that have been seen, from one to the next, close up and back, the sizes; the houses of towns: the same plan, doors, items and town from outside, from inside and from the cellar; the map of the world on Select: the leader and the tiles are where they are in the game's picture, its edges and the way back to the party, the known places, no name over a place, by Select and by the item, and without the item by the option, with the same card afterwards; the number of treasures of each place against those in the memory of the game on all of its maps, with five sets of flags (needs `make maps`), before and after a chest is opened; the legend on every kind of map: closed at first, open, as it was left, each sign that the map has once and none that it has not, whole, in six shapes; the line at the bottom names no place too many; no arrow at an edge covers a name; after all of them the game goes on as if nothing had been; a good minute with `JOBS=4`; its scripts are in `largemaps/` |
+| `shops.py` | the symbols for inns and shops: who offers what on all 127 maps, with five sets of flags, against a second reader of the scripts (needs `make maps`), the doors of every town, the one who reloads in each town that has one, three towns before and after something happens there, "visited" and "all", sizes, shapes and looks, each symbol in the legend once, the world, the same pictures as before without the option (`BEFORE=FILE`), the same game and the same save state with it; under a minute with `JOBS=8`; its scripts are in `shops/` |
 | `mapsheet.py` | draws the rooms of every map, and sheets to look at; no test |
 | `battle60.sh` | battles at 60 on a player's machine, in the real window at the game's pace, two minutes: pictures a second, how many of those between came in time, late or not at all, what they took, the processor's clock meanwhile. `battle60.sh pack` makes `build/port/wildarms-battle60.tar.gz` to take along |
 | `speed.sh` | milliseconds a frame at each resolution (`ASPECT=16:9`: of a wider picture, `FACTORS=3`: at that one only), here or on another machine (`speed.sh pack`) |
@@ -2272,7 +2283,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`, quick save and quick load `quicksave.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP and the marks of their weaknesses (`hpbars.c`, the drawings in `weakmarks.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, their page `modmenu.c`, what is in one `modcontent.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, and `layer.c`, which `disc.c` reads through), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP and the marks of their weaknesses (`hpbars.c`, the drawings in `weakmarks.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `maplegend.c`, the legend; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
