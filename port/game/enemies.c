@@ -1,4 +1,4 @@
-// enemies.c -- where the monsters of a battle are in the picture and how much HP they have, for port/sys/hpbars.c
+// enemies.c -- where the monsters of a battle are in the picture, how much HP they have and what they are weak against, for port/sys/hpbars.c
 //
 // Everything here only reads. The place of a figure is that of the picture the game has just put together: Btl_DrawObjs has left the
 // camera's view of each in btlObjViews.
@@ -147,6 +147,16 @@ static void ReadPlace( const btlUnit_t *unit, enemy_t *to )
     to->size = shape->size * obj->view.scale.vy / 4096;
 }
 
+// The elements that hit it double, as Btl_ElementFactor reckons for a blow with that element alone: of what it finds, the last one counts, and that
+// is never the weakness when it is resisted, void or absorbed as well. The game works the four out anew after each command, so a state that
+// changes them (Eraser) is in them. Its lowest bit is no element of a blow (elementNames has "Mind" there) and no monster has it.
+int Enemies_WeakTo( const void *of )
+{
+    const btlUnit_t *unit = of;
+
+    return ( unit->weakElements & ~( unit->resistElements | unit->nullElements | unit->absorbElements ) ) >> 1;
+}
+
 int Enemies_Read( enemy_t to[ENEMIES_MOST] )
 {
     const btlGroups_t   *groups;
@@ -170,6 +180,7 @@ int Enemies_Read( enemy_t to[ENEMIES_MOST] )
             enemy->isThere = 1;
             enemy->kind = unit->def->name;
             enemy->isBoss = ( unit->def->flags & MONF_BOSS ) != 0;
+            enemy->weak = Enemies_WeakTo( unit );
             enemy->hp = unit->hp;
             enemy->maxHp = unit->maxHp;
             ReadPlace( unit, enemy );
@@ -274,9 +285,10 @@ void Enemies_Fade( fade_t *to )
 /* ===== The spell Analyze ===== */
 
 #define ANALYZE         20              // in spellNames
-#define ANALYZE_TOLD    37              // Btl_RunAnalyzeSpell (src/cdef08): its message with the HP is there from this step on
+#define ANALYZE_TOLD    37              // Btl_RunAnalyzeSpell (src/cdef08): its message with the HP is there from this step on,
+#define ANALYZE_ALL     39              // and the last one, with the weakness, from this one
 
-// Of a boss the spell tells nothing: "HP ?????/?????".
+// Of a boss the spell tells nothing: "HP ?????/?????", "Weakness: ????".
 int Enemies_Analyzed( void )
 {
     const btlGroup_t    *party = &btlCtx->groups.group[GROUP_PARTY];
@@ -286,7 +298,7 @@ int Enemies_Analyzed( void )
         const btlUnit_t *unit = &party->unit[party->ids[j]];
 
         if ( unit->handler == UNITH_RUN_SKILL && unit->slot == CHAR_CECILIA && unit->cmd->kind == CMD_SKILL && unit->cmd->action == ANALYZE
-             && unit->step == ANALYZE_TOLD ) {
+             && unit->step >= ANALYZE_TOLD && unit->step < ANALYZE_ALL ) {
             const btlMonster_t *target = btlCtx->groups.group[unit->cmd->targetGroup].unit[unit->cmd->targetSlot].def;
 
             return target->flags & MONF_BOSS ? -1 : target->name;

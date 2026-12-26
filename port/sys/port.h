@@ -678,6 +678,8 @@ void MapSheet_WriteServices( const char *name );
 /* ===== The bars of the enemies' HP (hpbars.c) ===== */
 
 extern int  enemyBars;                              // 0: none, 1: of those the spell Analyze has told of, 2: of all
+extern int  enemyWeakness;                          // the same for the marks of what they are weak against
+extern int  weaknessAsks;                           // no setting: a "?" for what the spell could still tell
 void HpBars_Frame( void );                          // the game waits for the screen: looks where the enemies are
 void HpBars_NextPicture( void );                    // the screen gets the picture of the frame before
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
