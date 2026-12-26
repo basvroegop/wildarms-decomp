@@ -36,7 +36,7 @@ WRAPPED := Fld_AddLayers Fld_RunAnim Snd_Play Snd_PlayPanned Btl_DrawWipe Btl_Us
            Menu_SetDrawTarget Menu_WinDrawPanels Menu_DrawHelp Btl_DrawTargetCursor Fld_AddQuadLists \
            Menu_OpenController Menu_ControllerInput Menu_DrawController Sys_ReadPads \
            Menu_OptionsWinOpen Menu_OptionsWinUpdate Menu_OptionsWinDraw \
-           Menu_RunMainMenu Menu_StepSprites Menu_DrawSprites Btl_RunMenu Menu_MoveCursor \
+           Menu_RunMainMenu Menu_RunPartyMenu Menu_StepSprites Menu_DrawSprites Btl_RunMenu Menu_MoveCursor \
            Btl_AnimateObjs Btl_DrawObjs Btl_DrawLineSets \
            Menu_TypeText Menu_DrawText Menu_LoadText Menu_DrawTextLines Sys_VSprintf
 # make -C port WINDOWS=1: a program for Windows, in build/port/windows (port/README.md, "For Windows")

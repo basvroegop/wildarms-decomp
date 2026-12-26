@@ -8,20 +8,28 @@
 //
 // Eight icons just fit above the line of help. "Options" moves down for them; that is done while it is drawn, and the game's record keeps its place.
 //
+// When the main menu is on the second screen alone (lowermain.c), the icons stand there three below each other, and then the next three: so left and right
+// go three on. There is a ninth then, "Settings", for the port's settings as a whole; above they are found in "Options".
+//
 // The pictures are the game's: the pocket watch of the tools as it is, and the goblet of the small ones for lists on the ground of a tool's icon.
 #include "common.h"
 #include "main/main.h"
+#include "lower.h"
 #include "option.h"
 #include "state.h"
 
 #define STEP            20                      // from one icon to the next, as in the original
 #define ICONS           8
 #define OWN             2
+#define SETTINGS        ICONS                   // the place of the one that is only below
+#define IN_COLUMN       3                       // below
 #define FIRST_OWN       5                       // the place of our first one
 #define ICON_OPTIONS    5                       // the game's number of its last one, which is the last here too
 
 #define PAD_UP          0x4000                  // what the pad's buttons are for a menu
 #define PAD_DOWN        0x8000
+#define PAD_LEFT        0x10000
+#define PAD_RIGHT       0x20000
 #define PAD_HELP        0x10
 #define PAD_SHOW_HELP   0x40000
 #define PAD_CANCEL      0x80000
@@ -68,6 +76,7 @@ typedef struct {
 #define PRIMS           ( (iconPrims_t (*)[OWN])0x8000F400 )        // [buffer][icon]
 
 static s32  cursorOn = 0;                       // which of ours the cursor is on, from 1; it stays when the menu closes, for "Cursor: Memory"
+static s32  isOnSettings;                       // the same for the ninth, and cursorOn is 0
 static s32  bright[OWN] = { 0x80, 0x80 };
 static s32  size[OWN] = { 16, 16 };
 
@@ -87,17 +96,35 @@ static s32 IsShown( void )
 
 /* ===== The cursor ===== */
 
+static s32 IsBelow( void )
+{
+    return LowerMenu_Now() == MENU_OF_FIELD;
+}
+
 static s32 Place( void )
 {
-    return cursorOn != 0 ? FIRST_OWN + cursorOn - 1 : mainMenuRing.icon == ICON_OPTIONS ? ICONS - 1 : mainMenuRing.icon;
+    return isOnSettings && IsBelow() ? SETTINGS : cursorOn != 0 ? FIRST_OWN + cursorOn - 1 : mainMenuRing.icon == ICON_OPTIONS ? ICONS - 1 : mainMenuRing.icon;
 }
 
 static void SetPlace( s32 place )
 {
+    isOnSettings = place == SETTINGS;
     cursorOn = place >= FIRST_OWN && place < FIRST_OWN + OWN ? place - FIRST_OWN + 1 : 0;
     mainMenuRing.icon = place < FIRST_OWN ? place : ICON_OPTIONS;
     mainMenuRing.blink = 0;
     Snd_Play( 0 );
+}
+
+int MainMenu_Place( void )
+{
+    return Place();
+}
+
+void MainMenu_PutOn( int place )
+{
+    if ( place != Place() && place >= 0 && place <= ( IsBelow() ? SETTINGS : ICONS - 1 ) ) {
+        SetPlace( place );
+    }
 }
 
 static char *Help( void )
@@ -133,22 +160,28 @@ static void Blink( void )
 // The menu's turn when the cursor is on one of ours, or gets there or leaves it: the order is Menu_RunMainMenu's.
 static s32 Step( s32 pad )
 {
-    s32 before = Place();
+    s32 before = Place(), last = IsBelow() ? SETTINGS : ICONS - 1;
 
     menuRing = &mainMenuRing;
     menuState = &mainMenuState;
     Blink();
     menuState->icon = mainMenuRing.icon;
-    if ( pad & PAD_UP ) {
+    if ( ( pad & PAD_UP ) && Place() > 0 ) {
         SetPlace( Place() - 1 );
     }
-    if ( ( pad & PAD_DOWN ) && Place() < ICONS - 1 ) {
+    if ( ( pad & PAD_DOWN ) && Place() < last ) {
         SetPlace( Place() + 1 );
     }
-    if ( ( pad & PAD_PICK ) && cursorOn != 0 ) {
+    if ( ( pad & PAD_LEFT ) && IsBelow() && Place() >= IN_COLUMN ) {
+        SetPlace( Place() - IN_COLUMN );
+    }
+    if ( ( pad & PAD_RIGHT ) && IsBelow() && Place() + IN_COLUMN <= last ) {
+        SetPlace( Place() + IN_COLUMN );
+    }
+    if ( ( pad & PAD_PICK ) && ( cursorOn != 0 || Place() == SETTINGS ) ) {
         Menu_CloseHelp();
         Snd_Play( 1 );
-        SetMenu_AskPage( own[cursorOn - 1].page );
+        SetMenu_AskPage( cursorOn != 0 ? own[cursorOn - 1].page : PAGE_ALL );
     } else if ( pad & ( PAD_PICK | PAD_CANCEL ) ) {         // to one of the game's windows, or out of the menu
         mainMenuRing.blink--;
         return __real_Menu_RunMainMenu( pad & ~( PAD_UP | PAD_DOWN ) );
@@ -168,12 +201,12 @@ static s32 Step( s32 pad )
     return pad;
 }
 
-s32 __wrap_Menu_RunMainMenu( s32 pad )
+static s32 Run( s32 pad )
 {
     s32 state = mainMenuRing.state, i;
 
     if ( state == 1 && !( runFlags & RUNF_SCREEN )
-         && ( cursorOn != 0 || ( mainMenuRing.icon == FIRST_OWN - 1 && ( pad & ( PAD_UP | PAD_DOWN ) ) == PAD_DOWN )
+         && ( IsBelow() || cursorOn != 0 || ( mainMenuRing.icon == FIRST_OWN - 1 && ( pad & ( PAD_UP | PAD_DOWN ) ) == PAD_DOWN )
               || ( mainMenuRing.icon == ICON_OPTIONS && ( pad & PAD_UP ) ) ) ) {
         return Step( pad );
     }
@@ -182,6 +215,7 @@ s32 __wrap_Menu_RunMainMenu( s32 pad )
         if ( mainMenuRing.icon != ICON_OPTIONS ) {          // the cursor's place is not remembered, or was another
             cursorOn = 0;
         }
+        isOnSettings &= cursorOn == 0 && mainMenuRing.icon == ICON_OPTIONS;
         for ( i = 0; i < OWN; i++ ) {
             bright[i] = 0xFF;
         }
@@ -189,7 +223,32 @@ s32 __wrap_Menu_RunMainMenu( s32 pad )
     return pad;
 }
 
+s32 __wrap_Menu_RunMainMenu( s32 pad )
+{
+    return LowerMenu_End( Run( LowerMenu_Begin( MENU_OF_FIELD, pad ) ) );
+}
+
 /* ===== The icons ===== */
+
+// As the second screen draws one of the port's own, and what is said of it.
+const char *MainMenu_ReadOwn( int place, lowerIcon_t *to )
+{
+    const part_t    *part;
+    s32             n = place - FIRST_OWN, i;
+
+    if ( n < 0 || n >= OWN ) {
+        return NULL;
+    }
+    to->side = 16;
+    for ( i = 0, part = own[n].parts; i < PARTS && part->w != 0; i++, part++ ) {
+        lowerSprite_t sprite = { ( part->tpage & 0xF ) * 64, part->u, part->v, part->w, part->h, ( part->clut & 0x3F ) * 16, part->clut >> 6 };
+
+        to->pieces[i].sprite = sprite;
+        to->pieces[i].x = part->x;
+        to->pieces[i].y = part->y;
+    }
+    return own[n].help;
+}
 
 static s32 Toward( s32 value, s32 aim, s32 by )
 {
@@ -265,3 +324,4 @@ void __wrap_Menu_DrawSprites( u_long *ot, s32 buf )
 /* ===== Save states (state.h) ===== */
 
 STATE_PART( 1, cursorOn, bright, size );
+STATE_OUT( "only where a finger or the cursor was last", isOnSettings );

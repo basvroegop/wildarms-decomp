@@ -10,6 +10,7 @@
 // Everything outside knows the entries by the original's numbers, so while the window is at work its cursor is a line, and what it hands on is an entry.
 #include "common.h"
 #include "main/main.h"
+#include "lower.h"
 #include "option.h"
 #include "state.h"
 
@@ -183,6 +184,27 @@ void __wrap_Menu_OptionsWinDraw( menuWindow_t *win, u_long *ot )
     }
     Menu_SetTPage( 0x3C0, 0x100 );
     Menu_DrawCursor( 8, win->cursor[0] * LINE_H + 10, 96, 13, win->flags & WINF_FOCUS ? 2 : 1 );
+}
+
+// The same for the second screen (lowerlist.c). 0: there is no such line.
+int Option_ReadLine( int line, lowerSprite_t *icon, const char **name, const char **help, int *isGrey )
+{
+    const entry_t *entry;
+
+    if ( line < 0 || line >= LINES ) {
+        return 0;
+    }
+    entry = lines[line].own != NULL ? lines[line].own : (entry_t *)optionEntries[lines[line].entry];
+    icon->page = 832;
+    icon->u = entry->col * 12;
+    icon->v = entry->row * 12;
+    icon->w = icon->h = 12;
+    icon->coloursX = entry->palette * 16;
+    icon->coloursY = 499;
+    *name = entry->text;
+    *help = lines[line].help != NULL ? lines[line].help : optionHelp[lines[line].entry];
+    *isGrey = lines[line].entry == OPTION_LOAD && Game_TestFlag( 0x1FC ) != 0;
+    return 1;
 }
 
 /* ===== Save states (state.h) ===== */
