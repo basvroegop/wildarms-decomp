@@ -259,7 +259,7 @@ static int Decode( soundFile_t *of, float **sides, int count )
 {
     int got = stb_vorbis_get_samples_float( of->vorbis, of->info.sides, sides, count );
 
-    return got > count ? 0 : got;
+    return got < 0 || got > count ? 0 : got;
 }
 
 #define LONGEST_BLOCK   8192

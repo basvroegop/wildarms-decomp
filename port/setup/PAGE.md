@@ -71,7 +71,7 @@ take it out of the library there yourself. Setup itself is not installed: delete
 
 ## Licence
 
-The port's own code is under the MIT licence. The source of the game's program, put together again from the disc's, is not ours to license; `LICENSE` in the repository says which is which. SDL2, rcheevos, the compiler and the other parts have their own; their licences are in the download, in `licences`. Holmcross is made by fans and has nothing
+The port's own code is under the MIT licence. The source of the game's program, put together again from the disc's, is not ours to license; `LICENSE` in the repository says which is which. SDL2, rcheevos, stb_vorbis, the compiler and the other parts have their own; their licences are in the download, in `licences`. Holmcross is made by fans and has nothing
 to do with Sony or Media.Vision. Wild Arms belongs to its owners. Please do not pass on a game that you have built, nor a disc image.
 
 ## Checksums (SHA-256)

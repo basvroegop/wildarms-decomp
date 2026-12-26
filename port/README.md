@@ -43,7 +43,7 @@ and its texts, so everybody builds their own.
    and the tests go on with the first one, so nothing the game does can depend on it. A wider picture is a third, in the same
    way ("A wider picture").
 10. **The network is for RetroAchievements alone, and only when the player has switched that on** ("RetroAchievements"). Never on the game's thread, by the system's own means (`curl`,
-   WinHTTP) and not with a library for safe connections in the package. Code of others is in one place: `port/rcheevos/`, unchanged.
+   WinHTTP) and not with a library for safe connections in the package. Code of others is in two places, unchanged: `port/rcheevos/` and `port/stb/`.
 11. **The player's disc image is only ever read.** Mods are put over it while reading, and a mod that needs machine code is refused as a whole ("Mods").
 
 ## Build and run
@@ -121,6 +121,7 @@ the opening film, the title. Options, most of them for tests:
 | `--mods=FOLDER` | another folder with mods than `mods` beside the memory cards; without a window there is none unless this names it, see "Mods" |
 | `--mod=NAME`, `--no-mods` | this one is on in this run, or none; what the player has chosen is left alone |
 | `--check-mods` | says of every mod in the folder what it is and whether it can be used, and ends |
+| `--list-music`, `--list-music=FOLDER` | names every piece of music on the disc, with its length, where it repeats and where it is heard, and ends; with a folder it writes each there as a WAV file, see "Music of your own" |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
@@ -1717,6 +1718,7 @@ the player switches it on. Without one that is on, nothing is between the game a
 | IPS | runs, and the shorter size at the end | nothing in it says so |
 | xdelta, VCDIFF | version 3 as `xdelta3` writes it, also packed with LZMA | by the check sum of each part that changes something, and the size |
 | a file, a folder | files by their names on the disc: `CDSTG.BIN` or `BIN/CDSTG.BIN`; patches for one file as `WILDARMS.EXE.ips` | |
+| a folder `music` in it | sound files that play in place of the game's music: "Music of your own" | nothing on the disc changes |
 
 A patch for the whole disc is for the raw image (2352 bytes a sector), as all emulators have it. In a folder of its own it may lie beside its maker's notes; several in one folder are several mods. A folder with files of
 the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still packed.
@@ -1770,6 +1772,42 @@ the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still pa
 
 **What mods there are** (looked for on the web on 2026-12-25): no finished one for the US disc was found. The Spanish patch (number 2040 at romhacking.net) corrects the Spanish PAL disc. There is a tool that takes the texts out of the game's files and puts them back, with the
 original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no real mod has been tried yet: the tests make their own.
+
+### Music of your own
+
+A mod may bring sound files that play in place of pieces of the game's music. Those it has nothing for stay the original's.
+
+    mods/My arrangements/music/tune-DCE85F3C the battle.ogg
+    mods/My arrangements/music/town.wav
+    mods/My arrangements/music/music.txt
+
+**The pieces.** `wildarms --list-music` lists them from your own disc: 69 tunes (`tune-` and eight digits), 17 tracks and 61 voices (`disc-M00-1`: the file on the disc and the channel in it), each with its length, where it repeats
+and the maps or the moment where it is heard. `--list-music=FOLDER` also writes each to a WAV file there, once through and a little further when it repeats: half a minute, 820 MB. They are the game's music: do not pass them on.
+One tune is in up to dozens of maps and has one name.
+
+**The files** are Ogg Vorbis (`.ogg`, best at 44100 Hz) or WAV (8 to 32 bits), with one side or two. A file with the name of a piece plays for it; after a space anything may follow. For all else there is `music.txt`, a line for each:
+
+    # the whole mod a little softer
+    loudness 80
+    tune-0E31051A, tune-4958D3BD = town.wav ; from 12.5 ; to 95.25
+    disc-M00-0 = title.ogg ; loudness 120
+
+- *Repeating.* A tune's file repeats for ever: all of it, or what the tags `LOOPSTART` and `LOOPLENGTH` (or `LOOPEND`, in samples) or a WAV's own loop say, or from `from` to `to`, in seconds. `once` plays it once.
+  A track of the disc plays once, unless one of these is given, and always ends when the original's does, for scenes wait for that. A shorter file is followed by silence.
+- *Loudness* is in percent, up to 400, for the whole mod or for one line. The original's music is soft, about -20 dB on average, so a file mastered as loud as usual wants 40 to 60. The list says how loud each piece is.
+- *What is wrong* stands on the page "Mods" and in `--check-mods`: a line that is not understood, a file that is missing or broken, one of a kind that cannot be played (MP3, FLAC, Opus). The game's own piece plays there.
+- Where two mods have a file for one piece, the one further down wins.
+
+**What it does in the game.** It begins, stops, fades and pauses with the original's piece and is as loud as the game and the player want that one, in "Mono" too. Voices and effects go on over it. In fast forward and in fast
+battles it keeps its pace, as the music always does. After a battle a map's tune begins again from its start, as the original's does.
+
+**How it works** (`port/sys/music.c`). The original's piece plays on, only nobody hears it: its voices are left out where the chip adds them up, and the disc's samples are put aside. So nothing in the course of the game can depend on a file: what it asks, waits for
+and saves is the same to the last bit. `port/psyq/tune.c` makes a tune's name from its notes. A thread of its own (`musicfeed.c`) decodes 1.5 seconds ahead, so a slow disk or a busy machine makes no
+picture late; with `--fast` it is waited for, and a run is the same every time. A minute of Ogg Vorbis takes 0.1 s to decode, and 0.2 MB while it plays. A save state gets a part with how far the file is, only while one plays: a state made without
+the mod loads with it and the other way round, and the piece goes on where it was.
+
+The files come from strangers. `soundfile.c` compares every length and place with what is there; Ogg Vorbis is read by stb_vorbis (`port/stb/`, MIT, by Sean Barrett), in a block of memory of a fixed size. `music.py hostile` gives them 25 000 damaged files, in a program
+with the compiler's guards. FLAC was left out: a reader for it is 12 000 lines, and a WAV is the same to the bit.
 
 ## Maps for the player
 
@@ -2015,6 +2053,8 @@ writes those of the map the party is on, `services FILE` what the people of all 
 | `port/sys/spu.c` | the sound chip: 512 KB of samples, 24 voices, envelopes, the echo; written to by register |
 | `port/sys/sound.c` | the clock: who asks for the next samples, the device, `--wav` |
 | `port/sys/stream.c` | the disc's sound: finds the track's sectors and unpacks them (XA) |
+| `port/sys/music.c`, `musicfeed.c`, `soundfile.c`, `modmusic.c` | a mod's sound files in place of the music, see "Music of your own"; the thread that decodes, the readers of WAV and Ogg Vorbis, and which file plays for which piece |
+| `port/sys/musiclist.c`, `port/game/musiclist.c`, `port/psyq/tune.c` | `--list-music`, and the names of the tunes |
 | `port/psyq/libsnd.c`, `sequence.c` | the library: banks, tones, the choice of a voice, volumes; the player of sequences |
 
 **The clocks.** The music's clock is the number of samples made, not the vertical blank. A tick of the sequencer comes every
@@ -2127,6 +2167,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `settings.py` | the settings menu, the line that shows it on the title and at the saves, "Quit game", the icons in the main menu, its pages behind the entries of the Options window with the way on to the original's, and its file, in a minute; needs the image with a desktop for all of it; its scripts are in `settings/` |
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
+| `music.py` | a mod's own music, with sound files made by the test: sample for sample over the seams, fades, tracks, a battle, the game's course the same with it and without, states either way, lists with faults, damaged files by the thousand, the page, the device; `windows` and `wasm` for the other two programs. Needs the image `wildarms-test` |
 | `quicksave.py` | quick save and quick load: pressed, held and let go in between, buttons of their own and shared, held over the load; where they say "Not now"; replaced, not to be written, damaged, with other mods; in the middle of a turn at every speed; the page, the rows in "Controller Config.", the bar and the words in every shape; and by the clock that no picture comes later; a minute with JOBS=6; its scripts are in `quicksave/` |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
@@ -2211,6 +2252,7 @@ Ideas for after that, all optional: `WISHLIST.md`.
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).
+- `port/stb/`: stb_vorbis, which reads Ogg Vorbis, not ours and unchanged as well (`PORT.txt`).
 - `port/sys/windows/`: what Windows does differently; see "For Windows". Its icon is drawn by `port/tools/makeicon.py`.
 - `port/wasm/`, `port/wasm.mk`: the 64-bit program; `inside/` is compiled for wasm like the rest of the port, `outside/` is what stands around the block; see "64 bits".
 - `port/tests/`: what the players do, and the scripts that run them.

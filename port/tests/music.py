@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """music.py -- a mod's own music (port/sys/music.c), with sound files that are made here; some minutes with JOBS=6
 
-    port/pk port/tests/music.py [NAME...]           (the image wildarms-test has oggenc, which this needs)
+    port/pk port/tests/music.py [NAME...]           (the image wildarms-test has oggenc, which some need)
 
 NAME picks checks by the start of their names; without one, all of them. JOBS=6 runs so many games at a time (else four).
 
@@ -31,11 +31,14 @@ By the real clock, one after the other:
     device      a sound device that writes to a file gets every sample, and none twice; beside six busy processes as well
     lost        without a device a track with a file ends in time
 
+After kinds, broken and wasm in the image wildarms-test, for the files that oggenc makes:
+
     windows     (image wildarms-wine) exact, kinds, broken and a state with the program for Windows: the sound is that of Linux
     wasm        (image wildarms-wasm) the same with the 64-bit program
 
 What it writes goes to build/port/music/ (never into git).
 """
+import hashlib
 import math
 import os
 import random
@@ -94,9 +97,15 @@ def wav(path, samples, rate=RATE, sides=2, bits=16, loop=None):
 
 
 def ogg(path, samples, rate=RATE, sides=2, quality=6, tags=()):
-    source = wav(path.with_suffix('.source'), samples, rate, sides)
-    subprocess.run(['oggenc', '-Q', '-q', str(quality), *[part for tag in tags for part in ('-c', tag)], '-o', path, source], check=True)
-    source.unlink()
+    """kept in made/, for the images that have no oggenc"""
+    made = OUT / 'made' / (hashlib.md5(samples.tobytes() + repr((rate, sides, quality, tags)).encode()).hexdigest() + '.ogg')
+    if not made.exists():
+        assert shutil.which('oggenc'), 'no oggenc here: run this check in the image wildarms-test first'
+        made.parent.mkdir(exist_ok=True)
+        source = wav(path.with_suffix('.source'), samples, rate, sides)
+        subprocess.run(['oggenc', '-Q', '-q', str(quality), *[part for tag in tags for part in ('-c', tag)], '-o', made, source], check=True)
+        source.unlink()
+    shutil.copy(made, path)
     return path
 
 
@@ -701,8 +710,23 @@ def speed():
     count = len(sound) // 2 - at - 100
     far = farthest(sound, row, at, 1500, count, gain)
     assert far < 2.5, 'fast forward: %.1f beside the file' % far
-    log, sound = run('speed-battle', 'wait 60\nrandom 3\nbattle 1 1\nmenu\nheal lasting\nfight max 900\n', '--battle-speed=4', *with_mod(folder), save=LATE, code=None) if False else (log, sound)
-    return '4 x for %.1f s: the file sample for sample (%.1f beside it)' % (count / RATE, far)
+    # a battle has sounds over its tune: the file is where it should be when it fits there far better than anywhere near
+    long = noise(60, seed=2)
+    wav(folder / 'battle/music' / (BATTLE_TUNE + '.wav'), long)
+    log, sound = run('speed-battle', BATTLE.split('battle ')[0] + 'battle 1 1\nmenu\nheal lasting\nfight max 5000\n', '--battle-speed=4', '--mods=%s' % folder,
+                     '--mod=battle', save=LATE, limit=400)
+    first = begins(log)[0][0]
+    shifts = []
+    for second in 1, 5:
+        near = round(first * BLANK + second * RATE)
+        points = [(k, long[(second * RATE + k) * 2]) for k in range(0, RATE, 11)]
+        fits = [sum(sound[(near + shift + k) * 2] * value for k, value in points) for shift in range(-1200, 1200)]
+        best = max(range(len(fits)), key=lambda i: fits[i])
+        rest = max(abs(value) for i, value in enumerate(fits) if abs(i - best) > 40)
+        assert fits[best] > 2 * rest, 'a battle at 4 x: the file is not there after %d s (%.1f)' % (second, fits[best] / rest)
+        shifts.append(best)
+    assert shifts[0] == shifts[1], 'a battle at 4 x: the file is %d samples from its pace' % (shifts[1] - shifts[0])
+    return '4 x for %.1f s: the file sample for sample (%.1f beside it); in a battle at 4 x at its own pace too' % (count / RATE, far)
 
 
 def page():
@@ -710,7 +734,6 @@ def page():
     data = tone(441, 2)
     wav(folder / 'Music of a friend/music' / (TOWN_TUNE + '.wav'), data)
     wav(folder / 'Music of a friend/music/all.wav', data)
-    (folder / 'Music of a friend/about.txt').write_text('Ten tunes, played on a piano.')
     (folder / 'Music of a friend/music/music.txt').write_text('%s = all.wav\n' % ', '.join(all_pieces()[:9]))
     (folder / 'Two that fail/music').mkdir(parents=True)
     (folder / 'Two that fail/music' / (TOWN_TUNE + '.mp3')).write_bytes(bytes(3000))
@@ -801,10 +824,12 @@ say ends
 def other_program(name, program, env=None):
     os.environ.update(env or {})
     words = [function((*program,), '-' + name) for function in (exact, kinds, broken, states)]
-    # sound for sound what the program for Linux makes
+    # sound for sound what the program for Linux makes, of an Ogg Vorbis with another rate too
     folder = all_folder()
+    (folder / 'second/music').mkdir(parents=True, exist_ok=True)
+    ogg(folder / 'second/music' / (TOWN_TUNE + '.ogg'), noise(6), 48000)
     script = 'wait 200\nmusic 0x10000\nwait 100\nmusic 0\nwait 200\nmusic 0x20000\nmusic 0x80004\nwait 300\n'
-    here, there = (run('%s-%s' % (name, who), script, *with_mod(folder), program=by)[1] for who, by in (('linux', (PROGRAM,)), ('there', program)))
+    here, there = (run('%s-%s' % (name, who), script, *with_mod(folder, 'mod', 'second'), program=by)[1] for who, by in (('linux', (PROGRAM,)), ('there', program)))
     assert here == there, 'another sound than on Linux, from sample %d of %d on' % (next((i for i, (a, b) in enumerate(zip(here, there)) if a != b), -1), len(here))
     lists = [subprocess.run([*by, '--list-music'], stdout=subprocess.PIPE).stdout.replace(b'\r', b'') for by in ((PROGRAM,), program)]
     assert lists[0] == lists[1], 'another list'

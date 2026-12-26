@@ -7,3 +7,6 @@ after it for broken files, one of them a crash (issue 2073). When there is a 1.2
 
 What the port has no use for is left out by the compiler's flags (port/Makefile, STB_CFLAGS). Its memory is a block of a fixed size,
 and the tags of a file are read by port/sys/soundfile.c, which is what uses it. port/tests/soundfile_test.c gives it broken files.
+
+One fault is still in it: in a damaged file, whose places in the stream are nonsense, stb_vorbis_get_samples_float may say that it gave
+more samples than were asked for. It writes no more than was asked; whoever goes by its answer would. "Decode" in soundfile.c looks.

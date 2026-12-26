@@ -10,6 +10,7 @@ i686-w64-mingw32-strip -g -o "$out/Holmcross.exe" build/port/windows/wildarms.ex
 cp /opt/sdl2-windows/bin/SDL2.dll "$out/"
 cp /opt/sdl2-windows/share/licenses/SDL2/LICENSE.txt "$out/SDL2-LICENSE.txt"
 cp port/rcheevos/LICENSE "$out/rcheevos-LICENSE.txt"
+cp port/stb/LICENSE "$out/stb_vorbis-LICENSE.txt"
 cp LICENSE "$out/LICENSE.txt"
 sed 's/$/\r/' port/package/README-windows.txt > "$out/README.txt"
 rm -f build/port/wildarms-windows.zip

@@ -20,7 +20,7 @@
 
 #define LIST_FILE       "music.txt"
 #define MOST_TEXT       65536                   // bytes of that
-#define MOST_PIECES     512
+#define MOST_MUSIC     512
 #define MOST_LOUDNESS   400                     // percent
 #define SHORTEST        2000                    // frames of a file, and of a part that repeats
 #define NO_LOUDNESS     -1
@@ -140,7 +140,7 @@ static void Add( look_t *l, const char *name, const char *file, const wish_t *wi
     for ( i = 0; i < of->musicCount && strcmp( of->music[i].name, name ); i++ ) {
     }
     if ( i == of->musicCount ) {
-        more = i < MOST_PIECES ? realloc( of->music, ( i + 1 ) * sizeof( *more ) ) : NULL;
+        more = i < MOST_MUSIC ? realloc( of->music, ( i + 1 ) * sizeof( *more ) ) : NULL;
         if ( !more ) {
             return;
         }

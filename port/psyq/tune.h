@@ -12,6 +12,6 @@ typedef struct {
 } tune_t;
 
 // header: of the SEQ data, in the console's memory. at: a place in them, or 0; gives how long the tune has played there the first time it passes.
-long Tune_Read( const u_char *header, const u_char *at, tune_t *to );
+long Tune_Read( const unsigned char *header, const unsigned char *at, tune_t *to );
 
 #endif
