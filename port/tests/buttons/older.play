@@ -1,0 +1,12 @@
+# older.play -- another start of the program, and a save from before the change:  slot=N name=PATH
+include masks.play
+include port/tests/load.play
+wait 60
+show accept dash menu tools cancel
+if accept != 0x80
+    fail the save has its own button for Accept
+end
+if dash != 0x80
+    fail the save has its own button for Dash
+end
+stop

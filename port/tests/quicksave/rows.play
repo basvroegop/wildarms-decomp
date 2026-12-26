@@ -5,15 +5,18 @@ loop 2                                              # from "Exit" to "Quick load
 end
 wait 10
 shot $name-1.png                                    # L3 in both rows, F5 and F9
+press cross
 press r3                                            # that of "Speed", which gets L3 for it: but "Quick save" has L3 still
 wait 10
 shot $name-2.png
 press up                                            # "Quick save"
 press right
+press cross
 press back1                                         # in place of F5
 press up
 press up                                            # "Speed"
 press left
+press cross
 press rctrl
 wait 10
 shot $name-3.png

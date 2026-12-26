@@ -34,7 +34,7 @@ HOST_C  := $(wildcard port/sys/*.c)
 # functions of the game that the port has something to do before, or instead (port/sys/before.S, or __wrap_X in port/game/)
 WRAPPED := Fld_AddLayers Fld_RunAnim Snd_Play Snd_PlayPanned Btl_DrawWipe Btl_UseItem Menu_EnterScreen \
            Menu_SetDrawTarget Menu_WinDrawPanels Menu_DrawHelp Btl_DrawTargetCursor Fld_AddQuadLists \
-           Menu_OpenController Menu_ControllerInput Menu_DrawController \
+           Menu_OpenController Menu_ControllerInput Menu_DrawController Sys_ReadPads \
            Menu_OptionsWinOpen Menu_OptionsWinUpdate Menu_OptionsWinDraw \
            Menu_RunMainMenu Menu_StepSprites Menu_DrawSprites Btl_RunMenu Menu_MoveCursor Menu_DrawCursor \
            Btl_AnimateObjs Btl_DrawObjs Btl_DrawLineSets \

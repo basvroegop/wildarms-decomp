@@ -103,6 +103,7 @@ the opening film, the title. Options, most of them for tests:
 | `--fast-forward=N` | `off` (the default), 2, 3 or 4: so many times as fast outside battles while it is switched on, see "Fast forward" |
 | `--speed-button=B`, `--speed-button2=B` | the two buttons that switch it on and off, and in a battle go to the next speed of battles: `none`, one of the PlayStation's (`r2`, `triangle`, `start`, ..), `l3`, `r3` (a stick pressed; `r3` is the first one's default), `rstick` (the right stick pushed), `back1` to `back4`, `misc`, `touchpad`, or a key, `tab` (the second one's default), `f`, `rctrl`, `f5` or `f9` |
 | `--quick-save-button=B`, `--quick-save-button2=B`, `--quick-load-button=B`, `--quick-load-button2=B` | the buttons of quick save (`l3` and `f5`) and quick load (`l3` and `f9`), by the same names; one that is in both saves when it is pressed and loads when it is held, see "Save states" |
+| `--own-buttons` | the game's own six actions have the buttons given here, whatever a save has (`--no-own-buttons`, the default: those of the save): `--menu-button=B`, `--tools-button=B`, `--accept-button=B`, `--cancel-button=B`, `--role-button=B`, `--dash-button=B`, each once more with a `2` before the `=`; only the PlayStation's buttons. See "The buttons, and Controller Config." |
 | `--small-map=CORNER` | `off` (the default), `upperright`, `upperleft`, `lowerright` or `lowerleft`: a small map in that corner, see "Maps for the player" |
 | `--large-map=on` | a button opens a map of the room (`--large-map=off`, the default). `select`, the word before 2026-12-24, still means on |
 | `--map-button=B`, `--map-button2=B` | the two buttons for it, with the words of fast forward's: `select` (the first one's default), `none`. With the large map off they hide the small one and bring it back |
@@ -148,15 +149,17 @@ A battle: the scripted player's command `battle N BACKDROP` (see "Tests"). Anoth
 | console | keyboard | controller |
 |---|---|---|
 | direction pad | arrows | direction pad, left stick |
-| cross, circle, square, triangle | Z or Enter, X or Escape, A, S | the lower, right, left and upper one (Xbox: A, B, X, Y); on Nintendo's own controllers A, B, Y, X, by the letters |
+| cross, circle, square, triangle | Z, X, A, S; Enter and Escape are always "Accept" and "Cancel", whatever buttons these have | the lower, right, left and upper one (Xbox: A, B, X, Y); on Nintendo's own controllers and an AYN Thor A, B, Y, X, by the letters |
 | L1, R1, L2, R2 | Q, W, 1, 2 | shoulders, triggers |
 | start, select | Space, Backspace | Start, Back |
 | the port's settings | F1 | both sticks pressed (L3 + R3) |
 | fast forward on and off, when it has a speed in the settings; in a battle: the next speed of battles | Tab | the right stick pressed (R3); others: Options, Controller, "Controller Config.", "Speed" |
 | quick save and quick load ("Save states") | F5, F9 | the left stick (L3): pressed it saves, held for a second it loads; others: "Controller Config." |
 | the large map, or with that off the small one away and back, when they are on in the settings | Backspace (Select) | Back (Select); others: "Controller Config." |
-| the settings, on the title and where a save is chosen at the start | S (triangle) | Y (triangle): a line at the bottom says so |
-| the save states, there and in the main menu | A (square) | X (square): the same line; in the main menu it is below the icons |
+| the settings, on the title and where a save is chosen at the start | S (triangle, "Menu") | Y (triangle, "Menu"): a line at the bottom says so |
+| the save states, there and in the main menu | A (square, "Tools") | X (square, "Tools"): the same line; in the main menu it is below the icons |
+
+On the port's own pages cross is whatever the player has for "Accept", circle "Cancel", square "Tools" and triangle "Menu"; the texts here say cross, circle, square and triangle for short.
 
 F11 or Alt+Enter switches the full screen, F10 the enlarging by whole numbers; the settings file keeps both. Every controller plays as the first one.
 While a controller is connected the keyboard does not play (`--keyboard`: both do): on its desktop a Steam Deck sends Enter along
@@ -635,7 +638,7 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | | Second screen | `secondscreen = off` or `on` | off; the line is there only when there is one |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
-| Controller | *Controller Config.* | | the original's screen, with the buttons of the speed and of the maps |
+| Controller | *Controller Config.* | | which button does what: "The buttons, and Controller Config." |
 | | Button symbols | `buttons = playstation`, `ps5`, `xbox`, `deck`, `nintendo`, `keyboard` or `auto` | playstation |
 | | Keyboard | `keyboard = alone` or `beside` (a controller) | alone |
 | | Touch buttons, on Android only | `touch = alone` (no controller), `always` or `never` | alone |
@@ -674,18 +677,18 @@ shown, and in the lists of achievements, save states and mods a page up or down;
 
 The other lines in italics are on the pages only, not in the whole menu: they lead to what the original has behind that entry. Closed, a page goes back to the Options window, or to its icon.
 
-Without a line here: the buttons of the speed, of the maps and of quick save and load, which are in the game's own "Controller Config.": `speedbutton`,
-`mapbutton`, `quicksavebutton` and `quickloadbutton`, and each once more with a `2` behind it, with the words of the options above.
+Without a line here: the buttons of the speed, of the maps and of quick save and load, which are in "Controller Config.": `speedbutton`,
+`mapbutton`, `quicksavebutton` and `quickloadbutton`, and each once more with a `2` behind it, with the words of the options above. And, once the player has changed one of
+the game's own there, `ownbuttons = on` with `menubutton`, `toolsbutton`, `acceptbutton`, `cancelbutton`, `rolebutton` and `dashbutton`, and each with a `2`. "All defaults" gives the first buttons back.
 
 **Quit game** ends the program as the window's close box does (`Port_Exit`): the settings are written, the sound ends, exit code 0. No save can be on its way to
 a card then, for the menu does not open while one is. In the full screen, and on a Steam Deck, it is the way out.
 
 **"Settings" and "Save states" on the title and where a save is chosen** (`port/sys/startline.c`; `port/game/startscreens.c` says when). Triangle opens the menu, there without its line "Save states"; square opens that page at once
-(user, 2026-12-26), and leaving it leads back to the screen. Both buttons are free on both screens. The choice of a save
+(user, 2026-12-26), and leaving it leads back to the screen. They are the player's buttons for "Menu" and "Tools". Should one of them be START or L2 there, with which the title does something, another one that is free takes its place, and the line shows that. Both buttons are free on both screens. The choice of a save
 knows yes, no and the directions only. The title knows Start, and the way to the console's start with all six; every other button but Start is in its
 secret sequence of 24, but neither is the first of them: once a sequence has been begun the buttons are the game's, and it works as ever. In the main menu (user, 2026-12-26) square
-opens the save states from any icon, beside the icon that does it too, and its line stands below the icons; not while a window or the line of help is open, nor when "Controller
-Config." gives square something that the menu needs. The line is put over the picture on its way
+opens the save states from any icon, beside the icon that does it too, and its line stands below the icons; not while a window or the line of help is open. The line is put over the picture on its way
 to the screen, as fast forward's sign is. It is gone while cards are read or a save loads, and is not on the game's own screens for saving, for loading from Options, and for the memory card.
 
 **The file** is `settings.txt` beside the memory cards (`port/sys/settings.c`). The command line wins over it, and it wins over the
@@ -1245,6 +1248,42 @@ On Android, for who has no controller (user, 2026-12-26). `port/sys/touch.c`: wh
 **To put the buttons elsewhere by hand** (not made): the places are one table of corners in half millimetres that `PlaceAll` fills, so a player's own would be a second one, a line in the settings file for each shape of screen, and a page on which a finger drags a group (directions, faces, shoulders and the rest each as one) and pinches
 it larger. The table and the file are little; the page with its limits (nothing outside, nothing over another) is most of it.
 
+## The buttons, and "Controller Config."
+
+The game's own screen (Options, Controller, its first line) says which button does what. The port writes it again in `port/game/controller.c`: it looks as it did, with four rows more, but a button is given in another way. The original's
+way had some faults, which the port's rows made worse (a player's report, 2026-12-26); each is told below.
+
+**The rows.** Menu, Tools, Accept, Cancel, Role and Dash are the game's; "Speed" (see "Fast forward"), "Map" ("Maps for the player"), "Quick save" and "Quick load" ("Save states") are the port's. Each has two places. A line at the bottom shows what the buttons do.
+
+- **Giving one.** "Accept" chooses the place under the cursor, which then says "Press..", and the next button is given to it. A direction, the button that is there already, or five seconds without one leave it as it was. (In
+  the original every press on a row was given to it at once, so also the one that should only have chosen it.)
+- **Taking one away.** The button of "Tools" makes the place empty.
+- **It counts from that moment,** on this screen too, and however one leaves it: by "Cancel" anywhere, or by "Accept" on "Exit". (In the original "Cancel" threw it all away, "Accept" had to be pressed on "Exit" by its old button, and nothing said so.)
+- **One meaning.** The original's rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
+  "Dash" shares with the game's other five, not with the port's four; "Quick save" shares with "Quick load", and with nobody else.
+- **"Dash" goes along.** At first it is cross, as "Accept" is. When an action gets another button, the "Dash" that shared the old one with it gets the new one too. (In the original it stayed behind: with Accept and Cancel moved to two others, neither of those
+  dashed.) It can be given one of its own afterwards.
+- **None without a button.** What would leave one of the game's actions with none is not done, and the line says which: "Cancel has no other button". (In the original "Exit" then only made a sound.)
+- **Which.** All twelve the game knows. The port's rows also take both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
+  DualSense), the touchpad pressed, and the keys Tab, F, the right Ctrl, F5 and F9. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
+  Deck's, which Steam gives the meaning of another button. Like all keys these do not count while a controller plays (why: "Build and run").
+- **Both sticks together** open the settings menu at any moment, also over this screen and whatever has been given, and so does F1. So a stick pressed counts when it is let go, for a row and for what it does in the game, and never when it was the press of both.
+- **"Reset"** gives all ten rows their first buttons.
+
+**Where they are kept.** The original keeps the game's in the save. So an older save, and every save state, brought back older buttons. Now, once the player has changed one of them, they are in `settings.txt`, all six, and are
+in force in every save and state from then on (`__wrap_Sys_ReadPads` puts them into the game's table before each look at the controller). As long as nothing has been changed there, by "Reset" either, the save's own count, as in the original: with a card from another
+emulator one plays as there. The save gets them too, so they are there as well when it goes back to that emulator. The port's rows have always been in `settings.txt`.
+A save from before can have one button for an action and for one of the port's rows. Then the port has it, unless it is the only one of that action: nobody could say yes any more (`Controller_Needs`).
+A file whose six have a button twice, or an action without one, does not count: the save's are taken, and the log says so.
+
+**The port's own pages** go by the player's buttons too (`port/sys/actions.c`): the settings menu, the save states, achievements, mods, the maps, the lines on the title, at the saves and in the main menu. They ask for cross, circle, square and triangle, and
+get "Accept", "Cancel", "Tools" and "Menu"; the pictures are of the buttons that do it. L1 and R1 turn pages there. When one of them has been given to an action, L2 or R2 does that, or else a free one of the four on the right. Enter and Escape are always "Accept" and "Cancel".
+
+**What is as in the original.** L1, R1, L2, R2 and Select have fixed uses in the game's own menus beside the actions: a page up and down, the member before and the next. They keep them when they are given to an action as well, and then do both
+in some lists. The title takes START, not "Accept"; so does the way back to it with six buttons. Only what is an action can be changed.
+
+`buttons.py` tests it: `rebind`, `rules`, `pages` and `game`.
+
 ## Button symbols
 
 Where the game shows or names a button. Looked for in the source, in every script and text of the 127 maps (`make maps`), in all
@@ -1578,21 +1617,7 @@ The game runs 2, 3 or 4 times as fast, and the music plays on as it was. Off by 
 
 **Not in battles** (user, 2026-12-25): "The speed of battles" is for that, and the same button changes it. What was switched on is on again after the battle.
 
-So one row is enough for both: "Speed", one of the four that the port adds to the game's own "Controller Config." (Options, Controller, its first line), below "Dash" (the others: "Map", see "Maps for the player", and "Quick save" and "Quick load", see "Save states"). It has two places, as the other
-rows, and is never dark: in a battle the button always works.
-
-- **Which.** All twelve the game knows, both sticks pressed, the right stick pushed to any side, the four on the back, one more in the middle (SHARE of an Xbox controller, the microphone of a
-  DualSense), the touchpad pressed, and the keys Tab, F, the right Ctrl, F5 and F9. The ones on the back only if SDL tells them apart from the others: an Elite controller's, not a Steam
-  Deck's, which Steam gives the meaning of another button. The game's own rows do not take what the game does not know.
-- **One meaning.** The screen's own rule: who gives a button to another row takes it from the first, which gets the old one of that row, or none if it could not have it.
-  "Dash" shares with the game's other five, not with the port's four; "Quick save" shares with "Quick load", and with nobody else. "Exit" does not leave while an action of the game has no button.
-- **Both sticks together** still open the settings menu, also over this screen. So a stick pressed counts when it is let go, for a row and for what it does in the game, and never when it was the press of both.
-- **Where they are kept.** The game's in its table of actions and with that in the save, as ever. Those of the port's rows in `settings.txt`. "Reset" puts both back.
-  So a save from before can have one button for both. Then fast forward has it, unless it is the only one of an action: nobody could say yes any more (`Controller_Needs`).
-- **A file from before** may have lines about buttons to hold (`forwardhold`, `forwardbutton`, ..) and about one for battles alone. They stay in it and mean nothing any more.
-
-The screen is written again in `port/game/controller.c`, as its places had to move; what it does with the game's rows is the same. Like all keys Tab, F, Ctrl, F5 and F9 do not count
-while a controller plays (why: "Build and run").
+So one row is enough for both: "Speed", one of the four that the port adds to "Controller Config." (see "The buttons, and Controller Config."). It is never dark: in a battle the button always works.
 
 A button of the game that fast forward has does nothing else any more, except in the logos, films and the title, in the port's own menu and maps, and while the speed is
 "Off". What R2, the first choice at first, does in the original:
@@ -1732,7 +1757,7 @@ loaded, overwritten and deleted there as any other.
 - **They are beside the saves of the memory card, not in place of them.** Keeping, taking up and throwing away never write to a card, and a card that has newer saves keeps them. What is saved
   at a seal after a state has been taken up goes to the card as it is now.
 - **What RetroAchievements has counted so far** is in a state; taking one up earns nothing by itself.
-- **Settings stay as they are now**: picture, sound, buttons, everything of the port's menu. The original's own options (sound effects, cursor, its windows, "Controller Config.") are in the game's
+- **Settings stay as they are now**: picture, sound, everything of the port's menu, and the buttons, also those of the game's own actions once the player has changed one. The original's own options (sound effects, cursor, its windows) are in the game's
   memory and in every ordinary save, so they are as they were at that moment.
 - **What has been seen of the maps, and the trail, are as they were at that moment** too, as after loading a save.
 - **Mods**: a state made with others than now is told and wants a second press; it is refused only when the files lay elsewhere on the disc then ("Mods").
@@ -2143,7 +2168,7 @@ and on the way into them, menus, scripts, fades, a change of maps, and where a s
 of the logos, films and the title, and no small one on the world map. The game puts a picture together
 one frame before it is shown; the small map waits with it.
 
-**The button** has one row more in "Controller Config.", "Map", with two places and any button, by the rules of fast forward's (see there); at first it is Select. The row is dark
+**The button** has one row more in "Controller Config.", "Map", with two places and any button (see there); at first it is Select. The row is dark
 while both maps are off in the settings.
 
 - *With the large map on* it opens and closes that. A button the open map has a use for itself (cross, circle, triangle, L1, R1) does not close it; Select always does. The line at the
@@ -2356,7 +2381,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game: also shapes, loads, clears and textures that are pictures, by the thousand, drawn in bands and late against one after another |
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
 | `zoom.py` | the field and the world map from nearer and farther: the same game in scenes, at an entrance of every map (`--all`: at every one), with the menu open, with the maps' effects; the original's dots lie in the other picture where they belong, and even; the steps, changing them from the menu, what it costs; a sheet to look at; with `BEFORE=FILE`, an older program, that nothing is another with it off; its script is in `zoom/`; a quarter of an hour |
-| `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
+| `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title. And "Controller Config.": what a press does there, "Dash" along with the others, what is refused, older saves and states; 5700 random presses against the same rules told in Python; the port's pages and the game with the actions on other buttons. Sheets to look at; five minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; the party's bars in the same ways, for three, two and one of them, in a leap, on a knee, after "Formation", fallen and revived, and with a state from before the blow; `sheet-party.png` for those; two minutes with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
@@ -2454,14 +2479,14 @@ Ideas for after that, all optional: `WISHLIST.md`.
 - `port/include/`: replacements for headers that hold MIPS assembly (`inline_c.h`, `stdarg.h`), `libgpu.h`, which looks at the addresses in tags, and `game.h`, included
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
-  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of the speed, of the maps and of quick save and load; `startscreens.c`, whether the title or the choice of a save is there;
+  which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, "Controller Config." in the port's way, with the rows of the speed, of the maps and of quick save and load; `startscreens.c`, whether the title or the choice of a save is there;
   `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `idle.c`, fighters that go on waiting while a menu is open, `sides.c`, what lies beside the field in a wider picture, `zoom.c`, the field from nearer or farther, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `services.c`, who has an inn, a shop and the like, `mapscript.c`, which reads scripts for all of them.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
   their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `zoomed.c` the field there from nearer or farther, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`, quick save and quick load `quicksave.c`), the
-  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, the page of all `modmenu.c` and that of one `modpage.c`, `mod.txt` in `modtext.c`, what is in one `modcontent.c`, its folder or `.zip` `modfiles.c` with `zipfile.c` and `inflate.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, `layer.c`, which `disc.c` reads through, what is made from another disc `modmade.c`, other words in `modwords.c`, and for makers `modmaker.c` with `--new-mod` and `discfiles.c` with `--disc-files`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP and the marks of their weaknesses (`hpbars.c`, the drawings in `weakmarks.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `maplegend.c`, the legend; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
+  settings (`settings.c`) and their menu (`setmenu.c`), the line on the title and at the saves (`startline.c`), the player's buttons for the game's actions and what they are on the port's pages (`actions.c`), RetroAchievements (`achieve.c`, its page `achievemenu.c` with the drawn keyboard `typing.c`, its messages `achievemessage.c`, the questions `net.c` and `http.c`), the mods (`mods.c`, the page of all `modmenu.c` and that of one `modpage.c`, `mod.txt` in `modtext.c`, what is in one `modcontent.c`, its folder or `.zip` `modfiles.c` with `zipfile.c` and `inflate.c`, whether it can work `modcheck.c`, the readers `modppf.c`, `modips.c`, `modvcdiff.c` and `unxz.c`, `layer.c`, which `disc.c` reads through, what is made from another disc `modmade.c`, other words in `modwords.c`, and for makers `modmaker.c` with `--new-mod` and `discfiles.c` with `--disc-files`), the button symbols (`buttons.c`, their drawings in `buttonart.c`), fast forward (`forward.c`), the speed of battles (`battlespeed.c`), a stretch of the game that is not shown (`rush.c`), holding the game for the port's own screens (`pause.c`), the bars for the enemies' HP and the marks of their weaknesses (`hpbars.c`, the drawings in `weakmarks.c`), the maps for the player (`minimap.c`, the small one and when a large one opens; `largemap.c`, that of a room, `maprooms.c`, of all rooms, whose places are from `roomplan.c`, and `mapworld.c`, of the world, all three on `mappage.c`; all drawn by `mapdraw.c`; `maplabels.c`, the names on them; `mapshops.c`, the symbols for shops and inns; `maplegend.c`, the legend; `seen.c`, what has been seen, and its file; `trail.c`, the last steps; `mapsheet.c` writes them to files), the scripted player (`play.c`), the
   one that explores (`explore.c`), and some for tests: which code has run (`cover.c`), save states (`statetest.c`), pictures between beside their neighbours (`middletest.c`), the original beside the port (`twins.c` for drawing, `soundtwins.c`
   for sound, `filmtwins.c` for films, `mips.c` the interpreter of all three). The sound's files: see "Sound".
 - `port/rcheevos/`: the library of RetroAchievements, not ours and unchanged (`PORT.txt` says which version, and what was left out).

@@ -1,16 +1,4 @@
 # open.play -- to be included: a save, and the screen "Controller Config." of the options:  slot=N
 include port/tests/load.play
 wait 60
-press triangle
-until running & 4
-wait 24
-loop 7                                          # to the ring's last entry
-    press down
-    wait 6
-end
-press cross
-wait 24
-press cross                                     # "Controller", and the first line of that page
-wait 16
-press cross
-wait 40
+include reopen.play

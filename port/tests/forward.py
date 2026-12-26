@@ -598,7 +598,8 @@ def rows():
     log = run('rows', '--skip-intro', '--play=%srows.play,slot=0,name=%s' % (PLAYS, OUT / 'rows'), '--settings=%s' % file)
     assert 'settings: line' not in log, 'a complaint about the old lines'
     want = ['forward = 2', 'forwardhold = r2', 'forwardswitch = none', 'speedbutton = triangle', 'speedbutton2 = rctrl',
-            'quicksavebutton = misc', 'quickloadbutton = misc']        # both had the stick, which the speed got for it
+            'quicksavebutton = misc', 'quickloadbutton = misc',        # both had the stick, which the speed got for it
+            'ownbuttons = on', 'menubutton = r1']
     assert lines(file) == want, 'the file: %s' % lines(file)
     speeds = re.findall(r'speed: (\d) x', log)
     assert speeds == ['2', '1', '2', '1'], 'the speeds: ' + ' '.join(speeds)

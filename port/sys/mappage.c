@@ -7,12 +7,15 @@
 // The button that opened it closes it (minimap.c), unless the page itself has a use for that button. Select does as well: it opens the
 // game's own Magic Map, in whose place the world comes, and there is always one button that closes.
 //
+// What a page does goes by the player's buttons for "Accept" and the like (actions.c); what opens and closes it, by the buttons themselves.
+//
 // The game's way back to the title is Select with Start and all four shoulder buttons. So Start closes the page and the game sees
 // all that is held. The shoulder buttons are the page's.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/controller.h"
 #include "mappage.h"
 
 #define ARROW           5                       // of the console's dots, from its point to its other side
@@ -21,7 +24,7 @@
 
 static unsigned     *behind, *canvas;           // PICTURE_DOTS each
 static int          shownW, shownH, more;       // the console's
-static unsigned     before;                     // the buttons a frame ago
+static unsigned     before, rolesBefore;        // the buttons a frame ago, and what they were on the page
 
 static unsigned Half( unsigned a, unsigned b )
 {
@@ -52,20 +55,26 @@ int MapPage_Write( mapPage_t *page, int x, int y, const char *text )
 
 int MapPage_Button( mapPage_t *page, int x, int y, int symbol )
 {
-    return x + SetMenu_WriteSymbol( page->dots, page->w, page->h, x, y, page->by, symbol ) + 3 * page->by;
+    int number = Actions_Number( symbol );
+
+    return number ? x + SetMenu_WriteButton( page->dots, page->w, page->h, x, y, page->by, number ) + 3 * page->by : x;
 }
 
 void MapPage_CloseButton( mapPage_t *page, int x, int y )
 {
-    int number = NUMBER_SELECT, i;
+    static const char   word[] = "Close";
+    unsigned            uses = Actions_Buttons( page->uses );
+    int                 number = BUTTON_SELECT & uses ? Actions_Number( SYMBOL_CIRCLE ) : NUMBER_SELECT, i;
 
     for ( i = 1; i >= 0; i-- ) {
-        if ( Input_ButtonOf( mapButtons[i] ) & ~page->uses ) {
+        if ( Input_ButtonOf( mapButtons[i] ) & ~uses ) {
             number = mapButtons[i];
         }
     }
     x += SetMenu_WriteButton( page->dots, page->w, page->h, x, y, page->by, number ) + 3 * page->by;
-    MapPage_Write( page, x, y, "Close" );
+    if ( x + ( (int)sizeof( word ) - 1 ) * MENU_LETTER_STEP * page->by <= page->w ) {      // with wide pictures before it there may be no room for it
+        MapPage_Write( page, x, y, word );
+    }
 }
 
 int MapPage_LineTop( const mapPage_t *page )
@@ -197,7 +206,7 @@ int MapPage_Open( mapPage_t *page )
     for ( i = 0; i < page->w * page->h; i++ ) {
         behind[i] = behind[i] >> 2 & 0x3F3F3F;
     }
-    before = NO_BUTTONS;
+    before = rolesBefore = NO_BUTTONS;
     Pause_Hold( 1 );
     return 1;
 }
@@ -209,26 +218,29 @@ void MapPage_Clear( mapPage_t *page )
 
 pageEnd_t MapPage_Show( mapPage_t *page )
 {
-    unsigned    buttons = MiniMap_Buttons(), others;
+    unsigned    buttons = MiniMap_Buttons(), uses = Actions_Buttons( page->uses ), held, pressed, others;
 
     Screen_ShowInstead( canvas, shownW, shownH, more, page->by );
     Port_FrameDrawn();
     Clock_WaitVBlank();
     Sound_VBlank();
     Achievements_Idle();
-    page->held = Input_Buttons( 0 );
-    page->pressed = page->held & ~before;
+    held = Input_Buttons( 0 );
+    pressed = held & ~before;
+    before = held;
+    page->held = Actions_Roles( held );
+    page->pressed = page->held & ~rolesBefore;
     page->frames++;
-    before = page->held;
-    if ( page->held & BUTTON_START && ( page->held & TO_TITLE & ~BUTTON_START || !( buttons & BUTTON_START ) ) ) {
+    rolesBefore = page->held;
+    if ( held & BUTTON_START & ~uses && ( held & TO_TITLE & ~BUTTON_START || !( buttons & BUTTON_START ) ) ) {
         return PAGE_TO_GAME;
     }
     buttons |= BUTTON_SELECT;
-    others = page->held & TO_TITLE;
+    others = held & TO_TITLE;
     if ( others & ( others - 1 ) ) {
         buttons &= ~TO_TITLE;                   // two of the six are on the way to the title
     }
-    return page->pressed & buttons & ~page->uses || SetMenu_IsAsked() ? PAGE_CLOSES : PAGE_STAYS;
+    return pressed & buttons & ~uses || SetMenu_IsAsked() ? PAGE_CLOSES : PAGE_STAYS;
 }
 
 void MapPage_Close( pageEnd_t end )

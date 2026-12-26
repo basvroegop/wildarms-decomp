@@ -6,28 +6,33 @@ loop 6                                          # from "Exit" to "Dash", and int
     press up
 end
 press right
+press cross
 press l2
 press up
+press cross
 press select
 press up
+press cross
 press r2
 press up
+press cross
 press l1
 press up
+press cross
 press r1
 press up
+press cross
 press circle
 wait 10
 shot $name-1.png
 shot-vram $name-1.vram.png
 dump $name-1.dump
-press circle                                    # the same again takes it away
-press down
-press r1
 loop 10
     press down
 end
-press circle                                    # leaves everything as it was
+press cross                                     # "Reset": everything as it was
+press down
+press cross
 wait 3
 shot $name-2.png
 mash circle 12 until running !& 0x20000004 and screens == 0 max 900
