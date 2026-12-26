@@ -16,6 +16,8 @@ NAME picks checks by the start of their names; without one, all of them (about t
     window_sleep    stopped for some seconds, as the Deck stops a game: it goes on where it was, with its sound
     window_away     a phone shows something else for some seconds: the game stands still, also in a film, a menu and fast forward, and
                     goes on; also when the graphics are lost meanwhile
+    window_leave    ended without a word while something else is shown: the next start goes on where the player was. In the field, in a battle, with the
+                    port's menu open and right after such a start; not in a film; a save on its way gets to the card; a damaged state does no harm
     window_end      told to end at any moment, also inside a save: at once, and the card is whole
 
 These need a desktop, which the image of port/docker/Dockerfile.test has (Dockerfile.test64 for the 64-bit program). Without it they are left out:
@@ -37,6 +39,7 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import threading
@@ -481,6 +484,104 @@ def window_away():
 
     runs = [('field', 4, 0), ('field', 1, 1), ('film', 4, 0), ('menu', 3, 1), ('fast', 3, 0)]
     return '; '.join(ThreadPoolExecutor(5).map(lambda r: one(*r), runs))
+
+
+def window_leave():
+    """port/sys/leave.c. SIGKILL is how Android ends an app that nobody sees"""
+    import states                                   # (it imports this file)
+
+    def place(path):
+        """the map, and the tile on which the leader stands"""
+        data = path.read_bytes()
+        head = struct.unpack_from(states.HEAD, data)
+        memory = states.chunks(states.unpack(data[states.HEAD_BYTES + 3:], head[states.BODY]))['memory']
+        return struct.unpack_from('<h', memory, 0x133DDE)[0], struct.unpack_from('<2h', memory, 0x132314)
+
+    def folder_of(title):
+        folder = OUT / title
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir()
+        return folder, folder / 'wildarms/states', dict(XDG_DATA_HOME=str(folder.resolve()))
+
+    def leave(game, text='has been kept', seconds=30):
+        start = game.tell('away %d 0' % seconds)
+        game.wait(text, start, limit=12)
+        time.sleep(0.5)
+        game.program.kill()
+        game.program.wait()
+        game.save()
+
+    def one(scene):
+        title = 'window_leave-' + scene
+        folder, there, env = folder_of(title)
+        options = dict(hz=60, draw='none', env=env, card=copy_card(title))
+        if scene == 'battle':
+            game = Game(title, play='port/tests/deck/battle.play,slot=9', **options)
+            time.sleep(25)
+        else:
+            game = Game(title, play='port/tests/deck/field.play,slot=2', **options)
+            time.sleep(10)
+        if scene == 'menu':
+            game.tell('plug')
+            time.sleep(1)
+            for value in 1, 0:
+                game.tell('button 7 %d' % value)
+                game.tell('button 8 %d' % value)
+                time.sleep(0.3)
+            game.wait('settings: the menu opens')
+        leave(game)
+        was = place(there / 'resume.wastate')
+
+        game = Game(title + '-back', *([] if scene == 'battle' else ['--skip-intro']), **options)
+        if scene == 'twice':                        # gone again before it is there
+            leave(game, 'is not seen')
+            assert (there / 'resume.wastate').exists(), 'the state is lost when the player goes at once'
+            game = Game(title + '-again', '--skip-intro', **options)
+        game.wait('quick: Back where you were', limit=30)
+        assert not (there / 'resume.wastate').exists() and (there / 'resumed.wastate').exists(), 'the files'
+        time.sleep(1)
+        start = game.tell('away 2 0')
+        game.wait('has been kept', start)
+        assert place(there / 'resume.wastate') == was or scene == 'battle', '%s: the player is elsewhere: %s, then %s' % (scene, was, place(there / 'resume.wastate'))
+        game.wait('is seen again', start)
+        time.sleep(1)
+        assert not (there / 'resume.wastate').exists(), scene + ': the state stays when the player is back'
+        _, log = game.end()
+        assert 'STOP' not in log, scene
+        game = Game(title + '-anew', '--skip-intro', **options)
+        time.sleep(4)
+        assert 'leave:' not in game.end()[1], scene + ': there is still something to take up'
+
+    def film():
+        folder, there, env = folder_of('window_leave-film')
+        game = Game('window_leave-film', '--log=cd,sys', hz=60, draw='none', env=env)
+        game.wait('film: picture 30 ', limit=60)
+        leave(game, 'is not kept')
+        assert not list(there.glob('*')), 'a state of a film'
+
+    def save():
+        title = 'window_leave-save'
+        folder, there, env = folder_of(title)
+        card = copy_card(title)
+        game = Game(title, '--log=card,sys', play='port/tests/deck/away.play,slot=%d,to=%d' % (SLOT, TO), card=card, env=env, hz=60, draw='none')
+        game.wait('card erase( "bu00:' + SAVE % TO, limit=60)
+        leave(game, 'leave: ')
+        assert state(card) == 'new', 'the save is lost: ' + state(card)
+
+    def damaged():
+        title = 'window_leave-damaged'
+        folder, there, env = folder_of(title)
+        there.mkdir(parents=True)
+        (there / 'resume.wastate').write_bytes(b'WASTATE\n' + bytes(5000))
+        game = Game(title, play='port/tests/deck/field.play,slot=2', card=copy_card(title), env=env, hz=60, draw='none')
+        game.wait('quick: Not back where you were', limit=20)
+        time.sleep(5)
+        assert not (there / 'resume.wastate').exists() and (there / 'resumed.wastate').exists(), 'the files'
+        game.end()
+
+    jobs = [lambda scene=scene: one(scene) for scene in ('field', 'menu', 'battle', 'twice')] + [film, save, damaged]
+    list(ThreadPoolExecutor(4).map(lambda job: job(), jobs))
+    return 'back in the field, in a battle, from the menu and twice; nothing of a film; the save is on the card'
 
 
 def window_end():
