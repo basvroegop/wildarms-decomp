@@ -46,12 +46,12 @@ def orders():
 
 
 def last():
-    lower.run('last', 'listlast', *ON, **FOUR)
+    lower.run('last', 'listlast', *ON, keep=True, **FOUR)
     return 'two taps for "Auto Equip", a Guardian, an item without a target and the ARM that gets the bullets'
 
 
 def mix():
-    lower.run('mix', 'listmix', *ON, **FOUR)
+    lower.run('mix', 'listmix', *ON, keep=True, **FOUR)
     return 'nothing chosen that was not meant, and the cursor and the list find each other again'
 
 
