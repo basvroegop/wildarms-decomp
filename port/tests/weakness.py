@@ -67,7 +67,7 @@ def drawn():
     """the marks by how fine they are: [{(x, y): the three bytes of a dot that covers all below it}], one for each"""
     if not DRAWN:
         program = '/tmp/weakness_sheet'
-        subprocess.run(['gcc', '-m32', '-std=gnu11', '-O2', '-Wall', '-o', program, 'port/tests/weakness/sheet.c', '-lm'], check=True)
+        subprocess.run(['gcc', '-std=gnu11', '-O2', '-Wall', '-o', program, 'port/tests/weakness/sheet.c', '-lm'], check=True)
         for line in subprocess.run([program], stdout=subprocess.PIPE, check=True).stdout.decode().splitlines():
             mark, by, x, y, colour, part = map(int, line.split())
             dots = DRAWN.setdefault(by, [{} for _ in ELEMENTS])[mark]
