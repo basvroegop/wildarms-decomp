@@ -9,6 +9,7 @@
 // the console's memory, mapped at the console's addresses
 #define RAM_BASE            0x80000000u
 #define RAM_SIZE            0x200000u
+#define RAM_COPIES          4                   // on the console it stands this often from RAM_BASE on (lowmem.c)
 #define SCRATCH_BASE        0x1F800000u
 #define SCRATCH_SIZE        0x400u
 #define BIOS_RESET          0xBFC00000u             // a program that jumps here starts the console again
@@ -181,7 +182,7 @@ void Crash_InitThread( void );                      // the game's own thread nee
 void Crash_EndOnSignal( void );                     // before other threads: SIGTERM and its like end the program in order
 void Crash_PrintCalls( void );                      // who called whom, up to here
 void Crash_PrintPlace( unsigned addr );             // the function at an address, by name
-// lowmem.c: whether the signal came from an access through NULL, and is settled
+// lowmem.c: whether the signal came from an access through NULL or just past the console's memory, and is settled
 int  LowMem_OnSignal( int number, unsigned addr, void *context );
 
 /* ===== What has run (cover.c) ===== */

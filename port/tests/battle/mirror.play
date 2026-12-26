@@ -1,0 +1,21 @@
+# mirror.play -- one action in a battle whose animations have their numbers past the console's 2 MB, where the same memory stands again:
+#
+#     slot encounter who kind action force by        (see action.play); by: 0, or how far past
+#
+# The file of the animations (Btl_GetFile( 1, 1 )) begins with four distances, to its entries, frames, parts and cells; Btl_StepQuadAnim adds them to
+# the file's address for every animation that begins. A sum that is 2, 4 or 6 MB too large comes to the same byte on the console. For mirror.py.
+include port/tests/load.play
+wait 40
+random seed
+battle encounter encounter
+menu
+heal lasting
+if by != 0
+    poke btlAnimObjs@+0x50@+0:4 = btlAnimObjs@+0x50@+0:4 + by
+    poke btlAnimObjs@+0x50@+4:4 = btlAnimObjs@+0x50@+4:4 + by
+    poke btlAnimObjs@+0x50@+8:4 = btlAnimObjs@+0x50@+8:4 + by
+    poke btlAnimObjs@+0x50@+12:4 = btlAnimObjs@+0x50@+12:4 + by
+end
+order who kind action -2 -2 force
+turn alone max 2400
+stop

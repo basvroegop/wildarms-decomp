@@ -1,9 +1,12 @@
-// lowmem.c -- reads and writes through NULL, which the console lets pass
+// lowmem.c -- reads and writes through NULL and just past the console's memory, which the console lets pass
 //
 // The console's memory begins at address 0 as well as at 0x80000000, so the game's reads through a pointer that is NULL
-// give it some words of the BIOS, and its writes do no harm. A PC faults. The fault handler finds the register that holds
-// the address in the faulting instruction, lets it point into the console's memory for that one instruction, and puts it
-// back. Each place is said once, by name: a list of the game's own mistakes, not of the port's.
+// give it some words of the BIOS, and its writes do no harm. And behind its 2 MB the same 2 MB follow three times more, up to
+// 0x80800000: an animation that goes on when its file has made room for another (Btl_StepQuadAnim, after a Guardian) takes
+// numbers that lead there. A PC faults. The fault handler finds the register that holds the address in the faulting
+// instruction, lets it point into the console's memory for that one instruction, and puts it back. Each place is said once,
+// by name: a list of the game's own mistakes, not of the port's. (In the 64-bit program the memory does stand at all these
+// addresses: port/wasm/outside/block.c.)
 #define _GNU_SOURCE
 #include <signal.h>
 #include <ucontext.h>
@@ -15,7 +18,16 @@
 static const int    registers[8] = { REG_EAX, REG_ECX, REG_EDX, REG_EBX, REG_ESP, REG_EBP, REG_ESI, REG_EDI };
 
 static int          moved = -1;                 // the register that points into the console's memory for now
-static unsigned     movedValue;
+static unsigned     movedValue, movedBy;
+
+// What has to be added to an address to come to the same byte where our memory is; 0 when the console has none there either, or it is right.
+static unsigned WayHome( unsigned addr )
+{
+    if ( addr < RAM_SIZE ) {
+        return RAM_BASE;
+    }
+    return addr >= RAM_BASE && addr - RAM_BASE < RAM_COPIES * RAM_SIZE ? -( ( addr - RAM_BASE ) / RAM_SIZE * RAM_SIZE ) : 0;
+}
 
 // The register an instruction's memory operand starts from, -1 when it has none or cannot be moved.
 static int BaseRegister( const unsigned char *code )
@@ -62,35 +74,38 @@ static void Report( unsigned eip, unsigned addr, int write )
 
 int LowMem_OnSignal( int number, unsigned addr, void *context )
 {
-    greg_t *regs = ( (ucontext_t *)context )->uc_mcontext.gregs;
+    greg_t      *regs = ( (ucontext_t *)context )->uc_mcontext.gregs;
+    unsigned    way;
 
     if ( number == SIGTRAP && moved >= 0 ) {                        // the instruction is done
         if ( (unsigned)regs[moved] == movedValue ) {                // and did not load the register itself
-            regs[moved] -= RAM_BASE;
+            regs[moved] -= movedBy;
         }
         regs[REG_EFL] &= ~TRAP_FLAG;
         moved = -1;
         return 1;
     }
+    way = WayHome( addr );
+    if ( number != SIGSEGV || moved >= 0 || !way || ( regs[REG_ERR] & 0x10 ) ) {        // 0x10: a jump there
+        return 0;
+    }
     // "mov eax, address" and "mov address, eax", for a pointer the compiler knew to be NULL
-    if ( number == SIGSEGV && moved < 0 && addr < RAM_SIZE && !( regs[REG_ERR] & 0x10 )
-         && ( *(unsigned char *)regs[REG_EIP] & 0xFD ) == 0xA1 ) {
+    if ( ( *(unsigned char *)regs[REG_EIP] & 0xFD ) == 0xA1 ) {
         Report( regs[REG_EIP], addr, regs[REG_ERR] & 2 );
         if ( *(unsigned char *)regs[REG_EIP] == 0xA1 ) {
-            regs[REG_EAX] = *(int *)( RAM_BASE + addr );
+            regs[REG_EAX] = *(int *)( addr + way );
         }
         regs[REG_EIP] += 5;
         return 1;
     }
-    if ( number == SIGSEGV && moved < 0 && addr < RAM_SIZE && !( regs[REG_ERR] & 0x10 ) ) {     // 0x10: a jump there
-        moved = BaseRegister( (const unsigned char *)regs[REG_EIP] );
-        if ( moved >= 0 ) {
-            Report( regs[REG_EIP], addr, regs[REG_ERR] & 2 );
-            regs[moved] += RAM_BASE;
-            movedValue = regs[moved];
-            regs[REG_EFL] |= TRAP_FLAG;
-            return 1;
-        }
+    moved = BaseRegister( (const unsigned char *)regs[REG_EIP] );
+    if ( moved < 0 ) {
+        return 0;
     }
-    return 0;
+    Report( regs[REG_EIP], addr, regs[REG_ERR] & 2 );
+    movedBy = way;
+    regs[moved] += way;
+    movedValue = regs[moved];
+    regs[REG_EFL] |= TRAP_FLAG;
+    return 1;
 }
