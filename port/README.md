@@ -123,7 +123,7 @@ the opening film, the title. Options, most of them for tests:
 | `--mod=NAME`, `--no-mods` | this one is on in this run, or none; what the player has chosen is left alone |
 | `--check-mods` | says of every mod in the folder what it is and whether it can be used, and ends |
 | `--list-music`, `--list-music=FOLDER` | names every piece of music on the disc, with its length, where it repeats and where it is heard, and ends; with a folder it writes each there as a WAV file, see "Music of your own" |
-| `--make-music=IMAGE`, `--make-music-all=IMAGE` | makes a mod with music of another game, from your own disc of that one, and ends: see "Music of Wild Arms 2". The disc of this game is not needed |
+| `--mod-music=MOD:FOLDER` | writes all music that a mod takes from the disc of another game as WAV files to the folder, with `list.txt`, and ends: see "Music of Wild Arms 2" |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
@@ -1836,29 +1836,38 @@ with the compiler's guards. FLAC was left out: a reader for it is 12 000 lines, 
 
 ### Music of Wild Arms 2
 
-The battles of this game can have the battle music of Wild Arms 2. That music is on the disc of that game, so whoever wants it makes the mod from an own one: the first disc of the American release (`SCUS_944.84`), as the `.bin` of a BIN/CUE.
+`port/mods/wild-arms-2-music/mod.txt` is an ordinary mod (`port/MODDING.md`): a list of the places where the music lies on the disc of Wild Arms 2, and of what the player can choose. There is nothing of that game in it. The music comes
+from the player's own disc: the first one of the American release (`SCUS_944.84`), as the `.bin` of a BIN/CUE, beside the mod or in it. The port makes a piece from it when it is first wanted. We give away the list only: do not pass on
+what is made with it.
 
-    wildarms --make-music="Wild Arms 2 - Disc 1.bin"
+The mod names 110 pieces: all music that was found on that disc. Its page has 25 lines to choose from: six for battles, four for the world map, five for towns, nine for dungeons, and the title. At first the ordinary battles and the two tunes of
+bosses are the other game's, and the rest is "Original". A tune that is not named there stays this game's too: scenes, single battles, "all fallen", running away. Another choice is one line more in `mod.txt`, for all pieces have a name there.
 
-That takes some seconds and writes the mod "Battles of Wild Arms 2" to the folder `mods` (or that of `--mods=FOLDER`), 50 MB. The page "Mods" switches it on. We give away the tool and the list of pairs, nothing else: do not pass the files on.
+    wildarms --mod-music="Music of Wild Arms 2:FOLDER"
 
-| in this game | from the other | how sure |
+writes them all as WAV files, 1.7 GB, to listen to.
+
+**How it is known what plays where.** From that game's data, not from the ear. Its maps have scripts, as this game's have. One instruction loads a set of tunes, one starts a tune of it, and one before a battle says which set that battle has. The names
+of the places are in a table, and what the people say stands beside the instructions. So for nearly every piece it is plain in which place or scene it is heard; where it is not, `mod.txt` says "fairly sure" or "a guess".
+Which piece takes the place of which here is another matter: that is a matter of taste, and the reason why there is a choice. What the data say of it:
+
+| in this game | from the other | |
 |---|---|---|
-| the usual battle, `tune-DCE85F3C` | its usual battle | very: both programs start it for every battle by chance |
-| the bosses, `tune-B6F6509A` (23 battles) | its bosses: 42 of the battles that its scripts start | very: the most by far on both sides |
-| the second tune for bosses, `tune-88FA5BEF` (14 battles) | the second one there: 11 battles | by its rank only: another may fit better to the ear |
+| the usual battle, `tune-DCE85F3C` | its usual battle | both programs start it for every battle by chance |
+| the bosses, `tune-B6F6509A` (23 battles) | its bosses: 42 of the battles that its scripts start | the most by far on both sides |
+| the second tune for bosses, `tune-88FA5BEF` (14 battles) | the battles with the four of Cocytus | by its rank only |
+| on foot, on the ship, in the air | on foot, in the Hovercraft, on Lombardia | the same use there |
 
-Eleven bosses have a tune of their own here, which stays. For another choice `--make-music-all=IMAGE` also writes the 17 other pieces for battles of that disc, to `music/others/` in the mod, with a line for each in `list.txt` there: move the file one folder up, copy its
-line to `music.txt`, and write the name of a piece in front. The three that are there already can go to other places too: each line of `music.txt` takes any names.
+The second disc of that game was not there to look at. Every set that a script asks for is on the first one, up to the names of the makers, so nothing seems to be missing.
 
-**How that disc has its music.** As notes and instruments, in formats of a later library of Sony's; `port/sys/wa2disc.c` says where, `wa2play.c` how. The tune that every battle by chance has is in memory all the time (`SYS/SYSSND.BIN`), fourteen sets for other
-battles are in `BTL/BATLSND.BIN`. A script that starts a battle says which set, and the scripts were counted.
+**How that disc has its music.** As notes and instruments, in the formats of a later library of Sony's: 90 tunes in 177 sets for maps (`STG/STGMAP.BIN`), 13 sets for battles (`BTL/BATLSND.BIN`), three tunes that are always in memory
+(`SYS/SYSSND.BIN`), the title, and one recorded track that nothing seems to ask for. Other recorded sound on it is voices and effects of battles. Films were left out.
 
-**How it is made into sound.** The port's own sound chip plays it (`port/sys/spu.c`), with the echo that game has, and a sequencer written after reading that game's: it counts and rounds as that one does. Every voice is half as loud as there, since the sum is cut off now
-and then with all of it, and `loudness` makes up for that: each piece is as loud to the ear (ITU-R BS.1770) as the one it stands for.
-The repeat is the tunes' own. A round begins with the echo of what came before, which is not the same the first time. So three rounds are played, and the part that repeats runs from where the second and the third have become the same.
+**How it is made into sound** (`port/sys/othermusic.c`, `seqplay.c`). The port's own sound chip plays it (`port/sys/spu.c`), with the echo that game has, and a sequencer written after reading that game's: it counts and rounds as that one does. Every voice is
+half as loud as there, since the sum is cut off now and then with all of it, and `loudness` makes up for that: each piece is as loud to the ear (ITU-R BS.1770) as the one it stands for.
+The repeat is the tunes' own. A round begins with the echo of what came before, which is not the same the first time. So the part that repeats runs from where a round and the next have become the same.
 
-**Another disc** is a file like `wa2disc.c`, with its table of pieces and what makes one into sound, and a line in `makemusic.c`. `port/tests/makemusic.py` tests all this with tiny discs of its own, and with the real one where there is one.
+`port/tests/othermusic.py` tests all this with tiny discs of a game that does not exist, and with the real one where there is one.
 
 ## Maps for the player
 
@@ -2116,7 +2125,7 @@ writes those of the map the party is on, `services FILE` what the people of all 
 | `port/sys/stream.c` | the disc's sound: finds the track's sectors and unpacks them (XA) |
 | `port/sys/music.c`, `musicfeed.c`, `soundfile.c`, `modmusic.c` | a mod's sound files in place of the music, see "Music of your own"; the thread that decodes, the readers of WAV and Ogg Vorbis, and which file plays for which piece |
 | `port/sys/musiclist.c`, `port/game/musiclist.c`, `port/psyq/tune.c`, `port/sys/musiclevels.c` | `--list-music`, the names of the tunes, and how loud each is |
-| `port/sys/makemusic.c`, `otherimage.c`, `wa2disc.c`, `wa2play.c` | `--make-music`: the mod it writes and how loud (`loudness.h`), the reader of another game's disc, the pieces of Wild Arms 2, and what plays them |
+| `port/sys/othermusic.c`, `seqplay.c`, `otherxa.c`, `makechip.c`, `otherimage.c` | music from the disc of another game, for a mod: finds a piece where its `mod.txt` says, plays its notes on a sound chip of its own, takes recorded sound out of a file; and the reader of such a disc |
 | `port/psyq/libsnd.c`, `sequence.c` | the library: banks, tones, the choice of a voice, volumes; the player of sequences |
 
 **The clocks.** The music's clock is the number of samples made, not the vertical blank. A tick of the sequencer comes every
@@ -2231,6 +2240,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `achieve.py` | RetroAchievements against a server of our own on this machine (`achieve_server.py`), with a set made up for it: logging in with a wrong and a right password, earning once only, no connection at the start and in the middle, answers without sense, slow ones by the real clock, save states, name and password and key in no file; the game's memory is the same with it and without. With the real curl and a real keyboard where the image has them, and the program for Windows in the one with Wine. **No test asks the real server** |
 | `mods.py` | mods, with patches made from the player's disc by the test itself (`patches.py`): the same change in seven forms gives the same game; patches that `xdelta3` wrote (image `wildarms-test`); refused ones with their reasons; longer files; the order; damaged files by the hundred thousand in a program with the compiler's guards (`mods_test.c`); the page and the game that begins anew; save states and achievements with them; with `BEFORE=FILE`, an older build, that without a mod all is as it was; the program for Windows in the image with Wine; some minutes |
 | `music.py` | a mod's own music, with sound files made by the test: sample for sample over the seams, fades, tracks, a battle, the game's course the same with it and without, states either way, lists with faults, damaged files by the thousand, the page, the device; `windows` and `wasm` for the other two programs. Needs the image `wildarms-test` |
+| `othermusic.py` | music from another game's disc, with tiny discs made by the test: pitch, length, seams, packed tunes, recorded sound, images in a `.zip`, damaged discs by the thousand; with the real disc (`WA2=FILE`) every piece of the mod. `windows` and `wasm` for the other two programs |
 | `quicksave.py` | quick save and quick load: pressed, held and let go in between, buttons of their own and shared, held over the load; where they say "Not now"; replaced, not to be written, damaged, with other mods; in the middle of a turn at every speed; the page, the rows in "Controller Config.", the bar and the words in every shape; and by the clock that no picture comes later; a minute with JOBS=6; its scripts are in `quicksave/` |
 | `states.py` | save states: kept, played on, taken up and played again the same, picture by picture (`again`); the same in a program with all our addresses elsewhere (`other`, after `make -C port other`) and between Linux and Windows (`windows`, in the image with Wine) and between the 32-bit and the 64-bit program (`wasm`); damaged, foreign, older and newer files, with card and settings as they were (`files`); the page with one, two and three in the party, from the game and from the file (`look`); one every few seconds on a walk through every map (`maps`), in all 1108 battles (`battles`, a quarter of an hour) and in menus, a save, long walks and new games (`plays`); its scripts are in `states/` |
 | `mac.sh`, `mac_app.sh` | the app for a Mac, as far as Linux can play it; see "On a Mac" |
