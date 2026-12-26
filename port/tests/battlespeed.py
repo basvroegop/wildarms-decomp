@@ -391,8 +391,8 @@ def pace():
 def pad():
     game = forward.beat('pad', '--battle-speed=1', fight=1)
     try:
-        for line, want in (('button 7 1', 0), ('button 7 0', 2), ('button 7 1', 0), ('button 7 0', 3), ('button 7 1', 0), ('button 7 0', 4),
-                           ('button 7 1', 0), ('button 7 0', 1)):
+        for line, want in (('button 8 1', 0), ('button 8 0', 2), ('button 8 1', 0), ('button 8 0', 3), ('button 8 1', 0), ('button 8 0', 4),
+                           ('button 8 1', 0), ('button 8 0', 1)):
             begin = game.tell(line)
             time.sleep(0.15)
             found = [int(re.search(r'battle speed: (\d)', text)[1]) for when, text in list(game.lines) if when >= begin and 'battle speed: ' in text]
@@ -400,7 +400,7 @@ def pad():
         game.end()
     finally:
         game.stop()
-    return 'the left stick of a controller goes 2, 3, 4, 1'
+    return 'the right stick of a controller goes 2, 3, 4, 1'
 
 
 CHECKS = course, before, button, given, rows, signs, beside_forward, sixty, states, older, pace, pad
