@@ -377,7 +377,7 @@ static int IsShown( const mapDrawing_t *to, int x, int z )
     return to->whole || IsSeen( to, x, z );
 }
 
-#define FLOOR_COLOUR    0xE05070A8u
+#define FLOOR_COLOUR    ( 0xE0000000u | MAP_FLOOR )
 #define EDGE_COLOUR     0xFFF0F0F8u
 #define DOOR_COLOUR     0xFFFFC830u
 #define CHEST_COLOUR    0xFFF868E8u
@@ -718,14 +718,19 @@ static int IsMarked( const viewDoor_t *door )
     return longer >= TILE && longer >= 2 * shorter;
 }
 
-static void DrawDoor( const mapDrawing_t *to, const viewRoom_t *part, const viewDoor_t *door )
+static int IsDoorShown( const mapDrawing_t *to, const viewRoom_t *part, const viewDoor_t *door )
 {
-    int least = to->mark / 2 > 0 ? to->mark / 2 : 1, w = door->w * to->size / TILE, h = door->h * to->size / TILE, x, z, i, j;
+    return IsMarked( door ) && IsInside( part, door->x, door->z ) && IsShown( to, door->x / TILE, door->z / TILE );
+}
+
+void MapDraw_Door( const mapDrawing_t *to, int x, int z, int w, int h )
+{
+    int least = to->mark / 2 > 0 ? to->mark / 2 : 1, i, j;
 
     w = w < least ? least : w;
     h = h < least ? least : h;
-    x = ( door->x - part->x0 * TILE ) * to->size / TILE - to->left - w / 2;
-    z = ( door->z - part->z0 * TILE ) * to->size / TILE - to->top - h / 2;
+    x -= w / 2;
+    z -= h / 2;
     for ( j = -to->line; j < h + to->line; j++ ) {
         for ( i = -to->line; i < w + to->line; i++ ) {
             Dot( to, x + i, z + j, i < 0 || j < 0 || i >= w || j >= h ? DARK : DOOR_COLOUR );
@@ -762,6 +767,11 @@ void MapDraw_Step( const mapDrawing_t *to, int x, int z, int size, int ago )
     }
 }
 
+static int IsStepShown( const mapDrawing_t *to, const viewRoom_t *part, const trailStep_t *step )
+{
+    return IsInside( part, step->x, step->z ) && IsSeen( to, step->x / TILE, step->z / TILE );
+}
+
 // A dot for each of the party's last steps, the older the fainter.
 static void DrawTrail( const mapDrawing_t *to, const viewRoom_t *part )
 {
@@ -771,8 +781,7 @@ static void DrawTrail( const mapDrawing_t *to, const viewRoom_t *part )
     for ( i = 0; i < trail->count; i++ ) {
         const trailStep_t   *step = &trail->steps[i];
 
-        if ( ( isSmall && !step->isMain ) || !IsInside( part, step->x, step->z )
-             || !IsSeen( to, step->x / TILE, step->z / TILE ) ) {
+        if ( ( isSmall && !step->isMain ) || !IsStepShown( to, part, step ) ) {
             continue;
         }
         MapDraw_Step( to, ( step->x - part->x0 * TILE ) * to->size / TILE - to->left, ( step->z - part->z0 * TILE ) * to->size / TILE - to->top,
@@ -884,8 +893,9 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
     for ( i = 0; i < view->doorCount && to->mark; i++ ) {
         const viewDoor_t *door = &view->doors[i];
 
-        if ( IsMarked( door ) && IsInside( part, door->x, door->z ) && IsShown( to, door->x / TILE, door->z / TILE ) ) {
-            DrawDoor( to, part, door );
+        if ( IsDoorShown( to, part, door ) ) {
+            MapDraw_Door( to, ( door->x - part->x0 * TILE ) * to->size / TILE - to->left, ( door->z - part->z0 * TILE ) * to->size / TILE - to->top,
+                          door->w * to->size / TILE, door->h * to->size / TILE );
         }
     }
     for ( i = 0; i < view->markCount && to->mark; i++ ) {
@@ -898,4 +908,41 @@ void MapDraw( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *p
         MapDraw_Leader( to, ( view->leaderX - part->x0 * TILE ) * to->size / TILE - to->left,
                         ( view->leaderZ - part->z0 * TILE ) * to->size / TILE - to->top, view->direction );
     }
+}
+
+/* ===== What a map has ===== */
+
+int MapDraw_HasDoor( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part )
+{
+    int i;
+
+    for ( i = 0; i < view->doorCount && !IsDoorShown( to, part, &view->doors[i] ); i++ ) {
+    }
+    return i < view->doorCount;
+}
+
+int MapDraw_HasStep( const mapDrawing_t *to, const viewRoom_t *part )
+{
+    int i;
+
+    for ( i = 0; to->trail && i < to->trail->count; i++ ) {
+        if ( IsStepShown( to, part, &to->trail->steps[i] ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int MapDraw_HasUnseen( const mapDrawing_t *to, const viewRoom_t *part )
+{
+    int x, z;
+
+    for ( z = part->z0; to->whole && z < part->z1; z++ ) {
+        for ( x = part->x0; x < part->x1; x++ ) {
+            if ( !IsSeen( to, x, z ) ) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }

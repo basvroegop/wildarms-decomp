@@ -24,7 +24,11 @@ of a room is looked at in minimap.py.
     world_chest     a chest is opened: one more on that map and in its place
     world_untold    the line at the bottom names no place that the party has not been to, but with whole rooms
     world_arrows    those at the edges cover no name and no number
-    world_switch    Cross shows and hides the numbers and is remembered; without treasures it closes the page as ever
+    legend_rooms    Cross opens the legend: closed at first, then every sign that the map has, once, and no other; nothing is covered or cut
+                    off, in all shapes and with all button symbols; it stays as it was left, also from the room to all rooms
+    legend_plain    with nothing marked: the party and the doors
+    legend_world    the same on the world, with the numbers of the treasures; the names stay where they are, and the setting as it is
+    legend_both     one memory for both kinds of map
     world_trail     the last steps on it
     world_item      by Select and from the item in the menu: with the large map on it opens in place of the game's, else that one does;
                     neither without the item
@@ -527,7 +531,7 @@ def world_arrows():
             if name == 'field':
                 continue
             size, left, top = places[name]
-            w, h = len(rows[0]) // 3, len(rows) - 2 * LINE * by
+            w, h = len(rows[0]) // 3, len(rows) - LINE * by
             boxes = [(x0 - left, z0 - top, x1 - left, z1 - top) for x0, z0, x, z, x1, z1 in labels.get(size, ()) if 0 <= x - left < w and 0 <= z - top < h]
             edge, deep = 5 * by, 5 * by
             for there, toX, toY in (left > 0, -1, 0), (left + w < 256 * size, 1, 0), (top > 0, 0, -1), (top + h < 256 * size, 0, 1):
@@ -546,25 +550,146 @@ def world_arrows():
     return '%d arrows, %d of them beside the middle, where a name was' % (count, beside)
 
 
-def world_switch():
-    def one(job):
-        title, closes, options = job
-        log = run('switch-' + title, 'switch', '--settings=%s/switch-%s.txt' % (OUT, title), *options, closes=closes, known=KNOWN, **WORLDS[0])
-        return log, [take(path)[:-2 * LINE] for path in sorted(OUT.glob('switch-%s-*.png' % title))]    # the game can be seen under the lines
+SHOPS = {'inn': 'Inn', 'items': 'Items', 'gear': 'Weapons', 'guild': 'Magic Guild', 'smith': 'ARM smith', 'reload': 'Reload', 'healer': 'Healer',
+         'save': 'Save'}
+MARKS = {'chest': 'Chest', 'open': 'Opened', 'hidden': 'Hidden item', 'fastdraw': 'Fast Draw', 'person': 'Person'}
+EVERY = ('--map-shops=all', '--map-rooms=whole', '--map-chests=hidden', '--map-people', '--map-trail', '--map-count')
+SHAPES = [('--resolution=%d' % by, '--aspect=' + aspect, '--buttons=' + buttons)
+          for by, aspect, buttons in ((1, '4:3', 'playstation'), (1, '4:3', 'nintendo'), (1, '4:3', 'keyboard'), (1, '4:3', 'xbox'), (3, '16:10', 'deck'), (4, '16:9', 'ps5'))]
 
-    kept = OUT / 'switch-on.txt'
-    kept.unlink(missing_ok=True)
-    (OUT / 'switch-start.txt').write_text('mapchests = hidden\nmapplaces = off\n')
-    jobs = ('on', 0, ('--map-chests',)), ('start', 0, ()), ('plain', 1, ('--no-map-chests',)), ('off', 1, ('--no-map-chests', '--no-map-places'))
-    (_, on), (_, start), (_, plain), (_, off) = minimap.POOL.map(one, jobs)
-    assert on[0] == on[2] and on[0] != on[1] == on[3], 'with the numbers, without, with them, and left without: other pictures'
-    assert start[0] == start[2] and start[0] != start[1] == start[3], 'begun without them: other pictures'
-    assert re.search(r'^mapplaces = off', kept.read_text(), re.M), 'it is not kept: %s' % kept.read_text()
-    assert re.search(r'^mapplaces = on', (OUT / 'switch-start.txt').read_text(), re.M), 'it is not kept when it goes on'
-    assert plain == off, 'without treasures it shows something'
-    for name in 'on', 'start', 'plain', 'off':
-        (OUT / ('switch-%s.txt' % name)).unlink(missing_ok=True)
-    return 'on, off and on again, and the file has it; without treasures Cross closes the page'
+
+def legends(log, title):
+    """for each picture the legend in it: [(sign, x, y)], as it was drawn last"""
+    found, now, since = {}, [], []
+    for line in log.splitlines():
+        entry = re.search(r'legend: (.*) at (\d+) (\d+)', line)
+        picture = re.search(r'picture .*%s-([\w-]+)\.png' % re.escape(title), line)
+        if entry:
+            since.append((entry[1], int(entry[2]), int(entry[3])))
+        elif re.search(r'map: shows room|rooms: \d+ chosen|the world at', line):       # said when all of it has been drawn
+            now, since = since, []
+        elif picture:
+            found[picture[1]] = now
+    return found
+
+
+def check_legend(title, page, legend, rows, by, below=1):
+    """each sign once, whole and inside the page, on lines without a gap; the buttons fit; below: the lines under it. Its first row"""
+    w, h, bottom = len(rows[0]) // 3, len(rows), len(rows) - below * LINE * by
+    names = [name for name, _, _ in legend]
+    assert names and len(names) == len(set(names)), '%s, %s: twice in the legend: %s' % (title, page, names)
+    lines = sorted({y for _, _, y in legend})
+    top = lines[0] - by
+    assert [y - top for y in lines] == [by + i * LINE * by for i in range(len(lines))] and lines[-1] == bottom - (LINE - 1) * by, '%s, %s: lines at %s of %d' % (
+        title, page, lines, h)
+    assert (h - top) * 5 <= h * 2, '%s, %s: %d of %d rows' % (title, page, h - top, h)
+    for name, x, y in legend:
+        there = [row[x * 3:(x + 11 * by) * 3] for row in rows[y:y + 11 * by]]
+        assert any(max(row) > 0x60 for row in there), '%s, %s: no sign for %s' % (title, page, name)
+    for y in range(top, h):                         # nothing reaches the right edge: no word is cut off
+        if bottom <= y < h - LINE * by:
+            continue                                # but the names of places that have no mark, on a narrow picture
+        assert max(rows[y][(w - 2 * by) * 3:]) < 0x60, '%s, %s: cut off at row %d' % (title, page, y)
+    return top
+
+
+def legend_rooms():
+    """the legend of a room's map and of all rooms, over towns and dungeons"""
+    def one(job):
+        number, shape = job
+        by, title = int(shape[0][-1]), 'legend-%d-%s' % (number, shape[2][10:])
+        log = run(title, 'legend', *EVERY, *shape, rooms=1, **minimap.entrance(number))
+        pictures = {path.stem[len(title) + 1:]: take(path) for path in OUT.glob(title + '-*.png')}
+        found = legends(log, title)
+        text = (OUT / (title + '.txt')).read_text('latin1')
+        rooms = {int(m[0]): [int(v) * 16 for v in m[1:]] for m in re.findall(r'^room (\d+) (\d+) (\d+) (\d+) (\d+)', text, re.M)}
+        shown = {int(n) for n in re.findall(r'rooms: (\d+) at', log)}
+        party = int(re.search(r'map: shows room (\d+)', log)[1])
+
+        def there(within):
+            """what has a sign in these rooms"""
+            inside = lambda x, z: any(rooms[n][0] <= x < rooms[n][2] and rooms[n][1] <= z < rooms[n][3] for n in within)
+            marks = {MARKS[kind] for kind, x, z in re.findall(r'^(%s) (\d+) (\d+)' % '|'.join(MARKS), text, re.M) if inside(int(x), int(z))}
+            shops = {SHOPS[kind] for kind, x, z, _, dx, dz in re.findall(r'^service (\w+) (\d+) (\d+)( door (\d+) (\d+))?', text, re.M)
+                     if inside(int(dx or x), int(dz or z))}
+            return marks | shops
+
+        # the counters at the top count for the whole place, which may be several maps
+        chests, hidden = (int(all_) for all_ in re.search(r'^count chests \S+ of (\d+) hidden \S+ of (\d+)', text, re.M).groups())
+        counted = {name for name, some in (('Chest', chests), ('Hidden item', hidden)) if some}
+        others = {'Party', 'Door', 'Trail', 'Not seen yet', 'More map', 'Chosen', "Party's room", 'Ways'}
+        assert not found['closed'] and not found['rooms-closed'] and not found['shut'] and not found['end'], title + ': it is there when it is closed'
+        for page, within in ('open', {party}), ('rooms-open', shown):
+            names = {name for name, _, _ in found[page]}
+            assert names - others == there(within) | counted, '%s, %s: the legend has %s, the map %s' % (
+                title, page, sorted(names - others), sorted(there(within) | counted))
+            assert {'Party', 'Not seen yet'} <= names and ('Chosen' in names) == ('Ways' in names) == (page != 'open'), '%s: %s' % (title, names)
+            top = check_legend(title, page, found[page], pictures[page], by)
+            if page == 'open':                      # the map ends above it, and all of it is there or an arrow says that it goes on
+                cols, high, tile = [tuple(map(int, m)) for m in re.findall(r'shows room \d+, (\d+) x (\d+) tiles at (\d+) dots', log)][1]
+                room = high * tile <= top - 18 * by + by and cols * tile <= len(pictures[page][0]) // 3 - 32 * by
+                assert room != ('More map' in names), '%s: %d x %d dots above row %d' % (title, cols * tile, high * tile, top)
+        assert pictures['rooms-again'] == pictures['rooms-open'] and found['kept'] == found['back'], title + ': not as it was left'
+        assert pictures['shut'] == pictures['closed'], title + ': closed again it is another picture'
+        return len(found['open']), len(found['rooms-open'])
+
+    jobs = [(number, SHAPES[i % len(SHAPES)]) for i, number in enumerate((4, 7, 13, 14, 37, 41, 8, 9, 11, 12, 18, 28))] + [(7, shape) for shape in SHAPES[2:]]
+    counts = minimap.POOL.map(one, jobs)
+    return 'as many signs in the room and in all rooms as they have: %s' % ', '.join('%d and %d' % pair for pair in counts)
+
+
+def legend_plain():
+    """with nothing marked it has the party and the doors, and where the room is larger than the picture that; without another room the line too"""
+    title = 'legend-plain'
+    log = run(title, 'legend', '--resolution=1', '--aspect=4:3', rooms=0, **minimap.entrance(37))
+    names = [name for name, _, _ in legends(log, title)['open']]
+    rows = take(OUT / (title + '-open.png'))
+    check_legend(title, 'open', legends(log, title)['open'], rows, 1)
+    assert names == ['Party', 'Door'], names
+    return 'only ' + ' and '.join(names)
+
+
+def legend_world():
+    """with it come the numbers beside the names, and nothing else on the map moves; only its lower end is no longer there"""
+    said = []
+
+    def one(job):
+        title, shape, options = job
+        title = 'legend-world-' + title
+        settings = OUT / (title + '.txt')
+        settings.unlink(missing_ok=True)
+        log = run(title, 'worldlegend', *shape, *EVERY, *options, '--settings=%s' % settings, known=KNOWN, **WORLDS[0])
+        assert not settings.exists() or 'mapplaces' not in settings.read_text(), title + ': the settings have changed'
+        pictures = {path.stem[len(title) + 1:]: take(path) for path in OUT.glob(title + '-*.png')}
+        return title, int(shape[0][-1]), pictures, legends(log, title), log
+
+    jobs = [(shape[2][10:], shape, ()) for shape in SHAPES] + [('none', SHAPES[0], ('--no-map-places',)), ('few', SHAPES[0], ('--no-map-chests', '--no-map-shops', '--map-rooms=seen'))]
+    for title, by, pictures, found, log in minimap.POOL.map(one, jobs):
+        numbers = title.split('-')[-1] not in ('none', 'few')
+        assert not found['closed'] and not found['shut'], title + ': it is there when it is closed'
+        for page in 'open', 'near', 'all', 'end', 'kept':
+            names = {name for name, _, _ in found[page]}
+            top = check_legend(title, page, found[page], pictures[page], by, 1 + numbers)
+            assert {'Party', 'Known', 'More map'} <= names and ('All found' in names) == ('In the open' in names) == numbers, '%s, %s: %s' % (title, page, names)
+            assert ('Unknown' in names) == ('Reload' in names) == ('few' not in title) and 'Save' not in names, '%s, %s: %s' % (title, page, names)
+        top = min(y for _, _, y in found['open']) - by
+        a, b = pictures['closed'][:top], pictures['open'][:top]
+        other = sum(p[x:x + 3] != q[x:x + 3] for p, q in zip(a, b) if p != q for x in range(0, len(p), 3))
+        arrows = 8 * 30 * by * by                   # those at the edges stand elsewhere, for the picture is less high
+        assert (other > 5 * arrows) if numbers else (other <= arrows), '%s: %d other dots above the legend' % (title, other)
+        assert pictures['shut'] == pictures['closed'] and found['kept'] == found['open'], title + ': not as it was left'
+        assert pictures['kept'][:top] == pictures['open'][:top], title + ': opened again it is another map'      # below it the game shines through, further on
+        said.append('%s %d' % (title.split('-')[-1], len(found['open'])))
+    return 'signs: ' + ', '.join(said) + '; closed again the same picture, and the settings stay'
+
+
+def legend_both():
+    """opened on the world it is open in a town, and it is not in a save state's part of the program"""
+    x, z, way = minimap.entrances()[7][0]
+    log = run('legend-both', 'legendboth', '--map-chests', known=KNOWN, townMap=7, townX=x, townZ=z, townDir=way, **WORLDS[0])
+    found = legends(log, 'legend-both')
+    assert found['world'] and found['town'] and not found['after'], 'on the world %s, in the town %s, closed there %s' % tuple(map(found.get, ('world', 'town', 'after')))
+    return 'opened on the world, it is open in a town; closed there, it is closed on the world'
 
 
 def world_trail():
@@ -660,7 +785,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     forward.OUT = forward.quickbattle.OUT = resolution.OUT = minimap.OUT = OUT
     failed = done = 0
-    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, world_switch, world_trail, world_explored, world_item, world_early, world_select:
+    for one in rooms_plan, rooms_seen, rooms_choose, houses, houses_seen, cellar, rooms_select, world_place, world_edge, world_towns, world_counts, world_chest, world_untold, world_arrows, legend_rooms, legend_plain, legend_world, legend_both, world_trail, world_explored, world_item, world_early, world_select:
         if names and not any(one.__name__.startswith(name) for name in names):
             continue
         done += 1

@@ -7,7 +7,7 @@
 #include "port.h"
 #include "largemap.h"
 #include "maplabels.h"
-#include "mapshops.h"
+#include "maplegend.h"
 
 #define MARGIN          16                      // of the console's dots, on every side
 #define TILE_MOST       8                       // for a small room; a larger one gets fewer, but no less than
@@ -46,14 +46,16 @@ viewRoom_t LargeMap_PartOf( const viewRoom_t *room, const mapDrawing_t *how )
     return part;
 }
 
-// The first row of the map: it is in the middle of what a legend leaves.
+// The first row of the map: it is in the middle, or as far above that as the legend needs.
 static int TopOf( const mapPage_t *page, const mapDrawing_t *to )
 {
-    return ( page->h - page->below - to->h ) / 2;
+    int middle = ( page->h - to->h ) / 2, most = page->h - MARGIN * page->by - page->below - to->h;
+
+    return middle < most ? middle : most;
 }
 
 // Beside the marks as far as the picture goes; where the map moves, as far as its margins.
-static labelSpace_t LabelSpace( const mapPage_t *page, const mapDrawing_t *to, int allW, int allH, int hasLine )
+static labelSpace_t LabelSpace( const mapPage_t *page, const mapDrawing_t *to, int allW, int allH )
 {
     int             by = page->by, beside = ( MARGIN - 2 ) * by, left = ( page->w - to->w ) / 2, top = TopOf( page, to );
     labelSpace_t    space = { -beside, -beside, allW + beside, allH + beside };
@@ -64,7 +66,7 @@ static labelSpace_t LabelSpace( const mapPage_t *page, const mapDrawing_t *to, i
     }
     if ( allH <= to->h ) {
         space.z0 = ( mapCount ? MARGIN : 2 ) * by - top;
-        space.z1 = ( hasLine ? MapPage_LineTop( page ) : page->h ) - page->below - 2 * by - top;
+        space.z1 = MapPage_LineTop( page ) - page->below - 2 * by - top;
     }
     return space;
 }
@@ -91,14 +93,24 @@ static void PutRows( const void *on, int who, int from, int end )
     }
 }
 
-// What the buttons do, where there is something to say.
-static void WriteLine( mapPage_t *page, int isPartys )
+static int symbolsLeft, symbolsTop;             // where the map lies on the page: its symbols know only their places on it
+
+static int IsCovered( int x0, int y0, int x1, int y1 )
+{
+    return ( mapContents && MapLabels_Covers( x0, y0, x1, y1 ) )
+           || ( mapShops != MAPSHOPS_OFF && MapShops_Covers( x0 - symbolsLeft, y0 - symbolsTop, x1 - symbolsLeft, y1 - symbolsTop ) );
+}
+
+static void WriteLine( mapPage_t *page, int isPartys, int hasMore )
 {
     int by = page->by, y = MapPage_LineTop( page ), x = 8 * by;
 
     MapPage_Line( page );
-    x = MapPage_Button( page, x, y, isPartys ? SYMBOL_TRIANGLE : SYMBOL_CIRCLE );
-    x = MapPage_Write( page, x, y, "All rooms" ) + 14 * by;
+    if ( hasMore ) {
+        x = MapPage_Button( page, x, y, isPartys ? SYMBOL_TRIANGLE : SYMBOL_CIRCLE );
+        x = MapPage_Write( page, x, y, "All rooms" ) + 10 * by;
+    }
+    x = MapLegend_Button( page, x, y ) + 10 * by;
     MapPage_CloseButton( page, x, y );
 }
 
@@ -112,14 +124,45 @@ static void Begin( mapDrawing_t *to, const mapView_t *view, const viewRoom_t *pa
     to->top = LargeMap_First( z, to->h, allH );
 }
 
+// How large the map gets, in the middle of what the margins leave of the page; while the legend is open it takes its part of that. How far it
+// has to move, too: a sign for that is in the legend only when the map moves with it open.
+static void Fit( mapPage_t *page, const viewRoom_t *part, mapDrawing_t *to, unsigned *signs )
+{
+    int cols = part->x1 - part->x0, rows = part->z1 - part->z0, by = page->by, mostW = page->w - 2 * MARGIN * by, mostH, tile, i;
+
+    *signs |= 1u << SIGN_MORE;
+    for ( i = 0; i < 2; i++ ) {
+        page->below = MapLegend_Height( page, *signs );
+        mostH = page->h - 2 * MARGIN * by - page->below;
+        for ( tile = TILE_MOST; tile > TILE_LEAST && ( cols * tile * by > mostW || rows * tile * by > mostH ); tile-- ) {
+        }
+        if ( cols * tile * by > mostW || rows * tile * by > mostH ) {
+            break;
+        }
+        *signs &= ~( 1u << SIGN_MORE );
+    }
+    to->size = tile * by;
+    to->w = cols * to->size < mostW ? cols * to->size : mostW;
+    to->h = rows * to->size < mostH ? rows * to->size : mostH;
+    to->mark = ( tile > 5 ? 6 : 4 ) * by;
+}
+
+// The map stays where it is when the legend opens, and what lies under that is no longer there. If that is the leader, how far it has to go up,
+// most at last; when the legend closes it comes down again.
+static int HiddenBy( const mapDrawing_t *to, const mapView_t *view, const viewRoom_t *part, int most )
+{
+    int z = ( view->leaderZ - part->z0 * 16 ) * to->size / 16 + 2 * to->mark, up = z - ( to->top + to->h );
+
+    up = up > most - to->top ? most - to->top : up;
+    return z - 2 * to->mark < to->top || up < 0 ? 0 : up;
+}
+
 pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDrawing_t *how, int isPartys )
 {
     viewRoom_t      part = MapShops_Widen( how, view, &view->bounds, LargeMap_PartOf( &view->bounds, how ) );
-    unsigned        services = MapShops_In( how, view, &part );
-    int             cols = part.x1 - part.x0, rows = part.z1 - part.z0, tile = TILE_MOST, by = page->by;
-    int             hasMore = !isPartys || MapRooms_HasMore( view, how ), below = MapShops_LegendLines( page, services ) * PAGE_LINE * by;
-    int             mostW = page->w - 2 * MARGIN * by, mostH = page->h - 2 * MARGIN * by - below, bottom = hasMore ? MapPage_LineTop( page ) : page->h;
-    int             allW, allH, isNew = 1, shownLeft = 0, shownTop = 0;
+    unsigned        signs = MapLegend_Of( how, view, &part ) | MapLegend_OfCounters() | (unsigned)MapDraw_HasUnseen( how, &part ) << SIGN_FAINT;
+    int             cols = part.x1 - part.x0, rows = part.z1 - part.z0, by = page->by, hasMore = !isPartys || MapRooms_HasMore( view, how );
+    int             allW = 0, allH = 0, isNew = 1, lifted = 0, shownLeft = 0, shownTop = 0, line = MapPage_LineTop( page );
     unsigned        began = Clock_Microseconds();
     mapDrawing_t    to = *how, whole;
     labelSpace_t    space;
@@ -131,27 +174,35 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
     if ( !dots || cols <= 0 || rows <= 0 ) {
         return PAGE_CLOSES;
     }
-    while ( tile > TILE_LEAST && ( cols * tile * by > mostW || rows * tile * by > mostH ) ) {
-        tile--;
-    }
-    page->below = below;
-    allW = cols * tile * by;
-    allH = rows * tile * by;
     to.dots = dots;
-    to.size = tile * by;
-    to.w = allW < mostW ? allW : mostW;
-    to.h = allH < mostH ? allH : mostH;
-    to.mark = ( tile > 5 ? 6 : 4 ) * by;
+    to.size = 0;
     to.line = to.symbol = by;
-    Begin( &to, view, &part, isPartys, allW, allH );
-    if ( mapContents ) {
-        whole = to;
-        whole.left = whole.top = 0;
-        space = LabelSpace( page, &to, allW, allH, hasMore );
-        MapLabels_Place( &whole, view, &part, &space, by );
-    }
     page->uses = BUTTON_CIRCLE | BUTTON_CROSS | ( hasMore ? BUTTON_TRIANGLE : 0 );
     do {
+        if ( isNew ) {                          // it has just opened, or the legend has opened or closed
+            int before = to.size, h;
+
+            Fit( page, &part, &to, &signs );
+            allW = cols * to.size;
+            allH = rows * to.size;
+            if ( to.size != before ) {
+                h = to.h;                       // as with the legend closed; what it leaves of that comes next
+                to.h = allH < page->h - 2 * MARGIN * by ? allH : page->h - 2 * MARGIN * by;
+                Begin( &to, view, &part, isPartys, allW, allH );
+                to.h = h;
+                lifted = 0;
+            }
+            to.top -= lifted;
+            lifted = isPartys && page->below ? HiddenBy( &to, view, &part, allH - to.h ) : 0;
+            to.top += lifted;
+            to.top = to.top > allH - to.h ? allH - to.h : to.top < 0 ? 0 : to.top;
+            if ( mapContents ) {
+                whole = to;
+                whole.left = whole.top = 0;
+                space = LabelSpace( page, &to, allW, allH );
+                MapLabels_Place( &whole, view, &part, &space, by );
+            }
+        }
         if ( isNew || to.left != shownLeft || to.top != shownTop ) {        // else the page has it already
             MapDraw( &to, view, &part );
             MapPage_Clear( page );
@@ -160,25 +211,24 @@ pageEnd_t LargeMap_ShowRoom( mapPage_t *page, const mapView_t *view, const mapDr
                 space = (labelSpace_t){ to.left, to.top, to.left + to.w, to.top + to.h };
                 MapLabels_Draw( page->dots, page->w, page->h, ( page->w - to.w ) / 2 - to.left, TopOf( page, &to ) - to.top, &space );
             }
-            if ( hasMore ) {
-                WriteLine( page, isPartys );
-            }
-            if ( below ) {
-                MapShops_Legend( page, services, hasMore ? page->h - PAGE_LINE * by : page->h );
-            }
+            WriteLine( page, isPartys, hasMore );
+            MapLegend_Draw( page, signs, page->h - PAGE_LINE * by );
             MapPage_Counters( page, MARGIN * by );
-            MapPage_Arrows( page, bottom - below, to.left > 0, to.left + to.w < allW, to.top > 0,
-                            to.top + to.h < allH, mapContents ? MapLabels_Covers : NULL );
+            symbolsLeft = ( page->w - to.w ) / 2;
+            symbolsTop = TopOf( page, &to );
+            MapPage_Arrows( page, line - page->below, to.left > 0, to.left + to.w < allW, to.top > 0,
+                            to.top + to.h < allH, IsCovered );
             shownLeft = to.left;
             shownTop = to.top;
         }
         if ( isNew ) {
             Log_Print( LOG_SYS, "map: shows room %d, %d x %d tiles at %d dots, in %d us", view->room, cols, rows, to.size,
                        (int)( Clock_Microseconds() - began ) );
-            isNew = 0;
         }
         end = MapPage_Show( page );
-        if ( end == PAGE_STAYS && page->pressed & ( BUTTON_CIRCLE | BUTTON_CROSS ) ) {
+        began = Clock_Microseconds();
+        isNew = MapLegend_Look( page );
+        if ( end == PAGE_STAYS && page->pressed & BUTTON_CIRCLE ) {
             end = PAGE_BACK;
         } else if ( end == PAGE_STAYS && page->pressed & BUTTON_TRIANGLE && hasMore ) {
             end = isPartys ? PAGE_ON : PAGE_BACK;

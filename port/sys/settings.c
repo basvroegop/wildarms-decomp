@@ -207,7 +207,7 @@ static const setting_t settings[] = {
     { .name = "worldonmap", .page = PAGE_MAP, .label = "Locations on map", .value = &mapWorldSeen, .choices = worldParts,
       .help = { "Toggle between seeing entire map or", "only explored locations." } },
     { .name = "mapplaces", .page = PAGE_MAP, .label = "Items on world map", .value = &mapPlaces, .choices = placeCounts,
-      .help = { "Show remaining items at each location", "on world map." } },
+      .help = { "Show remaining items at each location", "on world map, along with the legend." } },
     { .name = "battle", .page = PAGE_SETTINGS, .label = "Battle transition", .value = &quickWipe, .choices = wipes,
       .help = { "Fast: the field fades into the battle,", "where everybody is ready." } },
     { .name = "battlespeed", .page = PAGE_SETTINGS, .label = "Battle Speed", .value = &battleSpeed, .choices = battleSpeeds,

@@ -1,11 +1,11 @@
-// startscreens.c -- which of the two screens before the game is there, the title or the choice of a save, while a button is free on it
+// startscreens.c -- which of the two screens before the game is there, the title or the choice of a save, while triangle and square are free
 // for the port's settings (port/sys/startline.c). It only reads
 #include "common.h"
 #include "main/main.h"
 #include "../include/startscreens.h"
 
-// Triangle has one use on the title: it is in the secret sequence of 24 buttons that leads to the developers' mode
-// (src/opening/title_main.c, Title_StepDebugCodes), but not its first one. So it is free as long as no sequence has been begun.
+// Both have one use on the title: they are in the secret sequence of 24 buttons that leads to the developers' mode
+// (src/opening/title_main.c, Title_StepDebugCodes), but not its first one. So they are free as long as no sequence has been begun.
 #define TITLE_STEP      ( *(s32 *)0x801768B0 )      // OPENING.EXE's runFlags, OPSTEP_*
 #define TITLE_SEQUENCE  ( *(s32 *)0x801767F8 )      // its debugCodePos
 #define TITLE_BRIGHT    ( *(s32 *)0x801769B8 )      // its titleBright: 128 when it is all there

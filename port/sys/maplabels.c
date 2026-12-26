@@ -31,6 +31,7 @@ typedef struct {
     int     x, z;                               // the middle of its mark
     markKind_t kind;                            // the mark's
     int     letters;                            // their colour
+    int     nameLength;                         // the letters that are always shown
     unsigned services;                          // a bit for each that has its symbol under the text
     int     isPlaced, isShown;
     box_t   box;
@@ -43,6 +44,7 @@ static box_t        taken[VIEW_MARKS + 1];      // the leader and the marks
 static int          takenCount;
 static int          drawnX, drawnZ;             // where the map began in the last picture
 static int          detail, markSize, lineSize, reach;
+static int          hasNumbers;
 
 static int Overlap( const box_t *a, const box_t *b )
 {
@@ -135,11 +137,30 @@ static int Crossings( const label_t *label, const box_t *box )
     return count;
 }
 
-static int Width( const label_t *label )
+static int WidthOf( const label_t *label, int letters )
 {
-    int text = strlen( label->text ) * MENU_LETTER_STEP + 1, symbols = __builtin_popcount( label->services ) * SYMBOL_STEP + 1;
+    int text = letters * MENU_LETTER_STEP + 1, symbols = __builtin_popcount( label->services ) * SYMBOL_STEP + 1;
 
     return ( ( text > symbols ? text : symbols ) + 2 * BORDER ) * detail;
+}
+
+static int Width( const label_t *label )
+{
+    return WidthOf( label, strlen( label->text ) );
+}
+
+// What is drawn of its box: without the numbers the side that is nearer to the mark.
+static box_t ShownBox( const label_t *label )
+{
+    box_t   box = label->box;
+    int     w = WidthOf( label, label->nameLength ), x;
+
+    if ( !hasNumbers ) {
+        x = label->x - w / 2;
+        box.x0 = x < box.x0 ? box.x0 : x > box.x1 - w ? box.x1 - w : x;
+        box.x1 = box.x0 + w;
+    }
+    return box;
 }
 
 static int Height( const label_t *label )
@@ -249,6 +270,7 @@ void MapLabels_Begin( int by, int mark, int line, int farthest )
     lineSize = line;
     reach = farthest;
     labelCount = takenCount = 0;
+    hasNumbers = 1;
 }
 
 void MapLabels_Avoid( int x, int z, int half )
@@ -264,10 +286,22 @@ void MapLabels_AddIn( const char *text, int x, int z, markKind_t kind, int lette
 
     MapLabels_Avoid( x, z, markSize / 2 + 2 * lineSize );
     if ( text[0] && labelCount < VIEW_MARKS ) {
-        *label = (label_t){ .x = x, .z = z, .kind = kind, .letters = letters };
+        *label = (label_t){ .x = x, .z = z, .kind = kind, .letters = letters, .nameLength = strlen( text ) };
         snprintf( label->text, sizeof( label->text ), "%s", text );
         labelCount++;
     }
+}
+
+void MapLabels_Name( int length )
+{
+    if ( labelCount > 0 && length < labels[labelCount - 1].nameLength ) {
+        labels[labelCount - 1].nameLength = length;
+    }
+}
+
+void MapLabels_ShowNumbers( int areShown )
+{
+    hasNumbers = areShown;
 }
 
 void MapLabels_Services( unsigned services )
@@ -387,8 +421,9 @@ void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpac
 
         label->isShown = label->isPlaced && label->x >= shown->x0 && label->z >= shown->z0 && label->x < shown->x1 && label->z < shown->z1;
         if ( label->isShown ) {
-            DrawLine( dots, w, h, x + label->x, z + label->z, x + Nearest( label->x, label->box.x0, label->box.x1 ),
-                      z + Nearest( label->z, label->box.z0, label->box.z1 ) );
+            box_t box = ShownBox( label );
+
+            DrawLine( dots, w, h, x + label->x, z + label->z, x + Nearest( label->x, box.x0, box.x1 ), z + Nearest( label->z, box.z0, box.z1 ) );
         }
     }
     for ( i = 0; i < labelCount; i++ ) {        // the marks lie over the lines
@@ -399,15 +434,18 @@ void MapLabels_Draw( unsigned *dots, int w, int h, int x, int z, const labelSpac
     }
     for ( i = 0; i < labelCount; i++ ) {
         const label_t   *label = &labels[i];
-        const box_t     *box = &label->box;
+        box_t           shownBox = ShownBox( label ), *box = &shownBox;
+        char            text[LETTERS + 1];
 
         if ( label->isShown ) {
+            snprintf( text, sizeof( text ), "%.*s", hasNumbers ? LETTERS : label->nameLength, label->text );
             if ( label->kind == MARK_UNKNOWN_TOWN ) {
                 Shade( dots, w, h, x + box->x0, z + box->z0, x + box->x1, z + box->z1 );
             } else {
                 Fill( dots, w, h, x + box->x0, z + box->z0, x + box->x1, z + box->z1, BOX_COLOUR );
             }
-            SetMenu_WriteIn( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, label->letters, label->text );
+            SetMenu_WriteIn( dots, w, h, x + box->x0 + BORDER * detail, z + box->z0 + detail / 2, detail, hasNumbers ? label->letters : LETTERS_WHITE,
+                             text );
             DrawSymbols( dots, w, h, label, x + box->x0 + BORDER * detail, z + box->z0 + ( MENU_LETTER_H + 1 ) * detail );
         }
     }
