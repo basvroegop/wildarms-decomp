@@ -30,10 +30,12 @@ typedef enum {
     LOG_MID,                // the shapes of a battle found again in the next picture
     LOG_PRIM,               // every primitive drawn: a lot
     LOG_DOTS,               // a sum of every picture of the game's
+    LOG_PRESS,              // every button: on together with LOG_PAD, but not in a player's log
     LOG_COUNT
 } logKind_t;
 
 int  Log_SetKinds( const char *list );              // "cd,gpu" or "all"; 0 when a name is unknown
+void Log_LeaveOut( logKind_t kind );
 int  Log_On( logKind_t kind );
 void Log_Print( logKind_t kind, const char *format, ... ) __attribute__(( format( printf, 2, 3 ) ));
 void Log_Always( const char *format, ... ) __attribute__(( format( printf, 1, 2 ) ));

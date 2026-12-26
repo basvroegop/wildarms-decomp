@@ -232,6 +232,7 @@ void Package_Start( void )
 
     boxes = 1;
     Log_SetKinds( "sys,pad,card" );
+    Log_LeaveOut( LOG_PRESS );                  // two lines for each button would leave no room for the rest: the app sends the end of the log only
     if ( isatty( STDERR_FILENO ) ) {
         return;
     }
