@@ -17,6 +17,7 @@
 #include "main/btl_unit.h"
 #include "sides.h"
 #include "../include/enemies.h"
+#include "../include/lower.h"
 
 #define NEAR_MIDDLE     0.5f            // of the model's reach to the side
 #define BREATH          6               // so far a head moves while somebody stands and waits; one of the party is about 100 high
@@ -317,11 +318,11 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
     for ( i = 0; i < windowCount; i++ ) {
         const menuPanel_t *panel = &windowList[i]->panel;
 
-        if ( ( windowList[i]->flags & WINF_SHOWN ) && panel->state != PANEL_CLOSED ) {
+        if ( ( windowList[i]->flags & WINF_SHOWN ) && panel->state != PANEL_CLOSED && !lowerTakes ) {
             next = AddWindow( next, end, &panel->rect, Windows_ShiftOf( panel, -beside, PICTURE_W + beside ) );
         }
     }
-    for ( i = 0; i < spriteCount; i++ ) {       // the ring of commands
+    for ( i = 0; i < spriteCount && !lowerTakes; i++ ) {       // the ring of commands
         const menuSprite_t *sprite = spriteList[i];
 
         if ( sprite && ( sprite->flags & SPRF_SHOWN ) && !( sprite->flags & SPRF_NO_ICON ) ) {
@@ -335,7 +336,7 @@ int Enemies_Covers( cover_t to[COVERS_MOST], int beside )
     if ( btlMsgBox.state ) {
         next = AddWindow( next, end, &btlMsgBox.panel.rect, 0 );
     }
-    if ( btlStatusBox.state ) {
+    if ( btlStatusBox.state && !lowerTakes ) {
         next = AddWindow( next, end, &btlStatusBox.panel.rect, 0 );
     }
     return next - to;

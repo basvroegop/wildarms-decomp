@@ -6,8 +6,10 @@ end
 wait 10
 shot $name-1.png                                    # it has R3 and Tab
 press right
+press cross
 press f
 press left
+press cross
 press back2
 wait 10
 shot $name-2.png

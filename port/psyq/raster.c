@@ -190,6 +190,7 @@ INLINE int IsFiner( void )
 
 static unsigned short   wrapped[256];           // a colour table that goes on at the other side of video memory
 
+static int              isApart;                // into a memory that nobody else draws in (Raster_DrawApart)
 static int              set;                    // which of the pictures the draw area is, for Laid_Add; -1: none of them
 
 // A picture of 320 dots, or something else: a texture that is made, or a screen of 640 x 480.
@@ -197,7 +198,9 @@ static void FindSet( void )
 {
     int height = draw.clipY1 - draw.clipY0;
 
-    if ( draw.part == DRAW_MIDDLE ) {
+    if ( isApart ) {
+        set = -1;
+    } else if ( draw.part == DRAW_MIDDLE ) {
         set = LAID_MIDDLE;
     } else if ( draw.part == DRAW_ZOOMED ) {
         set = LAID_ZOOMED + ( draw.clipY0 >= ZOOMED_TOP + ZOOMED_ROWS );
@@ -804,8 +807,10 @@ static void Lay( kind_t kind, const paint_t *p, const corner_t *corners, int cou
     laid_t  now, *l = &now;
     int     isNow = set < 0 || isAtOnce || ( from && IsTouching( from, box ) );     // it may take dots it has drawn itself
 
-    if ( isNow ) {
+    if ( isNow && !isApart ) {
         Laid_Change( box->x0, box->y0, box->x1, box->y1 );
+    }
+    if ( isNow ) {
         now.box = *box;
         now.kind = kind;
     } else {
@@ -842,13 +847,10 @@ void Raster_LayZoomed( int second, const box_t *box )
 
 /* ===== Any of them ===== */
 
-void Raster_Draw( const unsigned long *word, int length )
+static void Shape( const unsigned long *word, int length )
 {
     int code = *word >> 24;
 
-    if ( middleTakes ) {
-        Middle_Take( word, length );
-    }
     if ( code < 0x40 ) {
         Polygon( word );
     } else if ( code < 0x60 ) {
@@ -858,6 +860,15 @@ void Raster_Draw( const unsigned long *word, int length )
     }
 }
 
+void Raster_Draw( const unsigned long *word, int length )
+{
+    if ( middleTakes ) {
+        Middle_Take( word, length );
+    }
+    Shape( word, length );
+}
+
+// Not vram, but another memory of the same size, by the console's rules.
 void Raster_DrawIn( unsigned short (*other)[VRAM_W], const unsigned long *word, int length )
 {
     drawState_t before = draw;
@@ -865,6 +876,20 @@ void Raster_DrawIn( unsigned short (*other)[VRAM_W], const unsigned long *word, 
     draw.part = DRAW_CONSOLE;
     memory = other;
     Raster_Draw( word, length );
+    memory = vram;
+    draw = before;
+}
+
+// The same, but it is there when this returns, and nothing else changes.
+void Raster_DrawApart( unsigned short (*other)[VRAM_W], const unsigned long *word, int length )
+{
+    drawState_t before = draw;
+
+    draw.part = DRAW_CONSOLE;
+    memory = other;
+    isApart = 1;
+    Shape( word, length );
+    isApart = 0;
     memory = vram;
     draw = before;
 }

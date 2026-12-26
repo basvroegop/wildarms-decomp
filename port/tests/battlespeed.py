@@ -338,9 +338,9 @@ def older():
     (folder / 'settings.txt').write_text('mapbutton = r2\n')
     run('older-keep', PLAYS + 'older.play', *options, take=0, program=old)
     run('older-take', PLAYS + 'older.play', *options, take=1)
-    want = ['mapbutton = r2', 'mapbutton2 = back1']
+    want = ['mapbutton = r2']
     assert sorted(lines(folder / 'settings.txt')) == sorted(want), 'the file: %s' % lines(folder / 'settings.txt')
-    return 'taken up: the map has its buttons in the row below the new one'
+    return 'taken up: the screen shows what is in force, and a change that the older program had not kept yet is gone'
 
 
 # ===== By the real clock =====

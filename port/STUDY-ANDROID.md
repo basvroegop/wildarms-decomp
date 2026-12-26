@@ -110,7 +110,7 @@ begins at the beginning. A state with which the program ended at once is not tak
 
 **Only by a cable**: the folder for mods, and what "before-DATE.zip" keeps, for other apps cannot look into the app's folder. A row "Take a mod in" would be the same work as for the saves.
 
-**The controller** of the Thor calls itself "Odin Controller" and has a switch in Android's quick settings between Nintendo's and Xbox's letters (read). With Xbox's the symbols are right; the other way has not been looked at.
+**The controller** of the Thor calls itself "Odin Controller" and has a switch in Android's quick settings between Nintendo's and Xbox's letters (read). By its own style each button sends the letter printed on it, by Xbox's the lower one sends A (2020:0111 and 2020:0112; read, tshop's pull request 82 and Severed Chains' 3). The port knows both since the user's report: `README.md`, "Button symbols".
 
 **First settings on Android: proposed, not done.** Now all is off and the picture the original's, as everywhere.
 
@@ -136,7 +136,8 @@ has to be parted from the page. They cost 1 to 5 ms for a picture on the test PC
 
 The game's memory may be read only between two frames, by the game's own thread. So that one takes a small copy (place, party, what is seen), and the second thread draws from it.
 
-**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below; in the field and on the world the map, as large as it goes.
+**Decided** (user, 2026-12-26): in a battle the ring of commands and the HP of the party and the monsters are below, and only there: above are only the figures and, if switched on, their HP bars; in the field and on the world the map, as large as it goes. After playing with it: the messages of a battle (a skill's name, what a victory brings) are above, below is only what tells of
+the party and the monsters, and the menu; the ring larger and for a finger; the arrow on the map glides; and below also buttons for the speed and the save states.
 
 | the game shows | the lower screen |
 |---|---|
@@ -146,8 +147,17 @@ The game's memory may be read only between two frames, by the game's own thread.
 | the game's menus, shops | the last map, darker |
 | title, films, loading | dark, the name only |
 
-- **Touch**, as a second step: a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
-- It redraws only on a change, at most 10 times a second (guess: enough), is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
+**Built (2026-12-26)**: `README.md`, "A second screen". It is as above, with these answers: the port draws it, some of it in each frame of the game, and Java only shows it, from a thread of its own; in a battle at most 30 pictures a second; one line in the settings, on or off.
+**On the Thor (2026-12-26)**, by `android_device.py` and with touches that `adb` sends:
+
+- Android gives the display as number 4, 1240 x 1080, marked for presentations. The launcher has a page of its own there; ours lies over it, goes with the game to the start screen and comes back with it, also after both screens were dark.
+- A touch below does not take the focus from the game, and the buttons go on working.
+- No picture above was skipped, in 55 seconds of a battle each: at 30 a second 98 of 1468 came unevenly without it and 30 with it, with 60 fps battles 35 and 31 of 2577. One of its steps takes 0.2 ms, the longest 11.
+
+Not tried: a real finger, another app on that screen, that screen alone off and on, the warmth after half an hour, and how light it is beside the upper one.
+
+- **Touch**, as a second step: first the menu of a battle, the speed and the save states (user, 2026-12-26); later perhaps a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
+- It redraws only on a change, the map at most 10 times a second and whoever walks on it in every frame, is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
 - **One screen**: nothing changes, the maps are where they are now. If the second goes away while playing, they come back.
 
 ## 5. Speed
@@ -195,7 +205,7 @@ Not in it: buttons drawn on the screen for playing without a controller; Android
 2. **The first settings on Android** (end of chapter 3): the original's, as everywhere, the proposal there, or a page that asks once. *Advice: the page that asks.*
 3. **Back where one was without a question** (chapter 3): it is made so. *Advice: leave it.*
 4. **Google's SDK terms**: not needed for the package. The emulator is not worth them, nor a change of the PC's kernel.
-5. **The lower screen**: decided, see the table above. Open: whether the ring and the windows then leave the upper screen.
+5. **The lower screen**: decided, see the table above: the ring and the windows leave the upper one.
 6. **A name for the package**, which can never change afterwards: *advice: one that names neither the game nor a person, such as `app.holmcross`.*
 7. **Registering with Google**: only when others are to get it. *Advice: wait until lane 6; the free account ends at 50 devices, the full one wants money and an identity document.*
 
@@ -217,4 +227,5 @@ All on 2026-12-26, but where a page has a date of its own.
 - SDK terms, 27 July 2021: https://developer.android.com/studio/terms
 - SDL: `src/video/android/SDL_androidwindow.c` in 2.30.9 and 3.4.22: "Android only supports one window". https://github.com/libsdl-org/SDL
 - The Thor: https://www.ayntec.com/products/ayn-thor; https://retrogamecorps.com/2025/10/27/dual-screen-android-handheld-guide (3 Apr 2026); notes made with the device: https://github.com/hazm8/heimdall (`research/ayn-thor`, 29 Nov 2026) and https://github.com/stormpanda/better-dual-screen-assistant (`docs/devices/AYN_THOR.md`). The last one gives the lower screen 120 Hz as well.
+- The controller's two styles: https://github.com/anaisbetts/tshop/pull/82 (from a Thor's own software), https://github.com/zepherith/Severed-Chains-Android/pull/3 (tried on an Odin 3).
 - The second screen as others use it, read for what the system does, nothing taken: DroidDeck, pull request 1901 (Nov 2026, on a Thor); GSRecomp, pull request 47 (Dec 2026, on a Thor); Azahar, `SecondaryDisplay.kt`; daggerfall-unity-android, issue 1 (the focus).

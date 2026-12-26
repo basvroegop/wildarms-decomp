@@ -1,8 +1,8 @@
 // typing.c -- a line of text from the player, on a page of the settings menu: with a real keyboard, or on a drawn one with a controller
 //
 // The drawn one: the directions go over it, cross takes the letter, square takes the last one back, L1 and R1 change between small letters,
-// capitals and signs, START goes on, circle goes back. With a real keyboard the letters are typed (window.c), Backspace takes one back, and
-// Enter goes on: it is the cross in the menu, and typing puts the cursor on the key that goes on.
+// capitals and signs, START goes on, circle goes back; or the player's own buttons for these (actions.c). With a real keyboard the letters are
+// typed (window.c), Backspace takes one back, and Enter goes on: it is the cross in the menu, and typing puts the cursor on the key that goes on.
 //
 // The line may be a password. It is only in the caller's memory, which wipes it, and is never drawn or logged.
 #include <string.h>

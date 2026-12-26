@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""android_device.py -- the app on a device: leaving it and coming back, its page, Android's picker, the network; four minutes, and one for the disc
+"""android_device.py -- the app on a device: leaving it and coming back, its page, a second display, Android's picker, the network; five minutes, and one for the disc
 
     IMAGE=wildarms-apk ... port/tests/android_device.py [CHECK...]      with adb connected (port/android/thor.sh), the app installed and the disc in its place
     MINE=1 ... port/tests/android_device.py                             although somebody seems to be using the device (thor.sh busy)
@@ -13,6 +13,8 @@
     page        the page over the game, by the settings menu; all of it with a controller's buttons; Back; the game goes on
     saves       out by the picker and in again: a ZIP file, a card; the question before anything is replaced, and "no"
     disc        only when asked for: a start without the disc image (ours is moved aside), the wrong file, the right one by the picker, with its bar
+    second      a second display: our window is there and has not the focus, also after a touch on it; it goes with the game and comes back; none with the setting off. The pictures of both,
+                in the field and in a battle, are second-*.png, to look at. (Left out when the device has only one)
     network     the achievements by Java's way to the network: the test server of achieve_server.py, logged in, earned; a server with a certificate of nobody's
 
 The player's own saves are not touched: for half an hour the app uses the folder test/ instead (Folders.java), and at the end that is taken away. What the picker writes goes to the
@@ -311,6 +313,68 @@ def gone():
         assert 'STOP' not in log()
 
 
+def lower_windows():
+    """of ours on another display than the first: their descriptions by Android"""
+    every = re.split(r'\n  Window #\d+ ', shell('dumpsys window windows'))[1:]
+    return [text for text in every if APP in text.splitlines()[0] and re.search(r'mDisplayId=[1-9]', text)]
+
+
+def both(name):
+    """what the two displays show. The lower one only while our window is on it"""
+    picture('second-%s-above' % name)
+    displays = re.findall(r'^Display (\d+) ', shell('dumpsys SurfaceFlinger --display-id'), re.M)
+    if lower_windows() and len(displays) > 1:
+        (OUT / ('second-%s-below.png' % name)).write_bytes(adb('exec-out', 'screencap', '-d', displays[1], '-p', binary=True))
+
+
+def second():
+    begin(STAND, settings='volume = 0\nsecondscreen = on\nmaprooms = whole\nenemyhp = always\n')
+    says('the player stands', 60)
+    time.sleep(3)
+    found = re.findall(r'second display: (.*)', adb('logcat', '-d', '-s', 'Holmcross:I'))
+    if not found or found[-1].startswith('none'):
+        print('    (there is no second display: left out; Android has %s)' % re.findall(r'DisplayDeviceInfo{"[^"]*"', shell('dumpsys display')))
+        return
+    print('    display ' + found[-1])
+    windows = lower_windows()
+    assert len(windows) == 1, '%d windows of ours below' % len(windows)
+    (OUT / 'second.window.txt').write_text(windows[0])
+    assert 'NOT_FOCUSABLE' in windows[0], 'it can take the focus'
+    number = re.search(r'mDisplayId=(\d+)', windows[0])[1]
+    both('field')
+
+    def focus():
+        return re.findall(r'mCurrentFocus=.*|mTopFocusedDisplayId=.*', shell('dumpsys window'))
+
+    was = focus()
+    for _ in range(3):
+        shell('input -d %s tap 600 500' % number)
+        time.sleep(0.5)
+    ours()
+    assert focus() == was and any('.Game' in line for line in was), 'the focus was %s, and after a touch below %s' % (was, focus())
+    key('KEYCODE_BACK')
+    says('the menu opens')                          # so the buttons still come to the game
+    key('KEYCODE_BACK')
+    for _ in range(2):
+        key('KEYCODE_HOME')
+        wait('no window of ours below', lambda: not lower_windows(), 5)
+        time.sleep(2)
+        launch()
+        wait('our window below', lower_windows, 10)
+    time.sleep(2)
+    both('back')
+    whole('second')
+    begin(Path('port/tests/deck/battle.play').read_text(), slot=9, settings='volume = 0\nsecondscreen = on\nenemyhp = always\n')
+    time.sleep(35)
+    both('battle')
+    print('    ' + '; '.join(re.findall(r'second screen, picture.*', log())[-2:]))
+    assert 'STOP' not in log()
+    begin(STAND)
+    says('the player stands', 60)
+    time.sleep(3)
+    assert not lower_windows(), 'a window below with the setting off'
+
+
 def stopped():
     begin(None, '--disc=/nowhere/none.bin')
     on_page('The game has stopped', 40)
@@ -497,7 +561,7 @@ def network():
 
 
 def main():
-    checks = [away, dialog, gone, stopped, ended, page, saves, network, dark]
+    checks = [away, dialog, gone, stopped, ended, page, saves, second, network, dark]
     wanted = sys.argv[1:]
     assert not set(wanted) - {check.__name__ for check in checks + [disc]}, 'the checks: ' + ' '.join(check.__name__ for check in checks + [disc])
     if not os.environ.get('MINE'):

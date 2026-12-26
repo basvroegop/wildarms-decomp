@@ -10,6 +10,9 @@
 // how: the look, what is marked, and what has been seen of the map; the rest is worked out here
 void LargeMap_Run( const mapView_t *view, const mapDrawing_t *how );
 void MapWorld_Run( const mapView_t *view, seenMap_t *explored );
+// To the second screen, while the party walks about: what the maps are drawn from (lowermap.c). It is read until the game goes on.
+void Lower_SeeMap( const mapView_t *view, seenMap_t *seen, const mapDrawing_t *how );
+void MapWorld_Signs( const mapView_t *view, seenMap_t *seen, const mapDrawing_t *to, int by, int isNew );
 void MapWorld_Explore( const mapView_t *view, seenMap_t *explored );         // the party is there now
 
 // The two that LargeMap_Run goes to and fro between, on a page that is open. They end when the player leaves them: PAGE_BACK, PAGE_ON.

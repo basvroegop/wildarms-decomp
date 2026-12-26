@@ -8,6 +8,8 @@
 //
 // One picture may be handed over ahead of its time (port/psyq/middle.c): it joins the others when that has come.
 //
+// Below a second screen (lower.c) is shown as well: on a desktop, with --second, in another window; on Android on the other display, by Java and a thread for it.
+//
 // SDL2 is loaded when the window opens, so tests without one need neither SDL2 nor a display.
 #include <stdlib.h>
 #include <string.h>
@@ -17,8 +19,10 @@
 #include <pthread.h>
 #include <unistd.h>
 #include "port.h"
+#include "../include/controller.h"
 #include "sdl.h"
 #ifdef __wasm__
+#include "../wasm/inside/host.h"
 #include "../wasm/inside/sdl.h"
 #endif
 
@@ -329,6 +333,77 @@ static void DrawPicture( const picture_t *p )
     sdl.RenderPresent( renderer );              // waits for the screen, against tearing
 }
 
+/* ===== The second screen ===== */
+
+static SDL_Window       *lowerWindow;           // only on a desktop
+static SDL_Renderer     *lowerRenderer;
+static SDL_Texture      *lowerTexture;
+static int              lowerW, lowerH;
+
+// Before the game's own window, so that that one is in front and has the keyboard. It shows a picture at once and never waits for the screen: only the one above has a pace to keep.
+static void OpenLower( int w, int h )
+{
+    lowerWindow = sdl.CreateWindow( GAME_TITLE " - the second screen", 0, 0, w * 3 / 4, h * 3 / 4, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI );
+    lowerRenderer = lowerWindow ? sdl.CreateRenderer( lowerWindow, -1, 0 ) : NULL;
+    if ( !lowerRenderer ) {
+        Log_Always( "no window for the second screen: %s", sdl.GetError() );
+    }
+}
+
+static void DrawLower( void )
+{
+    const unsigned  *dots;
+    int             w, h, part[4];
+    SDL_Rect        changed;
+
+    if ( !lowerRenderer || !( dots = Lower_Take( &w, &h, part ) ) ) {
+        return;
+    }
+    if ( w != lowerW || h != lowerH ) {
+        if ( lowerTexture ) {
+            sdl.DestroyTexture( lowerTexture );
+        }
+        lowerTexture = sdl.CreateTexture( lowerRenderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, w, h );
+        lowerW = w;
+        lowerH = h;
+        part[0] = part[1] = 0;
+        part[2] = w;
+        part[3] = h;
+    }
+    if ( lowerTexture && part[2] > 0 && part[3] > 0 ) {
+        changed.x = part[0];
+        changed.y = part[1];
+        changed.w = part[2];
+        changed.h = part[3];
+        sdl.UpdateTexture( lowerTexture, &changed, &dots[part[1] * w + part[0]], w * sizeof( *dots ) );
+        sdl.RenderCopy( lowerRenderer, lowerTexture, NULL, NULL );
+        sdl.RenderPresent( lowerRenderer );
+    }
+}
+
+#ifdef __wasm__
+#define LOOK_FOR_LOWER  500             // milliseconds: the display may come or go, or the setting change
+#define LOOK_WHILE_AWAY 5000
+
+// On Android: Java has the display (port/android/app/Second.java), and this thread brings it the pictures. How long that takes, the game does not notice.
+static void *RunLower( void *unused )
+{
+    const unsigned  *dots;
+    int             w, h, part[4];
+
+    (void)unused;
+    for ( ;; ) {
+        Host_SecondSize( secondScreen, &w, &h );
+        Lower_SetSize( w, h );
+        dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h, part ) : NULL;
+        if ( dots ) {
+            Host_ShowSecond( dots, w, h, part );
+        }
+    }
+    return NULL;
+}
+#endif
+
 /* ===== The keyboard and the controllers ===== */
 
 #define STICK_REST      12000           // of 32767: how far the stick has to go to count
@@ -338,6 +413,10 @@ static void DrawPicture( const picture_t *p )
 #define NOT_PUSHED      12000
 #define MAX_PADS        4
 
+// Enter says yes and Escape no, whatever the player has put these on in "Controller Config."; the other keys have the place of a button.
+#define KEY_YES         0x10000000      // above the BUTTON_s
+#define KEY_NO          0x20000000
+
 static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_UP, BUTTON_UP }, { SDL_SCANCODE_DOWN, BUTTON_DOWN },
     { SDL_SCANCODE_LEFT, BUTTON_LEFT }, { SDL_SCANCODE_RIGHT, BUTTON_RIGHT },
@@ -345,7 +424,7 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
     { SDL_SCANCODE_A, BUTTON_SQUARE }, { SDL_SCANCODE_S, BUTTON_TRIANGLE },
     { SDL_SCANCODE_Q, BUTTON_L1 }, { SDL_SCANCODE_W, BUTTON_R1 },
     { SDL_SCANCODE_1, BUTTON_L2 }, { SDL_SCANCODE_2, BUTTON_R2 },
-    { SDL_SCANCODE_RETURN, BUTTON_CROSS }, { SDL_SCANCODE_ESCAPE, BUTTON_CIRCLE },
+    { SDL_SCANCODE_RETURN, KEY_YES }, { SDL_SCANCODE_ESCAPE, KEY_NO },
     { SDL_SCANCODE_SPACE, BUTTON_START }, { SDL_SCANCODE_BACKSPACE, BUTTON_SELECT },
     { SDL_SCANCODE_TAB, BUTTON_TAB }, { SDL_SCANCODE_F, BUTTON_F }, { SDL_SCANCODE_RCTRL, BUTTON_RCTRL },
     { SDL_SCANCODE_F5, BUTTON_F5 }, { SDL_SCANCODE_F9, BUTTON_F9 },
@@ -353,7 +432,7 @@ static const struct { SDL_Scancode key; unsigned button; } keys[] = {
 
 // By place, as on the console: the lowest of the four buttons is the cross. SDL's names are the letters of an Xbox
 // controller, and Window_Init tells it to keep to their places on every other one. (By itself it does so on most, but not on all.)
-// Nintendo's own controllers are the exception, see ByLetter. buttonart.c has the letters for both.
+// Nintendo's own controllers are the exception, see ByLetter, and AYN's handhelds, see SendsLetters. buttonart.c has the letters for both.
 static const unsigned padButtons[SDL_CONTROLLER_BUTTON_MAX] = {
     [SDL_CONTROLLER_BUTTON_A] = BUTTON_CROSS,
     [SDL_CONTROLLER_BUTTON_B] = BUTTON_CIRCLE,
@@ -443,6 +522,7 @@ static struct {
     int                 stickX, stickY, rightX, rightY;
     unsigned            pushed;         // BUTTON_RSTICK
     int                 symbols;        // those that suit it
+    int                 byLetter;       // SDL names its buttons by their places, but the letters count: see ByLetter
 } pads[MAX_PADS];
 static int          playing;            // the controller that was used last
 
@@ -476,12 +556,14 @@ static void SendButtons( void )
         }
     }
     if ( !any || windowKeyboard || setMenuOpen ) {
-        held |= keysHeld;
+        held |= keysHeld & ~( KEY_YES | KEY_NO );
+        held |= keysHeld & KEY_YES ? Input_ButtonOf( Actions_Number( SYMBOL_CROSS ) ) : 0;
+        held |= keysHeld & KEY_NO ? Input_ButtonOf( Actions_Number( SYMBOL_CIRCLE ) ) : 0;
     }
     held |= menuKeyHeld;
     if ( held != last && !textWanted ) {
         last = held;
-        Log_Print( LOG_PAD, "%s: buttons %04X", any ? "controller" : "keyboard", last );
+        Log_Print( LOG_PRESS, "%s: buttons %04X", any ? "controller" : "keyboard", last );
     }
     Input_SetHeld( held );
 }
@@ -502,9 +584,32 @@ static int HasNintendoLetters( SDL_GameController *pad )
     return has;
 }
 
+// The controls in AYN's handhelds, the Thor and the Odins: Nintendo's letters are printed on them, and a setting of the device says which
+// buttons they send. By its own style each button sends its letter, the right one A, so padButtons has it as on Nintendo's console already.
+// By Xbox's style the lower one sends A, whatever is printed on it. The names and numbers of both are from others who had the device in hand
+// (STUDY-ANDROID.md); the first name is the one that the user's Thor gave.
+#define AYN             0x2020
+#define AYN_OWN_STYLE   0x0111
+#define AYN_XBOX_STYLE  0x0112
+
+static int SendsLetters( SDL_GameController *pad )
+{
+    const char *name = sdl.GameControllerName( pad );
+
+    return ( sdl.GameControllerGetVendor( pad ) == AYN && sdl.GameControllerGetProduct( pad ) == AYN_OWN_STYLE )
+           || ( name && !strcmp( name, "Odin Controller" ) );
+}
+
 static int SymbolsOf( SDL_GameController *pad )
 {
     const char *onDeck = getenv( "SteamDeck" );         // Steam sets it there; its own controls come as Steam's virtual controller
+
+    if ( SendsLetters( pad ) ) {
+        return SYMBOLS_NINTENDO_OWN;
+    }
+    if ( sdl.GameControllerGetVendor( pad ) == AYN && sdl.GameControllerGetProduct( pad ) == AYN_XBOX_STYLE ) {
+        return SYMBOLS_NINTENDO;
+    }
 
     switch ( sdl.GameControllerGetType( pad ) ) {
     case SDL_CONTROLLER_TYPE_PS3:
@@ -590,7 +695,9 @@ static void AddPad( int device )
     pads[i].handle = handle;
     pads[i].id = sdl.JoystickInstanceID( sdl.GameControllerGetJoystick( handle ) );
     pads[i].symbols = SymbolsOf( handle );
-    Log_Print( LOG_PAD, "controller: %s", sdl.GameControllerName( handle ) );
+    pads[i].byLetter = pads[i].symbols == SYMBOLS_NINTENDO_OWN && !SendsLetters( handle );
+    Log_Print( LOG_PAD, "controller: %s, %04x:%04x%s", sdl.GameControllerName( handle ), sdl.GameControllerGetVendor( handle ),
+               sdl.GameControllerGetProduct( handle ), pads[i].byLetter ? ", by its letters" : "" );
     playing = i;
     TellSymbols();
 }
@@ -614,7 +721,7 @@ static void OnPadButton( const SDL_ControllerButtonEvent *event )
     unsigned    button;
 
     if ( i >= 0 && event->button < SDL_CONTROLLER_BUTTON_MAX ) {
-        button = pads[i].symbols == SYMBOLS_NINTENDO_OWN ? ByLetter( event->button ) : padButtons[event->button];
+        button = pads[i].byLetter ? ByLetter( event->button ) : padButtons[event->button];
         if ( event->state == SDL_PRESSED ) {
             pads[i].buttons |= button;
             PlaysWith( i );
@@ -986,7 +1093,13 @@ static void MakeRendererAgain( void )
 
 void Window_Open( void )
 {
+    int w, h;
+
     Window_Init();
+    if ( !Port_OnAndroid() && Lower_IsPossible() && strcmp( sdl.GetCurrentVideoDriver(), "dummy" ) ) {      // SDL's own for no screen at all
+        Lower_GetSize( &w, &h );
+        OpenLower( w, h );
+    }
     window = sdl.CreateWindow( GAME_TITLE, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                WidthFor( aspect, 720 ), 720,
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
@@ -995,6 +1108,13 @@ void Window_Open( void )
     sdl.ShowCursor( windowFull ? SDL_DISABLE : SDL_ENABLE );
     TellKeys();
     OpenQueue();
+#ifdef __wasm__
+    if ( Port_OnAndroid() ) {
+        pthread_t lower;
+
+        pthread_create( &lower, NULL, RunLower, NULL );         // without it there is just no second screen
+    }
+#endif
     windowOpen = 1;
 }
 
@@ -1007,6 +1127,9 @@ static void OnEvent( const SDL_Event *event )
     case SDL_WINDOWEVENT:
         if ( event->window.event == SDL_WINDOWEVENT_FOCUS_LOST ) {
             LetGo();
+        } else if ( event->window.event == SDL_WINDOWEVENT_CLOSE ) {        // either of two: SDL_QUIT comes only with the last one
+            Log_Always( "the window is closed" );
+            Port_Exit( 0 );
         }
         break;
     case SDL_APP_DIDENTERBACKGROUND:
@@ -1068,5 +1191,6 @@ void Window_Run( void )
             DrawPicture( &picture );
             CountPicture( &picture );
         }
+        DrawLower();
     }
 }

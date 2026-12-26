@@ -1,0 +1,29 @@
+# visit.play -- through the door of a shop and up to its counter: the house, the talk and the shop's window on both screens; $name-STEP.png and
+# $name-STEP-lower.png
+#     slot=N name=PATH toMap=N toX=X toZ=Z toDir=0: just below the door, with the keeper right above it inside
+include port/tests/load.play
+wait 10
+include port/tests/goto.play
+wait 90
+hold up 40
+until changing == 0 and running !& 0x60000107 max 600
+wait 60
+shot-lower $name-house-lower.png
+shot $name-house.png
+hold up 90
+wait 4
+press cross
+wait 60
+shot-lower $name-talk-lower.png
+shot $name-talk.png
+loop 12
+    if screens == 0
+        press cross
+        wait 30
+    end
+end
+wait 60
+shot-lower $name-shop-lower.png
+shot $name-shop.png
+show leaderX leaderZ running screens
+stop

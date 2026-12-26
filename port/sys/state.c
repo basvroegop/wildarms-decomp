@@ -403,6 +403,7 @@ const char *State_TakeFrom( const stateBody_t *from )
     Wide_TakenUp();
     MiniMap_TakenUp();
     HpBars_TakenUp();
+    Lower_TakenUp();
     Idle_Forget();
     CardFiles_Forget();
     Display_TakenUp();

@@ -34,6 +34,9 @@
 //     let NAME = VALUE             a value worked out now; or a name for a place: let NAME : PLACE
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
+//     shot-lower FILE              the picture of the second screen (--second=1240x1080), with all that is new on it
+//     shot-lower-now FILE          the same as it goes to the screen in this frame, which may have the marks of a moment before
+//     display W H                  the second screen is another one now, of that size; 0 0: it is gone
 //     random SEED                  sets the game's rand
 //     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
@@ -58,6 +61,7 @@
 #include <string.h>
 #include "port.h"
 #include "state.h"
+#include "../include/controller.h"
 #include "../game/fighter.h"
 #include "../game/maps.h"
 #include "../game/sounds.h"
@@ -852,7 +856,7 @@ static int Step( const char *text )
             playButtons = 0;
             return 1;
         }
-        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? BUTTON_CROSS : 0;
+        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? Actions_Buttons( BUTTON_CROSS ) : 0;
         return 0;
     }
     if ( !strcmp( word, "order" ) ) {
@@ -918,7 +922,7 @@ static int Step( const char *text )
             return 1;
         }
         rounds = Fight_Rounds();
-        playButtons = Fight_WantsCross() && frames % 12 < 4 ? BUTTON_CROSS : 0;
+        playButtons = Fight_WantsCross() && frames % 12 < 4 ? Actions_Buttons( BUTTON_CROSS ) : 0;
         return 0;
     }
     if ( !strcmp( word, "turn" ) ) {
@@ -951,7 +955,7 @@ static int Step( const char *text )
         if ( *other ) {
             TakePicture( other );
         }
-        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? BUTTON_CROSS : 0;
+        playButtons = Fight_IsMessageUp() && frames % 16 < 4 ? Actions_Buttons( BUTTON_CROSS ) : 0;
         return 0;
     }
     if ( !strcmp( word, "let" ) ) {
@@ -984,10 +988,28 @@ static int Step( const char *text )
         }
         return 1;
     }
+    if ( !strcmp( word, "display" ) ) {
+        long w, h;
+
+        p = TakeValue( p, &w );
+        TakeValue( p, &h );
+        Lower_SetSize( w, h );
+        return 1;
+    }
     if ( !strcmp( word, "random" ) ) {
         TakeValue( p, &value );
         randomSeed = value;
         return 1;
+    }
+    if ( !strcmp( word, "shot" ) && ( !strncmp( p, "-lower ", 7 ) || !strncmp( p, "-lower-now ", 11 ) ) ) {       // it takes the port a moment to make one
+        static char lower[512];
+
+        if ( startFrame == frameCount ) {
+            Expand( strchr( p, ' ' ), lower, sizeof( lower ) );
+            Lower_WriteShot( lower, p[6] == '-' );
+            return 0;
+        }
+        return Lower_HasShot();
     }
     if ( !strcmp( word, "shot" ) || !strcmp( word, "dump" ) ) {
         Expand( p[0] == '-' ? strchr( p, ' ' ) : p, other, sizeof( other ) );

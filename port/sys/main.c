@@ -206,6 +206,9 @@ static void Usage( void )
         "  --quick-save-button=B, --quick-save-button2=B, --quick-load-button=B, --quick-load-button2=B   the same for quick\n"
         "                                  save (l3 and f5) and quick load (l3 and f9). One that is in both saves when it is\n"
         "                                  pressed and loads when it is held\n"
+        "  --own-buttons                   the buttons of the game's own actions are these, whatever a save has: --menu-button=B,\n"
+        "                                  --tools-button=B, --accept-button=B, --cancel-button=B, --role-button=B and --dash-button=B\n"
+        "                                  (and each with a 2 before the =), of the PlayStation. The game's Controller Config. sets them\n"
         "  --small-map=CORNER              off (the default), upperright, upperleft, lowerright or lowerleft: a map of the\n"
         "                                  room the party walks about in, as much of it as has been seen\n"
         "  --large-map=on, --large-map=off  a button shows it large, and all rooms, and the world's (off is the default)\n"
@@ -232,6 +235,7 @@ static void Usage( void )
         "  --screen=WxH     without a window: the size that --aspect=screen goes by\n"
         "  --windows-in-middle  the game's windows are not at the sides of a wider picture\n"
         "  --weakness-asks  with --enemy-weakness=analyzed: a \"?\" at an enemy whose weakness Analyze has not told yet\n"
+        "  --second=WxH     there is a second screen of so many dots; with a window it is one more\n"
         "  --slow=N         drawing takes N times as long, as on a slow machine\n"
         "  --cores=N        N threads draw together, whatever the machine has: 1 to 6\n"
         "  --frames=N       stop after N frames\n"
@@ -328,6 +332,7 @@ int main( int argc, char **argv )
         } else if ( !strncmp( a, "--frames=", 9 ) ) {
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
+        } else if ( !strncmp( a, "--second=", 9 ) && Lower_ParseSize( a + 9 ) ) {
         } else if ( !strncmp( a, "--cores=", 8 ) && atoi( a + 8 ) > 0 ) {
             rowsThreads = atoi( a + 8 );
         } else if ( !strncmp( a, "--slow=", 7 ) && atoi( a + 7 ) > 0 ) {

@@ -313,6 +313,7 @@ static void DrawHelp( void )
     };
     const char                  *wrong = isPicked || row > 0 ? files[row - 1].wrong : NULL;
     char                        text[100];
+    int                         x;
 
     if ( *said ) {
         snprintf( text, sizeof( text ), "%s", said );
@@ -328,10 +329,11 @@ static void DrawHelp( void )
         snprintf( text, sizeof( text ), "There can be no state now: %s", cannot );
     } else if ( row > 0 ) {                     // the two symbols stand in a line of their own
         SetMenu_DrawWindow( LIST_X, HELP_Y, NAMES_W, LIST_Y + LOOK_H - HELP_Y );
-        SetMenu_DrawSymbol( LIST_X + 10, HELP_Y + 8, SYMBOL_CROSS );
-        SetMenu_DrawText( LIST_X + 28, HELP_Y + 8, WHITE, "Load this one," );
-        SetMenu_DrawText( LIST_X + 28, HELP_Y + 8 + LINE_H, WHITE, "overwrite it" );
-        SetMenu_DrawText( LIST_X + 28, HELP_Y + 8 + 2 * LINE_H, WHITE, "or delete it." );
+        x = LIST_X + 12 + SetMenu_DrawSymbol( LIST_X + 10, HELP_Y + 8, SYMBOL_CROSS );
+        SetMenu_DrawText( x, HELP_Y + 8, WHITE, x > LIST_X + 28 ? "Load it," : "Load this one," );       // a wide one leaves less room
+        x = LIST_X + 28;
+        SetMenu_DrawText( x, HELP_Y + 8 + LINE_H, WHITE, "overwrite it" );
+        SetMenu_DrawText( x, HELP_Y + 8 + 2 * LINE_H, WHITE, "or delete it." );
         return;
     } else if ( count - hasQuick == STATE_FILES ) {
         snprintf( text, sizeof( text ), "There is no room for another. Overwrite one, or delete one." );

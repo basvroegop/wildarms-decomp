@@ -1,0 +1,15 @@
+# masks.play -- to be included: the buttons of the game's six actions, as it has them
+let menu : padActionMasks+0x20:4
+let accept : padActionMasks+0x28:4
+let cancel : padActionMasks+0x30:4
+let tools : padActionMasks+0x38:4
+let dash : padActionMasks+0x48:4
+let role : padActionMasks+0x58:4
+let menu2 : padActionMasks+0x24:4
+let accept2 : padActionMasks+0x2C:4
+let cancel2 : padActionMasks+0x34:4
+let tools2 : padActionMasks+0x3C:4
+let dash2 : padActionMasks+0x4C:4
+let role2 : padActionMasks+0x5C:4
+let actions : padActions:4
+let held : padHeld:4

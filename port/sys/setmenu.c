@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
+#include "../include/controller.h"
 #include "../include/option.h"
 #include "mods.h"
 #include "setmenu.h"
@@ -310,6 +311,57 @@ void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int le
     }
 }
 
+// Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.
+static int FramePlace( int at, int size )
+{
+    return at < 8 ? at : at >= size - 8 ? at - size + FRAME_SIDE : 8 + ( at - 8 ) % 16;
+}
+
+static void PutBlock( unsigned *dots, int w, int h, int x, int y, int by, unsigned colour )
+{
+    int i, j;
+
+    for ( j = y < 0 ? -y : 0; j < by && y + j < h; j++ ) {
+        for ( i = x < 0 ? -x : 0; i < by && x + i < w; i++ ) {
+            dots[( y + j ) * w + x + i] = colour;
+        }
+    }
+}
+
+void SetMenu_WriteFace( unsigned *dots, int w, int h, int x, int y, int by, int look )
+{
+    int i, j;
+
+    for ( j = 0; j < FACE_H && LoadArt(); j++ ) {
+        for ( i = 0; i < FACE_W; i++ ) {
+            unsigned colour = faceColours[look][faces[look / 2 * FACE_H + j][look % 2 * 3 * FACE_W + i]];
+
+            if ( colour ) {
+                PutBlock( dots, w, h, x + i * by, y + j * by, by, Colour24( colour ) );
+            }
+        }
+    }
+}
+
+void SetMenu_WriteWindow( unsigned *dots, int w, int h, int x, int y, int by, int wide, int high )
+{
+    int i, j;
+
+    if ( !LoadArt() ) {
+        return;
+    }
+    ChooseFrame();
+    for ( j = 0; j < high; j++ ) {
+        for ( i = 0; i < wide; i++ ) {
+            unsigned colour = frameColours[frameDots[FramePlace( j, high )][FramePlace( i, wide )]];
+
+            if ( colour ) {
+                PutBlock( dots, w, h, x + i * by, y + j * by, by, Colour24( colour ) );
+            }
+        }
+    }
+}
+
 void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text )
 {
     SetMenu_WriteIn( dots, w, h, x, y, by, LETTERS_WHITE, text );
@@ -332,8 +384,8 @@ static void ReadSymbol( int symbol, buttonPicture_t picture, unsigned short colo
     memcpy( colours, buttonColours, 16 * sizeof( *colours ) );
 }
 
-// The game's L1 and R1 are dark on dark, and its SELECT is a word across a key that is too small for it. Its own menu has them on a
-// lighter ground. Here the first two are the port's, and of the third only the word is taken.
+// The game's L1, R1, L2 and R2 are dark on dark, and its SELECT is a word across a key that is too small for it. Its own menu has them on a
+// lighter ground. Here the first four are the port's, and of the last one only the word is taken.
 static void ReadClearSymbol( int symbol, buttonPicture_t picture, unsigned short colours[16] )
 {
     int i;
@@ -342,7 +394,7 @@ static void ReadClearSymbol( int symbol, buttonPicture_t picture, unsigned short
     if ( Buttons_Set() != SYMBOLS_PLAYSTATION ) {
         return;
     }
-    if ( symbol == SYMBOL_L1 || symbol == SYMBOL_R1 ) {
+    if ( symbol < SYMBOL_FACES ) {
         Buttons_Draw( SYMBOLS_DECK, symbol, picture );
         ButtonArt_Colours( colours );
     } else if ( symbol == SYMBOL_SELECT ) {
@@ -352,7 +404,8 @@ static void ReadClearSymbol( int symbol, buttonPicture_t picture, unsigned short
     }
 }
 
-void SetMenu_DrawSymbol( int x, int y, int symbol )
+// Of one of the game's own buttons, whatever it is for.
+static void DrawOwnSymbol( int x, int y, int symbol )
 {
     buttonPicture_t picture;
     unsigned short  colours[16];
@@ -366,9 +419,21 @@ void SetMenu_DrawSymbol( int x, int y, int symbol )
     }
 }
 
-int SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol )
+int SetMenu_SymbolWidth( int symbol )
 {
-    return SetMenu_WriteButton( dots, w, h, x, y, by, symbol == SYMBOL_START ? NUMBER_START : symbol + 1 );
+    int number = Actions_Number( symbol );
+
+    return number ? ButtonArt_Width( number == NUMBER_START ? SYMBOL_START : number - 1 ) : 0;
+}
+
+int SetMenu_DrawSymbol( int x, int y, int symbol )
+{
+    int number = Actions_Number( symbol );
+
+    if ( number ) {
+        DrawOwnSymbol( x, y, number == NUMBER_START ? SYMBOL_START : number - 1 );
+    }
+    return SetMenu_SymbolWidth( symbol );
 }
 
 int SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number )
@@ -397,12 +462,6 @@ int SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int
         }
     }
     return width * by;
-}
-
-// Where in the frame's 32 dots a dot of a window comes from: the borders once, the middle again and again.
-static int FramePlace( int at, int size )
-{
-    return at < 8 ? at : at >= size - 8 ? at - size + FRAME_SIDE : 8 + ( at - 8 ) % 16;
 }
 
 #define SHADOW          8
@@ -641,7 +700,10 @@ static void MakeRows( void )
             AddRow( ROW_ORIGINAL, part );
         }
         for ( i = 0; i < Settings_Count(); i++ ) {
-            if ( Settings_Get( i )->page == part && !( Port_OnAndroid() && Settings_Get( i )->value == &windowFull ) ) {
+            const setting_t *setting = Settings_Get( i );
+
+            if ( setting->page == part && !( Port_OnAndroid() && setting->value == &windowFull )
+                 && !( setting->value == &secondScreen && !Lower_IsPossible() ) ) {
                 if ( Settings_Get( i )->heading ) {
                     AddRow( ROW_SUBHEADING, i );
                 }
@@ -913,7 +975,7 @@ static void Draw( int frame )
     }
     if ( s && s->value == &buttonSymbols ) {
         for ( i = 0; i < 5; i++ ) {                         // what they look like: the four faces and START
-            SetMenu_DrawSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
+            DrawOwnSymbol( LIST_X + LIST_W - 130 + i * 18, 12, i == 4 ? SYMBOL_START : SYMBOL_FACES + i );
         }
     } else if ( page == PAGE_ALL ) {                        // from part to part
         SetMenu_DrawSymbol( LIST_X + LIST_W - 84, 12, SYMBOL_L1 );
@@ -970,7 +1032,7 @@ static void Run( void )
         Achievements_Idle();
         Leave_Frame();
 
-        held = Input_Buttons( 0 );
+        held = Actions_Roles( Input_Buttons( 0 ) );     // from here on cross is the player's "Accept"
         pressed = held & ~last;
         heldFor = held == last ? heldFor + 1 : 0;
         if ( heldFor >= REPEAT_AFTER && ( heldFor - REPEAT_AFTER ) % REPEAT_EVERY == 0 ) {

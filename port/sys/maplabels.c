@@ -263,8 +263,16 @@ static void MakeRoom( label_t *label, const labelSpace_t *space )
     }
 }
 
+static int      begun;                          // how often
+
+int MapLabels_Number( void )
+{
+    return begun;
+}
+
 void MapLabels_Begin( int by, int mark, int line, int farthest )
 {
+    begun++;
     detail = by;
     markSize = mark;
     lineSize = line;

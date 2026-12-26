@@ -1,0 +1,528 @@
+// lower.c -- a second screen below the first, as the AYN Thor has it: what is on it, and how it gets there. An option, off at first
+//
+// The game knows nothing of it. While the party walks about it has the map, large (lowermap.c); in a battle the monsters, the menu of the battle and the
+// party (lowerbattle.c). On the title and while a film runs there is only the name. In a menu or a shop the last map stays, darker, and in a talk as
+// it is. It never shows more than the player may know by the settings for the maps, the bars and the marks.
+//
+// The picture above must not lose its pace by it. So a new one is made only when there is something new on it, and then in small steps, one while the game
+// waits for the screen (VSync, port/psyq/libetc.c): the field has up to ten a second and a battle thirty. Only whoever walks about on the map is there anew in
+// every frame, and of such a picture only the spots are drawn that change. A complete one goes to whoever shows it, on a
+// thread of theirs: a window of its own on a desktop (window.c), Android's second display (port/wasm/outside/android.c), or a test's file.
+//
+// There is no line for it in the settings menu where there is no second screen. --second=1240x1080 says that there is one, for tests and for a look at it
+// on a desktop.
+//
+// lowerTakes: the menu of a battle and the party's names and HP are there alone and no longer above, as long as there
+// is one. That is decided here, before each picture, and done in port/psyq/wide.c; so when the screen goes, all of it is above again with the next picture.
+//
+// Nobody looks at the same map for long, and the screen may be one that burns in: after a minute without a button and without anything new it is half as
+// light, and after ten it is black, until there is one. Tiles that move and people that walk about do not count. It is never black while a battle's menu waits there, for that is nowhere else.
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "port.h"
+#include "lowerpage.h"
+
+int                     secondScreen;           // the setting
+int                     lowerTakes;
+
+#define SIDE_LEAST      320                     // smaller ones cannot be read
+#define SIDE_MOST       2160
+#define UNITS_W         310                     // of the console's dots that the pages need, across and down
+#define UNITS_H         270
+#define LIGHT_FOR       ( 60 * 60 )             // vertical blanks
+#define HALF_FOR        ( 600 * 60 )
+#define MOVE_LEAST      6000                    // microseconds from one place of whoever moves to the next: with fast forward the game has more frames than can be shown
+
+static volatile int     wantedW, wantedH;       // of the screen, 0: there is none
+
+int Lower_IsPossible( void )
+{
+    return wantedW >= SIDE_LEAST && wantedH >= SIDE_LEAST;
+}
+
+int Lower_IsOn( void )
+{
+    return secondScreen && Lower_IsPossible();
+}
+
+void Lower_SetSize( int w, int h )
+{
+    wantedW = w > SIDE_MOST ? SIDE_MOST : w;
+    wantedH = h > SIDE_MOST ? SIDE_MOST : h;
+}
+
+void Lower_GetSize( int *w, int *h )
+{
+    *w = wantedW;
+    *h = wantedH;
+}
+
+int Lower_ParseSize( const char *text )
+{
+    int w, h;
+
+    if ( sscanf( text, "%dx%d", &w, &h ) != 2 || w < SIDE_LEAST || h < SIDE_LEAST || w > SIDE_MOST || h > SIDE_MOST ) {
+        return 0;
+    }
+    Lower_SetSize( w, h );
+    return 1;
+}
+
+/* ===== What the pages draw with ===== */
+
+unsigned Lower_Sum( unsigned sum, const void *of, int size )
+{
+    const unsigned char *bytes = of;
+
+    while ( size-- > 0 ) {
+        sum = ( sum ^ *bytes++ ) * 16777619u;
+    }
+    return sum;
+}
+
+void Lower_Fill( const lowerSheet_t *to, int x, int y, int w, int h, unsigned colour )
+{
+    int i, j;
+
+    for ( j = y < 0 ? 0 : y; j < y + h && j < to->h; j++ ) {
+        for ( i = x < 0 ? 0 : x; i < x + w && i < to->w; i++ ) {
+            to->dots[j * to->w + i] = colour;
+        }
+    }
+}
+
+void Lower_Edge( const lowerSheet_t *to, int x, int y, int w, int h, int line, unsigned colour )
+{
+    Lower_Fill( to, x, y, w, line, colour );
+    Lower_Fill( to, x, y + h - line, w, line, colour );
+    Lower_Fill( to, x, y, line, h, colour );
+    Lower_Fill( to, x + w - line, y, line, h, colour );
+}
+
+void Lower_Write( const lowerSheet_t *to, int x, int y, int letters, const char *text )
+{
+    SetMenu_WriteIn( to->dots, to->w, to->h, x, y, to->by, letters, text );
+}
+
+void Lower_WriteHp( const lowerSheet_t *to, int right, int y, int hp, int most )
+{
+    char text[32];
+
+    snprintf( text, sizeof( text ), "%d/%d", hp, most );
+    Lower_Write( to, right - (int)strlen( text ) * MENU_LETTER_STEP * to->by, y, LETTERS_WHITE, text );
+}
+
+void Lower_Bar( const lowerSheet_t *to, int x, int y, int w, int h, float part )
+{
+    int line = to->by, full = w - 2 * line, has = part >= 1 ? full : part <= 0 ? 0 : (int)( part * full );
+
+    has = part > 0 && has < line ? line : has;          // as long as there is any left
+    Lower_Fill( to, x, y, w, h, 0x101018 );
+    Lower_Fill( to, x + line, y + line, full, h - 2 * line, 0x383840 );
+    Lower_Fill( to, x + line, y + line, has, h - 2 * line, HpBars_Colour( part, 0 ) );
+    Lower_Fill( to, x + line, y + line, has, ( h - 2 * line ) / 2, HpBars_Colour( part, 1 ) );
+}
+
+#define STATES          9
+#define STATES_X        896                     // in video memory: a row of symbols, 8 x 8 dots of 16 colours each
+#define STATES_Y        ( 256 + 56 )
+#define STATES_COLOURS  &vram[257][976]
+
+void Lower_States( const lowerSheet_t *to, int x, int y, int states, int most )
+{
+    const unsigned short    *colours = STATES_COLOURS;
+    int                     by = to->by, i, k;
+
+    for ( i = 0; i < STATES && most; i++ ) {
+        if ( !( states & 1 << ( STATES - 1 ) >> i ) ) {
+            continue;
+        }
+        for ( k = 0; k < 64; k++ ) {
+            unsigned colour = colours[vram[STATES_Y + k / 8][STATES_X + i * 2 + k % 8 / 4] >> k % 4 * 4 & 15];
+
+            if ( colour ) {
+                Lower_Fill( to, x + k % 8 * by, y + k / 8 * by, by, by,
+                            ( colour & 31 ) << 19 | ( colour >> 5 & 31 ) << 11 | ( colour >> 10 & 31 ) << 3 );
+            }
+        }
+        x += 9 * by;
+        most--;
+    }
+}
+
+/* ===== The title: only the name ===== */
+
+#define NAME            "Wild Arms"
+
+static unsigned TitleKey( const lowerSheet_t *to )
+{
+    (void)to;
+    return 1;
+}
+
+static void TitleBegin( const lowerSheet_t *to )
+{
+    (void)to;
+}
+
+static lowerStep_t TitleStep( const lowerSheet_t *to )
+{
+    lowerSheet_t large = *to;
+
+    large.by *= 2;
+    Lower_Fill( to, 0, 0, to->w, to->h, LOWER_BACK );
+    Lower_Write( &large, ( to->w - (int)strlen( NAME ) * MENU_LETTER_STEP * large.by ) / 2, ( to->h - MENU_LETTER_H * large.by ) / 2,
+                 LETTERS_WHITE, NAME );
+    return STEP_DONE;
+}
+
+const lowerPage_t lowerTitlePage = { TitleKey, NULL, TitleBegin, TitleStep, 100000 };
+
+/* ===== From the game's thread to the one that shows it ===== */
+
+typedef struct {
+    unsigned    *dots;
+    int         w, h, room;
+    lowerHas_t  has;
+    lowerPart_t changed;                        // since the one that was taken before
+} made_t;
+
+static pthread_mutex_t  lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t   isReady = PTHREAD_COND_INITIALIZER;
+static made_t           pictures[3];
+static made_t           *making = &pictures[0], *ready = &pictures[1], *taken = &pictures[2];
+static int              hasReady;
+static lowerHas_t       handed;                 // what the last one had
+
+static int MakeRoom( made_t *p, int w, int h )
+{
+    if ( p->room < w * h ) {
+        free( p->dots );
+        p->dots = malloc( w * h * sizeof( *p->dots ) );
+        p->room = p->dots ? w * h : 0;
+    }
+    p->w = w;
+    p->h = h;
+    p->has.number = 0;
+    return p->room != 0;
+}
+
+static lowerPart_t Both( lowerPart_t a, lowerPart_t b )
+{
+    a.x0 = a.x0 < b.x0 ? a.x0 : b.x0;
+    a.y0 = a.y0 < b.y0 ? a.y0 : b.y0;
+    a.x1 = a.x1 > b.x1 ? a.x1 : b.x1;
+    a.y1 = a.y1 > b.y1 ? a.y1 : b.y1;
+    return a;
+}
+
+// What is other in the picture that has just been made than in the one before it.
+static lowerPart_t Changed( void )
+{
+    const lowerHas_t    *now = &making->has, *lists[] = { now, &handed };
+    lowerPart_t         all = { 0, 0, making->w, making->h }, some = { making->w, making->h, 0, 0 };
+    int                 i, k;
+
+    if ( !now->number || now->number != handed.number || now->left != handed.left || now->top != handed.top ) {
+        return all;
+    }
+    for ( k = 0; k < 2; k++ ) {
+        for ( i = 0; i < lists[k]->count; i++ ) {
+            lowerPart_t spot = lists[k]->spots[i];
+
+            spot.y0 += now->down;
+            spot.y1 += now->down;
+            some = spot.x0 < spot.x1 && spot.y0 < spot.y1 ? Both( some, spot ) : some;
+        }
+    }
+    return some;
+}
+
+static void HandOver( void )
+{
+    made_t *t;
+
+    making->changed = Changed();
+    handed = making->has;
+    pthread_mutex_lock( &lock );
+    if ( hasReady && ready->w == making->w && ready->h == making->h ) {     // that one is never shown
+        making->changed = Both( making->changed, ready->changed );
+    }
+    t = making;
+    making = ready;
+    ready = t;
+    hasReady = 1;
+    pthread_cond_signal( &isReady );
+    pthread_mutex_unlock( &lock );
+}
+
+const unsigned *Lower_Take( int *w, int *h, int part[4] )
+{
+    made_t  *t;
+    int     has;
+
+    pthread_mutex_lock( &lock );
+    has = hasReady;
+    if ( has ) {
+        t = taken;
+        taken = ready;
+        ready = t;
+        hasReady = 0;
+    }
+    pthread_mutex_unlock( &lock );
+    *w = taken->w;
+    *h = taken->h;
+    part[0] = taken->changed.x0;
+    part[1] = taken->changed.y0;
+    part[2] = taken->changed.x1 - taken->changed.x0;
+    part[3] = taken->changed.y1 - taken->changed.y0;
+    return has ? taken->dots : NULL;
+}
+
+int Lower_Wait( unsigned milliseconds )
+{
+    struct timespec until;
+    int             has;
+
+    clock_gettime( CLOCK_REALTIME, &until );
+    until.tv_sec += milliseconds / 1000;
+    until.tv_nsec += milliseconds % 1000 * 1000000;
+    until.tv_sec += until.tv_nsec / 1000000000;
+    until.tv_nsec %= 1000000000;
+    pthread_mutex_lock( &lock );
+    if ( !hasReady ) {
+        pthread_cond_timedwait( &isReady, &lock, &until );
+    }
+    has = hasReady;
+    pthread_mutex_unlock( &lock );
+    return has;
+}
+
+/* ===== At each picture of the game ===== */
+
+static const lowerPage_t    *page;              // that is being made, or has been
+static int                  isMaking, isShown;  // steps are left; there is a complete picture
+static unsigned             madeKey;            // of the one being made or the last
+static unsigned             doneAt;             // when that was complete, or found to be as it should be
+static unsigned             placed;             // the number of whoever moves on it, as it was handed over
+static unsigned             placedAt;           // when that was
+static unsigned             stir;
+static int                  stirredAt;          // the vertical blank since when there has been nothing new
+static int                  darker;             // 0, 1 half, 2 black
+static const char           *shotPath;
+static int                  shotIsNow;          // of what goes to the screen in this frame, without completing the page for it
+static unsigned             longest, steps, all;        // of the steps, in microseconds: for the log
+
+static const lowerPage_t *WantedPage( void )
+{
+    if ( !Program_IsPlayed() || Screen_ShowsFilm() ) {
+        return &lowerTitlePage;
+    }
+    return Lower_Scene() == LOWER_BATTLE ? &lowerBattlePage : &lowerFieldPage;
+}
+
+static void DarkenShare( const void *on, int who, int row, int end )
+{
+    int     at;
+
+    (void)on;
+    (void)who;
+    for ( at = row * making->w; at < end * making->w; at++ ) {
+        making->dots[at] = darker == 2 ? 0 : making->dots[at] >> 1 & 0x7F7F7F;
+    }
+}
+
+static void Show( void )
+{
+    static unsigned count;
+
+    if ( darker ) {
+        Rows_Do( DarkenShare, NULL, making->h, 64 );
+        making->has.number = 0;
+    }
+    if ( shotPath ) {
+        Screen_WritePicture( shotPath, making->dots, making->w, making->h );
+        shotPath = NULL;
+    }
+    HandOver();
+    if ( ++count % 256 == 0 ) {
+        Log_Print( LOG_SYS, "second screen, picture %u: of the last 256 a step took %u us, the longest %u", count, all / steps, longest );
+        longest = steps = all = 0;
+    }
+}
+
+static void Finish( void )
+{
+    if ( !page->Put ) {
+        making->has.number = 0;
+        Show();
+    }
+    isMaking = 0;
+    isShown = 1;
+    doneAt = Clock_Microseconds();
+}
+
+static void Count( unsigned began )
+{
+    unsigned took = Clock_Microseconds() - began;
+
+    longest = took > longest ? took : longest;
+    all += took;
+    steps++;
+}
+
+static void Step( const lowerSheet_t *to )
+{
+    unsigned    began = Clock_Microseconds();
+    lowerStep_t result = page->Step( to );
+
+    if ( result == STEP_DONE ) {
+        Finish();
+    } else if ( result == STEP_GIVEN_UP ) {
+        isMaking = 0;
+        madeKey = 0;
+    }
+    Count( began );
+}
+
+// Whoever moves on it, in every frame.
+static void Move( const lowerSheet_t *to, unsigned now )
+{
+    unsigned sum, began = Clock_Microseconds();
+
+    if ( !page->Put || !isShown || ( now - placedAt < MOVE_LEAST && !shotPath ) ) {
+        return;
+    }
+    sum = Lower_Sum( page->Place( to ), &darker, sizeof( darker ) );
+    if ( sum != placed || shotPath ) {
+        placed = sum;
+        placedAt = now;
+        page->Put( to, &making->has );
+        Show();
+        Count( began );
+    }
+}
+
+// One step of the page, or a look whether there is to be another one.
+static void Make( const lowerSheet_t *to, unsigned now, int blank )
+{
+    int         isAll = shotPath && !( shotIsNow && page->Put );
+    unsigned    key, stirs;
+
+    if ( !isMaking ) {
+        if ( !isAll && isShown && now - doneAt < page->pause ) {
+            return;
+        }
+        key = Lower_Sum( page->Key( to ), &to->w, 2 * sizeof( int ) );
+        stirs = page->Stir ? page->Stir() : key;
+        if ( stirs != stir ) {
+            stir = stirs;
+            stirredAt = blank;
+            darker = 0;
+        }
+        darker = blank - stirredAt > HALF_FOR && !LowerBattle_HasMenu() ? 2 : blank - stirredAt > LIGHT_FOR && !darker ? 1 : darker;
+        key += page->Put ? 0 : darker;
+        doneAt = now;
+        if ( !isAll && isShown && key == madeKey ) {
+            return;
+        }
+        madeKey = key;
+        isMaking = 1;
+        page->Begin( to );
+    }
+    do {
+        Step( to );
+    } while ( isAll && isMaking );
+}
+
+static void Frame( void )
+{
+    static int          wasOn, lastW, lastH;
+    const lowerPage_t   *wanted;
+    lowerSheet_t        to;
+    unsigned            now = Clock_Microseconds();
+    int                 blank = Clock_HostVBlanks();
+
+    lowerTakes = Lower_IsOn();
+    if ( Input_IsHeld() ) {
+        stirredAt = blank;
+        darker = 0;
+    }
+    if ( !Lower_IsOn() ) {
+        if ( wasOn ) {
+            wasOn = isMaking = isShown = 0;
+            LowerMap_Forget();
+            LowerBattle_Forget();
+        }
+        return;
+    }
+    wasOn = 1;
+    to.w = wantedW;
+    to.h = wantedH;
+    if ( to.w != lastW || to.h != lastH ) {     // another screen
+        lastW = to.w;
+        lastH = to.h;
+        LowerMap_Forget();
+        LowerBattle_Forget();
+        isShown = 0;
+    }
+    if ( to.w < SIDE_LEAST || to.h < SIDE_LEAST || ( making->w != to.w || making->h != to.h || !making->room ) ) {
+        isMaking = 0;
+        if ( to.w < SIDE_LEAST || to.h < SIDE_LEAST || !MakeRoom( making, to.w, to.h ) ) {
+            return;
+        }
+    }
+    to.dots = making->dots;
+    to.by = to.w / UNITS_W < to.h / UNITS_H ? to.w / UNITS_W : to.h / UNITS_H;
+    to.by = to.by < 1 ? 1 : to.by;
+    wanted = WantedPage();
+    if ( wanted != page ) {
+        page = wanted;
+        isMaking = isShown = 0;
+    }
+    Make( &to, now, blank );
+    Move( &to, now );
+}
+
+void Lower_Frame( void )
+{
+    Port_Apart( Frame );
+    LowerMap_EndFrame();
+}
+
+void Lower_WriteShot( const char *path, int isNow )
+{
+    shotPath = Lower_IsOn() ? path : NULL;
+    shotIsNow = isNow;
+}
+
+int Lower_HasShot( void )
+{
+    return !shotPath;
+}
+
+void Lower_TakenUp( void )
+{
+    page = NULL;
+    LowerMap_Forget();
+    LowerBattle_Forget();
+}
+
+/* ===== The menu of a battle ===== */
+
+int Lower_WantsList( void )
+{
+    return Lower_IsOn() && Program_IsPlayed() && Lower_Scene() == LOWER_BATTLE;
+}
+
+void Lower_TakeList( void )
+{
+    if ( windowsNoted && Lower_WantsList() ) {
+        unsigned began = Clock_Microseconds();
+
+        Port_Apart( LowerBattle_Take );
+        Count( began );
+    }
+}

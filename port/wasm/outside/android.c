@@ -2,6 +2,7 @@
 //
 // - A question to a server. Android has no curl for apps, but Java's own way, which goes by the system's certificates.
 // - The app's page for the disc image, the saves and the log, over the game.
+// - A second display below the game, as the AYN Thor has it: whether there is one, and a picture for it.
 // - How the game ended. The game has a process of its own, and when that is gone Android shows the app's page again, which looks into a file for the
 //   reason: a text, or nothing when the player has ended it. So the message also comes when the program has faulted, for writing a file is all that is wanted then.
 //
@@ -91,6 +92,72 @@ void w2c_env_Host_ShowFiles( struct w2c_env *unused )
             ( *app.java )->CallVoidMethod( app.java, app.activity, show );
         }
         App_Leave( &app );
+    }
+}
+
+/* ===== The second display (Second.java) ===== */
+
+// Both are called by one thread of the program and no other (port/sys/window.c).
+
+void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
+{
+    app_t       app;
+    jmethodID   ask;
+    jint        size = 0;
+
+    if ( App_Enter( &app ) ) {
+        ask = Method( &app, "secondSize", "(Z)I" );
+        if ( ask ) {
+            size = ( *app.java )->CallIntMethod( app.java, app.activity, ask, (jboolean)( wanted != 0 ) );
+        }
+        App_Leave( &app );
+    }
+    Word( w ) = size >> 16;
+    Word( h ) = size & 0xFFFF;
+}
+
+// Java's pictures have red first and are not to be seen through. 1: it wants all of the picture.
+static int ShowPart( const u32 *from, u32 w, u32 h, u32 left, u32 top, u32 across, u32 down )
+{
+    static u32  *turned;
+    static u32  room;
+    app_t       app;
+    jmethodID   show;
+    jobject     bytes;
+    int         wantsAll = 0;
+    u32         i, k;
+
+    if ( room < across * down ) {
+        free( turned );
+        turned = malloc( across * down * sizeof( *turned ) );
+        room = turned ? across * down : 0;
+    }
+    if ( !room || !App_Enter( &app ) ) {
+        return 0;
+    }
+    for ( k = 0; k < down; k++ ) {
+        const u32   *line = &from[( top + k ) * w + left];
+        u32         *to = &turned[k * across];
+
+        for ( i = 0; i < across; i++ ) {
+            to[i] = 0xFF000000 | ( line[i] & 0xFF ) << 16 | ( line[i] & 0xFF00 ) | ( line[i] >> 16 & 0xFF );
+        }
+    }
+    show = Method( &app, "showSecond", "(Ljava/nio/ByteBuffer;IIIIII)Z" );
+    bytes = ( *app.java )->NewDirectByteBuffer( app.java, turned, (jlong)across * down * sizeof( *turned ) );
+    if ( show && bytes ) {
+        wantsAll = ( *app.java )->CallBooleanMethod( app.java, app.activity, show, bytes, (jint)w, (jint)h, (jint)left, (jint)top, (jint)across, (jint)down );
+    }
+    App_Leave( &app );
+    return wantsAll;
+}
+
+void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h, u32 part )
+{
+    const u32   *of = At( part );
+
+    if ( of[2] && of[3] && ShowPart( At( dots ), w, h, of[0], of[1], of[2], of[3] ) ) {
+        ShowPart( At( dots ), w, h, 0, 0, w, h );
     }
 }
 

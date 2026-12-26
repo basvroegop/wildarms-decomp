@@ -1,0 +1,17 @@
+# start.play -- without --skip-intro: the logos, the film and the title      name=PATH
+include port/tests/start/names.play
+wait 60
+shot-lower $name-logos-lower.png
+shot $name-logos.png
+program opening max 900
+until step == 129 max 60
+wait 60
+shot-lower $name-film-lower.png
+shot $name-film.png
+press start
+until step == 0 max 60
+until bright == 128 max 120
+wait 10
+shot-lower $name-title-lower.png
+shot $name-title.png
+stop

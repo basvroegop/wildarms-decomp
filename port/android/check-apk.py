@@ -97,6 +97,11 @@ def check_java(dex, paths):
             if long_name not in data and not (name.encode() + b'\0' in data and form.encode() + b'\0' in data):
                 wrong.append(owner + '.' + name + form)
     say(count and not wrong, 'the %d Java methods in C are there in C' % count, ' '.join(wrong))
+    if 'zigtest' not in APK.name:                       # the other way round, port/wasm/outside/android.c
+        game = text.split("'Lapp/holmcross/Game;'", 1)[-1].split('Class descriptor', 1)[0]
+        asked = re.findall(r'Method\( &?app, "(\w+)", "(\S+)" \)', Path('port/wasm/outside/android.c').read_text())
+        lost = [name for name, form in asked if not re.search(r"name\s+: '%s'\s+type\s+: '%s'\s+access\s+: 0x\w+ \(PUBLIC" % (name, re.escape(form)), game)]
+        say(asked and not lost, 'the %d Java methods that our C calls are there in Java' % len(asked), ' '.join(lost))
 
 
 def check_verify(dex, folder):

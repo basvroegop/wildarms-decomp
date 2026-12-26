@@ -5,7 +5,8 @@
 // uses rows 8 to 231 and leaves the others black. Nor is there room for those: the two pictures would overlap. So with a wider
 // picture (the option "Aspect ratio"), or with those rows filled ("Black strips"), everything that is drawn into the picture is
 // drawn a second time into rows of the port's own, below the console's 512, with up to 128 columns more on each side
-// (port/psyq/wide.c), and the window shows that. So it is when the field is seen from nearer or farther (port/psyq/zoomed.c). The console's video memory stays what it is without the options, dot for dot,
+// (port/psyq/wide.c), and the window shows that. So it is when the field is seen from nearer or farther (port/psyq/zoomed.c), or
+// the menu of a battle is only on the second screen (lower.c). The console's video memory stays what it is without the options, dot for dot,
 // and the game reads only that.
 //
 // This file has the stage itself: how wide it is, and how it follows what the game loads into its picture, clears in it and
@@ -22,6 +23,7 @@ int         stripsFilled;
 int         tallBy;
 int         fieldZoom = ZOOM_USUAL, worldZoom = ZOOM_USUAL;
 int         stageOn;
+int         windowsNoted;
 int         windowsInMiddle;
 int         sidesRunning;
 unsigned    sidesTook;
@@ -53,7 +55,7 @@ static int Wanted( void )
 
 int Stage_Follow( void )
 {
-    int more = Wanted(), taller = stripsFilled ? STRIP : 0, on = more || taller || fieldZoom != ZOOM_USUAL || worldZoom != ZOOM_USUAL;
+    int more = Wanted(), taller = stripsFilled ? STRIP : 0, on = more || taller || fieldZoom != ZOOM_USUAL || worldZoom != ZOOM_USUAL || lowerTakes;
 
     if ( more == wideBy && taller == tallBy && on == stageOn ) {
         return 0;

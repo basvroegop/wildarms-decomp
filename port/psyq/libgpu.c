@@ -18,6 +18,7 @@
 #include "between.h"
 #include "middle.h"
 #include "state.h"
+#include "../include/lower.h"
 #include "../game/idle.h"
 
 #define TAG_END         0xFFFFFF
@@ -600,6 +601,63 @@ static void DrawList( void )
     }
 }
 
+/* ===== A part of the list once more ===== */
+
+static drawState_t          listBegan;          // the state before the list was drawn
+static unsigned short       (*into)[VRAM_W];
+static int                  (*isWanted)( const u_long *word );
+
+static void DrawWanted( const u_long *word, int length )
+{
+    int code = *word >> 24;
+
+    if ( code >= 0xE1 ) {
+        SetState( *word );
+        return;
+    }
+    if ( code < 0x20 || code >= 0x80 ) {
+        return;
+    }
+    if ( isWanted( word ) ) {
+        Raster_DrawApart( into, word, length );
+    }
+    if ( code < 0x40 && ( code & 4 ) ) {        // a polygon's texture page stays for what comes after it
+        draw.mode = ( draw.mode & ~0x9FF ) | ( word[4 + ( code >> 4 & 1 )] >> 16 & 0x9FF );
+    }
+}
+
+// The primitives of the list just drawn that "wanted" says yes to, by the console's rules into another video memory, for the second screen
+// (port/sys/lowerbattle.c). Between Windows_Entry and Windows_EndFrame, so that it is known which window each belongs to.
+void List_DrawInto( unsigned short (*memory)[VRAM_W], int (*wanted)( const u_long *word ) )
+{
+    drawState_t     before = draw;
+    const u_long    *tag = list;
+    int             seen;
+
+    draw = listBegan;
+    into = memory;
+    isWanted = wanted;
+    for ( seen = 0; seen < 100000; seen++ ) {
+        if ( *tag >> 24 ) {
+            Windows_Packet( tag );
+            List_CopyPacket( tag, DrawWanted );
+        } else {
+            Windows_Entry( tag );
+        }
+        if ( ( *tag & 0xFFFFFF ) == TAG_END ) {
+            break;
+        }
+        tag = TagAddress( *tag );
+    }
+    draw = before;
+}
+
+void List_Origin( int *x, int *y )
+{
+    *x = listBegan.ofsX;
+    *y = listBegan.ofsY;
+}
+
 static void DrawFrame( void )
 {
     unsigned start = Clock_Microseconds() - sidesTook, worked = Clock_Worked() - sidesTook, took, added;     // the sides are part of the drawing
@@ -619,6 +677,7 @@ static void DrawFrame( void )
     Between_NextList( list );
     Wide_BeginFrame();
     Middle_BeginList();
+    listBegan = draw;
     DrawList();
     Idle_TakeOut();
     Laid_EndList();
@@ -626,7 +685,9 @@ static void DrawFrame( void )
     worked = Clock_Worked();
     Middle_EndList( Clock_Microseconds() - start );
     Between_ListDrawn();
+    Lower_TakeList();
     Wide_EndFrame();
+    windowsNoted = stageOn || Lower_WantsList();       // for the next one
     took = Clock_Microseconds() - start - added;
     Log_Print( LOG_GPU, "DrawOTag( %p ): %d tags, %d packets, %d primitives", list, tags, packets, commands );
     added += Clock_Drag( worked );
@@ -707,4 +768,4 @@ DISPENV *PutDispEnv( DISPENV *env )
 STATE_PART( 1, draw, display, displayOn );
 STATE_CONSOLE( 1, drawSyncCallback );
 STATE_OUT( "of one drawing, for messages", packets, commands, badPackets, list, tags );
-STATE_OUT( "used at once", telling );
+STATE_OUT( "used at once", telling, listBegan, into, isWanted );

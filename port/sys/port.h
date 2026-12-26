@@ -31,10 +31,12 @@ typedef enum {
     LOG_MID,                // the shapes of a battle found again in the next picture
     LOG_PRIM,               // every primitive drawn: a lot
     LOG_DOTS,               // a sum of every picture of the game's
+    LOG_PRESS,              // every button: on together with LOG_PAD, but not in a player's log
     LOG_COUNT
 } logKind_t;
 
 int  Log_SetKinds( const char *list );              // "cd,gpu" or "all"; 0 when a name is unknown
+void Log_LeaveOut( logKind_t kind );
 int  Log_On( logKind_t kind );
 void Log_Print( logKind_t kind, const char *format, ... ) __attribute__(( format( printf, 2, 3 ) ));
 void Log_Always( const char *format, ... ) __attribute__(( format( printf, 1, 2 ) ));
@@ -151,8 +153,7 @@ void SetMenu_AskNow( void );                        // the same, but not even fo
 void SetMenu_Write( unsigned *dots, int w, int h, int x, int y, int by, const char *text );
 void SetMenu_WriteIn( unsigned *dots, int w, int h, int x, int y, int by, int letters, const char *text );  // in another colour:
 enum { LETTERS_WHITE = 1, LETTERS_DONE = 4 };       // the game's numbers for them
-int  SetMenu_WriteSymbol( unsigned *dots, int w, int h, int x, int y, int by, int symbol );    // of a button (SYMBOL_ below); its width
-int  SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number );    // of any (Input_ButtonOf)
+int  SetMenu_WriteButton( unsigned *dots, int w, int h, int x, int y, int by, int number );    // of a button (Input_ButtonOf); its width
 
 /* ===== Holding the game for them (pause.c) ===== */
 
@@ -390,11 +391,20 @@ void Leave_Finish( void );                          // waits until that state is
 
 int  Input_ParsePresses( const char *list );        // --press=FRAME:BUTTON[*FRAMES],...; 0 when it is wrong
 void Input_SetHeld( unsigned buttons );             // from the window's thread: what is held now
+int  Input_IsHeld( void );                          // any button of the window's, now
 unsigned Input_Buttons( int port );
 void Input_IgnoreHeld( void );                      // what is held now does not count until it has been let go
 void Input_HeedHeld( void );                        // and this takes it back
 unsigned Input_ButtonByName( const char *name, int length );    // 0 when there is none
 // The buttons by numbers from 1 on: up to 12 those of the game's "Controller Config." (L3 and R3 are 10 and 11), then the ones above.
+#define NUMBER_L2           1
+#define NUMBER_R2           2
+#define NUMBER_L1           3
+#define NUMBER_R1           4
+#define NUMBER_TRIANGLE     5
+#define NUMBER_CIRCLE       6
+#define NUMBER_CROSS        7
+#define NUMBER_SQUARE       8
 #define NUMBER_SELECT       9
 #define NUMBER_L3           10
 #define NUMBER_R3           11
@@ -611,6 +621,8 @@ extern int  tallBy;                                 // STRIP with it, in force; 
 extern int  fieldZoom, worldZoom;                   // the settings: how near the field's view is, and the world map's (ZOOM_*, port/game/zoom.c)
 extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
 extern int  stageOn;                                // the window shows the stage: one of these is in force
+extern int  windowsNoted;                           // before.S writes down which window the game draws (port/game/windows.c)
+extern int  lowerTakes;                             // a battle's windows are on the second screen alone (lower.c)
 // The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
 #define ZOOM_USUAL          2
 
@@ -744,6 +756,34 @@ void HpBars_Frame( void );                          // the game waits for the sc
 void HpBars_NextPicture( void );                    // the screen gets the picture of the frame before
 void HpBars_Draw( unsigned *dots, int row, int w, int h, int more, int by, int isBetween );
 void HpBars_TakenUp( void );                        // another game is taken up
+
+// What the bars tell of a fighter, for the second screen: the number of the figure as in port/include/enemies.h. The HP are as late as the bar.
+typedef struct {
+    int     isThere, hasFallen;                     // it takes part in the battle; one of the party who lies there
+    int     hasBar, hasNumber;                      // as the settings are, the player may see how much is left, and in numbers. The party's always
+    int     hp, maxHp;
+    float   part;                                   // that the bar shows
+    int     weak;                                   // a bit for each mark (weakmarks.h)
+} hpTold_t;
+
+const hpTold_t *HpBars_Told( int figure );
+unsigned HpBars_Colour( float part, int isUpper );  // of a bar: 0xRRGGBB, its upper half or its lower one
+
+/* ===== The second screen (lower.c) ===== */
+
+extern int  secondScreen;                           // the setting
+void Lower_Frame( void );                           // the game waits for the screen. After MiniMap_Frame and HpBars_Frame
+int  Lower_IsOn( void );                            // there is one, and it is used
+int  Lower_IsPossible( void );                      // there is one: the settings menu has its line
+int  Lower_ParseSize( const char *text );           // --second=1240x1080: there is one of that size; 0 when it is wrong
+void Lower_WriteShot( const char *path, int isNow );        // for tests: the picture of the next frame, with all that is new on it; isNow: as it goes to the screen,
+int  Lower_HasShot( void );                         // and whether that has been written
+void Lower_TakenUp( void );                         // another game is taken up
+void Lower_SetSize( int w, int h );                 // window.c: of the screen there is now, 0: there is none
+void Lower_GetSize( int *w, int *h );
+// window.c: the newest picture, w x h of 0xRRGGBB; NULL when that has been taken. It stays until the next call. part: x, y, w, h of what is new since the last one
+const unsigned *Lower_Take( int *w, int *h, int part[4] );
+int  Lower_Wait( unsigned milliseconds );           // window.c: until there is one, or so long
 
 /* ===== "Settings" and "Save states" on the title and where a save is chosen (startline.c) ===== */
 
