@@ -6,6 +6,7 @@
 #include <string.h>
 #include "build.h"
 #include "find.h"
+#include "installed.h"
 #include "../sys/places.h"
 
 #define MOST_SECONDS    8
@@ -29,6 +30,7 @@ static struct {
     char        likely[PATH_MOST];              // of the right size, but its name says nothing of the game
     double      begun;
     char        download[PATH_MOST], game[PATH_MOST];
+    int         mayAsk;
 } find;
 
 void Find_Join( char *to, const char *folder, const char *name )
@@ -45,8 +47,15 @@ static int IsOver( void )
 
 static void Add( const char *path, int deep )
 {
-    folder_t *folder = malloc( sizeof( *folder ) + strlen( path ) + 1 );
+    folder_t *folder;
 
+    if ( !find.mayAsk && Desktop_Asks( path ) ) {
+        System_Lock( find.lock );
+        find.found.left = 1;
+        System_Unlock( find.lock );
+        return;
+    }
+    folder = malloc( sizeof( *folder ) + strlen( path ) + 1 );
     folder->next = NULL;
     folder->deep = deep;
     strcpy( folder->path, path );
@@ -114,29 +123,19 @@ static void LookAt( const char *name, void *data )
 // The place that an older game was told: the last line of its disc.txt.
 static void LookAtRemembered( void )
 {
-    static const char *const    files[] = { DISC_FILE, "Holmcross.app/Contents/Resources/disc.txt" };
-    char                        path[PATH_MOST], text[2 * PATH_MOST], message[1000], *line;
+    static const char *const    files[] = { DISC_FILE, "Holmcross.app/Contents/Resources/" DISC_FILE };
+    char                        path[PATH_MOST], disc[PATH_MOST], message[1000];
     unsigned                    i;
 
     for ( i = 0; i < 2; i++ ) {
-        file_t  *file;
-        int     size;
-
         Find_Join( path, find.game, files[i] );
-        file = System_Open( path, 0, 0 );
-        if ( !file ) {
+        if ( !Installed_LastLine( path, disc ) ) {
             continue;
         }
-        size = System_Read( file, text, sizeof( text ) - 1 );
-        System_Close( file );
-        text[size > 0 ? size : 0] = 0;
-        text[strcspn( text, "\r" )] = 0;
-        while ( *text && text[strlen( text ) - 1] == '\n' ) {
-            text[strlen( text ) - 1] = 0;
-        }
-        line = strrchr( text, '\n' ) ? strrchr( text, '\n' ) + 1 : text;
-        if ( *line && *line != '#' && strlen( line ) < PATH_MOST && Build_DiscLooksRight( line, message, sizeof( message ) ) ) {
-            Take( line );
+        if ( !find.mayAsk && Desktop_Asks( disc ) ) {
+            find.found.left = 1;
+        } else if ( Build_DiscLooksRight( disc, message, sizeof( message ) ) ) {
+            Take( disc );
         }
     }
 }
@@ -145,6 +144,7 @@ static void Run( void *data )
 {
     static place_t  places[MOST_PLACES];
     char            path[PATH_MOST];
+    folder_t        *next;
     int             i, count = Desktop_Places( places, MOST_PLACES );
 
     LookAtRemembered();
@@ -181,16 +181,28 @@ static void Run( void *data )
     if ( !*find.found.disc && *find.likely ) {
         Take( find.likely );
     }
+    for ( ; find.first; find.first = next ) {
+        next = find.first->next;
+        free( find.first );
+    }
     System_Lock( find.lock );
     find.found.runs = 0;
     System_Unlock( find.lock );
 }
 
-void Find_Start( const char *download, const char *game )
+void Find_Start( const char *download, const char *game, int mayAsk )
 {
-    find.lock = System_MakeLock();
+    if ( find.found.runs ) {
+        return;
+    }
+    if ( !find.lock ) {
+        find.lock = System_MakeLock();
+    }
     find.last = &find.first;
-    find.found.runs = 1;
+    find.waiting = 0;
+    *find.likely = 0;
+    find.found = (found_t){ .runs = 1 };
+    find.mayAsk = mayAsk;
     find.begun = System_Now();
     snprintf( find.download, PATH_MOST, "%s", download );
     snprintf( find.game, PATH_MOST, "%s", game );

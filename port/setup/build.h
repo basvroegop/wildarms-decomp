@@ -12,6 +12,7 @@ typedef struct {
     const char  *disc;                          // the disc image, or its .cue; NULL: the game is not tried out
     int         copyDisc;                       // the disc image is copied to the game's folder; else the game remembers where it lies
     int         jobs;                           // programs at a time; 0: as many as the machine has processors and memory for
+    int         overNewer;                      // the player knows that a newer game is there, and wants this one all the same
     int         keep;                           // the folder where it was built stays as it is, for who looks for a fault
 } order_t;
 
@@ -21,7 +22,7 @@ typedef enum {
     STAGE_UNPACK,
     STAGE_BUILD,                                // the only one of some length
     STAGE_TEST,                                 // the game plays without a window, and its pictures are compared
-    STAGE_PLACE                                 // from here on the older game is touched
+    STAGE_PLACE                                 // from here on a game that is there already is touched
 } stage_t;
 
 typedef enum { BUILD_RUNS, BUILD_DONE, BUILD_FAILED, BUILD_STOPPED } result_t;
@@ -53,7 +54,7 @@ void        Build_FindDisc( const char *path, char *to );               // the w
 
 // Whether the game may go to a folder: not to one of the system's, whoever Setup is run by. 1, or 0 with why in "message".
 int         Build_FolderLooksRight( const char *path, char *message, int size );
-int         Build_HasGame( const char *folder );                        // an older one is there
+int         Build_ReadVersion( const char *download, char *to, int size );     // of the game that this download builds
 
 #define GAME_FOLDER     "Holmcross"                                     // what the folder of the game is called where the player leaves that to Setup
 #define DISC_BYTES      637163856LL

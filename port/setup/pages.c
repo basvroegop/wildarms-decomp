@@ -1,7 +1,7 @@
 // pages.c -- the pages of Setup's window: what goes where, choosing a file or a folder, the building, and how it ended
 //
-// The first page has all there is to choose, and has chosen already what it could: a player with a disc image in a usual place only has to say "Build". Room for more is
-// there: an older game in the folder is known (Build_HasGame), and to update, repair or remove it would be further buttons beside "Build" (port/STUDY-INSTALLER.md, lane 4).
+// The first page has all there is to choose, and has chosen already what it could: a player with a disc image in a usual place only has to say "Build". It knows
+// a game that is there already: the same building is called "Update" or "Repair" then, by its version, and it can be removed (installed.h).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +9,7 @@
 #include "desktop.h"
 #include "draw.h"
 #include "find.h"
+#include "installed.h"
 #include "pages.h"
 #include "ui.h"
 
@@ -16,10 +17,10 @@
 #define MOST_ENTRIES    5000
 #define MOST_BEFORE     40                      // folders to go back to
 
-enum { PAGE_HOME, PAGE_BROWSE, PAGE_WORK, PAGE_DONE, PAGE_FAILED };
+enum { PAGE_HOME, PAGE_BROWSE, PAGE_WORK, PAGE_DONE, PAGE_FAILED, PAGE_REMOVE, PAGE_REMOVED };
 
 enum {                                          // of all that can be pressed
-    ID_DISC = 1, ID_GAME, ID_LEAVE, ID_COPY, ID_BUILD, ID_QUIT, ID_USE, ID_CANCEL, ID_STOP, ID_GO_ON, ID_REALLY, ID_PLAY, ID_ENTRY, ID_SHOW, ID_CLOSE, ID_BACK, ID_OK,
+    ID_DISC = 1, ID_GAME, ID_LEAVE, ID_COPY, ID_BUILD, ID_QUIT, ID_USE, ID_CANCEL, ID_STOP, ID_GO_ON, ID_REALLY, ID_PLAY, ID_ENTRY, ID_SHOW, ID_CLOSE, ID_BACK, ID_OK, ID_FIND, ID_REMOVE, ID_TICK, ID_NO, ID_YES,
     ID_PLACE = 100, ID_ENTRIES = 1000
 };
 
@@ -30,15 +31,19 @@ typedef struct {
 } entry_t;
 
 typedef enum { ENTRY_NOT, ENTRY_RUNS, ENTRY_IS_OVER } making_t;
+typedef enum { ASK_NOT, ASK_STOP, ASK_STOPPING, ASK_NEWER } asking_t;       // ASK_STOPPING: it was said, and nothing lies over the page any more
 
 static struct {
-    int         page, isOver, isAsking;
+    int         page, isOver;
+    asking_t    isAsking;
     char        download[PATH_MOST], beside[PATH_MOST];
     char        disc[PATH_MOST], game[PATH_MOST];
-    int         copyDisc, jobs, keep;
+    int         copyDisc, overNewer, jobs, keep;
     int         hasDisc, isFound;               // by itself
+    int         wasOffered;                     // "Find it"
+    char        version[32];                    // of what this Setup builds
     char        folderWrong[1000];              // why the game cannot go there; empty: it can
-    int         hasGame;
+    version_t   there;                          // the game that is in the folder already
     long long   freeBytes;
     char        failed[2000];                   // why the building has
     char        message[2000];                  // lies over the page until the player has read it
@@ -67,6 +72,12 @@ static struct {                                 // PAGE_WORK and after it
     making_t    making;
     char        said[1000];
 } work;
+
+static struct {                                 // PAGE_REMOVE and PAGE_REMOVED
+    char        game[PATH_MOST], data[PATH_MOST];
+    plan_t      plan;
+    int         withDisc, isFolderLeft;
+} removal;
 
 /* ===== For all pages ===== */
 
@@ -135,7 +146,7 @@ static void LookAtFolder( void )
 {
     char path[PATH_MOST];
 
-    now.hasGame = Build_HasGame( now.game );
+    Installed_Version( now.game, &now.there );
     *now.folderWrong = 0;
     Build_FolderLooksRight( now.game, now.folderWrong, sizeof( now.folderWrong ) );
     // the disk of the last folder that is there
@@ -153,9 +164,11 @@ static void LookAtFolder( void )
 // The game gets a folder of its own in the one that was chosen, unless that is one already.
 static void GameFolderIn( const char *folder, char *to )
 {
-    const char *name = strrchr( folder, '/' );
+    const char  *name = strrchr( folder, '/' );
+    version_t   version;
 
-    if ( Build_HasGame( folder ) || ( name && !strcmp( name + 1, GAME_FOLDER ) ) ) {
+    Installed_Version( folder, &version );
+    if ( version.isThere || ( name && !strcmp( name + 1, GAME_FOLDER ) ) ) {
         snprintf( to, PATH_MOST, "%s", folder );
     } else {
         Find_Join( to, folder, GAME_FOLDER );
@@ -202,7 +215,30 @@ static void Card( float y, const char *title )
 
 static void OpenBrowse( int forFolder );
 
-static void StartBuild( void )
+// The disc image: 0 as nothing has been found yet, or it has not been looked for everywhere.
+static found_t found;
+
+static void OpenRemove( void )
+{
+    char why[PATH_MOST + 1000];
+
+    snprintf( removal.game, sizeof( removal.game ), "%s", now.game );
+    Desktop_DataFolder( removal.data );
+    removal.withDisc = 0;
+    if ( *now.folderWrong || !Installed_Plan( removal.game, &removal.plan, why, sizeof( why ) ) ) {
+        Message( *now.folderWrong ? now.folderWrong : why, ID_REMOVE );
+        return;
+    }
+    GoTo( PAGE_REMOVE, ID_NO );
+}
+
+// 0: the same, 1: the game there is newer, -1: older, or it does not say
+static int CompareGames( void )
+{
+    return Installed_Compare( now.there.version, now.version );
+}
+
+static void StartBuild( int isAsked )
 {
     if ( !now.hasDisc ) {
         Message( "Please choose the disc image first: the .bin file of your own disc of Wild Arms, the American release.", ID_DISC );
@@ -212,7 +248,13 @@ static void StartBuild( void )
         Message( now.folderWrong, ID_GAME );
         return;
     }
-    work.order = (order_t){ .download = now.download, .game = now.game, .disc = now.disc, .copyDisc = now.copyDisc && !IsDiscInside(), .jobs = now.jobs, .keep = now.keep };
+    if ( now.there.isThere && CompareGames() > 0 && !isAsked && !now.overNewer ) {
+        now.isAsking = ASK_NEWER;
+        Ui_Focus( ID_NO );
+        return;
+    }
+    work.order = (order_t){ .download = now.download, .game = now.game, .disc = now.disc, .copyDisc = now.copyDisc && !IsDiscInside(), .jobs = now.jobs,
+                             .overNewer = isAsked || now.overNewer, .keep = now.keep };
     work.build = Build_Start( &work.order );
     Build_Look( work.build, &work.progress );
     work.making = ENTRY_NOT;
@@ -222,15 +264,14 @@ static void StartBuild( void )
 static int DrawHome( void )
 {
     float   left = Left(), wide = Wide(), room = wide - 40 - 160;
-    char    text[300];
-    int     moves = 0;
+    char    text[400];
+    int     moves = 0, mayFind = 0;
 
-    Title( "Holmcross Setup", "Builds Holmcross, a native port of Wild Arms (USA), on this computer, out of your own disc." );
+    snprintf( text, sizeof( text ), "Builds Holmcross %s, a native port of Wild Arms (USA), on this computer, out of your own disc.", now.version );
+    Title( "Holmcross Setup", text );
 
     Card( 104, "Disc image" );
     if ( !now.hasDisc ) {
-        static found_t found;
-
         Find_Look( &found );
         if ( *found.disc ) {
             strcpy( now.disc, found.disc );
@@ -239,13 +280,17 @@ static int DrawHome( void )
                 Ui_Focus( ID_BUILD );
             }
         } else if ( found.runs ) {
-            snprintf( text, sizeof( text ), "Looking for it in the usual places... (%d folders)", found.looked );
-            Draw_Text( left + 20, 104 + 32, 18, INK, text );
+            Draw_Text( left + 20, 104 + 32, 18, INK, "Looking for it in the usual places..." );
             moves = 1;
+        } else if ( found.left ) {
+            mayFind = 1;
+            Draw_Text( left + 20, 104 + 32, 18, INK, "Where is it?" );
         } else {
             Draw_Text( left + 20, 104 + 32, 18, INK_RED, "Not found in the usual places: please choose it." );
         }
-        if ( !now.hasDisc ) {
+        if ( mayFind ) {
+            Draw_Lines( left + 20, 104 + 62, room - 144, 14, INK_PALE, "\"Find it\" looks in Downloads and on drives. The system asks you then whether Setup may." );
+        } else if ( !now.hasDisc ) {
             Draw_Lines( left + 20, 104 + 64, room, 14, INK_PALE, "It is the .bin file of your own disc, the American release: \"Wild Arms (USA).bin\", 637,163,856 bytes." );
         }
     }
@@ -257,13 +302,28 @@ static int DrawHome( void )
     if ( Ui_Button( ID_DISC, left + wide - 160, 104 + 33, 140, 46, "Choose...", BUTTON_PLAIN ) ) {
         OpenBrowse( 0 );
     }
+    if ( mayFind ) {
+        if ( Ui_HasFocus( ID_DISC ) && !now.wasOffered ) {
+            Ui_Focus( ID_FIND );
+            now.wasOffered = 1;                             // only the first time: from there the player goes where they want
+        }
+        if ( Ui_Button( ID_FIND, left + wide - 160 - 144, 104 + 33, 130, 46, "Find it", BUTTON_PLAIN ) ) {
+            Find_Start( now.beside, now.game, 1 );
+            Ui_Focus( ID_DISC );
+            moves = 1;
+        }
+    }
 
     Card( 228, "Folder for the game" );
     DrawPath( left + 20, 228 + 32, room, 18, *now.folderWrong ? INK_RED : INK, now.game );
     if ( *now.folderWrong ) {
         Draw_Text( left + 20, 228 + 64, 14, INK_RED, "This folder belongs to the system. Please choose one of your own." );
-    } else if ( now.hasGame ) {
-        Draw_Lines( left + 20, 228 + 62, room, 14, INK_PALE, "Holmcross is there already. It is replaced when the new one is ready. Saves, settings and what else is in the folder stay as they are." );
+    } else if ( now.there.isThere ) {
+        int by = CompareGames();
+
+        snprintf( text, sizeof( text ), "Holmcross%s%s is there already%s. Saves, settings and what else is in the folder stay as they are.", *now.there.version ? " " : "",
+                  now.there.version, by < 0 ? ", an older one" : by > 0 ? ", and it is newer than this" : ", the same version: \"Repair\" builds it anew" );
+        Draw_Lines( left + 20, 228 + 62, room, 14, by > 0 ? INK_RED : INK_PALE, text );
     } else {
         snprintf( text, sizeof( text ), "It takes 1 GB for some minutes, and 10 MB afterwards%s.", now.copyDisc ? ", and 608 MB for the disc image" : "" );
         if ( now.freeBytes >= 0 ) {
@@ -288,11 +348,15 @@ static int DrawHome( void )
     }
 
     footRight = left + wide;
-    if ( FootButton( ID_BUILD, now.hasGame ? "Build it again" : "Build the game", BUTTON_MAIN ) ) {
-        StartBuild();
+    if ( FootButton( ID_BUILD, !now.there.isThere ? "Build the game" : CompareGames() < 0 ? "Update" : CompareGames() ? "Replace it" : "Repair", BUTTON_MAIN ) ) {
+        StartBuild( 0 );
     }
     if ( FootButton( ID_QUIT, "Quit", BUTTON_PLAIN ) ) {
         now.isOver = 1;
+    }
+    if ( now.there.isThere && FootButton( ID_REMOVE, "Remove...", BUTTON_PLAIN ) ) {
+        OpenRemove();
+        return 1;
     }
     if ( Ui_Back() ) {                                      // once too often is not to be the end
         Ui_Focus( ID_QUIT );
@@ -585,7 +649,7 @@ static int DrawWork( void )
     if ( at->result != BUILD_RUNS ) {
         Build_Close( work.build );
         work.build = NULL;
-        now.isAsking = 0;
+        now.isAsking = ASK_NOT;
         LookAtFolder();
         if ( at->result == BUILD_DONE ) {
             GoTo( PAGE_DONE, ID_PLAY );
@@ -626,10 +690,10 @@ static int DrawWork( void )
     Draw_Path( left, y + 22, wide - 90, 14, INK_PALE, at->doing );
 
     footRight = left + wide;
-    if ( now.isAsking == 2 ) {
+    if ( now.isAsking == ASK_STOPPING ) {
         Draw_Text( left, now.h - 72, 16, INK, "Stopping..." );
     } else if ( FootButton( ID_STOP, "Stop", BUTTON_PLAIN ) || Ui_Back() ) {
-        now.isAsking = 1;
+        now.isAsking = ASK_STOP;
         Ui_Focus( ID_GO_ON );
     }
     Hints( "Stop", NULL );
@@ -719,7 +783,7 @@ static int DrawFailed( void )
     float   left = Left(), wide = Wide(), y = 116;
     char    folder[PATH_MOST];
 
-    Title( "That did not work", now.hasGame ? "The older game is as it was." : "Nothing of the game has been put in its folder." );
+    Title( "That did not work", now.there.isThere ? "The game that was there is as it was." : "Nothing of the game has been put in its folder." );
     y += Draw_Lines( left, y, wide, 17, INK, now.failed ) + 24;
     if ( *work.progress.log && !strstr( work.progress.message, work.progress.log ) ) {
         Draw_Text( left, y, 14, INK_PALE, "What was done is in this file. The names of your folders are not in it, so you can send it when you ask for help:" );
@@ -736,6 +800,105 @@ static int DrawFailed( void )
     }
     if ( FootButton( ID_QUIT, "Quit", BUTTON_PLAIN ) ) {
         now.isOver = 1;
+    }
+    Hints( "Back", NULL );
+    return 0;
+}
+
+/* ===== Removing ===== */
+
+static float Point( float y, const char *title, const char *text, int isPath )
+{
+    float left = Left(), wide = Wide();
+
+    Draw_Text( left + 20, y, 14, INK_PALE, title );
+    if ( isPath ) {
+        DrawPath( left + 20, y + 19, wide - 40, 16, INK, text );
+        return y + 48;
+    }
+    return y + 19 + Draw_Lines( left + 20, y + 19, wide - 40, 16, INK, text ) + 7;
+}
+
+static void DrawStaying( float y )
+{
+    char text[600];
+
+    if ( removal.plan.others ) {
+        snprintf( text, sizeof( text ), "%s%s: not from Setup, or changed since. So the folder stays too.", removal.plan.otherNames, removal.plan.others > 4 ? ", ..." : "" );
+        y = Point( y, "Other files in the folder", text, 0 );
+    }
+    y = Point( y, "Saves, save states, settings and mods", removal.data, 1 );
+}
+
+static int DrawRemove( void )
+{
+    float           left = Left(), wide = Wide(), y = 104, high = 134;
+    const plan_t    *plan = &removal.plan;
+    char            text[600], why[PATH_MOST + 1000];
+
+    Title( "Remove Holmcross", "Only what Setup has put there goes, by the list that it has written." );
+
+    Draw_Box( left, y, wide, high, 8, PAPER_WHITE );
+    Draw_Frame( left, y, wide, high, 8, 1, EDGE );
+    Draw_Text( left + 20, y + 10, 17, INK_RED, "This goes" );
+    snprintf( text, sizeof( text ), "The game, version %s: %d files, %.0f MB%s%s", plan->version, plan->files, plan->bytes / 1e6 + 0.5, *plan->entry ? ". " : "", plan->entry );
+    y = Point( y + 38, text, removal.game, 1 );
+    if ( plan->hasDiscCopy ) {
+        if ( Ui_Button( ID_TICK, left + 9, y - 2, wide - 28, 34, "and the copy of the disc image that Setup has made there, 608 MB", removal.withDisc ? BUTTON_TICKED : BUTTON_TICK ) ) {
+            removal.withDisc = !removal.withDisc;
+        }
+    } else {
+        Draw_Text( left + 20, y + 4, 14, INK_PALE, "Your disc image is not touched." );
+    }
+
+    y = 104 + high + 14;
+    high = now.h - 100 - y - 26;
+    Draw_Box( left, y, wide, high, 8, PAPER_WHITE );
+    Draw_Frame( left, y, wide, high, 8, 1, EDGE );
+    Draw_Text( left + 20, y + 10, 17, INK_GREEN, "This stays" );
+    DrawStaying( y + 38 );
+    Draw_Text( left, now.h - 118, 14, INK_PALE, "If you have added the game to Steam, take it out there yourself: in its menu, Manage, Remove non-Steam game from your library." );
+
+    footRight = left + wide;
+    if ( FootButton( ID_NO, "Cancel", BUTTON_MAIN ) || Ui_Back() ) {
+        GoTo( PAGE_HOME, ID_BUILD );
+        return 1;
+    }
+    if ( FootButton( ID_YES, "Remove", BUTTON_PLAIN ) ) {
+        if ( Installed_Remove( removal.game, removal.withDisc, &removal.isFolderLeft, why, sizeof( why ) ) ) {
+            LookAtFolder();
+            if ( IsDiscInside() && System_Look( now.disc, NULL ) == THERE_NOT ) {
+                now.hasDisc = 0;
+            }
+            GoTo( PAGE_REMOVED, ID_CLOSE );
+        } else {
+            LookAtFolder();
+            GoTo( PAGE_HOME, ID_REMOVE );
+            Message( why, ID_REMOVE );
+        }
+        return 1;
+    }
+    Hints( "Back", NULL );
+    return 0;
+}
+
+static int DrawRemoved( void )
+{
+    float left = Left(), y = 116;
+
+    Title( "Holmcross has been removed", "Setup itself is not installed: to be rid of it too, delete the folder that you have unpacked." );
+    if ( removal.isFolderLeft ) {
+        y = Point( y, removal.plan.hasDiscCopy && !removal.withDisc ? "The folder is still there, with the copy of your disc image" : "The folder is still there, for something else is in it",
+                   removal.game, 1 );
+    }
+    DrawStaying( y );
+    footRight = left + Wide();
+    if ( FootButton( ID_CLOSE, "Close", BUTTON_MAIN ) ) {
+        now.isOver = 1;
+    }
+    if ( FootButton( ID_BACK, "Back to the start", BUTTON_PLAIN ) || Ui_Back() ) {
+        GoTo( PAGE_HOME, ID_BUILD );
+        return 1;
     }
     Hints( "Back", NULL );
     return 0;
@@ -768,15 +931,35 @@ static void DrawQuestion( void )
 {
     float   x = ( now.w - 640 ) / 2, y = OpenBox( 190 );
 
-    Draw_Lines( x + 28, y + 24, 640 - 56, 17, INK, now.hasGame ? "Stop building?\n\nWhat has been built so far is thrown away. The older game stays as it is."
+    Draw_Lines( x + 28, y + 24, 640 - 56, 17, INK, now.there.isThere ? "Stop building?\n\nWhat has been built so far is thrown away. The game that was there stays as it is."
                                                                : "Stop building?\n\nWhat has been built so far is thrown away." );
     if ( Ui_Button( ID_GO_ON, x + 640 - 28 - 130, y + 122, 130, 46, "Go on", BUTTON_MAIN ) || Ui_Back() ) {
-        now.isAsking = 0;
+        now.isAsking = ASK_NOT;
         Ui_Focus( ID_STOP );
     }
     if ( Ui_Button( ID_REALLY, x + 640 - 28 - 130 - 14 - 130, y + 122, 130, 46, "Stop it", BUTTON_PLAIN ) ) {
-        now.isAsking = 2;
+        now.isAsking = ASK_STOPPING;
         Build_Stop( work.build );
+    }
+}
+
+static void DrawNewer( void )
+{
+    float   x = ( now.w - 640 ) / 2, high, y;
+    char    text[500];
+
+    snprintf( text, sizeof( text ), "Put the older one there?\n\nThe game in this folder is version %s, and this Setup builds version %s. Your saves stay, but save states and "
+              "settings of the newer one may be more than the older one can read.", now.there.version, now.version );
+    high = Draw_Lines( 0, 0, 640 - 56, 17, -1, text );
+    y = OpenBox( high + 112 );
+    Draw_Lines( x + 28, y + 24, 640 - 56, 17, INK, text );
+    if ( Ui_Button( ID_NO, x + 640 - 28 - 130, y + high + 44, 130, 46, "Cancel", BUTTON_MAIN ) || Ui_Back() ) {
+        now.isAsking = ASK_NOT;
+        Ui_Focus( ID_BUILD );
+    }
+    if ( Ui_Button( ID_YES, x + 640 - 28 - 130 - 14 - 200, y + high + 44, 200, 46, "Put it there", BUTTON_PLAIN ) ) {
+        now.isAsking = ASK_NOT;
+        StartBuild( 1 );
     }
 }
 
@@ -787,11 +970,15 @@ void Pages_Start( const wishes_t *wishes )
     snprintf( now.download, sizeof( now.download ), "%s", wishes->download );
     snprintf( now.beside, sizeof( now.beside ), "%s", wishes->beside );
     now.copyDisc = wishes->copyDisc;
+    now.overNewer = wishes->overNewer;
+    if ( !Build_ReadVersion( now.download, now.version, sizeof( now.version ) ) ) {
+        strcpy( now.version, "0" );                         // the download is not whole, and the building says so
+    }
     now.jobs = wishes->jobs;
     now.keep = wishes->keep;
     if ( wishes->game && *wishes->game ) {
         System_Whole( wishes->game, now.game );
-    } else {
+    } else if ( !Installed_Remembered( now.game ) ) {
         Desktop_GameFolder( now.game );
     }
     work.lock = System_MakeLock();
@@ -800,23 +987,57 @@ void Pages_Start( const wishes_t *wishes )
     if ( wishes->disc && ChooseDisc( wishes->disc, ID_DISC ) ) {
         Ui_Focus( ID_BUILD );
     }
-    Find_Start( now.beside, now.game );
+    Find_Start( now.beside, now.game, 0 );
+}
+
+// Another number when the building has got so far that the picture would be another one, though not more than twice a second: a large picture costs as much as a file.
+static int WorkCount( void )
+{
+    static progress_t at;
+
+    if ( !work.build ) {
+        return -1;
+    }
+    Build_Look( work.build, &at );
+    return at.result != BUILD_RUNS ? -1 : (int)( at.seconds * 2 ) * ( STAGE_PLACE + 1 ) + at.stage;
+}
+
+static int shown;                               // what WorkCount was for the picture that the player sees
+
+int Pages_IsNew( void )
+{
+    int isNew = 0;
+
+    if ( now.page == PAGE_HOME ) {
+        Find_Look( &found );
+        isNew = !found.runs || *found.disc;
+    } else if ( now.page == PAGE_WORK ) {
+        isNew = WorkCount() != shown;
+    } else if ( now.page == PAGE_DONE ) {
+        System_Lock( work.lock );
+        isNew = work.making != ENTRY_RUNS;
+        System_Unlock( work.lock );
+    }
+    return isNew;
 }
 
 int Pages_Draw( float w, float h )
 {
-    static int (*const  pages[])( void ) = { DrawHome, DrawBrowse, DrawWork, DrawDone, DrawFailed };
+    static int (*const  pages[])( void ) = { DrawHome, DrawBrowse, DrawWork, DrawDone, DrawFailed, DrawRemove, DrawRemoved };
     int                 moves, page = now.page;
 
     now.w = w;
     now.h = h;
     Draw_Box( 0, 0, w, h, 0, PAPER );
     Ui_Begin( *now.message || now.isAsking );
+    shown = now.page == PAGE_WORK ? WorkCount() : 0;
     moves = pages[page]();
     if ( *now.message ) {
         DrawMessage();
-    } else if ( now.page == PAGE_WORK && now.isAsking == 1 ) {
+    } else if ( now.page == PAGE_WORK && now.isAsking == ASK_STOP ) {
         DrawQuestion();
+    } else if ( now.isAsking == ASK_NEWER ) {
+        DrawNewer();
     }
     return Ui_End() || moves || now.page != page;
 }
@@ -826,7 +1047,7 @@ void Pages_Close( void )
     if ( now.page != PAGE_WORK ) {
         now.isOver = 1;
     } else if ( !now.isAsking ) {
-        now.isAsking = 1;
+        now.isAsking = ASK_STOP;
         Ui_Focus( ID_GO_ON );
     }
 }
@@ -856,13 +1077,13 @@ const char *Pages_Title( void )
         }
         return work.title;
     }
-    return now.page == PAGE_DONE ? "Holmcross is ready" : now.page == PAGE_FAILED ? "That did not work - Holmcross Setup" : now.page != PAGE_BROWSE ? "Holmcross Setup" :
+    return now.page == PAGE_DONE ? "Holmcross is ready" : now.page == PAGE_REMOVE ? "Remove - Holmcross Setup" : now.page == PAGE_REMOVED ? "Removed - Holmcross Setup" : now.page == PAGE_FAILED ? "That did not work - Holmcross Setup" : now.page != PAGE_BROWSE ? "Holmcross Setup" :
            browse.forFolder ? "Where the game goes - Holmcross Setup" : "Choose the disc image - Holmcross Setup";
 }
 
 const char *Pages_Name( void )
 {
-    static const char *const names[] = { "home", "browse", "work", "done", "failed" };
+    static const char *const names[] = { "home", "browse", "work", "done", "failed", "remove", "removed" };
 
-    return *now.message ? "message" : now.page == PAGE_HOME && !now.hasDisc ? "looking" : names[now.page];
+    return *now.message ? "message" : now.isAsking == ASK_NEWER ? "question" : now.page == PAGE_HOME && !now.hasDisc ? "looking" : names[now.page];
 }

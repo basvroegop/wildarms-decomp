@@ -416,9 +416,10 @@ in a folder. No make, no shell, no Python, no network, nothing installed. Why it
 
     ./holmcross-setup                                                                     # the window; on Windows "Holmcross Setup.exe", on a Mac "Holmcross Setup.app"
     ./holmcross-setup --disc="Wild Arms (USA).bin" --to=~/Games/Holmcross [--copy-disc]   # in a terminal; on Windows files\holmcross-setup.exe
+    ./holmcross-setup --remove=~/Games/Holmcross [--with-disc-copy]
 
 **What is in a download** (`make-setup.sh`): Setup itself, and beside it in `files/`, or within the app on a Mac: SDL2, a font and `letters.xz` for the window; `source.tar.xz` (1.4 MB: `src/`, `include/`, `port/`, the list of steps, the checksums of pictures, texts and licences), which is all that a new version of the
-port changes; `tools.tar.xz`: zig cut to one system, WASI's C library, SIMDe and SDL2's headers, SDL2, WABT's three programs, `wasmtool`; and `parts.txt` with their sizes and checksums. `wasmtool` and
+port changes, though an update is the whole download; `tools.tar.xz`: zig cut to one system, WASI's C library, SIMDe and SDL2's headers, SDL2, WABT's three programs, `wasmtool`; and `parts.txt` with the version, their sizes and checksums. `wasmtool` and
 WABT's come ready made, compiled by the same zig: Setup itself has to be, so compiling them on the player's machine would save nobody any trust and be one more thing that can fail. Their source is in
 `port/tools/` and at WABT's makers. `resource.res` (icon and manifest of the Windows program) too: zig would need 27 seconds to be able to make it. SDL2 is in a download twice, for the window has to be there before anything is unpacked: that
 costs 1 to 1.5 MB, and the letters 1 MB. The Mac's app is signed when the download is made, by `rcodesign` and in no one's name: it has to be whole for macOS to say "not checked" and not "damaged".
@@ -442,10 +443,12 @@ has what it reads and writes, and waits for the steps that make what it reads, a
 | `ui.h`, `ui.c` | buttons, a list, and which of them has the focus |
 | `draw.h`, `draw.c`, `letters.py` | letters and boxes into plain memory: Noto Sans by stb_truetype, and GNU Unifont for file names in other scripts |
 | `find.h`, `find.c` | looks for the disc image |
+| `installed.h`, `installed.c` | the game that is there already: its version, the list of its files, removing it, and where the last one went |
 | `desktop.h`, `desktop_unix.c`, `desktop_windows.c` | the player's folders and drives, starting the game, Steam, the start menu |
 | `rehearse.c` | the pages without a window, by a script, for the tests |
 | `windows/`, `mac/` | the program's manifest and icon, the app's `Info.plist` |
 | `make-setup.sh`, `note.sh`, `steps.py`, `room.txt`, `licences.sh`, `README.txt` | for us: they make the downloads |
+| `PAGE.md` | the text for a page with the downloads; `make-setup.sh` fills in version, sizes and checksums |
 
 **The interface** is `build.h`, for whoever shows it, a terminal or a window. Setup asks nothing and prints nothing by itself:
 
@@ -465,11 +468,12 @@ has what it reads and writes, and waits for the steps that make what it reads, a
 ### The window
 
 It is an ordinary, light window with nothing of the game's, for there is nothing of the game before the disc is there. All of it is on one page: the disc image, the folder for the game, where the game reads the disc image from
-afterwards, and "Build the game". Setup has filled in what it can, so with the image in a usual place that button is all there is to press. Then come the stages with a bar, and at the end "Play", "Add to Steam" (Linux) or "Add to
+afterwards, and "Build the game", or "Update", "Repair" and "Remove..." when a game is there already. Setup has filled in what it can, so with the image in a usual place that button is all there is to press. Then come the stages with a bar, and at the end "Play", "Add to Steam" (Linux) or "Add to
 the start menu" (Windows), and "Show the folder".
 
 - **The disc image** is looked for by itself (`find.c`): where an older game reads it, beside Setup, in the player's folders, on cards and drives; seven folders deep, 8 seconds, 20,000 folders at most. Only names and sizes are looked
-  at. On a Mac only Downloads and drives, since macOS asks the player for every other folder. What it does not find is chosen in the window's own list, or dropped on the window. A `.cue` leads to its `.bin`.
+  at. macOS asks the player before a program may look into Downloads, Desktop, Documents or a drive. So on a Mac Setup leaves those alone at first and has a button "Find it", which says that the question comes; it then
+  looks in Downloads and on drives. What it does not find is chosen in the window's own list, or dropped on the window. A `.cue` leads to its `.bin`.
 - **The folder for the game** is `Games/Holmcross` in the player's own folder, on a Mac `Applications/Holmcross` there. In the list the game gets a folder `Holmcross` of its own in the one that is chosen. A folder of the system is
   refused, in a terminal too, whoever runs Setup: Windows' own, `/usr`, `/etc`, a Mac's `/System` and so on, also by way of a link (`System_IsSystems`).
 - **The disc image read where it lies**: Setup writes its place into `disc.txt` beside the program, on a Mac into the app. The game looks beside itself and in `disc/` first, then there (`Package_FindDisc`). When it is gone, the game says where
@@ -477,10 +481,45 @@ the start menu" (Windows), and "Show the folder".
 - **Controls:** the d-pad or left stick, A, B, X for "Put it here", L1 and R1; the arrows, Tab, Enter, Esc, F2, Page Up and Page Down; a finger or a mouse. The lower edge shows the buttons of what was used last. B on the first and the
   last page only goes to "Quit" or "Close", for one press too many is not to end it.
   A Steam Deck's desktop sends keys along with its buttons: what comes from both within a fifth of a second is one press.
+- **It draws only when something changes**: while it looks for the image not at all, while it builds twice a second.
 - **Everything is as large as the window lets it be**: a page is 960 x 600 units at least, 1.33 dots each on a Deck's screen.
 - **Closing it while it builds** asks first. A building that is stopped or fails leaves an older game as it was, and the page says what to do and shows the file with the log.
 - **Add to Steam** runs the `add-to-steam.sh` of the game's folder. On SteamOS that tells Steam, running or not; elsewhere it makes an entry in the application menu, which Steam lists under "Add a Non-Steam Game".
 - **No window possible** (a terminal over ssh, no screen): it says how it is used. When SDL2 cannot be loaded, a box of the system's says so.
+
+### A game that is there already
+
+**The version** of the game stands in one place, `GAME_VERSION` in `port/sys/places.h`: the log, the Windows program's properties, the Mac's app and the downloads have it from there (`port/package/version.sh`).
+
+Setup looks at the folder that it was told, or where the last game went, or else at the usual one. It says which version is there, and the button is **Update** for an older one and **Repair** for the same. For a newer one
+it asks first (`--over-newer` in a terminal), for that one's save states and settings may be more than the older one can read. All three are the same building of the whole game. Setup never goes online, nor does it say whether there is
+a newer version. While the game runs, nothing of it is replaced or removed.
+
+**The list.** A building ends with `setup-files.txt` in the game's folder:
+
+    version  0.1.0                  what the game is
+    folder   licences               made by Setup
+    file     SIZE MD5 README.txt    put there by Setup
+    link     PATH                   (a Mac's app has some)
+    own      disc.txt               written there by Setup or by the player's choice; one of four names, whatever is in it
+    disc     Wild Arms (USA).bin    only when Setup has copied it
+    end      MD5                    of all lines before this one
+
+**Update** takes away what only the older list has, and gives files that the player had put into the older game's folders back.
+
+**Remove** goes by this list and by nothing else:
+
+- a file goes when it is in the list *and* still has that size and checksum. What the player has changed or added stays, and so does the folder then. The page says all of that before anything goes, with the first names;
+- nothing is reached through a link: a folder of the game that has become one is not entered;
+- one line that is not as Setup writes it (a path with `..`, an absolute one, a second name for a file, another disc image, a checksum at the end that does not fit) makes the whole list a damaged one, and nothing is removed. "Update" writes a
+  good one. A folder without a list is no game to remove, whatever it is called, nor is one that belongs to the system;
+- the program goes first and the list last, so a removal that was stopped half way can be done again;
+- the entry in the application menu or the start menu goes when it starts this game. Steam's own entry is Steam's; the page says how to take it away;
+- saves, save states, settings and mods stay, and the page says where they are. There is no way to delete them here. The disc image stays, too; a copy that Setup has made goes only when the player ticks that.
+
+A game that Setup has built before it wrote lists cannot be removed so, but "Update" gives it one.
+
+**The note** of where the last game went is `setup-game.txt` in the folder with the saves. Without a game in that place it is not used.
 
 ### What it does
 
@@ -489,7 +528,7 @@ the start menu" (Windows), and "Show the folder".
 - **Folders:** in the game's folder come to be `setup-work` (built there; `--work` puts it elsewhere), `setup-new` and `setup-old`. All are gone at the end, except the log. A folder that has other things in it is refused before anything
   is written there. The paths of all programs are relative to `setup-work`, so only that one can have spaces and letters of any language in it.
 - **An older game** is touched in the last moment only: each of its files that the new one has too goes to `setup-old`, the new one comes, and when something of that fails everything goes back. What else is in the folder stays, a
-  disc image for one. Saves and settings are elsewhere and never looked at.
+  disc image for one ("A game that is there already"). Saves and settings are elsewhere and never looked at.
 - **A step that fails** is tried once more, alone, when the others have ended. Then it is over, and the message says whether the disk or the memory is full, or which step it was.
 - **Stop:** Ctrl+C, or `Build_Stop`. Every program is in a group (Linux, a Mac) or a job (Windows) with all that it starts, and that is ended. When Setup itself is killed, Linux and Windows end them too; on a Mac they
   finish the file they are at. What is left then is taken away by the next Setup.
@@ -517,12 +556,19 @@ for zig's clang lays out the wasm in another way than wasi-sdk's.
     WILDARMS_IMAGE=wildarms-setup port/pk port/tests/setup.py contents                    # what is in the downloads
 
     WILDARMS_IMAGE=wildarms-test64 port/pk port/tests/setup_window.py "disc/Wild Arms (USA).bin"      # the real window, on a virtual screen
+    powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1 -Download FOLDER -Disc FILE -In NEWFOLDER                   # Windows
+    env -u SSH_CONNECTION -u SSH_CLIENT -u SSH_TTY open "Holmcross Setup.app"             # a Mac, over ssh
 
 `setup.sh` builds the game where there is nothing but Setup, in a folder with a space and Chinese letters, and then everything that can go wrong: no such disc, a CUE, another size, another checksum, a folder that is closed, too long, on a disk with too little
 room or that lets no program start, a damaged download, Ctrl+C, a second Setup, Setup killed, an older game, a disk that becomes full while it builds, a picture that differs, a file that does not compile; the disc image that is not where it was; and the pages by a script (`--script`, `rehearse.c`), drawn into memory. `SHOTS=FOLDER` keeps pictures of them. `setup_window.py` has a player with only a
-controller, from the first page to the game that runs, one with only the keyboard and one with only a mouse. `setup.ps1` does the same on
-a real Windows, without what would need a disk of its own (too little room and a disk that becomes full were tried by hand with the Windows Setup in Wine).
+controller, from the first page to the game that runs, one with only the keyboard and one with only a mouse. `setup_remove.py`, which `setup.sh` runs too, makes game folders of its own and some 150 lists that are damaged or
+reach for somebody else's file, and compares every file before and after; it needs no disc and some seconds. `setup.ps1` does the same as `setup.sh` on
+a real Windows, with a removal of its own, without what would need a disk of its own (too little room and a disk that becomes full were tried by hand with the Windows Setup in Wine).
 `contents` opens every archive and looks at all 32,000 files: none has a piece of the disc (one of 32 bytes out of every sector) or lines of Sony's headers in it, and none is called like a disc image, a card, or the matching build's `asm/`.
+
+**On a Mac** by hand: `open` hands the variables of an ssh session on to the app, and with those Setup takes itself for a program in a terminal; hence the line above. Tried on a real one (M2): the signature, the building in a
+terminal, the window. **Not tried**: Apple's warning and the ways past it ("Open Anyway"), which the texts for players have from Apple's own help, because Gatekeeper is switched off on that Mac. A question of macOS for permission stays on
+the screen after Setup has ended; it has to be answered there.
 
 ## The settings menu
 

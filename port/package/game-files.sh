@@ -31,7 +31,7 @@ mac)
     app="$out/Holmcross.app/Contents"
     mkdir -p "$app/MacOS" "$app/Frameworks"
     cp -a /opt/package/mac/SDL2.framework "$app/Frameworks/"
-    cp port/package/mac/Info.plist "$app/"
+    sed "s/@VERSION@/$(sh port/package/version.sh)/" port/package/mac/Info.plist > "$app/Info.plist"
     printf 'APPL????' > "$app/PkgInfo"
     sed '/^Making the app/,/^$/d' port/package/README-mac.txt > "$out/README.txt"
     cp "$out/README.txt" "$app/Resources/"
