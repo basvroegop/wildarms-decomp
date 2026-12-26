@@ -1,0 +1,74 @@
+# both.play -- quick save and quick load on the field, by every way there is, and what does nothing:  slot=N,name=PATH.  The test reads what the
+#              log says between the words
+include port/tests/load.play
+let x : gameState+0x408@+4:4                        # the leader's place
+let held : padHeld:4
+wait 60
+say nothing there
+press f9
+wait 10
+say save
+let old = x
+hold l3 10
+wait 40
+say away
+hold left 60
+wait 10
+if x == old
+    fail the leader has not moved
+end
+say spared
+hold l3 40                                          # let go while the bar fills
+wait 20
+if x == old
+    fail it has loaded too early
+end
+say load
+hold l3+down                                        # and still held afterwards, with another button
+wait 150
+if x != old
+    fail not where it was saved
+end
+if held != 0
+    fail the game gets a button that was held at the load
+end
+hold none
+wait 10
+say both sticks                                     # they open the port's menu, whichever comes first
+hold l3
+wait 3
+hold l3+r3
+wait 3
+hold l3
+wait 3
+hold none
+wait 20
+press l3                                            # in there it does nothing
+press f5
+press circle
+wait 20
+hold r3
+wait 3
+hold l3+r3
+wait 3
+hold l3
+wait 80
+hold none
+wait 20
+press circle
+wait 20
+say keys
+hold left 60
+wait 10
+let old = x
+press f5
+wait 40
+hold right 90
+wait 10
+press f9
+wait 40
+if x != old
+    fail not where F5 saved
+end
+say end
+stop

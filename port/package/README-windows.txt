@@ -35,6 +35,9 @@ saves the game as it is at that moment, in a battle too. To load one, press A (c
 "Overwrite" and "Delete" are there as well. Your saves on the memory card are not touched by them, and your settings stay
 as they are. They lie in the folder "states" beside the saves, 2 MB each, and stay good when you unpack a newer version.
 Not while a film runs or on the screens where you save and load.
+Quick save: press the left stick (L3; keyboard: F5), and the game is saved without a menu. Quick load: hold the left stick
+until the bar in the corner is full (keyboard: F9), and it goes on from there. There is one quick save, the first in the list;
+a new one takes its place without a question. Other buttons, also one for each: Options, Controller, "Controller Config.".
 Aspect ratio: 4:3 is the original's. 16:10, 16:9 and "Screen Size" (up to 21:9) show more at the sides of battles,
 the world map and every place that is wide enough. Small rooms, films and the title have nothing there and keep black
 sides. The game itself goes on exactly as in 4:3, so somebody far at the side may stand still until you come nearer.

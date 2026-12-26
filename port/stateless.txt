@@ -61,6 +61,7 @@ port/sys/net.c           questions to the server
 port/sys/pack.c          tables that are made anew for each use
 port/sys/package.c       the player's folders
 port/sys/pause.c         the port's own screens hold the game; a state is made as if they did not, and none is taken up meanwhile
+port/sys/quicksave.c     which buttons are held, what is said to the player, and the file that is being written
 port/sys/play.c          the scripted player
 port/sys/explore.c       the scripted player's
 port/sys/program.c       which program runs: always WILDARMS.EXE

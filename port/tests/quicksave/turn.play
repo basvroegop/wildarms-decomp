@@ -1,0 +1,28 @@
+# turn.play -- a quick save in the middle of a turn, loaded later; memory some time after it:  slot=N,name=PATH,late=N (frames that it plays on)
+include port/tests/load.play
+let blanks : frameTimer:4
+wait 40
+random 7
+battle 40 3
+menu max 2500
+heal lasting
+order 0 1 0
+order 1 1 0
+order 2 3 26
+wait 4
+mash cross 16 until running !& 4 max 300
+wait 40
+press f5 1
+let then = blanks
+wait late
+press f9 1
+until blanks < then + 60 max 200
+until blanks >= then + 600 max 1500
+say there
+dump $name.dump
+menu max 4000
+press l3
+wait 30
+hold l3 80                                          # in the menu: the bar goes by time, whatever the speed
+wait 60
+stop

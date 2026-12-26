@@ -127,6 +127,7 @@ void Port_Exit( int code )
     Port_LogTimes();
     Middle_LogTimes();
     Window_LogPictures();
+    QuickSave_Finish();
     Settings_Save();
     Achievements_End();
     Sound_Finish();

@@ -476,7 +476,13 @@ static int TakePicture( void )
 // The game's picture in w x h dots, three bytes each, without what a wider one has at its sides.
 void SetMenu_ReadPicture( unsigned char *to, int w, int h )
 {
-    int fullW = WIDTH * scaleX, fullH = HEIGHT * scaleY, x, y, i, j;
+    SetMenu_Shrink( to, w, h, behind + beside * scaleX, CANVAS_W, WIDTH * scaleX, HEIGHT * scaleY );
+}
+
+// The same of any picture of fullW x fullH, whose rows are stride dots apart.
+void SetMenu_Shrink( unsigned char *to, int w, int h, const unsigned *from, int stride, int fullW, int fullH )
+{
+    int x, y, i, j;
 
     for ( y = 0; y < h; y++ ) {
         for ( x = 0; x < w; x++, to += 3 ) {
@@ -485,7 +491,7 @@ void SetMenu_ReadPicture( unsigned char *to, int w, int h )
 
             for ( j = y0; j < y1; j++ ) {
                 for ( i = x0; i < x1; i++ ) {
-                    unsigned dot = behind[j * CANVAS_W + beside * scaleX + i];
+                    unsigned dot = from[j * stride + i];
 
                     sum[0] += dot >> 16 & 255;
                     sum[1] += dot >> 8 & 255;

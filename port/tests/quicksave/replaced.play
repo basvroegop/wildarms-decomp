@@ -1,0 +1,26 @@
+# replaced.play -- a quick save, and a second one that cannot be written when the test sees to that; then a load:  slot=N,want=1|2 (which one it is)
+include port/tests/load.play
+wait 60
+press f5
+wait 40
+let first = leaderX
+say away
+hold left 60
+wait 10
+let second = leaderX
+press f5
+wait 60
+say further
+hold left 40
+wait 10
+press f9
+wait 60
+if want == 1 and leaderX != first
+    fail not the first one
+end
+if want == 2 and leaderX != second
+    fail not the second one
+end
+hold f5                                             # and the program ends at once
+wait 2
+stop

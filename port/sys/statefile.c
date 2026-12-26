@@ -1,8 +1,9 @@
 // statefile.c -- save states as files (what is in one: state.c)
 //
-// They lie in the folder "states" beside the memory cards, or where --states says: state-01.wastate to state-40.wastate. Like the player's
-// settings they are only for a run with a window, unless --states names a folder. Each is written beside its place and
-// then takes the name (files.c), so there is never half a state, and one that is written over is there until the new one is.
+// They lie in the folder "states" beside the memory cards, or where --states says: state-01.wastate to state-40.wastate, and
+// quick.wastate, which a button writes (quicksave.c). Like the player's settings they are only for a run with a window, unless
+// --states names a folder. Each is written beside its place and then takes the name (files.c), so there is never half a state, and
+// one that is written over is there until the new one is.
 //
 // A file: stateHead_t; a small picture, three bytes a dot; and the packed body (pack.c). The head says what the page of the menu shows, so that
 // one need not read all of a file for it. Who is in the party is not in there: that is read from the game's memory in the state, when the cursor
@@ -88,7 +89,11 @@ static const char *PathOf( int number )
 {
     static char path[PATH_MAX];
 
-    snprintf( path, sizeof( path ), "%s/state-%02d.wastate", folder, number );
+    if ( number == STATE_QUICK ) {
+        snprintf( path, sizeof( path ), "%s/quick.wastate", folder );
+    } else {
+        snprintf( path, sizeof( path ), "%s/state-%02d.wastate", folder, number );
+    }
     return path;
 }
 
@@ -274,60 +279,81 @@ const char *StateFiles_Folder( void )
     return folder;
 }
 
-const char *StateFile_Write( int number, const stateBody_t *body, const unsigned char *picture, int w, int h )
+struct stateOrder_s {
+    char                path[PATH_MAX];
+    const stateBody_t   *body;
+    stateHead_t         head;
+    stateMods_t         mods;                   // only with any
+    unsigned char       picture[];
+};
+
+stateOrder_t *StateFile_Order( int number, const stateBody_t *body, const unsigned char *picture, int w, int h )
 {
-    unsigned        more = Mods_Sum() ? sizeof( stateMods_t ) : 0;
-    unsigned        pictureSize = w * h * 3, pictureAt = sizeof( stateHead_t ) + more, began = Clock_Microseconds();
-    unsigned char   *file = malloc( pictureAt + pictureSize + Pack_Most( body->size ) );
+    stateOrder_t    *order = calloc( 1, sizeof( *order ) + w * h * 3 );
+
+    if ( !order ) {
+        Port_Stop( "no memory for a save state" );
+    }
+    strcpy( order->path, PathOf( number ) );
+    order->body = body;
+    memcpy( order->head.mark, MARK, 8 );
+    order->head.version = Mods_Sum() ? VERSION_MODS : VERSION;
+    if ( Mods_Sum() ) {
+        order->mods.mods = Mods_Sum();
+        order->mods.layout = Disc_LayoutSum( NULL );
+        Mods_NamesInForce( order->mods.names, sizeof( order->mods.names ) );
+        order->mods.ownSum = Port_Sum( 0, &order->mods, offsetof( stateMods_t, ownSum ) );
+    }
+    order->head.size = sizeof( order->head );
+    order->head.disc = DiscSum();
+    order->head.keptAt = time( NULL );
+    State_ReadMoment( body, &order->head.moment );
+    order->head.pictureW = w;
+    order->head.pictureH = h;
+    order->head.body = body->size;
+    memcpy( order->picture, picture, w * h * 3 );
+    return order;
+}
+
+const char *StateFile_Carry( stateOrder_t *order )
+{
+    unsigned        more = order->head.version == VERSION_MODS ? sizeof( stateMods_t ) : 0;
+    unsigned        pictureSize = order->head.pictureW * order->head.pictureH * 3, pictureAt = sizeof( stateHead_t ) + more;
+    unsigned        began = Clock_Microseconds();
+    unsigned char   *file = malloc( pictureAt + pictureSize + Pack_Most( order->body->size ) );
     unsigned char   *packed = file + pictureAt + pictureSize;
-    stateHead_t     *head = (stateHead_t *)file;
+    stateHead_t     *head = &order->head;
     char            target[PATH_MAX];
-    int             inFolder, done;
+    int             inFolder, done, wrong;
 
     if ( !file ) {
         Port_Stop( "no memory for a save state" );
     }
-    memset( head, 0, sizeof( *head ) );
-    memcpy( head->mark, MARK, 8 );
-    head->version = more ? VERSION_MODS : VERSION;
-    if ( more ) {
-        stateMods_t *mods = (stateMods_t *)( head + 1 );
-
-        memset( mods, 0, sizeof( *mods ) );
-        mods->mods = Mods_Sum();
-        mods->layout = Disc_LayoutSum( NULL );
-        Mods_NamesInForce( mods->names, sizeof( mods->names ) );
-        mods->ownSum = Port_Sum( 0, mods, offsetof( stateMods_t, ownSum ) );
-    }
-    head->size = sizeof( *head );
-    head->disc = DiscSum();
-    head->keptAt = time( NULL );
-    State_ReadMoment( body, &head->moment );
-    head->pictureW = w;
-    head->pictureH = h;
-    head->body = body->size;
-    memcpy( file + pictureAt, picture, pictureSize );
-    head->packed = Pack( body->data, body->size, packed );
+    memcpy( file + pictureAt, order->picture, pictureSize );
+    head->packed = Pack( order->body->data, order->body->size, packed );
     head->restSum = Port_Sum( 0, file + pictureAt, pictureSize + head->packed );
     head->headSum = Port_Sum( 0, head, offsetof( stateHead_t, headSum ) );
+    memcpy( file, head, sizeof( *head ) );
+    memcpy( file + sizeof( *head ), &order->mods, more );
 
-    Package_MakeFolders( PathOf( number ) );
-    inFolder = File_OpenFolder( PathOf( number ), target );
+    Package_MakeFolders( order->path );
+    inFolder = File_OpenFolder( order->path, target );
     done = inFolder >= 0 && !flock( inFolder, LOCK_EX )
            && File_Replace( target, inFolder, file, packed + head->packed - file );
-    Log_Always( "state: %s %s%s, %u bytes, %u ms", target, done ? "written" : "cannot be written: ", done ? "" : strerror( errno ),
+    wrong = done ? 0 : errno;
+    Log_Always( "state: %s %s%s, %u bytes, %u ms", target, done ? "written" : "cannot be written: ", done ? "" : strerror( wrong ),
                 (unsigned)( packed + head->packed - file ), ( Clock_Microseconds() - began ) / 1000 );
-    free( file );
-    if ( !done ) {
-        int wrong = errno;
-
-        if ( inFolder >= 0 ) {
-            close( inFolder );
-        }
-        return strerror( wrong );
+    if ( inFolder >= 0 ) {
+        close( inFolder );
     }
-    close( inFolder );
-    return NULL;
+    free( file );
+    free( order );
+    return done ? NULL : strerror( wrong );
+}
+
+const char *StateFile_Write( int number, const stateBody_t *body, const unsigned char *picture, int w, int h )
+{
+    return StateFile_Carry( StateFile_Order( number, body, picture, w, h ) );
 }
 
 const char *StateFile_Remove( int number )

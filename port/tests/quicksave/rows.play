@@ -1,0 +1,39 @@
+# rows.play -- the rows "Quick save" and "Quick load" in "Controller Config.":  slot=N,name=PATH.  The pictures: $name-1.png ..
+include port/tests/buttons/open.play
+loop 2                                              # from "Exit" to "Quick load"
+    press up
+end
+wait 10
+shot $name-1.png                                    # L3 in both rows, F5 and F9
+press r3                                            # that of "Speed", which gets L3 for it: but "Quick save" has L3 still
+wait 10
+shot $name-2.png
+press up                                            # "Quick save"
+press right
+press back1                                         # in place of F5
+press up
+press up                                            # "Speed"
+press left
+press rctrl
+wait 10
+shot $name-3.png
+loop 5
+    press down
+end
+press cross                                         # "Exit"
+wait 20
+mash circle 12 until running !& 0x20000004 and screens == 0 max 900
+wait 60
+say l3                                              # it only saves now, and R3 loads
+hold l3 90
+wait 40
+say r3
+press r3
+wait 40
+say back1
+press back1
+wait 40
+say f9
+press f9
+wait 40
+stop

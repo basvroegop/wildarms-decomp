@@ -1,0 +1,43 @@
+# own.play -- buttons that do only one of the two, R2 and square, which the game knows:  slot=N,quick=0|1 (1: R2 saves; 0: it is the game's),
+#             other=0|1 (1: R3 loads)
+include port/tests/load.play
+let held : padHeld:4
+wait 60
+say r2
+hold r2
+wait 6
+if quick == 1 and held & 2
+    fail the game gets the button that saves
+end
+if quick == 0 and held !& 2
+    fail the game does not get its button
+end
+wait 100                                            # held long, it is no more than a press
+hold none
+wait 40
+say l3
+hold l3 6
+wait 40
+say l3 long
+hold l3 90
+wait 40
+say r3
+hold r3 6
+wait 60
+say square                                          # the only one of "Tools"
+hold square
+wait 6
+if held !& 0x80
+    fail the game does not get the only button of an action
+end
+hold none
+wait 40
+say all six
+hold l2+r2
+wait 2
+hold l1+l2+r1+r2+select+start
+wait 10
+if held !& 2
+    fail the way to the title lacks a button
+end
+stop

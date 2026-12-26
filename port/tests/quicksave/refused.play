@@ -1,0 +1,36 @@
+# refused.play -- where neither works, and loading from the title:  slot=N,there=0|1 (whether there is a file)
+include port/tests/start/names.play
+program opening max 900
+until step == 129 max 60
+wait 20
+say film
+press f5
+wait 20
+say film again
+press f9
+wait 40
+press start
+until step == 0 max 60
+until bright == 128 max 120
+wait 10
+say title
+press f5
+wait 30
+say title again
+hold l3 100
+wait 60
+if there == 1
+    program main max 900
+    until start == 0 and changing == 0 and running !& 0x20000000 max 3000
+    say loaded
+    wait 60
+    stop
+end
+press start
+program main max 900
+until cardState == 1 and screens == 1 max 2000
+say cards
+press f5
+wait 200
+say end
+stop

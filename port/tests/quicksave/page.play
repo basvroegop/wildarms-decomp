@@ -1,0 +1,57 @@
+# page.play -- the quick save on the page "Save states": the first one, loaded and deleted there:  slot=N,name=PATH
+include port/tests/load.play
+wait 60
+let old = leaderX
+press f5
+wait 40
+hold left 60
+wait 20
+press l3+r3
+wait 10
+press down
+press cross
+wait 4
+press cross                                         # "Save new state": a newer one
+wait 4
+shot $name-new.png
+press up
+wait 4
+shot $name-quick.png
+press cross
+wait 4
+shot $name-choice.png
+press cross                                         # "Load"
+wait 60
+if leaderX != old
+    fail not where the quick save was made
+end
+press l3+r3
+wait 10
+press down
+press cross
+wait 4
+press down
+press cross
+wait 4
+press down                                          # "Overwrite"
+press cross
+wait 2
+press cross
+wait 10
+press cross                                         # the same one again: "Delete"
+wait 4
+press down
+press down
+press cross
+wait 2
+press cross
+wait 4
+shot $name-deleted.png
+press circle
+wait 2
+press circle
+wait 20
+say gone
+press f9
+wait 30
+stop
