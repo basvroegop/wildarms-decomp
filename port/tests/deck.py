@@ -258,8 +258,9 @@ class Game:
             self.lines.append((time.monotonic(), line.decode('latin1').rstrip()))
 
     def tell(self, line):
+        before = time.monotonic()           # not after: on a busy machine the answer may be there before this thread goes on
         os.write(self.control, (line + '\n').encode())
-        return time.monotonic()
+        return before
 
     def wait(self, text, after=0.0, limit=20):
         """the time of the first message with that text since then"""
