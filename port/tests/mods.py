@@ -419,6 +419,8 @@ value More
   music tune-0E31051A = a b
 switch Other
   use WILDARMS.EXE
+  text "Heal Berry" = "A berry with a long name"
+text "is what" = 'was'
 default Off
 '''
 
@@ -429,7 +431,7 @@ def hostile():
     subprocess.run(['gcc', '-m32', '-std=gnu11', '-D_FILE_OFFSET_BITS=64', '-O1', '-g', '-Wall', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                     '-fno-sanitize=alignment', '-o', program, 'port/tests/mods_test.c',
                     *('port/sys/%s.c' % name for name in ('disc', 'layer', 'modppf', 'modips', 'modvcdiff', 'unxz', 'modcontent', 'modcheck', 'modmusic', 'music', 'musicfeed',
-                                                                  'soundfile', 'inflate', 'zipfile', 'modfiles', 'modtext', 'modimage', 'otherimage')), *music.STB, '-w', 'port/stb/stb_vorbis.c', '-lm', '-pthread'], check=True)
+                                                                  'soundfile', 'inflate', 'zipfile', 'modfiles', 'modtext', 'modimage', 'otherimage', 'modwords')), *music.STB, '-w', 'port/stb/stb_vorbis.c', '-lm', '-pthread'], check=True)
     folder = fresh('hostile')
     raw = disc.raw_changes(EXE, [item_name(), (0x1500, b'abcdefgh' * 40), (0x3000, bytes(500))])
     exe = disc.read(EXE)

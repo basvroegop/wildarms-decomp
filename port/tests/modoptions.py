@@ -111,7 +111,7 @@ def shows(address, log):
 
 def examples():
     text = check('port/mods', code=0)
-    assert 'mod.txt, line' not in text and text.count('\n  "Example') == 2, text
+    assert 'mod.txt, line' not in text and text.count('\n  "Example') == 2 and '\n  "Translation fixed' in text, text
     folder = fresh('examples')
     for code in 0, 1:                               # and a second time it refuses
         done = subprocess.run([PROGRAM, '--mods=%s' % folder, '--new-mod=My mod'], stdout=subprocess.PIPE)
@@ -122,13 +122,13 @@ def examples():
     path = folder / 'My mod/mod.txt'
     lines = path.read_text().splitlines()
     first = next(i for i, line in enumerate(lines) if line.startswith('# More that a mod can have'))
-    words = re.compile(r'# *(switch|heading|option|value|use) ')
+    words = re.compile(r'# *(switch|heading|option|value|use|text) ')
     path.write_text('\n'.join(line[1:] if i > first and words.match(line) else line for i, line in enumerate(lines)) + '\n')
     for name, value in ('harder', 1), ('strong', 2), ('very strong', 3):
         put(folder / 'My mod' / name / 'WILDARMS.EXE.ips', ips((PRICE, value)))
     more = check(folder, code=0)
     assert 'mod.txt, line' not in more and '3 options' in more, more
-    return 'the two examples and the new one, also with all that it only mentions'
+    return 'the examples and the new one, also with all that it only mentions'
 
 
 def make_mod(folder):
@@ -224,6 +224,9 @@ option Fourth
 value Yes = q
 needs 99.0
 music tune-1234 = q
+text Zepet
+text "Zepet" = "G\xe9petto"
+text "Frobnicator" = "Thing"
 '''
 
 
@@ -234,7 +237,7 @@ def mistakes():
     text = check(folder, code=1)
     lines = {int(number): what for number, what in re.findall(r'mod.txt, line (\d+): (.*)', text)}
     put(OUT / 'mistakes.txt', text)
-    wanted = {2, 5, 9, 12, 13, 15, 16, 17, 18, 19, 21, 22, 23}
+    wanted = {2, 5, 9, 12, 13, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26}
     assert set(lines) >= wanted, 'nothing about line %s\n%s' % (sorted(wanted - set(lines)), text)
     assert not set(lines) - wanted - {7}, 'too much: %s' % text
     # only about music: the rest works

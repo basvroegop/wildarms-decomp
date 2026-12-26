@@ -19,6 +19,7 @@
 #include "../sys/modimage.h"
 #include "../sys/modmade.h"
 #include "../sys/mods.h"
+#include "../sys/modwords.h"
 #include "../sys/modules.h"
 #include "../sys/music.h"
 
@@ -259,6 +260,21 @@ static modText_t *ReadText( const char *mod, short *chosen )
     return text;
 }
 
+static int Five( int code, int digit )
+{
+    return 5;
+}
+
+// Its words, in a text of the kind that the game has.
+static void Say( content_t *of )
+{
+    static wordsText_t to;
+
+    Words_SetForce( &of, 1 );
+    Words_Change( (const unsigned char *)"\005\060:\r@This is what a Heal Berry is for, and\r another Heal\r Berry's friend.\020\r@No.", 32, 3, Five, NULL, &to );
+    Words_SetForce( &of, 0 );
+}
+
 int main( int argc, char **argv )
 {
     int         count, i, good = 0, left = 0;
@@ -304,6 +320,7 @@ int main( int argc, char **argv )
         }
         good++;
         Listen( of );
+        Say( of );
         ModText_Free( text );
         both[0] = before ? before : of;
         both[1] = of;
