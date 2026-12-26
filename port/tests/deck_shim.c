@@ -8,7 +8,10 @@
 //     SHIM_HZ=N              a screen of N pictures a second: SDL_RenderPresent returns when the screen has taken the picture
 //     SHIM_DRAW=none         drawing costs nothing, as with a graphics card, to see what the program itself needs
 //     SHIM_PICTURES=FILE     a line for each picture that the window gets: when, its size, its brightness
+//     SHIM_SIZE=WxH          the window's size, without a border
 //     SHIM_CONTROL=FIFO      takes lines while the program runs: plug [VENDOR PRODUCT NAME, the two numbers in hex],
+//                            finger down|move|up N X Y, in dots of the window; shot FILE: the window as it is, a PPM;
+//                            remote: a controller with one button and the directions;
 //                            unplug, button N 0|1, axis N VALUE; away SECONDS 0|1: a phone shows something else for so long, and 1: the graphics are lost meanwhile
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -139,12 +142,55 @@ static double Now( void )
     return now.tv_sec + now.tv_nsec / 1e9;
 }
 
+// Fingers that have done something, for the window's thread.
+static struct { unsigned type; int id; float x, y; } touches[64];
+static volatile int touchesIn, touchesOut;
+static int          outW = 1, outH = 1;                 // the window
+
+static char             shotFile[300];
+static volatile int     wantsShot;
+
+static void Shoot( SDL_Renderer *renderer )
+{
+    unsigned char   *dots;
+    char            part[400];
+    FILE            *file;
+
+    SDL( GetRendererOutputSize )( renderer, &outW, &outH );
+    if ( !wantsShot ) {
+        return;
+    }
+    dots = malloc( outW * outH * 3 );
+    if ( !SDL( RenderReadPixels )( renderer, NULL, SDL_PIXELFORMAT_RGB24, dots, outW * 3 ) ) {
+        snprintf( part, sizeof( part ), "%s.part", shotFile );
+        file = fopen( part, "wb" );
+        fprintf( file, "P6\n%d %d\n255\n", outW, outH );
+        fwrite( dots, 3, outW * outH, file );
+        fclose( file );
+        rename( part, shotFile );
+    }
+    free( dots );
+    wantsShot = 0;
+}
+
+static SDL_Window *Create( const char *title, int x, int y, int w, int h, Uint32 flags )
+{
+    const char *size = getenv( "SHIM_SIZE" );
+
+    if ( size && sscanf( size, "%dx%d", &w, &h ) == 2 ) {
+        flags = SDL_WINDOW_BORDERLESS;
+        x = y = 0;
+    }
+    return SDL( CreateWindow )( title, x, y, w, h, flags );
+}
+
 static void Present( SDL_Renderer *renderer )
 {
     static double   last;
     double          next;
     struct timespec until;
 
+    Shoot( renderer );
     if ( !hz ) {
         SDL( RenderPresent )( renderer );
         return;
@@ -168,6 +214,15 @@ static int          awayLost;
 
 static int Poll( SDL_Event *event )
 {
+    if ( touchesOut != touchesIn ) {
+        memset( event, 0, sizeof( *event ) );
+        event->type = touches[touchesOut % 64].type;
+        event->tfinger.fingerId = touches[touchesOut % 64].id;
+        event->tfinger.x = touches[touchesOut % 64].x / outW;
+        event->tfinger.y = touches[touchesOut % 64].y / outH;
+        touchesOut++;
+        return 1;
+    }
     struct timespec until = { awaySeconds, ( awaySeconds - (int)awaySeconds ) * 1e9 };
 
     switch ( awayStep ) {
@@ -231,7 +286,8 @@ static SDL_Joystick *Rest( int device )
 static void *Control( void *path )
 {
     FILE            *fifo = fopen( path, "r" );
-    char            line[200], name[100];
+    char            line[400], name[100], word[10];
+    float           x, y;
     SDL_Joystick    *pad = NULL;
     int             device = -1, n, value;
     unsigned        vendor, product;
@@ -239,6 +295,19 @@ static void *Control( void *path )
     while ( fifo && fgets( line, sizeof( line ), fifo ) ) {
         if ( sscanf( line, "away %lf %d", &awaySeconds, &awayLost ) == 2 ) {
             awayStep = 1;
+            continue;
+        }
+        if ( sscanf( line, "finger %9s %d %f %f", word, &n, &x, &y ) == 4 ) {
+            touches[touchesIn % 64].type = *word == 'd' ? SDL_FINGERDOWN : *word == 'm' ? SDL_FINGERMOTION : SDL_FINGERUP;
+            touches[touchesIn % 64].id = n;
+            touches[touchesIn % 64].x = x;
+            touches[touchesIn % 64].y = y;
+            __sync_synchronize();
+            touchesIn++;
+            continue;
+        }
+        if ( sscanf( line, "shot %280s", shotFile ) == 1 ) {
+            wantsShot = 1;
             continue;
         }
         SDL( LockJoysticks )();
@@ -251,6 +320,13 @@ static void *Control( void *path )
 
             device = SDL( JoystickAttachVirtualEx )( &kind );
             pad = Rest( device );
+        } else if ( !strcmp( line, "remote\n" ) ) {                         // a remote control: four directions and one button
+            SDL_VirtualJoystickDesc kind = { .version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION, .type = SDL_JOYSTICK_TYPE_GAMECONTROLLER,
+                                             .nbuttons = 5, .name = "Remote",
+                                             .button_mask = 1 << SDL_CONTROLLER_BUTTON_A | 15 << SDL_CONTROLLER_BUTTON_DPAD_UP };
+
+            device = SDL( JoystickAttachVirtualEx )( &kind );
+            pad = SDL( JoystickOpen )( device );
         } else if ( !strcmp( line, "unplug\n" ) ) {
             SDL( JoystickDetachVirtual )( device );
             SDL( JoystickClose )( pad );
@@ -288,6 +364,9 @@ void *dlsym( void *handle, const char *name )
     }
     if ( !strcmp( name, "SDL_RenderPresent" ) ) {
         return Present;
+    }
+    if ( !strcmp( name, "SDL_CreateWindow" ) ) {
+        return Create;
     }
     if ( !strcmp( name, "SDL_PollEvent" ) ) {
         return Poll;

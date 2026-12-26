@@ -233,6 +233,7 @@ public class Holmcross extends Activity {
         button.setTextColor( Color.WHITE );
         button.setGravity( Gravity.START | Gravity.CENTER_VERTICAL );
         button.setPadding( dots( 16 ), 0, dots( 16 ), 0 );
+        button.setMinHeight( dots( 52 ) );                      // for a finger; Android's own guide says 48 at least
         button.setOnClickListener( new View.OnClickListener() {
             @Override
             public void onClick( View unused ) {

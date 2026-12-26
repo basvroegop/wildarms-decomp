@@ -300,7 +300,8 @@ static int Count( void )
     for ( i = 0; i < townCount; i++ ) {
         MapView_CountPlace( &towns[i], &of );
         counts[i] = Sum( &of.chests, &of.hidden );
-        snprintf( part, sizeof( part ), towns[i].part ? " %d" : "", towns[i].part );
+        snprintf( part, sizeof( part ), " %d", towns[i].part );
+        part[0] = towns[i].part ? ' ' : 0;
         Log_Print( LOG_SYS, "map: %s%s has %d of %d chests, %d of %d hidden", MapView_PlaceName( towns[i].map ), part, of.chests.found,
                    of.chests.all, of.hidden.found, of.hidden.all );
     }

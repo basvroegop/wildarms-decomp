@@ -2,7 +2,8 @@
 //
 // - A question to a server. Android has no curl for apps, but Java's own way, which goes by the system's certificates.
 // - The app's page for the disc image, the saves and the log, over the game.
-// - A second display below the game, as the AYN Thor has it: whether there is one, and a picture for it.
+// - A second display below the game, as the AYN Thor has it: whether there is one, a picture for it, and the fingers on it.
+// - How fine the screen is and where its camera sits, for the buttons on it (port/sys/touch.c).
 // - How the game ended. The game has a process of its own, and when that is gone Android shows the app's page again, which looks into a file for the
 //   reason: a text, or nothing when the player has ended it. So the message also comes when the program has faulted, for writing a file is all that is wanted then.
 //
@@ -12,6 +13,7 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <jni.h>
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -97,7 +99,64 @@ void w2c_env_Host_ShowFiles( struct w2c_env *unused )
 
 /* ===== The second display (Second.java) ===== */
 
-// Both are called by one thread of the program and no other (port/sys/window.c).
+#define TOUCHES     64
+
+static pthread_mutex_t  touchLock = PTHREAD_MUTEX_INITIALIZER;
+static u32              touches[TOUCHES][4];
+static u32              touchesGiven, touchesTaken;
+
+// From the app's thread: Game.touchedSecond in Java.
+static void JNICALL Touched( JNIEnv *java, jclass game, jint what, jint id, jint x, jint y )
+{
+    u32 *to;
+
+    (void)java;
+    (void)game;
+    pthread_mutex_lock( &touchLock );
+    if ( touchesGiven - touchesTaken == TOUCHES ) {
+        touchesTaken++;                         // the oldest: nobody has looked for long
+    }
+    to = touches[touchesGiven++ % TOUCHES];
+    to[0] = what;
+    to[1] = id;
+    to[2] = x;
+    to[3] = y;
+    pthread_mutex_unlock( &touchLock );
+}
+
+// By the game's thread, in each of its frames.
+u32 w2c_env_Host_SecondTouch( struct w2c_env *unused, u32 what, u32 id, u32 x, u32 y )
+{
+    int is;
+
+    pthread_mutex_lock( &touchLock );
+    is = touchesGiven != touchesTaken;
+    if ( is ) {
+        const u32 *from = touches[touchesTaken++ % TOUCHES];
+
+        Word( what ) = from[0];
+        Word( id ) = from[1];
+        Word( x ) = from[2];
+        Word( y ) = from[3];
+    }
+    pthread_mutex_unlock( &touchLock );
+    return is;
+}
+
+// SDL loads this library in its own way, so Java does not find a function in it by its name.
+static void TellJava( app_t *app )
+{
+    static const JNINativeMethod    touched = { "touchedSecond", "(IIII)V", (void *)Touched };
+    static int                      isTold;
+    jclass                          game;
+
+    if ( !isTold ) {
+        game = ( *app->java )->GetObjectClass( app->java, app->activity );
+        isTold = ( *app->java )->RegisterNatives( app->java, game, &touched, 1 ) == 0;
+    }
+}
+
+// Both of these are called by one thread of the program and no other (port/sys/window.c).
 
 void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
 {
@@ -106,6 +165,7 @@ void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
     jint        size = 0;
 
     if ( App_Enter( &app ) ) {
+        TellJava( &app );
         ask = Method( &app, "secondSize", "(Z)I" );
         if ( ask ) {
             size = ( *app.java )->CallIntMethod( app.java, app.activity, ask, (jboolean)( wanted != 0 ) );
@@ -158,6 +218,31 @@ void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h, u3
 
     if ( of[2] && of[3] && ShowPart( At( dots ), w, h, of[0], of[1], of[2], of[3] ) ) {
         ShowPart( At( dots ), w, h, 0, 0, w, h );
+    }
+}
+
+/* ===== The screen that fingers press on ===== */
+
+// By the window's thread, now and then.
+void w2c_env_Host_TouchScreen( struct w2c_env *unused, u32 top, u32 bottom, u32 dpi, u32 edges )
+{
+    app_t       app;
+    jmethodID   ask;
+    jintArray   answer;
+    jint        given[5] = { 0 };
+    int         i;
+
+    if ( App_Enter( &app ) ) {
+        ask = Method( &app, "touchScreen", "(II)[I" );
+        answer = ask ? ( *app.java )->CallObjectMethod( app.java, app.activity, ask, (jint)top, (jint)bottom ) : NULL;
+        if ( answer && !( *app.java )->ExceptionCheck( app.java ) ) {
+            ( *app.java )->GetIntArrayRegion( app.java, answer, 0, 5, given );
+        }
+        App_Leave( &app );
+    }
+    Word( dpi ) = given[0];
+    for ( i = 0; i < 4; i++ ) {
+        Word( edges + 4 * i ) = given[1 + i];
     }
 }
 

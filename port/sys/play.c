@@ -36,6 +36,8 @@
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     shot-lower FILE              the picture of the second screen (--second=1240x1080), with all that is new on it
 //     shot-lower-now FILE          the same as it goes to the screen in this frame, which may have the marks of a moment before
+//     finger-lower WHAT [N] [FRAMES]   a tap below on "icon", "line", "card", "back", "yes", "speed", "states" or "quick", number N of them, or so long a press
+//     finger-lower at X Y [X2 Y2 [FRAMES]]   the same on a place, or from one to another. It fails when WHAT is not there
 //     display W H                  the second screen is another one now, of that size; 0 0: it is gone
 //     random SEED                  sets the game's rand
 //     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
@@ -381,6 +383,58 @@ static void Expand( const char *from, char *to, int size )
 static char *Word( const char *text, char *word, int size )
 {
     return (char *)SkipSpace( TakeWord( text, word, size ) );
+}
+
+#define TAP_FRAMES      4
+
+// A finger on the second screen: down, perhaps along, up, and as many frames to see what comes of it. First the screen gets all that is new.
+static int PressLower( const char *p )
+{
+    static int  from[2], to[2], downAt;         // downAt: a frame, 0: not yet
+    static long frames;
+    int         at, i;
+    char        what[16];
+    long        value = 0;
+
+    if ( startFrame == frameCount ) {
+        Lower_WriteShot( "", 0 );
+        downAt = 0;
+        return 0;
+    }
+    if ( !downAt ) {
+        if ( !Lower_HasShot() ) {
+            return 0;
+        }
+        p = Word( p, what, sizeof( what ) );
+        frames = TAP_FRAMES;
+        if ( !strcmp( what, "at" ) ) {
+            for ( i = 0; i < 2; i++ ) {
+                p = TakeValue( p, &value );
+                from[i] = to[i] = value;
+            }
+            for ( i = 0; i < 2 && *p; i++ ) {
+                p = TakeValue( p, &value );
+                to[i] = value;
+            }
+        } else {
+            p = *p ? TakeValue( p, &value ) : p;
+            if ( !Lower_FindSpot( what, value, &from[0], &from[1] ) ) {
+                Fail( "there is no %s %ld on the second screen", what, value );
+            }
+            memcpy( to, from, sizeof( to ) );
+        }
+        if ( *p ) {
+            TakeValue( p, &frames );
+        }
+        Lower_Finger( LOWER_DOWN, 1, from[0], from[1] );
+        downAt = frameCount;
+        return 0;
+    }
+    at = frameCount - downAt;
+    if ( at <= frames ) {
+        Lower_Finger( at < frames ? LOWER_MOVE : LOWER_UP, 1, from[0] + ( to[0] - from[0] ) * at / frames, from[1] + ( to[1] - from[1] ) * at / frames );
+    }
+    return at >= frames + TAP_FRAMES;
 }
 
 static void ReadLines( const char *path )
@@ -995,6 +1049,9 @@ static int Step( const char *text )
         TakeValue( p, &h );
         Lower_SetSize( w, h );
         return 1;
+    }
+    if ( !strcmp( word, "finger" ) && !strncmp( p, "-lower ", 7 ) ) {
+        return PressLower( SkipSpace( p + 7 ) );
     }
     if ( !strcmp( word, "random" ) ) {
         TakeValue( p, &value );

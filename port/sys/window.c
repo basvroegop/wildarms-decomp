@@ -21,6 +21,7 @@
 #include "port.h"
 #include "../include/controller.h"
 #include "sdl.h"
+#include "touch.h"
 #ifdef __wasm__
 #include "../wasm/inside/host.h"
 #include "../wasm/inside/sdl.h"
@@ -286,6 +287,66 @@ static void MakeTextures( int w, int h, int by )
     enlargedBy = by;
 }
 
+/* ===== The buttons for fingers (touch.c), over the picture ===== */
+
+static SDL_Texture      *touchPicture;          // a dot for each of its cells
+static int              touchW, touchH;
+static int              touchIsOld;             // the texture, or what is on the screen of it
+static unsigned         touchHeld;              // the buttons that fingers hold
+
+static void MakeTouchPicture( int w, int h )
+{
+    static unsigned *cells;
+
+    if ( !touchPicture || w != touchW || h != touchH ) {
+        if ( touchPicture ) {
+            sdl.DestroyTexture( touchPicture );
+        }
+        touchPicture = sdl.CreateTexture( renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, h );
+        free( cells );
+        cells = malloc( w * h * sizeof( *cells ) );
+        touchW = w;
+        touchH = h;
+        if ( !touchPicture || !cells ) {
+            Port_Stop( "no texture for the buttons on the screen: %s", sdl.GetError() );
+        }
+        sdl.SetTextureBlendMode( touchPicture, SDL_BLENDMODE_BLEND );
+        sdl.SetTextureScaleMode( touchPicture, SDL_ScaleModeNearest );
+    }
+    Touch_Draw( cells, touchHeld );
+    sdl.UpdateTexture( touchPicture, NULL, cells, w * sizeof( *cells ) );
+}
+
+static void DrawTouch( void )
+{
+    int         w, h, by, ends[4], i;
+    SDL_Rect    from, to;
+
+    if ( !Touch_IsShown() ) {
+        touchIsOld = 0;
+        return;
+    }
+    by = Touch_Grid( &w, &h );
+    if ( touchIsOld || !touchPicture ) {
+        MakeTouchPicture( w, h );
+        touchIsOld = 0;
+    }
+    Touch_Sides( &ends[0], &ends[1], &ends[2], &ends[3] );
+    for ( i = 0; i < 4; i += 2 ) {
+        from.x = ends[i];
+        from.y = 0;
+        from.w = ends[i + 1] - ends[i];
+        from.h = h;
+        to.x = from.x * by;
+        to.y = 0;
+        to.w = from.w * by;
+        to.h = h * by;
+        sdl.RenderCopy( renderer, touchPicture, &from, &to );
+    }
+}
+
+/* ===== The picture ===== */
+
 // The television's picture is 4:3 and 240 lines high, or 480; fewer lines leave a black bar above and below. A wider picture
 // (stage.c) has its dots in the same proportion. When all of it does not fit the screen, it is made smaller. The dots
 // are first enlarged a whole number of times, to at least the size on the screen and less than twice that, and then
@@ -330,6 +391,11 @@ static void DrawPicture( const picture_t *p )
     sdl.SetRenderDrawColor( renderer, 0, 0, 0, 255 );
     sdl.RenderClear( renderer );
     sdl.RenderCopy( renderer, by > 1 ? enlarged : source, NULL, &to );
+    if ( Touch_IsPossible() ) {
+        w = to.w * usual / p->w;                // without what a wider one has at its sides: there the port's menus are, 240 lines high
+        Touch_SetPicture( ( outW - w ) / 2, ( outH - h ) / 2, w, h, to.x );
+        DrawTouch();
+    }
     sdl.RenderPresent( renderer );              // waits for the screen, against tearing
 }
 
@@ -347,6 +413,24 @@ static void OpenLower( int w, int h )
     lowerRenderer = lowerWindow ? sdl.CreateRenderer( lowerWindow, -1, 0 ) : NULL;
     if ( !lowerRenderer ) {
         Log_Always( "no window for the second screen: %s", sdl.GetError() );
+    }
+}
+
+static int IsOnLower( unsigned windowId )
+{
+    return lowerWindow && windowId == sdl.GetWindowID( lowerWindow );
+}
+
+#define MOUSE       -1                  // the finger that the mouse is there
+
+// The mouse, on a desktop. What SDL makes of a real finger for programs that know only mice comes a second time as that finger.
+static void OnMouse( lowerFinger_t what, unsigned windowId, unsigned mouse, int x, int y )
+{
+    int w, h;
+
+    if ( IsOnLower( windowId ) && mouse != SDL_TOUCH_MOUSEID && lowerW ) {
+        sdl.GetWindowSize( lowerWindow, &w, &h );
+        Lower_Finger( what, MOUSE, x * lowerW / ( w ? w : 1 ), y * lowerH / ( h ? h : 1 ) );
     }
 }
 
@@ -515,6 +599,7 @@ static void PutText( const char *text )
 }
 
 static unsigned     keysHeld, menuKeyHeld;
+static int          keyboardPlays;      // on a phone: the last one to press something was a keyboard, not a finger
 static struct {
     SDL_GameController  *handle;
     SDL_JoystickID      id;
@@ -522,6 +607,7 @@ static struct {
     int                 stickX, stickY, rightX, rightY;
     unsigned            pushed;         // BUTTON_RSTICK
     int                 symbols;        // those that suit it
+    int                 plays;          // it has what a player needs, or has shown it: some remote controls and keyboards look like a controller too
     int                 byLetter;       // SDL names its buttons by their places, but the letters count: see ByLetter
 } pads[MAX_PADS];
 static int          playing;            // the controller that was used last
@@ -560,7 +646,7 @@ static void SendButtons( void )
         held |= keysHeld & KEY_YES ? Input_ButtonOf( Actions_Number( SYMBOL_CROSS ) ) : 0;
         held |= keysHeld & KEY_NO ? Input_ButtonOf( Actions_Number( SYMBOL_CIRCLE ) ) : 0;
     }
-    held |= menuKeyHeld;
+    held |= menuKeyHeld | touchHeld;
     if ( held != last && !textWanted ) {
         last = held;
         Log_Print( LOG_PRESS, "%s: buttons %04X", any ? "controller" : "keyboard", last );
@@ -631,9 +717,25 @@ static int SymbolsOf( SDL_GameController *pad )
     }
 }
 
+// Whether a player has something else than the screen to press on.
+static int OthersPlay( void )
+{
+    int i, any = keyboardPlays;
+
+    for ( i = 0; i < MAX_PADS; i++ ) {
+        any |= pads[i].handle && pads[i].plays;
+    }
+    return any;
+}
+
 static void TellSymbols( void )
 {
     int i;
+
+    if ( Touch_IsShown() && !OthersPlay() ) {
+        Buttons_SetPad( SYMBOLS_PLAYSTATION );
+        return;
+    }
 
     for ( i = 0; i < MAX_PADS && !pads[playing].handle; i++ ) {
         playing = ( playing + 1 ) % MAX_PADS;
@@ -695,6 +797,8 @@ static void AddPad( int device )
     pads[i].handle = handle;
     pads[i].id = sdl.JoystickInstanceID( sdl.GameControllerGetJoystick( handle ) );
     pads[i].symbols = SymbolsOf( handle );
+    pads[i].plays = sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_A ) && sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_B )
+                 && sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_X ) && sdl.GameControllerHasButton( handle, SDL_CONTROLLER_BUTTON_Y );
     pads[i].byLetter = pads[i].symbols == SYMBOLS_NINTENDO_OWN && !SendsLetters( handle );
     Log_Print( LOG_PAD, "controller: %s, %04x:%04x%s", sdl.GameControllerName( handle ), sdl.GameControllerGetVendor( handle ),
                sdl.GameControllerGetProduct( handle ), pads[i].byLetter ? ", by its letters" : "" );
@@ -724,6 +828,7 @@ static void OnPadButton( const SDL_ControllerButtonEvent *event )
         button = pads[i].byLetter ? ByLetter( event->button ) : padButtons[event->button];
         if ( event->state == SDL_PRESSED ) {
             pads[i].buttons |= button;
+            pads[i].plays |= !( button & ( BUTTON_CROSS | BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT ) );     // those a remote control has too
             PlaysWith( i );
         } else {
             pads[i].buttons &= ~button;
@@ -790,6 +895,7 @@ static void LetGo( void )
         pads[i].stickX = pads[i].stickY = pads[i].rightX = pads[i].rightY = 0;
         pads[i].pushed = 0;
     }
+    Touch_LetGo();
     Forward_End();
 }
 
@@ -926,9 +1032,78 @@ static void OnKey( const SDL_KeyboardEvent *event )
     }
     for ( i = 0; i < sizeof( keys ) / sizeof( keys[0] ); i++ ) {
         if ( keys[i].key == key ) {
+            keyboardPlays = 1;
             keysHeld = down ? keysHeld | keys[i].button : keysHeld & ~keys[i].button;
         }
     }
+}
+
+/* ===== Fingers ===== */
+
+#define LOOK_AT_SCREEN      1000000         // microseconds: a phone may be turned round, and then the camera is on the other side
+
+static void OnFinger( const SDL_TouchFingerEvent *event )
+{
+    touchEvent_t what = event->type == SDL_FINGERDOWN ? TOUCH_DOWN : event->type == SDL_FINGERMOTION ? TOUCH_MOVE : TOUCH_UP;
+
+    if ( IsOnLower( event->windowID ) ) {
+        Lower_Finger( what == TOUCH_DOWN ? LOWER_DOWN : what == TOUCH_MOVE ? LOWER_MOVE : LOWER_UP, event->fingerId & 0x7FFFFFFF, event->x * lowerW, event->y * lowerH );
+        return;
+    }
+    if ( !Touch_IsPossible() ) {
+        return;
+    }
+    if ( what == TOUCH_DOWN ) {
+        keyboardPlays = 0;
+    }
+    Touch_Finger( event->fingerId, what, event->x * screenW, event->y * screenH, Clock_Microseconds() );
+}
+
+static void LookAtScreen( void )
+{
+    int dpi = 0, edges[4] = { 0 };
+#ifdef __wasm__
+    int top, bottom;
+
+    if ( Port_OnAndroid() ) {
+        Touch_ThumbRoom( &top, &bottom );
+        Host_TouchScreen( top, bottom, &dpi, edges );
+    }
+#endif
+    Touch_SetScreen( screenW, screenH, dpi, edges );
+}
+
+// At each turn of the window's thread: a button may have to stay a moment longer than its finger, and a setting may have changed.
+static void KeepTouch( void )
+{
+    static int      lastOthers, lastShown, lastW, lastH, lastSize;
+    static unsigned lookedAt;
+    unsigned        now = Clock_Microseconds(), held;
+    int             others, shown;
+
+    if ( !Touch_IsPossible() || !screenW ) {
+        return;
+    }
+    others = OthersPlay();
+    shown = Touch_Update( others );
+    if ( screenW != lastW || screenH != lastH || shown != lastShown || touchSize != lastSize || now - lookedAt > LOOK_AT_SCREEN ) {
+        LookAtScreen();
+        lookedAt = now;
+        lastW = screenW;
+        lastH = screenH;
+        lastSize = touchSize;
+    }
+    if ( shown != lastShown || others != lastOthers ) {
+        lastShown = shown;
+        lastOthers = others;
+        TellSymbols();
+    }
+    held = Touch_Buttons( now );
+    if ( held != touchHeld ) {
+        touchHeld = held;
+        SendButtons();
+    }
+    touchIsOld |= Touch_HasChanged();
 }
 
 /* ===== The sound device ===== */
@@ -1084,7 +1259,10 @@ static void MakeRendererAgain( void )
     if ( enlarged ) {
         sdl.DestroyTexture( enlarged );
     }
-    source = enlarged = NULL;
+    if ( touchPicture ) {
+        sdl.DestroyTexture( touchPicture );
+    }
+    source = enlarged = touchPicture = NULL;
     sourceW = sourceH = 0;
     sdl.DestroyRenderer( renderer );
     renderer = NULL;
@@ -1148,6 +1326,20 @@ static void OnEvent( const SDL_Event *event )
     case SDL_KEYUP:
         OnKey( &event->key );
         break;
+    case SDL_FINGERDOWN:
+    case SDL_FINGERMOTION:
+    case SDL_FINGERUP:
+        OnFinger( &event->tfinger );
+        break;
+    case SDL_MOUSEBUTTONDOWN:
+    case SDL_MOUSEBUTTONUP:
+        if ( event->button.button == SDL_BUTTON_LEFT ) {
+            OnMouse( event->type == SDL_MOUSEBUTTONDOWN ? LOWER_DOWN : LOWER_UP, event->button.windowID, event->button.which, event->button.x, event->button.y );
+        }
+        break;
+    case SDL_MOUSEMOTION:
+        OnMouse( LOWER_MOVE, event->motion.windowID, event->motion.which, event->motion.x, event->motion.y );
+        break;
     case SDL_TEXTINPUT:
         PutText( event->text.text );
         break;
@@ -1174,9 +1366,12 @@ static void OnEvent( const SDL_Event *event )
 
 // On the first thread, until the window is closed. The events come first, all of them: a slow screen must not keep the
 // buttons waiting behind its pictures.
+#define TOUCH_WAITS     40000               // microseconds without a new picture: then the last one is shown again with a finger's button lit
+
 void Window_Run( void )
 {
     static picture_t    picture;
+    static unsigned     drawnAt;
     SDL_Event           event;
 
     for ( ;; ) {
@@ -1187,9 +1382,14 @@ void Window_Run( void )
         FollowText();
         FollowShape();
         KeepSound();
+        KeepTouch();
         if ( TakePicture( &picture ) ) {
             DrawPicture( &picture );
             CountPicture( &picture );
+            drawnAt = Clock_Microseconds();
+        } else if ( touchIsOld && picture.dots && Clock_Microseconds() - drawnAt > TOUCH_WAITS ) {
+            DrawPicture( &picture );
+            drawnAt = Clock_Microseconds();
         }
         DrawLower();
     }

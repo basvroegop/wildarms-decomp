@@ -4,7 +4,7 @@
 // It is the first display marked for that other than the one the game is on. Displays may come and go, or be switched off, while the game runs.
 //
 // It never takes the focus. Android sends the buttons of the controller to the window that has it, and a window without FLAG_NOT_FOCUSABLE would take it at the first touch below. It does take
-// the touches themselves and does nothing with them: else they would reach whatever lies under it, and that would get the focus.
+// the touches themselves, all of them: else they would reach whatever lies under it, and that would get the focus. What they do is the program's affair (port/sys/lowertouch.c).
 //
 // It is there only while the setting is on and the game is seen. The last picture stays here, for the program makes a new one only when there is something new on it.
 package app.holmcross;
@@ -24,8 +24,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.Display;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -49,7 +51,7 @@ final class Second implements DisplayManager.DisplayListener {
     private volatile int        size;               // w << 16 | h
 
     private Bitmap              picture;            // with this
-    private boolean             isWhole;            // it has a picture
+    private volatile boolean    isWhole;            // it has a picture
     private Bitmap              piece;              // of it, the last one that was new
     private SurfaceHolder       surface;            // the same; null: there is none now
 
@@ -126,6 +128,9 @@ final class Second implements DisplayManager.DisplayListener {
 
     /* ===== The window ===== */
 
+    // As port.h has them.
+    private static final int DOWN = 0, MOVE = 1, UP = 2, AWAY = 3;
+
     private final class Window2 extends Presentation implements SurfaceHolder.Callback {
         Window2( Display on ) {
             super( game, on );
@@ -146,6 +151,7 @@ final class Second implements DisplayManager.DisplayListener {
             view.getHolder().setFixedSize( size >> 16, size & 0xFFFF );
             view.getHolder().setFormat( PixelFormat.RGBX_8888 );            // else it is 16 bits
             view.getHolder().addCallback( this );
+            view.setOnTouchListener( Second.this::onTouch );
             setContentView( view );
             setCancelable( false );
         }
@@ -182,6 +188,44 @@ final class Second implements DisplayManager.DisplayListener {
                 }
             }
         }
+    }
+
+    // In the dots of the picture, which may be fewer than those of the display.
+    private void tell( int what, View view, MotionEvent event, int which ) {
+        int across = size >> 16, down = size & 0xFFFF;
+
+        if ( view.getWidth() > 0 && view.getHeight() > 0 ) {
+            Game.touchedSecond( what, event.getPointerId( which ), (int)( event.getX( which ) * across / view.getWidth() ), (int)( event.getY( which ) * down / view.getHeight() ) );
+        }
+    }
+
+    private boolean onTouch( View view, MotionEvent event ) {
+        int which = event.getActionIndex();
+
+        if ( !isWhole ) {
+            return true;                        // the program has not shown anything yet, so it may not know of fingers either
+        }
+        switch ( event.getActionMasked() ) {
+        case MotionEvent.ACTION_DOWN:
+        case MotionEvent.ACTION_POINTER_DOWN:
+            tell( DOWN, view, event, which );
+            break;
+        case MotionEvent.ACTION_MOVE:
+            for ( int i = 0; i < event.getPointerCount(); i++ ) {
+                tell( MOVE, view, event, i );
+            }
+            break;
+        case MotionEvent.ACTION_UP:
+        case MotionEvent.ACTION_POINTER_UP:
+            tell( UP, view, event, which );
+            break;
+        case MotionEvent.ACTION_CANCEL:
+            for ( int i = 0; i < event.getPointerCount(); i++ ) {
+                tell( AWAY, view, event, i );
+            }
+            break;
+        }
+        return true;
     }
 
     private void close() {

@@ -38,9 +38,17 @@ void ButtonArt_Colours( unsigned short *to )
     }
 }
 
+// 0xRRGGBB, for the buttons on the screen of a phone (touch.c), as the next few below.
+unsigned ButtonArt_Rgb( char sign )
+{
+    int i = ColourOf( sign );
+
+    return colours[i].red << 16 | colours[i].green << 8 | colours[i].blue;
+}
+
 /* ===== Letters ===== */
 
-#define LETTER_H        7
+#define LETTER_H        ART_LETTER_H
 // ^@*# are the PlayStation's four shapes, <> two arrows. The small letters are narrow ones, for a long word on a button that is not.
 #define ALPHABET        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-^@*#acehinoprst<>"
 #define LINE            13                      // letters beside each other below; there is a blank between them
@@ -98,7 +106,7 @@ static const char *const *FindLetter( char letter, int *x, int *w )
     return rows;
 }
 
-static int TextWidth( const char *text )
+int ButtonArt_TextWidth( const char *text )
 {
     int x, w, sum = -1;
 
@@ -107,6 +115,21 @@ static int TextWidth( const char *text )
         sum += w + 1;
     }
     return sum;
+}
+
+// Whether a letter has something at this place of the text.
+int ButtonArt_HasInk( const char *text, int x, int y )
+{
+    int from, w;
+
+    for ( ; *text; text++, x -= w + 1 ) {
+        const char *const *rows = FindLetter( *text, &from, &w );
+
+        if ( x < w ) {
+            return x >= 0 && rows[y][from + x] == '#';
+        }
+    }
+    return 0;
 }
 
 /* ===== Shapes ===== */
@@ -243,7 +266,7 @@ static void DrawArt( const symbolArt_t *art, const char *text, int w, buttonPict
             picture[y][x] = ColourOf( ShapeSign( art->shape, x, y, w ) );
         }
     }
-    at = ( w - TextWidth( text ) ) / 2;
+    at = ( w - ButtonArt_TextWidth( text ) ) / 2;
     for ( ; *text; text++, at += wide + 1 ) {
         const char *const *rows = FindLetter( *text, &from, &wide );
 
@@ -265,6 +288,15 @@ void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture )
     char                single[2] = { key };
 
     DrawArt( art, key ? single : art->text, ButtonArt_Width( symbol ), picture );
+}
+
+// What stands on a button, and in which colour. The PlayStation's own pictures come from the disc and have no entry above.
+const char *ButtonArt_Name( int set, int symbol, char *ink )
+{
+    static const char *const names[BUTTON_SYMBOLS] = { "L2", "R2", "L1", "R1", "^", "@", "*", "#", "SELECT", "START" };
+
+    *ink = set == SYMBOLS_PLAYSTATION ? 'W' : sets[set][symbol].ink[0];
+    return set == SYMBOLS_PLAYSTATION ? names[symbol] : sets[set][symbol].text;
 }
 
 /* ===== The buttons the console's controller had not ===== */

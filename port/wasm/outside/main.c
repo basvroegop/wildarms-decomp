@@ -93,6 +93,15 @@ void w2c_env_Host_SecondSize( struct w2c_env *unused, u32 wanted, u32 w, u32 h )
 void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h, u32 part )
 {
 }
+
+u32 w2c_env_Host_SecondTouch( struct w2c_env *unused, u32 what, u32 id, u32 x, u32 y )
+{
+    return 0;
+}
+
+void w2c_env_Host_TouchScreen( struct w2c_env *unused, u32 top, u32 bottom, u32 dpi, u32 edges )
+{
+}
 #endif
 
 u32 w2c_env_Host_System( struct w2c_env *unused )       // system_t of port/sys/port.h

@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
-#include "lowerpage.h"
+#include "lowertouch.h"
 
 int                     secondScreen;           // the setting
 int                     lowerTakes;
@@ -178,7 +178,7 @@ static lowerStep_t TitleStep( const lowerSheet_t *to )
     return STEP_DONE;
 }
 
-const lowerPage_t lowerTitlePage = { TitleKey, NULL, TitleBegin, TitleStep, 100000 };
+const lowerPage_t lowerTitlePage = { TitleKey, NULL, TitleBegin, TitleStep, 100000, NULL, NULL, NULL };
 
 /* ===== From the game's thread to the one that shows it ===== */
 
@@ -313,6 +313,7 @@ static int                  stirredAt;          // the vertical blank since when
 static int                  darker;             // 0, 1 half, 2 black
 static const char           *shotPath;
 static int                  shotIsNow;          // of what goes to the screen in this frame, without completing the page for it
+static lowerSheet_t         sheet;              // of the last frame, its dots not to be drawn on
 static unsigned             longest, steps, all;        // of the steps, in microseconds: for the log
 
 static const lowerPage_t *WantedPage( void )
@@ -343,7 +344,9 @@ static void Show( void )
         making->has.number = 0;
     }
     if ( shotPath ) {
-        Screen_WritePicture( shotPath, making->dots, making->w, making->h );
+        if ( *shotPath ) {
+            Screen_WritePicture( shotPath, making->dots, making->w, making->h );
+        }
         shotPath = NULL;
     }
     HandOver();
@@ -482,6 +485,11 @@ static void Frame( void )
         page = wanted;
         isMaking = isShown = 0;
     }
+    sheet = to;
+    if ( LowerTouch_Frame( &to, page, darker == 2 ) ) {
+        stirredAt = blank;
+        darker = 0;
+    }
     Make( &to, now, blank );
     Move( &to, now );
 }
@@ -490,6 +498,31 @@ void Lower_Frame( void )
 {
     Port_Apart( Frame );
     LowerMap_EndFrame();
+}
+
+// By looking everywhere, as a finger would: so a test presses what is shown and where it is shown.
+int Lower_FindSpot( const char *what, int number, int *x, int *y )
+{
+    static const char *const    names[] = { "", "icon", "line", "card", "back", "yes", "speed", "states", "quick" };
+    int                         kind = 0, count = 0, sumX = 0, sumY = 0, i, atX, atY;
+
+    for ( i = 1; i < sizeof( names ) / sizeof( *names ); i++ ) {
+        kind = strcmp( what, names[i] ) ? kind : i;
+    }
+    for ( atY = 0; Lower_IsOn() && page && page->At && isShown && atY < sheet.h; atY += 3 ) {
+        for ( atX = 0; atX < sheet.w; atX += 3 ) {
+            lowerSpot_t spot = page->At( &sheet, atX, atY );
+
+            if ( spot.what == kind && kind && spot.number == number ) {
+                sumX += atX;
+                sumY += atY;
+                count++;
+            }
+        }
+    }
+    *x = count ? sumX / count : 0;
+    *y = count ? sumY / count : 0;
+    return count;
 }
 
 void Lower_WriteShot( const char *path, int isNow )

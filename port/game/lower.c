@@ -99,6 +99,7 @@ int Lower_ReadParty( lowerMember_t to[PARTY_MOST] )
             to[i].states = unit->stateBits[0] << 1 | unit->stateBits[1] >> 7;       // as Btl_DrawPartyStatus has them
             to[i].isChoosing = HasMenu() && ShownWindow( MENU_STATUS ) && menuState != NULL && menuState->slot == i;
             to[i].isPointedAt = IsMemberPointedAt( i );
+            to[i].place = i;
             isAny |= to[i].isPointedAt;
         }
     }
@@ -131,6 +132,26 @@ static s32 IsMonsterPointedAt( s32 group, s32 member )
     return monsterWinGroups[win->cursor[1]] == group && monsterWinSlots[win->cursor[1]] == member;
 }
 
+// Where it is in the list that the cursor goes through.
+static s32 PlaceOf( s32 group, s32 member )
+{
+    const menuWindow_t  *win = HasMenu() ? ShownWindow( BTLWIN_MONSTERS ) : NULL;
+    s32                 i;
+
+    if ( win == NULL || win->mode != PICKS_TARGET ) {
+        return -1;
+    }
+    if ( win->flags & ONE_GROUP ) {
+        return group;
+    }
+    for ( i = 0; i < monsterWinCount; i++ ) {
+        if ( monsterWinGroups[i] == group && monsterWinSlots[i] == member ) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 int Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] )
 {
     const btlGroups_t   *groups;
@@ -152,6 +173,7 @@ int Lower_ReadMonsters( lowerMonster_t to[LOWER_MONSTERS] )
             }
             strncpy( to[count].name, monsterNames[unit->def->name], LOWER_NAME - 1 );
             to[count].figure = unit->objId;
+            to[count].place = PlaceOf( i, j );
             to[count++].isPointedAt = IsMonsterPointedAt( i, j );
         }
     }
@@ -191,10 +213,11 @@ static void Widen( cover_t *around, s32 *any, s32 x, s32 y, s32 w, s32 h )
     *any = 1;
 }
 
-int Lower_ReadMenu( cover_t *around )
+int Lower_ReadMenu( cover_t *around, cover_t *help )
 {
-    s32 any = 0, i;
+    s32 any = 0, isHelp = 0, i;
 
+    memset( help, 0, sizeof( *help ) );
     if ( !HasMenu() ) {
         return 0;
     }
@@ -209,14 +232,14 @@ int Lower_ReadMenu( cover_t *around )
     for ( i = 0; i < spriteCount; i++ ) {
         const menuSprite_t *sprite = spriteList[i];
 
-        if ( sprite && ( sprite->flags & SPRF_SHOWN ) && !( sprite->flags & SPRF_NO_ICON ) ) {     // as large as it gets: 16 x 16
-            Widen( around, &any, gameSettings.screenX + sprite->x, gameSettings.screenY + sprite->y, 16, 16 );
+        if ( sprite && ( sprite->flags & SPRF_SHOWN ) && !( sprite->flags & SPRF_NO_ICON ) ) {     // as large as it gets
+            Widen( around, &any, gameSettings.screenX + sprite->x - 2, gameSettings.screenY + sprite->y - 2, 20, 20 );
         }
     }
     if ( any && menuHelp != NULL && menuHelp->panel.state != PANEL_CLOSED && menuHelp->panel.state != 0 ) {
-        const RECT *help = &menuHelp->panel.rect;
+        const RECT *rect = &menuHelp->panel.rect;
 
-        Widen( around, &any, gameSettings.screenX + help->x, gameSettings.screenY + help->y, help->w, help->h );
+        Widen( help, &isHelp, gameSettings.screenX + rect->x, gameSettings.screenY + rect->y, rect->w, rect->h );
     }
     return any;
 }

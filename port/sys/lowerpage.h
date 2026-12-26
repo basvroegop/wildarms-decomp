@@ -30,6 +30,14 @@ typedef struct {
     lowerPart_t spots[LOWER_MOVERS];            // of the map's place: where somebody stands on it
 } lowerHas_t;
 
+// What a finger can be on (lowertouch.c); number: of the icon, the line or the place of a target.
+typedef enum { ON_NOTHING, ON_ICON, ON_LINE, ON_CARD, ON_BACK, ON_YES, ON_SPEED, ON_STATES, ON_QUICK } lowerOn_t;
+
+typedef struct {
+    lowerOn_t   what;
+    int         number;
+} lowerSpot_t;
+
 typedef enum { STEP_MORE, STEP_DONE, STEP_GIVEN_UP } lowerStep_t;
 
 // What a page shows is made in small steps, one in each frame of the game, so that none of them is long. Key tells whether there is something new:
@@ -46,6 +54,7 @@ typedef struct {
     unsigned    pause;                          // microseconds from one page to the next, at least
     unsigned    (*Place)( const lowerSheet_t *to );         // NULL for most
     void        (*Put)( const lowerSheet_t *to, lowerHas_t *has );
+    lowerSpot_t (*At)( const lowerSheet_t *to, int x, int y );          // of what is shown now; NULL: a finger does nothing there
 } lowerPage_t;
 
 extern const lowerPage_t lowerTitlePage, lowerFieldPage, lowerBattlePage;
