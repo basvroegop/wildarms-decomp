@@ -2,12 +2,12 @@
      build/port/setup/PAGE.md. Nothing publishes it. -->
 # Holmcross @VERSION@
 
-Holmcross is a native port of **Wild Arms** (PlayStation, the American release, SCUS-94608) for Linux and the Steam Deck, Windows and the Mac. It is not an emulator: the game's own
-program has been written anew in C. It can have a higher resolution, widescreen, 60 pictures a second in battles, save states and larger maps, or be just as the
+Holmcross is a native port of **Wild Arms** (PlayStation, the American release, SCUS-94608) for Linux and the Steam Deck, Windows and the Mac. It is not an emulator: the game's
+program has been put together again as source in C, and is compiled for your computer. It can have a higher resolution, widescreen, 60 pictures a second in battles, save states and larger maps, or be just as the
 original was.
 
-**There is nothing of the game in these downloads.** No pictures, no music, no texts, no program. You need your own disc. What you load is Holmcross Setup: it has the
-port's source and a compiler, and builds the game on your own computer, in a few minutes. It uses no network.
+**There is no file of the game in these downloads.** No pictures, no music, no maps, no story. You need your own disc. What you load is Holmcross Setup: it has the
+source and a compiler, and builds the program on your own computer, in a few minutes. It uses no network.
 
 ## What you need
 
@@ -71,7 +71,7 @@ take it out of the library there yourself. Setup itself is not installed: delete
 
 ## Licence
 
-The port's own code is under the MIT licence. SDL2, rcheevos, the compiler and the other parts have their own; all of them are in the download, in `licences`. Holmcross is made by fans and has nothing
+The port's own code is under the MIT licence. The source of the game's program, put together again from the disc's, is not ours to license; `LICENSE` in the repository says which is which. SDL2, rcheevos, the compiler and the other parts have their own; their licences are in the download, in `licences`. Holmcross is made by fans and has nothing
 to do with Sony or Media.Vision. Wild Arms belongs to its owners. Please do not pass on a game that you have built, nor a disc image.
 
 ## Checksums (SHA-256)
