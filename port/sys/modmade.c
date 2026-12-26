@@ -275,6 +275,37 @@ static int Keep( const made_t *of, const short *samples )
     return WriteFile( path, "", 0, line, length, "", 0 );
 }
 
+static unsigned openSum;                        // of the packed image that is open: its files stay
+STATE_OUT( "of the maker's thread", openSum );
+
+// The files of a packed image: how many bytes they are, or away with them.
+static long long FolderBytes( const char *path, int isToGo )
+{
+    char            name[PATH_MAX + 520];
+    long long       bytes = 0;
+    struct dirent   *entry;
+    struct stat     st;
+    DIR             *dir = opendir( path );
+
+    while ( dir && ( entry = readdir( dir ) ) ) {
+        snprintf( name, sizeof( name ), "%s/%s", path, entry->d_name );
+        if ( *entry->d_name == '.' || stat( name, &st ) || !S_ISREG( st.st_mode ) ) {
+            continue;
+        }
+        bytes += st.st_size;
+        if ( isToGo ) {
+            unlink( name );
+        }
+    }
+    if ( dir ) {
+        closedir( dir );
+    }
+    if ( isToGo ) {
+        rmdir( path );
+    }
+    return bytes;
+}
+
 // Throws the oldest away until so many bytes more have room. What is chosen now stays.
 static void MakeRoom( long long more )
 {
@@ -294,11 +325,19 @@ static void MakeRoom( long long more )
             unsigned    sum;
             made_t      *of;
 
-            if ( sscanf( entry->d_name, "piece-%8X", &sum ) != 1 || !strstr( entry->d_name, ".txt" ) ) {
-                continue;
-            }
             snprintf( path, sizeof( path ), "%s/%s", folder, entry->d_name );
             if ( stat( path, &st ) ) {
+                continue;
+            }
+            if ( sscanf( entry->d_name, "disc-%8X", &sum ) == 1 && S_ISDIR( st.st_mode ) ) {
+                bytes += FolderBytes( path, 0 );
+                if ( sum != openSum && ( !age || st.st_mtime < age ) ) {
+                    age = st.st_mtime;
+                    strcpy( oldest, path );
+                }
+                continue;
+            }
+            if ( sscanf( entry->d_name, "piece-%8X", &sum ) != 1 || !strstr( entry->d_name, ".txt" ) ) {
                 continue;
             }
             pthread_mutex_lock( &lock );
@@ -316,6 +355,10 @@ static void MakeRoom( long long more )
         }
         if ( bytes <= MOST_KEPT || !*oldest ) {
             return;
+        }
+        if ( strrchr( oldest, '/' )[1] == 'd' ) {
+            FolderBytes( oldest, 1 );
+            continue;
         }
         unlink( oldest );
         strcpy( strstr( oldest, ".txt" ), ".wav" );
@@ -383,6 +426,7 @@ static int MakePiece( made_t *of )
         CacheFolder( cache );
         disc = ModImage_Open( of->image->path, cache, of->image->needs, of->image->needCount, &unpacked, &stopping, of->why, sizeof( of->why ) );
         discOf = disc ? of->image : NULL;
+        openSum = disc ? ModImage_Sum( of->image->path ) : 0;
         if ( !disc ) {
             wrongImage = of->image;
             strcpy( wrongWhy, of->why );

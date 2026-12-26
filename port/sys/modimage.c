@@ -128,8 +128,16 @@ int ModImage_Find( const char *boot, const char *mod, char *to )
 
 unsigned ModImage_Sum( const char *path )
 {
-    const char  *leaf = strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path;
+    const char          *leaf = strrchr( path, '/' ) ? strrchr( path, '/' ) + 1 : path;
+    const zipEntry_t    *entry;
+    zip_t               *zip = ModFile_OpenZip( path, &entry );
 
+    if ( zip ) {                                // whatever else is in the zip may change
+        unsigned sum = Port_Sum( entry->sum, &entry->size, sizeof( entry->size ) );
+
+        Zip_Close( zip );
+        return sum;
+    }
     return Port_Sum( StampOf( path ), leaf, strlen( leaf ) );
 }
 
@@ -264,6 +272,7 @@ static int Unpack( otherDisc_t *from, const char *folder, const imageNeed_t *nee
     place_t *places = calloc( count + 1, sizeof( *places ) );
     char    *buffer = malloc( AT_ONCE ), path[PATH_MAX];
     int     found = 0, done = 1, i;
+    struct stat st;
 
     if ( !places || !buffer ) {
         snprintf( why, size, "there is no memory" );
@@ -272,10 +281,15 @@ static int Unpack( otherDisc_t *from, const char *folder, const imageNeed_t *nee
         return 0;
     }
     for ( i = 0; i < count; i++ ) {
-        NameOf( folder, needs[i].file, needs[i].isRaw, path );
-        places[found].need = &needs[i];
+        place_t *to = &places[found];
+
         // one that the disc does not have is a mistake of the mod, and costs only its own piece
-        found += access( path, F_OK ) && from->find( from, needs[i].file, &places[found].file, &places[found].size ) && places[found].size > 0;
+        if ( !from->find( from, needs[i].file, &to->file, &to->size ) || to->size <= 0 ) {
+            continue;
+        }
+        to->need = &needs[i];
+        NameOf( folder, needs[i].file, needs[i].isRaw, path );
+        found += stat( path, &st ) || st.st_size != ( needs[i].isRaw ? ( to->size + FILE_BYTES - 1LL ) / FILE_BYTES * RAW_SECTOR_BYTES : to->size );
     }
     qsort( places, found, sizeof( *places ), ComparePlaces );
     NameOf( folder, "x", 0, path );

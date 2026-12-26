@@ -320,6 +320,8 @@ static void ReadTitle( const char *path, char *to, int size )
 
 // A new version of a mod often comes under another file name. If the old one is gone and both call themselves the same, then it is that one: with its
 // place, its choices, and whether it is on.
+static int  hasTakenOver;                       // since mods.txt was written
+
 static int TakesOver( const char *name, const there_t *there )
 {
     char    path[PATH_MAX], title[sizeof( mods[0].title )];
@@ -334,6 +336,7 @@ static int TakesOver( const char *name, const there_t *there )
             Log_Always( "mods: %s takes the place of %s, which is gone", name, mods[i].name );
             Forget( &mods[i] );
             strcpy( mods[i].name, name );
+            hasTakenOver = 1;
             return 1;
         }
     }
@@ -796,7 +799,8 @@ static void TakeNewOnes( void )
         snprintf( path, sizeof( path ), "%d new mods are on", on );
         AchieveMessage_Say( path, "What you can choose is in the settings, page Mods." );
     }
-    if ( any ) {
+    if ( any || hasTakenOver ) {
+        hasTakenOver = 0;
         Mods_Save();
     }
 }

@@ -339,6 +339,8 @@ static void DrawHelp( void )
         snprintf( text, sizeof( text ), "It needs your own disc image of %.34s in the folder \"mods\".", disc );
     } else if ( Mods_AreGiven() ) {
         snprintf( text, sizeof( text ), "The command line sets these. A change here lasts until the next start." );
+    } else if ( HasPage( row ) && *of->content->about ) {
+        snprintf( text, sizeof( text ), "%s", of->content->about );
     } else {
         snprintf( text, sizeof( text ), "%s%s%s", of->content->kind, *of->content->about ? ": " : HasPage( row ) ? ". Open it for what you can choose." : ". Open it for its place in the order.",
                   of->content->about );
@@ -383,7 +385,7 @@ void ModMenu_Draw( int frame )
     }
     if ( isOnPage && !isOpen ) {
         ModPage_DrawRight();
-    } else if ( count ) {
+    } else if ( count && !isOnPage ) {
         snprintf( text, sizeof( text ), "%d of %d on", on, count );
         SetMenu_DrawText( LIST_X + LIST_W - 14 - strlen( text ) * MENU_LETTER_STEP, 12, WHITE, text );
     }
