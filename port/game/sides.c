@@ -18,6 +18,8 @@
 // - A narrower one stands still in the middle, with black beside it. Many are exactly as wide as the original picture: that
 //   is all there is to see then.
 // The world map has no edge: it goes round.
+//
+// From nearer or farther than the original's the field comes from zoom.c, all of it.
 #include "common.h"
 #include "main/main.h"
 #include <inline_c.h>
@@ -66,7 +68,7 @@ static struct {
     unsigned    randomSeed;
 } *kept;
 
-static void Keep( void )
+void Sides_Keep( void )
 {
     if ( !kept ) {
         kept = Program_Memory( sizeof( *kept ) );
@@ -79,7 +81,7 @@ static void Keep( void )
     kept->randomSeed = randomSeed;
 }
 
-static void PutBack( void )
+void Sides_PutBack( void )
 {
     Copy( VARIABLES, kept->variables, VARIABLES_SIZE );
     mapIface = kept->mapIface;
@@ -253,7 +255,7 @@ static void DrawLayers( s32 buf, way_t way, s32 by, s32 left, s32 right )
     }
 }
 
-static s32 Wrapped( s32 x )             // a way over the world, the shorter one round
+s32 Sides_Wrapped( s32 x )             // a way over the world, the shorter one round
 {
     x &= FLD_WORLD_MASK;
     return x > FLD_WORLD_MASK / 2 ? x - FLD_WORLD_MASK - 1 : x;
@@ -262,12 +264,12 @@ static s32 Wrapped( s32 x )             // a way over the world, the shorter one
 // Whether the view has left the leader, as a script does that shows the world from above. On foot the game draws the figures of the
 // world within 192 dots of the leader, wherever the view is. So in such a scene ships and the like are not there on the console
 // either, and in a strip they would end where the game's picture begins.
-static s32 ViewIsAway( void )
+s32 Sides_ViewIsAway( void )
 {
     const fldLayer_t    *layer = gameState.player->layer;
 
-    return ABS( Wrapped( gameState.leader->body.x - viewW / 2 - layer->scrollX ) ) > 16
-           || ABS( Wrapped( gameState.leader->body.z - viewH / 2 - 16 - layer->scrollY ) ) > 16;
+    return ABS( Sides_Wrapped( gameState.leader->body.x - viewW / 2 - layer->scrollX ) ) > 16
+           || ABS( Sides_Wrapped( gameState.leader->body.z - viewH / 2 - 16 - layer->scrollY ) ) > 16;
 }
 
 // Whether a figure of a room may reach into the picture's rows. The game leaves one out as soon as its place is 32 dots above the
@@ -284,7 +286,7 @@ static void PlaceFigures( s32 by, s32 extra )
     fldActor_t  *actor;
     s32         i, in, x, z;
     s32         onFoot = worldMode && !( worldMode & WORLDF_FLYING );
-    s32         far = onFoot && ViewIsAway() ? 192 : viewW / 2 + 64 + extra;    // from the leader, or from the middle
+    s32         far = onFoot && Sides_ViewIsAway() ? 192 : viewW / 2 + 64 + extra;    // from the leader, or from the middle
 
     for ( i = 0, actor = fldActors; i < actorCount; i++, actor++ ) {
         if ( !( actor->body.flags & BODYF_SHOWN ) || ( actor->body.flags & BODYF_UNDER_AREA ) ) {
@@ -292,11 +294,11 @@ static void PlaceFigures( s32 by, s32 extra )
         }
         x = actor->body.x - actor->layer->scrollX;
         if ( onFoot ) {
-            x = Wrapped( x );
-            in = ABS( Wrapped( actor->body.z - gameState.leader->body.z ) ) < 152
-                 && ABS( Wrapped( actor->body.x - gameState.leader->body.x ) ) < far;
+            x = Sides_Wrapped( x );
+            in = ABS( Sides_Wrapped( actor->body.z - gameState.leader->body.z ) ) < 152
+                 && ABS( Sides_Wrapped( actor->body.x - gameState.leader->body.x ) ) < far;
         } else if ( worldMode ) {
-            x = Wrapped( x );
+            x = Sides_Wrapped( x );
             z = ( ( actor->body.z - actor->layer->scrollY ) & FLD_WORLD_MASK ) - viewH / 2;
             in = z > cullTop - 32 && z < cullBottom + 16;
         } else {
@@ -335,6 +337,11 @@ void Sides_FirstPicture( fldAnim_t *anim )
 }
 
 static s32 stripAt;                     // the strip's primitives lie this much further to the left than on the screen
+
+void Sides_SetStrip( s32 at )
+{
+    stripAt = at;
+}
 
 s32 Sides_Edge( s32 side )
 {
@@ -413,7 +420,7 @@ static void DrawSide( u_long **ot, s32 buf, way_t way, s32 by, s32 left, s32 rig
         }
     }
     Wide_AddSide( ot[4] + 9, way == FLAT ? by : 0, left, right );
-    PutBack();
+    Sides_PutBack();
     sidesRunning = 0;
 }
 
@@ -475,7 +482,7 @@ static void DrawStrips( s32 buf )
             Strips_DrawLayer( rec, i, buf, rise );
         }
     }
-    PutBack();
+    Sides_PutBack();
 }
 
 // The figures that the game leaves out of its picture although they reach into it, or into the strips round it. They stand at the
@@ -512,7 +519,7 @@ static void DrawMissed( u_long **ot, s32 buf )
         }
         sidesRunning = 0;
     }
-    PutBack();
+    Sides_PutBack();
 }
 
 // A script can leave a window of the field, round the leader (viewClip): a small one in the dark, or one that grows until all is
@@ -558,7 +565,7 @@ static void DrawField( u_long **ot, s32 buf )
     s32     shift = 0, left, right, seenFrom, seenTo;
     s32     from = 0, to = PICTURE_W;           // what the game draws of its own picture
 
-    Keep();
+    Sides_Keep();
     if ( !worldMode && scrollBounds[2] - scrollBounds[0] <= PICTURE_W ) {
         roomLeft = 0;                   // also when the view comes nearer, as it does on the way out
         roomRight = PICTURE_W;
@@ -575,7 +582,7 @@ static void DrawField( u_long **ot, s32 buf )
             shift = roomLeft - ( width - ( roomRight - roomLeft ) ) / 2 + wideBy;
         }
         shift = Clamp( shift, -wideBy, wideBy );
-        PutBack();
+        Sides_PutBack();
     }
     left = Clamp( roomLeft - shift, -wideBy, -shift );
     right = Clamp( roomRight - shift, PICTURE_W - shift, PICTURE_W + wideBy );
@@ -583,7 +590,7 @@ static void DrawField( u_long **ot, s32 buf )
     if ( tallBy && !worldMode ) {
         Gfx_SetView( &fldView );
         rise = RiseFor( way );
-        PutBack();
+        Sides_PutBack();
     }
     Wide_SetScene( WIDE_FIELD, left, right, shift, rise );
     seenFrom = left;
@@ -619,7 +626,10 @@ void Sides_Frame( u_long **ot, s32 buf )
         if ( btlLoadState == -1 ) {
             Wide_SetScene( WIDE_BATTLE, -PLENTY, PLENTY, 0, 0 );
         }
-    } else if ( AnyLayer() ) {
+        Zoom_Reset( btlLoadState == -1 );
+    } else if ( !AnyLayer() ) {
+        Zoom_Reset( 0 );
+    } else if ( !Zoom_Frame( ot, buf ) ) {
         DrawField( ot, buf );
     }
     sidesTook = Clock_Microseconds() - start;

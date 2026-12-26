@@ -525,18 +525,24 @@ static const u_long *TagAddress( u_long tag )
     return (const u_long *)( tag < RAM_SIZE ? tag | RAM_BASE : tag );
 }
 
-// The packets of the list for a wider picture (wide.c), without drawing them.
+// The commands of one packet, without drawing them.
+void List_CopyPacket( const u_long *tag, void (*take)( const u_long *word, int length ) )
+{
+    const u_long    *word = tag + 1;
+    int             left = *tag >> 24, length;
+
+    for ( ; left > 0 && ( length = CommandLength( word, left ) ) && length <= left; left -= length, word += length ) {
+        take( word, length );
+    }
+}
+
+// The packets of the list for a wider picture (wide.c).
 void List_Copy( const u_long *tag, void (*take)( const u_long *word, int length ) )
 {
     int seen;
 
     for ( seen = 0; seen < 100000; seen++ ) {
-        const u_long    *word = tag + 1;
-        int             left = *tag >> 24, length;
-
-        for ( ; left > 0 && ( length = CommandLength( word, left ) ) && length <= left; left -= length, word += length ) {
-            take( word, length );
-        }
+        List_CopyPacket( tag, take );
         if ( ( *tag & 0xFFFFFF ) == TAG_END ) {
             break;
         }

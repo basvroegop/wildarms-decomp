@@ -88,6 +88,7 @@ the opening film, the title. Options, most of them for tests:
 | `--resolution=N` | 1 (the console's, the default) to 4: so many times the dots across and down, see "A higher resolution" |
 | `--aspect=SHAPE` | `4:3` (the default), `16:10`, `16:9` or `screen`: a wider picture, see "A wider picture" |
 | `--fill-strips`, `--no-fill-strips` | the 8 rows above and below that the original leaves black are drawn too, see "The black strips above and below" |
+| `--field-zoom=N`, `--world-zoom=N` | `1/2`, `2/3`, `original` (the default), `4/3`, `3/2` or `2`: the places, and the world map, from farther off or nearer, see "How near the view is" |
 | `--screen=WxH` | without a window: the screen that `--aspect=screen` follows |
 | `--no-smooth` | with a higher one: corners of models on whole dots, as on the console (`--smooth`) |
 | `--slow=N` | drawing takes N times as long, to see what happens on a slow machine |
@@ -581,6 +582,8 @@ of a save. On the last two a line at the bottom, "Settings" with a button's pict
 | | Picture size | `size = fill` or `whole` | fill |
 | | Aspect ratio | `aspect = 4:3`, `16:10`, `16:9` or `screen` | 4:3 |
 | | Black strips | `strips = original` or `filled` | original: black above and below the picture |
+| | Location zoom | `fieldzoom = 1/2`, `2/3`, `original`, `4/3`, `3/2` or `2` | original |
+| | World map zoom | `worldzoom =` the same | original |
 | | Resolution | `resolution = 1` to `4` | 1: as the original |
 | | Smooth movement | `smooth = on` or `off` | on; does something from resolution 2 x on |
 | | Dithering | `dithering = on` or `off` | on |
@@ -1059,6 +1062,70 @@ What it costs (`OPTIONS=--fill-strips port/tests/speed.sh`), milliseconds a fram
 | Guardian | 3.2 / 12.4 | 4.4 / 15.5 | 4.7 / 14.9 | 4.8 / 15.6 |
 
 At 4:3 that is the second drawing, which a wider picture has anyway: there it is 0.1 to 0.2 ms.
+
+## How near the view is
+
+"Location zoom" is for towns and dungeons, "World map zoom" for the world on foot, in vehicles and in the air. The choice is a factor over the game's own zoom (`viewZoom`, which it uses in some
+scenes and at places on the world map), and for the picture alone: the game goes on with its own camera, its own 320 x 224 dots of the ground and the figures that it can see there. Memory, video
+memory, log and save states are the same as without it (`port/tests/zoom.py`).
+
+| step | what one sees | the dots are even at |
+|---|---|---|
+| 1/2 x | twice as far across and down | 2 x, 4 x |
+| 2/3 x | half as much again | 3 x |
+| Original | 320 x 224 dots of the ground at 4:3 | all |
+| 4/3 x | three quarters | 3 x |
+| 3/2 x | two thirds | 2 x, 4 x |
+| 2 x | half | all |
+
+**Why these.** Tiles and figures are made of dots, and those have to stay as large as each other. A dot of the ground is zoom times resolution dots of the picture, so only steps come into question that make this a whole number at one of the
+resolutions up to 4 x. While such a step is in use the picture has the next resolution that suits it, whatever is set (`zoomFiner`): with 1/2 x at resolution 1 x or 2 x it is 2 x, with 2/3 x 3 x. Set to 4 x, 2/3 x and
+4/3 x have 3 x. On the world map the game itself draws the ground through its camera, a little larger than its tiles are, and in flight as a sheet that bends: there dots are not even in the original either.
+
+**What the port draws** (`port/game/zoom.c`, `port/psyq/zoomed.c`). After a frame's work and before its drawing the game's own functions draw all that is seen from there, as with a wider picture: the tiles block by block, the figures
+twelve at a time (the lists have room for no more), the leader, the effects. The game's memory is put back after each. What they have made is copied into a list of the port's own, ordered as the game orders it, and drawn dot for dot
+into a part of the memory behind the console's; then each dot of it becomes a block of the picture. The game's own list goes into the console's video memory as ever and is not shown.
+
+| what | from farther or nearer |
+|---|---|
+| tiles, figures, shadows, the vehicles, footsteps and dust | with the ground |
+| the effects of a map's program | the port asks the program: it lets it draw for two places of the camera. What moves with the ground is on the ground, and drawn for one camera after the other, each for a part of the picture. What stays is on the screen: rain, evening light, stars, skies, the dark of a cave. That keeps its size |
+| its animations (birds, fire, sparks) | by a list, `Backdrops_IsOnGround`, for some follow the ground only later |
+| figures the game leaves standing because it does not see them | move on with a clock of the port's own. Where somebody stands and looks stays the game's: who walks about stands still until the original's picture would have them, as with a wider picture |
+| the sky and the horizon in flight | the sky keeps its size. From farther off the horizon stays where it is and more ground comes in on this side, from nearer it goes up |
+| windows, letters, menus, fades, the small map, symbols, a place's name under the leader | keep their size; the name goes where the leader is |
+| a text box | the game puts it at the head of the picture when the leader stands in the lower half. From farther off the leader can stand lower than in the original, where the box would be; then it goes to the head too |
+| battles, films, the title, saving | nothing changes |
+
+**Edges.** The view stops at the ends of a room, as the original's does. Most rooms are little larger than the original's picture, though, and what lies beside them in the map is another room or something the player is not to see. So nothing
+of that is shown: **a room is seen from as far as it fills the picture**, and if it is too small for that, from where the original has it. Of the 1099 rooms:
+
+| the room fills the picture at | 4:3 | 16:10 | 16:9 |
+|---|---|---|---|
+| 2/3 x | 350 | 219 | 146 |
+| 1/2 x | 167 | 126 | 63 |
+
+Those are the towns, the large halls and caves. In a small room "farther" changes nothing; "nearer" works everywhere. At a very wide shape 1/2 x becomes 2/3 x: more ground than 1000 dots across is not drawn.
+
+**Scenes.** Where a script moves the view, turns or nears it, takes the leader out of it or shows a part of the map in a window, it has a picture in mind: that of the original. The view goes there within 24 vertical blanks
+and comes back as softly when the leader has it again (`IsScene`). In a talk without that it stays as it is.
+
+What to know:
+- Changing it shows as soon as the menu closes, as with the picture's shape.
+- What waits just outside the original's picture for its moment can be seen earlier from farther off: somebody who stands ready for a scene, or a chest that one was to come upon.
+- From nearer, somebody who talks to the leader from far off can be outside the picture.
+- The light round the leader in a dark cave (maps 16, 45, 50) lies on the screen, in its middle. At the end of a room, where the leader is not in the middle, he stands beside it: in the original too, from farther off more often.
+- Clouds and birds over the world exist only near the original's picture, so from farther off they come and go within it.
+- After a save state is taken up, figures that only the port's picture sees may be at another step of their walk.
+
+What it costs, milliseconds a frame on the Ryzen at 16:10 with the strips filled, usual / most (`OPTIONS="--fill-strips --field-zoom=1/2 --world-zoom=1/2" ASPECT=16:10 port/tests/speed.sh`):
+
+| scene | original, 3 x | 4 x | 1/2 x, 3 x (becomes 4 x) | 4 x | 2 x, 3 x | 4 x |
+|---|---|---|---|---|---|---|
+| field | 1.0 / 2.3 | 1.2 / 4.6 | 2.3 / 9.0 | 2.0 / 6.0 | 1.0 / 1.8 | 1.1 / 2.6 |
+| flight | 1.8 / 7.4 | 2.3 / 7.0 | 2.6 / 5.3 | 2.6 / 4.6 | 2.0 / 7.8 | 3.1 / 16.6 |
+
+Of 331 places and effects of the maps the slowest from the farthest takes 2.7 ms usually and 5.0 at most (map 45 in its dark: 1.3 / 2.5 from the original's place).
 
 ## Button symbols
 
@@ -1854,6 +1921,8 @@ same: `Fld_MapPtr` notes which data were asked for last. The port works that add
 4 x, and 10 to 20 ms once, when it opens with the names and numbers of all 47 places, which look for room beside each other then, and when Cross changes them. All rooms, there too: up to 8 ms at 3 x and
 10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
 "Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
+The ground of the style "flat" was slow, for each dot asked all dots around it whether an edge is near: 9 to 38 ms for a large room at 3 x and 4 x on the test PC, at every step of the way when the map
+moves. Now a quarter of a tile is asked once, only the dots beside a wall look around themselves, and the rows are shared out over the cores: 0.3 to 1.1 ms. 5700 drawings of 60 maps were compared, dot for dot the same.
 
 **To look at it**: `port/pk port/tests/mapsheet.py` draws the rooms of every map in all looks (150 MB in `build/port/minimap/`); in a play `map SIZE NAME`
 writes those of the map the party is on, and `maplook LOOK ALL` shows the maps in the game with all of the room.
@@ -1959,6 +2028,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `deck.py` | the program on a player's machine: cards when the power goes, screens of other rates, sleep, controllers and sound devices that come and go, endings, the package; `deck_shim.c` plays the machine, `docker/Dockerfile.test` has a desktop |
 | `resolution.py` | a higher resolution: the console's memories and the game's course are the same at every factor, flat pictures stay blocks, no seams, a slow machine, what it costs, a sheet to look at; nine minutes, most of them for measuring. `finer_test.c` is the part without the game: also shapes, loads, clears and textures that are pictures, by the thousand, drawn in bands and late against one after another |
 | `widescreen.py` | a wider picture: the same course in scenes, at every save, every entrance of the maps, there also with the menu open, with every effect of the maps' programs and in 155 battles; the console's picture lies in the wide one dot for dot; no holes at the sides (what is black there is compared with 4:3 from further to the side), no seam where the old edge was in anything that lies over a map (`seams`), no bar while a place on the world is entered or left (`doors`), whole figures while a scene moves the view (`pan`), the game's windows at their sides (`windows`); the strips above and below in the same ways (`filled_`), and that they show what the original shows there from a few steps further up or down; the window's shape, what it costs (`--all`: at every resolution), a sheet to look at; its scripts are in `widescreen/` |
+| `zoom.py` | the field and the world map from nearer and farther: the same game in scenes, at an entrance of every map (`--all`: at every one), with the menu open, with the maps' effects; the original's dots lie in the other picture where they belong, and even; the steps, changing them from the menu, what it costs; a sheet to look at; with `BEFORE=FILE`, an older program, that nothing is another with it off; its script is in `zoom/`; a quarter of an hour |
 | `buttons.py` | the button symbols: the same course and the same console memories with every set, both places in a picture with each, another set from the menu while they are on the screen, "Automatic" with controllers of all makes coming and going, Nintendo's by their letters and others by the places (needs the image with a desktop); the line on the title; a sheet to look at; three minutes; its scripts are in `buttons/` |
 | `quickbattle.py` | the quick way into a battle, picture by picture in every shape, the scene that is not shown (then every picture has to be the original's), also with every tenth group of monsters, and the battle after it; the "255 item trick" played with the buttons, the last item, the Force Mystic and a thief, each without the fix and with it; three sheets to look at; a minute; its scripts are in `quick/` |
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; a minute with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
@@ -2046,9 +2116,9 @@ Ideas for after that, all optional: `WISHLIST.md`.
   before every file of the game.
 - `port/game/`: game functions that exist only as assembly, written in C (the battle's six drawing functions), and `fighter.c`,
   which gives the scripted player's orders in a battle; `scene.c`, what a battle's things are and how fast they move, for the pictures between; `sounds.c`, his sounds and tunes; `option.c`, the game's Options window with the pages of the settings in it; `mainmenu.c`, the port's two icons in its main menu; `controller.c`, its "Controller Config." with the rows of fast forward, of the speed of battles and of the maps; `startscreens.c`, whether the title or the choice of a save is there;
-  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `mapscript.c`, which reads scripts for both.
+  `quickwipe.c`, the quick way into a battle, `itemfix.c`, the fix of the "255 item trick", `sides.c`, what lies beside the field in a wider picture, `zoom.c`, the field from nearer or farther, `backdrops.c`, the maps' own clouds and lights there, `maps.c`, effects and scripts of a map for tests, `mapplaces.c`, the treasures of the maps that the party is not in and which maps make up a place, `mapview.c`, what a map can be drawn from, `enemies.c`, where the monsters of a battle are, their HP and what lies over them, `battlepace.c`, whether the player has something to choose or to read in a battle, `treasure.c`, the chests and hidden items of a map, `mapscript.c`, which reads scripts for both.
 - `port/psyq/`: the library functions, a file per library; `raster.c` draws the primitives, `finer.c` draws them with more dots, `corners.c` keeps the fractions of
-  their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `sequence.c` plays the music,
+  their corners (`dots.h`: what the three share), `wide.c` puts everything a second time into a wider picture, `zoomed.c` the field there from nearer or farther, `sequence.c` plays the music,
   `middle.c` draws the picture between two of a battle's and `between.c` knows where its corners were before, `film.c` and `libpress.c` show the films.
 - `port/sys/`: memory map, start, the change of programs (`program.c`), disc, overlays, clock, input, log, crash report, NULL (`lowmem.c`), pictures and PNG
   files (`screen.c`), the finer picture (`fine.c`), shapes that wait to be drawn (`laid.c`), work shared out over the cores (`rows.c`), the wider one (`stage.c`, and `before.S`, which gets in before a few functions of the game), the window (`window.c`), the memory cards' images (`card.c`), files written so that nothing is lost (`files.c`), save states (`state.c`, their files `statefile.c`, packed by `pack.c`, their page `statemenu.c`), the

@@ -55,7 +55,7 @@ OUT = Path('build/port/settings')
 PLAYS = 'port/tests/settings/'
 OWN = Path('build/port/cards/wild-arms.72.mcd'), 14   # a save with a window its player has drawn
 SLOT, SEAL = 12, 1                                  # a save on a map with fights, and one on a seal
-DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, resolution=0, smooth=0, dithering=0, sixty=0, volume=10, buttons=0, keyboard=0,
+DEFAULTS = dict(screen=0, size=0, aspect=0, strips=0, fieldzoom=2, worldzoom=2, resolution=0, smooth=0, dithering=0, sixty=0, volume=10, buttons=0, keyboard=0,
                 smallmap=0, maplook=0, maprooms=0, mapchests=0, mapcount=0, mapcontents=0, mappeople=0, maptrail=0, mapdark=0,
                 largemap=0, earlyworldmap=0, worldonmap=0, mapplaces=1,
                 battle=0, battlespeed=0, enemyhp=0, itemfix=0, forward=0, start=0)
@@ -70,7 +70,8 @@ def line_of(name):
 # numbers of buttons; these have no line there
 DEFAULTS.update(achievements=0, mapbutton=9, mapbutton2=0,
                 speedbutton=11, speedbutton2=20)
-OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), resolution=('2', 1), smooth=('off', 1),
+OTHER = dict(screen=('full', 1), size=('whole', 1), aspect=('16:10', 1), strips=('filled', 1), fieldzoom=('4/3', 3), worldzoom=('2', 5),
+             resolution=('2', 1), smooth=('off', 1),
              dithering=('off', 1), sixty=('on', 1), volume=('3', 3), buttons=('ps5', 1), keyboard=('beside', 1),
              smallmap=('upperright', 1), largemap=('on', 1), earlyworldmap=('on', 1), worldonmap=('explored', 1), maplook=('flat', 1),
              maprooms=('whole', 1), mapchests=('hidden', 2), mapcount=('on', 1), mapplaces=('off', 0), mapcontents=('on', 1),
@@ -194,7 +195,7 @@ def file_write():
             assert now[:3] == before[:3] and re.match(r'volume = 7 +# 0 to 10$', now[3]) and now[4:] == before[4:5], now
         else:
             word = 'intro' if name == 'start' else OTHER[name][0]       # it was at "saves", by the command line
-            assert now[:-1] == before and re.match(r'%s = %s +# [\w:]+(, [\w:]+)+$' % (name, word), now[-1]), now
+            assert now[:-1] == before and re.match(r'%s = %s +# [\w:/]+(, [\w:/]+)+$' % (name, word), now[-1]), now
         found = in_effect(run('file_write-again', settings=path, save_log=False))
         assert found == dict(DEFAULTS, start=1, volume=7 if name == 'volume' else 6,
                              **({name: value} if name not in ('volume', 'start') else {})), found
@@ -259,7 +260,8 @@ def file_order():
     path = OUT / 'order.txt'
     path.write_text(''.join('%s = %s\n' % (name, word) for name, (word, _) in OTHER.items()))
     text = path.read_text()
-    options = dict(screen='--no-fullscreen', size='--scale=fit', aspect='--aspect=4:3', strips='--no-fill-strips', resolution='--resolution=1',
+    options = dict(screen='--no-fullscreen', size='--scale=fit', aspect='--aspect=4:3', strips='--no-fill-strips',
+                   fieldzoom='--field-zoom=original', worldzoom='--world-zoom=original', resolution='--resolution=1',
                    smooth='--smooth', dithering='--dither', sixty='--no-sixty', buttons='--buttons=playstation', volume='--volume=9',
                    battle='--no-quick-battle', battlespeed='--battle-speed=1',
                    enemyhp='--enemy-hp=off', itemfix='--no-item-fix', forward='--fast-forward=off',
@@ -280,7 +282,7 @@ def file_order():
               play='change.play,row=%d,steps=1,picture=build/port/settings/file_order' % line_of('volume'))
     assert 'volume is 10 now' in log, 'not changed'
     assert re.sub(' +#.*', '', path.read_text()) == text.replace('volume = 3', 'volume = 10'), path.read_text()
-    for wrong in '--volume=11', '--volume=', '--scale=2', '--resolution=5', '--aspect=4:4', '--screen=16:9', '--settings=':
+    for wrong in '--volume=11', '--volume=', '--scale=2', '--resolution=5', '--aspect=4:4', '--field-zoom=3', '--screen=16:9', '--settings=':
         code = subprocess.run([PROGRAM, '--headless', wrong], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
         assert code == 1, wrong + ' is taken'
     return 'the command line, then the file, then the defaults; only what the menu changes is written'

@@ -59,6 +59,7 @@ POOL = ThreadPoolExecutor(len(os.sched_getaffinity(0)))
 WAV_HEADER = 44
 LEFTOVERS = 200                                     # words of the memory that may differ in another program: see BY_LEFTOVERS
 SHAPE = ('--aspect=16:10', '--fill-strips', '--resolution=3', '--small-map=upperright', '--buttons=xbox', '--sixty', '--quick-battle')
+ZOOM = ('--field-zoom=1/2', '--world-zoom=2/3')       # with that one: port/game/zoom.c has a picture of its own of the field
 # a scene of resolution.py, the picture at which the state is kept, how many are played twice
 AGAIN = {
     'field': ('field', 1500, 600),
@@ -138,9 +139,9 @@ def differences(log):
 def one_again(job):
     name, wide = job
     scene, at, count = AGAIN[name]
-    title = name + '-wide' * wide
+    title = name + ('', '-wide', '-zoom')[wide]
     wav = OUT / (title + '.wav')
-    code, log = play(title, scene, '--state-test=%d:%d' % (at, count), '--wav=%s' % wav, *(shape_of(name) if wide else ()))
+    code, log = play(title, scene, '--state-test=%d:%d' % (at, count), '--wav=%s' % wav, *(shape_of(name) if wide else ()), *(ZOOM if wide == 2 else ()))
     memory, others = differences(log)
     size = re.search(r'state-test: begins at frame (\d+), (\d+) bytes', log)
     screen = re.search(r'state-test: screen: (.*)', log)
@@ -153,7 +154,7 @@ def one_again(job):
 
 
 def again(names):
-    jobs = [(name, wide) for name in AGAIN if not names or name.startswith(tuple(names)) for wide in (0, 1)]
+    jobs = [(name, wide) for name in AGAIN if not names or name.startswith(tuple(names)) for wide in (0, 1, 2)]
     good = True
     for ok, text in POOL.map(one_again, jobs):
         print(text, flush=True)

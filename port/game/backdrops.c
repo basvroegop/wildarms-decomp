@@ -5,6 +5,7 @@
 // repeats what is 256 dots further to the middle. That is right for all that repeats every 256 dots, or 128, or 64, and for what
 // is alike from left to right. For the others this file moves the primitives of such a strip once the map's program has
 // made them, so that they go on where the console's picture ends. sides.c puts them back.
+// With the field from nearer or farther (zoom.c) the same is done for what is seen beside the console's picture then.
 //
 // The primitives are the program's own (src/cdstgNNN), at an address that is in config/symbols.cdstgNNN.txt.
 // What belongs to a record of the program's as an animation of the game's (birds, clouds over the world, snow, sparks) needs neither: it is
@@ -229,8 +230,22 @@ int Backdrops_Covers( const unsigned long *word )
     return (unsigned)word >= 0x801545E0 && (unsigned)word < 0x801545E0 + 2 * sizeof( TILE ) && MapNow() == 77;
 }
 
+// Whether this primitive of the program's is one of those above. They all lie on the screen.
+s32 Backdrops_IsKnown( const u_long *word )
+{
+    const backdrop_t    *b;
+    s32                 map = MapNow();
+
+    for ( b = backdrops; b < backdrops + sizeof( backdrops ) / sizeof( backdrops[0] ); b++ ) {
+        if ( b->map == map && (char *)word >= b->prims && (char *)word < b->prims + 2 * b->count * b->size ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // After the map's program has run for the strip on that side. On the way to another map gameState.map is that one already.
-static void GoOnAll( s32 buf, s32 side )
+void Backdrops_GoOn( s32 buf, s32 side )
 {
     const backdrop_t    *b;
     s32                 map = MapNow();
@@ -242,16 +257,42 @@ static void GoOnAll( s32 buf, s32 side )
     }
 }
 
+// The sky of a flight from nearer or farther. Its rows of clouds lean away from the camera, so a period, of two pieces, is not as wide below as
+// above. The bands of light are alike from left to right, and here just as wide as they have to be: the console draws none that is 1024 dots wide.
+// side 0: in the middle.
+#define SKY_BANDS       3
+#define SKY_PIECES      6
+
+void Backdrops_SkyOn( s32 buf, s32 side )
+{
+    POLY_G4     *band = &( (POLY_G4 *)0x80160160 )[buf * SKY_BANDS];
+    POLY_FT4    *piece = &( (POLY_FT4 *)0x80160258 )[buf * SKY_PIECES];
+    s32         i, below = piece[2].x0 - piece[0].x0, above = piece[2].x2 - piece[0].x2;
+
+    for ( i = 0; i < SKY_BANDS; i++ ) {
+        band[i].x0 = band[i].x2 = -SIDE_BY;
+        band[i].x1 = band[i].x3 = PICTURE_W + SIDE_BY;
+    }
+    for ( i = 0; i < SKY_PIECES; i++ ) {
+        piece[i].x0 += side * below;
+        piece[i].x1 += side * below;
+        piece[i].x2 += side * above;
+        piece[i].x3 += side * above;
+    }
+}
+
 /* ===== The animations of the program's records ===== */
 
 typedef struct {
     s16 map, handler;
     s16 period;                         // what goes on over the whole picture comes back after so many dots, a little more than it covers
-    s16 end;                            // farther from the middle than this it is taken away and comes in on the other side
+    s16 end;                            // farther from the middle than this it is taken away and comes in on the other side,
+    s16 endY;                           // up and down as well
 } swarm_t;
 
 static const swarm_t swarms[] = {
-    { 0,   2, 0,   256 },               // Map_StepWorldDrifters: the clouds over the world
+    { 0,   2, 0,   256, 184 },          // Map_StepWorldDrifters: the clouds over the world
+    { 0,   4, 0,   176, 120 },          // Map_StepPassers: two birds. While the leader flies they wait farther off than that
     { 38,  2, 488 }, { 77,  1, 488 }, { 79,  2, 488 }, { 102, 1, 488 },                 // Map_StepDiagonalFallers
     { 41,  2, 352 }, { 44,  3, 352 }, { 122, 3, 352 },                                  // Map_StepDriftField
     { 5,   2, 488 }, { 27,  8, 488 }, { 29,  8, 488 }, { 76,  9, 488 }, { 117, 8, 488 },    // Map_StepDrifters
@@ -304,6 +345,96 @@ static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32
     }
 }
 
+// Whether this record's animations lie on the ground, for the field from nearer or farther (zoom.c). Most do: they are at a place of the map, or go by
+// the leader's steps, or are where a script wants them in a picture that stands still. On the screen lies what comes back over all of it, and
+// what these few have.
+s32 Backdrops_IsOnGround( const progRec_t *rec )
+{
+    static const struct {
+        u8  map, handler;
+    } onScreen[] = {
+        { 0,   3 }, { 2,  1 },                              // Map_StepSwayRisers: from the lower edge to the upper one
+        { 68,  6 }, { 86, 6 },                              // the flashes of Map_StepFlashSource, anywhere in the picture
+        { 73,  2 }, { 73, 3 }, { 73, 5 }, { 73, 6 },        // Map_StepCentreAnim and others, before the sky
+        { 125, 2 }, { 125, 3 }, { 125, 5 }, { 125, 6 },
+        { 76, 11 }, { 77, 3 },                              // Map_StepMiddleFallers, Map_StepScrollFallers
+        { 83,  2 }                                          // Map_StepFlashTimeline
+    };
+    s32             i, map = MapNow(), handler = ABS( rec->id );
+    const swarm_t   *swarm = SwarmOf( map, handler );
+
+    for ( i = 0; i < sizeof( onScreen ) / sizeof( onScreen[0] ); i++ ) {
+        if ( onScreen[i].map == map && onScreen[i].handler == handler ) {
+            return 0;
+        }
+    }
+    return swarm->period == 0;
+}
+
+// The same for the field from nearer or farther (zoom.c): the camera is the game's own, and all of what is seen is drawn at once. A swarm on
+// the screen comes back on both sides.
+void Backdrops_DrawAnim( progRec_t *rec, s32 isOnGround )
+{
+    const swarm_t   *swarm = SwarmOf( MapNow(), ABS( rec->id ) );
+    s32             x = rec->anim->pos.vx, left = swarm->endY - ABS( rec->anim->pos.vy );
+
+    if ( isOnGround || swarm->period == 0 ) {
+        if ( swarm->end != 0 && !( rec->anim->flags & 8 ) && ( left <= 0 || ABS( x ) >= swarm->end ) ) {
+            return;                     // it has no colour of its own that could fade
+        }
+        if ( swarm->end != 0 && left < FADE ) {
+            left = left < 0 ? 0 : left;
+            rec->anim->r = rec->anim->r * left / FADE;
+            rec->anim->g = rec->anim->g * left / FADE;
+            rec->anim->b = rec->anim->b * left / FADE;
+        }
+        DrawAnim( rec->anim, swarm, isOnGround && swarm->end == 0, x, 0, 1 );
+    } else {
+        fldAnim_t usual = *rec->anim;
+
+        DrawAnim( rec->anim, swarm, 0, x, 0, 1 );
+        *rec->anim = usual;
+        rec->anim->pos.vx = x - swarm->period;
+        Fld_RunAnim( rec->anim, 0, -1, NULL );
+    }
+}
+
+// What Fld_RunMapProgram does before the first record.
+s32 Backdrops_Begin( s32 buf )
+{
+    if ( fldMap.exec == NULL || ( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
+        return 0;
+    }
+    mapIface.runFlags = runFlags;
+    mapIface.buf = buf;
+    mapIface.actorCount = actorCount;
+    mapIface.currentRect = currentRect;
+    mapIface.padActions = Sys_GetPadActionsCopy();
+    Gfx_SetView( gameState.player->layer->view );
+    return 1;
+}
+
+// And for each one. Whether it has an animation, which is ready to be drawn then.
+s32 Backdrops_Step( progRec_t *rec, u_long **ot )
+{
+    mapIface.rec = rec;
+    Exec( fldMap.exec, 0, (char **)ot );
+    if ( mapIface.requests != 0 ) {
+        Fld_DoMapRequests( mapIface.requests );
+    }
+    if ( rec->anim == NULL ) {
+        return 0;
+    }
+    if ( rec->anim->flags & 0x1000 ) {
+        rec->anim->flags &= ~0x1000;
+        Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry, rec->anim->flags & 1, rec->anim->flags, 0 );
+    }
+    if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
+        rec->anim->hold++;
+    }
+    return 1;
+}
+
 // What Fld_RunMapProgram does, for the strip whose camera stands by dots aside. trans: NULL, or the view's as it is for the game's picture when
 // the strip has a moved one. The animations are then drawn with the game's: each kind of them is moved otherwise with the view.
 void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
@@ -314,15 +445,9 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
     s32         before[32];                 // where the animations are in the game's picture
     fldAnim_t   *known[32];
 
-    if ( fldMap.exec == NULL || ( runFlags & ( RUNF_BATTLE | RUNF_FIELD_HELD ) ) ) {
+    if ( !Backdrops_Begin( buf ) ) {
         return;
     }
-    mapIface.runFlags = runFlags;
-    mapIface.buf = buf;
-    mapIface.actorCount = actorCount;
-    mapIface.currentRect = currentRect;
-    mapIface.padActions = Sys_GetPadActionsCopy();
-    Gfx_SetView( view );
     for ( rec = progRecs, i = 0; i < 32; i++, rec++ ) {
         known[i] = rec->id != 0 && rec->anim != NULL && !( rec->anim->flags & 0x1000 ) ? rec->anim : NULL;
         before[i] = known[i] != NULL ? known[i]->pos.vx : 0;
@@ -332,23 +457,8 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
         VECTOR          moved = view->trans;
         s32             x, isOnGround;
 
-        if ( rec->id == 0 ) {
+        if ( rec->id == 0 || !Backdrops_Step( rec, ot ) ) {
             continue;
-        }
-        mapIface.rec = rec;
-        Exec( fldMap.exec, 0, (char **)ot );
-        if ( mapIface.requests != 0 ) {
-            Fld_DoMapRequests( mapIface.requests );
-        }
-        if ( rec->anim == NULL ) {
-            continue;
-        }
-        if ( rec->anim->flags & 0x1000 ) {
-            rec->anim->flags &= ~0x1000;
-            Fld_InitAnim( rec->anim, rec->anim->resId, rec->anim->entry, rec->anim->flags & 1, rec->anim->flags, 0 );
-        }
-        if ( runFlags & ( RUNF_SCREEN | RUNF_MENU ) ) {
-            rec->anim->hold++;
         }
         // The program has moved what lies on the ground, for the strip's camera is elsewhere, but not what takes no notice of the ground.
         // A new one is taken for one on the ground.
@@ -365,5 +475,5 @@ void Backdrops_Run( u_long **ot, s32 buf, s32 by, const VECTOR *trans )
             gameSettings.screenX += by;
         }
     }
-    GoOnAll( buf, by > 0 ? 1 : -1 );
+    Backdrops_GoOn( buf, by > 0 ? 1 : -1 );
 }

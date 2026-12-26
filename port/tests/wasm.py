@@ -25,7 +25,7 @@ too (make -C port zeroes); the first five with the ordinary one.
 PROGRAM=... tries another one, such as that for arm64: "qemu-aarch64 build/port/wasm/arm64/wildarms".
 
 NAME picks runs by the start of their names: start, title, field, fine, wide; bars_ (a battle with the bars for the enemies' HP); speed_ (one that
-goes faster, with the sign); map_ (every entrance of every map, some minutes), save_ (a walk from every save), battle_ (all 1108, at most 3000
+goes faster, with the sign); zoom_ (from far, in the air, and from near); map_ (every entrance of every map, some minutes), save_ (a walk from every save), battle_ (all 1108, at most 3000
 frames of each; a quarter of an hour). Without one, the first five. What it writes goes to build/port/wasm-test/, and is taken away when it is
 the same.
 """
@@ -48,6 +48,7 @@ ZEROES = 'build/port/zeroes/wildarms'               # ... and the one for maps, 
 OUT = Path('build/port/wasm-test')
 CARDS = Path('build/port/cards')
 BEST = ('SCEVMC0-SCUS94608', 0)
+FLYING = ('wild-arms.14504', 6)                      # a save with the vehicle that flies
 RAM = 0x80000000
 MOMENTS = 21                                        # as many as the program takes, with three files each
 SCRIPT_RESULT = 0x800D2D98
@@ -131,6 +132,10 @@ def scenarios():
         ('field', BEST, ['--skip-intro', '--play=port/tests/explore.play,slot=0,seed=1,frames=2400,save=wasm'], 3000),
         ('fine', BEST, ['--skip-intro', '--resolution=3', '--play=port/tests/explore.play,slot=0,seed=2,frames=600,save=wasm'], 1200),
         ('wide', BEST, ['--skip-intro', '--aspect=16:9', '--play=port/tests/explore.play,slot=0,seed=3,frames=600,save=wasm'], 1200),
+        ('zoom_far', FLYING, ['--skip-intro', '--aspect=16:10', '--world-zoom=1/2', '--play=port/tests/vehicle.play,slot=%d,kind=1,save=NAME.zoom_far,folder=%s'
+                              % (FLYING[1], OUT)], 2100),
+        ('zoom_near', BEST, ['--skip-intro', '--fill-strips', '--field-zoom=4/3', '--world-zoom=3/2',
+                             '--play=port/tests/explore.play,slot=0,seed=4,frames=600,save=wasm'], 1200),
         ('bars_always', BEST, ['--skip-intro', '--enemy-hp=always', '--resolution=2', '--aspect=16:9', '--play=port/tests/hpbars/act.play,slot=0,encounter=390,'
                                'backdrop=8,who=0,kind=1,action=0,group=-2,target=-2,force=0,hp=2500,name=%s' % (OUT / 'NAME.bars_always')], 1200),
         ('speed_2', BEST, ['--skip-intro', '--battle-speed=2', '--resolution=2', '--play=port/tests/battle/action.play,slot=0,encounter=1,'

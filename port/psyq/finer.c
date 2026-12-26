@@ -269,7 +269,7 @@ static void ColourRow( const paint_t *p, unsigned short *dot, int count, int r, 
 // what each dot adds. The texels are there already.
 static void DrawRow( const paint_t *p, int x, int y, int count, const int *value, const int *step, int gouraud )
 {
-    unsigned short  *dot = &fineDots[y * fineStride + x], *texels = p->space->texels;
+    unsigned short  *dot = &p->fine[y * p->fineStride + x], *texels = p->space->texels;
     int             textured = p->texture != TEX_NONE;
 
     if ( !textured && !gouraud ) {
@@ -356,7 +356,7 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
     point_t         points[3], *top = &points[0], *mid = &points[1], *low = &points[2], *t;
     double          area, perX[VALUES] = { 0 }, perY[VALUES] = { 0 };
     int             step[VALUES] = { 0 }, value[VALUES];
-    int             clipX0 = p->clipX0 * fineBy, clipX1 = p->clipX1 * fineBy + fineBy - 1;
+    int             by = p->fineBy, clipX0 = p->clipX0 * by, clipX1 = p->clipX1 * by + by - 1;
     int             least[2], most[2];
     int             y, last, i;
 
@@ -365,8 +365,8 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
         return;                                                 // the console does not draw it
     }
     for ( i = 0; i < 3; i++ ) {
-        points[i].x = ( corners[i]->x + corners[i]->fractionX / 65536.0 ) * fineBy;
-        points[i].y = ( corners[i]->y + corners[i]->fractionY / 65536.0 ) * fineBy;
+        points[i].x = ( corners[i]->x + corners[i]->fractionX / 65536.0 ) * by;
+        points[i].y = ( corners[i]->y + corners[i]->fractionY / 65536.0 ) * by;
         points[i].v = corners[i]->v;
     }
     if ( mid->y < top->y ) { t = top; top = mid; mid = t; }
@@ -390,8 +390,8 @@ static void Triangle( const paint_t *p, const corner_t *c0, const corner_t *c1, 
         least[i] = Min( Min( a, b ), c ) * ONE;
         most[i] = Max( Max( Max( a, b ), c ) * ONE - 1, least[i] );
     }
-    last = Min( FirstFrom( low->y ) - 1, p->clipY1 * fineBy + fineBy - 1 );
-    for ( y = Max( FirstFrom( top->y ), p->clipY0 * fineBy ); y <= last; y++ ) {
+    last = Min( FirstFrom( low->y ) - 1, p->clipY1 * by + by - 1 );
+    for ( y = Max( FirstFrom( top->y ), p->clipY0 * by ); y <= last; y++ ) {
         double          at = y + MIDDLE;
         const point_t   *from = at < mid->y ? top : mid, *to = at < mid->y ? mid : low;
         int             edge = FirstFrom( top->x + ( at - top->y ) * ( ( low->x - top->x ) / ( low->y - top->y ) ) );
@@ -501,6 +501,11 @@ void Finer_Polygon( const paint_t *p, const corner_t *corners, int count, int go
     if ( count == 4 && IsWhole( corners, 4 ) && Rectangle( p, corners, gouraud, fromFine ) ) {
         return;
     }
+    Finer_Triangles( p, corners, count, gouraud, fromFine );
+}
+
+void Finer_Triangles( const paint_t *p, const corner_t *corners, int count, int gouraud, int fromFine )
+{
     Triangle( p, &corners[0], &corners[1], &corners[2], gouraud, fromFine );
     if ( count == 4 ) {
         Triangle( p, &corners[1], &corners[2], &corners[3], gouraud, fromFine );

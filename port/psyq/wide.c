@@ -11,6 +11,7 @@
 //   the bar behind a message, goes over the whole width of this one too.
 // - The wipe before a battle takes the picture of the field apart, in tiles, and the sides in the same way.
 // - Everything else stays in the middle with black beside it.
+// - With the field from nearer or farther (zoomed.c) all of it comes from another list. The game's own goes into the console's picture alone.
 //
 // Above and below, the game keeps the first and the last 8 of its 240 rows black: what it draws there is cut off. With the
 // option "Black strips" it is not (WithStrips). The models of a battle, figures and effects go on there by themselves; rows of
@@ -20,6 +21,7 @@
 #include "port.h"
 #include "raster.h"
 #include "wide.h"
+#include "zoomed.h"
 #include "state.h"
 
 #define PICTURE_W       320
@@ -64,7 +66,7 @@ static int IsMapsOwn( const unsigned long *word )
     return (unsigned)word >= 0x8014F000 && (unsigned)word < 0x80164000;
 }
 
-static int KindOf( const unsigned long *word )
+int Wide_KindOf( const unsigned long *word )
 {
     return !IsMapsOwn( word ) ? 0 : Backdrops_Stays( word ) ? MAPS_OWN | STAYS : Backdrops_Covers( word ) ? MAPS_OWN | COVER : MAPS_OWN;
 }
@@ -80,7 +82,7 @@ static void Take( const unsigned long *word, int length )
             Port_Stop( "no memory for a wider picture" );
         }
     }
-    s->packets[s->words++] = length | KindOf( word );
+    s->packets[s->words++] = length | Wide_KindOf( word );
     memcpy( &s->packets[s->words], word, length * sizeof( *word ) );
     s->words += length;
 }
@@ -144,8 +146,9 @@ void Wide_BeginFrame( void )
         wipeQuick = quickWipe;
     }
     if ( stageOn ) {
-        const stageRange_t range = { scene.left, scene.right, scene.shift, scene.rise };
+        stageRange_t range = { scene.left, scene.right, scene.shift, scene.rise };
 
+        Zoomed_Say( &range );
         Stage_SetRange( IsSecond(), &range );
         Stage_Settle();
     }
@@ -157,13 +160,19 @@ void Wide_EndFrame( void )
     Strips_TakeOut();
     Windows_EndFrame();
     sideCount = 0;
+    Zoomed_Forget();
 }
 
 // The entries of an ordering table say which list the packets after them belong to.
 void Wide_Tag( const unsigned long *tag )
 {
     if ( *tag >> 24 == 0 ) {
+        int wasOnScreen = onScreen;
+
         onScreen = (unsigned)tag >= screenFrom && (unsigned)tag < screenTo;
+        if ( onScreen && !wasOnScreen && Zoomed_IsThere() ) {
+            Zoomed_Draw();
+        }
         if ( onScreen ) {
             Windows_Entry( tag );
         }
@@ -329,20 +338,16 @@ static int Extent( const unsigned long *word, int *y0, int *y1, int *w )
 #define LARGE_H         200
 #define LARGE_W         300
 
-static void InField( const unsigned long *word, int length, int by, int x0, int x1, int kind )
+// Made for the rows the game shows: to the end of those of the picture. (A wave's are lower: there are others above and below)
+const unsigned long *Wide_Lengthen( const unsigned long *word, int length, int kind )
 {
     static unsigned long    longer[12];
     STATE_OUT( "used at once", longer );
-    int                     rise = scene.rise, top = Top(), clipY0 = draw.clipY0, clipY1 = draw.clipY1, y0, y1, w, i;
+    int                     y0, y1, w, i;
 
-    if ( !tallBy || !kind || !Extent( word, &y0, &y1, &w ) || ( !( kind & STAYS ) && w < LARGE_W && y1 - y0 < LARGE_H ) ) {
-        OnStage( word, length, by, rise, x0, x1 );
-        return;
-    }
-    if ( *word >> 24 < 0x40 && ( ( y0 > 0 && y0 <= STRIP + 1 ) || ( y1 >= PICTURE_H - STRIP && y1 < PICTURE_H ) )
-         && ( w >= LARGE_W || kind & STAYS ) && y1 - y0 >= STRIP ) {
-        // made for the rows the game shows: to the end of those of the picture. (A wave's are lower: there are others above and below)
-        int step = 1 + ( *word >> 26 & 1 ) + ( *word >> 28 & 1 ), corners = *word >> 27 & 1 ? 4 : 3, down = draw.ofsY - top;
+    if ( tallBy && kind && Extent( word, &y0, &y1, &w ) && *word >> 24 < 0x40 && ( w >= LARGE_W || kind & STAYS ) && y1 - y0 >= STRIP
+         && ( ( y0 > 0 && y0 <= STRIP + 1 ) || ( y1 >= PICTURE_H - STRIP && y1 < PICTURE_H ) ) ) {
+        int step = 1 + ( *word >> 26 & 1 ) + ( *word >> 28 & 1 ), corners = *word >> 27 & 1 ? 4 : 3, down = draw.ofsY - Top();
 
         memcpy( longer, word, length * sizeof( *word ) );
         for ( i = 0; i < corners; i++ ) {
@@ -351,9 +356,21 @@ static void InField( const unsigned long *word, int length, int by, int x0, int 
             y = y > 0 && y <= STRIP + 1 && y == y0 ? 0 : y >= PICTURE_H - STRIP && y < PICTURE_H && y == y1 ? PICTURE_H : y;
             longer[1 + i * step] = ( ( y - down ) & 0xFFFF ) << 16 | ( word[1 + i * step] & 0xFFFF );
         }
-        word = longer;
-        Extent( word, &y0, &y1, &w );
+        return longer;
     }
+    return word;
+}
+
+static void InField( const unsigned long *word, int length, int by, int x0, int x1, int kind )
+{
+    int     rise = scene.rise, top = Top(), clipY0 = draw.clipY0, clipY1 = draw.clipY1, y0, y1, w;
+
+    if ( !tallBy || !kind || !Extent( word, &y0, &y1, &w ) || ( !( kind & STAYS ) && w < LARGE_W && y1 - y0 < LARGE_H ) ) {
+        OnStage( word, length, by, rise, x0, x1 );
+        return;
+    }
+    word = Wide_Lengthen( word, length, kind );
+    Extent( word, &y0, &y1, &w );
     if ( kind & STAYS || ( y0 >= -2 && y0 <= 0 && y1 >= PICTURE_H && y1 <= PICTURE_H + 2 ) ) {
         OnStage( word, length, by, 0, x0, x1 );
         return;
@@ -430,11 +447,62 @@ static void DrawSides( void )
     }
 }
 
+// A primitive that lies on the screen over the zoomed field, by dots to the side and down, from column x0 to x1 - 1 of the console's.
+void Wide_OnScreen( const unsigned long *word, int length, int kind, int by, int down, int x0, int x1 )
+{
+    drawState_t before = draw;
+
+    draw.ofsX = draw.ofsY = 0;
+    draw.ofsY = Top();
+    draw.clipY0 = Top() + STRIP;
+    draw.clipY1 = Top() + PICTURE_H - 1 - STRIP;
+    WithStrips( 1, 0 );
+    x0 = x0 > scene.left ? x0 : scene.left;
+    x1 = x1 < scene.right ? x1 : scene.right;
+    if ( kind & COVER ) {
+        if ( by != 0 ) {
+            return;                                 // it is not at the sides as well
+        }
+        word = Cover( word );
+        x0 = scene.left;
+    }
+    if ( down != 0 ) {
+        OnStage( word, length, STAGE_X + by, -down, STAGE_X + x0, STAGE_X + x1 - 1 );
+    } else {
+        InField( word, length, STAGE_X + by, STAGE_X + x0, STAGE_X + x1 - 1, kind );
+    }
+    before.mode = draw.mode;
+    draw = before;
+}
+
+// One of the ground, "by" times as large, right on the stage. left, top: what lies at the picture's upper left corner.
+void Wide_OnGround( const unsigned long *word, int length, double by, double left, double top )
+{
+    drawState_t before = draw;
+    int         first = Top() + Stage_Down( IsSecond() );
+
+    draw.part = DRAW_STAGE;
+    draw.ofsX = draw.stageX = STAGE_X;
+    draw.ofsY = draw.stageY = first;
+    draw.stageRise = 0;
+    draw.clipX0 = STAGE_X + scene.left;
+    draw.clipX1 = STAGE_X + scene.right - 1;
+    draw.clipY0 = first + ( tallBy ? 0 : STRIP );
+    draw.clipY1 = first + PICTURE_H - 1 - ( tallBy ? 0 : STRIP );
+    drawScale.by = by;
+    drawScale.x = STAGE_X - wideBy - left * by;
+    drawScale.y = first - top * by;
+    Raster_Draw( word, length );
+    drawScale.by = 0;
+    before.mode = draw.mode;
+    draw = before;
+}
+
 // One of the game's primitives.
 void Wide_Draw( const unsigned long *word, int length )
 {
     drawState_t before;
-    int         by = STAGE_X, rise = 0, isFree = 0, x0, x1, whole;
+    int         by = STAGE_X, rise = 0, isFree = 0, moved, down, x0, x1, whole;
 
     if ( draw.clipX1 >= PICTURE_W || draw.clipY1 >= PICTURES_H || draw.clipY1 - draw.clipY0 >= PICTURE_H ) {
         Raster_Draw( word, length );                // a texture is made, or it is a picture of 640 x 480
@@ -450,9 +518,20 @@ void Wide_Draw( const unsigned long *word, int length )
         before.mode = draw.mode;
         draw = before;
     }
+    if ( !onScreen && Zoomed_IsThere() ) {
+        return;
+    }
     if ( scene.kind == WIDE_FIELD && !onScreen ) {
         by -= scene.shift;
         rise = scene.rise;
+    } else if ( onScreen && Zoomed_Follows( word, &moved, &down ) ) {
+        by += moved;
+        rise = -down;
+    } else if ( onScreen && Zoomed_IsThere() && ( rise = Windows_Lift( word ) ) != 0 ) {
+        if ( draw.clipY0 - Top() >= rise ) {        // the inside of the box
+            draw.clipY0 -= rise;
+            draw.clipY1 -= rise;
+        }
     } else if ( onScreen && wideBy ) {
         by += Windows_Shift( word, scene.left, scene.right, &isFree );
     }
@@ -491,7 +570,7 @@ void Wide_Draw( const unsigned long *word, int length )
     x0 = x0 < STAGE_X + scene.left ? STAGE_X + scene.left : x0;
     x1 = x1 >= STAGE_X + scene.right ? STAGE_X + scene.right - 1 : x1;
     if ( scene.kind == WIDE_FIELD && !onScreen ) {
-        int kind = KindOf( word );
+        int kind = Wide_KindOf( word );
 
         if ( kind & COVER ) {
             word = Cover( word );
@@ -499,7 +578,7 @@ void Wide_Draw( const unsigned long *word, int length )
         }
         InField( word, length, by, x0, x1, kind );
     } else {
-        OnStage( word, length, by, 0, x0, x1 );
+        OnStage( word, length, by, rise, x0, x1 );
     }
     before.mode = draw.mode;
     draw = before;
@@ -513,6 +592,8 @@ void Wide_TakenUp( void )
     scene = usual;
     screenFrom = screenTo = 0;
     onScreen = sidesDrawn = sideCount = 0;
+    Zoomed_Forget();
+    Zoom_Reset( 0 );
     Strips_Forget();
     Windows_EndFrame();
 }

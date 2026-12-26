@@ -170,13 +170,13 @@ In the order of building; each is an option and off by default, as all of the ab
 | | Bars for the HP of the enemies in battles, off by default | **done** (2026-12-25): "Enemy HP bars" in the settings menu; see below |
 | | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
 | | Battle speed: battles at 2, 3 or 4 times their speed, their menus and messages not | **done** (2026-12-25): "Battle Speed" in the settings menu, R3 in a battle; `README.md`, "The speed of battles". Without 1.5 x: at 60 Hz its pictures come unevenly |
+| | How near the view is, on the field and on the world map | **done** (2026-12-25): "Location zoom" and "World map zoom" on the page "Screen"; `README.md`, "How near the view is". A room too small for a farther view keeps the original's |
 | | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
 
 What is still to come, in this order (user, 2026-12-25). Two lanes run side by side: one for the port, one for the installer, so that it can go to others as soon as the features are what they should be.
 
 | | wish | state |
 |---|---|---|
-| port 3 | How near the view is, on the field and on the world map | see below |
 | port 3b | Quick save and quick load on buttons of their own | user, 2026-12-25; short, right after the zoom; see below |
 | port 4 | Shops, inns and who reloads ARMs marked on the maps | see below |
 | port 5 | What an enemy is weak against, as small marks beside its HP bar, off by default | user, 2026-12-25; see below |
@@ -307,14 +307,6 @@ of `Btl_Frame`, so no handler, effect or animation gets its turn, and only the d
 - Who waits and who does something: a fighter in the middle of a blow, an effect, the camera and the lights stay as they are.
 - With "60 fps" the pictures between need the same: a thing that moves in the menu as well.
 - Only in battles (user, 2026-12-25). The menu on the field, in towns and dungeons, goes on standing still, as in the original.
-
-**How near the view is, on the field and on the world map** (user, 2026-12-25). Two settings on the page "Screen", one for the field (towns, dungeons) and one for walking and flying over the world; the
-usual one is the original's. To find out:
-- The game zooms by itself in some scenes and at places on the world map (`viewZoom`, `Fld_StepViewZoom`). The player's choice should be a factor over that, for the picture alone, so that scripts, meetings and save
-  states stay the same.
-- Farther off shows more ground than the game draws: more tiles and figures at the sides, above and below, as the wide picture already gets them (`port/game/sides.c`, `strips.c`), and rooms that end inside the picture.
-  Nearer needs nothing more, only the finer picture.
-- What lies on the screen and not on the ground (windows, letters, skies, light round the leader) stays as large as it is.
 
 **Shops and inns marked on the map** (user, 2026-12-25). A setting on the page "Map", off by default: a mark of its own for inns, weapon shops, item shops and the other kinds of building (Magic Guild, ARM smith, a place to
 save), and for the one who reloads ARMs: often not the smith, but somebody who stands elsewhere, in Milama in the inn, and a player looks for that one in vain. To find out:

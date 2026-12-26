@@ -16,8 +16,9 @@
 #include "raster.h"
 #include "corners.h"
 #include "middle.h"
+#include "zoomed.h"
 
-unsigned short  vram[VRAM_ROWS][VRAM_W];
+unsigned short  vram[VRAM_ALL][VRAM_W];
 drawState_t     draw;
 int             noDither, clockFast = 1;
 
@@ -58,6 +59,10 @@ void Rows_Do( rowsWork_t todo, const void *on, int rows, int atOnce )
     while ( rows-- ) {                      // the last one first: none may need another
         todo( on, rows % threads, rows, rows + 1 );
     }
+}
+
+void Zoomed_Paint( int second, int row0, int row1 )     // nor a zoom (zoom.py)
+{
 }
 
 int Rows_Threads( void )

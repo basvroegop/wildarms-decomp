@@ -1,0 +1,26 @@
+# change.play -- the settings menu over the field: each zoom in turn, from the farthest to the nearest and back to the original
+# slot=N   row=N, the option's (settings.py's line_of)   name=PATH: $name-0.png is the field before it, $name-1.png to $name-6.png follow, each a few pictures after
+# the menu has closed, and $name-menu.png the menu
+include port/tests/load.play
+wait 60
+shot $name-0.png
+let n = 1
+loop 6
+    press l3+r3
+    wait 5
+    loop row
+        press down
+    end
+    press right
+    wait 4
+    if n == 6
+        shot $name-menu.png
+    end
+    press circle
+    wait 4
+    shot $name-$n.png
+    let n = n + 1
+end
+wait 30
+shot $name-7.png
+stop

@@ -18,9 +18,9 @@ Keyboard: arrows; Z or Enter = cross, X or Escape = circle, A = square, S = tria
 Space = Start, Backspace = Select. F11 = full screen, F10 = enlarge by whole numbers.
 Settings: press both sticks (L3 + R3) or F1 at any moment, or open Options in the game's own menu, where they are
 behind Screen, Sound, Controller, Map and Settings: full screen, picture size, picture shape, black strips,
-resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the maps, the way into a
-battle, the speed of battles, the 255 item fix, fast forward, the start (with or without the film). On the title and
-where you choose a save, Triangle (Y) opens them too.
+how near the view is, resolution, smooth movement, dithering, battles at 60, volume, button symbols, the keyboard, the
+maps, the way into a battle, the speed of battles, the 255 item fix, fast forward, the start (with or without the film).
+On the title and where you choose a save, Triangle (Y) opens them too.
 "Quit game" at the end of them ends the program: press it twice. What you have not saved is lost.
 They are kept in ~/.local/share/wildarms/settings.txt; delete that file to have everything as it came. The menu does not
 open over a film or while a save is read or written.
@@ -35,6 +35,10 @@ sides. The game itself goes on exactly as in 4:3, so somebody far at the side ma
 In battles and in the menu the windows stand at the sides of the wider picture.
 Black strips: the original keeps a narrow black strip above and below its picture. "Filled" draws maps and battles up to the
 edge there. Films, the title and the choice of a save have nothing there and stay as they are.
+Location zoom, World map zoom: towns and dungeons, and the world, from farther off (1/2 x, 2/3 x) or nearer (4/3 x to 2 x). A
+room that is too small for a farther view keeps the original's, and so do scenes in which the game moves the view. The game
+itself goes on exactly as before. So that all dots stay the same size, 2/3 x and 4/3 x are drawn at 3 x, 1/2 x and 3/2 x
+at 2 x or 4 x, whatever the resolution is set to.
 Resolution: 1 x is the original's picture. 2 x to 4 x draw battles and the view from the air with sharper edges; maps,
 people and letters stay as they are. Smooth movement keeps slowly moving models from trembling, from 2 x on. On a machine
 that is too slow the resolution goes down a step by itself; the game keeps its speed.

@@ -130,6 +130,43 @@ int Windows_Shift( const unsigned long *word, int left, int right, int *isFree )
     return windowsInMiddle || side == MIDDLE ? 0 : side == LEFT ? left : right - 320;
 }
 
+/* ===== The text box over the leader ===== */
+
+// The game puts the box of a talk at the foot of the picture, or at its head when the leader stands low. Seen from farther off (zoom.c) the leader
+// can stand lower than in the original's picture, and would be under it. Then the box is drawn at the head, where the
+// game has its other place for it. Where it is does not change while it is open.
+static s32      isLifted;
+
+// Once for each picture. isLow: the leader stands low in this one, and not in the original's. isFirst: there was none of the field before it.
+void Windows_LiftBox( s32 isLow, s32 isFirst )
+{
+    const menuPanel_t *panel = &textBox.panel;
+
+    if ( isFirst || panel->state < PANEL_OPENING || panel->state >= PANEL_CLOSED || !( runFlags & RUNF_TEXTBOX ) || panel->bright == 0 ) {
+        isLifted = isLow;
+    }
+    isLifted &= panel->rect.y == textPanelRects[0].y;
+}
+
+// How many rows further up this primitive of the screen is drawn.
+int Windows_Lift( const unsigned long *word )
+{
+    const menuPanel_t   *panel;
+    s32                 buf, number;
+
+    if ( !isLifted || !( runFlags & RUNF_TEXTBOX ) || ( runFlags & ( RUNF_BATTLE | RUNF_SCREEN | RUNF_MENU ) ) ) {
+        return 0;
+    }
+    for ( buf = 0; buf < 2; buf++ ) {
+        if ( IsIn( word, panelPrims[buf], sizeof( panelPrims[buf] ) ) ) {       // no other frame stands so low
+            number = ( (u32)word - (u32)panelPrims[buf] ) / sizeof( menuPanelPrims_t );
+            return panelPrims[buf][number].bg.y0 == textPanelRects[0].y + gameSettings.screenY ? textPanelRects[0].y - textPanelRects[1].y : 0;
+        }
+    }
+    panel = current >= 0 ? windowMarks[current].panel : NULL;
+    return panel == &textBox.panel || IsIn( word, textBoxPrims, sizeof( textBox.lines ) / sizeof( textBox.lines[0] ) * 2 * sizeof( menuGlyphPrim_t ) ) ? textPanelRects[0].y - textPanelRects[1].y : 0;
+}
+
 void Windows_EndFrame( void )
 {
     windowMarkCount = 0;

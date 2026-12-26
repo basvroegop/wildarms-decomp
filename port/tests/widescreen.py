@@ -145,8 +145,9 @@ def lies_in(wide, usual):
 
 # ===== A place =====
 
-def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0, menu=0):
-    """place.play; gives the pictures with the columns of the wide one that the field fills, both memories and the log"""
+def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0, menu=0, said=None):
+    """place.play; gives the pictures with the columns of the wide one that the field fills, both memories and the log.
+    said: a list that gets the program's lines about the pictures"""
     base = OUT / title
     copy = base.with_suffix('.mcd')
     shutil.copy(card, copy)
@@ -161,6 +162,8 @@ def visit(title, card, slot, place, frames, *options, effect=0, script=0, zoom=0
     if done.returncode:
         base.with_suffix('.log').write_text(log)
         return None, 'exit %d %s' % (done.returncode, ''.join(re.findall(r'STOP.*|play: \w+\.play:\d+: .*', log)[-1:]))
+    if said is not None:
+        said += re.findall(r'picture \S+-[ab]\.png: .*', log)
     files = [Path('%s%s' % (base, end)) for end in ('-a.png', '-b.png', '-vram.png', '.ram')]
     a, b, video, memory = [path.read_bytes() for path in files]
     filled = re.findall(r"picture \S+-[ab]\.png: \d+ x \d+(?:, columns (\d+) to (\d+), the game's from (-?\d+), (-?\d+) rows up)?", log)

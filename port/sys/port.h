@@ -534,7 +534,11 @@ extern int  wideBy;                                 // dots more on each side, i
 extern int  windowsInMiddle;                        // for the tests: the game's windows do not go to its sides (windows.c)
 extern int  stripsFilled;                           // the setting: the strips above and below are drawn as well
 extern int  tallBy;                                 // STRIP with it, in force; 0: they are black
-extern int  stageOn;                                // the window shows the stage: one of the two is in force
+extern int  fieldZoom, worldZoom;                   // the settings: how near the field's view is, and the world map's (ZOOM_*, port/game/zoom.c)
+extern int  zoomFiner;                              // the resolution a zoomed picture needs for even dots, 0: the setting's (fine.c)
+extern int  stageOn;                                // the window shows the stage: one of these is in force
+// The steps of the two, from far to near: 1/2, 2/3, 1, 4/3, 3/2 and 2
+#define ZOOM_USUAL          2
 
 // The game draws once more, for what lies beside its picture (port/game/sides.c). Its memory is put back afterwards, and
 // nothing else may change: no sounds, no pictures loaded.
@@ -550,6 +554,7 @@ int  Stage_Down( int second );                      // so many rows further down
 // the console's; the console's own picture lies shift columns further left and rise rows further up.
 typedef struct {
     int     left, right, shift, rise;
+    double  zoom, zoomLeft, zoomTop;                // the field is seen from nearer or farther (zoomed.h), 0: it is not. For the log
 } stageRange_t;
 
 void Stage_SetRange( int second, const stageRange_t *range );
@@ -569,11 +574,14 @@ int  Stage_Move( int x, int y, int w, int h, int toX, int toY );    // a copy; 1
 #define MIDDLE_TOP          ( VRAM_H + STAGE_H )    // the port's own below the console's: the stage (stage.c),
 #define MIDDLE_ROWS         240
 #define VRAM_ROWS           ( MIDDLE_TOP + MIDDLE_ROWS )    // and a picture between two of the game's (port/psyq/middle.c)
+#define ZOOMED_TOP          VRAM_ROWS               // below those, never finer: the field from nearer or farther, before it is
+#define ZOOMED_ROWS         496                     // put on the stage (port/psyq/zoomed.c), for each of the two pictures
+#define VRAM_ALL            ( ZOOMED_TOP + 2 * ZOOMED_ROWS )
 #define PICTURE_MAX_W       640
 #define PICTURE_MAX_H       512
 #define PICTURE_DOTS        ( STAGE_W * FINE_MOST * 256 * FINE_MOST )   // more than the two above
 
-extern unsigned short   vram[VRAM_ROWS][VRAM_W];    // video memory (screen.c)
+extern unsigned short   vram[VRAM_ALL][VRAM_W];    // video memory (screen.c)
 
 extern int  noDither;                               // --no-dither: leave out the pattern in smooth colours
 

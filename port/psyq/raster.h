@@ -7,7 +7,8 @@
 // Without a wider picture everything is drawn once. With one (wide.c) what goes into the game's picture is drawn once by
 // the console's rules alone, and once more on the stage, which has the finer dots as well. And a picture between two of the game's
 // (middle.c) is drawn from what was drawn into the one the window shows.
-typedef enum { DRAW_USUAL, DRAW_CONSOLE, DRAW_STAGE, DRAW_MIDDLE } drawPart_t;
+// The field from nearer or farther is drawn into rows of its own first, from which it is put on the stage (zoomed.c).
+typedef enum { DRAW_USUAL, DRAW_CONSOLE, DRAW_STAGE, DRAW_MIDDLE, DRAW_ZOOMED } drawPart_t;
 
 // what the drawing commands work with; commands E1 to E6 set it
 typedef struct {
@@ -22,6 +23,11 @@ typedef struct {
 } drawState_t;
 
 extern drawState_t draw;                        // libgpu.c
+
+// for DRAW_ZOOMED and DRAW_STAGE, unless "by" is 0: a corner's place times that, and then x and y are added
+extern struct drawScale_s {
+    double      by, x, y;
+} drawScale;                                    // raster.c
 
 // What goes into a picture is not drawn before somebody looks at it, or changes video memory: port/sys/laid.c.
 // a polygon, line or rectangle: word points at the command (0x20 to 0x7F), length is its number of words

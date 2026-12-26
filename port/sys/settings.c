@@ -43,6 +43,14 @@ static const choice_t resolutions[] = {
     { "1", "Original", "--resolution=1" }, { "2", "2 x", "--resolution=2" }, { "3", "3 x", "--resolution=3" },
     { "4", "4 x", "--resolution=4" }, {}
 };
+static const choice_t zooms[] = {
+    { "1/2", "1/2 x", "--field-zoom=1/2" }, { "2/3", "2/3 x", "--field-zoom=2/3" }, { "original", "Original", "--field-zoom=original" },
+    { "4/3", "4/3 x", "--field-zoom=4/3" }, { "3/2", "3/2 x", "--field-zoom=3/2" }, { "2", "2 x", "--field-zoom=2" }, {}
+};
+static const choice_t worldZooms[] = {
+    { "1/2", "1/2 x", "--world-zoom=1/2" }, { "2/3", "2/3 x", "--world-zoom=2/3" }, { "original", "Original", "--world-zoom=original" },
+    { "4/3", "4/3 x", "--world-zoom=4/3" }, { "3/2", "3/2 x", "--world-zoom=3/2" }, { "2", "2 x", "--world-zoom=2" }, {}
+};
 static const choice_t strips[] = {
     { "original", "Original", "--no-fill-strips" }, { "filled", "Filled", "--fill-strips" }, {}
 };
@@ -144,6 +152,10 @@ static const setting_t settings[] = {
       .help = { "Wider than 4:3 shows more at the", "sides of maps and battles." } },
     { .name = "strips", .page = PAGE_SCREEN, .label = "Black strips", .value = &stripsFilled, .choices = strips,
       .help = { "Original game cropped the top and", "bottom, this removes those strips." } },
+    { .name = "fieldzoom", .page = PAGE_SCREEN, .label = "Location zoom", .value = &fieldZoom, .choices = zooms,
+      .help = { "Towns and dungeons from farther off or", "nearer. Small rooms do not go farther." } },
+    { .name = "worldzoom", .page = PAGE_SCREEN, .label = "World map zoom", .value = &worldZoom, .choices = worldZooms,
+      .help = { "The world from farther off or nearer,", "on foot, in vehicles and in the air." } },
     { .name = "resolution", .page = PAGE_SCREEN, .label = "Resolution", .value = &resolution, .choices = resolutions,
       .help = { "Sharper models and battles. Mostly", "affects battles." } },
     { .name = "smooth", .page = PAGE_SCREEN, .label = "Smooth movement", .value = &coarseCorners, .choices = corners,

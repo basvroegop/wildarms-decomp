@@ -44,6 +44,8 @@ SHAPES = {
     '16:10 filled': ('--aspect=16:10', '--fill-strips'),
     '21:9': ('--aspect=screen', '--screen=3440x1440'),
     '21:9 filled': ('--aspect=screen', '--screen=3440x1440', '--fill-strips'),
+    'from far, 16:10 filled': ('--aspect=16:10', '--fill-strips', '--field-zoom=1/2', '--world-zoom=1/2'),
+    'from near': ('--field-zoom=3/2', '--world-zoom=4/3'),
 }
 BY = 4
 AGAIN = 8
@@ -93,7 +95,7 @@ def scenes(names):
     if os.environ.get('ALL'):
         kinds = list(itertools.product(wanted, (1, 2, 3, 4), SHAPES))
     else:
-        kinds = [(scene, 1 + (i + j) % 4, list(SHAPES)[(2 * i + j) % 5]) for i, scene in enumerate(wanted) for j in range(4)]
+        kinds = [(scene, 1 + (i + j) % 4, list(SHAPES)[(2 * i + 3 * j) % len(SHAPES)]) for i, scene in enumerate(wanted) for j in range(4)]
     jobs = [(*kind, way) for kind in kinds for way in WAYS]
     found = dict(zip(jobs, POOL.map(one, enumerate(jobs))))
     wrong = pictures = 0
@@ -162,7 +164,7 @@ def before(names):
 
     frames = range(301, 3000, 97)
     wanted = [scene for scene in SCENES if not names or scene in names]
-    kinds = [(scene, 1 + (i + j) % 4, list(SHAPES)[(2 * i + j) % 5]) for i, scene in enumerate(wanted) for j in range(4)]
+    kinds = [(scene, 1 + (i + j) % 4, list(SHAPES)[(2 * i + 3 * j) % len(SHAPES)]) for i, scene in enumerate(wanted) for j in range(4)]
     jobs = [(*kind, program) for kind in kinds for program in (os.environ['BEFORE'], PROGRAM)]
     found = dict(zip(jobs, POOL.map(one, enumerate(jobs))))
     wrong = pictures = 0
