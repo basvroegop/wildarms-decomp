@@ -34,6 +34,7 @@
 //     if COND / else / end         loop [VALUE] / end         try COMMAND     (no failure: goes on)
 //     poke PLACE = VALUE           shot FILE    shot-vram FILE    dump FILE    say TEXT    show VALUE ...
 //     shot-lower FILE              the picture of the second screen (--second=1240x1080)
+//     display W H                  the second screen is another one now, of that size; 0 0: it is gone
 //     random SEED                  sets the game's rand
 //     state keep N, state take N   a save state in memory, N from 0 to 3: kept, or taken up, at the next moment that is good for it
 //     settings EVERY [SEED]        from now on the port's settings menu opens by itself, about every EVERY frames, at a
@@ -974,6 +975,14 @@ static int Step( const char *text )
         if ( !Fight_CheckWeaknesses() ) {
             Fail( "a mark and the game's arithmetic differ" );
         }
+        return 1;
+    }
+    if ( !strcmp( word, "display" ) ) {
+        long w, h;
+
+        p = TakeValue( p, &w );
+        TakeValue( p, &h );
+        Lower_SetSize( w, h );
         return 1;
     }
     if ( !strcmp( word, "random" ) ) {

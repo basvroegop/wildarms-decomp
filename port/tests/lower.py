@@ -9,10 +9,11 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     above       the pictures above do not change by it, and a window of a battle has its small icons below too. With --second-takes they do in a battle, and there only
     enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
                 With a save state from before the spell it is as before it
-    map         the map below follows the settings too: what has not been explored, chests, what is in them, people
+    map         the map below follows the settings too: what has not been explored, chests, hidden items, people
     dark        a dark room: only its name, and the party
     row         its line is in the settings menu only when there is a second screen; the setting gets into the file
     sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
+    gone        it goes away while the game runs, and comes back with other sizes: when it is gone everything is above
     title       the logos, the film and the title have the name only
     pace        by the real clock, one game after the other: how even the pictures above come without it and with it, and how long the game's thread is kept.
                 It says how it is, for that hangs on the machine
@@ -159,14 +160,19 @@ def enemies():
 
 
 def map_():
+    """drawn flat, for the tiles of a torch are others from one moment to the next"""
     kinds = dict(plain=(), whole=('--map-rooms=whole',), chests=('--map-rooms=whole', '--map-chests'), hidden=('--map-rooms=whole', '--map-chests=hidden'),
-                 contents=('--map-rooms=whole', '--map-chests=hidden', '--map-contents'), seen_chests=('--map-chests=hidden',))
-    found = dict(zip(kinds, POOL.map(lambda job: run('map-' + job[0], 'place', *ON, *job[1], **CAVE)['there-lower'], kinds.items())))
-    several = {b''.join(rows) for name, rows in found.items() if name != 'seen_chests'}
-    assert len(several) >= 4, 'only %d different maps' % len(several)
-    town = dict(zip((0, 1), POOL.map(lambda options: run('map-town-%d' % len(options), 'place', *ON, '--map-rooms=whole', *options, **TOWN)['there-lower'], ((), ('--map-people',)))))
-    assert town[0] != town[1], 'people'
-    return 'explored only, whole rooms, chests, hidden ones, people: each by its own setting'
+                 people=('--map-rooms=whole', '--map-people'))
+    jobs = [(place, kind) for place in ('cave', 'town') for kind in kinds]
+    found = dict(zip(jobs, POOL.map(lambda job: run('map-%s-%s' % job, 'place', *ON, '--map-look=flat', *kinds[job[1]], **(CAVE if job[0] == 'cave' else TOWN))['there-lower'], jobs)))
+
+    def same(place):
+        return [kind for kind in kinds if kind != 'whole' and found[place, kind] == found[place, 'whole']]
+
+    # a chest in the cave; in the town none, but people and something hidden
+    assert same('cave') == ['people'] and found['cave', 'chests'] == found['cave', 'hidden'], 'the cave: like the one with whole rooms alone is %s' % same('cave')
+    assert same('town') == ['chests'], 'the town: like the one with whole rooms alone is %s' % same('town')
+    return 'explored only, whole rooms, chests, what is hidden, people: each by its own setting, and nothing that is not there'
 
 
 def dark():
@@ -205,6 +211,17 @@ def sizes():
     for wrong in '--second=1240', '--second=200x1080', '--second=9999x100':
         assert subprocess.run([PROGRAM, '--headless', wrong], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 1, wrong + ' is taken'
     return 'a map and a battle at ' + ', '.join(every)
+
+
+def gone():
+    sizes_ = {}
+    for title_, options in ('gone', TAKES), ('gone-off', (THOR,)):
+        found = run(title_, 'gone', *options)
+        sizes_[title_] = {name: (len(rows[0]) // 3, len(rows)) for name, rows in found.items() if name.endswith('lower')}
+        sizes_[title_ + ' above'] = found['without']
+    assert set(sizes_['gone'].values()) == {(1240, 1080)} and len(sizes_['gone']) == 2, sizes_['gone']
+    assert sizes_['gone above'] == sizes_['gone-off above'], 'without the screen the menu is not above again'
+    return 'a hundred times gone and back with other sizes, on a map, into a battle and in its menu; when it is gone the menu is above, also with --second-takes'
 
 
 def title():
@@ -269,7 +286,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, dark, row, sizes, title, pace, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, dark, row, sizes, gone, title, pace, desk]
 
 
 def main():

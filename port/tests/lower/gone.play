@@ -1,0 +1,43 @@
+# gone.play -- the second screen goes away and comes back, with other sizes, at any moment: on a map, on the way into a battle, in its menu and afterwards;
+# $name-STEP-lower.png      slot=N name=PATH
+include port/tests/load.play
+wait 40
+random 3
+loop 12
+    display 0 0
+    wait 3
+    display 640 480
+    wait 3
+    display 1920 1080
+    wait 2
+    display 480 854
+    wait 7
+    display 1240 1080
+    wait 4
+end
+shot-lower $name-field-lower.png
+display 0 0
+wait 20
+display 854 480
+battle 350 5
+loop 40
+    display 1240 1080
+    wait 5
+    display 500 500
+    wait 4
+end
+menu
+loop 12
+    display 0 0
+    wait 3
+    display 640 480
+    wait 5
+    display 1240 1080
+    wait 4
+end
+wait 8
+shot-lower $name-battle-lower.png
+display 0 0
+wait 10
+shot $name-without.png
+stop
