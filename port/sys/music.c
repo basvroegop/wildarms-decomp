@@ -176,7 +176,7 @@ static void Begin( int player, const musicPiece_t *of, long long played )
     p->gain[0] = p->wanted[0];
     p->gain[1] = p->wanted[1];
     Feed_Begin( player, &p->piece, p->played );
-    Log_Print( LOG_SND, "music: %s plays from %s, from %.2f s on", of->name, of->path, (double)p->played / SOUND_RATE );
+    Log_Print( LOG_SND, "music: %s%s plays from %s, from %.2f s on", player == PREVIEW ? "on the page " : "", of->name, of->path, (double)p->played / SOUND_RATE );
 }
 
 int Music_Start( int player, const char *name, long long played )

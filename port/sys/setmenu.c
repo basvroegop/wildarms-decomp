@@ -13,6 +13,7 @@
 // The letters, the window's frame and the cursor are the game's, read from the player's disc (SY0.BIN) when it first
 // opens. In the game the frame is the one the player has made of it with the "Window" editor. Everything is drawn in 320 x 240
 // dots, each a block of dots where the game's picture is finer than that.
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "port.h"
@@ -224,10 +225,22 @@ static void ColourDot( int x, int y, unsigned short colour, blend_t blend )
 
 #define LETTER_W        8
 
+static int          cursorY = -1;               // the words on its row, for play.c: a list draws the cursor first and then its rows, from the left
+static char         underCursor[48];
+
+const char *SetMenu_UnderCursor( void )
+{
+    return underCursor;
+}
+
 void SetMenu_DrawText( int x, int y, int colour, const char *text )
 {
     int i, j;
 
+    if ( y == cursorY + 1 && cursorY >= 0 ) {
+        snprintf( underCursor, sizeof( underCursor ), "%s", text );
+        cursorY = -1;
+    }
     for ( ; *text; text++, x += MENU_LETTER_STEP ) {
         int c = *text & 0x7F;
 
@@ -419,6 +432,7 @@ void SetMenu_DrawCursor( int x, int y, int w, int frame )
 {
     int i, j, cell = frame / 2 % CURSOR_CELLS;
 
+    cursorY = y;
     for ( j = 0; j < CURSOR_H; j++ ) {
         for ( i = 0; i < w; i++ ) {
             if ( i == 0 || j == 0 ) {
@@ -964,6 +978,7 @@ static void Run( void )
     }
     AchieveMenu_Close();
     ModMenu_Close();
+    *underCursor = 0;
 }
 
 /* ===== The way in and out ===== */

@@ -181,7 +181,7 @@ static int SayMissing( int option, char *to, int size )
     if ( !disc || disc->image ) {
         return 0;
     }
-    snprintf( to, size, "It needs your image of %.30s (%.12s) in the folder \"mods\".", disc->title, disc->boot );
+    snprintf( to, size, "Put your image of %.30s (%.12s) into the folder \"mods\".", disc->title, disc->boot );
     return 1;
 }
 
@@ -455,7 +455,7 @@ static void HelpOfOption( char *to, int size )
     } else if ( !SayMissing( rows[row].of, to, size ) ) {
         // the second line, where the maker has left it free, for when it works
         snprintf( to, size, "%s%s%s", option->help, *option->help && strlen( option->help ) <= HELP_LINE ? "\n" : "",
-                  strlen( option->help ) > HELP_LINE ? "" : Content_MusicOnly( of->text, rows[row].of ) ? "You hear it at once." : "It works when the game begins anew." );
+                  strlen( option->help ) > HELP_LINE ? "" : MusicOf( rows[row].of, -1 ) && Content_MusicOnly( of->text, rows[row].of ) ? "You hear it at once." : "It works when the game begins anew." );
     }
 }
 

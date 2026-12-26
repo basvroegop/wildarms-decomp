@@ -140,6 +140,7 @@ void SetMenu_AskWithoutStates( void );              // the same, without the lin
 void SetMenu_ForgetArt( void );                      // the disc has other files now
 void SetMenu_Look( int safe );                      // the game waits: opens it when it was asked for; returns when it is closed
 int  SetMenu_IsAsked( void );                       // it opens as soon as it can, or the game its own page for it
+const char *SetMenu_UnderCursor( void );            // the first words on the cursor's row, "" when no page is open (play.c)
 void SetMenu_AskNow( void );                        // the same, but not even for a leader who dashes (play.c)
 // Writes a text in the game's letters into a picture of w x h dots, by x by of them for one of a letter's. Without the disc's: none.
 #define MENU_LETTER_H   12

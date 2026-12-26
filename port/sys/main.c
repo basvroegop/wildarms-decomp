@@ -379,6 +379,7 @@ int main( int argc, char **argv )
     }
     Mem_Map();
     Disc_Open( disc ? disc : Package_FindDisc() );
+    Clock_Init();               // for what is measured from here on; the game's time begins below
     Mods_Start();
     Module_Init();
     Card_Open();

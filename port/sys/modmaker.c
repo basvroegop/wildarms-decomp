@@ -90,6 +90,9 @@ int Mods_Print( void )
             PrintPiece( &of->music[k] );
         }
         snprintf( path, sizeof( path ), "%s/%s", Mods_Folder(), mod->name );
+        if ( text && *of->wrong ) {
+            Content_LoadMusic( mod->content, path, mod->text, mod->chosen );        // for its mistakes, which nobody has looked for then
+        }
         if ( text && !ModText_FirstFault( text, 1 ) ) {
             cannot |= CheckValues( i, path ) > 0;
         }
