@@ -17,7 +17,7 @@
     F( GetCurrentAudioDriver ) F( GetCurrentVideoDriver ) F( GetWindowFlags ) F( GetWindowSize ) F( SetWindowSize )     \
     F( GetWindowDisplayIndex ) F( GetDisplayUsableBounds ) F( SetHintWithPriority ) F( GameControllerGetType )          \
     F( GameControllerGetVendor ) F( GameControllerGetProduct ) F( GameControllerMapping ) F( free ) F( GetKeyFromScancode ) \
-    F( StartTextInput ) F( StopTextInput ) F( GetClipboardText )
+    F( StartTextInput ) F( StopTextInput ) F( GetClipboardText ) F( SetTextureBlendMode ) F( GameControllerHasButton ) F( GetWindowID )
 
 // This one has a function of ours to call, which the 64-bit program does in its own way (port/wasm/inside/sdl.c).
 #define SDL_FUNCTIONS( F )      SDL_MOST_FUNCTIONS( F ) F( OpenAudioDevice )

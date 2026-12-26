@@ -1,0 +1,20 @@
+// lowertouch.h -- fingers on the second screen (lowertouch.c), for its pages
+#ifndef SYS_LOWERTOUCH_H
+#define SYS_LOWERTOUCH_H
+
+#include "lowerpage.h"
+
+typedef struct {
+    lowerOn_t   what;                           // ON_BACK to ON_QUICK
+    int         x, y, w, h;                     // in the screen's dots
+} lowerButton_t;
+
+unsigned LowerTouch_Key( void );                // a number for how the buttons look now
+int  LowerTouch_IsPressed( lowerOn_t what );
+void LowerTouch_DrawButton( const lowerSheet_t *to, const lowerButton_t *button, int isSmall );       // small: a line of letters high
+int  LowerTouch_WidthOf( lowerOn_t what );      // of a small one, in the console's dots
+
+// lower.c, in each frame of the game. 1: a finger is there, so somebody looks at it. isBlack: it only wakes the screen
+int  LowerTouch_Frame( const lowerSheet_t *to, const lowerPage_t *page, int isBlack );
+
+#endif

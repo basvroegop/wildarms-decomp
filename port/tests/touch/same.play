@@ -1,0 +1,17 @@
+# same.play -- a walk, a battle and the main menu, always the same:  slot=N name=TEXT.  The memory goes to $name.ram, the picture to $name.png
+include port/tests/load.play
+random 7
+explore 900 3
+battle 1 1
+menu max 2500
+fight max 6000
+wait 100
+press triangle
+wait 40
+press down
+wait 40
+press circle
+wait 40
+dump $name.ram
+shot $name.png
+stop

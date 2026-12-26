@@ -22,6 +22,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "port.h"
+#include "touch.h"
 #include "../include/controller.h"
 #include "../include/option.h"
 
@@ -72,6 +73,15 @@ static const choice_t symbols[] = {
     { "xbox", "Xbox", "--buttons=xbox" }, { "deck", "Steam Deck", "--buttons=deck" },
     { "nintendo", "Nintendo", "--buttons=nintendo" }, { "keyboard", "Keyboard", "--buttons=keyboard" },
     { "auto", "Automatic", "--buttons=auto" }, {}
+};
+static const choice_t touches[] = {
+    { "alone", "No controller", "--touch=alone" }, { "always", "Always", "--touch=always" }, { "never", "Never", "--touch=never" }, {}
+};
+static const choice_t touchSizes[] = {
+    { "small", "Small", "--touch-size=small" }, { "normal", "Normal", "--touch-size=normal" }, { "large", "Large", "--touch-size=large" }, {}
+};
+static const choice_t touchGlasses[] = {
+    { "low", "Low", "--touch-transparency=low" }, { "normal", "Normal", "--touch-transparency=normal" }, { "high", "High", "--touch-transparency=high" }, {}
 };
 static const choice_t wipes[] = {
     { "original", "Original", "--no-quick-battle" }, { "quick", "Fast", "--quick-battle" }, {}
@@ -192,6 +202,12 @@ static const setting_t settings[] = {
       .help = { "The buttons the game shows. Automatic", "goes by the controller you use." } },
     { .name = "keyboard", .page = PAGE_CONTROLLER, .label = "Keyboard", .value = &windowKeyboard, .choices = keyboards,
       .help = { "Whether the keyboard still plays", "while a controller is connected." } },
+    { .name = "touch", .page = PAGE_CONTROLLER, .label = "Touch buttons", .value = &touchMode, .choices = touches,
+      .help = { "Buttons on the screen: when there is", "no controller, always or never." } },
+    { .name = "touchsize", .page = PAGE_CONTROLLER, .label = "Touch button size", .value = &touchSize, .choices = touchSizes,
+      .help = { "How large the buttons on the screen", "are. They shrink when it is too low." } },
+    { .name = "touchtransparency", .page = PAGE_CONTROLLER, .label = "Touch transparency", .value = &touchGlass, .choices = touchGlasses,
+      .help = { "How much of the game shows through the", "buttons on the screen." } },
     { .name = "smallmap", .page = PAGE_MAP, .heading = "Location Map", .label = "Minimap", .value = &smallMap, .choices = smallMaps,
       .help = { "Shows a small minimap in the corner of", "the screen." } },
     { .name = "maplook", .page = PAGE_MAP, .label = "Map style", .value = &mapLook, .choices = mapLooks,

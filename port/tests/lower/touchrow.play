@@ -1,0 +1,44 @@
+# touchrow.play -- the buttons for a finger on the second screen, on a map and in a battle; $name-STEP-lower.png
+#     slot=N name=PATH kind=N group=N
+include port/tests/load.play
+wait 60
+shot-lower $name-map-lower.png
+say on the map
+finger-lower speed
+wait 12
+shot-lower $name-fast-lower.png
+finger-lower speed
+wait 12
+shot-lower $name-usual-lower.png
+finger-lower quick
+wait 60
+finger-lower quick 0 40                         # let go before the bar is full: nothing
+wait 60
+finger-lower quick 0 70
+wait 100
+finger-lower quick 0 300                        # only rests there
+wait 60
+say states
+finger-lower states
+wait 20
+say the page
+press circle
+wait 60
+random 3
+battle kind group
+menu
+wait 8
+say in a battle
+finger-lower speed
+finger-lower speed
+wait 4
+shot-lower $name-battle-lower.png
+finger-lower quick
+wait 60
+finger-lower icon 0
+wait 12
+finger-lower quick 0 20
+wait 60
+shot-lower $name-loaded-lower.png
+say end
+stop

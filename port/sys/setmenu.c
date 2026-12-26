@@ -21,6 +21,7 @@
 #include "../include/option.h"
 #include "mods.h"
 #include "setmenu.h"
+#include "touch.h"
 
 #define WIDTH           320                     // of the drawing
 #define HEIGHT          240
@@ -484,6 +485,10 @@ void SetMenu_DrawWindow( int x, int y, int w, int h )
     }
 }
 
+// Where the cursor and the arrows stand on the page that is drawn now, for a finger (Tap).
+static struct { int x, y, w; } cursor;
+static struct { int x, y; } arrows[2];                  // [1]: the one that points up; y 0: there is none
+
 #define CURSOR_H        13
 #define CURSOR_CELLS    16                      // its pattern moves: pictures of 32 x 16 dots, eight in a row
 
@@ -491,6 +496,9 @@ void SetMenu_DrawCursor( int x, int y, int w, int frame )
 {
     int i, j, cell = frame / 2 % CURSOR_CELLS;
 
+    cursor.x = x;
+    cursor.y = y;
+    cursor.w = w;
     cursorY = y;
     for ( j = 0; j < CURSOR_H; j++ ) {
         for ( i = 0; i < w; i++ ) {
@@ -510,6 +518,8 @@ void SetMenu_DrawArrow( int x, int y, int up )
 {
     int i, j;
 
+    arrows[up].x = x;
+    arrows[up].y = y;
     for ( j = 0; j < 4; j++ ) {
         for ( i = -j; i <= j; i++ ) {
             SetMenu_Dot( x + i, up ? y + j : y + 3 - j, 0xF8F8F8, PUT );
@@ -703,7 +713,8 @@ static void MakeRows( void )
             const setting_t *setting = Settings_Get( i );
 
             if ( setting->page == part && !( Port_OnAndroid() && setting->value == &windowFull )
-                 && !( setting->value == &secondScreen && !Lower_IsPossible() ) ) {
+                 && !( setting->value == &secondScreen && !Lower_IsPossible() )
+                 && !( !Touch_IsPossible() && ( setting->value == &touchMode || setting->value == &touchSize || setting->value == &touchGlass ) ) ) {
                 if ( Settings_Get( i )->heading ) {
                     AddRow( ROW_SUBHEADING, i );
                 }
@@ -959,6 +970,8 @@ static void Draw( int frame )
     int                         i, helpY = LIST_Y + visible * ROW_H + 16 + 4;
 
     memcpy( canvas, behind, CANVAS_W * HEIGHT * scaleY * sizeof( *canvas ) );
+    memset( arrows, 0, sizeof( arrows ) );
+    cursor.w = 0;
     SetMenu_DrawWindow( LIST_X, 4, LIST_W, 28 );
     SetMenu_DrawText( LIST_X + 14, 12, WHITE, page == PAGE_MODS ? ModMenu_Title() : pages[page].title );
     if ( page == PAGE_STATES ) {
@@ -1014,8 +1027,91 @@ static void Draw( int frame )
     SetMenu_DrawText( LIST_X + 10, helpY + 21, WHITE, help[1] );
 }
 
+// On whichever page is open; 0 closes the menu.
+static int PressAny( unsigned pressed )
+{
+    return page >= PAGE_STATES ? PressOwn( pressed ) : Press( pressed );
+}
+
+/* ===== A finger on the page, on a phone (touch.c) ===== */
+
+// A tap is made of the presses that a controller would give, and so every page has it: they go up or down until the cursor is on the row that was tapped, and
+// a tap on the row where it is already picks it. (Not at the first tap: the help belongs to the cursor, and a finger is less sure than a button.) The value of an option goes
+// on by one, or back when the "<" is tapped. On the keyboard of typing.c, where the cursor is as small as a key, the first tap counts.
+
+#define KEY_CURSOR      100                     // wider than this it is a row's
+
+static int IsOnRow( int y )
+{
+    return cursor.w && y >= cursor.y - 1 && y < cursor.y - 1 + ROW_H;
+}
+
+// Presses a direction until the cursor is there; 0: it does not get there, and stands where it went last without having gone round.
+static int GoWith( unsigned button, unsigned back, int x, int y, int isAcross, int frame )
+{
+    int i, before;
+
+    for ( i = 0; i < 16; i++ ) {
+        if ( isAcross ? x >= cursor.x && x < cursor.x + cursor.w : IsOnRow( y ) ) {
+            return 1;
+        }
+        before = isAcross ? cursor.x : cursor.y;
+        if ( isAcross ? button == BUTTON_LEFT ? x > before : x < before : button == BUTTON_UP ? y > before : y < before ) {
+            return 0;                           // it has gone past: that row is a heading
+        }
+        PressAny( button );
+        Draw( frame );
+        if ( isAcross ? ( button == BUTTON_LEFT ) != ( cursor.x < before ) : ( button == BUTTON_UP ) != ( cursor.y < before ) ) {
+            PressAny( back );                   // from the last one to the first, or the other way round
+            Draw( frame );
+            return 0;
+        }
+    }
+    return 0;
+}
+
+// What a tap presses once the cursor is right, or 0.
+static unsigned Tap( int x, int y, int frame )
+{
+    const setting_t *s;
+    int             i, up;
+
+    if ( page == PAGE_ALL && y < LIST_Y && x >= LIST_X + LIST_W - 90 && x < LIST_X + LIST_W ) {
+        return x < LIST_X + LIST_W - 49 ? BUTTON_L1 : BUTTON_R1;        // their pictures in the title
+    }
+    for ( up = 0; up < 2; up++ ) {
+        if ( arrows[up].y && abs( x - arrows[up].x ) < 50 && y >= arrows[up].y - ( up ? 8 : 2 ) && y < arrows[up].y + ( up ? 6 : 14 ) ) {
+            for ( i = 0; i < VISIBLE - 1; i++ ) {
+                PressAny( up ? BUTTON_UP : BUTTON_DOWN );
+                Draw( frame );
+                if ( !arrows[up].y ) {
+                    break;                      // the end of the list is there
+                }
+            }
+            return 0;
+        }
+    }
+    if ( !cursor.w || ( cursor.w >= KEY_CURSOR && ( x < cursor.x || x >= cursor.x + cursor.w ) ) ) {
+        return 0;
+    }
+    if ( cursor.w < KEY_CURSOR ) {
+        return GoWith( y < cursor.y ? BUTTON_UP : BUTTON_DOWN, y < cursor.y ? BUTTON_DOWN : BUTTON_UP, x, y, 0, frame )
+            && GoWith( x < cursor.x ? BUTTON_LEFT : BUTTON_RIGHT, x < cursor.x ? BUTTON_RIGHT : BUTTON_LEFT, x, y, 1, frame ) ? BUTTON_CROSS : 0;
+    }
+    if ( !IsOnRow( y ) ) {
+        GoWith( y < cursor.y ? BUTTON_UP : BUTTON_DOWN, y < cursor.y ? BUTTON_DOWN : BUTTON_UP, x, y, 0, frame );
+        return 0;
+    }
+    s = page < PAGE_STATES ? OptionOn( row ) : NULL;
+    if ( s && x >= LIST_X + VALUE_X - 24 ) {
+        return x < LIST_X + VALUE_X + ( s->choices ? -1 : s->most * 7 / 2 ) ? BUTTON_LEFT : BUTTON_RIGHT;
+    }
+    return BUTTON_CROSS;
+}
+
 static void Run( void )
 {
+    int         tapX, tapY;
     unsigned    held, last = 0, pressed;
     int         frame, heldFor = 0, open = 1;
 
@@ -1023,6 +1119,7 @@ static void Run( void )
     problem = NULL;
     isWithin = 0;
     OpenPage();
+    Touch_TakeTap( &tapX, &tapY );                      // one on the large map was not for here
     for ( frame = 0; open; frame++ ) {
         Draw( frame );
         Screen_ShowInstead( canvas, CANVAS_W / detail, HEIGHT * scaleY / detail, 2 * beside, detail );
@@ -1039,9 +1136,14 @@ static void Run( void )
             pressed |= held & ( BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT );
         }
         last = held;
+        if ( Touch_TakeTap( &tapX, &tapY ) && !pressed && !problem ) {
+            pressed = Tap( tapX, tapY, frame );
+        } else if ( problem && tapX ) {
+            pressed = BUTTON_CROSS;
+        }
         if ( problem && ( pressed || wanted ) ) {
             open = 0;                                   // it has been read
-        } else if ( !( page >= PAGE_STATES ? PressOwn( pressed ) : Press( pressed ) ) || wanted ) {
+        } else if ( !PressAny( pressed ) || wanted ) {
             problem = Settings_Save();
             open = problem != NULL;
         }

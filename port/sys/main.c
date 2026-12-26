@@ -7,6 +7,7 @@
 #include "mods.h"
 #include "state.h"
 #include "statefile.h"
+#include "touch.h"
 #include "../psyq/middle.h"
 
 int                     frameCount;
@@ -335,6 +336,7 @@ int main( int argc, char **argv )
             frameLimit = atoi( a + 9 );
         } else if ( !strncmp( a, "--screen=", 9 ) && ParseSize( a + 9 ) ) {
         } else if ( !strncmp( a, "--second=", 9 ) && Lower_ParseSize( a + 9 ) ) {
+        } else if ( !strncmp( a, "--touch-screen=", 15 ) && Touch_ChooseScreen( a + 15 ) ) {
         } else if ( !strncmp( a, "--cores=", 8 ) && atoi( a + 8 ) > 0 ) {
             rowsThreads = atoi( a + 8 );
         } else if ( !strncmp( a, "--slow=", 7 ) && atoi( a + 7 ) > 0 ) {
