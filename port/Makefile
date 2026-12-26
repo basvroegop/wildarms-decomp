@@ -103,7 +103,7 @@ $(MODTOOL): port/tools/modtool.c port/tools/symbols.c port/tools/symbols.h
 	@mkdir -p $(@D)
 	gcc -O2 -Wall -o $@ $(filter %.c,$^)
 
-$(OUT)/tools/wavcheck: port/tools/wavcheck.c
+$(OUT)/tools/wavcheck: port/tools/wavcheck.c port/sys/loudness.h
 	@mkdir -p $(@D)
 	gcc -O2 -Wall -o $@ $< -lm
 

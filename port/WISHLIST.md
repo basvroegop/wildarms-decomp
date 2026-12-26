@@ -18,6 +18,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
 | Dual screen | user, 2026-12-23 | with the Android port, its third lane: `STUDY-ANDROID.md` |
+| The battle music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): `--make-music` makes it from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
 
 ## Settings menu in the game
 
@@ -328,7 +329,9 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
   that one. FLAC was left out.
 - *The music itself* is a mod, on and off by "Mods" as any other. It cannot come with the port or stand on its page: it is others' music, as the disc is. So the player makes it from an own disc of the remake, at best with a small tool that reads
   that disc and writes the mod's folder. What we would make and may give away is that tool and the list of which piece belongs to which.
-- *What the tool has to do* (not begun): read the disc, find its pieces, and write `music/` with a file each, and `music.txt` with the names, where each repeats, and one `loudness`. What is known for that:
+- *The frame of the tool* is there since the battle music of Wild Arms 2 (2026-12-26): `--make-music` looks which disc it was given and writes the folder. A second disc is a file of its own like `port/sys/wa2disc.c`, which knows the disc, its
+  pieces and the pairs; how loud each becomes and the writing are done already. What reads the image knows only a disc of the first PlayStation so far.
+- *What is left for that disc* (not begun): read the disc, find its pieces, and write `music/` with a file each, and `music.txt` with the names, where each repeats, and one `loudness`. What is known for that:
   - The original has 69 tunes and 17 tracks. `--list-music=FOLDER` writes them all as WAV files with their level, so one can hear or measure which belongs to which. The list of pairs is ours and may be given away.
   - Those without a counterpart stay the original's by themselves, and a tune can stand for several pieces in one line.
   - Music of the PlayStation 2 is mostly in Sony's packing of 4 bits a sample, that of this console's samples too, with the places where it repeats in it (a guess: nobody has looked at that disc). The tool could write WAV files, three to four times as

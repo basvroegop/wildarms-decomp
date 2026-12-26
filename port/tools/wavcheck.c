@@ -7,12 +7,14 @@
 //     wavcheck FILE sounds FROM TO     fails when nothing does
 //     wavcheck FILE notes STEP         for every STEP seconds how strong each of 72 notes is, from C of 65 Hz up
 //     wavcheck FILE same OTHER         fails unless both hold the same sound
+//     wavcheck FILE loudness FROM TO   how loud it is to the ear between two times (port/sys/loudness.h)
 //
 // A click is a jump between two samples far larger than those beside it: the edge of a wave takes a few samples.
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../sys/loudness.h"
 
 #define RATE            44100
 #define LOUDEST         32766           // a cut-off sample after the main volume, which has 32766 for 1
@@ -133,7 +135,7 @@ int main( int argc, char **argv )
 
     if ( argc < 2 ) {
         fprintf( stderr, "usage: wavcheck FILE [clicks | levels STEP | silent FROM TO | sounds FROM TO |"
-                         " notes STEP | same OTHER]\n" );
+                         " notes STEP | same OTHER | loudness FROM TO]\n" );
         return 2;
     }
     Load( argv[1], &samples, &count );
@@ -189,6 +191,10 @@ int main( int argc, char **argv )
     if ( argc < 5 || from < 0 || to > count || from >= to ) {
         fprintf( stderr, "no such stretch in %.2f s of sound\n", (double)count / RATE );
         return 2;
+    }
+    if ( !strcmp( argv[2], "loudness" ) ) {
+        printf( "%.2f LUFS\n", Loudness( samples + 2 * from, to - from, RATE ) );
+        return 0;
     }
     if ( !strcmp( argv[2], "silent" ) || !strcmp( argv[2], "sounds" ) ) {
         int peak = Peak( from, to );
