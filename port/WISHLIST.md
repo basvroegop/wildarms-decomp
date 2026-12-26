@@ -177,6 +177,8 @@ In the order of building; each is an option and off by default, as all of the ab
 | | More cores, and a fast forward that is as fast as it says | **done** (2026-12-25): on a Steam Deck a battle at 3 times the dots goes 4 times as fast at 4 x (it was 2.5), and its pictures take 5 ms in place of 13 |
 | | Battle speed: battles at 2, 3 or 4 times their speed, their menus and messages not | **done** (2026-12-25): "Battle Speed" in the settings menu, R3 in a battle; `README.md`, "The speed of battles". Without 1.5 x: at 60 Hz its pictures come unevenly |
 | | How near the view is, on the field and on the world map | **done** (2026-12-25): "Location zoom" and "World map zoom" on the page "Screen"; `README.md`, "How near the view is". A room too small for a farther view keeps the original's |
+| 1 | "Controller Config." feels glitchy: with A and B given to X and Y neither X nor Y dashes, a press gives a button at once, and an older save brings the older buttons back | **mended** (2026-12-26): `README.md`, "The buttons, and Controller Config." Not tried on the Thor yet |
+| 1 | On an AYN Thor the Nintendo symbols stood at the wrong buttons (X shown as Y, B as A) | **mended** (2026-12-26): it sends its buttons by the letters already. Not tried on the Thor yet |
 | | Quick save and quick load on buttons of their own | **done** (2026-12-26): L3 pressed or held, F5 and F9; `README.md`, "Save states" |
 | | A build for the Mac | **done** (2026-12-25), 64 bits: `README.md`, "On a Mac" |
 
@@ -216,6 +218,11 @@ tells them apart is up to SDL, and on a Steam Deck to what Steam makes of them.
 
 **The maps' button in "Controller Config."** (user, 2026-12-24): done, see `README.md`, "Maps for the player". One row for both maps, "Map", with two places, Select at first: it opens the
 large one, and with that off it hides the small one and brings it back. (First there was a row for each.)
+
+**Giving buttons** (user, 2026-12-26: "look into rebinding thoroughly once more"): done, see `README.md`, "The buttons, and Controller Config." A place is chosen first and then waits for its button, "Dash" goes along with the action it
+shares a button with, no action is left without one, the player's choice counts in every save and state, and the port's own pages go by it too. What was decided while making it:
+- As long as nobody has changed one, the save's buttons count, as in the original. "Reset" is a choice as well: the first buttons, in every save.
+- L1, R1, L2, R2 and Select keep their fixed uses in the game's own lists beside an action that they are given to, as in the original. To make those into rows of their own would be a wish by itself; nobody has asked.
 
 **The settings where a save is chosen** (user, 2026-12-24): done, see `README.md`, "The settings menu". A line at the bottom, on triangle; on the title as well.
 

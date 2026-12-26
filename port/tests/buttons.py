@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""buttons.py -- the option "Button symbols": other pictures, and the same game; eight runs at a time, about three minutes
+"""buttons.py -- the option "Button symbols": other pictures, and the same game; and "Controller Config."; eight runs at a time, about five minutes
 
     port/pk port/tests/buttons.py [NAME...]
 
@@ -597,9 +597,11 @@ def game():
 def sheet():
     names = ['place-%s-%s.png' % (name, picture) for picture in ('0', '1') for name in SETS]
     names += ['change-%d-menu.png' % n for n in range(1, len(SETS))] + ['place-ps5wide-1.png']
-    compare.sheet(OUT / 'sheet.png', len(SETS), *[OUT / name for name in names if (OUT / name).exists()])
-    names = ['place-%s-title.png' % name for name in SETS]
-    compare.sheet(OUT / 'titles.png', 3, *[OUT / name for name in names if (OUT / name).exists()])
+    titles = ['place-%s-title.png' % name for name in SETS]
+    for to, columns, of in ('sheet.png', len(SETS), names), ('titles.png', 3, titles):
+        there = [OUT / name for name in of if (OUT / name).exists()]
+        if there:
+            compare.sheet(OUT / to, columns, *there)
 
 
 def main():
