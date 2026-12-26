@@ -1757,6 +1757,8 @@ same: `Fld_MapPtr` notes which data were asked for last. The port works that add
 4 x, and 10 to 20 ms once, when it opens with the names and numbers of all 47 places, which look for room beside each other then, and when Cross changes them. All rooms, there too: up to 8 ms at 3 x and
 10 ms at 4 x for the two to four pictures in which rooms are being drawn, then 1 to 3 ms for each step to another one. While nothing moves nothing is drawn. The room with
 "Chest contents" is slow once, when it opens, while the names look for their places: 4 to 10 ms, and 23 ms where five chests stand close together (map 41).
+The ground of the style "flat" was slow, for each dot asked all dots around it whether an edge is near: 9 to 38 ms for a large room at 3 x and 4 x on the test PC, at every step of the way when the map
+moves. Now a quarter of a tile is asked once, only the dots beside a wall look around themselves, and the rows are shared out over the cores: 0.3 to 1.1 ms. 5700 drawings of 60 maps were compared, dot for dot the same.
 
 **To look at it**: `port/pk port/tests/mapsheet.py` draws the rooms of every map in all looks (150 MB in `build/port/minimap/`); in a play `map SIZE NAME`
 writes those of the map the party is on, and `maplook LOOK ALL` shows the maps in the game with all of the room.
