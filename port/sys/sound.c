@@ -84,6 +84,24 @@ int Sound_OpenWav( const char *path )
     return wav != NULL;
 }
 
+static void CloseWav( void )
+{
+    if ( wav ) {
+        rewind( wav );
+        WriteHeader();
+        fclose( wav );
+        wav = NULL;
+        wavBytes = 0;
+    }
+}
+
+void Sound_CloseWav( void )
+{
+    Sound_Lock();
+    CloseWav();
+    Sound_Unlock();
+}
+
 // At the end of the program, also when another thread stopped in the middle of making sound: it does not wait for long.
 void Sound_Finish( void )
 {
@@ -93,10 +111,7 @@ void Sound_Finish( void )
         clock_gettime( CLOCK_REALTIME, &until );
         until.tv_sec++;
         pthread_mutex_timedlock( &lock, &until );               // and keeps it: nothing is to follow
-        rewind( wav );
-        WriteHeader();
-        fclose( wav );
-        wav = NULL;
+        CloseWav();
     }
 }
 

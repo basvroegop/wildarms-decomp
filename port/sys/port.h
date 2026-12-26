@@ -197,6 +197,10 @@ int  FilmTwins_Choose( const char *path );          // --film-twins=FILE, the un
 int  FilmTwins_On( void );
 void FilmTwins_Run( void ) __attribute__(( noreturn ));
 
+int  MusicList_Choose( const char *path );          // --list-music, and with a folder also their sound (musiclist.c); path: "" for none
+int  MusicList_On( void );
+void MusicList_Run( void );                         // ends the program
+
 /* ===== The game's functions (modules.c) ===== */
 
 // Writes jumps to the native functions over the MIPS functions in a sector just read.
@@ -465,6 +469,7 @@ extern int  soundOff;                               // --no-sound
 extern int  soundVolume;                            // 0 to VOLUME_FULL, which leaves the sound as it is
 
 void Sound_Init( void );
+void Sound_CloseWav( void );                        // that is all of it; another can be opened
 int  Sound_OpenWav( const char *path );             // --wav; 0 when it cannot be written
 unsigned Sound_WavBytes( void );                    // of samples in it so far
 void Sound_OpenDevice( void );                      // with a window
@@ -480,6 +485,7 @@ void Sound_Finish( void );                          // completes the file
 
 void Stream_Init( void );
 void Stream_SetFilter( int on, int file, int channel );     // which sectors sound; off: all
+int  Stream_NameOf( int sector, int channel, char *to, int size );  // "disc-M00-1"; 0: there is no file there
 void Stream_Start( int sector, int sectorsPerSecond );      // the disc plays from there, by itself
 void Stream_Stop( void );
 void Stream_Hold( int on );                         // it waits where it is, silent

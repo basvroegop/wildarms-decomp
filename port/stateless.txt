@@ -16,6 +16,7 @@ port/game/fighter.c      the scripted player's
 port/game/ground.c       used within the drawing of one face
 port/game/mapplaces.c    what the disc has of other maps, read when it is asked for
 port/game/mapscript.c    used within one look into a script
+port/game/musiclist.c   for a list, no game runs then
 port/game/scene.c        made again for each picture (Scene_NextPicture)
 port/game/services.c     what the scripts of the party's map offer, looked up again when a flag of the game has changed
 port/game/sides.c        used within one drawing of the sides
@@ -58,6 +59,7 @@ port/sys/mods.c          the player's mods; a state has their sum in its head (s
 port/sys/modvcdiff.c     used within one look at a mod
 port/sys/unxz.c          used within one look at a mod
 port/sys/modules.c       which functions are where: this program's own
+port/sys/musiclist.c    for a list, no game runs then
 port/sys/net.c           questions to the server
 port/sys/pack.c          tables that are made anew for each use
 port/sys/package.c       the player's folders

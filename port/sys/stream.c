@@ -150,24 +150,40 @@ static void UnpackSector( const unsigned char *data, int coding )
     }
 }
 
-// A piece begins, or it is known now which one: "disc-M00-1" is channel 1 of M00.IXA.
+// What a piece is called: "disc-M00-1" is channel 1 of the file M00.IXA. first: the first sector of that.
+static int NameOf( int sector, int channel, char *to, int size, int *first )
+{
+    const char  *path = Disc_FileAt( sector, first ), *name;
+    int         i;
+
+    if ( !path ) {
+        return 0;
+    }
+    name = strrchr( path, '\\' ) ? strrchr( path, '\\' ) + 1 : path;
+    snprintf( to, size, "disc-%.*s-%d", (int)strcspn( name, "." ), name, channel );
+    for ( i = 5; to[i]; i++ ) {
+        to[i] = ( to[i] >= '0' && to[i] <= '9' ) || ( to[i] >= 'A' && to[i] <= 'Z' ) || to[i] == '-' ? to[i] : '_';
+    }
+    return 1;
+}
+
+int Stream_NameOf( int sector, int channel, char *to, int size )
+{
+    int first;
+
+    return NameOf( sector, channel, to, size, &first );
+}
+
+// A piece begins, or it is known now which one.
 static void BeginPiece( int file, int channel )
 {
-    char        name[80];
-    const char  *path;
-    int         first = 0, i, played;
+    char    name[80];
+    int     first = 0, played;
 
     pieceFile = file;
     pieceChannel = channel;
     isReplaced = 0;
-    path = Music_HasAny() ? Disc_FileAt( position - 1, &first ) : NULL;
-    if ( path ) {
-        path = strrchr( path, '\\' ) ? strrchr( path, '\\' ) + 1 : path;
-        snprintf( name, sizeof( name ), "disc-%.*s", (int)strcspn( path, "." ), path );
-        for ( i = 0; name[i]; i++ ) {
-            name[i] = i < 5 || ( name[i] >= '0' && name[i] <= '9' ) || ( name[i] >= 'A' && name[i] <= 'Z' ) ? name[i] : '_';
-        }
-        snprintf( name + i, sizeof( name ) - i, "-%d", channel );
+    if ( Music_HasAny() && NameOf( position - 1, channel, name, sizeof( name ), &first ) ) {
         played = ( position - 1 - first ) * sectorSamples;
         Music_SetGain( MUSIC_DISC, 1, 1, 0 );   // the game's volume comes behind this
         if ( isTakenUp ) {
