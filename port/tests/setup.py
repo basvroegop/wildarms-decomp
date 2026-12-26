@@ -390,14 +390,17 @@ def build(system, disc, *names):
 
     @test
     def again():
-        """over an older game, in what a killed Setup has left"""
+        """over an older game, in what a killed Setup has left; and with the disc image put into the game's folder now"""
+        where = (AT / 'disc.txt').read_text()
         (AT / 'Holmcross').write_text('an older one')
         (AT / 'licences/of-before.txt').write_text('an older one')
         code, text = setup(download, good, '--to=%s' % AT, '--copy-disc')
         assert code == 0, text
         disc = AT / 'Wild Arms (USA).bin'
         assert disc.stat().st_size == 637163856
+        assert not (AT / 'disc.txt').exists()                   # which named the other place
         disc.unlink()
+        (AT / 'disc.txt').write_text(where)
         same()
 
     @test
