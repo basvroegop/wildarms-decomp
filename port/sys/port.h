@@ -773,6 +773,8 @@ enum { SYMBOLS_PLAYSTATION, SYMBOLS_PS5, SYMBOLS_XBOX, SYMBOLS_DECK, SYMBOLS_NIN
 
 // the pictures of a set: L2, R2, L1, R1, triangle, circle, cross, square, SELECT and START, as the game has them
 #define BUTTON_SYMBOLS      10
+#define SYMBOL_L2           0
+#define SYMBOL_R2           1
 #define SYMBOL_L1           2
 #define SYMBOL_R1           3
 #define SYMBOL_FACES        4                       // the first of the four
@@ -808,6 +810,11 @@ int  Buttons_DrawExtra( int number, buttonPicture_t picture );
 int  ButtonArt_DrawExtra( int set, int number, buttonPicture_t picture );
 
 int  ButtonArt_Width( int symbol );
+#define ART_LETTER_H        7
+unsigned ButtonArt_Rgb( char sign );                // for touch.c: a colour by its sign there, 0xRRGGBB
+int  ButtonArt_TextWidth( const char *text );
+int  ButtonArt_HasInk( const char *text, int x, int y );    // y: below ART_LETTER_H
+const char *ButtonArt_Name( int set, int symbol, char *ink );       // what stands on it; ink: the sign of its colour
 void ButtonArt_Colours( unsigned short *to );       // sixteen, as in video memory
 void ButtonArt_Draw( int set, int symbol, char key, buttonPicture_t picture );      // key: another letter on it, or 0
 void ButtonArt_DrawTitle( int set, titlePicture_t game, titlePicture_t to );        // from the game's line

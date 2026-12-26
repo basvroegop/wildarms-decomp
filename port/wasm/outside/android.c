@@ -3,6 +3,7 @@
 // - A question to a server. Android has no curl for apps, but Java's own way, which goes by the system's certificates.
 // - The app's page for the disc image, the saves and the log, over the game.
 // - A second display below the game, as the AYN Thor has it: whether there is one, and a picture for it.
+// - How fine the screen is and where its camera sits, for the buttons on it (port/sys/touch.c).
 // - How the game ended. The game has a process of its own, and when that is gone Android shows the app's page again, which looks into a file for the
 //   reason: a text, or nothing when the player has ended it. So the message also comes when the program has faulted, for writing a file is all that is wanted then.
 //
@@ -144,6 +145,31 @@ void w2c_env_Host_ShowSecond( struct w2c_env *unused, u32 dots, u32 w, u32 h )
         ( *app.java )->CallVoidMethod( app.java, app.activity, show, bytes, (jint)w, (jint)h );
     }
     App_Leave( &app );
+}
+
+/* ===== The screen that fingers press on ===== */
+
+// By the window's thread, now and then.
+void w2c_env_Host_TouchScreen( struct w2c_env *unused, u32 top, u32 bottom, u32 dpi, u32 edges )
+{
+    app_t       app;
+    jmethodID   ask;
+    jintArray   answer;
+    jint        given[5] = { 0 };
+    int         i;
+
+    if ( App_Enter( &app ) ) {
+        ask = Method( &app, "touchScreen", "(II)[I" );
+        answer = ask ? ( *app.java )->CallObjectMethod( app.java, app.activity, ask, (jint)top, (jint)bottom ) : NULL;
+        if ( answer && !( *app.java )->ExceptionCheck( app.java ) ) {
+            ( *app.java )->GetIntArrayRegion( app.java, answer, 0, 5, given );
+        }
+        App_Leave( &app );
+    }
+    Word( dpi ) = given[0];
+    for ( i = 0; i < 4; i++ ) {
+        Word( edges + 4 * i ) = given[1 + i];
+    }
 }
 
 /* ===== A question to a server ===== */

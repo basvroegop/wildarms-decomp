@@ -71,6 +71,7 @@ port/sys/package.c       the player's folders
 port/sys/pause.c         the port's own screens hold the game; a state is made as if they did not, and none is taken up meanwhile
 port/sys/quicksave.c     which buttons are held, what is said to the player, and the file that is being written
 port/sys/play.c          the scripted player
+port/sys/touch.c         what the player's fingers hold now, and where the buttons for them are
 port/sys/explore.c       the scripted player's
 port/sys/program.c       which program runs: always WILDARMS.EXE
 port/sys/roomplan.c      while the large map is open

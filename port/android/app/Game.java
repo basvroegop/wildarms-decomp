@@ -8,11 +8,15 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Insets;
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.system.ErrnoException;
 import android.system.Os;
+import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -28,7 +32,10 @@ import org.libsdl.app.SDLActivity;
 public class Game extends SDLActivity {
     private static final String NAME = "Holmcross";
 
+    private static final int    GESTURE_DP = 48;                // as far from the rim as a gesture may begin
+
     private Second  second;                 // the display below, if there is one
+    private int     awayTop, awayBottom, awayWidth;             // keepGesturesAway
 
     @Override
     protected void onCreate( Bundle saved ) {
@@ -176,6 +183,42 @@ public class Game extends SDLActivity {
 
     public void showSecond( ByteBuffer dots, int w, int h ) {
         second.show( dots, w, h );
+    }
+
+    // How fine the screen is, and what the camera takes at the left, above, at the right and below. Between top and bottom a thumb lies at the sides:
+    // there a gesture of the system is not to begin. (It keeps to 200 dp of each side, which is more than the thumbs need.)
+    public int[] touchScreen( int top, int bottom ) {
+        DisplayMetrics  screen = getResources().getDisplayMetrics();
+        WindowInsets    given = getWindow().getDecorView().getRootWindowInsets();
+        Insets          camera = given == null ? Insets.NONE : given.getInsets( WindowInsets.Type.displayCutout() );
+        float           dpi = screen.xdpi;
+
+        if ( dpi < screen.densityDpi * 0.6f || dpi > screen.densityDpi * 1.6f ) {       // some makers write any number there
+            dpi = screen.densityDpi;
+        }
+        keepGesturesAway( top, bottom );
+        return new int[] { Math.round( dpi ), camera.left, camera.top, camera.right, camera.bottom };
+    }
+
+    private void keepGesturesAway( int top, int bottom ) {
+        View    all = getWindow().getDecorView();
+        int     wide = Math.round( GESTURE_DP * getResources().getDisplayMetrics().density );
+
+        if ( top == awayTop && bottom == awayBottom && all.getWidth() == awayWidth ) {
+            return;
+        }
+        awayTop = top;
+        awayBottom = bottom;
+        awayWidth = all.getWidth();
+        runOnUiThread( () -> {
+            ArrayList<Rect> places = new ArrayList<>();
+
+            if ( bottom > top ) {
+                places.add( new Rect( 0, top, wide, bottom ) );
+                places.add( new Rect( all.getWidth() - wide, top, all.getWidth(), bottom ) );
+            }
+            all.setSystemGestureExclusionRects( places );
+        } );
     }
 
     public byte[] ask( String agent, String url, byte[] post, String type, int[] status ) {
