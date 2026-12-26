@@ -328,6 +328,9 @@ static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32
         Fld_RunAnim( anim, 0, -1, NULL );
         return;
     }
+    if ( swarm->period == 0 && swarm->end != 0 && ABS( x ) >= swarm->end ) {
+        return;                         // the birds, which wait beside the original's picture while the leader flies
+    }
     left = swarm->end - ABS( x );
     if ( swarm->end != 0 && left < FADE && !( worldMode & WORLDF_FLYING ) ) {
         left = left < 0 ? 0 : left;
