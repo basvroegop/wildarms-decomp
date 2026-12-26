@@ -60,7 +60,7 @@ As on the Steam Deck, without the first and the last step. Setup can also be sta
 
 ## A newer version
 
-Load the newer download, unpack it and start Setup. It finds your game and says **Update**. Your saves and settings stay. Neither Setup nor the game looks for new versions by itself.
+Load the newer download, unpack it and start Setup. It finds your game and says **Update**. Your saves and settings stay. If you have moved the game's folder since, choose it there first. Neither Setup nor the game looks for new versions by itself.
 
 If the game does not start any more, start the Setup that you have: with the same version it says **Repair**, and builds the game anew.
 

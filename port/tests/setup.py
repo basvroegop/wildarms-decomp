@@ -4,7 +4,8 @@
     port/tests/setup.py pictures            writes port/setup/pictures.txt anew, with the 32-bit program: after a change of what the game shows
     port/tests/setup.py contents            looks through build/port/setup/*.zip and *.tar.gz: nothing of the game, of Sony, of asm/ or of this machine
     port/tests/setup.py build SYSTEM DISC   for linux, in a bare container: builds the game out of the folder build/port/setup/linux, says what it takes, and goes on
-                                            with what can go wrong: a folder that cannot be written, a full disk, a stop, a second Setup, an older game
+                                            with what can go wrong: a folder that cannot be written, a full disk, a stop, a second Setup, an older game, a newer one,
+                                            removing it (setup_remove.py)
     port/tests/setup.py cross mac           (or mac-intel) builds its program here, with Linux' compiler and the libraries of that download
 
 port/pk runs them, contents in the image wildarms-setup; for build port/tests/setup.sh makes the container. On Windows and on a Mac the program is
