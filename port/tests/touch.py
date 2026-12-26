@@ -27,6 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path[:0] = ['port/tests']
+import buttons as others                            # noqa: E402
 import deck                                         # noqa: E402
 
 OUT = deck.OUT = Path('build/port/touch')
@@ -44,7 +45,7 @@ class Phone(deck.Game):
     """the program on a screen that takes fingers"""
 
     def __init__(self, title, *options, shape=PHONE, **more):
-        super().__init__(title, shape['given'], '--settings=none' if not any(o.startswith('--settings') for o in options) else '--log=sys,pad', *options,
+        super().__init__(title, shape['given'], '--states=%s' % (OUT / (title + '-states')), '--settings=none' if not any(o.startswith('--settings') for o in options) else '--log=sys,pad', *options,
                          size=shape['size'], **more)
 
     def places(self):
@@ -87,8 +88,12 @@ def held(game):
     return [(when, int(line.split()[-1], 16)) for when, line in game.lines if re.search(r'buttons [0-9A-F]{4,}$', line)]
 
 
-def standing(title, *options, scene=0, slot=2, **more):
-    game = Phone(title, *options, play='port/tests/touch/scene.play,scene=%d,slot=%d' % (scene, slot), card=deck.copy_card(title), **more)
+def standing(title, *options, scene=0, slot=2, swap=None, **more):
+    play = 'port/tests/touch/scene.play'
+    if swap:                                        # the player's own buttons
+        others.OUT = OUT
+        play, options = others.moved_play(title, play, swap), (*options, *others.given(swap))
+    game = Phone(title, *options, play='%s,scene=%d,slot=%d' % (play, scene, slot), card=deck.copy_card(title), **more)
     game.wait('it stands', limit=60)
     return game
 
@@ -167,7 +172,7 @@ def fingers():
         game.wait('quick: kept', start, 5)
         time.sleep(1)
         start = game.press('save', 1.5)
-        game.wait('quick: taken', start, 5)
+        game.wait('quick: Quick loaded', start, 5)
         game.end()
     finally:
         game.stop()
@@ -220,25 +225,42 @@ def comes():
 
 
 def menu():
-    path = OUT / 'menu.txt'
+    return '; '.join(one_menu(kind) for kind in ('usual', 'letters', 'shoulders'))
+
+
+def one_menu(kind):
+    swap = others.SWAPS.get(kind, {})
+    title = 'menu-' + kind
+    path = OUT / (title + '.txt')
     path.write_text('volume = 10\n')
-    game = standing('menu', '--settings=%s' % path)
+    game = standing(title, '--settings=%s' % path, swap=swap)
     try:
         start = game.press('settings')
         game.wait('the menu opens', start, 3)
         time.sleep(0.4)
-        picture_of(game, 'menu-1')
-        for y in 60, 60:                                                # the first tap goes there, the second is a press
-            game.tap_menu(100, y)
-        picture_of(game, 'menu-2')
-        game.tap_menu(250, 60)
-        picture_of(game, 'menu-3')
-        start = game.press('circle')
+        picture_of(game, title + '-1')
+        cancel = swap.get('circle', 'circle')
+        for _ in range(2):                                              # "Save states": the first tap goes there, the second one opens it
+            game.tap_menu(100, 67)
+        picture_of(game, title + '-2')
+        game.press(cancel)
+        time.sleep(0.3)
+        game.tap_menu(100, 147)                                         # "Black strips"
+        game.tap_menu(195, 147)                                         # its value: the next one
+        game.tap_menu(160, 173)                                         # the arrow below: further down
+        picture_of(game, title + '-3')
+        for _ in range(2):
+            game.tap_menu(274, 18)                                      # R1 in the title: the next page
+        picture_of(game, title + '-4')
+        assert game.program.poll() is None
+        start = game.press(cancel)
         game.wait('the game goes on', start, 3)
         game.end()
     finally:
         game.stop()
-    return path.read_text().replace('\n', '; ')
+    chosen = re.findall(r'^strips = (\w+)', path.read_text(), re.M)
+    assert chosen and chosen[0] != 'original', '%s: the file has %s' % (kind, path.read_text())
+    return '%s: strips = %s' % (kind, chosen[0])
 
 
 def same():

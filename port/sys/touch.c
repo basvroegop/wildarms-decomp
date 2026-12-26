@@ -216,6 +216,7 @@ static struct {
 
 static unsigned     lastUntil[32];              // for each button: held till then at least
 static unsigned     lingering;                  // the ones for which that has not come yet
+static unsigned     pressed;                    // since the last look, by a finger that may be gone again
 static int          isShown;
 static int          mayTap;                     // no controller plays: a finger on the port's menus counts
 static int          hasChanged = 1;
@@ -299,6 +300,11 @@ static void Follow( int i, double x, double y )
     }
 }
 
+static unsigned HeldBy( int i )
+{
+    return fingers[i].group == NO_GROUP ? 0 : fingers[i].group == DIRECTIONS ? fingers[i].directions : ButtonOf( fingers[i].place );
+}
+
 static int FindFinger( long long id )
 {
     int i;
@@ -357,6 +363,7 @@ void Touch_Finger( long long id, touchEvent_t what, int x, int y, unsigned now )
         fingers[i].place = isShown ? FindPlace( NO_GROUP, cellX, cellY ) : -1;
         fingers[i].group = fingers[i].place >= 0 ? kinds[fingers[i].place].group : NO_GROUP;
         Follow( i, cellX, cellY );
+        pressed |= HeldBy( i );
     } else if ( i < FINGERS ) {
         fingers[i].hasMoved |= abs( x - fingers[i].x ) > TAP_MOVES * cell || abs( y - fingers[i].y ) > TAP_MOVES * cell;
         if ( what == TOUCH_MOVE ) {
@@ -373,19 +380,18 @@ void Touch_Finger( long long id, touchEvent_t what, int x, int y, unsigned now )
 void Touch_LetGo( void )
 {
     memset( fingers, 0, sizeof( fingers ) );
-    lingering = 0;
+    lingering = pressed = 0;
 }
 
 unsigned Touch_Buttons( unsigned now )
 {
     static unsigned last;
-    unsigned        held = 0;
+    unsigned        held = pressed;
     int             i;
 
+    pressed = 0;
     for ( i = 0; i < FINGERS; i++ ) {
-        if ( fingers[i].isDown && fingers[i].group != NO_GROUP ) {
-            held |= fingers[i].group == DIRECTIONS ? fingers[i].directions : ButtonOf( fingers[i].place );
-        }
+        held |= fingers[i].isDown ? HeldBy( i ) : 0;
     }
     for ( i = 0; i < 32; i++ ) {
         if ( held & ~last & 1u << i ) {

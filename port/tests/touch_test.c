@@ -221,6 +221,10 @@ static void CheckFingers( void )
     for ( i = PAD + 1; i < PLACES; i++ ) {
         CheckPress( i, ButtonOf( i ) );
     }
+    Touch_Finger( 1, TOUCH_DOWN, MiddleX( CROSS ), MiddleY( CROSS ), now );
+    Touch_Finger( 1, TOUCH_UP, MiddleX( CROSS ), MiddleY( CROSS ), now );
+    Expect( "a tap between two looks", Touch_Buttons( now ), BUTTON_CROSS );
+    Touch_Buttons( now += SECOND );
     // several at once
     AtPad( TOUCH_DOWN, 90, 20 );
     Touch_Finger( 2, TOUCH_DOWN, MiddleX( CROSS ), MiddleY( CROSS ), now );

@@ -43,6 +43,7 @@ from pathlib import Path
 
 sys.path[:0] = ['port/tests', 'port/tools']
 import deck                                         # noqa: E402
+import buttons as others                            # noqa: E402
 import resolution                                   # noqa: E402
 import settings                                     # noqa: E402
 from deck import PROGRAM                            # noqa: E402
@@ -65,7 +66,7 @@ def run(title, play, *options, intro=False, **names):
     shutil.copy(BEST, copy)
     text = ''.join(',%s=%s' % pair for pair in names.items())
     done = subprocess.run(['timeout', '200', PROGRAM, '--headless', '--fast', *([] if intro else ['--skip-intro']), '--log=sys', '--card1=%s' % copy, '--card2=none',
-                           '--play=port/tests/lower/%s.play,slot=0,name=%s%s' % (play, OUT / title, text), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                           '--play=%s,slot=0,name=%s%s' % (play if '/' in str(play) else 'port/tests/lower/%s.play' % play, OUT / title, text), *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     copy.unlink()
     copy.with_name(copy.name + '.maps').unlink(missing_ok=True)
     log = done.stdout.decode('latin1')
@@ -318,13 +319,22 @@ def sizes():
 # ===== A finger on it =====
 
 def touch():
-    def one(fingers):
-        run('touch%d' % fingers, 'touch', *ON, fingers=fingers, **FOUR)
-        return re.findall(r'play: (btlCtx.*)', (OUT / ('touch%d.log' % fingers)).read_text())
+    others.OUT = OUT
 
-    given, wanted = POOL.map(one, (1, 0))
-    assert given == wanted and len(given) == 1, 'by the finger %s, by the buttons %s' % (given, wanted)
-    return 'the same three commands as with the buttons'
+    def one(job):
+        fingers, kind = job
+        title, play, options = 'touch%d%s' % job, 'touch', ()
+        if kind:                                            # the player's own buttons: a finger does the same, whichever they are
+            play, options = others.moved_play(title, 'port/tests/lower/touch.play', others.SWAPS[kind]), others.given(others.SWAPS[kind])
+        run(title, play, *ON, *options, fingers=fingers, **FOUR)
+        return re.findall(r'play: (btlCtx.*)', (OUT / (title + '.log')).read_text())
+
+    jobs = [(0, ''), (1, ''), (0, 'letters'), (1, 'letters'), (1, 'shoulders')]
+    found = dict(zip(jobs, POOL.map(one, jobs)))
+    wanted = found[0, '']
+    for job in jobs:
+        assert found[job] == wanted and len(wanted) == 1, '%s: %s, by the buttons %s' % (job, found[job], wanted)
+    return 'the same three commands as with the buttons, also when the player has given them to others'
 
 
 def windows():
