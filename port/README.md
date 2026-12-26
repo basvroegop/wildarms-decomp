@@ -126,6 +126,9 @@ the opening film, the title. Options, most of them for tests:
 | `--list-music`, `--list-music=FOLDER` | names every piece of music on the disc, with its length, where it repeats and where it is heard, and ends; with a folder it writes each there as a WAV file, see "Music of your own" |
 | `--make-music=IMAGE`, `--make-music-all=IMAGE` | makes a mod with music of another game, from your own disc of that one, and ends: see "Music of Wild Arms 2". The disc of this game is not needed |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
+| `--second-screen` | there is a picture on a second screen too (`--no-second-screen`, the default), see "A second screen" |
+| `--second=1240x1080` | there is a second screen, of that size: on a desktop in a window of its own, in a test for `shot-lower` |
+| `--second-takes` | in a battle the ring of commands and its windows are on the second screen only |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
 
 Pictures, dumps and sound files are game data: write them below `build/port/` (ignored by git). A test without a window:
@@ -281,6 +284,7 @@ For a device of one's own: the game is compiled in it, so **it is never passed o
 | `Holmcross.java` | what the app begins with, and its one page: choose the disc image, saves out and in, share the log, and what the game said when it stopped. With a disc image it goes straight to the game. Plain buttons for a finger or a controller |
 | `Game.java` | the game: SDL2's own activity, unchanged, in a process of its own (`:game`), above the page. It takes the whole display |
 | `Disc.java`, `Saves.java`, `Web.java` | the copy of the disc image, cards and ZIP files, https. Nothing of Android's in them, so they are tried on a computer |
+| `Second.java` | the display below the game, if there is one: a window there that never takes the focus, see "A second screen" |
 | `Folders.java` | the app's folder, `Android/data/app.holmcross/files`: `disc/`, and `wildarms/` for saves, settings and log |
 
 - **The end.** When the game's process has gone Android shows the page again. The game leaves a file about how it ended (`wasm/outside/android.c`): empty, and the app closes too; a text, and the page has it; none, and Android's own reason is there.
@@ -623,6 +627,7 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | | Dithering | `dithering = on` or `off` | on |
 | | 60 fps | `sixty = off` or `on` | off: 30 pictures a second, as the original |
 | | *Position* | | the original's page |
+| | Second screen | `secondscreen = off` or `on` | off; the line is there only when there is one |
 | Sound | Volume | `volume = 0` to `10` | 10: the sound as the mixer makes it |
 | | *Stereo or mono* | | the original's page |
 | Controller | *Controller Config.* | | the original's screen, with the buttons of the speed and of the maps |
@@ -1165,6 +1170,28 @@ What it costs, milliseconds a frame on the Ryzen at 16:10 with the strips filled
 | flight | 1.8 / 7.4 | 2.3 / 7.0 | 2.6 / 5.3 | 2.6 / 4.6 | 2.0 / 7.8 | 3.1 / 16.6 |
 
 Of 331 places and effects of the maps the slowest from the farthest takes 2.7 ms usually and 5.0 at most (map 45 in its dark: 1.3 / 2.5 from the original's place).
+
+## A second screen
+
+For a device with a smaller screen below, such as the AYN Thor. "Second screen" in the settings menu, off at first, and there only when there is one. On a desktop `--second=1240x1080 --second-screen` shows it in a window of its own.
+
+| the game shows | below |
+|---|---|
+| a town, a dungeon, the world | the map, as large as it fits, its name above it and the party's HP below. A room that is larger moves along when the party comes near the edge |
+| a battle | the monsters, the ring of commands with the windows that open from it, enlarged, and the party: HP, MP, states, Force. Who chooses has a light frame |
+| a menu, a shop | the last map, darker; in a talk as it is |
+| the logos, a film, the title | the name |
+
+- **It tells no more than the settings do for the picture above**: the explored part only, chests, hidden items, people and shops when they are switched on, a dark room not at all, of a monster the name, and HP and weakness always, never or after Analyze. Two things are its own:
+  of the world without the Magic Map it shows what the party has been near, and the party's HP is always there, for the game's own window has it too.
+- **The ring stays above as well.** With `--second-takes` it and its windows are below only. That is one place in the code, `port/psyq/wide.c`, by `lowerTakes`; the windows of the monsters, the party and whoever chooses go with it, for they are below as cards.
+- **The game does not wait for it** (`port/sys/lower.c`). A picture is made only when something on it is new, a map at most 10 times a second and a battle 30 times, and in small steps, one while the game waits for the screen: 0.3 ms each on the Ryzen, 1 ms the longest. The picture above came as evenly with it as without (35 seconds
+  each in the field and in battles: none skipped). Another thread shows it.
+- **The menu of a battle** is the game's own: its primitives are drawn once more, without the field behind them, into memory of their own (`List_DrawInto`), and that is enlarged a whole number of times.
+- **It rests.** After a minute without anything new it has half the light, after ten it is black, until something changes: the Thor's is an AMOLED.
+- **On Android** (`Second.java`) it is a `Presentation` on the first display marked for one, without the focus: else a touch below would take the controller away from the game. It goes when the setting is switched off, the game is not seen or the display goes, and then everything is above as before.
+
+`port/tests/lower.py` tries it, without a device.
 
 ## Button symbols
 
@@ -2253,6 +2280,7 @@ time. The tests need memory cards with saves; `saves.sh` runs a play from every 
 | `hpbars.py` | the bars for the enemies' HP: in every shape one for each enemy, at its place in the game's memory and as full as that says, and nothing else in the picture is another; a blow picture by picture, that the bar never moves before the number is whole; none before a battle and after it; what Analyze has told, kept with a save and with a save state; the same game, sound and card with it as without; `sheet.png` to look at; the party's bars in the same ways, for three, two and one of them, in a leap, on a knee, after "Formation", fallen and revived, and with a state from before the blow; `sheet-party.png` for those; two minutes with `JOBS=6`; its scripts are in `hpbars/`, and `hpbars_test.c` is the part without the game |
 | `weakness.py` | the marks of the enemies' weaknesses: for every kind of monster against the game's own arithmetic; each element, large and small ones and bosses in five shapes from 1 x to 4 x, with bars and without: each at its enemy, whole, and nothing else in the picture is another; every group of four or five; all settings beside all of the bars'; that the mark comes with the message of Analyze and not before, goes with Eraser, and stays away from bosses; before and after a battle, save states; the same game and sound; `sheet.png` and seven more to look at; three minutes with `JOBS=6`; its scripts are in `weakness/`, and the drawing without the game is in `hpbars_test.c` |
 | `idle.py` | fighters that breathe in the menu: 27 battles, all windows and any buttons, off and on, the same to the byte at 420 moments, in the menus too; off, the same as an older program (`BEFORE=FILE`); in every eighth group of monsters (`ALL=1`: in all) they move; for every state of a unit who moves in the menu and whom the game moves outside of it; no jump when the menu closes; bars and marks stand still; save states; "60 fps"; other shapes; what it costs; `sheet.png` to look at; some ten minutes with `JOBS=6`; its scripts are in `idle/` |
+| `lower.py` | the second screen: the same game and the same pictures above with it; that it tells only what the settings tell, also after Analyze and with a save state from before it; its line in the settings menu; sizes from 320 x 320 to 2160 x 1920; the pace; with the image `wildarms-test` the window on a desktop. Three minutes with `JOBS=6`; its scripts in `lower/` show every kind of scene |
 | `sixty.py` | battles at 60: `same`, the console's memories, sound, card and course with it and without, to the last bit, in 190 battles; `middle`, over all 1108 battles whether a dot of a picture between has a like one near it in one of its neighbours, the worst first; `sheets` to look at, each row a picture, the one between and the next; `time`; `late`, the same as `same` by the real clock, for pictures that come late; `pace` in a window at 60, 90 and 40 Hz and on slow machines, some of them like a Steam Deck; `ways`, into and out of late pictures: the settings menu, a state, fast forward, the end of a battle and the next one; `found`, how many shapes are found again |
 | `cores.py` | pictures drawn by several cores, and in fast forward only when they are looked at: `scenes` and `battles`, a sum of every picture with one core, two, four and at 4 x, at every resolution, in every shape; `before`, the same pictures as another program makes; `speed`, how fast fast forward really is, also with drawing two and three times as slow |
 | `forward.py` | fast forward: blanks a second at every speed, a tune sample for sample as without it, the same memory at the same frames, switching off, films and title, the buttons, whose R2 is when, its row in "Controller Config." and what is kept of them, the menu, focus and sleep, a machine that is too slow; two sheets to look at; some minutes (needs the image with a desktop for the keys); its scripts, and a test of the clock alone, are in `forward/` |

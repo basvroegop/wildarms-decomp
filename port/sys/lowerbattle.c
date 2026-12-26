@@ -87,8 +87,11 @@ void LowerBattle_Take( void )
         return;
     }
     Laid_Read( x + MENU_W, 0, VRAM_W - 1, VRAM_H - 1 );         // the letters, the windows and their colours
+    Laid_Read( 0, 2 * MENU_H, VRAM_W - 1, VRAM_H - 1 );         // below the game's two pictures: the colours of its small icons
     for ( row = 0; row < VRAM_H; row++ ) {
-        memcpy( &copy[row][x + MENU_W], &vram[row][x + MENU_W], ( VRAM_W - MENU_W - x ) * sizeof( **copy ) );
+        int from = row < 2 * MENU_H ? x + MENU_W : 0;
+
+        memcpy( &copy[row][from], &vram[row][from], ( VRAM_W - from ) * sizeof( **copy ) );
     }
     for ( row = y + around.y0; row < y + around.y1; row++ ) {
         int i;

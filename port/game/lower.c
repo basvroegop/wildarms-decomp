@@ -176,7 +176,8 @@ int Lower_ReadMenu( cover_t *around )
         const menuPanel_t *panel = &windowList[i]->panel;
 
         if ( ( windowList[i]->flags & WINF_SHOWN ) && panel->state != PANEL_CLOSED && IsOfBattle( panel ) && !IsOwn( panel ) ) {
-            Widen( around, &any, gameSettings.screenX + panel->rect.x, gameSettings.screenY + panel->rect.y, panel->rect.w, panel->rect.h );
+            // the sign for more pages stands a little over the edge
+            Widen( around, &any, gameSettings.screenX + panel->rect.x - 6, gameSettings.screenY + panel->rect.y, panel->rect.w + 12, panel->rect.h );
         }
     }
     for ( i = 0; i < spriteCount; i++ ) {

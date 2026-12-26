@@ -146,6 +146,9 @@ The game's memory may be read only between two frames, by the game's own thread.
 | the game's menus, shops | the last map, darker |
 | title, films, loading | dark, the name only |
 
+**Built (2026-12-26)**, but not yet seen on a Thor: `README.md`, "A second screen". It is as above, with these answers: the port draws it, some of it in each frame of the game, and Java only shows it, from a thread of its own; in a battle at most 30 pictures a second; one line in the settings, on or off.
+What only the device can say: whether the display is marked for presentations and its size is right; that the controller stays with the game after a touch below; the launcher, the system's bars and another app on that screen; dark, away and back; the pace above over half an hour; how light it is beside the upper one.
+
 - **Touch**, as a second step: a tap for room / place / world, two fingers for nearer and farther, long: put a mark. Never something the controller cannot do too.
 - It redraws only on a change, at most 10 times a second (guess: enough), is dimmed after a while and has nothing bright that always stands in one spot, for it is an AMOLED. A line in the settings: map, party, both, off.
 - **One screen**: nothing changes, the maps are where they are now. If the second goes away while playing, they come back.

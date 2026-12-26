@@ -17,7 +17,7 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | Fix for the "255 item trick", on or off | user, 2026-12-23 | **done** (2026-12-24): in the settings menu, off at first |
 | Minimap, and a large dungeon map on Select | user, 2026-12-23 | **done** (2026-12-24): both in the settings menu, off at first, with three looks to choose from |
 | Chests, people and a trail on the maps | user, 2026-12-24 | **done** (2026-12-24): three lines in the settings menu, off at first |
-| Dual screen | user, 2026-12-23 | with the Android port, its third lane: `STUDY-ANDROID.md` |
+| Dual screen | user, 2026-12-23 | **built** (2026-12-26), off at first: `README.md`, "A second screen". Not tried on the Thor yet; open: whether the ring of commands leaves the upper screen |
 | Buttons on the screen, on Android without a controller | user, 2026-12-26 | after the second screen: below |
 | The battle music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): `--make-music` makes it from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
 

@@ -6,7 +6,7 @@
 NAME picks checks by the start of their names; without one, all of them. JOBS=8 runs so many games at a time (else one).
 
     same_...    with it, with the menu of a battle there alone, and in a shape of its own the game is the same: memory, video memory, log and length
-    above       the pictures above do not change by it. With --second-takes they do in a battle, and there only
+    above       the pictures above do not change by it, and a window of a battle has its small icons below too. With --second-takes they do in a battle, and there only
     enemies     of a monster below there is only what the settings for the bars and the weaknesses tell above: nothing, all, or what Analyze has told.
                 With a save state from before the spell it is as before it
     map         the map below follows the settings too: what has not been explored, chests, what is in them, people
@@ -14,6 +14,8 @@ NAME picks checks by the start of their names; without one, all of them. JOBS=8 
     row         its line is in the settings menu only when there is a second screen; the setting gets into the file
     sizes       from 320 x 240 to 2160 x 1920, upright too: a picture of that size with something on it
     title       the logos, the film and the title have the name only
+    pace        by the real clock, one game after the other: how even the pictures above come without it and with it, and how long the game's thread is kept.
+                It says how it is, for that hangs on the machine
     desk        on a desktop (the image wildarms-test, port/tests/deck.py): a window of its own with the picture in it. The game's own window has the keyboard, and
                 the cross of either ends the game
 
@@ -121,6 +123,8 @@ def above():
             assert found[scene, 'off'] == found[scene, 'takes'], scene + ': something is taken'
     battle = run('above-ring', 'battle', *TAKES, **FOUR), run('above-ring-on', 'battle', *ON, **FOUR)
     assert battle[0]['ring'] != battle[1]['ring'], 'the ring is still there'
+    red = sum(row[x] > 150 and row[x + 1] < 60 and row[x + 2] < 60 for row in part(battle[1]['item-lower'], 30, 74) for x in range(0, len(row), 3))
+    assert red > 100, 'the window of the items has no icons: %d red dots' % red
     lower = [name for name in battle[0] if name.endswith('lower') and battle[0][name] != battle[1][name]]
     assert not lower, 'other pictures below: %s' % lower
     return '%d pictures are the same with it; --second-takes takes the menu of a battle away and nothing else' % count
@@ -210,6 +214,28 @@ def title():
     return 'the name, and nothing of the game'
 
 
+# ===== By the real clock =====
+
+def pace():
+    deck.OUT.mkdir(parents=True, exist_ok=True)
+    deck.build_shim()
+
+    def one(job):
+        name, play, slot, options = job
+        title = 'lower_pace-' + name
+        game = deck.Game(title, *options, '--resolution=3', play='port/tests/deck/%s.play,slot=%d' % (play, slot), card=deck.copy_card(title), hz=60, draw='none')
+        try:
+            time.sleep(35)
+            log = game.end()[1]
+        finally:
+            game.stop()
+        steps = [tuple(map(int, found)) for found in re.findall(r'a step took (\d+) us, the longest (\d+)', log)]
+        return '%s: %d shown, %d uneven, %d skipped' % (name, *deck.pace(log)) + (', a step %d us, the longest %d' % (
+            sum(mean for mean, _ in steps) // len(steps), max(most for _, most in steps)) if steps else '')
+
+    return '; '.join(one(('%s-%s' % (play, name), play, slot, options)) for play, slot in (('field', 2), ('battle', 9)) for name, options in (('off', ()), ('on', ON)))
+
+
 # ===== A window of its own =====
 
 def desk():
@@ -243,7 +269,7 @@ def desk():
     return 'two windows, the keyboard is the game\'s, the cross of either ends it; the second is %s' % re.findall(r'\d+x\d+', size)[-1]
 
 
-CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, dark, row, sizes, title, desk]
+CHECKS = [same_field, same_menus, same_battle, same_guardian, same_title, above, enemies, map_, dark, row, sizes, title, pace, desk]
 
 
 def main():

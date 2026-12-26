@@ -374,6 +374,7 @@ static void DrawLower( void )
 
 #ifdef __wasm__
 #define LOOK_FOR_LOWER  500             // milliseconds: the display may come or go, or the setting change
+#define LOOK_WHILE_AWAY 5000
 
 // On Android: Java has the display (port/android/app/Second.java), and this thread brings it the pictures. How long that takes, the game does not notice.
 static void *RunLower( void *unused )
@@ -385,7 +386,7 @@ static void *RunLower( void *unused )
     for ( ;; ) {
         Host_SecondSize( secondScreen, &w, &h );
         Lower_SetSize( w, h );
-        dots = Lower_Wait( LOOK_FOR_LOWER ) ? Lower_Take( &w, &h ) : NULL;
+        dots = Lower_Wait( Leave_IsAway() ? LOOK_WHILE_AWAY : LOOK_FOR_LOWER ) ? Lower_Take( &w, &h ) : NULL;
         if ( dots ) {
             Host_ShowSecond( dots, w, h );
         }
@@ -1054,7 +1055,7 @@ void Window_Open( void )
     int w, h;
 
     Window_Init();
-    if ( !Port_OnAndroid() && Lower_IsPossible() ) {
+    if ( !Port_OnAndroid() && Lower_IsPossible() && strcmp( sdl.GetCurrentVideoDriver(), "dummy" ) ) {      // SDL's own for no screen at all
         Lower_GetSize( &w, &h );
         OpenLower( w, h );
     }

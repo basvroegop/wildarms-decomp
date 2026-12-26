@@ -14,6 +14,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
@@ -141,6 +142,7 @@ final class Second implements DisplayManager.DisplayListener {
             window.setAttributes( how );
             window.setDecorFitsSystemWindows( false );
             view.getHolder().setFixedSize( size >> 16, size & 0xFFFF );
+            view.getHolder().setFormat( PixelFormat.RGBX_8888 );            // else it is 16 bits
             view.getHolder().addCallback( this );
             setContentView( view );
             setCancelable( false );
