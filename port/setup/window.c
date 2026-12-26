@@ -308,7 +308,7 @@ int Window_Run( const wishes_t *wishes, const char *files, const char *library, 
                 sdl.SetWindowTitle( window, title );
             }
         }
-        isDue = mayMove;
+        isDue = 0;
         if ( sdl.WaitEventTimeout( &event, held.direction >= 0 ? 15 : mayMove ? 100 : 1000 ) ) {
             isDue |= Take( &event );
             // one picture for all that has come; but not for two that press something, for the second is about what the first has changed
@@ -317,6 +317,7 @@ int Window_Run( const wishes_t *wishes, const char *files, const char *library, 
                 isDue |= Take( &event );
             }
         }
+        isDue |= mayMove && Pages_IsNew();
         if ( held.direction >= 0 && (int)( sdl.GetTicks() - held.next ) >= 0 ) {
             held.next = sdl.GetTicks() + NEXT_REPEAT;
             Ui_Press( held.direction, held.device );

@@ -345,7 +345,7 @@ float Ui_ButtonWidth( const char *text )
 
 int Ui_Button( int id, float x, float y, float w, float h, const char *text, button_t kind )
 {
-    int     isMain = kind == BUTTON_MAIN, isOne = kind == BUTTON_CHOICE || kind == BUTTON_CHOSEN, isUnder = IsUnder( x, y, w, h ), isDown = isUnder && point.isDown;
+    int     isMain = kind == BUTTON_MAIN, isOne = kind >= BUTTON_CHOICE, isUnder = IsUnder( x, y, w, h ), isDown = isUnder && point.isDown;
     int     colour = isMain ? ( isDown ? 0x08447F : isUnder ? 0x0A519A : BLUE ) : isDown ? 0xDDE3EA : isUnder ? 0xE9EDF2 : isOne || kind == BUTTON_FLAT ? -1 : 0xF6F8FA;
     float   top = y + ( h - 18 * LINE_HIGH ) / 2;
 
@@ -359,7 +359,15 @@ int Ui_Button( int id, float x, float y, float w, float h, const char *text, but
         Draw_Frame( x - 4, y - 4, w + 8, h + 8, 9, 3, isMain ? INK : BLUE );
     }
     if ( isOne ) {
-        Draw_Ring( x + 20, y + h / 2, 9, 2, kind == BUTTON_CHOSEN ? BLUE : INK_PALE );
+        if ( kind == BUTTON_TICKED ) {
+            Draw_Box( x + 11, y + h / 2 - 9, 18, 18, 4, BLUE );
+            Draw_Line( x + 15, y + h / 2, x + 19, y + h / 2 + 4, 2.2f, PAPER_WHITE );
+            Draw_Line( x + 19, y + h / 2 + 4, x + 26, y + h / 2 - 5, 2.2f, PAPER_WHITE );
+        } else if ( kind == BUTTON_TICK ) {
+            Draw_Frame( x + 11, y + h / 2 - 9, 18, 18, 4, 2, INK_PALE );
+        } else {
+            Draw_Ring( x + 20, y + h / 2, 9, 2, kind == BUTTON_CHOSEN ? BLUE : INK_PALE );
+        }
         if ( kind == BUTTON_CHOSEN ) {
             Draw_Ring( x + 20, y + h / 2, 5, 0, BLUE );
         }

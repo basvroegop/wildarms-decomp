@@ -19,6 +19,7 @@
 #include <time.h>
 #include <unistd.h>
 #ifdef __APPLE__
+#include <libproc.h>
 #include <mach-o/dyld.h>
 #include <mach/mach.h>
 #include <sys/sysctl.h>
@@ -126,6 +127,11 @@ int System_RemoveTree( const char *path )
     }
     closedir( dir );
     return good && ( !rmdir( path ) || Failed() );
+}
+
+int System_RemoveFile( const char *path )
+{
+    return !unlink( path ) || errno == ENOENT || Failed();                  // never a folder: System_Look has said what it is, and a Mac's root could
 }
 
 int System_RemoveFolder( const char *path )
@@ -531,6 +537,41 @@ void System_End( process_t *process )
     kill( -process->id, SIGKILL );
     waitpid( process->id, NULL, 0 );
     free( process );
+}
+
+int System_IsRunning( const char *program )
+{
+    struct stat wanted, there;
+    int         runs = 0;
+
+    if ( stat( program, &wanted ) ) {
+        return 0;
+    }
+#ifdef __APPLE__
+    int     room = proc_listallpids( NULL, 0 ) + 100, count, i;
+    pid_t   *all = malloc( room * sizeof( *all ) );
+    char    path[PROC_PIDPATHINFO_MAXSIZE];
+
+    count = proc_listallpids( all, room * sizeof( *all ) );
+    for ( i = 0; i < count && !runs; i++ ) {
+        runs = proc_pidpath( all[i], path, sizeof( path ) ) > 0 && !stat( path, &there ) && there.st_ino == wanted.st_ino && there.st_dev == wanted.st_dev;
+    }
+    free( all );
+#else
+    DIR             *dir = opendir( "/proc" );
+    struct dirent   *entry;
+
+    while ( dir && !runs && ( entry = readdir( dir ) ) ) {
+        char path[300];
+
+        snprintf( path, sizeof( path ), "/proc/%s/exe", entry->d_name );        // it leads to the file itself, wherever that is seen from
+        runs = *entry->d_name >= '1' && *entry->d_name <= '9' && !stat( path, &there ) && there.st_ino == wanted.st_ino && there.st_dev == wanted.st_dev;
+    }
+    if ( dir ) {
+        closedir( dir );
+    }
+#endif
+    return runs;
 }
 
 void System_Wait( process_t *const *processes, int count, int most )

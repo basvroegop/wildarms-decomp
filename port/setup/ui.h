@@ -9,7 +9,8 @@ typedef enum { PRESS_UP, PRESS_DOWN, PRESS_LEFT, PRESS_RIGHT, PRESS_PAGE_UP, PRE
     PRESS_NEXT, PRESS_BEFORE } press_t;
 typedef enum { POINT_MOVES, POINT_DOWN, POINT_UP, POINT_LEAVES } point_t;
 typedef enum { DEVICE_POINTER, DEVICE_KEYS, DEVICE_PAD, DEVICE_PAD_SONY } device_t;
-typedef enum { BUTTON_PLAIN, BUTTON_MAIN, BUTTON_FLAT, BUTTON_CHOICE, BUTTON_CHOSEN } button_t;       // the last two: one out of several, with a ring before it
+typedef enum { BUTTON_PLAIN, BUTTON_MAIN, BUTTON_FLAT, BUTTON_CHOICE, BUTTON_CHOSEN, BUTTON_TICK, BUTTON_TICKED } button_t;
+                                                                            // the last four: one out of several, with a ring before it; yes or no, with a box
 
 #define INK             0x1F2328
 #define INK_PALE        0x5B6470

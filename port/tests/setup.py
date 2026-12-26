@@ -4,7 +4,8 @@
     port/tests/setup.py pictures            writes port/setup/pictures.txt anew, with the 32-bit program: after a change of what the game shows
     port/tests/setup.py contents            looks through build/port/setup/*.zip and *.tar.gz: nothing of the game, of Sony, of asm/ or of this machine
     port/tests/setup.py build SYSTEM DISC   for linux, in a bare container: builds the game out of the folder build/port/setup/linux, says what it takes, and goes on
-                                            with what can go wrong: a folder that cannot be written, a full disk, a stop, a second Setup, an older game
+                                            with what can go wrong: a folder that cannot be written, a full disk, a stop, a second Setup, an older game, a newer one,
+                                            removing it (setup_remove.py)
     port/tests/setup.py cross mac           (or mac-intel) builds its program here, with Linux' compiler and the libraries of that download
 
 port/pk runs them, contents in the image wildarms-setup; for build port/tests/setup.sh makes the container. On Windows and on a Mac the program is
@@ -25,6 +26,8 @@ import threading
 import time
 import zipfile
 from pathlib import Path
+
+import setup_remove
 
 KEY = os.environ.get('PROGRAM', 'build/port/wildarms')
 FILES = 'files'                                     # where parts.txt and the archives are in the downloads for Linux and Windows
@@ -245,6 +248,18 @@ def changed(download, name, change):
     return whole
 
 
+def relist(game, version=None, more=(), disc=False):
+    """changes the list of an installed game, as an older or a newer Setup would have written it"""
+    lines = (game / 'setup-files.txt').read_text().split('\n')[:-2]
+    if version:
+        lines[1] = 'version\t' + version
+    for name in more:
+        data = (game / name).read_bytes()
+        lines.append('file\t%d\t%s\t%s' % (len(data), hashlib.md5(data).hexdigest(), name))
+    text = '\n'.join(lines + ['disc\tWild Arms (USA).bin'] * disc) + '\n'
+    (game / 'setup-files.txt').write_text(text + 'end\t%s\n' % hashlib.md5(text.encode()).hexdigest())
+
+
 def build(system, disc, *names):
     download = Path('build/port/setup') / system
     good = '--disc=' + disc
@@ -284,7 +299,7 @@ def build(system, disc, *names):
         assert code == 0, text + (AT / 'setup-work/log.txt').read_text()[-3000:]
         print('built in %.0f s; at most %d MB of memory and %d MB on the disk' % (time.time() - begun, watch.memory, watch.disk))
         there = sorted(path.name for path in AT.iterdir())
-        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'disc.txt', 'lib', 'licences', 'setup-log.txt'], there
+        assert there == ['Holmcross', 'README.txt', 'add-to-steam.sh', 'disc.txt', 'lib', 'licences', 'setup-files.txt', 'setup-log.txt'], there
         assert (AT / 'lib/libSDL2-2.0.so.0').stat().st_size > 1000000 and 'Wïld' not in (AT / 'setup-log.txt').read_text()
         assert (AT / 'disc.txt').read_text().splitlines()[1:] == [disc]
         code, text = check()
@@ -369,7 +384,7 @@ def build(system, disc, *names):
         assert process.returncode == 3 and 'Stopped' in text, text
         print('stopped after %.1f s' % (time.time() - begun))
         same()
-        assert not list(AT.glob('setup-[!l]*'))
+        assert {path.name for path in AT.glob('setup-*')} == {'setup-files.txt', 'setup-log.txt'}
         process = start(download, good, '--to=%s' % (here / 'new'))
         until(process, 'Unpacking')
         process.send_signal(signal.SIGTERM)
@@ -393,7 +408,9 @@ def build(system, disc, *names):
         """over an older game, in what a killed Setup has left; and with the disc image put into the game's folder now"""
         where = (AT / 'disc.txt').read_text()
         (AT / 'Holmcross').write_text('an older one')
-        (AT / 'licences/of-before.txt').write_text('an older one')
+        for name in 'licences/of-before.txt', 'of-before.txt', 'licences/mine.txt':
+            (AT / name).write_text('an older one')
+        relist(AT, '0.0.9', ['licences/of-before.txt', 'of-before.txt'])        # those two are ours, and the newer game has them no more
         code, text = setup(download, good, '--to=%s' % AT, '--copy-disc')
         assert code == 0, text
         disc = AT / 'Wild Arms (USA).bin'
@@ -401,6 +418,32 @@ def build(system, disc, *names):
         assert not (AT / 'disc.txt').exists()                   # which named the other place
         disc.unlink()
         (AT / 'disc.txt').write_text(where)
+        assert (AT / 'licences/mine.txt').read_text() == 'an older one'
+        (AT / 'licences/mine.txt').unlink()
+        same()
+        listed = (AT / 'setup-files.txt').read_text()
+        assert '\ndisc\t' in listed and 'version\t0.0.9' not in listed and 'of-before' not in listed, listed
+
+    @test
+    def version():
+        """a newer game is not replaced unasked, nor one that runs, nor somebody's file where the copy of the image would go"""
+        listed = (AT / 'setup-files.txt').read_text()
+        relist(AT, '0.10')
+        code, text = setup(download, good, '--to=%s' % AT)
+        assert code == 1 and 'is newer (0.10) than what this Setup builds' in text, text
+        (AT / 'setup-files.txt').write_text(listed)
+        game = subprocess.Popen([AT / 'Holmcross', '--headless', '--frames=100000', '--card1=none', '--card2=none', '--settings=none', '--no-mods'], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, env={'HOME': '/tmp', 'WILDARMS_DISC': disc})
+        time.sleep(1)
+        for option in ['--to=%s' % AT, good], ['--remove=%s' % AT]:
+            code, text = setup(download, *option)
+            assert game.poll() is None and code == 1 and 'is running' in text, text
+        game.kill()
+        game.wait()
+        (AT / 'Wild Arms (USA).bin').write_text('mine')
+        code, text = setup(download, good, '--to=%s' % AT, '--copy-disc')
+        assert code == 1 and 'there is another one already' in text and (AT / 'Wild Arms (USA).bin').read_text() == 'mine', text
+        (AT / 'Wild Arms (USA).bin').unlink()
         same()
 
     @test
@@ -427,10 +470,10 @@ def build(system, disc, *names):
         (home / 'Downloads/a/b/c/Wild Arms (USA).bin').symlink_to(disc)        # what is found is no link: so not this one
         shots = os.environ.get('SHOTS')
 
-        def run(script, *options):
+        def run(script, *options, **more):
             path = here / 'script.txt'
             path.write_text('\n'.join(line for line in script.split('\n') if shots or not line.strip().startswith('shot')).replace('SHOTS', str(shots)).replace('    ', ''))
-            said = subprocess.run([download / BUILDER, '--script=%s' % path, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={'HOME': str(home)}, timeout=600)
+            said = subprocess.run([download / BUILDER, '--script=%s' % path, *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(more, HOME=str(home)), timeout=600)
             assert said.returncode == 0, said.stdout.decode()
             return said.stdout.decode()
 
@@ -483,6 +526,95 @@ def build(system, disc, *names):
             press accept
             until home 0""", '--disc=%s' % disc, '--from=%s/files' % changed(download, 'src/main/sys_main.c', lambda data: data + b'\nthis is no C\n'), '--to=%s' % game)
         assert (game / 'Holmcross').stat().st_size > 1000000
+
+        # Setup finds the game by itself, also when it is not where it would be put; and it is updated, or not, or removed
+        moved = home / 'Elsewhere/Games'
+        moved.parent.mkdir()
+        shutil.move(home / 'Games', moved)
+        (home / '.local/share/wildarms/setup-game.txt').write_text('# a remark\n%s\n' % (moved / 'Holmcross'))
+        game = moved / 'Holmcross'
+        (game / 'my own file.txt').write_text('mine')
+        with open(game / 'Wild Arms (USA).bin', 'wb') as file:
+            file.truncate(637163856)
+        relist(game, '0.0.9', disc=True)
+        run('''
+            shot SHOTS/10-update.ppm
+            press left
+            press left
+            press accept
+            until remove 0
+            shot SHOTS/11-remove.ppm
+            press back
+            until home 0''', good)
+        relist(game, '9.0')
+        run('''
+            press accept
+            until question 0
+            shot SHOTS/12-newer.ppm
+            press accept
+            until home 0
+            press accept
+            until question 0
+            press left
+            press accept
+            until work 5
+            press back
+            press left
+            press accept
+            until home 20''', good)
+        before = tree(home)
+        run('''
+            press left
+            press left
+            press accept
+            until remove 0
+            press accept
+            until home 0
+            press left
+            press left
+            press accept
+            until remove 0
+            press up
+            press accept
+            shot SHOTS/13-with-disc.ppm
+            press down
+            press accept
+            until home 0''', good)
+        assert tree(home) == before
+        run('''
+            press left
+            press left
+            press accept
+            until remove 0
+            press left
+            press accept
+            until removed 5
+            shot SHOTS/14-removed.ppm
+            press back
+            until home 0''', good)
+        assert {name for name, kind in tree(game).items() if kind != 'folder'} == {'my own file.txt', 'Wild Arms (USA).bin'}, tree(game)
+        assert not (home / '.local/share/wildarms/setup-game.txt').exists()
+        # where the system asks before a program may look into the downloads, Setup does not look by itself
+        (game / 'Wild Arms (USA).bin').unlink()
+        run('''
+            wait 1
+            shot SHOTS/15-as-on-a-mac.ppm
+            press accept
+            wait 1
+            shot SHOTS/16-not-found.ppm
+            press accept
+            until browse 0''', SETUP_LIKE_MAC='1')
+
+    @test
+    def remove():
+        """setup_remove.py, with this very program; and a game that was really built"""
+        setup_remove.PROGRAM = (download / BUILDER).resolve()
+        setup_remove.main()
+        whole = here / 'to be removed'
+        shutil.copytree(AT, whole, symlinks=True)
+        (whole / 'mine.txt').unlink()
+        code, text = setup(download, '--remove=%s' % whole)
+        assert code == 0 and not whole.exists(), text
 
     @test
     def full():
