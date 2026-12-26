@@ -16,6 +16,18 @@
 #define PROGRAM_BYTES   0xE800                  // its first part has all the tables
 #define IN_MEMORY       ( 0x80011420 - 0x800 )  // what an address is more than the place in the file
 
+#define MAPS_FILE       "\\BIN\\CDSTG.BIN;1"
+#define MAPS            128
+#define MAP_BYTES       0x91000
+#define MAP_DATA        0x15000                 // of them its program, tables and scripts, that stand
+#define MAP_IN_MEMORY   0x8014F000              // here in memory, with their addresses
+#define ACTORS_AT       0x54                    // the addresses of its actors' definitions, and of what comes behind them
+#define ACTORS_END      0x58
+#define ACTOR_BYTES     0x12
+#define ACTOR_ITEM      0xC                     // the item in it; below -1 so much money
+#define ACTOR_FLAGS     0xE
+#define IS_CHEST        0x4000                  // ACTF_CHEST
+
 #define BATTLES_FILE    "\\BIN\\CDEN.BIN;1"
 #define BATTLES         420
 #define BATTLE_BYTES    0x47800
@@ -86,6 +98,31 @@ static const struct {
 } ofMonster[] = { { "HP", 0x4C, 4 }, { "MP", 0x54, 2 }, { "level", 0x58, 1 }, { "attack", 0x5E, 2 }, { "defence", 0x62, 2 }, { "Gella", 0x7C, 2 }, { "EXP", 0x7E, 2 },
                   { "drops item", 0x84, 1 }, { "in 100", 0x85, 1 } };
 
+static void WriteChests( FILE *to )
+{
+    unsigned char   *map = malloc( MAP_DATA );
+    int             i;
+
+    fprintf( to, "\n===== BIN/CDSTG.BIN =====\n\nWhat is in chests, and in pots, crates and on shelves. Two bytes: the number of an item, or for money 65536 less the Gella.\n"
+                 "\n   map  place\n" );
+    for ( i = 0; map && i < MAPS && Disc_ReadPart( MAPS_FILE, i * MAP_BYTES, map, MAP_DATA ); i++ ) {
+        unsigned    at = Number( map + ACTORS_AT, 4 ) - MAP_IN_MEMORY, end = Number( map + ACTORS_END, 4 ) - MAP_IN_MEMORY;
+        const char  *name = NameIn( 0x80018198, i, 0 );
+
+        for ( ; at < end && end <= MAP_DATA && at + ACTOR_BYTES <= end; at += ACTOR_BYTES ) {
+            int         item = (short)Number( map + at + ACTOR_ITEM, 2 );
+            const char  *what = item >= 0 && item < 256 ? NameIn( 0x80011C3C, item, 1 ) : NULL, *kind = Number( map + at + ACTOR_FLAGS, 2 ) & IS_CHEST ? "chest" : "hidden";
+
+            if ( item < -1 ) {
+                fprintf( to, "%6d  %07X  %-6s  %-18.40s  %d Gella\n", i, i * MAP_BYTES + at + ACTOR_ITEM, kind, name ? name : "", -item );
+            } else if ( what ) {
+                fprintf( to, "%6d  %07X  %-6s  %-18.40s  %d %s\n", i, i * MAP_BYTES + at + ACTOR_ITEM, kind, name ? name : "", item, what );
+            }
+        }
+    }
+    free( map );
+}
+
 static int WritePlaces( void )
 {
     char    path[PATH_MAX];
@@ -141,6 +178,7 @@ static int WritePlaces( void )
             fprintf( to, "\n" );
         }
     }
+    WriteChests( to );
     return !fclose( to );
 }
 

@@ -124,6 +124,8 @@ the opening film, the title. Options, most of them for tests:
 | `--mod=NAME`, `--no-mods` | this one is on in this run, or none; what the player has chosen is left alone |
 | `--check-mods` | says of every mod in the folder what it is and whether it can be used, and ends |
 | `--list-music`, `--list-music=FOLDER` | names every piece of music on the disc, with its length, where it repeats and where it is heard, and ends; with a folder it writes each there as a WAV file, see "Music of your own" |
+| `--new-mod=NAME` | makes a mod to begin with in the folder, and ends: `MODDING.md` |
+| `--disc-files=FOLDER` | writes the files of the disc there, but for films and speech, with `places.txt`: where the numbers of items, monsters and chests are, for who makes a patch; and ends |
 | `--mod-music=MOD:FOLDER` | writes all music that a mod takes from the disc of another game as WAV files to the folder, with `list.txt`, and ends: see "Music of Wild Arms 2" |
 | `--sixty` | battles show 60 pictures a second, one between every two of the game's (`--no-sixty`, the default), see "Battles at 60 pictures a second" |
 | `--shot-middle=A-B:FILE` | a battle's picture before, the one between and the one after, side by side, for each of these frames: `FILE_000400.png` |
@@ -652,7 +654,7 @@ of a save. On the last two a line at the bottom, "Settings" and "Save states" wi
 | | Fast forward | `forward = off`, `2`, `3` or `4` | off: its button works in battles only |
 | | Boot | `start = intro` or `saves` | intro |
 | | *RetroAchievements* | `achievements = off` or `on`, on a page of its own with who is logged in, see "RetroAchievements" | off |
-| | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | every one off |
+| | *Mods* | in `mods.txt`, on a page of its own, see "Mods" | a new one on |
 | | All defaults | | of all parts, the achievements off too, and every mod off; press it twice |
 | | Quit game | | ends the program; press it twice |
 
@@ -1757,15 +1759,21 @@ somebody with an account.
 
 ## Mods
 
-Changes of the game that somebody has made, a romhack or a translation, put over the player's disc while it is read. The disc image itself is never written to. None come with the port, and every one is off until
-the player switches it on. Without one that is on, nothing is between the game and its disc.
+Changes of the game that somebody has made: other words, other music, a romhack, a translation. They are put over the player's disc while it is read; the disc image itself is never written to. The packages come without any.
+Without one that is on, nothing is between the game and its disc.
 
-**What a player does.** Put a mod's file or folder into the folder `mods` beside the memory cards (the page "Mods" makes that folder and says where it is), and switch it on there: F1, "Settings", "Mods".
+**Making one: [`MODDING.md`](MODDING.md)**, from the first mod in five minutes to all that a `mod.txt` can say. Here is what a player does, and how it works.
 
-- The list shows each with on or off. One that is opened says its kind, how much it changes, and what it says of itself; there it is switched on, and moved up or down when there are more.
-- Where two change the same bytes **the one further down wins**, and the page names the other one.
-- A choice works **when the game begins anew**: at the next start, or at once by the line "Begin anew with this choice", pressed twice. It goes to the choice of a save. The game keeps what it has loaded in its memory
-  (its program, the tables, the place of every file), so a change in the middle would be half of the old and half of the new.
+**What a player does.** Put the mod, one `.zip`, one file or one folder, into the folder `mods` beside the memory cards. That is all: the next time the game starts it is on, and a line at the top says so. The page "Mods" (F1, "Settings", "Mods")
+makes that folder, says where it is, and lists the mods.
+
+- One that is opened says what it is, by whom, and how much it changes. There it is switched off and on, and moved up or down when there are more.
+- Below that stand **its own settings**, if its maker has given it any: which of the battles get other music, how strong a monster is. A sound can be listened to right there.
+- Music and words change **at once**. What changes the disc counts **when the game begins anew**: at the next start, or at once by the line "Begin anew with this choice", pressed twice. It goes to the choice of a save. The game keeps what it
+  has loaded in its memory (its program, the tables, the place of every file), so a change in the middle would be half of the old and half of the new.
+- Some want **a disc of the player's own** from another game, for its music. The page names the one that is missing. Its image goes beside the mod, or into it.
+- Where two change the same **the one further down wins**, and the page names the other one.
+- A new one is not switched on by itself, and the line says why, when it changes the same as one that is on, when it brings a whole disc, or when there would be no more achievements with it. What the player has switched off stays off, also in a new version.
 - One that cannot be used cannot be switched on, and the page says why. One that is on and is gone or changed for the worse at the next start is left out, and a box says so.
 
 **What can be a mod**
@@ -1781,7 +1789,7 @@ the player switches it on. Without one that is on, nothing is between the game a
 | a folder `music` in it | sound files that play in place of the game's music: "Music of your own" | nothing on the disc changes |
 
 A patch for the whole disc is for the raw image (2352 bytes a sector), as all emulators have it. In a folder of its own it may lie beside its maker's notes; several in one folder are several mods. A folder with files of
-the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still packed.
+the disc is one mod, and so is one with a `mod.txt`, whatever is in it. A `.zip` is what a folder is ("A mod in one file" below); a `.7z` or `.rar` is said to be packed in a way that cannot be read.
 
 - *IPS* has places of three bytes, so it reaches the first 16 MB: of a disc that is every program and `SYS` file, and the first sixth of the maps (`CDSTG.BIN`), but none of the battles; of
   a file nearly every one whole, and the first fifth of `CDSTG.BIN`. So it is best as a patch for one file, named after it.
@@ -1827,36 +1835,43 @@ the disc is one mod. A packed one (`.zip`, `.7z`, `.rar`) is said to be still pa
 - *The formats* are written from descriptions: RFC 3284 for VCDIFF, that of the xz format, `PPF3.txt` of PPF's makers, UniPatcher's page on IPS. No code of others is in it. For PPF 1 and 2 no such text was found, only
   what is commonly known of them, so those two want a try with a real patch first. xdelta was tried with what `xdelta3` itself writes.
 
-**The choice** is in `mods.txt` beside the settings, a line for each, in the order: `on NAME` or `off NAME`. "All defaults" switches all of them off. `--mods=FOLDER` takes another folder, `--mod=NAME` (more than once: in that order) and
+**The choice** is in `mods.txt` beside the settings, a line for each, in the order: `on NAME` or `off NAME`, and below it a line for each choice within it. "All defaults" switches all of them off. `--mods=FOLDER` takes another folder, `--mod=NAME` (more than once: in that order) and
 `--no-mods` count for one run and leave the file alone, and `--check-mods` prints of every mod what it is and why it cannot be used.
 
 **What mods there are** (looked for on the web on 2026-12-25): no finished one for the US disc was found. The Spanish patch (number 2040 at romhacking.net) corrects the Spanish PAL disc. There is a tool that takes the texts out of the game's files and puts them back, with the
 original's lengths (WA1Tools, https://github.com/cebix/wa1tools). What one makes with that is a set of changed files, which is why a folder of files is a mod here. So no real mod has been tried yet: the tests make their own.
 
+### A mod in one file
+
+A `.zip` in the folder `mods` is read where it is (`zipfile.c`, `inflate.c`, both our own) and never unpacked as a whole. A folder around everything in it may be there or not. Everything that reads a mod goes through `modfiles.c`, which leads into a zip as
+into a folder.
+
+- *Patches and texts* are unpacked in memory when the mod is looked at.
+- *Sounds that are only stored* are read from the zip as they play. *A packed one* is unpacked in memory first, so it may have 64 MB at most; an `.ogg` gets no smaller by packing anyway.
+- *A disc image* of another game in it, packed or not, is gone through once for the files that the mod names; those are kept in `mods-cache` beside the folder `mods`. A packed one of 516 MB took 11 s on a PC. The page shows how far it is.
+- *Refused*, each with a plain word: more than 2 GB or 10,000 files, a way that leads out of the zip, two files of one name, other packing than "deflate", a password, parts of a larger zip, and one whose list or sums are wrong.
+
+### What a mod lets the player choose
+
+`mod.txt` (`modtext.c`) says it, and `modpage.c` makes a page of it. `mods.txt` keeps each choice by the names of option and value, so a new version of a mod finds it again. What a choice does to the disc is part of the sum by which save states know their mods; music and words are not, for a state goes on well without them.
+A word that a port does not know is passed over, so that a mod for a newer one still works; `needs` is there for when it does not.
+
+### Other words in the texts
+
+The line `text "Zepet" = "Gepetto"` of a `mod.txt` (`port/sys/modwords.c`, `port/game/words.c`). The rules for makers are in `MODDING.md`.
+
+- *Nothing in the game's memory is changed.* The five functions of the game that draw a text get a changed copy of it for as long as the call lasts (`before.S`; without such a mod the game calls them directly). The text box types a letter a frame and keeps its place in the
+  text of the script: that place is led over to the copy and back in every frame. So a save, a state and all that the game compares are as without the mod. A state from the middle of a word goes on with it or without it, wherever it was made; only the word that was half there
+  is then half the one and half the other.
+- *A name is the player's* when it is one of the characters', or stands in the game's tables other than on the disc: an ARM, a Fast Draw or a spell that was given a name.
+- *Lines are broken anew* only where a word has changed, and only as far as needed. The box holds 32 letters in a line, which is also its room in the video memory. If a page gets more lines than the box shows, a wait for a button comes in.
+- *Room.* A changed text may have 6000 letters; a longer one stays the game's. A printed line that would need more sprites than the frame has left stays as it is, too.
+
+`translation-fixed` in `port/mods/` is such a mod: the game says "Holmcross" eight times and "Zepet" 42 times, all on the maps, and with the new words none of these places needs another line.
+
 ### Music of your own
 
-A mod may bring sound files that play in place of pieces of the game's music. Those it has nothing for stay the original's.
-
-    mods/My arrangements/music/tune-DCE85F3C the battle.ogg
-    mods/My arrangements/music/town.wav
-    mods/My arrangements/music/music.txt
-
-**The pieces.** `wildarms --list-music` lists them from your own disc: 69 tunes (`tune-` and eight digits), 17 tracks and 61 voices (`disc-M00-1`: the file on the disc and the channel in it), each with its length, where it repeats
-and the maps or the moment where it is heard. `--list-music=FOLDER` also writes each to a WAV file there, once through and a little further when it repeats: half a minute, 820 MB. They are the game's music: do not pass them on.
-One tune is in up to dozens of maps and has one name.
-
-**The files** are Ogg Vorbis (`.ogg`, best at 44100 Hz) or WAV (8 to 32 bits), with one side or two. A file with the name of a piece plays for it; after a space anything may follow. For all else there is `music.txt`, a line for each:
-
-    # the whole mod a little softer
-    loudness 80
-    tune-0E31051A, tune-4958D3BD = town.wav ; from 12.5 ; to 95.25
-    disc-M00-0 = title.ogg ; loudness 120
-
-- *Repeating.* A tune's file repeats for ever: all of it, or what the tags `LOOPSTART` and `LOOPLENGTH` (or `LOOPEND`, in samples) or a WAV's own loop say, or from `from` to `to`, in seconds. `once` plays it once.
-  A track of the disc plays once, unless one of these is given, and always ends when the original's does, for scenes wait for that. A shorter file is followed by silence.
-- *Loudness* is in percent, up to 400, for the whole mod or for one line. The original's music is soft, about -20 dB on average, so a file mastered as loud as usual wants 40 to 60. The list says how loud each piece is.
-- *What is wrong* stands on the page "Mods" and in `--check-mods`: a line that is not understood, a file that is missing or broken, one of a kind that cannot be played (MP3, FLAC, Opus). The game's own piece plays there.
-- Where two mods have a file for one piece, the one further down wins.
+A mod may bring sound files that play in place of pieces of the game's music: `MODDING.md`, "Music and sounds". Those it has nothing for stay the original's.
 
 **What it does in the game.** It begins, stops, fades and pauses with the original's piece and is as loud as the game and the player want that one, in "Mono" too. Voices and effects go on over it. In fast forward and in fast
 battles it keeps its pace, as the music always does. After a battle a map's tune begins again from its start, as the original's does.
