@@ -288,11 +288,12 @@ typedef struct {
     s16 period;                         // what goes on over the whole picture comes back after so many dots, a little more than it covers
     s16 end;                            // farther from the middle than this it is taken away and comes in on the other side,
     s16 endY;                           // up and down as well
+    s16 endInPlane;                     // the end while the leader is in the plane, which sees farther. 0: they wait then, and are not seen
 } swarm_t;
 
 static const swarm_t swarms[] = {
-    { 0,   2, 0,   256, 184 },          // Map_StepWorldDrifters: the clouds over the world
-    { 0,   4, 0,   176, 120 },          // Map_StepPassers: two birds. While the leader flies they wait farther off than that
+    { 0,   2, 0,   256, 184, 352 },     // Map_StepWorldDrifters: the clouds over the world
+    { 0,   4, 0,   176, 120, 0 },       // Map_StepPassers: two birds. They wait at 208 dots
     { 38,  2, 488 }, { 77,  1, 488 }, { 79,  2, 488 }, { 102, 1, 488 },                 // Map_StepDiagonalFallers
     { 41,  2, 352 }, { 44,  3, 352 }, { 122, 3, 352 },                                  // Map_StepDriftField
     { 5,   2, 488 }, { 27,  8, 488 }, { 29,  8, 488 }, { 76,  9, 488 }, { 117, 8, 488 },    // Map_StepDrifters
@@ -317,6 +318,13 @@ static const swarm_t *SwarmOf( s32 map, s32 handler )
     return &other;
 }
 
+static s32 EndOf( const swarm_t *swarm )
+{
+    const fldPlayer_t *player = gameState.player;
+
+    return player->vehicle != 0 && player->vehicleKind == 1 ? swarm->endInPlane : swarm->end;     // as these two steps ask it
+}
+
 // x: where it is in the game's picture. by: how far to the side of that the strip is.
 static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32 x, s32 by, s32 side )
 {
@@ -328,12 +336,11 @@ static void DrawAnim( fldAnim_t *anim, const swarm_t *swarm, s32 isOnGround, s32
         Fld_RunAnim( anim, 0, -1, NULL );
         return;
     }
-    if ( swarm->period == 0 && swarm->end != 0 && ABS( x ) >= swarm->end ) {
+    left = EndOf( swarm ) - ABS( x );
+    if ( swarm->period == 0 && swarm->end != 0 && left <= 0 ) {
         return;                         // the birds, which wait beside the original's picture while the leader flies
     }
-    left = swarm->end - ABS( x );
     if ( swarm->end != 0 && left < FADE && !( worldMode & WORLDF_FLYING ) ) {
-        left = left < 0 ? 0 : left;
         anim->r = anim->r * left / FADE;
         anim->g = anim->g * left / FADE;
         anim->b = anim->b * left / FADE;
@@ -382,7 +389,7 @@ void Backdrops_DrawAnim( progRec_t *rec, s32 isOnGround )
     s32             x = rec->anim->pos.vx, left = swarm->endY - ABS( rec->anim->pos.vy );
 
     if ( isOnGround || swarm->period == 0 ) {
-        if ( swarm->end != 0 && !( rec->anim->flags & 8 ) && ( left <= 0 || ABS( x ) >= swarm->end ) ) {
+        if ( swarm->end != 0 && !( rec->anim->flags & 8 ) && ( left <= 0 || ABS( x ) >= EndOf( swarm ) ) ) {
             return;                     // it has no colour of its own that could fade
         }
         if ( swarm->end != 0 && left < FADE ) {
